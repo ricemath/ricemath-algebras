@@ -234,7 +234,7 @@ def exact_brackets(ex, rnd):
         big = [2**40] + [0] * (n - 1)
         ex.add("commutator", f"{name}_short", sf, [[1] * n, [1] * (n + 1)],
                error="InvalidInput:b")
-        ex.add("associator", f"{name}_short", sf, [[1] * n, [1] * n, [1]],
+        ex.add("associator", f"{name}_short", sf, [[1] * n, [1] * n, [1] * (n + 1)],
                error="InvalidInput:c")
         ex.add("associator", f"{name}_overflow", sf, [big, big, big], error="NoValue")
         if n > 1:
