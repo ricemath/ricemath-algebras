@@ -11,7 +11,7 @@ Run from the repository root. Resolve the decisions below before publication.
 |---|---|---|
 | Licence and provenance review | `cat LICENSE-MIT LICENSE-APACHE NOTICE PROVENANCE.md` | MIT OR Apache-2.0, Kevin J. Rice copyright, and the recorded sources; owner confirms notices and provenance are sufficient. |
 | Review packaged paths | `cargo package --list --allow-dirty --offline` | Exit 0; source, specs, tests, fixtures, example and required docs present; no credentials or unrelated files. Compare with the result below. |
-| Remove publication guard | Edit `Cargo.toml` to remove `publish = false`; inspect with `git diff -- Cargo.toml` | Diff removes only the publication guard and its obsolete comment; owner reviews and commits the release. |
+| Remove publication guard | Edit `Cargo.toml` to remove `publish = false` and its comment; remove the matching guard assertion in `src/lib.rs::tests::version_is_set`; inspect with `git diff -- Cargo.toml src/lib.rs` | Diff removes the publication guard, its comment and its dry-run test assertion; owner reviews and commits the release. |
 | Verify final tree | `nice -n 10 tools/gate.sh` | Exit 0; last line `GATE GREEN`. |
 | Registry dry run (owner, network available) | `nice -n 10 cargo publish --dry-run --locked -j 2` | Exit 0; package is built and verified; upload is skipped because of dry-run mode. |
 | Publish (owner only, after approval) | `nice -n 10 cargo publish --locked -j 2` | Exit 0; registry reports ricemath-algebras 0.1.0 published. |
@@ -69,4 +69,8 @@ all integration tests, `examples/validation_report.rs`, specs, licences and prov
 Thus no fixture or documentation needed by a test or the example is absent.
 
 Gate command: `nice -n 10 tools/gate.sh`.
-Result: pending gate run.
+Result: exit 0. Last line: `GATE GREEN`.
+Fixture integrity, 8 specs / 36 implemented functions, formatting, clippy, lint checks,
+default and no_std tests, report comparison, documentation and the installed
+`thumbv7em-none-eabihf` no_std target build passed. C checks were skipped because there are
+no C files. No publication, tagging or push command was executed.

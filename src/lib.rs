@@ -105,6 +105,7 @@ mod tests {
                 .lines()
                 .find(|s| s.starts_with("| `") && s.split('`').nth(1) == name);
             assert!(row.is_some(), "report function missing from README");
+            assert_eq!(row.map(|s| s.split('|').count()), Some(8));
             for (cell, kind) in row.into_iter().flat_map(|s| s.split('|')).skip(4).zip([
                 "\"exact\": {",
                 "\"f64\": {",
@@ -140,6 +141,8 @@ mod tests {
             "git tag -a v0.1.0",
             "git push origin v0.1.0",
             "tools/gate.sh",
+            "Result: exit 0.",
+            "missing: none",
         ] {
             assert!(checklist.contains(command), "owner command missing");
         }
