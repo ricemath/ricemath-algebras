@@ -1,13 +1,13 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: split_quaternion
 module: split_quaternion
-status: planned
+status: implemented
 row: SPLIT-QUATERNION-MATRIX-FORM
 functions: [split_quaternion_to_matrix, split_quaternion_from_matrix, split_quaternion_kind]
 signatures: |
   pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error>
   pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Error>
-  pub fn split_quaternion_kind<S: Scalar>(q: &[S; 4]) -> Result<i8, Error>
+  pub fn split_quaternion_kind<S: Scalar + PartialOrd>(q: &[S; 4]) -> Result<i8, Error>
 summary: "the isomorphism of the split-quaternions onto the real 2 x 2 matrices, its inverse, and the kind (elliptic, parabolic, hyperbolic) of an element"
 fixture: values.tsv split_quaternion_from_matrix
 formula: "M(q) = [q0 + q3, q1 + q2, q2 - q1, q0 - q3] row-major; det M(q) = N(q); kind = the sign of q1^2 - q2^2 - q3^2"
