@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: dual
 module: dual
-status: planned
+status: implemented
 row: DUAL-NUMBER-FUNCTIONS
 functions: [dual_sin, dual_cos, dual_tan, dual_sinh, dual_cosh, dual_tanh, dual_atan, dual_sqrt, dual_powf]
 signatures: |

@@ -1,8 +1,6 @@
 //! The exponential, the logarithm and the real power of an element of any signature.
 //!
-//! Status: planned. Row `EXPONENTIAL-LOGARITHM-POWER` writes this module and its test file
-//! `tests/exp_log.rs`, and sets `status: implemented` in `spec/exp_log.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! citations and the routes):
@@ -49,3 +47,188 @@
 //! (`*_huge_v`, `ln *_big`) or underflows (`ln *_small`); `0.5 ln(r^2 - t^2)` loses the digits of
 //! `split_complex_near_null`. The principal value: for `qs > 0` the angle `atan2(t, r)` is in
 //! `[0, pi]`; a negative real (`v = 0`, `r < 0`) is `NoValue` (no unique logarithm).
+
+use crate::error::{check_element, check_out, fit, invalid, no_value, overflow};
+use crate::{Error, Float, MAX_DIM, Signature};
+
+fn finite<T: Float>(x: T) -> Result<T, Error> {
+    if x.is_finite() {
+        Ok(x)
+    } else {
+        Err(overflow())
+    }
+}
+
+// Sum the vector norm in ascending basis order after exact binary scaling.
+fn vector_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<T, Error> {
+    let mut q = T::ZERO;
+    for (i, &x) in a.iter().enumerate().skip(1) {
+        let u = finite(x.scale2(-e))?;
+        let square = fit(u.checked_mul(u))?;
+        let term = fit(T::from_sign(sig.weight(i)).checked_mul(square))?;
+        q = fit(q.checked_add(term))?;
+    }
+    Ok(q)
+}
+
+// Compare the two sides of N(a) > 0 before cancellation in the vector sum.
+// In a hyperbolic plane this is the same cone condition as r > sqrt(-q).
+fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Error> {
+    let (mut positive, mut negative) = (T::ZERO, T::ZERO);
+    for (i, &x) in a.iter().enumerate() {
+        let u = finite(x.scale2(-e))?;
+        let square = fit(u.checked_mul(u))?;
+        match sig.weight(i) {
+            1 => positive = fit(positive.checked_add(square))?,
+            -1 => negative = fit(negative.checked_add(square))?,
+            _ => {}
+        }
+    }
+    Ok(positive > negative)
+}
+
+/// Computes `exp(r + v) = exp(r) (C + S v)` using the sign of `N(v)`.
+///
+/// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
+/// The vector norm is scaled before squaring, with `C = S = 1` for a null vector.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a`, then a short `out`.
+/// Returns [`Error::NoValue`] for a nonfinite result or intermediate value.
+///
+/// # Example
+/// ```
+/// use ricemath_algebras::{Signature, exp_log};
+/// let mut out = [0.0_f64; 2];
+/// exp_log::exp(&Signature::DUAL, &[0.0, 2.0], &mut out)?;
+/// assert!((out[0] - 1.0).abs() < 1e-14 && (out[1] - 2.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_out(out, sig.dim())?;
+    let m = a
+        .iter()
+        .skip(1)
+        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
+    let (c, s) = if m > T::ZERO {
+        let e = m.exponent();
+        let q = vector_norm(sig, a, e)?;
+        if q > T::ZERO {
+            let t = finite(q.sqrt().scale2(e))?;
+            (finite(t.cos())?, finite(t.sin() / t)?)
+        } else if q < T::ZERO {
+            let t = finite(fit(q.checked_neg())?.sqrt().scale2(e))?;
+            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
+        } else {
+            (T::ONE, T::ONE)
+        }
+    } else {
+        (T::ONE, T::ONE)
+    };
+    let r = a.first().copied().ok_or_else(overflow)?;
+    let scale = finite(r.exp())?;
+    for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
+        *dst = if i == 0 {
+            fit(scale.checked_mul(c))?
+        } else {
+            fit(scale.checked_mul(fit(s.checked_mul(x))?))?
+        };
+    }
+    Ok(())
+}
+
+/// Computes the principal logarithm of `a = r + v` using a scaled vector norm.
+///
+/// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
+/// Elliptic vectors use an angle in `[0, pi]`; hyperbolic vectors require `r > sqrt(-N(v))`.
+/// Null vectors require `r > 0`, including purely real elements.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a`, then a short `out`.
+/// Returns [`Error::NoValue`] outside the principal domain (including zero and negative
+/// reals), or for a nonfinite result or intermediate value.
+///
+/// # Example
+/// ```
+/// let mut out = [0.0_f64; 2];
+/// ricemath_algebras::exp_log::ln(&ricemath_algebras::Signature::DUAL, &[1.0, 2.0], &mut out)?;
+/// assert!(out[0].abs() < 1e-14 && (out[1] - 2.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_out(out, sig.dim())?;
+    let m = a
+        .iter()
+        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
+    if m <= T::ZERO {
+        return Err(no_value("zero has no logarithm"));
+    }
+    let e = m.exponent();
+    let r = finite(a.first().copied().ok_or_else(overflow)?.scale2(-e))?;
+    let q = vector_norm(sig, a, e)?;
+    let shift = fit(T::from_f64(f64::from(e)).checked_mul(T::from_f64(core::f64::consts::LN_2)))?;
+    let (real, factor) = if q > T::ZERO {
+        let t = finite(q.sqrt())?;
+        let norm = fit(fit(r.checked_mul(r))?.checked_add(q))?;
+        (
+            fit(T::HALF.checked_mul(finite(norm.ln())?))?,
+            finite(t.atan2(r) / t)?,
+        )
+    } else if q < T::ZERO {
+        let t = finite(fit(q.checked_neg())?.sqrt())?;
+        if r <= t || !positive_norm(sig, a, e)? {
+            return Err(no_value("outside the logarithm cone"));
+        }
+        let minus = finite(fit(r.checked_sub(t))?.ln())?;
+        let plus = finite(fit(r.checked_add(t))?.ln())?;
+        let real = fit(T::HALF.checked_mul(fit(minus.checked_add(plus))?))?;
+        (real, finite(finite(finite(t / r)?.atanh())? / t)?)
+    } else {
+        if r <= T::ZERO {
+            return Err(no_value("a null vector requires a positive real part"));
+        }
+        (finite(r.ln())?, finite(T::ONE / r)?)
+    };
+    let real = fit(real.checked_add(shift))?;
+    for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
+        *dst = if i == 0 {
+            real
+        } else {
+            fit(factor.checked_mul(finite(x.scale2(-e))?))?
+        };
+    }
+    Ok(())
+}
+
+/// Computes the real power `exp(p * ln(a))` using the principal logarithm.
+///
+/// `a` must have `sig.dim()` finite coefficients, `p` must be finite, and `out`
+/// must hold at least `sig.dim()` values. The domain is that of [`ln`], even for `p = 0`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a`, `p`, or `out`, in that order.
+/// Returns [`Error::NoValue`] for logarithm domain errors or nonfinite intermediates/results.
+///
+/// # Example
+/// ```
+/// let mut out = [0.0_f64];
+/// ricemath_algebras::exp_log::powf(&ricemath_algebras::Signature::REAL, &[3.0], 2.0, &mut out)?;
+/// assert!((out[0] - 9.0).abs() < 1e-13);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    if !p.is_valid() {
+        return Err(invalid("p", "must be finite"));
+    }
+    check_out(out, sig.dim())?;
+    let mut logarithm = [T::ZERO; MAX_DIM];
+    let work = logarithm.get_mut(..sig.dim()).ok_or_else(overflow)?;
+    ln(sig, a, work)?;
+    for x in work.iter_mut() {
+        *x = fit(p.checked_mul(*x))?;
+    }
+    exp(sig, work, out)
+}
