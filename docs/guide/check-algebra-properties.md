@@ -1,7 +1,6 @@
 # Check commutativity, associativity and composition
 
-Check whether a Cayley-Dickson algebra is commutative, associative, alternative, flexible or a composition algebra using exact basis tests of its dimensionless signature.
-These predicates describe every element of the algebra, rather than one supplied pair of elements.
+Check whether a Cayley-Dickson algebra is commutative, associative, alternative, flexible or a composition algebra using exact basis tests of its dimensionless signature. These predicates describe every element of the algebra, rather than one supplied pair of elements.
 
 ## Check which identities hold for octonions
 
@@ -32,22 +31,15 @@ Ok(())
 
 ## Errors
 
-The predicates return `bool` and do not return errors.
-Handle `Signature::new` errors before calling them if the gammas come from user input.
-The named signatures avoid a fallible constructor.
+The predicates return `bool` and do not return errors. Handle `Signature::new` errors before calling them if the gammas come from user input. The named signatures avoid a fallible constructor.
 
 ## Accuracy
 
-The [report](../validation-report.json) records 126 exact equalities against route O for each of the five predicates, with no error rows; each also has 9 route X rows.
-There is no floating-point tolerance: the tests decide the identities exactly on the basis.
-The [spec](../../spec/properties.yaml) describes validation over all signatures of at most 4 levels plus selected higher levels.
+The [report](../validation-report.json) records 126 exact equalities against route O for each of the five predicates, with no error rows; each also has 9 route X rows. There is no floating-point tolerance: the tests decide the identities exactly on the basis. The [spec](../../spec/properties.yaml) describes validation over all signatures of at most 4 levels plus selected higher levels.
 
 ## Pitfalls
 
-A zero commutator for one pair does not establish commutativity of the algebra.
-Associativity means `(a b) c = a (b c)`; flexibility only requires `(a b) a = a (b a)`.
-Composition means `N(a b) = N(a) N(b)`; a split norm need not be positive.
-These predicates do not take `f32` or `f64` inputs; their exact answers do not remove rounding or overflow in later numeric computations.
+A zero commutator for one pair does not establish commutativity of the algebra. Associativity means `(a b) c = a (b c)`; flexibility only requires `(a b) a = a (b a)`. Composition means `N(a b) = N(a) N(b)`; a split norm need not be positive. These predicates do not take `f32` or `f64` inputs; their exact answers do not remove rounding or overflow in later numeric computations.
 
 ## Related
 

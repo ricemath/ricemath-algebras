@@ -1,7 +1,6 @@
 # Compute algebra exponentials, principal logarithms and real powers
 
-Compute the exponential `exp(a)`, principal logarithm `ln(a)` and real power `powf(a, p)` of quaternion or Cayley-Dickson elements with dimensionless coefficients and exponent (unit `1`).
-The functions handle elliptic, hyperbolic and null vector parts; the logarithm has a restricted domain.
+Compute the exponential `exp(a)`, principal logarithm `ln(a)` and real power `powf(a, p)` of quaternion or Cayley-Dickson elements with dimensionless coefficients and exponent (unit `1`). The functions handle elliptic, hyperbolic and null vector parts; the logarithm has a restricted domain.
 
 ## Evaluate the null-vector branch with dual numbers
 
@@ -37,10 +36,7 @@ Write `a = r + v`, `q = N(v)` and `t = sqrt(abs(q))`.
 
 ## Errors
 
-Propagate errors with `?`, or choose an input in the logarithm domain after `NoValue`.
-Zero and negative real elements have no principal logarithm here.
-`NoValue` also covers nonfinite intermediate or final results; `InvalidInput` identifies malformed inputs.
-Discard output after failure; include a fallback arm when matching the non-exhaustive error enum.
+Propagate errors with `?`, or choose an input in the logarithm domain after `NoValue`. Zero and negative real elements have no principal logarithm here. `NoValue` also covers nonfinite intermediate or final results; `InvalidInput` identifies malformed inputs. Discard output after failure; include a fallback arm when matching the non-exhaustive error enum.
 
 ## Accuracy
 
@@ -55,9 +51,7 @@ All three have maximum fixture factor `k = 16`. Bounds are `k * epsilon * scale`
 
 ## Pitfalls
 
-`powf` uses `exp(p ln(a))`, so even an integer exponent inherits the logarithm domain.
-The null case `q = 0` needs its own branch; do not replace it with `sin(t)/t` at zero.
-Large exponentials can overflow; near-null values and `f32` rounding can lose digits or change domain classification. Inputs are dimensionless; trig arguments in the closed forms use radians. See [the spec](../../spec/exp_log.yaml).
+`powf` uses `exp(p ln(a))`, so even an integer exponent inherits the logarithm domain. The null case `q = 0` needs its own branch; do not replace it with `sin(t)/t` at zero. Large exponentials can overflow; near-null values and `f32` rounding can lose digits or change domain classification. Inputs are dimensionless; trig arguments in the closed forms use radians. See [the spec](../../spec/exp_log.yaml).
 
 ## Related
 
