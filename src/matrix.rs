@@ -31,46 +31,68 @@ use crate::signature::Signature;
 
 /// The row-major matrix `L_a` such that `a x = L_a x`.
 ///
-/// `a` has `sig.dim()` finite coefficients. The first `n * n` entries of `out`
-/// receive `L[k][j] = s(k ^ j, j) a_(k ^ j)`; later entries are kept.
+/// # Usage
+///
+/// Use this for the linear map `x -> a x`; use [`right_mul_matrix`] for `x -> x a`.
+/// For any signature, `a` has `n = sig.dim()` finite coefficients in basis order.
+/// `out` needs at least `n * n` entries; the matrix is row-major and later entries stay.
+/// Coefficients retain the units of `a`. Do not confuse rows with basis columns or
+/// swap the multiplication side in a noncommutative algebra.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` for a wrong length or a nonfinite coefficient,
-/// then `out` if fewer than `n * n` entries. [`Error::NoValue`] on overflow,
-/// including a required negation of `i64::MIN`.
+/// [`Error::InvalidInput`] names `a` for a wrong length or nonfinite coefficient,
+/// then `out` for fewer than `n * n` entries. [`Error::NoValue`] means arithmetic
+/// overflow, including a required negation of `i64::MIN`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, matrix::left_mul_matrix};
+/// use ricemath_algebras::{Signature, left_mul_matrix};
 /// let mut out = [0_i64; 4];
-/// left_mul_matrix(&Signature::COMPLEX, &[1, 2], &mut out).unwrap();
+/// left_mul_matrix(&Signature::COMPLEX, &[1, 2], &mut out)?;
 /// assert_eq!(out, [1, -2, 2, 1]);
+/// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`right_mul_matrix`]: matrix for multiplication on the other side.
+/// - [`mul`](crate::mul): apply a product directly without forming a matrix.
 pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     multiplication_matrix(sig, a, out, true)
 }
 
 /// The row-major matrix `R_a` such that `x a = R_a x`.
 ///
-/// `a` has `sig.dim()` finite coefficients. The first `n * n` entries of `out`
-/// receive `R[k][j] = s(j, k ^ j) a_(k ^ j)`; later entries are kept.
+/// # Usage
+///
+/// Use this for the linear map `x -> x a`; use [`left_mul_matrix`] for `x -> a x`.
+/// For any signature, `a` has `n = sig.dim()` finite coefficients in basis order.
+/// `out` needs at least `n * n` entries; the matrix is row-major and later entries stay.
+/// Coefficients retain the units of `a`. Do not assume the left and right matrices
+/// agree in a noncommutative algebra or read the output as column-major.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` for a wrong length or a nonfinite coefficient,
-/// then `out` if fewer than `n * n` entries. [`Error::NoValue`] on overflow,
-/// including a required negation of `i64::MIN`.
+/// [`Error::InvalidInput`] names `a` for a wrong length or nonfinite coefficient,
+/// then `out` for fewer than `n * n` entries. [`Error::NoValue`] means arithmetic
+/// overflow, including a required negation of `i64::MIN`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, matrix::right_mul_matrix};
+/// use ricemath_algebras::{Signature, right_mul_matrix};
 /// let mut out = [0_i64; 4];
-/// right_mul_matrix(&Signature::DUAL, &[1, 2], &mut out).unwrap();
+/// right_mul_matrix(&Signature::DUAL, &[1, 2], &mut out)?;
 /// assert_eq!(out, [1, 0, 2, 1]);
+/// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`left_mul_matrix`]: matrix for multiplication on the other side.
+/// - [`mul`](crate::mul): compute `x a` directly.
 pub fn right_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     multiplication_matrix(sig, a, out, false)
 }
@@ -103,21 +125,34 @@ fn multiplication_matrix<S: Scalar>(
 
 /// The imaginary part of `(0, u)(0, v)` in the standard octonions.
 ///
-/// Both arrays contain seven finite coefficients in basis order `e_1` to `e_7`.
-/// The product uses stack arrays and the checked octonion multiplication rule.
+/// # Usage
+///
+/// Use this for a seven-dimensional cross product in the standard octonion basis.
+/// Each input holds seven finite coefficients, ordered `e_1` through `e_7`; output
+/// units are the product of the input units. Use [`mul`](crate::mul) for the full
+/// octonion product, including its real part. Do not prepend a real coefficient
+/// or substitute a three-dimensional cross-product convention.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `u`, then `v`, for a nonfinite coefficient.
-/// [`Error::NoValue`] if any product or partial sum overflows or is nonfinite.
+/// [`Error::InvalidInput`] names `u`, then `v`, for a nonfinite coefficient.
+/// [`Error::NoValue`] means a product or partial sum overflows or is nonfinite,
+/// including intermediate arithmetic for the full octonion product.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::matrix::cross7;
-/// assert_eq!(cross7(&[1_i64, 0, 0, 0, 0, 0, 0], &[0, 1, 0, 0, 0, 0, 0]),
-///            Ok([0, 0, 1, 0, 0, 0, 0]));
+/// use ricemath_algebras::cross7;
+/// let u = [1_i64, 0, 0, 0, 0, 0, 0];
+/// let v = [0, 1, 0, 0, 0, 0, 0];
+/// assert_eq!(cross7(&u, &v)?, [0, 0, 1, 0, 0, 0, 0]);
+/// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`mul`](crate::mul): full product for any signature.
+/// - [`commutator`](crate::commutator): difference of the two product orders.
 pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
     for (name, input) in [("u", u), ("v", v)] {
         if !input.iter().all(|x| x.is_valid()) {
