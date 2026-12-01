@@ -111,8 +111,8 @@ fn bracket_identities() {
         let a: Vec<i64> = (0..s.dim())
             .map(|i| i64::try_from(i).unwrap() - 2)
             .collect();
-        let b: Vec<i64> = a.iter().rev().copied().collect();
-        let c: Vec<i64> = a.iter().map(|v| v + 1).collect();
+        let b: Vec<i64> = a.iter().map(|v| (v * v + 3) % 7 - 3).collect();
+        let c: Vec<i64> = a.iter().map(|v| (v * 3 + 1) % 5 - 2).collect();
         let ab = common::binary(&s, &a, &b, commutator::<i64>).unwrap();
         let ba = common::binary(&s, &b, &a, commutator::<i64>).unwrap();
         assert_eq!(ab, ba.iter().map(|v| -v).collect::<Vec<_>>());
