@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cd
+module: cd
+status: implemented
+row: seed
+functions: [basis_product, mul, conj, norm]
+signatures: |
+  pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error>
+  pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error>
+summary: "the product of two basis elements, the product, the conjugate and the norm of any Cayley-Dickson algebra of at most 6 doublings"
+fixture: exact.tsv all
+formula: "(a, b)(c, d) = (a c + g d* b, d a + b c*), (a, b)* = (a*, -b); e_i e_j = s(i, j) e_(i xor j) with the sign rule of the doc of basis_product; N(a) = a a* = sum w_i a_i^2"
+range_note: "i64 exact (an overflow of a product or a partial sum is NoValue); f32 and f64 with finite inputs (a result that is not finite is NoValue); slices of length sig.dim(); out holds at least sig.dim() values"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "the doubling rule on whole vectors in exact rationals (route S: the basis sign table and the norm weights; 1125 exact checks), exact.tsv; values.tsv and values_f32.tsv with the bound k eps scale_i, scale_i = the sum of |a_i b_j| of output i (mul), sum |w_i| a_i^2 (norm), k the power of two >= 2n, at least 16"
+    test: tests/cd.rs
+  - route: X
+    what: "sympy 1.14.0 algebras.Quaternion (BSD-3-Clause) for the quaternion rows; Python complex for the complex rows"
+    test: tests/cd.rs
+  - route: P
+    what: "a a* = N(a); N(a b) = N(a) N(b) for the composition algebras; the units of the octonions square to -1 and anticommute; i j = k; the norm of a split element can be 0 or negative; the dual unit squares to 0"
+    test: tests/cd.rs
+types: [i64, f32, f64]

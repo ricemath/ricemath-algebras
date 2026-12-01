@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: matrix
+module: matrix
+status: planned
+row: MULTIPLICATION-MATRICES-AND-CROSS-PRODUCT
+functions: [left_mul_matrix, right_mul_matrix, cross7]
+signatures: |
+  pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn right_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error>
+summary: "the n x n matrices of x -> a x and x -> x a, and the seven-dimensional cross product from the octonions"
+fixture: exact.tsv left_mul_matrix
+formula: "L[k][j] = s(k ^ j, j) a_(k ^ j); R[k][j] = s(j, k ^ j) a_(k ^ j); u x v = Im((0, u)(0, v)) in the octonions"
+range_note: "exact for i64 (NoValue on overflow, also -i64::MIN); out holds at least n * n values"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "the vector rule on the basis elements in exact rationals (route S: L_a y = a y and R_a y = y a for a random y; cross7 orthogonal to u and v with the Lagrange identity), exact.tsv"
+    test: tests/matrix.rs
+  - route: X
+    what: "sympy 1.14.0 algebras.Quaternion for the quaternion left matrix"
+    test: tests/matrix.rs
+  - route: P
+    what: "L_a x = mul(a, x) and R_a x = mul(x, a) for random x; L_a = R_a in the commutative algebras; L_(a b) = L_a L_b in the associative ones; cross7(u, u) = 0 and cross7(u, v) = -cross7(v, u)"
+    test: tests/matrix.rs
+types: [i64, f32, f64]

@@ -1,0 +1,470 @@
+//! The scalar traits of the crate: [`Scalar`] (the coefficient types `i64`, `f32`, `f64`) and
+//! [`Float`] (`f32`, `f64`, with the elementary functions of `libm`).
+//!
+//! Design points C1 and C2 (`PLAN.md`). Both traits are sealed. Every arithmetic step of the
+//! crate goes through the checked operations of [`Scalar`]: for `i64` a result that does not fit
+//! is `None`; for `f32` and `f64` a result that is not finite (an overflow to infinity, or NaN)
+//! is `None`. A function turns `None` into [`Error::NoValue`](crate::Error::NoValue), so a value
+//! is never a wrapped integer or an infinity. The elementary functions go through the crate
+//! `libm`, so a function gives the same bits on every platform.
+
+use core::fmt::{Debug, Display};
+use core::ops::{Add, Div, Mul, Neg, Sub};
+
+mod private {
+    pub trait Sealed {}
+    impl Sealed for i64 {}
+    impl Sealed for f32 {}
+    impl Sealed for f64 {}
+}
+
+/// A coefficient type: `i64` (exact) or `f32` and `f64` (binary floating point).
+///
+/// The trait is sealed: other crates cannot implement it.
+pub trait Scalar: Copy + Debug + Default + PartialEq + private::Sealed {
+    /// 0.
+    const ZERO: Self;
+    /// 1.
+    const ONE: Self;
+
+    /// `self + o`, or `None` when the result does not fit (`i64`) or is not finite (floats).
+    fn checked_add(self, o: Self) -> Option<Self>;
+    /// `self - o`, or `None` as for [`Scalar::checked_add`].
+    fn checked_sub(self, o: Self) -> Option<Self>;
+    /// `self * o`, or `None` as for [`Scalar::checked_add`].
+    fn checked_mul(self, o: Self) -> Option<Self>;
+    /// `-self`, or `None` for `i64::MIN` (floats: always a value).
+    fn checked_neg(self) -> Option<Self>;
+    /// True for a valid input value: every `i64`; a finite float (not NaN, not infinite).
+    fn is_valid(self) -> bool;
+    /// The value of `v` in {-1, 0, 1} (the sign of a basis product).
+    fn from_sign(v: i8) -> Self;
+}
+
+impl Scalar for i64 {
+    const ZERO: Self = 0;
+    const ONE: Self = 1;
+
+    #[inline]
+    fn checked_add(self, o: Self) -> Option<Self> {
+        i64::checked_add(self, o)
+    }
+    #[inline]
+    fn checked_sub(self, o: Self) -> Option<Self> {
+        i64::checked_sub(self, o)
+    }
+    #[inline]
+    fn checked_mul(self, o: Self) -> Option<Self> {
+        i64::checked_mul(self, o)
+    }
+    #[inline]
+    fn checked_neg(self) -> Option<Self> {
+        i64::checked_neg(self)
+    }
+    #[inline]
+    fn is_valid(self) -> bool {
+        true
+    }
+    #[inline]
+    fn from_sign(v: i8) -> Self {
+        i64::from(v)
+    }
+}
+
+macro_rules! impl_scalar_float {
+    ($t:ty) => {
+        impl Scalar for $t {
+            const ZERO: Self = 0.0;
+            const ONE: Self = 1.0;
+
+            #[inline]
+            fn checked_add(self, o: Self) -> Option<Self> {
+                finite(self + o)
+            }
+            #[inline]
+            fn checked_sub(self, o: Self) -> Option<Self> {
+                finite(self - o)
+            }
+            #[inline]
+            fn checked_mul(self, o: Self) -> Option<Self> {
+                finite(self * o)
+            }
+            #[inline]
+            fn checked_neg(self) -> Option<Self> {
+                Some(-self)
+            }
+            #[inline]
+            fn is_valid(self) -> bool {
+                <$t>::is_finite(self)
+            }
+            #[inline]
+            fn from_sign(v: i8) -> Self {
+                <$t>::from(v)
+            }
+        }
+    };
+}
+
+impl_scalar_float!(f32);
+impl_scalar_float!(f64);
+
+/// `Some(v)` when `v` is finite, else `None`.
+#[inline]
+fn finite<T: Float>(v: T) -> Option<T> {
+    if v.is_finite() { Some(v) } else { None }
+}
+
+/// A binary floating-point coefficient type: `f32` or `f64`. The elementary functions go
+/// through `libm`.
+///
+/// The trait is sealed: other crates cannot implement it.
+pub trait Float:
+    Scalar
+    + Display
+    + PartialOrd
+    + Add<Output = Self>
+    + Sub<Output = Self>
+    + Mul<Output = Self>
+    + Div<Output = Self>
+    + Neg<Output = Self>
+{
+    /// 1/2.
+    const HALF: Self;
+    /// 2.
+    const TWO: Self;
+    /// The machine epsilon (the distance from 1 to the next larger value).
+    const EPSILON: Self;
+    /// The number of significand bits, the hidden bit included (24 or 53).
+    const MANTISSA_DIGITS: u32;
+    /// The largest finite value.
+    const MAX: Self;
+    /// The smallest positive normal value.
+    const MIN_POSITIVE: Self;
+    /// pi.
+    const PI: Self;
+
+    /// The value nearest to `v`.
+    fn from_f64(v: f64) -> Self;
+    /// The value as `f64` (exact).
+    fn to_f64(self) -> f64;
+    /// The absolute value.
+    #[must_use]
+    fn abs(self) -> Self;
+    /// True when the value is neither infinite nor NaN.
+    fn is_finite(self) -> bool;
+    /// The square root (libm).
+    #[must_use]
+    fn sqrt(self) -> Self;
+    /// `sqrt(self^2 + o^2)` without overflow in the squares (libm).
+    #[must_use]
+    fn hypot(self, o: Self) -> Self;
+    /// `e^self` (libm).
+    #[must_use]
+    fn exp(self) -> Self;
+    /// `e^self - 1`, accurate near 0 (libm).
+    #[must_use]
+    fn exp_m1(self) -> Self;
+    /// The natural logarithm (libm).
+    #[must_use]
+    fn ln(self) -> Self;
+    /// `ln(1 + self)`, accurate near 0 (libm).
+    #[must_use]
+    fn ln_1p(self) -> Self;
+    /// `self^p` (libm).
+    #[must_use]
+    fn powf(self, p: Self) -> Self;
+    /// The sine (libm).
+    #[must_use]
+    fn sin(self) -> Self;
+    /// The cosine (libm).
+    #[must_use]
+    fn cos(self) -> Self;
+    /// The tangent (libm).
+    #[must_use]
+    fn tan(self) -> Self;
+    /// The hyperbolic sine (libm).
+    #[must_use]
+    fn sinh(self) -> Self;
+    /// The hyperbolic cosine (libm).
+    #[must_use]
+    fn cosh(self) -> Self;
+    /// The hyperbolic tangent (libm).
+    #[must_use]
+    fn tanh(self) -> Self;
+    /// The arc tangent (libm).
+    #[must_use]
+    fn atan(self) -> Self;
+    /// The arc tangent of `self / x` in the quadrant of `(x, self)` (libm).
+    #[must_use]
+    fn atan2(self, x: Self) -> Self;
+    /// The inverse hyperbolic tangent (libm).
+    #[must_use]
+    fn atanh(self) -> Self;
+    /// `self * 2^e`, exact while the result is normal (libm `scalbn`).
+    #[must_use]
+    fn scale2(self, e: i32) -> Self;
+    /// The binary exponent `e` of a finite nonzero value, `2^e <= |self| < 2^(e+1)` (libm
+    /// `ilogb`).
+    fn exponent(self) -> i32;
+}
+
+macro_rules! impl_float {
+    ($t:ty, $bits:ty, $f:ident) => {
+        const HALF: Self = 0.5;
+        const TWO: Self = 2.0;
+        const EPSILON: Self = <$t>::EPSILON;
+        const MANTISSA_DIGITS: u32 = <$t>::MANTISSA_DIGITS;
+        const MAX: Self = <$t>::MAX;
+        const MIN_POSITIVE: Self = <$t>::MIN_POSITIVE;
+        const PI: Self = core::$f::consts::PI;
+
+        #[inline]
+        fn abs(self) -> Self {
+            <$t>::from_bits(self.to_bits() & !(1 << (<$bits>::BITS - 1)))
+        }
+        #[inline]
+        fn is_finite(self) -> bool {
+            <$t>::is_finite(self)
+        }
+    };
+}
+
+impl Float for f32 {
+    impl_float!(f32, u32, f32);
+
+    #[inline]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
+    )]
+    fn from_f64(v: f64) -> Self {
+        v as f32
+    }
+    #[inline]
+    fn to_f64(self) -> f64 {
+        f64::from(self)
+    }
+    #[inline]
+    fn sqrt(self) -> Self {
+        libm::sqrtf(self)
+    }
+    #[inline]
+    fn hypot(self, o: Self) -> Self {
+        libm::hypotf(self, o)
+    }
+    #[inline]
+    fn exp(self) -> Self {
+        libm::expf(self)
+    }
+    #[inline]
+    fn exp_m1(self) -> Self {
+        libm::expm1f(self)
+    }
+    #[inline]
+    fn ln(self) -> Self {
+        libm::logf(self)
+    }
+    #[inline]
+    fn ln_1p(self) -> Self {
+        libm::log1pf(self)
+    }
+    #[inline]
+    fn powf(self, p: Self) -> Self {
+        libm::powf(self, p)
+    }
+    #[inline]
+    fn sin(self) -> Self {
+        libm::sinf(self)
+    }
+    #[inline]
+    fn cos(self) -> Self {
+        libm::cosf(self)
+    }
+    #[inline]
+    fn tan(self) -> Self {
+        libm::tanf(self)
+    }
+    #[inline]
+    fn sinh(self) -> Self {
+        libm::sinhf(self)
+    }
+    #[inline]
+    fn cosh(self) -> Self {
+        libm::coshf(self)
+    }
+    #[inline]
+    fn tanh(self) -> Self {
+        libm::tanhf(self)
+    }
+    #[inline]
+    fn atan(self) -> Self {
+        libm::atanf(self)
+    }
+    #[inline]
+    fn atan2(self, x: Self) -> Self {
+        libm::atan2f(self, x)
+    }
+    #[inline]
+    fn atanh(self) -> Self {
+        libm::atanhf(self)
+    }
+    #[inline]
+    fn scale2(self, e: i32) -> Self {
+        libm::scalbnf(self, e)
+    }
+    #[inline]
+    fn exponent(self) -> i32 {
+        libm::ilogbf(self)
+    }
+}
+
+impl Float for f64 {
+    impl_float!(f64, u64, f64);
+
+    #[inline]
+    fn from_f64(v: f64) -> Self {
+        v
+    }
+    #[inline]
+    fn to_f64(self) -> f64 {
+        self
+    }
+    #[inline]
+    fn sqrt(self) -> Self {
+        libm::sqrt(self)
+    }
+    #[inline]
+    fn hypot(self, o: Self) -> Self {
+        libm::hypot(self, o)
+    }
+    #[inline]
+    fn exp(self) -> Self {
+        libm::exp(self)
+    }
+    #[inline]
+    fn exp_m1(self) -> Self {
+        libm::expm1(self)
+    }
+    #[inline]
+    fn ln(self) -> Self {
+        libm::log(self)
+    }
+    #[inline]
+    fn ln_1p(self) -> Self {
+        libm::log1p(self)
+    }
+    #[inline]
+    fn powf(self, p: Self) -> Self {
+        libm::pow(self, p)
+    }
+    #[inline]
+    fn sin(self) -> Self {
+        libm::sin(self)
+    }
+    #[inline]
+    fn cos(self) -> Self {
+        libm::cos(self)
+    }
+    #[inline]
+    fn tan(self) -> Self {
+        libm::tan(self)
+    }
+    #[inline]
+    fn sinh(self) -> Self {
+        libm::sinh(self)
+    }
+    #[inline]
+    fn cosh(self) -> Self {
+        libm::cosh(self)
+    }
+    #[inline]
+    fn tanh(self) -> Self {
+        libm::tanh(self)
+    }
+    #[inline]
+    fn atan(self) -> Self {
+        libm::atan(self)
+    }
+    #[inline]
+    fn atan2(self, x: Self) -> Self {
+        libm::atan2(self, x)
+    }
+    #[inline]
+    fn atanh(self) -> Self {
+        libm::atanh(self)
+    }
+    #[inline]
+    fn scale2(self, e: i32) -> Self {
+        libm::scalbn(self, e)
+    }
+    #[inline]
+    fn exponent(self) -> i32 {
+        libm::ilogb(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Float, Scalar};
+
+    fn same<T: Float>(a: T, b: T) -> bool {
+        a.to_f64().to_bits() == b.to_f64().to_bits()
+    }
+
+    #[test]
+    fn checked_operations() {
+        assert_eq!(Scalar::checked_add(i64::MAX, 1), None);
+        assert_eq!(Scalar::checked_sub(i64::MIN, 1), None);
+        assert_eq!(Scalar::checked_mul(1_i64 << 40, 1 << 30), None);
+        assert_eq!(Scalar::checked_neg(i64::MIN), None);
+        assert_eq!(Scalar::checked_mul(6_i64, 7), Some(42));
+        assert_eq!(Scalar::checked_mul(f64::MAX, 2.0), None);
+        assert_eq!(Scalar::checked_add(f32::MAX, f32::MAX), None);
+        assert_eq!(Scalar::checked_sub(1.5_f64, 0.5), Some(1.0));
+        assert_eq!(Scalar::checked_neg(2.0_f32), Some(-2.0));
+        assert!(Scalar::is_valid(i64::MIN) && Scalar::is_valid(1.0_f64));
+        assert!(!Scalar::is_valid(f64::NAN) && !Scalar::is_valid(f32::INFINITY));
+        assert_eq!(<i64 as Scalar>::from_sign(-1), -1);
+        assert!(same(<f64 as Scalar>::from_sign(1), 1.0));
+        assert_eq!(<i64 as Scalar>::ZERO + <i64 as Scalar>::ONE, 1);
+    }
+
+    #[test]
+    fn libm_functions_are_used() {
+        assert!(same(Float::sqrt(4.0_f64), 2.0));
+        assert!(same(Float::sqrt(9.0_f32), 3.0));
+        assert!(same(Float::exp(0.0_f64), 1.0));
+        assert!(same(Float::ln(1.0_f32), 0.0));
+        assert!(same(Float::hypot(3.0_f64, 4.0), 5.0));
+        assert!(same(Float::scale2(1.5_f64, 3), 12.0));
+        assert_eq!(Float::exponent(12.0_f32), 3);
+        assert!(same(Float::atan2(0.0_f64, 1.0), 0.0));
+        assert!(same(Float::sin(0.0_f32) + Float::tanh(0.0_f32), 0.0));
+        assert!(same(Float::cos(0.0_f64) * Float::cosh(0.0_f64), 1.0));
+        assert!(same(
+            Float::exp_m1(0.0_f64) + Float::ln_1p(0.0) + Float::sinh(0.0),
+            0.0
+        ));
+        assert!(same(Float::powf(2.0_f64, 10.0), 1024.0));
+        assert!(same(
+            Float::atan(0.0_f32) + Float::atanh(0.0) + Float::tan(0.0),
+            0.0
+        ));
+    }
+
+    #[test]
+    fn conversions_and_constants() {
+        assert!(same(<f32 as Float>::from_f64(0.5), 0.5_f32));
+        assert!(same(Float::to_f64(0.5_f32), 0.5));
+        assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
+        assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+        assert!(same(<f32 as Float>::EPSILON, f32::EPSILON));
+        assert!(same(<f64 as Float>::HALF * <f64 as Float>::TWO, 1.0));
+        assert!(same(<f64 as Float>::MAX, f64::MAX));
+        assert!(same(<f32 as Float>::MIN_POSITIVE, f32::MIN_POSITIVE));
+        assert!(same(<f64 as Float>::PI, core::f64::consts::PI));
+        assert!(same(Float::abs(-2.5_f32), 2.5));
+        assert!(same(Float::abs(-0.0_f64), 0.0));
+        assert!(Float::is_finite(1.0_f64) && !Float::is_finite(f32::NAN));
+    }
+}

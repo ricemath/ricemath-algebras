@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: split_quaternion
+module: split_quaternion
+status: planned
+row: SPLIT-QUATERNION-MATRIX-FORM
+functions: [split_quaternion_to_matrix, split_quaternion_from_matrix, split_quaternion_kind]
+signatures: |
+  pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error>
+  pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Error>
+  pub fn split_quaternion_kind<S: Scalar>(q: &[S; 4]) -> Result<i8, Error>
+summary: "the isomorphism of the split-quaternions onto the real 2 x 2 matrices, its inverse, and the kind (elliptic, parabolic, hyperbolic) of an element"
+fixture: values.tsv split_quaternion_from_matrix
+formula: "M(q) = [q0 + q3, q1 + q2, q2 - q1, q0 - q3] row-major; det M(q) = N(q); kind = the sign of q1^2 - q2^2 - q3^2"
+range_note: "exact for i64 (NoValue on overflow); from_matrix for f32 and f64"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "exact integers and rationals (route S: M(q) M(r) = M(q r) with the vector rule, det M = N), exact.tsv, values.tsv and values_f32.tsv"
+    test: tests/split_quaternion.rs
+  - route: X
+    what: "none: no library on the machine has split-quaternions; route S and P take its place"
+    test: tests/split_quaternion.rs
+  - route: P
+    what: "M(q r) = M(q) M(r) with crate::cd::mul; det M(q) = crate::cd::norm(q); from_matrix(to_matrix(q)) = q; M(1) = I"
+    test: tests/split_quaternion.rs
+types: [i64, f32, f64]

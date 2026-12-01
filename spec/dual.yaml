@@ -1,0 +1,41 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dual
+module: dual
+status: planned
+row: DUAL-NUMBER-FUNCTIONS
+functions: [dual_sin, dual_cos, dual_tan, dual_sinh, dual_cosh, dual_tanh, dual_atan, dual_sqrt, dual_powf]
+signatures: |
+  pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error>
+summary: "f(a + b e) = f(a) + b f'(a) e for nine elementary functions (forward-mode derivatives)"
+fixture: values.tsv dual_sin
+formula: "the derivatives cos, -sin, 1 + tan^2, cosh, sinh, sech^2, 1 / (1 + a^2), 1 / (2 sqrt a), p a^(p - 1) in the stated stable forms"
+range_note: "dual_sqrt and dual_powf need a > 0; NoValue when a result is not finite"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.3.0 at 60 digits of f(a) and b f'(a) (route S: mpmath.diff at 90 digits), values.tsv and values_f32.tsv; relative bound per component, k from the float mirror"
+    test: tests/dual.rs
+  - route: X
+    what: "none: no automatic differentiation library is installed on the machine; route S and P take its place"
+    test: tests/dual.rs
+  - route: P
+    what: "the chain rule through crate::cd::mul with Signature::DUAL (sin^2 + cos^2 = 1 with derivative part 0); tanh = sinh / cosh; sqrt(x) sqrt(x) = x; dual_powf(x, 2) = x x"
+    test: tests/dual.rs
+types: [f32, f64]

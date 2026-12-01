@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: properties
+module: properties
+status: planned
+row: ALGEBRA-PROPERTIES
+functions: [is_commutative, is_associative, is_alternative, is_flexible, is_composition]
+signatures: |
+  pub fn is_commutative(sig: &Signature) -> bool
+  pub fn is_associative(sig: &Signature) -> bool
+  pub fn is_alternative(sig: &Signature) -> bool
+  pub fn is_flexible(sig: &Signature) -> bool
+  pub fn is_composition(sig: &Signature) -> bool
+summary: "whether the algebra of a signature is commutative, associative, alternative, flexible or a composition algebra, decided exactly on the basis"
+fixture: exact.tsv is_commutative
+formula: "the basis rules of the stub doc of src/properties.rs (associator A(i, j, k) of basis elements; the coefficient rule of N(x y) - N(x) N(y))"
+range_note: "every signature (126 rows each: all 121 signatures of at most 4 levels and 5 of 5 or 6 levels); 1 = true, 0 = false in the fixture"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "the basis rules in Python integers (route S: the identities on 2 to 4 random integer elements with the vector rule), exact.tsv"
+    test: tests/properties.rs
+  - route: X
+    what: "sympy 1.14.0 symbolic expansion of each identity for the named signatures of at most 3 levels"
+    test: tests/properties.rs
+  - route: P
+    what: "associative implies alternative implies flexible; every signature is flexible; is_composition is true for the reals, the complex numbers, the quaternions, the octonions and their split forms, and false for the sedenions; no signature of 2 or more levels is commutative"
+    test: tests/properties.rs
+types: [bool]

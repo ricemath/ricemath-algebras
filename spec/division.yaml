@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: division
+module: division
+status: planned
+row: INVERSE-DIVISION-COMMUTATOR-ASSOCIATOR
+functions: [inverse, div_right, div_left, commutator, associator]
+signatures: |
+  pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn commutator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn associator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], c: &[S], out: &mut [S]) -> Result<(), Error>
+summary: "the inverse a*/N(a) with exponent scaling, a b^-1, b^-1 a, the commutator a b - b a and the associator (a b) c - a (b c)"
+fixture: values.tsv inverse
+formula: "inverse(a) = a* / N(a), computed on a scaled by a power of two; div_right(a, b) = a inverse(b); div_left(a, b) = inverse(b) a; [a, b] = a b - b a; [a, b, c] = (a b) c - a (b c)"
+range_note: "NoValue when a (or b) is 0 or has norm 0, or a result is not finite; the commutator and the associator also for i64 (exact.tsv)"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals of the f32 or f64 inputs, values.tsv and values_f32.tsv; bound k eps scale_i with scale_i = |o_i| (kappa + 1) (inverse; kappa = sum |w_i| a_i^2 / |N(a)|), the sum of |a_i inv_j| (kappa + 2) (quotients), the sums of absolute terms (brackets); exact.tsv for the i64 brackets"
+    test: tests/division.rs
+  - route: X
+    what: "Python complex 1 / z in double for the complex rows"
+    test: tests/division.rs
+  - route: P
+    what: "a inverse(a) = inverse(a) a = 1 within the bound; div_right(a, b) b = a in the alternative algebras; the commutator is 0 in the commutative algebras and antisymmetric; the associator is 0 in the associative algebras and alternating in the alternative ones"
+    test: tests/division.rs
+types: [i64, f32, f64]
