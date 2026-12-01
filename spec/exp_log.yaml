@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: exp_log
+module: exp_log
+status: planned
+row: EXPONENTIAL-LOGARITHM-POWER
+functions: [exp, ln, powf]
+signatures: |
+  pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
+summary: "the exponential, the principal logarithm and the real power of an element of any signature (elliptic, hyperbolic and parabolic vector parts)"
+fixture: values.tsv exp
+formula: "a = r + v, q = N(v): exp(a) = e^r (C + S v) with C = cos t, S = sin t / t (q = t^2 > 0), C = cosh t, S = sinh t / t (q = -t^2 < 0), C = S = 1 (q = 0); ln(a) = ln sqrt(N(a)) + f v with f = atan2(t, r) / t, atanh(t / r) / t or 1 / r; a^p = exp(p ln a)"
+range_note: "ln: NoValue for 0, for a negative real, for q < 0 outside the cone r > t and for q = 0 with r <= 0; NoValue when a result is not finite"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.3.0 at 60 digits of the closed forms (route S: the power series at 90 digits with squaring; exp(ln a) = a; integer powers by repeated products), values.tsv and values_f32.tsv; bound k eps scale_i with the scales of PLAN.md and k from the float mirror (largest mirror error 1.14 units, so k = 16)"
+    test: tests/exp_log.rs
+  - route: X
+    what: "Python cmath exp and log in double for the complex rows"
+    test: tests/exp_log.rs
+  - route: P
+    what: "exp(ln a) = a; ln(exp a) = a for small a; exp(a) exp(-a) = 1; exp of a real is the real exp; exp of a dual number is e^r (1 + b e); powf(a, 2) = a a; powf(a, -1) = inverse"
+    test: tests/exp_log.rs
+types: [f32, f64]

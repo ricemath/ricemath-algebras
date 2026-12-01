@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: split_complex
+module: split_complex
+status: planned
+row: SPLIT-COMPLEX-POLAR-AND-NULL-BASIS
+functions: [split_polar, split_from_polar, to_null_basis, from_null_basis]
+signatures: |
+  pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error>
+  pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error>
+  pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error>
+summary: "the hyperbolic polar form z = rho (cosh phi + j sinh phi) of a split-complex number and the coefficients in the null (idempotent) basis"
+fixture: values.tsv split_polar
+formula: "rho = sqrt((z0 - z1)(z0 + z1)), phi = atanh(z1 / z0) = 0.5 ln_1p(2 z1 / (z0 - z1)) for z0 > |z1|; null basis (z0 + z1, z0 - z1)"
+range_note: "split_polar: NoValue outside the right sector z0 > |z1|; split_from_polar: rho >= 0; to_null_basis exact for i64"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.3.0 at 60 digits (route S: the ln form of atanh and the factored rho), exact rationals for the null basis, values.tsv, values_f32.tsv and exact.tsv; relative bound per component, k from the float mirror"
+    test: tests/split_complex.rs
+  - route: X
+    what: "none: no library on the machine has split-complex numbers; route S and P take its place"
+    test: tests/split_complex.rs
+  - route: P
+    what: "split_from_polar(split_polar(z)) = z; the null basis turns the split-complex product (crate::cd::mul with Signature::SPLIT_COMPLEX) into the component-wise product; from_null_basis(to_null_basis(z)) = z"
+    test: tests/split_complex.rs
+types: [i64, f32, f64]
