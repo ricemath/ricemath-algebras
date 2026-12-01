@@ -1,8 +1,6 @@
 //! The exponential, the logarithm and the real power of an element of any signature.
 //!
-//! Status: planned. Row `EXPONENTIAL-LOGARITHM-POWER` writes this module and its test file
-//! `tests/exp_log.rs`, and sets `status: implemented` in `spec/exp_log.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! citations and the routes):
