@@ -1,8 +1,7 @@
 //! The inverse, the two quotients, the commutator and the associator.
 //!
-//! Status: planned. Row `INVERSE-DIVISION-COMMUTATOR-ASSOCIATOR` writes this module and its test
-//! file `tests/division.rs`, and sets `status: implemented` in `spec/division.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `INVERSE-DIVISION-COMMUTATOR-ASSOCIATOR`; tests in
+//! `tests/division.rs`, specification in `spec/division.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! citations and the routes):
@@ -40,3 +39,178 @@
 //! The naive inverse `a* / N(a)` without the scaling fails the fixture rows `*_big` (the norm
 //! overflows) and `*_small` (it underflows to 0). Exact `i64` rows exist for the commutator and
 //! the associator; every intermediate overflow is `NoValue`.
+
+use crate::cd;
+use crate::error::{check_element, check_out, fit, no_value, overflow};
+use crate::{Error, Float, MAX_DIM, Scalar, Signature};
+
+/// The inverse `a* / N(a)`, computed with power-of-two scaling.
+/// `a` has `sig.dim()` finite coefficients; `out` holds at least that many values.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a` or short `out`, and [`Error::NoValue`]
+/// for a zero element, zero norm or nonfinite intermediate or result.
+///
+/// # Example
+/// ```
+/// use ricemath_algebras::{Signature, division::inverse};
+/// let mut out = [0.0_f64; 2];
+/// inverse(&Signature::COMPLEX, &[2.0, 0.0], &mut out).unwrap();
+/// assert_eq!(out[0].to_bits(), 0.5_f64.to_bits());
+/// ```
+pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_out(out, sig.dim())?;
+    let m = a
+        .iter()
+        .fold(T::ZERO, |m, v| if v.abs() > m { v.abs() } else { m });
+    if m == T::ZERO {
+        return Err(no_value("the element is 0"));
+    }
+    let e = -m.exponent();
+    let mut scaled = [T::ZERO; MAX_DIM];
+    let y = scaled.get_mut(..sig.dim()).ok_or_else(overflow)?;
+    for (v, &ai) in y.iter_mut().zip(a) {
+        *v = ai.scale2(e);
+    }
+    let n = cd::norm(sig, y)?;
+    if n == T::ZERO {
+        return Err(no_value("the norm is 0"));
+    }
+    for (i, (o, &v)) in out.iter_mut().zip(y.iter()).enumerate() {
+        let v = if i == 0 { v } else { fit(v.checked_neg())? };
+        let q = v / n;
+        if !q.is_finite() {
+            return Err(overflow());
+        }
+        let value = q.scale2(e);
+        if !value.is_finite() {
+            return Err(overflow());
+        }
+        *o = value;
+    }
+    Ok(())
+}
+
+/// The right quotient `a inverse(b)`.
+/// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a`, `b` or `out`, checked in that order.
+/// Returns [`Error::NoValue`] if inversion or a checked product fails.
+///
+/// # Example
+/// ```
+/// use ricemath_algebras::{Signature, division::div_right};
+/// let mut out = [0.0_f64];
+/// div_right(&Signature::REAL, &[6.0], &[2.0], &mut out).unwrap();
+/// assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
+/// ```
+pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    check_out(out, sig.dim())?;
+    let mut inv = [T::ZERO; MAX_DIM];
+    let inv = inv.get_mut(..sig.dim()).ok_or_else(overflow)?;
+    inverse(sig, b, inv)?;
+    cd::mul(sig, a, inv, out)
+}
+
+/// The left quotient `inverse(b) a`.
+/// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a`, `b` or `out`, checked in that order.
+/// Returns [`Error::NoValue`] if inversion or a checked product fails.
+///
+/// # Example
+/// ```
+/// use ricemath_algebras::{Signature, division::div_left};
+/// let mut out = [0.0_f64];
+/// div_left(&Signature::REAL, &[6.0], &[2.0], &mut out).unwrap();
+/// assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
+/// ```
+pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    check_out(out, sig.dim())?;
+    let mut inv = [T::ZERO; MAX_DIM];
+    let inv = inv.get_mut(..sig.dim()).ok_or_else(overflow)?;
+    inverse(sig, b, inv)?;
+    cd::mul(sig, inv, a, out)
+}
+
+/// The commutator `a b - b a`.
+/// `a` and `b` have `sig.dim()` valid coefficients; `out` holds at least that many values.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a`, `b` or `out`, checked in that order.
+/// Returns [`Error::NoValue`] if a product, sum or difference overflows or is nonfinite.
+///
+/// # Example
+/// ```
+/// use ricemath_algebras::{Signature, division::commutator};
+/// let mut out = [0_i64; 4];
+/// commutator(&Signature::QUATERNION, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut out).unwrap();
+/// assert_eq!(out, [0, 0, 0, 2]);
+/// ```
+pub fn commutator<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    check_out(out, sig.dim())?;
+    let (mut ab, mut ba) = ([S::ZERO; MAX_DIM], [S::ZERO; MAX_DIM]);
+    cd::mul(sig, a, b, &mut ab)?;
+    cd::mul(sig, b, a, &mut ba)?;
+    for ((o, &x), &y) in out.iter_mut().take(sig.dim()).zip(&ab).zip(&ba) {
+        *o = fit(x.checked_sub(y))?;
+    }
+    Ok(())
+}
+
+/// The associator `(a b) c - a (b c)`.
+/// `a`, `b`, `c` have `sig.dim()` valid coefficients; `out` holds at least that many values.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `a`, `b`, `c` or `out`, checked in that order.
+/// Returns [`Error::NoValue`] if a product, sum or difference overflows or is nonfinite.
+///
+/// # Example
+/// ```
+/// use ricemath_algebras::{Signature, division::associator};
+/// let mut out = [1_i64; 4];
+/// let a = [1, 2, 3, 4];
+/// associator(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
+/// assert_eq!(out, [0; 4]);
+/// ```
+pub fn associator<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    c: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    check_element(sig, "c", c)?;
+    check_out(out, sig.dim())?;
+    let (mut ab, mut bc) = ([S::ZERO; MAX_DIM], [S::ZERO; MAX_DIM]);
+    let (mut left, mut right) = ([S::ZERO; MAX_DIM], [S::ZERO; MAX_DIM]);
+    cd::mul(sig, a, b, &mut ab)?;
+    cd::mul(sig, ab.get(..sig.dim()).ok_or_else(overflow)?, c, &mut left)?;
+    cd::mul(sig, b, c, &mut bc)?;
+    cd::mul(
+        sig,
+        a,
+        bc.get(..sig.dim()).ok_or_else(overflow)?,
+        &mut right,
+    )?;
+    for ((o, &x), &y) in out.iter_mut().take(sig.dim()).zip(&left).zip(&right) {
+        *o = fit(x.checked_sub(y))?;
+    }
+    Ok(())
+}
