@@ -114,10 +114,7 @@ class Exact:
         if any(not I64_MIN <= v <= I64_MAX for v in o) and fn not in {"basis_product"}:
             msg = f"{fn} {case}: o does not fit i64"
             raise SystemExit(msg)
-        if x is None:
-            xs = "-"
-        else:
-            xs = ";".join(fmt_int(t) for t in x)
+        xs = "-" if x is None else ";".join(fmt_int(t) for t in x)
         if x is not None and list(x) != list(o):
             msg = f"{fn} {case}: route X {x} differs from O {o}"
             raise SystemExit(msg)
