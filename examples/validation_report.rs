@@ -264,18 +264,18 @@ fn run() -> io::Result<bool> {
             if j > 0 {
                 write!(out, ", ")?;
             }
-            write!(out, "\"{kind}\": {{\"error_rows\": {}, ", r.error_rows)?;
+            write!(out, "\"{kind}\": {{")?;
             if *kind == "exact" {
                 write!(
                     out,
-                    "\"equal_o\": {}, \"rows\": {}, \"x_rows\": {}",
-                    r.equal_o, r.rows, r.x_rows
+                    "\"equal_o\": {}, \"error_rows\": {}, \"rows\": {}, \"x_rows\": {}",
+                    r.equal_o, r.error_rows, r.rows, r.x_rows
                 )?;
             } else {
                 write!(
                     out,
-                    "\"max_k\": {:.0}, \"rows\": {}, \"worst_o\": {:.3}",
-                    r.max_k, r.rows, r.worst
+                    "\"error_rows\": {}, \"max_k\": {:.0}, \"rows\": {}, \"worst_o\": {:.3}",
+                    r.error_rows, r.max_k, r.rows, r.worst
                 )?;
             }
             write!(out, "}}")?;
