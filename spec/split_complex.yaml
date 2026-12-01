@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: split_complex
 module: split_complex
-status: planned
+status: implemented
 row: SPLIT-COMPLEX-POLAR-AND-NULL-BASIS
 functions: [split_polar, split_from_polar, to_null_basis, from_null_basis]
 signatures: |
