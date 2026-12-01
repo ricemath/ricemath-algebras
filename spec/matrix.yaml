@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: matrix
 module: matrix
-status: planned
+status: implemented
 row: MULTIPLICATION-MATRICES-AND-CROSS-PRODUCT
 functions: [left_mul_matrix, right_mul_matrix, cross7]
 signatures: |
