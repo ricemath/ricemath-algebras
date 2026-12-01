@@ -6,3 +6,4 @@ Read all three specs and implementations; added the four requested sections and 
 Initial doctest run caught an edit-script match in module signature examples; corrected the script to match actual function declarations and regenerated the rustdoc edits.
 All 39 doctests pass. Automated comparison against the original revision confirms rustdoc-only module changes; all 16 functions have ordered sections, root imports and Usage within eight lines. Full gate running.
 Full standard test suite and validation-report comparison passed; the gate is now checking no_std tests and rustdoc warnings.
+Complete: tools/gate.sh exited successfully with GATE GREEN; std and no_std suites, all 39 doctests, rustdoc with warnings as errors, fixture checks, validation report and microcontroller build passed. Only the requested module rustdoc and this required notes file differ from the original revision.
