@@ -54,10 +54,32 @@ impl Signature {
 
     /// The signature of the gammas `g_1, ..., g_m` (`m <= MAX_LEVELS`).
     ///
+    /// # Usage
+    ///
+    /// Construct a split, degenerate or mixed algebra from dimensionless gammas in
+    /// first-doubling order. Supply zero to [`MAX_LEVELS`] (six) values, each -1, 0
+    /// or 1; an empty slice selects the reals. Use [`Self::standard`] when all gammas
+    /// are -1. The slice contains one value per doubling, not per basis element.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] `gammas` when there are more than [`MAX_LEVELS`] values or a
-    /// value is not -1, 0 or 1.
+    /// [`Error::InvalidInput`] names `gammas` when there are more than
+    /// [`MAX_LEVELS`] values or a value is not -1, 0 or 1.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::Signature;
+    /// let sig = Signature::new(&[-1, 1])?;
+    /// assert_eq!(sig, Signature::SPLIT_QUATERNION);
+    /// # Ok::<(), ricemath_algebras::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::standard`]: construct a signature with every gamma -1.
+    /// - [`Self::gammas`]: inspect the active gammas.
+    /// - [`Self::dim`]: get the required number of element coefficients.
     pub fn new(gammas: &[i8]) -> Result<Self, Error> {
         if gammas.len() > MAX_LEVELS {
             return Err(invalid("gammas", "at most MAX_LEVELS (6) values"));
@@ -75,9 +97,31 @@ impl Signature {
     /// The standard algebra of `levels` doublings with every gamma -1 (reals, complex
     /// numbers, quaternions, octonions, sedenions, ...).
     ///
+    /// # Usage
+    ///
+    /// Construct an algebra with every gamma -1 from a dimensionless doubling count
+    /// in `0..=MAX_LEVELS` (zero to six). Zero selects the reals. Use [`Self::new`]
+    /// for split or degenerate gammas. Do not pass the desired dimension here:
+    /// the dimension is `2^levels`, not `levels`.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] `levels` above [`MAX_LEVELS`].
+    /// [`Error::InvalidInput`] names `levels` when it exceeds [`MAX_LEVELS`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::Signature;
+    /// let sig = Signature::standard(3)?;
+    /// assert_eq!(sig, Signature::OCTONION);
+    /// # Ok::<(), ricemath_algebras::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::new`]: choose each gamma explicitly.
+    /// - [`Self::levels`]: inspect the doubling count.
+    /// - [`Self::dim`]: obtain the corresponding dimension.
     pub fn standard(levels: usize) -> Result<Self, Error> {
         if levels > MAX_LEVELS {
             return Err(invalid("levels", "at most MAX_LEVELS (6)"));
@@ -90,18 +134,79 @@ impl Signature {
     }
 
     /// The gammas, from the first doubling up.
+    ///
+    /// # Usage
+    ///
+    /// Inspect the dimensionless gammas of any validated signature, in doubling
+    /// order. The returned slice has [`Self::levels`] entries, each -1, 0 or 1;
+    /// it is empty for the reals. Use [`Self::dim`] for element slice lengths.
+    /// Do not treat the gammas as the coefficients of an algebra element.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::Signature;
+    /// assert_eq!(Signature::SPLIT_QUATERNION.gammas(), &[-1, 1]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::new`]: construct a signature from these parameters.
+    /// - [`Self::levels`]: count the active gammas.
+    /// - [`Self::dim`]: count the basis elements instead.
     #[must_use]
     pub fn gammas(&self) -> &[i8] {
         self.gammas.get(..self.levels).unwrap_or(&[])
     }
 
     /// The number of doublings.
+    ///
+    /// # Usage
+    ///
+    /// Read the dimensionless doubling count of any validated signature, in
+    /// `0..=MAX_LEVELS` (zero to six). Use [`Self::dim`] for element slice lengths;
+    /// levels count doublings, not coefficients. The reals have zero levels.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::Signature;
+    /// assert_eq!(Signature::OCTONION.levels(), 3);
+    /// assert_eq!(Signature::REAL.levels(), 0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::dim`]: dimension after these doublings.
+    /// - [`Self::gammas`]: parameters for the individual doublings.
+    /// - [`Self::standard`]: construct an algebra from a doubling count.
     #[must_use]
     pub fn levels(&self) -> usize {
         self.levels
     }
 
     /// The dimension `2^levels`.
+    ///
+    /// # Usage
+    ///
+    /// Get the number of basis coefficients needed for an element slice. For any
+    /// validated signature this dimensionless count is `2^levels`, from 1 through
+    /// [`MAX_DIM`] (64). Use [`Self::levels`] for the doubling count instead.
+    /// Do not allocate a zero-length element for the reals: their dimension is 1.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::Signature;
+    /// assert_eq!(Signature::OCTONION.dim(), 8);
+    /// assert_eq!(Signature::REAL.dim(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::levels`]: doubling count rather than basis size.
+    /// - [`Self::gammas`]: signature parameters.
+    /// - [`mul`](crate::mul): multiplies element slices of this length.
     #[must_use]
     pub fn dim(&self) -> usize {
         1 << self.levels
