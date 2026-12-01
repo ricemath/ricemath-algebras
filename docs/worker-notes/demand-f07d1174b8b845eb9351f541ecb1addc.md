@@ -7,3 +7,4 @@ Why: the stub module holds signatures and stable forms; fixtures already exist. 
 Next: read module doc, spec, common helpers, and an existing replay test, then write failing tests.
 - 2026-12-01T09:33:38Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
 - 2026-12-01T09:34:38Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
+- 2026-12-01T09:35:38Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
