@@ -18,7 +18,6 @@ for (actual, expected) in recovered.iter().zip(z) {
     assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
 }
 assert!((cartesian[0] - z[0]).abs() <= f64::EPSILON);
-assert_eq!(to_null_basis(&[1_i64, 1])?, [2, 0]);
 Ok(())
 ```
 

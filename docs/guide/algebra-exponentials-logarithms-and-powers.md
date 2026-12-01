@@ -10,9 +10,7 @@ Use the [README dependency](../../README.md#install-and-multiply-quaternions); t
 use ricemath_algebras::{Signature, exp, ln, powf};
 let sig = Signature::DUAL;
 let a = [1.0_f64, 1.0]; // Dimensionless: 1 + epsilon, epsilon squared is zero.
-let mut logarithm = [0.0_f64; 2];
-let mut recovered = [0.0_f64; 2];
-let mut square = [0.0_f64; 2];
+let [mut logarithm, mut recovered, mut square] = [[0.0_f64; 2]; 3];
 ln(&sig, &a, &mut logarithm)?;
 exp(&sig, &logarithm, &mut recovered)?;
 powf(&sig, &a, 2.0, &mut square)?;
