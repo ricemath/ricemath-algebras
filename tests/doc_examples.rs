@@ -1,4 +1,4 @@
-//! Runnable README examples and coverage of the crate-root function index.
+//! Runnable README and how-to examples, with documentation coverage checks.
 #[cfg(test)]
 mod common;
 
@@ -62,4 +62,31 @@ fn readme_rust_blocks_have_runnable_copies() {
         count += 1;
     }
     assert_eq!(count, 1);
+}
+
+#[test]
+fn guide_pages_have_sections_and_runnable_blocks() {
+    // Given the five guide pages, when inspected, then sections and runnable copies exist.
+    let pages = [
+        include_str!("../docs/guide/cayley-dickson-products-and-norms.md"),
+        include_str!("../docs/guide/check-algebra-properties.md"),
+        include_str!("../docs/guide/algebra-inverses-and-quotients.md"),
+        include_str!("../docs/guide/algebra-exponentials-logarithms-and-powers.md"),
+        include_str!("../docs/guide/split-complex-polar-and-null-coordinates.md"),
+    ];
+    let source: Vec<_> = include_str!("doc_examples.rs").lines().map(str::trim).collect();
+    for page in pages {
+        for section in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(section), "missing {section}");
+        }
+        assert!(page.lines().count() <= 70);
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1);
+        for tail in blocks {
+            let (body, _) = tail.split_once("```").expect("closed Rust block");
+            let lines: Vec<_> = body.lines().map(str::trim).collect();
+            assert!(!lines.is_empty());
+            assert!(source.windows(lines.len()).any(|window| window == lines));
+        }
+    }
 }
