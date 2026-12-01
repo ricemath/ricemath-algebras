@@ -1,11 +1,8 @@
 # PLAN: ricemath-algebras
 
-Status 2026-12-01: repository seeded (shared API: the scalar traits, the signature type, the error
-type and input checks; the module `cd` with the basis product, the product, the conjugate and the
-norm, with tests; oracle and fixtures of every planned function; stubs and specs; lint standard v1;
-gate). The rows below are drafted for the SkyBuild project of this repository; a row key is written
-here by its tail (the service adds the project prefix `ALGEBRAS-`). Nothing is published. Plan
-source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-8;
+Status 2026-12-01: 0.1.0 ready for the owner's publish. All 36 functions, their tests,
+root re-exports, the validation report and release documents are complete. Nothing is published.
+Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-8;
 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
 ## Why this crate is still worth it (the overlap notes of DISC-8)
@@ -149,18 +146,18 @@ used. The owner then decides on a new generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `cd` (4 functions), oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| ALGEBRA-PROPERTIES | `properties`: 5 functions | - |
-| INVERSE-DIVISION-COMMUTATOR-ASSOCIATOR | `division`: 5 functions | - |
-| EXPONENTIAL-LOGARITHM-POWER | `exp_log`: 3 functions | - |
-| SPLIT-COMPLEX-POLAR-AND-NULL-BASIS | `split_complex`: 4 functions | - |
-| SPLIT-QUATERNION-MATRIX-FORM | `split_quaternion`: 3 functions | - |
-| DUAL-NUMBER-FUNCTIONS | `dual`: 9 functions | - |
-| MULTIPLICATION-MATRICES-AND-CROSS-PRODUCT | `matrix`: 3 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `cd` (4 functions), oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| ALGEBRA-PROPERTIES | `properties`: 5 functions | - | done |
+| INVERSE-DIVISION-COMMUTATOR-ASSOCIATOR | `division`: 5 functions | - | done |
+| EXPONENTIAL-LOGARITHM-POWER | `exp_log`: 3 functions | - | done |
+| SPLIT-COMPLEX-POLAR-AND-NULL-BASIS | `split_complex`: 4 functions | - | done |
+| SPLIT-QUATERNION-MATRIX-FORM | `split_quaternion`: 3 functions | - | done |
+| DUAL-NUMBER-FUNCTIONS | `dual`: 9 functions | - | done |
+| MULTIPLICATION-MATRICES-AND-CROSS-PRODUCT | `matrix`: 3 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows run in parallel with disjoint file sets. They call only the public API, the seed functions
