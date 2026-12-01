@@ -61,9 +61,19 @@ pub use error::Error;
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level exports of the release functions.
 pub use cd::{basis_product, conj, mul, norm};
+pub use division::{associator, commutator, div_left, div_right, inverse};
+pub use dual::{
+    dual_atan, dual_cos, dual_cosh, dual_powf, dual_sin, dual_sinh, dual_sqrt, dual_tan, dual_tanh,
+};
+pub use exp_log::{exp, ln, powf};
+pub use matrix::{cross7, left_mul_matrix, right_mul_matrix};
+pub use properties::{is_alternative, is_associative, is_commutative, is_composition, is_flexible};
+pub use split_complex::{from_null_basis, split_from_polar, split_polar, to_null_basis};
+pub use split_quaternion::{
+    split_quaternion_from_matrix, split_quaternion_kind, split_quaternion_to_matrix,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
