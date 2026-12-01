@@ -19,10 +19,14 @@ import random
 import sys
 from fractions import Fraction
 
-import mpmath
-import numpy as np
-import scipy
-import sympy
+try:
+    import mpmath
+    import numpy as np
+    import scipy
+    import sympy
+except ImportError as exc:
+    msg = "fixture generation requires mpmath, numpy, scipy and sympy"
+    raise SystemExit(msg) from exc
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -97,14 +101,23 @@ class Exact:
 
     def add(self, fn, case, sig, args, o=None, error="-", x=None):
         """Add one row; o and x are lists of integers (or None for an error row)."""
+        if args is None:
+            msg = f"{fn} {case}: arguments are missing"
+            raise SystemExit(msg)
         a = "|".join(";".join(fmt_int(t) for t in g) if g else "-" for g in args) or "-"
         if error != "-":
             self.rows.append([fn, case, sig, a, error, "-", "-"])
             return
+        if o is None:
+            msg = f"{fn} {case}: exact result is missing"
+            raise SystemExit(msg)
         if any(not I64_MIN <= v <= I64_MAX for v in o) and fn not in {"basis_product"}:
             msg = f"{fn} {case}: o does not fit i64"
             raise SystemExit(msg)
-        xs = "-" if x is None else ";".join(fmt_int(t) for t in x)
+        if x is None:
+            xs = "-"
+        else:
+            xs = ";".join(fmt_int(t) for t in x)
         if x is not None and list(x) != list(o):
             msg = f"{fn} {case}: route X {x} differs from O {o}"
             raise SystemExit(msg)
