@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-algebras"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Cayley-Dickson algebras from one rule: complex numbers, quaternions, octonions, sedenions and their split and dual forms; product, conjugate, norm, inverse, exp, ln, algebra properties; exact i64 and f32/f64; no_std, no allocation."
