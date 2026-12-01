@@ -1,7 +1,6 @@
 # Multiply Cayley-Dickson elements and compute norms
 
-Multiply quaternions, octonions and other Cayley-Dickson elements with `mul`, and compute their quadratic norm with `norm`; coefficients and results are dimensionless (unit `1`).
-`conj` negates the non-real coefficients; `basis_product` returns a basis product's sign and index.
+Multiply quaternions, octonions and other Cayley-Dickson elements with `mul`, and compute their quadratic norm with `norm`; coefficients and results are dimensionless (unit `1`). `conj` negates the non-real coefficients; `basis_product` returns a basis product's sign and index.
 
 ## Multiply quaternion basis elements
 
@@ -35,14 +34,11 @@ Ok(())
 
 ## Errors
 
-Propagate errors with `?`, as above, or match `Error::InvalidInput { .. }` to correct an input.
-`Error::NoValue { .. }` means checked arithmetic overflowed, including an intermediate result; reduce magnitudes or reconsider the coefficient type.
-Do not use output contents after an error. Include a fallback arm when matching the non-exhaustive `Error` enum.
+Propagate errors with `?`, as above, or match `Error::InvalidInput { .. }` to correct an input. `Error::NoValue { .. }` means checked arithmetic overflowed, including an intermediate result; reduce magnitudes or reconsider the coefficient type. Do not use output contents after an error. Include a fallback arm when matching the non-exhaustive `Error` enum.
 
 ## Accuracy
 
-The [report](../validation-report.json) records exact equality for 285 successful `basis_product` rows and 52 each for `mul`, `conj` and `norm`.
-Worst float errors, in units of `epsilon * scale`, are:
+The [report](../validation-report.json) records exact equality for 285 successful `basis_product` rows and 52 each for `mul`, `conj` and `norm`. Worst float errors, in units of `epsilon * scale`, are:
 
 | Function | f32 | f64 |
 |---|---:|---:|
@@ -53,9 +49,7 @@ These are fixture measurements, not global error guarantees. The bound is `abs(r
 
 ## Pitfalls
 
-The quadratic norm is not a Euclidean length: split elements can have zero or negative norm.
-Multiplication order and parentheses can matter. `f32` has less precision and range than `f64`; finite inputs can still overflow during arithmetic.
-The definitions and ranges are in [spec/cd.yaml](../../spec/cd.yaml).
+The quadratic norm is not a Euclidean length: split elements can have zero or negative norm. Multiplication order and parentheses can matter. `f32` has less precision and range than `f64`; finite inputs can still overflow during arithmetic. The definitions and ranges are in [spec/cd.yaml](../../spec/cd.yaml).
 
 ## Related
 

@@ -1,7 +1,6 @@
 # Convert split-complex numbers to hyperbolic polar and null coordinates
 
-Convert a split-complex number `z0 + j z1`, with `j` squared equal to 1, to hyperbolic polar form or the null (idempotent) basis; coefficients and radius are dimensionless (unit `1`), and the hyperbolic angle is in radians (`rad`).
-`split_polar` covers the right sector; the null basis also represents boundary elements.
+Convert a split-complex number `z0 + j z1`, with `j` squared equal to 1, to hyperbolic polar form or the null (idempotent) basis; coefficients and radius are dimensionless (unit `1`), and the hyperbolic angle is in radians (`rad`). `split_polar` covers the right sector; the null basis also represents boundary elements.
 
 ## Convert coordinates and recover the coefficients
 
@@ -37,9 +36,7 @@ The array lengths are fixed by the API. Polar conversion and `from_null_basis` a
 
 ## Errors
 
-Use `?` to propagate errors. For `NoValue` outside the right sector, keep Cartesian or null coordinates instead of requesting a polar angle.
-`NoValue` also covers overflow in sums, differences or hyperbolic functions; finite inputs do not guarantee a finite result.
-Match errors with a fallback arm because `Error` is non-exhaustive.
+Use `?` to propagate errors. For `NoValue` outside the right sector, keep Cartesian or null coordinates instead of requesting a polar angle. `NoValue` also covers overflow in sums, differences or hyperbolic functions; finite inputs do not guarantee a finite result. Match errors with a fallback arm because `Error` is non-exhaustive.
 
 ## Accuracy
 
@@ -55,9 +52,7 @@ All have maximum fixture factor `k = 16`; `to_null_basis` also has 8 successful 
 
 ## Pitfalls
 
-The null coordinates are `[z0 + z1, z0 - z1]`; recover with the half-sum and half-difference.
-They are coefficients of the idempotent basis, not ordinary Cartesian coordinates.
-Near `z0 = abs(z1)`, `f32` rounding can erase a small difference or put the input on the excluded boundary. Do not substitute a circular angle or degrees for `phi`. See [the spec](../../spec/split_complex.yaml).
+The null coordinates are `[z0 + z1, z0 - z1]`; recover with the half-sum and half-difference. They are coefficients of the idempotent basis, not ordinary Cartesian coordinates. Near `z0 = abs(z1)`, `f32` rounding can erase a small difference or put the input on the excluded boundary. Do not substitute a circular angle or degrees for `phi`. See [the spec](../../spec/split_complex.yaml).
 
 ## Related
 

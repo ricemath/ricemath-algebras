@@ -1,7 +1,6 @@
 # Compute algebra inverses, quotients, commutators and associators
 
-Compute a quaternion or Cayley-Dickson inverse as `a* / N(a)`, and choose right or left quotients explicitly; coefficients and results are dimensionless (unit `1`).
-`commutator` computes `a b - b a`; `associator` computes `(a b) c - a (b c)`.
+Compute a quaternion or Cayley-Dickson inverse as `a* / N(a)`, and choose right or left quotients explicitly; coefficients and results are dimensionless (unit `1`). `commutator` computes `a b - b a`; `associator` computes `(a b) c - a (b c)`.
 
 ## Divide quaternion basis elements in both orders
 
@@ -36,9 +35,7 @@ Ok(())
 
 ## Errors
 
-Use `?` to propagate errors, or handle a zero-norm divisor before retrying.
-`InvalidInput` identifies malformed inputs; `NoValue` also covers integer overflow and nonfinite intermediate or final results.
-A nonzero element can have zero norm. Discard output after an error; use a fallback arm when matching the non-exhaustive enum.
+Use `?` to propagate errors, or handle a zero-norm divisor before retrying. `InvalidInput` identifies malformed inputs; `NoValue` also covers integer overflow and nonfinite intermediate or final results. A nonzero element can have zero norm. Discard output after an error; use a fallback arm when matching the non-exhaustive enum.
 
 ## Accuracy
 
@@ -55,9 +52,7 @@ The last two also have 26 successful exact rows each. Fixture bounds are `k * ep
 
 ## Pitfalls
 
-`div_right(a, b)` means `a inverse(b)`; `div_left(a, b)` means `inverse(b) a`.
-Cancellation laws require algebraic hypotheses: do not assume associativity for octonions or cancellation from a nonzero norm in every higher algebra.
-Scaling protects the inverse from extreme magnitudes, but `f32` still has less range and precision; near-null divisors are ill-conditioned. See [the spec](../../spec/division.yaml).
+`div_right(a, b)` means `a inverse(b)`; `div_left(a, b)` means `inverse(b) a`. Cancellation laws require algebraic hypotheses: do not assume associativity for octonions or cancellation from a nonzero norm in every higher algebra. Scaling protects the inverse from extreme magnitudes, but `f32` still has less range and precision; near-null divisors are ill-conditioned. See [the spec](../../spec/division.yaml).
 
 ## Related
 
