@@ -7,6 +7,7 @@ Why: the stub module holds signatures and stable forms; fixtures already exist. 
 Next: read module doc, spec, common helpers, and an existing replay test, then write failing tests.
 Read dual.rs, spec/dual.yaml, common replay helpers, cd::mul, Float, and the fixture rows. Stable forms are in the module doc; route P uses cd::mul on Signature::DUAL.
 Writing tests/dual.rs and src/dual.rs next, then spec status, then cargo test and the gate.
+Wrote src/dual.rs (stable forms, checked ops), tests/dual.rs (replay counts and route P), and set spec status to implemented. Next: rustfmt, cargo test --test dual, clippy.
 - 2026-12-01T09:33:38Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
 - 2026-12-01T09:34:38Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
 - 2026-12-01T09:35:38Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
