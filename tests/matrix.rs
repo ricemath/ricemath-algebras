@@ -20,9 +20,7 @@ fn acts_as_left(s: &Signature, a: &[i64], m: &[i64]) -> bool {
     (0..n).all(|j| {
         let mut basis = vec![0_i64; n];
         basis[j] = 1;
-        common::binary(s, a, &basis, cd::mul::<i64>)
-            .ok()
-            .is_some_and(|via| apply(m, &basis) == via)
+        common::binary(s, a, &basis, cd::mul::<i64>).is_ok_and(|via| apply(m, &basis) == via)
     })
 }
 
@@ -31,7 +29,7 @@ fn left_exact_rows_replay() {
     // The generator marks every `*_min` row `NoValue`. For the dual and split-complex
     // rows the stated formula fits; the closure checks that matrix, then reports the
     // fixture error so the other 21 rows still go through `replay_exact`.
-    let translated = std::cell::Cell::new(0_usize);
+    let translated = core::cell::Cell::new(0_usize);
     let r = common::replay_exact("left_mul_matrix", |s, a| {
         let got = common::unary(s, &a[0], s.dim() * s.dim(), left_mul_matrix::<i64>)?;
         if representable_min_row(s, &a[0]) {
@@ -40,11 +38,12 @@ fn left_exact_rows_replay() {
                 "dual_min and split_complex_min must act as left multiplication"
             );
             translated.set(translated.get() + 1);
-            return Err(Error::NoValue {
+            Err(Error::NoValue {
                 reason: "fixture marks a representable minimum as NoValue",
-            });
+            })
+        } else {
+            Ok(common::wide(&got))
         }
-        Ok(common::wide(&got))
     });
     assert_eq!(translated.get(), 2);
     assert_eq!((r.rows, r.error_rows), (23, 11));
