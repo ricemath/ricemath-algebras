@@ -19,9 +19,15 @@ let mut conjugate = [0_i64; 4];
 conj(&sig, &product, &mut conjugate)?;
 assert_eq!(basis_product(&sig, 1, 2)?, (1, 3));
 assert_eq!(product, [0, 0, 0, 1]);
-println!("i j = {product:?}; conjugate = {conjugate:?}; N = {}", norm(&sig, &product)?);
+println!(
+    "i j = {product:?}; conjugate = {conjugate:?}; N = {}",
+    norm(&sig, &product)?
+);
 assert_eq!(norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?, 0);
-assert!(matches!(norm(&Signature::REAL, &[i64::MAX]), Err(Error::NoValue { .. })));
+assert!(matches!(
+    norm(&Signature::REAL, &[i64::MAX]),
+    Err(Error::NoValue { .. })
+));
 Ok(())
 ```
 
@@ -50,7 +56,6 @@ Worst float errors, in units of `epsilon * scale`, are:
 | `mul` | 1.175 | 1.255 |
 | `conj` | 0.000 | 0.000 |
 | `norm` | 1.157 | 0.972 |
-
 These are fixture measurements, not global error guarantees. The bound is `abs(result - O) <= k * epsilon * scale`; [PLAN](../../PLAN.md#tolerances) defines the term-sum scales and per-function factors.
 
 ## Pitfalls

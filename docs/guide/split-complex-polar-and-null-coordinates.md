@@ -21,7 +21,10 @@ for (actual, expected) in recovered.iter().zip(z) {
 }
 assert!((cartesian[0] - z[0]).abs() <= f64::EPSILON);
 assert_eq!(to_null_basis(&[1_i64, 1])?, [2, 0]);
-assert!(matches!(split_polar(&[1.0_f64, 1.0]), Err(Error::NoValue { .. })));
+assert!(matches!(
+    split_polar(&[1.0_f64, 1.0]),
+    Err(Error::NoValue { .. })
+));
 Ok(())
 ```
 
@@ -53,7 +56,6 @@ The [report](../validation-report.json) gives worst errors in units of `epsilon 
 | `split_from_polar` | 0.859 | 0.977 |
 | `to_null_basis` | 0.000 | 0.000 |
 | `from_null_basis` | 0.273 | 0.000 |
-
 All have maximum fixture factor `k = 16`; `to_null_basis` also has 8 successful exact rows. [PLAN](../../PLAN.md#tolerances) uses relative scales for polar functions and term-sum scales for null conversions, with a smallest-normal floor. Fixture measurements are not global error guarantees.
 
 ## Pitfalls
