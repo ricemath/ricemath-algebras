@@ -52,19 +52,25 @@ fn associator(sig: &Signature, i: usize, j: usize, k: usize) -> i32 {
 
 /// Whether `x y = y x` for all elements of the algebra of `sig`.
 ///
-/// Accepts every valid signature. Compares the exact basis product signs.
+/// # Usage
 ///
-/// # Errors
+/// Decide whether factors may be swapped for every element, rather than checking
+/// one pair. Accepts every validated signature, from zero to six doublings; there
+/// are no units or floating-point tolerances. Do not infer associativity from
+/// commutativity; use [`is_associative`] to check regrouping.
 ///
-/// Cannot fail: the signature is already validated.
-///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, properties::is_commutative};
+/// use ricemath_algebras::{Signature, is_commutative};
 /// assert!(is_commutative(&Signature::COMPLEX));
 /// assert!(!is_commutative(&Signature::QUATERNION));
 /// ```
+///
+/// # See also
+///
+/// - [`is_associative`]: whether products may be regrouped.
+/// - [`commutator`](crate::commutator): measures noncommutativity for particular elements.
 #[must_use]
 pub fn is_commutative(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -79,19 +85,25 @@ pub fn is_commutative(sig: &Signature) -> bool {
 
 /// Whether `(x y) z = x (y z)` for all elements of the algebra of `sig`.
 ///
-/// Accepts every valid signature. Checks that every basis associator is zero.
+/// # Usage
 ///
-/// # Errors
+/// Decide whether products may be regrouped for every element. Accepts every
+/// validated signature, from zero to six doublings; the check is exact and unitless.
+/// Use [`is_alternative`] if only the repeated-factor identities are needed.
+/// Do not treat a successful check on a single triple as proof for the algebra.
 ///
-/// Cannot fail: the integer coefficients are bounded by 2 in absolute value.
-///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, properties::is_associative};
+/// use ricemath_algebras::{Signature, is_associative};
 /// assert!(is_associative(&Signature::QUATERNION));
 /// assert!(!is_associative(&Signature::OCTONION));
 /// ```
+///
+/// # See also
+///
+/// - [`is_alternative`]: weaker identities with repeated factors.
+/// - [`associator`](crate::associator): measures regrouping failure for a particular triple.
 #[must_use]
 pub fn is_associative(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -108,19 +120,25 @@ pub fn is_associative(sig: &Signature) -> bool {
 
 /// Whether `(x x) y = x (x y)` and `y (x x) = (y x) x` for all elements of `sig`.
 ///
-/// Accepts every valid signature. Checks both linearized alternative identities on the basis.
+/// # Usage
 ///
-/// # Errors
+/// Check both repeated-factor associativity identities for the whole algebra.
+/// Accepts every validated signature, from zero to six doublings; the check is
+/// exact and unitless. Use [`is_associative`] for unrestricted regrouping.
+/// Do not assume an alternative algebra is associative, as the octonions show.
 ///
-/// Cannot fail: the integer sums are bounded by 4 in absolute value.
-///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, properties::is_alternative};
+/// use ricemath_algebras::{Signature, is_alternative};
 /// assert!(is_alternative(&Signature::OCTONION));
 /// assert!(!is_alternative(&Signature::SEDENION));
 /// ```
+///
+/// # See also
+///
+/// - [`is_associative`]: stronger identity for all triples.
+/// - [`is_flexible`]: checks only the repeated outer-factor identity.
 #[must_use]
 pub fn is_alternative(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -139,18 +157,24 @@ pub fn is_alternative(sig: &Signature) -> bool {
 
 /// Whether `(x y) x = x (y x)` for all elements of the algebra of `sig`.
 ///
-/// Accepts every valid signature. Checks the linearized flexible identity on the basis.
+/// # Usage
 ///
-/// # Errors
+/// Check the repeated outer-factor identity for every element. Accepts every
+/// validated signature, from zero to six doublings; the check is exact and unitless.
+/// Use [`is_alternative`] for both alternative identities. Flexibility alone does
+/// not permit unrestricted regrouping, even when it holds for the sedenions.
 ///
-/// Cannot fail: the integer sums are bounded by 4 in absolute value.
-///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, properties::is_flexible};
+/// use ricemath_algebras::{Signature, is_flexible};
 /// assert!(is_flexible(&Signature::SEDENION));
 /// ```
+///
+/// # See also
+///
+/// - [`is_alternative`]: stronger repeated-factor identities.
+/// - [`is_associative`]: unrestricted regrouping.
 #[must_use]
 pub fn is_flexible(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -167,20 +191,25 @@ pub fn is_flexible(sig: &Signature) -> bool {
 
 /// Whether `N(x y) = N(x) N(y)` for all elements of the algebra of `sig`.
 ///
-/// Accepts every valid signature, including degenerate norms. Checks the square and cross
-/// coefficients of the norm identity exactly, without requiring a nondegenerate norm.
+/// # Usage
 ///
-/// # Errors
+/// Check multiplicativity of the quadratic norm for the whole algebra. Accepts
+/// every validated signature, from zero to six doublings; the check is exact and
+/// unitless. Degenerate norms are accepted: true does not imply a positive or
+/// nondegenerate norm. Use [`norm`](crate::norm) to evaluate one element instead.
 ///
-/// Cannot fail: signs and weights are in {-1, 0, 1}, and sums are bounded by 2.
-///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, properties::is_composition};
+/// use ricemath_algebras::{Signature, is_composition};
 /// assert!(is_composition(&Signature::SPLIT_OCTONION));
 /// assert!(!is_composition(&Signature::SEDENION));
 /// ```
+///
+/// # See also
+///
+/// - [`norm`](crate::norm): evaluates the quadratic norm of one element.
+/// - [`is_alternative`]: checks product identities instead of the norm identity.
 #[must_use]
 pub fn is_composition(sig: &Signature) -> bool {
     let n = sig.dim();
