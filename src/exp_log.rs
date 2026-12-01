@@ -71,6 +71,22 @@ fn vector_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<T, Error> {
     Ok(q)
 }
 
+// Compare the two sides of N(a) > 0 before cancellation in the vector sum.
+// In a hyperbolic plane this is the same cone condition as r > sqrt(-q).
+fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Error> {
+    let (mut positive, mut negative) = (T::ZERO, T::ZERO);
+    for (i, &x) in a.iter().enumerate() {
+        let u = finite(x.scale2(-e))?;
+        let square = fit(u.checked_mul(u))?;
+        match sig.weight(i) {
+            1 => positive = fit(positive.checked_add(square))?,
+            -1 => negative = fit(negative.checked_add(square))?,
+            _ => {}
+        }
+    }
+    Ok(positive > negative)
+}
+
 /// Computes `exp(r + v) = exp(r) (C + S v)` using the sign of `N(v)`.
 ///
 /// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
@@ -162,7 +178,7 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
         )
     } else if q < T::ZERO {
         let t = finite(fit(q.checked_neg())?.sqrt())?;
-        if r <= t {
+        if r <= t || !positive_norm(sig, a, e)? {
             return Err(no_value("outside the logarithm cone"));
         }
         let minus = finite(fit(r.checked_sub(t))?.ln())?;

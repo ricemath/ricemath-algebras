@@ -139,3 +139,19 @@ fn argument_order_and_output_tail() -> Result<(), Error> {
     assert_eq!(out[2].to_bits(), 7.0_f64.to_bits());
     Ok(())
 }
+
+#[test]
+fn hyperbolic_null_boundary() {
+    for a in [1.0e-30_f32, 1.0, 1.0e30] {
+        assert!(matches!(
+            ln(&Signature::SPLIT_OCTONION, &[a; 8], &mut [0.0; 8]),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    for a in [1.0e-200_f64, 1.0, 1.0e200] {
+        assert!(matches!(
+            ln(&Signature::SPLIT_OCTONION, &[a; 8], &mut [0.0; 8]),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
