@@ -23,7 +23,10 @@ println!("inverse(j) = {inv:?}; i inverse(j) = {right:?}; inverse(j) i = {left:?
 assert!((right[3] + 1.0).abs() <= f64::EPSILON);
 assert!((left[3] - 1.0).abs() <= f64::EPSILON);
 let mut out = [0.0_f64; 2];
-assert!(matches!(inverse(&Signature::SPLIT_COMPLEX, &[1.0, 1.0], &mut out), Err(Error::NoValue { .. })));
+assert!(matches!(
+    inverse(&Signature::SPLIT_COMPLEX, &[1.0, 1.0], &mut out),
+    Err(Error::NoValue { .. })
+));
 Ok(())
 ```
 
@@ -35,7 +38,6 @@ Ok(())
 | `a`, `b`, `c` | 1 | Exactly `sig.dim()` coefficients, finite for floats | `InvalidInput` |
 | Inverse operand / divisor | 1 | Nonzero norm; `f32` or `f64` | Zero norm: `NoValue` |
 | `out` | 1 | Capacity at least `sig.dim()` | `InvalidInput` |
-
 `commutator` and `associator` also accept `i64`; division requires floating-point coefficients.
 
 ## Errors
@@ -55,7 +57,6 @@ The [report](../validation-report.json) gives these worst errors in units of `ep
 | `div_left` | 0.377 | 0.513 |
 | `commutator` | 0.916 | 0.871 |
 | `associator` | 0.560 | 0.499 |
-
 The last two also have 26 successful exact rows each. Fixture bounds are `k * epsilon * scale`, not uniform relative errors; [PLAN](../../PLAN.md#tolerances) defines conditioning and term-sum scales. Inverse fixture rows exclude condition numbers above 64.
 
 ## Pitfalls

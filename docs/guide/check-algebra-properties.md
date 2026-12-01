@@ -9,10 +9,17 @@ Use the local dependency from the [README](../../README.md#install-and-multiply-
 This block is a function body returning `Result<(), ricemath_algebras::Error>`.
 
 ```rust
-use ricemath_algebras::{Signature, is_alternative, is_associative, is_commutative, is_composition, is_flexible};
+use ricemath_algebras::{
+    Signature, is_alternative, is_associative, is_commutative, is_composition, is_flexible,
+};
 let sig = Signature::OCTONION; // Dimensionless signature, no numeric coefficients.
-let laws = [is_commutative(&sig), is_associative(&sig), is_alternative(&sig),
-    is_flexible(&sig), is_composition(&sig)];
+let laws = [
+    is_commutative(&sig),
+    is_associative(&sig),
+    is_alternative(&sig),
+    is_flexible(&sig),
+    is_composition(&sig),
+];
 println!("commutative, associative, alternative, flexible, composition: {laws:?}");
 assert_eq!(laws, [false, false, true, true, true]);
 assert!(!is_composition(&Signature::SEDENION));

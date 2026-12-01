@@ -21,7 +21,10 @@ powf(&sig, &a, 2.0, &mut square)?;
 println!("ln(a) = {logarithm:?}; exp(ln(a)) = {recovered:?}; a^2 = {square:?}");
 assert!((recovered[0] - a[0]).abs() <= f64::EPSILON);
 assert!((square[1] - 2.0).abs() <= f64::EPSILON);
-assert!(matches!(ln(&sig, &[0.0, 1.0], &mut logarithm), Err(Error::NoValue { .. })));
+assert!(matches!(
+    ln(&sig, &[0.0, 1.0], &mut logarithm),
+    Err(Error::NoValue { .. })
+));
 Ok(())
 ```
 
@@ -53,7 +56,6 @@ The [report](../validation-report.json) records these worst errors in units of `
 | `exp` | 0.587 | 1.036 |
 | `ln` | 1.005 | 1.318 |
 | `powf` | 0.593 | 0.668 |
-
 All three have maximum fixture factor `k = 16`. Bounds are `k * epsilon * scale`; [PLAN](../../PLAN.md#tolerances) defines the different scales. These fixture results are not global accuracy guarantees.
 
 ## Pitfalls
