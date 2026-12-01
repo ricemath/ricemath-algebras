@@ -184,3 +184,18 @@ fn float_inputs_and_overflow() {
     float_properties::<f32>();
     float_properties::<f64>();
 }
+
+#[test]
+fn minimum_integer_requires_overflow_only_when_negated() {
+    for f in [left_mul_matrix::<i64>, right_mul_matrix::<i64>] {
+        for s in [Signature::DUAL, Signature::SPLIT_COMPLEX] {
+            let mut out = [0; 4];
+            f(&s, &[0, i64::MIN], &mut out).unwrap();
+            assert_eq!(apply(&out, &[1, 0]), [0, i64::MIN]);
+        }
+        assert!(matches!(
+            f(&Signature::COMPLEX, &[0, i64::MIN], &mut [0; 4]),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
