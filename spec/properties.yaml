@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: properties
 module: properties
-status: planned
+status: implemented
 row: ALGEBRA-PROPERTIES
 functions: [is_commutative, is_associative, is_alternative, is_flexible, is_composition]
 signatures: |
