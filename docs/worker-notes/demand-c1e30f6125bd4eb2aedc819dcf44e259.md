@@ -3,3 +3,4 @@ Read PLAN.md, AGENTS.md and provenance before editing release metadata and docum
 Populate the README from the existing validation report and specification ranges.
 Verify package contents and run the declared gate; leave publishing and tagging to the owner.
 Confirmed all 36 report entries and implemented specs; the stricter VERSION test fails on 0.0.0 as expected. Preparing release tables and documenting the existing matrix fixture exception for owner review.
+Updated the 36-function README table directly from the report, release versions, module changelog and PLAN completion status. Wrote the owner checklist; next add release assertions and verify package inclusion and the gate.
