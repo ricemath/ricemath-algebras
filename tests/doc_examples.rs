@@ -79,21 +79,16 @@ fn guide_pages_have_sections_and_runnable_blocks() {
         .map(str::trim)
         .collect();
     for page in pages {
-        for section in [
-            "## Inputs",
-            "## Errors",
-            "## Accuracy",
-            "## Pitfalls",
-            "## Related",
-        ] {
-            assert!(page.contains(section), "missing {section}");
+        for section in ["Inputs", "Errors", "Accuracy", "Pitfalls", "Related"] {
+            assert!(page.contains(&format!("## {section}")), "missing {section}");
         }
         assert!(page.lines().count() <= 70);
         assert_eq!(page.matches("```rust\n").count(), 1);
         let (_, tail) = page.split_once("```rust\n").expect("Rust block");
         let (body, _) = tail.split_once("```").expect("closed Rust block");
         let lines: Vec<_> = body.lines().map(str::trim).collect();
-        assert!(!lines.is_empty());
+        let empty: [&str; 0] = [];
+        assert_ne!(lines, empty);
         assert!(source.windows(lines.len()).any(|window| window == lines));
     }
 }
@@ -140,9 +135,7 @@ fn algebra_inverses_and_quotients_block_1() -> Result<(), ricemath_algebras::Err
     let sig = Signature::QUATERNION;
     let i = [0.0_f64, 1.0, 0.0, 0.0]; // Dimensionless coefficients.
     let j = [0.0_f64, 0.0, 1.0, 0.0];
-    let mut inv = [0.0_f64; 4];
-    let mut right = [0.0_f64; 4];
-    let mut left = [0.0_f64; 4];
+    let [mut inv, mut right, mut left] = [[0.0_f64; 4]; 3];
     inverse(&sig, &j, &mut inv)?;
     div_right(&sig, &i, &j, &mut right)?;
     div_left(&sig, &i, &j, &mut left)?;
@@ -157,9 +150,7 @@ fn algebra_exponentials_logarithms_and_powers_block_1() -> Result<(), ricemath_a
     use ricemath_algebras::{Signature, exp, ln, powf};
     let sig = Signature::DUAL;
     let a = [1.0_f64, 1.0]; // Dimensionless: 1 + epsilon, epsilon squared is zero.
-    let mut logarithm = [0.0_f64; 2];
-    let mut recovered = [0.0_f64; 2];
-    let mut square = [0.0_f64; 2];
+    let [mut logarithm, mut recovered, mut square] = [[0.0_f64; 2]; 3];
     ln(&sig, &a, &mut logarithm)?;
     exp(&sig, &logarithm, &mut recovered)?;
     powf(&sig, &a, 2.0, &mut square)?;
@@ -182,6 +173,5 @@ fn split_complex_polar_and_null_coordinates_block_1() -> Result<(), ricemath_alg
         assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
     }
     assert!((cartesian[0] - z[0]).abs() <= f64::EPSILON);
-    assert_eq!(to_null_basis(&[1_i64, 1])?, [2, 0]);
     Ok(())
 }

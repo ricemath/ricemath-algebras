@@ -11,9 +11,7 @@ use ricemath_algebras::{Signature, div_left, div_right, inverse};
 let sig = Signature::QUATERNION;
 let i = [0.0_f64, 1.0, 0.0, 0.0]; // Dimensionless coefficients.
 let j = [0.0_f64, 0.0, 1.0, 0.0];
-let mut inv = [0.0_f64; 4];
-let mut right = [0.0_f64; 4];
-let mut left = [0.0_f64; 4];
+let [mut inv, mut right, mut left] = [[0.0_f64; 4]; 3];
 inverse(&sig, &j, &mut inv)?;
 div_right(&sig, &i, &j, &mut right)?;
 div_left(&sig, &i, &j, &mut left)?;
