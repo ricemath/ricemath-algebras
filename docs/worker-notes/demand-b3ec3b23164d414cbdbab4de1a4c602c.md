@@ -5,3 +5,4 @@ Keep all signatures, behavior, fixtures and tests unchanged; verify doctests, ru
 Read all three specs and implementations; added the four requested sections and root-import examples to all 16 functions. Next verify documentation-only diff and run doctests.
 Initial doctest run caught an edit-script match in module signature examples; corrected the script to match actual function declarations and regenerated the rustdoc edits.
 All 39 doctests pass. Automated comparison against the original revision confirms rustdoc-only module changes; all 16 functions have ordered sections, root imports and Usage within eight lines. Full gate running.
+Full standard test suite and validation-report comparison passed; the gate is now checking no_std tests and rustdoc warnings.
