@@ -19,10 +19,14 @@ import random
 import sys
 from fractions import Fraction
 
-import mpmath
-import numpy as np
-import scipy
-import sympy
+try:
+    import mpmath
+    import numpy as np
+    import scipy
+    import sympy
+except ImportError as exc:
+    msg = "fixture generation requires mpmath, numpy, scipy and sympy"
+    raise SystemExit(msg) from exc
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -97,10 +101,16 @@ class Exact:
 
     def add(self, fn, case, sig, args, o=None, error="-", x=None):
         """Add one row; o and x are lists of integers (or None for an error row)."""
+        if args is None:
+            msg = f"{fn} {case}: arguments are missing"
+            raise SystemExit(msg)
         a = "|".join(";".join(fmt_int(t) for t in g) if g else "-" for g in args) or "-"
         if error != "-":
             self.rows.append([fn, case, sig, a, error, "-", "-"])
             return
+        if o is None:
+            msg = f"{fn} {case}: exact result is missing"
+            raise SystemExit(msg)
         if any(not I64_MIN <= v <= I64_MAX for v in o) and fn not in {"basis_product"}:
             msg = f"{fn} {case}: o does not fit i64"
             raise SystemExit(msg)
@@ -234,7 +244,7 @@ def exact_brackets(ex, rnd):
         big = [2**40] + [0] * (n - 1)
         ex.add("commutator", f"{name}_short", sf, [[1] * n, [1] * (n + 1)],
                error="InvalidInput:b")
-        ex.add("associator", f"{name}_short", sf, [[1] * n, [1] * n, [1]],
+        ex.add("associator", f"{name}_short", sf, [[1] * n, [1] * n, [1] * (n + 1)],
                error="InvalidInput:c")
         ex.add("associator", f"{name}_overflow", sf, [big, big, big], error="NoValue")
         if n > 1:
