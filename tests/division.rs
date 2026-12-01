@@ -141,3 +141,41 @@ fn large_inverse_and_null_element() {
         Err(Error::NoValue { .. })
     ));
 }
+
+#[test]
+fn real_associator_accepts_valid_lengths_and_checks_arguments_in_order() {
+    let s = Signature::REAL;
+    let mut out = [9_i64; 2];
+    associator(&s, &[1], &[1], &[1], &mut out).unwrap();
+    assert_eq!(out, [0, 9]);
+    for (a, b, c, name) in [
+        (&[][..], &[][..], &[][..], "a"),
+        (&[1][..], &[][..], &[][..], "b"),
+        (&[1][..], &[1][..], &[][..], "c"),
+    ] {
+        assert!(
+            matches!(associator(&s, a, b, c, &mut []), Err(Error::InvalidInput { name: n, .. }) if n == name)
+        );
+    }
+    assert!(matches!(
+        associator(&s, &[1], &[1], &[1], &mut []),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    let mut floats = [7.0_f64; 3];
+    inverse(&Signature::COMPLEX, &[1.0, 0.0], &mut floats).unwrap();
+    assert_eq!(floats[2].to_bits(), 7.0_f64.to_bits());
+    for f in [div_right::<f64>, div_left::<f64>] {
+        assert!(matches!(
+            f(&s, &[], &[f64::NAN], &mut []),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            f(&s, &[1.0], &[f64::NAN], &mut []),
+            Err(Error::InvalidInput { name: "b", .. })
+        ));
+        assert!(matches!(
+            f(&s, &[1.0], &[0.0], &mut []),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
+    }
+}
