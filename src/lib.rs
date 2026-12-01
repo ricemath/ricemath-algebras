@@ -83,5 +83,65 @@ mod tests {
     #[test]
     fn version_is_set() {
         assert_eq!(super::VERSION, "0.1.0");
+        let manifest = include_str!("../Cargo.toml");
+        assert!(manifest.contains("version = \"0.1.0\""));
+        assert!(manifest.contains("publish = false"));
+        assert!(
+            include_str!("../Cargo.lock")
+                .contains("name = \"ricemath-algebras\"\nversion = \"0.1.0\"")
+        );
+        assert!(
+            include_str!("../CITATION.cff")
+                .lines()
+                .any(|s| s == "version: 0.1.0")
+        );
+
+        let readme = include_str!("../README.md");
+        assert_eq!(readme.lines().filter(|s| s.starts_with("| `")).count(), 36);
+        let report = include_str!("../docs/validation-report.json");
+        for entry in report.lines().filter(|s| s.starts_with("  \"")) {
+            let name = entry.split('"').nth(1);
+            let row = readme
+                .lines()
+                .find(|s| s.starts_with("| `") && s.split('`').nth(1) == name);
+            assert!(row.is_some(), "report function missing from README");
+            for (cell, kind) in row.into_iter().flat_map(|s| s.split('|')).skip(4).zip([
+                "\"exact\": {",
+                "\"f64\": {",
+                "\"f32\": {",
+            ]) {
+                if let Some((_, tail)) = entry.split_once(kind) {
+                    let section = tail.split('}').next().unwrap_or("");
+                    let field = |key| {
+                        section
+                            .split_once(key)
+                            .and_then(|(_, value)| value.split([',', '}']).next().map(str::trim))
+                    };
+                    if kind == "\"exact\": {" {
+                        assert_eq!(Some(cell.trim()), field("\"equal_o\": "));
+                    } else {
+                        let mut values = cell.trim().split(" / ");
+                        assert_eq!(values.next(), field("\"worst_o\": "));
+                        assert_eq!(values.next(), field("\"max_k\": "));
+                        assert_eq!(values.next(), None);
+                    }
+                } else {
+                    assert_eq!(cell.trim(), "—");
+                }
+            }
+        }
+
+        let checklist = include_str!("../docs/release-checklist-0.1.md");
+        for command in [
+            "cat LICENSE-MIT LICENSE-APACHE NOTICE PROVENANCE.md",
+            "cargo package --list --allow-dirty --offline",
+            "publish = false",
+            "cargo publish --dry-run",
+            "git tag -a v0.1.0",
+            "git push origin v0.1.0",
+            "tools/gate.sh",
+        ] {
+            assert!(checklist.contains(command), "owner command missing");
+        }
     }
 }
