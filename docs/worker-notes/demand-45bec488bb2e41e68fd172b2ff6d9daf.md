@@ -10,3 +10,7 @@ Clippy passes; right matrix exact replay 24/12 and cross7 exact replay 11/1 pass
 Fixture issue: left_mul_matrix dual_min, sig=1:0, args=0;-9223372036854775808; found Ok([0,0,-9223372036854775808,0]); expected NoValue, no numeric bound.
 Fixture issue: left_mul_matrix split_complex_min, sig=1:1, args=0;-9223372036854775808; found Ok([0,-9223372036854775808,-9223372036854775808,0]); expected NoValue, no numeric bound.
 Method: L[k][j]=sign(sig,k xor j,j)*a[k xor j] with checked multiplication. Neither failing case requires negation; added explicit MIN regression coverage.
+Final verification: full no_std run reproduces only the same two left-matrix fixture conflicts; 11 of 12 matrix tests pass.
+All remaining workspace tests and doctests pass in std and no_std when only left_exact_rows_replay is filtered; no test is ignored in source.
+Formatting, clippy with warnings denied, fixture manifest, spec checks, lint checks, and documentation with warnings denied pass.
+Finished: implementation, tests and spec are complete. Gate exits 101 on the protected fixture conflicts, so GATE GREEN was not achieved. Fixtures and shared seed files remain untouched.
