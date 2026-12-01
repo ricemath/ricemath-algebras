@@ -10,7 +10,7 @@ The release dry run checks the package contents and the offline gate. Nothing is
 
 ## What you can compute
 
-These guide paths are reserved for companion documentation; the pages are not present yet.
+Browse the [guide index and “Which function do I need?” map](docs/guide/index.md).
 
 - [Multiply Cayley-Dickson elements and compute norms](docs/guide/cayley-dickson-products-and-norms.md).
 - [Check commutativity, associativity and other algebra properties](docs/guide/check-algebra-properties.md).

@@ -73,6 +73,11 @@ fn guide_pages_have_sections_and_runnable_blocks() {
         include_str!("../docs/guide/algebra-inverses-and-quotients.md"),
         include_str!("../docs/guide/algebra-exponentials-logarithms-and-powers.md"),
         include_str!("../docs/guide/split-complex-polar-and-null-coordinates.md"),
+        include_str!("../docs/guide/split-quaternion-matrix-form.md"),
+        include_str!("../docs/guide/dual-number-derivatives.md"),
+        include_str!(
+            "../docs/guide/multiplication-matrices-and-seven-dimensional-cross-product.md"
+        ),
     ];
     let source: Vec<_> = include_str!("doc_examples.rs")
         .lines()
@@ -218,5 +223,54 @@ fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> 
             assert!(index.matches(&format!("]({page})")).count() >= 2, "{page}");
         }
     }
+    Ok(())
+}
+
+#[test]
+fn split_quaternion_matrix_form_block_1() -> Result<(), ricemath_algebras::Error> {
+    use ricemath_algebras::{
+        split_quaternion_from_matrix, split_quaternion_kind, split_quaternion_to_matrix,
+    };
+    let q = [1.0_f64, 2.0, 3.0, 4.0]; // Dimensionless, in the split-quaternion basis.
+    let matrix = split_quaternion_to_matrix(&q)?; // Row-major [m00, m01, m10, m11].
+    let recovered = split_quaternion_from_matrix(&matrix)?;
+    let kind = split_quaternion_kind(&q)?;
+    println!("matrix = {matrix:?}; recovered = {recovered:?}; kind = {kind}");
+    for (actual, expected) in recovered.iter().zip(q) {
+        assert!((actual - expected).abs() <= f64::EPSILON * expected.abs());
+    }
+    assert_eq!(kind, -1); // Hyperbolic vector part.
+    Ok(())
+}
+
+#[test]
+fn dual_number_derivatives_block_1() -> Result<(), ricemath_algebras::Error> {
+    use ricemath_algebras::{dual_powf, dual_sqrt};
+    let x = [2.0_f64, 1.0]; // Value and derivative seed, both dimensionless.
+    let squared = dual_powf(&x, 2.0)?;
+    let recovered = dual_sqrt(&squared)?; // Carries the derivative through the chain.
+    println!("x squared = {squared:?}; square root = {recovered:?}");
+    for (actual, expected) in recovered.iter().zip(x) {
+        assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
+    }
+    Ok(())
+}
+
+#[test]
+fn multiplication_matrices_and_seven_dimensional_cross_product_block_1()
+-> Result<(), ricemath_algebras::Error> {
+    use ricemath_algebras::{Signature, cross7, left_mul_matrix, right_mul_matrix};
+    let sig = Signature::QUATERNION;
+    let a = [0_i64, 1, 0, 0]; // Dimensionless quaternion i.
+    let [mut left, mut right] = [[0_i64; 16]; 2];
+    left_mul_matrix(&sig, &a, &mut left)?;
+    right_mul_matrix(&sig, &a, &mut right)?;
+    assert_ne!(left, right); // a x and x a are different maps.
+    let u = [1_i64, 0, 0, 0, 0, 0, 0]; // e1 through e7, without a real coefficient.
+    let v = [0_i64, 1, 0, 0, 0, 0, 0];
+    let cross = cross7(&u, &v)?;
+    assert_eq!(cross, [0, 0, 1, 0, 0, 0, 0]);
+    assert_eq!(cross7(&u, &u)?, [0; 7]);
+    println!("left = {left:?}; right = {right:?}; cross = {cross:?}");
     Ok(())
 }
