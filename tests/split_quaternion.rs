@@ -62,7 +62,10 @@ fn matrix_map_preserves_products_and_norms() {
             split_quaternion_to_matrix(&product).unwrap(),
             [a * e + b * g, a * f + b * h, c * e + d * g, c * f + d * h]
         );
-        assert_eq!(a * d - b * c, cd::norm(&Signature::SPLIT_QUATERNION, &q).unwrap());
+        assert_eq!(
+            a * d - b * c,
+            cd::norm(&Signature::SPLIT_QUATERNION, &q).unwrap()
+        );
     }
 }
 
