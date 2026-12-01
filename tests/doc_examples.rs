@@ -56,7 +56,8 @@ fn readme_rust_blocks_have_runnable_copies() {
             continue;
         };
         let lines: Vec<_> = body.lines().map(str::trim).collect();
-        assert!(!lines.is_empty());
+        let empty: [&str; 0] = [];
+        assert_ne!(lines, empty);
         assert!(source.windows(lines.len()).any(|window| window == lines));
         count += 1;
     }
