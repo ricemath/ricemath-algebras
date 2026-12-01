@@ -66,13 +66,18 @@ fn readme_rust_blocks_have_runnable_copies() {
 
 #[test]
 fn guide_pages_have_sections_and_runnable_blocks() {
-    // Given the five guide pages, when inspected, then sections and runnable copies exist.
+    // Given task pages, when inspected, then sections and runnable copies exist.
     let pages = [
         include_str!("../docs/guide/cayley-dickson-products-and-norms.md"),
         include_str!("../docs/guide/check-algebra-properties.md"),
         include_str!("../docs/guide/algebra-inverses-and-quotients.md"),
         include_str!("../docs/guide/algebra-exponentials-logarithms-and-powers.md"),
         include_str!("../docs/guide/split-complex-polar-and-null-coordinates.md"),
+        include_str!("../docs/guide/split-quaternion-matrix-form.md"),
+        include_str!("../docs/guide/dual-number-derivatives.md"),
+        include_str!(
+            "../docs/guide/multiplication-matrices-and-seven-dimensional-cross-product.md"
+        ),
     ];
     let source: Vec<_> = include_str!("doc_examples.rs")
         .lines()
@@ -173,5 +178,99 @@ fn split_complex_polar_and_null_coordinates_block_1() -> Result<(), ricemath_alg
         assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
     }
     assert!((cartesian[0] - z[0]).abs() <= f64::EPSILON);
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README and guides, when following local links, then targets stay in the repo and exist.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut documents = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            documents.push(path);
+        }
+    }
+    for document in documents {
+        let contents = std::fs::read_to_string(&document)?;
+        for tail in contents.split("](").skip(1) {
+            let (link, _) = tail.split_once(')').ok_or("unclosed link")?;
+            let (target, _) = link.split_once('#').unwrap_or((link, ""));
+            let parent = document.parent().ok_or("document parent")?;
+            let resolved = if target.is_empty() {
+                document.clone()
+            } else {
+                parent.join(target)
+            };
+            assert!(resolved.exists(), "{}: {link}", document.display());
+            assert!(resolved.canonicalize()?.starts_with(&root), "{link}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README task links, when consulting the index, then every page and question map is present.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("## Which function do I need?"));
+    for tail in include_str!("../README.md").split("](docs/guide/").skip(1) {
+        let (page, _) = tail.split_once(')').ok_or("unclosed guide link")?;
+        if page != "index.md" {
+            assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+            assert!(index.matches(&format!("]({page})")).count() >= 2, "{page}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn split_quaternion_matrix_form_block_1() -> Result<(), ricemath_algebras::Error> {
+    use ricemath_algebras::{
+        split_quaternion_from_matrix, split_quaternion_kind, split_quaternion_to_matrix,
+    };
+    let q = [1.0_f64, 2.0, 3.0, 4.0]; // Dimensionless, in the split-quaternion basis.
+    let matrix = split_quaternion_to_matrix(&q)?; // Row-major [m00, m01, m10, m11].
+    let recovered = split_quaternion_from_matrix(&matrix)?;
+    let kind = split_quaternion_kind(&q)?;
+    println!("matrix = {matrix:?}; recovered = {recovered:?}; kind = {kind}");
+    for (actual, expected) in recovered.iter().zip(q) {
+        assert!((actual - expected).abs() <= f64::EPSILON * expected.abs());
+    }
+    assert_eq!(kind, -1); // Hyperbolic vector part.
+    Ok(())
+}
+
+#[test]
+fn dual_number_derivatives_block_1() -> Result<(), ricemath_algebras::Error> {
+    use ricemath_algebras::{dual_powf, dual_sqrt};
+    let x = [2.0_f64, 1.0]; // Value and derivative seed, both dimensionless.
+    let squared = dual_powf(&x, 2.0)?;
+    let recovered = dual_sqrt(&squared)?; // Carries the derivative through the chain.
+    println!("x squared = {squared:?}; square root = {recovered:?}");
+    for (actual, expected) in recovered.iter().zip(x) {
+        assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
+    }
+    Ok(())
+}
+
+#[test]
+fn multiplication_matrices_and_seven_dimensional_cross_product_block_1()
+-> Result<(), ricemath_algebras::Error> {
+    use ricemath_algebras::{Signature, cross7, left_mul_matrix, right_mul_matrix};
+    let sig = Signature::QUATERNION;
+    let a = [0_i64, 1, 0, 0]; // Dimensionless quaternion i.
+    let [mut left, mut right] = [[0_i64; 16]; 2];
+    left_mul_matrix(&sig, &a, &mut left)?;
+    right_mul_matrix(&sig, &a, &mut right)?;
+    assert_ne!(left, right); // a x and x a are different maps.
+    let u = [1_i64, 0, 0, 0, 0, 0, 0]; // e1 through e7, without a real coefficient.
+    let v = [0_i64, 1, 0, 0, 0, 0, 0];
+    let cross = cross7(&u, &v)?;
+    assert_eq!(cross, [0, 0, 1, 0, 0, 0, 0]);
+    assert_eq!(cross7(&u, &u)?, [0; 7]);
+    println!("left = {left:?}; right = {right:?}; cross = {cross:?}");
     Ok(())
 }
