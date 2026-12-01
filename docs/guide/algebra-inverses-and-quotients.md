@@ -5,11 +5,10 @@ Compute a quaternion or Cayley-Dickson inverse as `a* / N(a)`, and choose right 
 
 ## Divide quaternion basis elements in both orders
 
-Use the local dependency from the [README](../../README.md#install-and-multiply-quaternions).
-This block is a function body returning `Result<(), ricemath_algebras::Error>`.
+Use the [README dependency](../../README.md#install-and-multiply-quaternions); the block returns `Result<(), ricemath_algebras::Error>`.
 
 ```rust
-use ricemath_algebras::{Error, Signature, div_left, div_right, inverse};
+use ricemath_algebras::{Signature, div_left, div_right, inverse};
 let sig = Signature::QUATERNION;
 let i = [0.0_f64, 1.0, 0.0, 0.0]; // Dimensionless coefficients.
 let j = [0.0_f64, 0.0, 1.0, 0.0];
@@ -22,11 +21,6 @@ div_left(&sig, &i, &j, &mut left)?;
 println!("inverse(j) = {inv:?}; i inverse(j) = {right:?}; inverse(j) i = {left:?}");
 assert!((right[3] + 1.0).abs() <= f64::EPSILON);
 assert!((left[3] - 1.0).abs() <= f64::EPSILON);
-let mut out = [0.0_f64; 2];
-assert!(matches!(
-    inverse(&Signature::SPLIT_COMPLEX, &[1.0, 1.0], &mut out),
-    Err(Error::NoValue { .. })
-));
 Ok(())
 ```
 

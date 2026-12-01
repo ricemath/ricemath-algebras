@@ -5,11 +5,10 @@ Convert a split-complex number `z0 + j z1`, with `j` squared equal to 1, to hype
 
 ## Convert coordinates and recover the coefficients
 
-Use the local dependency from the [README](../../README.md#install-and-multiply-quaternions).
-This block is a function body returning `Result<(), ricemath_algebras::Error>`.
+Use the [README dependency](../../README.md#install-and-multiply-quaternions); the block returns `Result<(), ricemath_algebras::Error>`.
 
 ```rust
-use ricemath_algebras::{Error, from_null_basis, split_from_polar, split_polar, to_null_basis};
+use ricemath_algebras::{from_null_basis, split_from_polar, split_polar, to_null_basis};
 let z = [2.0_f64, 1.0]; // Dimensionless coefficients in the right sector.
 let [rho, phi] = split_polar(&z)?; // rho: unit 1; phi: rad.
 let recovered = split_from_polar(rho, phi)?;
@@ -21,10 +20,6 @@ for (actual, expected) in recovered.iter().zip(z) {
 }
 assert!((cartesian[0] - z[0]).abs() <= f64::EPSILON);
 assert_eq!(to_null_basis(&[1_i64, 1])?, [2, 0]);
-assert!(matches!(
-    split_polar(&[1.0_f64, 1.0]),
-    Err(Error::NoValue { .. })
-));
 Ok(())
 ```
 

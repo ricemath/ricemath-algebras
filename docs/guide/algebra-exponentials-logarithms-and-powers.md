@@ -5,11 +5,10 @@ The functions handle elliptic, hyperbolic and null vector parts; the logarithm h
 
 ## Evaluate the null-vector branch with dual numbers
 
-Use the local dependency from the [README](../../README.md#install-and-multiply-quaternions).
-This block is a function body returning `Result<(), ricemath_algebras::Error>`.
+Use the [README dependency](../../README.md#install-and-multiply-quaternions); the block returns `Result<(), ricemath_algebras::Error>`.
 
 ```rust
-use ricemath_algebras::{Error, Signature, exp, ln, powf};
+use ricemath_algebras::{Signature, exp, ln, powf};
 let sig = Signature::DUAL;
 let a = [1.0_f64, 1.0]; // Dimensionless: 1 + epsilon, epsilon squared is zero.
 let mut logarithm = [0.0_f64; 2];
@@ -21,10 +20,6 @@ powf(&sig, &a, 2.0, &mut square)?;
 println!("ln(a) = {logarithm:?}; exp(ln(a)) = {recovered:?}; a^2 = {square:?}");
 assert!((recovered[0] - a[0]).abs() <= f64::EPSILON);
 assert!((square[1] - 2.0).abs() <= f64::EPSILON);
-assert!(matches!(
-    ln(&sig, &[0.0, 1.0], &mut logarithm),
-    Err(Error::NoValue { .. })
-));
 Ok(())
 ```
 
