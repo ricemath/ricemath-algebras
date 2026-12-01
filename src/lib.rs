@@ -8,10 +8,9 @@
 //! (exact; an overflow is an error, never a wrapped value) and `f32`/`f64` (a result that is not
 //! finite is an error).
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. Today
-//! the module [`cd`] (the basis product, the product, the conjugate and the norm) is written.
-//! Each other module holds the description of the functions that a row writes; functions are
-//! called by their module path, for example `ricemath_algebras::cd::mul`.
+//! The crate provides products, algebra properties, division, elementary functions, split
+//! coordinates and multiplication matrices. All 36 functions are available at the crate root
+//! and through their module paths.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The
 //! elementary functions go through `libm`, so a function gives the same bits on every platform.
@@ -25,6 +24,22 @@
 //! let (s24, k24) = cd::basis_product(&o, 2, 4).unwrap();
 //! let (t, _) = cd::basis_product(&o, 1, k24).unwrap();
 //! assert_eq!(s12 * s, -(s24 * t));
+//! ```
+//!
+//! Each function module is also available through the root exports:
+//! ```
+//! use ricemath_algebras as a;
+//! let s = a::Signature::COMPLEX;
+//! assert!(a::is_commutative(&s));
+//! let mut out = [0.0_f64; 2];
+//! a::inverse(&s, &[1.0, 0.0], &mut out)?;
+//! a::exp(&s, &[0.0, 0.0], &mut out)?;
+//! let _ = a::split_polar(&[2.0_f64, 1.0])?;
+//! let _ = a::split_quaternion_kind(&[1_i64, 0, 0, 0])?;
+//! let _ = a::dual_sin(&[0.0_f64, 1.0])?;
+//! let mut matrix = [0_i64; 4];
+//! a::left_mul_matrix(&s, &[1, 0], &mut matrix)?;
+//! # Ok::<(), a::Error>(())
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
