@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: division
 module: division
-status: planned
+status: implemented
 row: INVERSE-DIVISION-COMMUTATOR-ASSOCIATOR
 functions: [inverse, div_right, div_left, commutator, associator]
 signatures: |
