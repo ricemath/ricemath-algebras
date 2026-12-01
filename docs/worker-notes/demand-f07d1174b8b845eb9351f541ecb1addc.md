@@ -17,3 +17,4 @@ Wrote src/dual.rs (stable forms, checked ops), tests/dual.rs (replay counts and 
 - 2026-12-01T09:39:39Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
 - 2026-12-01T09:41:09Z launcher: no commit for 60 s; 541 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
 - 2026-12-01T09:42:09Z launcher: no commit for 60 s; 601 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md.
+- 2026-12-01T09:44:39Z launcher: no commit for 60 s; 751 s elapsed. Files changed so far: docs/worker-notes/demand-f07d1174b8b845eb9351f541ecb1addc.md, spec/dual.yaml, src/dual.rs, tests/dual.rs.
