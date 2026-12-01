@@ -94,7 +94,8 @@ fn guide_pages_have_sections_and_runnable_blocks() {
         for tail in blocks {
             let (body, _) = tail.split_once("```").expect("closed Rust block");
             let lines: Vec<_> = body.lines().map(str::trim).collect();
-            assert!(!lines.is_empty());
+            let empty: [&str; 0] = [];
+            assert_ne!(lines, empty);
             assert!(source.windows(lines.len()).any(|window| window == lines));
         }
     }
@@ -129,7 +130,7 @@ fn check_algebra_properties_block_1() -> Result<(), ricemath_algebras::Error> {
     use ricemath_algebras::{
         Signature, is_alternative, is_associative, is_commutative, is_composition, is_flexible,
     };
-    let sig = Signature::OCTONION; // Dimensionless signature, no numeric coefficients.
+    let sig = Signature::new(&[-1, -1, -1])?; // Octonion gammas, unit 1.
     let laws = [
         is_commutative(&sig),
         is_associative(&sig),

@@ -12,7 +12,7 @@ This block is a function body returning `Result<(), ricemath_algebras::Error>`.
 use ricemath_algebras::{
     Signature, is_alternative, is_associative, is_commutative, is_composition, is_flexible,
 };
-let sig = Signature::OCTONION; // Dimensionless signature, no numeric coefficients.
+let sig = Signature::new(&[-1, -1, -1])?; // Octonion gammas, unit 1.
 let laws = [
     is_commutative(&sig),
     is_associative(&sig),
