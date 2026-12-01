@@ -6,13 +6,12 @@ use ricemath_algebras::exp_log::{exp, ln, powf};
 use ricemath_algebras::{Error, Float, Signature, cd};
 
 fn replay<T: Float>() {
-    let r = common::replay_float::<T, _>("exp", |s, a| {
-        common::unary(s, &a[0], s.dim(), exp::<T>)
-    });
-    assert_eq!((r.rows, r.error_rows), (if T::MANTISSA_DIGITS == 53 { 83 } else { 80 }, 20));
-    let r = common::replay_float::<T, _>("ln", |s, a| {
-        common::unary(s, &a[0], s.dim(), ln::<T>)
-    });
+    let r = common::replay_float::<T, _>("exp", |s, a| common::unary(s, &a[0], s.dim(), exp::<T>));
+    assert_eq!(
+        (r.rows, r.error_rows),
+        (if T::MANTISSA_DIGITS == 53 { 83 } else { 80 }, 20)
+    );
+    let r = common::replay_float::<T, _>("ln", |s, a| common::unary(s, &a[0], s.dim(), ln::<T>));
     assert_eq!((r.rows, r.error_rows), (93, 33));
     let r = common::replay_float::<T, _>("powf", |s, a| {
         let mut out = vec![T::ZERO; s.dim()];
@@ -22,9 +21,13 @@ fn replay<T: Float>() {
 }
 
 #[test]
-fn fixtures_f64() { replay::<f64>(); }
+fn fixtures_f64() {
+    replay::<f64>();
+}
 #[test]
-fn fixtures_f32() { replay::<f32>(); }
+fn fixtures_f32() {
+    replay::<f32>();
+}
 
 fn close<T: Float>(a: &[T], b: &[T]) {
     for (&x, &y) in a.iter().zip(b) {
@@ -33,8 +36,13 @@ fn close<T: Float>(a: &[T], b: &[T]) {
 }
 
 fn identities<T: Float>() -> Result<(), Error> {
-    for s in [Signature::COMPLEX, Signature::QUATERNION, Signature::SPLIT_COMPLEX,
-        Signature::DUAL, Signature::OCTONION] {
+    for s in [
+        Signature::COMPLEX,
+        Signature::QUATERNION,
+        Signature::SPLIT_COMPLEX,
+        Signature::DUAL,
+        Signature::OCTONION,
+    ] {
         for k in [1.0, 2.0, 3.0] {
             let mut a = vec![T::from_f64(0.1 * k); s.dim()];
             a[0] = T::from_f64(1.0 + k);
@@ -60,7 +68,12 @@ fn identities<T: Float>() -> Result<(), Error> {
         }
     }
     for s in [Signature::QUATERNION, Signature::SPLIT_QUATERNION] {
-        let a = [T::from_f64(0.3), T::from_f64(0.2), T::from_f64(-0.4), T::from_f64(0.1)];
+        let a = [
+            T::from_f64(0.3),
+            T::from_f64(0.2),
+            T::from_f64(-0.4),
+            T::from_f64(0.1),
+        ];
         let neg = a.map(|x| -x);
         let mut x = [T::ZERO; 4];
         let mut y = x;
@@ -83,20 +96,39 @@ fn identities<T: Float>() -> Result<(), Error> {
 }
 
 #[test]
-fn identities_f64() -> Result<(), Error> { identities::<f64>() }
+fn identities_f64() -> Result<(), Error> {
+    identities::<f64>()
+}
 #[test]
-fn identities_f32() -> Result<(), Error> { identities::<f32>() }
+fn identities_f32() -> Result<(), Error> {
+    identities::<f32>()
+}
 
 #[test]
 fn argument_order_and_output_tail() -> Result<(), Error> {
     let s = Signature::COMPLEX;
     let mut short = [];
-    assert!(matches!(powf(&s, &[1.0], f64::NAN, &mut short), Err(Error::InvalidInput { name: "a", .. })));
-    assert!(matches!(powf(&s, &[0.0, 0.0], f64::NAN, &mut short), Err(Error::InvalidInput { name: "p", .. })));
-    assert!(matches!(powf(&s, &[0.0, 0.0], 1.0, &mut short), Err(Error::InvalidInput { name: "out", .. })));
+    assert!(matches!(
+        powf(&s, &[1.0], f64::NAN, &mut short),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        powf(&s, &[0.0, 0.0], f64::NAN, &mut short),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        powf(&s, &[0.0, 0.0], 1.0, &mut short),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
     for f in [exp::<f64>, ln::<f64>] {
-        assert!(matches!(f(&s, &[f64::NAN, 0.0], &mut short), Err(Error::InvalidInput { name: "a", .. })));
-        assert!(matches!(f(&s, &[0.0, 0.0], &mut short), Err(Error::InvalidInput { name: "out", .. })));
+        assert!(matches!(
+            f(&s, &[f64::NAN, 0.0], &mut short),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            f(&s, &[0.0, 0.0], &mut short),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
     }
     let mut out = [0.0_f64, 0.0, 7.0];
     exp(&s, &[0.0, 0.0], &mut out)?;
