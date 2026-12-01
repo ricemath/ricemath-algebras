@@ -39,25 +39,41 @@ fn replay_float_all<T: Float>() -> [(usize, usize); 5] {
 
 #[test]
 fn f64_rows_replay() {
-    assert_eq!(replay_float_all::<f64>(), [(94, 30), (54, 16), (54, 16), (78, 13), (65, 13)]);
+    assert_eq!(
+        replay_float_all::<f64>(),
+        [(94, 30), (54, 16), (54, 16), (78, 13), (65, 13)]
+    );
 }
 
 #[test]
 fn f32_rows_replay() {
-    assert_eq!(replay_float_all::<f32>(), [(88, 30), (53, 16), (53, 16), (78, 13), (65, 13)]);
+    assert_eq!(
+        replay_float_all::<f32>(),
+        [(88, 30), (53, 16), (53, 16), (78, 13), (65, 13)]
+    );
 }
 
 fn element<T: Float>(n: usize, seed: i32) -> Vec<T> {
-    (0..n).map(|i| T::from_f64(f64::from((i32::try_from(i).unwrap() + seed) % 7 - 3) / 8.0)).collect()
+    (0..n)
+        .map(|i| T::from_f64(f64::from((i32::try_from(i).unwrap() + seed) % 7 - 3) / 8.0))
+        .collect()
 }
 
 fn inverse_identities<T: Float>() {
-    for s in [Signature::QUATERNION, Signature::OCTONION, Signature::SPLIT_QUATERNION, Signature::SEDENION] {
+    for s in [
+        Signature::QUATERNION,
+        Signature::OCTONION,
+        Signature::SPLIT_QUATERNION,
+        Signature::SEDENION,
+    ] {
         for seed in 0..5 {
             let mut a = element::<T>(s.dim(), seed);
             a[0] = T::from_f64(4.0);
             let inv = common::unary(&s, &a, s.dim(), inverse::<T>).unwrap();
-            for p in [common::binary(&s, &a, &inv, mul::<T>), common::binary(&s, &inv, &a, mul::<T>)] {
+            for p in [
+                common::binary(&s, &a, &inv, mul::<T>),
+                common::binary(&s, &inv, &a, mul::<T>),
+            ] {
                 for (i, v) in p.unwrap().into_iter().enumerate() {
                     let want = if i == 0 { 1.0 } else { 0.0 };
                     assert!(common::close::<T>(v, T::from_f64(want), 64.0));
@@ -86,8 +102,15 @@ fn inverse_and_quotient_identities() {
 
 #[test]
 fn bracket_identities() {
-    for s in [Signature::COMPLEX, Signature::DUAL, Signature::QUATERNION, Signature::OCTONION] {
-        let a: Vec<i64> = (0..s.dim()).map(|i| i64::try_from(i).unwrap() - 2).collect();
+    for s in [
+        Signature::COMPLEX,
+        Signature::DUAL,
+        Signature::QUATERNION,
+        Signature::OCTONION,
+    ] {
+        let a: Vec<i64> = (0..s.dim())
+            .map(|i| i64::try_from(i).unwrap() - 2)
+            .collect();
         let b: Vec<i64> = a.iter().rev().copied().collect();
         let c: Vec<i64> = a.iter().map(|v| v + 1).collect();
         let ab = common::binary(&s, &a, &b, commutator::<i64>).unwrap();
@@ -99,7 +122,10 @@ fn bracket_identities() {
         let repeated = common::ternary(&s, &a, &a, &b, associator::<i64>).unwrap();
         assert_eq!(repeated, vec![0; s.dim()]);
         if s.dim() == 4 {
-            assert_eq!(common::ternary(&s, &a, &b, &c, associator::<i64>).unwrap(), vec![0; s.dim()]);
+            assert_eq!(
+                common::ternary(&s, &a, &b, &c, associator::<i64>).unwrap(),
+                vec![0; s.dim()]
+            );
         }
     }
 }
@@ -110,5 +136,8 @@ fn large_inverse_and_null_element() {
     inverse(&Signature::COMPLEX, &[1e300, 1e300], &mut out).unwrap();
     assert!(out.iter().all(|v| v.is_finite()));
     assert!(out[0] > 0.0 && out[1] < 0.0);
-    assert!(matches!(inverse(&Signature::SPLIT_COMPLEX, &[1.0, 1.0], &mut out), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        inverse(&Signature::SPLIT_COMPLEX, &[1.0, 1.0], &mut out),
+        Err(Error::NoValue { .. })
+    ));
 }
