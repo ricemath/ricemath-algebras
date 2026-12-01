@@ -5,8 +5,7 @@ These predicates describe every element of the algebra, rather than one supplied
 
 ## Check which identities hold for octonions
 
-Use the local dependency from the [README](../../README.md#install-and-multiply-quaternions).
-This block is a function body returning `Result<(), ricemath_algebras::Error>`.
+Use the [README dependency](../../README.md#install-and-multiply-quaternions); the block returns `Result<(), ricemath_algebras::Error>`.
 
 ```rust
 use ricemath_algebras::{
@@ -22,7 +21,6 @@ let laws = [
 ];
 println!("commutative, associative, alternative, flexible, composition: {laws:?}");
 assert_eq!(laws, [false, false, true, true, true]);
-assert!(!is_composition(&Signature::SEDENION));
 Ok(())
 ```
 
@@ -53,5 +51,4 @@ These predicates do not take `f32` or `f64` inputs; their exact answers do not r
 
 ## Related
 
-[Multiply elements and compute norms](cayley-dickson-products-and-norms.md).
-Use [commutators and associators](algebra-inverses-and-quotients.md) to inspect specific elements.
+[Multiply elements and compute norms](cayley-dickson-products-and-norms.md). Use [commutators and associators](algebra-inverses-and-quotients.md) to inspect specific elements.

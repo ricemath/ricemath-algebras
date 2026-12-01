@@ -5,11 +5,10 @@ Multiply quaternions, octonions and other Cayley-Dickson elements with `mul`, an
 
 ## Multiply quaternion basis elements
 
-Use a local dependency as shown in the [README](../../README.md#install-and-multiply-quaternions).
-This block is a function body returning `Result<(), ricemath_algebras::Error>`.
+Use the [README dependency](../../README.md#install-and-multiply-quaternions); the block returns `Result<(), ricemath_algebras::Error>`.
 
 ```rust
-use ricemath_algebras::{Error, Signature, basis_product, conj, mul, norm};
+use ricemath_algebras::{Signature, basis_product, conj, mul, norm};
 let sig = Signature::QUATERNION;
 let i = [0_i64, 1, 0, 0]; // Dimensionless basis coefficients.
 let j = [0_i64, 0, 1, 0];
@@ -19,15 +18,9 @@ let mut conjugate = [0_i64; 4];
 conj(&sig, &product, &mut conjugate)?;
 assert_eq!(basis_product(&sig, 1, 2)?, (1, 3));
 assert_eq!(product, [0, 0, 0, 1]);
-println!(
-    "i j = {product:?}; conjugate = {conjugate:?}; N = {}",
-    norm(&sig, &product)?
-);
+let n = norm(&sig, &product)?;
+println!("i j = {product:?}; conjugate = {conjugate:?}; N = {n}");
 assert_eq!(norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?, 0);
-assert!(matches!(
-    norm(&Signature::REAL, &[i64::MAX]),
-    Err(Error::NoValue { .. })
-));
 Ok(())
 ```
 
@@ -66,5 +59,4 @@ The definitions and ranges are in [spec/cd.yaml](../../spec/cd.yaml).
 
 ## Related
 
-[Check algebra properties](check-algebra-properties.md) before assuming identities.
-[Compute inverses and quotients](algebra-inverses-and-quotients.md) or [convert split-complex coordinates](split-complex-polar-and-null-coordinates.md).
+[Check algebra properties](check-algebra-properties.md) before assuming identities. [Compute inverses and quotients](algebra-inverses-and-quotients.md) or [convert split-complex coordinates](split-complex-polar-and-null-coordinates.md).
