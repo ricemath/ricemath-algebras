@@ -6,9 +6,58 @@
 //! citations and the routes):
 //!
 //! ```text
-//! pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
-//! pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
-//! pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
+//!
+///
+/// # Usage
+///
+/// Use for an algebra exponential; use [`powf`] to raise an element to a real power.
+/// `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many.
+/// The same call handles elliptic, hyperbolic and null vector parts, including dual numbers.
+/// Do not divide by the vector norm yourself: the null case uses `exp(r) (1 + v)`.
+/// Large real or hyperbolic parts can overflow even with finite inputs.
+///
+///
+/// # Usage
+///
+/// Use for the principal logarithm; use [`powf`] for a real power directly.
+/// `a = r + v` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs that many.
+/// For `q = N(v) > 0`, the angle is in `[0, pi]` radians. For `q < 0`, require
+/// `r > sqrt(-q)`; for `q = 0`, require `r > 0`.
+/// Zero and negative real elements are rejected, including in complex signatures:
+/// a direction for a negative real's logarithm is not chosen automatically.
+///
+///
+/// # Usage
+///
+/// Use for a real power defined through the principal logarithm; use [`crate::mul`]
+/// for a direct square without logarithm domain restrictions.
+/// `a` has exactly `sig.dim()` finite, dimensionless coefficients; `p` is finite and
+/// dimensionless; `out` needs at least `sig.dim()` entries. The domain is that of [`ln`].
+/// Even integer powers and `p = 0` reject zero, negative real bases, and elements
+/// outside the logarithm cone. This is not unrestricted repeated multiplication.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for wrong-length `a` or a NaN or infinite coefficient,
+/// then nonfinite `p`, then an `out` shorter than `sig.dim()`.
+/// [`Error::NoValue`] for any [`ln`] domain error, or a nonfinite logarithm,
+/// scaled logarithm, exponential intermediate value or output.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::{Signature, powf};
+/// let mut out = [0.0_f64; 2];
+/// powf(&Signature::DUAL, &[1.0, 2.0], 2.0, &mut out).unwrap();
+/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 4.0].map(f64::to_bits));
+/// ```
+///
+/// # See also
+///
+/// [`ln`] defines the principal domain; [`exp`] completes the power calculation;
+/// [`crate::dual_powf`] returns a two-coefficient dual power directly;
+/// [`crate::mul`] computes products without a logarithm.
+pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
 //! ```
 //!
 //! Every Cayley-Dickson algebra is quadratic: write `a = r + v` (`r = a_0`, `v` the other

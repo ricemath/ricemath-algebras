@@ -43,18 +43,28 @@ use crate::signature::Signature;
 ///
 /// At level 0, `e_0 e_0 = 1`.
 ///
+///
+/// # Usage
+///
+/// Use for a multiplication table or a single pair of basis elements; use [`mul`] for
+/// whole elements. The dimensionless basis indices `i` and `j` must be in `0..sig.dim()`.
+/// A zero sign denotes a zero product; the returned index alone does not imply a nonzero term.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `i` or `j` when it is not below `sig.dim()`.
+/// [`Error::InvalidInput`] for `i` or `j` outside `0..sig.dim()`, checked in that order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, cd::basis_product};
-/// // j i = -k in the quaternions; e_1 e_1 = 1 in the split-complex numbers.
+/// use ricemath_algebras::{Signature, basis_product};
+/// // Quaternion basis units: j i = -k.
 /// assert_eq!(basis_product(&Signature::QUATERNION, 2, 1), Ok((-1, 3)));
-/// assert_eq!(basis_product(&Signature::SPLIT_COMPLEX, 1, 1), Ok((1, 0)));
 /// ```
+///
+/// # See also
+///
+/// [`mul`] multiplies whole elements; [`conj`] conjugates an element.
 pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error> {
     let n = sig.dim();
     if i >= n {
@@ -112,22 +122,34 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 /// values of `out`. Method: the double sum of the module doc, `i` outer and `j` inner, each
 /// product `a_i b_j` and each sum checked.
 ///
+///
+/// # Usage
+///
+/// Use for the ordered product of two elements; use [`basis_product`] for basis units.
+/// Coefficients are algebra coordinates, with no imposed physical units; `a` and `b` must
+/// have exactly `sig.dim()` entries, finite for `f32` and `f64`. `out` needs at least that many.
+/// Do not swap operands or regroup products without checking the algebra's properties.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` or `b` when the length is not `sig.dim()` or a float coefficient
-/// is NaN or infinite; `out` when it holds fewer than `sig.dim()` values.
-/// [`Error::NoValue`] when a product or a partial sum does not fit (`i64`) or is not finite
-/// (floats).
+/// [`Error::InvalidInput`] for a wrong-length `a` or `b`, a NaN or infinite coefficient,
+/// or an `out` shorter than `sig.dim()`, checked in argument order.
+/// [`Error::NoValue`] if a product or partial sum overflows `i64` or becomes nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, cd::mul};
-/// // (1 + 2 e) (3 + 4 e) = 3 + 10 e in the dual numbers.
-/// let mut out = [0.0_f64; 2];
-/// mul(&Signature::DUAL, &[1.0, 2.0], &[3.0, 4.0], &mut out).unwrap();
-/// assert_eq!(out.map(f64::to_bits), [3.0_f64, 10.0].map(f64::to_bits));
+/// use ricemath_algebras::{Signature, mul};
+/// // Multiply two dual numbers, where e^2 = 0.
+/// let mut out = [0_i64; 2];
+/// mul(&Signature::DUAL, &[1, 2], &[3, 4], &mut out).unwrap();
+/// assert_eq!(out, [3, 10]);
 /// ```
+///
+/// # See also
+///
+/// [`basis_product`] multiplies basis units; [`conj`] changes vector signs;
+/// [`crate::div_right`] multiplies by the inverse of the right operand.
 pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -155,20 +177,33 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 /// The conjugate `out = a*`: the coefficient of `e_0` is kept, every other coefficient changes
 /// its sign.
 ///
+///
+/// # Usage
+///
+/// Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse.
+/// Coefficients are algebra coordinates, with no imposed physical units. `a` must contain
+/// exactly `sig.dim()` entries, finite for `f32` and `f64`; `out` needs at least that many.
+/// Conjugation alone is not inversion: the norm also matters.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` when the length is not `sig.dim()` or a float coefficient is NaN
-/// or infinite; `out` when it holds fewer than `sig.dim()` values. [`Error::NoValue`] when a
-/// coefficient is `i64::MIN` (its negative does not fit).
+/// [`Error::InvalidInput`] for wrong-length `a`, a NaN or infinite coefficient, or a short
+/// `out`, checked in that order. [`Error::NoValue`] if a vector coefficient is `i64::MIN`,
+/// whose negative cannot be represented; the real coefficient is never negated.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, cd::conj};
+/// use ricemath_algebras::{Signature, conj};
 /// let mut out = [0_i64; 4];
 /// conj(&Signature::QUATERNION, &[1, 2, 3, 4], &mut out).unwrap();
 /// assert_eq!(out, [1, -2, -3, -4]);
 /// ```
+///
+/// # See also
+///
+/// [`norm`] gives the scalar product with the conjugate;
+/// [`crate::inverse`] also divides by the norm; [`mul`] multiplies elements.
 pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -186,18 +221,33 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 /// Method: the terms `w_i a_i^2` with `w_i != 0`, summed for `i` ascending, every operation
 /// checked.
 ///
+///
+/// # Usage
+///
+/// Use for the scalar quadratic norm; use [`mul`] for an element-valued product.
+/// `a` must have exactly `sig.dim()` coefficients, finite for `f32` and `f64`.
+/// The result has squared coefficient units if coefficients carry units.
+/// Do not take it as a Euclidean length: it is squared, and split or degenerate
+/// signatures allow negative or zero norms for nonzero elements.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` as for [`conj`]. [`Error::NoValue`] when a square or a partial
-/// sum does not fit (`i64`) or is not finite (floats).
+/// [`Error::InvalidInput`] for wrong-length `a` or a NaN or infinite coefficient.
+/// [`Error::NoValue`] if a weighted square or partial sum overflows `i64` or becomes nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_algebras::{Signature, cd::norm};
-/// assert_eq!(norm(&Signature::OCTONION, &[1_i64, 1, 1, 1, 1, 1, 1, 1]), Ok(8));
+/// use ricemath_algebras::{Signature, norm};
+/// assert_eq!(norm(&Signature::QUATERNION, &[1_i64, 2, 3, 4]), Ok(30));
+/// // A nonzero split-complex element can have zero norm.
 /// assert_eq!(norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1]), Ok(0));
 /// ```
+///
+/// # See also
+///
+/// [`conj`] constructs the conjugate; [`crate::inverse`] requires a nonzero norm;
+/// [`mul`] computes the full product.
 pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error> {
     check_element(sig, "a", a)?;
     let mut acc = S::ZERO;
