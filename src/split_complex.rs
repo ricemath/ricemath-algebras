@@ -41,19 +41,35 @@ use crate::{Float, Scalar, Signature};
 
 /// Returns `[rho, phi]` such that `z = rho (cosh(phi) + j sinh(phi))`.
 ///
-/// Both coefficients must be finite, and `z_0 > |z_1|` (the right sector).
-/// The radius uses `sqrt(z_0 - z_1) * sqrt(z_0 + z_1)` to retain near-null accuracy.
+/// # Usage
+///
+/// Convert `[z_0, z_1]` to hyperbolic polar coordinates in the right sector
+/// `z_0 > |z_1|`; both inputs must be finite and have the same units. The radius
+/// `rho` retains those units; rapidity `phi` is dimensionless, not an ordinary
+/// circular angle. Null elements, zero and the other sectors have no result here.
+/// Use [`to_null_basis`] for coordinates that also accept those elements.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for a nonfinite `z`, or [`Error::NoValue`]
-/// outside the right sector or when a result or intermediate value is nonfinite.
 ///
-/// # Example
+/// [`Error::InvalidInput`] names `z` for a nonfinite coefficient.
+/// [`Error::NoValue`] means `z_0 <= |z_1|`, or a result or intermediate value
+/// is nonfinite, including overflow in a sum, difference or ratio.
+///
+/// # Examples
+///
 /// ```
-/// let polar = ricemath_algebras::split_complex::split_polar(&[4.0_f64, 0.0])?;
-/// assert!((polar[0] - 4.0).abs() < 1e-14 && polar[1].abs() < 1e-14);
+/// use ricemath_algebras::split_polar;
+/// let [rho, phi] = split_polar(&[4.0_f64, 0.0])?;
+/// assert_eq!(rho.to_bits(), 4.0_f64.to_bits());
+/// assert_eq!(phi.to_bits(), 0.0_f64.to_bits());
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`split_from_polar`]: reconstruct Cartesian coefficients.
+/// - [`to_null_basis`]: use idempotent coordinates, including null elements.
+/// - [`norm`](crate::norm): compute the quadratic norm, equal to `rho^2` here.
 pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[real, hyperbolic] = z;
@@ -74,18 +90,34 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 
 /// Returns `[rho * cosh(phi), rho * sinh(phi)]` in the split-complex basis.
 ///
-/// Both arguments must be finite, and `rho` must be nonnegative.
+/// # Usage
+///
+/// Reconstruct split-complex coefficients from a finite radius `rho >= 0` and
+/// finite dimensionless rapidity `phi`. Both output coefficients have the units
+/// of `rho`. Use [`split_polar`] for the reverse direction. Rapidity is not a
+/// circular angle; large magnitudes can overflow the hyperbolic functions.
+/// A zero radius is allowed, although the zero element has no polar inverse.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid `rho`, then for a nonfinite
-/// `phi`. Returns [`Error::NoValue`] when a result or intermediate value is nonfinite.
 ///
-/// # Example
+/// [`Error::InvalidInput`] names `rho` if negative or nonfinite, then `phi`
+/// if nonfinite. [`Error::NoValue`] means a result or intermediate value is
+/// nonfinite, including hyperbolic-function overflow even with zero radius.
+///
+/// # Examples
+///
 /// ```
-/// let z = ricemath_algebras::split_complex::split_from_polar(3.0_f64, 0.0)?;
-/// assert!((z[0] - 3.0).abs() < 1e-14 && z[1].abs() < 1e-14);
+/// use ricemath_algebras::split_from_polar;
+/// let [real, hyperbolic] = split_from_polar(3.0_f64, 0.0)?;
+/// assert_eq!(real.to_bits(), 3.0_f64.to_bits());
+/// assert_eq!(hyperbolic.to_bits(), 0.0_f64.to_bits());
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`split_polar`]: recover radius and rapidity in the right sector.
+/// - [`from_null_basis`]: reconstruct from idempotent coordinates instead.
 pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
     if !rho.is_valid() || rho < T::ZERO {
         return Err(invalid("rho", "must be finite and nonnegative"));
@@ -101,19 +133,32 @@ pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
 
 /// Returns `[z_0 + z_1, z_0 - z_1]`, the coefficients in the null basis.
 ///
-/// The basis consists of the idempotents `(1 + j) / 2` and `(1 - j) / 2`.
-/// Floating coefficients must be finite; integer sums and differences are exact.
+/// # Usage
+///
+/// Convert `[z_0, z_1]` to coefficients of `(1 + j) / 2` and `(1 - j) / 2`;
+/// products become component-wise in this basis. Inputs share units, retained
+/// by the output, and float inputs must be finite; `i64` arithmetic is exact
+/// when representable. Unlike [`split_polar`], all sectors and null elements
+/// are accepted. Do not divide these output coefficients by two again.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for a nonfinite coefficient of `z`, or
-/// [`Error::NoValue`] when a sum or difference does not fit the scalar type.
 ///
-/// # Example
+/// [`Error::InvalidInput`] names `z` for a nonfinite coefficient.
+/// [`Error::NoValue`] means a sum or difference overflows `i64` or is nonfinite.
+///
+/// # Examples
+///
 /// ```
-/// let p = ricemath_algebras::split_complex::to_null_basis(&[3_i64, 2])?;
-/// assert_eq!(p, [5, 1]);
+/// use ricemath_algebras::to_null_basis;
+/// assert_eq!(to_null_basis(&[3_i64, 2])?, [5, 1]);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`from_null_basis`]: convert back using floating-point arithmetic.
+/// - [`split_polar`]: radius and rapidity restricted to the right sector.
+/// - [`mul`](crate::mul): multiply in the original algebra basis.
 pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[real, hyperbolic] = z;
@@ -125,19 +170,33 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
 
 /// Returns `[(p_0 + p_1) / 2, (p_0 - p_1) / 2]` from null-basis coefficients.
 ///
-/// Both coefficients of `p` must be finite. The sum and difference are computed
-/// before multiplication by one half.
+/// # Usage
+///
+/// Convert finite coefficients of `(1 + j) / 2` and `(1 - j) / 2` back to
+/// `[z_0, z_1]`, retaining their shared units. Use [`to_null_basis`] for the
+/// reverse direction, or [`split_from_polar`] for radius and rapidity inputs.
+/// The sums are computed before halving, so intermediate overflow is possible
+/// even when the final coefficients would fit. This function accepts floats only.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for a nonfinite coefficient of `p`, or
-/// [`Error::NoValue`] when a result or intermediate value is nonfinite.
 ///
-/// # Example
+/// [`Error::InvalidInput`] names `p` for a nonfinite coefficient.
+/// [`Error::NoValue`] means a sum, difference or result is nonfinite.
+///
+/// # Examples
+///
 /// ```
-/// let z = ricemath_algebras::split_complex::from_null_basis(&[5.0_f64, 1.0])?;
-/// assert!((z[0] - 3.0).abs() < 1e-14 && (z[1] - 2.0).abs() < 1e-14);
+/// use ricemath_algebras::from_null_basis;
+/// let [real, hyperbolic] = from_null_basis(&[5.0_f64, 1.0])?;
+/// assert_eq!(real.to_bits(), 3.0_f64.to_bits());
+/// assert_eq!(hyperbolic.to_bits(), 2.0_f64.to_bits());
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`to_null_basis`]: compute the idempotent coefficients.
+/// - [`split_from_polar`]: reconstruct from hyperbolic polar coordinates.
 pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "p", p)?;
     let &[plus, minus] = p;

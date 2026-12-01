@@ -1,0 +1,22 @@
+description = "Cayley-Dickson algebras in Rust: complex numbers, quaternions, octonions, sedenions, split-complex and dual numbers. Checked i64 and f32/f64 products, norms, inverses, logarithms, forward-mode derivatives and multiplication matrices. no_std with no allocation."
+topics = ["cayley-dickson", "quaternions", "octonions", "sedenions", "split-complex", "split-quaternions", "coquaternions", "dual-numbers", "nonassociative-algebra", "hyperbolic-numbers", "forward-mode", "automatic-differentiation", "norms", "commutators", "associators", "multiplication-matrices", "cross-product", "rust", "no-std", "mathematics"]
+search_phrases = [
+    "Cayley-Dickson algebra Rust",
+    "quaternion multiplication checked integers",
+    "octonion product and norm Rust",
+    "sedenion algebra Rust",
+    "split complex hyperbolic polar coordinates",
+    "split complex idempotent null basis",
+    "split quaternion real matrix representation",
+    "coquaternion elliptic hyperbolic parabolic classification",
+    "dual numbers forward mode derivatives Rust",
+    "dual number sine square root derivative",
+    "Cayley-Dickson inverse and left right quotient",
+    "octonion exponential principal logarithm",
+    "algebra commutator and associator",
+    "test associative alternative composition algebra",
+    "left and right multiplication matrices",
+    "seven dimensional cross product octonions",
+    "no_std algebra no allocation",
+    "quaternion octonion f32 f64",
+]
