@@ -10,9 +10,9 @@ use ricemath_algebras::dual::{
 };
 use ricemath_algebras::{Error, Float, Signature};
 
-fn count<T: Float>(
+fn count<T: Float, F: Fn(&Signature, &[Vec<T>]) -> Result<Vec<T>, Error>>(
     name: &str,
-    f: impl Fn(&Signature, &[Vec<T>]) -> Result<Vec<T>, Error>,
+    f: F,
 ) -> (usize, usize) {
     let r = common::replay_float::<T, _>(name, f);
     (r.rows, r.error_rows)
