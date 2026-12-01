@@ -1,7 +1,9 @@
-#!/usr/bin/env python3
-"""Check that every public function in src/**/*.rs has the rustdoc sections
-`# Usage`, `# Examples`, `# See also`, and `# Errors` when it returns Result.
-Prints file:line and the missing sections; exit 1 when any is missing."""
+"""Check the rustdoc sections of every public function.
+
+Each `pub fn` in src/**/*.rs needs `# Usage`, `# Examples` and `# See also`, and
+`# Errors` when it returns Result. Prints file:line and the missing sections;
+exit 1 when any is missing.
+"""
 import pathlib
 import re
 import sys
@@ -10,7 +12,8 @@ FN = re.compile(r"^\s*pub\s+(?:const\s+)?fn\s+(\w+)")
 SECTION = re.compile(r"^\s*///\s*#\s+(.+?)\s*$")
 
 
-def signature(lines, start):
+def signature(lines: list[str], start: int) -> str:
+    """Return the text of the signature that starts at line index start."""
     text = ""
     for line in lines[start:start + 12]:
         text += line
@@ -19,7 +22,8 @@ def signature(lines, start):
     return text.split("{")[0]
 
 
-def check(path):
+def check(path: pathlib.Path) -> list[tuple[int, str, list[str]]]:
+    """Return (line, name, missing sections) for each undocumented public function."""
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     bad = []
     for n, line in enumerate(lines):
@@ -46,7 +50,8 @@ def check(path):
     return bad
 
 
-def main():
+def main() -> int:
+    """Check all files under src and return the exit code."""
     root = pathlib.Path(__file__).resolve().parents[2]
     failed = False
     for path in sorted((root / "src").rglob("*.rs")):
