@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: exp_log
 module: exp_log
-status: planned
+status: implemented
 row: EXPONENTIAL-LOGARITHM-POWER
 functions: [exp, ln, powf]
 signatures: |
