@@ -45,7 +45,10 @@ fn readme_indexes_every_root_function() {
 #[test]
 fn readme_rust_blocks_have_runnable_copies() {
     // Given README Rust blocks, when checking test source, then every body is copied.
-    let source: Vec<_> = include_str!("doc_examples.rs").lines().map(str::trim).collect();
+    let source: Vec<_> = include_str!("doc_examples.rs")
+        .lines()
+        .map(str::trim)
+        .collect();
     let mut count = 0;
     for tail in include_str!("../README.md").split("```rust\n").skip(1) {
         let Some((body, _)) = tail.split_once("```") else {
