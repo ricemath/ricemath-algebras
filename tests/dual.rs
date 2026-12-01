@@ -20,31 +20,31 @@ fn count<T: Float>(
 
 fn replay<T: Float>() -> [(usize, usize); 9] {
     [
-        count("dual_sin", |_, a| {
+        count::<T, _>("dual_sin", |_, a| {
             dual_sin(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_cos", |_, a| {
+        count::<T, _>("dual_cos", |_, a| {
             dual_cos(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_tan", |_, a| {
+        count::<T, _>("dual_tan", |_, a| {
             dual_tan(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_sinh", |_, a| {
+        count::<T, _>("dual_sinh", |_, a| {
             dual_sinh(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_cosh", |_, a| {
+        count::<T, _>("dual_cosh", |_, a| {
             dual_cosh(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_tanh", |_, a| {
+        count::<T, _>("dual_tanh", |_, a| {
             dual_tanh(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_atan", |_, a| {
+        count::<T, _>("dual_atan", |_, a| {
             dual_atan(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_sqrt", |_, a| {
+        count::<T, _>("dual_sqrt", |_, a| {
             dual_sqrt(&common::arr(&a[0])).map(|v| v.to_vec())
         }),
-        count("dual_powf", |_, a| {
+        count::<T, _>("dual_powf", |_, a| {
             dual_powf(&common::arr(&a[0]), a[1][0]).map(|v| v.to_vec())
         }),
     ]
