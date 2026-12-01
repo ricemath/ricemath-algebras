@@ -47,17 +47,25 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 /// The inverse `a* / N(a)`, computed with power-of-two scaling.
 /// `a` has `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
+/// # Usage
+///
+/// Use it to invert one element of a division algebra or any element with nonzero norm; the result satisfies `a * out = 1`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `a` or short `out`, and [`Error::NoValue`]
 /// for a zero element, zero norm or nonfinite intermediate or result.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_algebras::{Signature, division::inverse};
 /// let mut out = [0.0_f64; 2];
 /// inverse(&Signature::COMPLEX, &[2.0, 0.0], &mut out).unwrap();
 /// assert_eq!(out[0].to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`div_right`] and [`div_left`] divide by an element; [`crate::norm`] gives `N(a)`.
 pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -95,17 +103,25 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 /// The right quotient `a inverse(b)`.
 /// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
+/// # Usage
+///
+/// Use it to solve `x b = a` for `x`; the order of the factors matters in a noncommutative algebra.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `a`, `b` or `out`, checked in that order.
 /// Returns [`Error::NoValue`] if inversion or a checked product fails.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_algebras::{Signature, division::div_right};
 /// let mut out = [0.0_f64];
 /// div_right(&Signature::REAL, &[6.0], &[2.0], &mut out).unwrap();
 /// assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`div_left`] is the left quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
 pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -119,17 +135,25 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 /// The left quotient `inverse(b) a`.
 /// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
+/// # Usage
+///
+/// Use it to solve `b x = a` for `x`; the order of the factors matters in a noncommutative algebra.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `a`, `b` or `out`, checked in that order.
 /// Returns [`Error::NoValue`] if inversion or a checked product fails.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_algebras::{Signature, division::div_left};
 /// let mut out = [0.0_f64];
 /// div_left(&Signature::REAL, &[6.0], &[2.0], &mut out).unwrap();
 /// assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`div_right`] is the right quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
 pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -143,17 +167,25 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 /// The commutator `a b - b a`.
 /// `a` and `b` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
+/// # Usage
+///
+/// Use it to measure how far `a` and `b` are from commuting; the result is zero when they commute. It works with exact integers and floats.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `a`, `b` or `out`, checked in that order.
 /// Returns [`Error::NoValue`] if a product, sum or difference overflows or is nonfinite.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_algebras::{Signature, division::commutator};
 /// let mut out = [0_i64; 4];
 /// commutator(&Signature::QUATERNION, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut out).unwrap();
 /// assert_eq!(out, [0, 0, 0, 2]);
 /// ```
+///
+/// # See also
+///
+/// [`associator`] measures failure of associativity; [`crate::mul`] is the product.
 pub fn commutator<S: Scalar>(
     sig: &Signature,
     a: &[S],
@@ -175,11 +207,15 @@ pub fn commutator<S: Scalar>(
 /// The associator `(a b) c - a (b c)`.
 /// `a`, `b`, `c` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
+/// # Usage
+///
+/// Use it to measure how far `a`, `b` and `c` are from associating; the result is zero when they associate. It works with exact integers and floats.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `a`, `b`, `c` or `out`, checked in that order.
 /// Returns [`Error::NoValue`] if a product, sum or difference overflows or is nonfinite.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_algebras::{Signature, division::associator};
 /// let mut out = [1_i64; 4];
@@ -187,6 +223,10 @@ pub fn commutator<S: Scalar>(
 /// associator(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
 /// assert_eq!(out, [0; 4]);
 /// ```
+///
+/// # See also
+///
+/// [`commutator`] measures failure of commutativity; [`crate::mul`] is the product.
 pub fn associator<S: Scalar>(
     sig: &Signature,
     a: &[S],
