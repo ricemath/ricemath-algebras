@@ -85,6 +85,10 @@ fn multiplication_matrix<S: Scalar>(
     check_element(sig, "a", a)?;
     let n = sig.dim();
     check_out(out, n * n)?;
+    // The spec requires NoValue whenever a coefficient has no negative (`i64::MIN`).
+    for &value in a {
+        fit(value.checked_mul(S::from_sign(-1)))?;
+    }
     for (k, row) in out.chunks_mut(n).take(n).enumerate() {
         for (j, slot) in row.iter_mut().enumerate() {
             let i = k ^ j;
