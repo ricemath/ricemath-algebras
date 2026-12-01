@@ -6,58 +6,9 @@
 //! citations and the routes):
 //!
 //! ```text
-//!
-///
-/// # Usage
-///
-/// Use for an algebra exponential; use [`powf`] to raise an element to a real power.
-/// `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many.
-/// The same call handles elliptic, hyperbolic and null vector parts, including dual numbers.
-/// Do not divide by the vector norm yourself: the null case uses `exp(r) (1 + v)`.
-/// Large real or hyperbolic parts can overflow even with finite inputs.
-///
-///
-/// # Usage
-///
-/// Use for the principal logarithm; use [`powf`] for a real power directly.
-/// `a = r + v` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs that many.
-/// For `q = N(v) > 0`, the angle is in `[0, pi]` radians. For `q < 0`, require
-/// `r > sqrt(-q)`; for `q = 0`, require `r > 0`.
-/// Zero and negative real elements are rejected, including in complex signatures:
-/// a direction for a negative real's logarithm is not chosen automatically.
-///
-///
-/// # Usage
-///
-/// Use for a real power defined through the principal logarithm; use [`crate::mul`]
-/// for a direct square without logarithm domain restrictions.
-/// `a` has exactly `sig.dim()` finite, dimensionless coefficients; `p` is finite and
-/// dimensionless; `out` needs at least `sig.dim()` entries. The domain is that of [`ln`].
-/// Even integer powers and `p = 0` reject zero, negative real bases, and elements
-/// outside the logarithm cone. This is not unrestricted repeated multiplication.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for wrong-length `a` or a NaN or infinite coefficient,
-/// then nonfinite `p`, then an `out` shorter than `sig.dim()`.
-/// [`Error::NoValue`] for any [`ln`] domain error, or a nonfinite logarithm,
-/// scaled logarithm, exponential intermediate value or output.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_algebras::{Signature, powf};
-/// let mut out = [0.0_f64; 2];
-/// powf(&Signature::DUAL, &[1.0, 2.0], 2.0, &mut out).unwrap();
-/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 4.0].map(f64::to_bits));
-/// ```
-///
-/// # See also
-///
-/// [`ln`] defines the principal domain; [`exp`] completes the power calculation;
-/// [`crate::dual_powf`] returns a two-coefficient dual power directly;
-/// [`crate::mul`] computes products without a logarithm.
-pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
+//! pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
 //! ```
 //!
 //! Every Cayley-Dickson algebra is quadratic: write `a = r + v` (`r = a_0`, `v` the other
@@ -141,18 +92,32 @@ fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Err
 /// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
 /// The vector norm is scaled before squaring, with `C = S = 1` for a null vector.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `a`, then a short `out`.
-/// Returns [`Error::NoValue`] for a nonfinite result or intermediate value.
+/// # Usage
 ///
-/// # Example
+/// Use for an algebra exponential; use [`powf`] to raise an element to a real power.
+/// `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many.
+/// The same call handles elliptic, hyperbolic and null vector parts, including dual numbers.
+/// Do not divide by the vector norm yourself: the null case uses `exp(r) (1 + v)`.
+/// Large real or hyperbolic parts can overflow even with finite inputs.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for wrong-length `a` or a NaN or infinite coefficient,
+/// then for `out` shorter than `sig.dim()`.
+/// [`Error::NoValue`] for a nonfinite intermediate value or output coefficient.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_algebras::{Signature, exp_log};
+/// use ricemath_algebras::{Signature, exp};
 /// let mut out = [0.0_f64; 2];
-/// exp_log::exp(&Signature::DUAL, &[0.0, 2.0], &mut out)?;
-/// assert!((out[0] - 1.0).abs() < 1e-14 && (out[1] - 2.0).abs() < 1e-14);
-/// # Ok::<(), ricemath_algebras::Error>(())
+/// exp(&Signature::DUAL, &[0.0, 2.0], &mut out).unwrap();
+/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 2.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`ln`] is the principal inverse on its domain; [`powf`] composes logarithm and exponential.
 pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -193,18 +158,34 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// Elliptic vectors use an angle in `[0, pi]`; hyperbolic vectors require `r > sqrt(-N(v))`.
 /// Null vectors require `r > 0`, including purely real elements.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `a`, then a short `out`.
-/// Returns [`Error::NoValue`] outside the principal domain (including zero and negative
-/// reals), or for a nonfinite result or intermediate value.
+/// # Usage
 ///
-/// # Example
+/// Use for the principal logarithm; use [`powf`] for a real power directly.
+/// `a = r + v` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs that many.
+/// For `q = N(v) > 0`, the angle is in `[0, pi]` radians. For `q < 0`, require
+/// `r > sqrt(-q)`; for `q = 0`, require `r > 0`.
+/// Zero and negative real elements are rejected, including in complex signatures:
+/// a direction for a negative real's logarithm is not chosen automatically.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for wrong-length `a` or a NaN or infinite coefficient,
+/// then for `out` shorter than `sig.dim()`.
+/// [`Error::NoValue`] for zero, negative real elements, `q < 0` outside the positive
+/// logarithm cone, `q = 0` with `r <= 0`, or nonfinite intermediate values or outputs.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_algebras::{Signature, ln};
 /// let mut out = [0.0_f64; 2];
-/// ricemath_algebras::exp_log::ln(&ricemath_algebras::Signature::DUAL, &[1.0, 2.0], &mut out)?;
-/// assert!(out[0].abs() < 1e-14 && (out[1] - 2.0).abs() < 1e-14);
-/// # Ok::<(), ricemath_algebras::Error>(())
+/// ln(&Signature::DUAL, &[1.0, 2.0], &mut out).unwrap();
+/// assert_eq!(out.map(f64::to_bits), [0.0_f64, 2.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`exp`] maps a logarithm back to an element; [`powf`] scales this logarithm before exponentiating.
 pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -256,17 +237,36 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 /// `a` must have `sig.dim()` finite coefficients, `p` must be finite, and `out`
 /// must hold at least `sig.dim()` values. The domain is that of [`ln`], even for `p = 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `a`, `p`, or `out`, in that order.
-/// Returns [`Error::NoValue`] for logarithm domain errors or nonfinite intermediates/results.
+/// # Usage
 ///
-/// # Example
+/// Use for a real power defined through the principal logarithm; use [`crate::mul`]
+/// for a direct square without logarithm domain restrictions.
+/// `a` has exactly `sig.dim()` finite, dimensionless coefficients; `p` is finite and
+/// dimensionless; `out` needs at least `sig.dim()` entries. The domain is that of [`ln`].
+/// Even integer powers and `p = 0` reject zero, negative real bases, and elements
+/// outside the logarithm cone. This is not unrestricted repeated multiplication.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for wrong-length `a` or a NaN or infinite coefficient,
+/// then nonfinite `p`, then an `out` shorter than `sig.dim()`.
+/// [`Error::NoValue`] for any [`ln`] domain error, or a nonfinite logarithm,
+/// scaled logarithm, exponential intermediate value or output.
+///
+/// # Examples
+///
 /// ```
-/// let mut out = [0.0_f64];
-/// ricemath_algebras::exp_log::powf(&ricemath_algebras::Signature::REAL, &[3.0], 2.0, &mut out)?;
-/// assert!((out[0] - 9.0).abs() < 1e-13);
-/// # Ok::<(), ricemath_algebras::Error>(())
+/// use ricemath_algebras::{Signature, powf};
+/// let mut out = [0.0_f64; 2];
+/// powf(&Signature::DUAL, &[1.0, 2.0], 2.0, &mut out).unwrap();
+/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 4.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`ln`] defines the principal domain; [`exp`] completes the power calculation;
+/// [`crate::dual_powf`] returns a two-coefficient dual power directly;
+/// [`crate::mul`] computes products without a logarithm.
 pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     if !p.is_valid() {

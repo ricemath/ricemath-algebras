@@ -9,98 +9,15 @@
 //! routes):
 //!
 //! ```text
-//!
-///
-/// # Usage
-///
-/// Use for sine with a forward derivative; use [`dual_cos`] for cosine.
-/// `x = [a, b]` has finite coefficients: `a` is an angle in radians and `b` is its tangent
-/// seed. The output is `[sin(a), b cos(a)]`; seed with `b = 1` for the derivative itself.
-/// Do not pass degrees or interpret the second output as an unscaled derivative.
-///
-///
-/// # Usage
-///
-/// Use for cosine with a forward derivative; use [`dual_sin`] for sine.
-/// `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed.
-/// The second output is `-b sin(a)`, not the derivative alone unless `b = 1`.
-/// Do not pass degrees; the derivative includes a minus sign.
-///
-///
-/// # Usage
-///
-/// Use for tangent with a forward derivative; use [`dual_atan`] for inverse tangent.
-/// `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed.
-/// Avoid poles of tangent: even a finite `tan(a)` can overflow when squared for the
-/// slope `b (1 + tan(a)^2)`. Do not pass degrees.
-///
-///
-/// # Usage
-///
-/// Use for hyperbolic sine with a forward derivative; use [`dual_sin`] for circular sine.
-/// `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed.
-/// The output is `[sinh(a), b cosh(a)]`. Large `|a|` can overflow `sinh` or `cosh`,
-/// even when the seed is zero.
-///
-///
-/// # Usage
-///
-/// Use for hyperbolic cosine with a forward derivative; use [`dual_cos`] for circular cosine.
-/// `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed.
-/// The output is `[cosh(a), b sinh(a)]`. Unlike circular cosine, hyperbolic cosine
-/// can overflow for large `|a|`.
-///
-///
-/// # Usage
-///
-/// Use for hyperbolic tangent with a forward derivative; use [`dual_tan`] for circular tangent.
-/// `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed.
-/// The second output is `b sech(a)^2`. Do not reconstruct it as `b (1 - tanh(a)^2)`:
-/// that loses small slopes at large `|a|`. Overflow of `cosh(a)` gives a zero slope factor.
-///
-///
-/// # Usage
-///
-/// Use for inverse tangent with a forward derivative; use [`dual_tan`] for tangent.
-/// `x = [a, b]` has finite coefficients: `a` is a dimensionless ratio and `b` is its tangent
-/// seed. The value is in radians; the second output is `b / (1 + a^2)`.
-/// Do not square large `a` yourself: this function uses a reciprocal form to avoid overflow.
-///
-///
-/// # Usage
-///
-/// Use for a square root with a forward derivative; use [`dual_powf`] for other real powers.
-/// `x = [a, b]` has finite coefficients with `a > 0`; `b` is the tangent seed.
-/// The value has square-root units if `a` carries units; the tangent scales by `1 / (2 sqrt(a))`.
-/// Zero is rejected even with a zero seed; its square-root derivative is not defined.
-///
-///
-/// # Usage
-///
-/// Use for a real power with a forward derivative; use [`dual_sqrt`] for a square root.
-/// `x = [a, b]` has finite coefficients with `a > 0`; `b` is the tangent seed and `p` is finite
-/// and dimensionless. Output units are input units raised to `p`, with the corresponding tangent.
-/// Zero and negative `a` are rejected even for integer `p` or `p = 0`; use [`crate::mul`]
-/// for products that must accept those bases.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] `x` for a NaN or infinite coefficient, then `p` if nonfinite.
-/// [`Error::NoValue`] when `a <= 0` or an intermediate value or output is not finite.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_algebras::dual_powf;
-/// let [value, slope] = dual_powf(&[4.0_f64, 1.0], 2.0).unwrap();
-/// assert_eq!([value, slope].map(f64::to_bits), [16.0_f64, 8.0].map(f64::to_bits));
-/// ```
-///
-/// # See also
-///
-/// [`dual_sqrt`] specializes the square root; [`crate::powf`] uses a signature and caller output;
-/// [`crate::mul`] multiplies dual elements without the positive-base restriction.
-pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error>
+//! pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+//! pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error>
 //! ```
 //!
 //! Input rules: `x` finite (`InvalidInput` `x`), `p` finite (`InvalidInput` `p`). `dual_sqrt`
@@ -186,17 +103,30 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for sine with a forward derivative; use [`dual_cos`] for cosine.
+/// `x = [a, b]` has finite coefficients: `a` is an angle in radians and `b` is its tangent
+/// seed. The output is `[sin(a), b cos(a)]`; seed with `b = 1` for the derivative itself.
+/// Do not pass degrees or interpret the second output as an unscaled derivative.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when an intermediate value or output coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [s, d] = ricemath_algebras::dual::dual_sin(&[0.0_f64, 1.0]).unwrap();
-/// assert_eq!((s.to_bits(), d.to_bits()), (0.0_f64.to_bits(), 1.0_f64.to_bits()));
+/// use ricemath_algebras::dual_sin;
+/// // Unit seed measures the slope at angle zero, in radians.
+/// let [s, d] = dual_sin(&[0.0_f64, 1.0]).unwrap();
+/// assert_eq!([s, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_cos`] evaluates cosine and its derivative; [`dual_tan`] evaluates tangent.
 pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(a.sin(), scale(b, a.cos())?)
@@ -206,18 +136,31 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for cosine with a forward derivative; use [`dual_sin`] for sine.
+/// `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed.
+/// The second output is `-b sin(a)`, not the derivative alone unless `b = 1`.
+/// Do not pass degrees; the derivative includes a minus sign.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when an intermediate value or output coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [c, d] = ricemath_algebras::dual::dual_cos(&[0.0_f64, 1.0]).unwrap();
+/// use ricemath_algebras::dual_cos;
+/// let [c, d] = dual_cos(&[0.0_f64, 1.0]).unwrap();
 /// assert_eq!(c.to_bits(), 1.0_f64.to_bits());
-/// assert_eq!(d, 0.0);
+/// // The derivative at zero can carry a negative zero sign.
+/// assert_eq!(d.abs().to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`dual_sin`] evaluates sine; [`dual_cosh`] is the hyperbolic counterpart.
 pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let slope = fit(scale(b, a.sin())?.checked_neg())?;
@@ -228,17 +171,30 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for tangent with a forward derivative; use [`dual_atan`] for inverse tangent.
+/// `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed.
+/// Avoid poles of tangent: even a finite `tan(a)` can overflow when squared for the
+/// slope `b (1 + tan(a)^2)`. Do not pass degrees.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when `tan(a)` or the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when an intermediate value or output coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [t, d] = ricemath_algebras::dual::dual_tan(&[0.0_f64, 1.0]).unwrap();
-/// assert_eq!((t.to_bits(), d.to_bits()), (0.0_f64.to_bits(), 1.0_f64.to_bits()));
+/// use ricemath_algebras::dual_tan;
+/// let [t, d] = dual_tan(&[0.0_f64, 1.0]).unwrap();
+/// assert_eq!([t, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_atan`] evaluates inverse tangent; [`dual_sin`] and [`dual_cos`] give its numerator
+/// and denominator functions with derivatives.
 pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let t = real(a.tan())?;
@@ -250,17 +206,29 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for hyperbolic sine with a forward derivative; use [`dual_sin`] for circular sine.
+/// `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed.
+/// The output is `[sinh(a), b cosh(a)]`. Large `|a|` can overflow `sinh` or `cosh`,
+/// even when the seed is zero.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when an intermediate value or output coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [s, d] = ricemath_algebras::dual::dual_sinh(&[0.0_f64, 1.0]).unwrap();
-/// assert_eq!((s.to_bits(), d.to_bits()), (0.0_f64.to_bits(), 1.0_f64.to_bits()));
+/// use ricemath_algebras::dual_sinh;
+/// let [s, d] = dual_sinh(&[0.0_f64, 1.0]).unwrap();
+/// assert_eq!([s, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_cosh`] evaluates hyperbolic cosine; [`dual_tanh`] evaluates their bounded ratio.
 pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.sinh())?, scale(b, real(a.cosh())?)?)
@@ -270,17 +238,29 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for hyperbolic cosine with a forward derivative; use [`dual_cos`] for circular cosine.
+/// `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed.
+/// The output is `[cosh(a), b sinh(a)]`. Unlike circular cosine, hyperbolic cosine
+/// can overflow for large `|a|`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when an intermediate value or output coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [c, d] = ricemath_algebras::dual::dual_cosh(&[0.0_f64, 1.0]).unwrap();
-/// assert_eq!((c.to_bits(), d.to_bits()), (1.0_f64.to_bits(), 0.0_f64.to_bits()));
+/// use ricemath_algebras::dual_cosh;
+/// let [c, d] = dual_cosh(&[0.0_f64, 1.0]).unwrap();
+/// assert_eq!([c, d].map(f64::to_bits), [1.0_f64, 0.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_sinh`] evaluates hyperbolic sine; [`dual_tanh`] evaluates their bounded ratio.
 pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.cosh())?, scale(b, real(a.sinh())?)?)
@@ -291,17 +271,30 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// `h = 1 / cosh(a)`, and `h` is 0 when `cosh(a)` overflows. Both coefficients of `x` are
 /// finite. This is `sech(a)^2`, not `1 - tanh(a)^2`.
 ///
+/// # Usage
+///
+/// Use for hyperbolic tangent with a forward derivative; use [`dual_tan`] for circular tangent.
+/// `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed.
+/// The second output is `b sech(a)^2`. Do not reconstruct it as `b (1 - tanh(a)^2)`:
+/// that loses small slopes at large `|a|`. Overflow of `cosh(a)` gives a zero slope factor.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when an intermediate value or output coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [h, d] = ricemath_algebras::dual::dual_tanh(&[0.0_f64, 1.0]).unwrap();
-/// assert_eq!((h.to_bits(), d.to_bits()), (0.0_f64.to_bits(), 1.0_f64.to_bits()));
+/// use ricemath_algebras::dual_tanh;
+/// let [h, d] = dual_tanh(&[0.0_f64, 1.0]).unwrap();
+/// assert_eq!([h, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_sinh`] and [`dual_cosh`] evaluate the separate hyperbolic functions;
+/// [`dual_tan`] is the circular counterpart.
 pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let h = quot(T::ONE, a.cosh())?;
@@ -313,17 +306,29 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// For `|a| <= 1`, `d = 1 / (1 + a * a)`. For `|a| > 1`, `s = 1 / a` and
 /// `d = (s * s) / (1 + s * s)`. Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for inverse tangent with a forward derivative; use [`dual_tan`] for tangent.
+/// `x = [a, b]` has finite coefficients: `a` is a dimensionless ratio and `b` is its tangent
+/// seed. The value is in radians; the second output is `b / (1 + a^2)`.
+/// Do not square large `a` yourself: this function uses a reciprocal form to avoid overflow.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when an intermediate value or output coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [v, d] = ricemath_algebras::dual::dual_atan(&[0.0_f64, 1.0]).unwrap();
-/// assert_eq!((v.to_bits(), d.to_bits()), (0.0_f64.to_bits(), 1.0_f64.to_bits()));
+/// use ricemath_algebras::dual_atan;
+/// let [angle, slope] = dual_atan(&[0.0_f64, 1.0]).unwrap();
+/// assert_eq!([angle, slope].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_tan`] evaluates tangent; [`dual_sin`] evaluates sine with a derivative.
 pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let d = if a.abs() <= T::ONE {
@@ -340,17 +345,29 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// `a` must be positive. Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for a square root with a forward derivative; use [`dual_powf`] for other real powers.
+/// `x = [a, b]` has finite coefficients with `a > 0`; `b` is the tangent seed.
+/// The value has square-root units if `a` carries units; the tangent scales by `1 / (2 sqrt(a))`.
+/// Zero is rejected even with a zero seed; its square-root derivative is not defined.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite.
-/// [`Error::NoValue`] when `a <= 0`, or when the result is not finite.
+/// [`Error::InvalidInput`] `x` when either coefficient is NaN or infinite.
+/// [`Error::NoValue`] when `a <= 0` or an intermediate value or output is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [s, d] = ricemath_algebras::dual::dual_sqrt(&[4.0_f64, 2.0]).unwrap();
-/// assert_eq!((s.to_bits(), d.to_bits()), (2.0_f64.to_bits(), 0.5_f64.to_bits()));
+/// use ricemath_algebras::dual_sqrt;
+/// let [root, slope] = dual_sqrt(&[4.0_f64, 2.0]).unwrap();
+/// assert_eq!([root, slope].map(f64::to_bits), [2.0_f64, 0.5].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_powf`] evaluates general real powers; [`crate::mul`] can square a dual element.
 pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     positive(a)?;
@@ -362,17 +379,31 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// `a` must be positive and `p` must be finite. Both coefficients of `x` are finite.
 ///
+/// # Usage
+///
+/// Use for a real power with a forward derivative; use [`dual_sqrt`] for a square root.
+/// `x = [a, b]` has finite coefficients with `a > 0`; `b` is the tangent seed and `p` is finite
+/// and dimensionless. Output units are input units raised to `p`, with the corresponding tangent.
+/// Zero and negative `a` are rejected even for integer `p` or `p = 0`; use [`crate::mul`]
+/// for products that must accept those bases.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `x` when a coefficient is NaN or infinite, then `p` when `p` is
-/// not finite. [`Error::NoValue`] when `a <= 0`, or when the result is not finite.
+/// [`Error::InvalidInput`] `x` for a NaN or infinite coefficient, then `p` if nonfinite.
+/// [`Error::NoValue`] when `a <= 0` or an intermediate value or output is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [v, d] = ricemath_algebras::dual::dual_powf(&[4.0_f64, 1.0], 2.0).unwrap();
-/// assert_eq!((v.to_bits(), d.to_bits()), (16.0_f64.to_bits(), 8.0_f64.to_bits()));
+/// use ricemath_algebras::dual_powf;
+/// let [value, slope] = dual_powf(&[4.0_f64, 1.0], 2.0).unwrap();
+/// assert_eq!([value, slope].map(f64::to_bits), [16.0_f64, 8.0].map(f64::to_bits));
 /// ```
+///
+/// # See also
+///
+/// [`dual_sqrt`] specializes the square root; [`crate::powf`] uses a signature and caller output;
+/// [`crate::mul`] multiplies dual elements without the positive-base restriction.
 pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     if !p.is_valid() {
