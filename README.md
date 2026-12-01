@@ -73,13 +73,13 @@ Dual functions return `[f(a), b f'(a)]`; their real domains also apply (tan excl
 | `is_alternative` | Whether the algebra is alternative | Every signature; exact basis decision | 126 | — | — |
 | `is_associative` | Whether the algebra is associative | Every signature; exact basis decision | 126 | — | — |
 | `is_commutative` | Whether the algebra is commutative | Every signature; exact basis decision | 126 | — | — |
-| `is_composition` | Whether the algebra is composition | Every signature; exact basis decision | 126 | — | — |
+| `is_composition` | Whether the norm composes | Every signature; exact basis decision | 126 | — | — |
 | `is_flexible` | Whether the algebra is flexible | Every signature; exact basis decision | 126 | — | — |
 | `left_mul_matrix` | Matrix of x -> a x | i64, f32, f64; output >= n * n | 12 | — | — |
-| `ln` | Principal logarithm | f32, f64; logarithm domain below | — | 1.318 / 16 | 1.005 / 16 |
+| `ln` | Principal logarithm | f32, f64; logarithm domain above | — | 1.318 / 16 | 1.005 / 16 |
 | `mul` | Product a b | i64, f32, f64; n coefficients | 52 | 1.255 / 128 | 1.175 / 128 |
 | `norm` | Quadratic norm N(a) | i64, f32, f64; n coefficients | 52 | 0.972 / 128 | 1.157 / 128 |
-| `powf` | Real power exp(p ln(a)) | f32, f64; finite p; logarithm domain below | — | 0.668 / 16 | 0.593 / 16 |
+| `powf` | Real power exp(p ln(a)) | f32, f64; finite p; logarithm domain above | — | 0.668 / 16 | 0.593 / 16 |
 | `right_mul_matrix` | Matrix of x -> x a | i64, f32, f64; output >= n * n | 12 | — | — |
 | `split_from_polar` | Split-complex polar reconstruction | f32, f64; rho >= 0; finite phi | — | 0.977 / 16 | 0.859 / 16 |
 | `split_polar` | Hyperbolic radius and angle | f32, f64; z0 > abs(z1) | — | 0.950 / 16 | 0.763 / 16 |

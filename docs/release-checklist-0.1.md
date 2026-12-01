@@ -61,7 +61,12 @@ against the report, and the checklist commands. It was first run against 0.0.0 a
 as expected. The gate runs it in default and no_std modes and checks the report is current.
 
 Package command: `nice -n 10 cargo package --list --allow-dirty --offline`.
-Result: pending package verification.
+Result: exit 0. Last stdout line: `tools/oracle/mirror.py`.
+All seven files currently under `tests/fixtures/` and `docs/` were included; missing: none.
+This includes `MANIFEST`, `exact.tsv`, `values.tsv`, `values_f32.tsv`, the validation report,
+this checklist and the required worker notes. The package also includes `tests/common/mod.rs`,
+all integration tests, `examples/validation_report.rs`, specs, licences and provenance.
+Thus no fixture or documentation needed by a test or the example is absent.
 
 Gate command: `nice -n 10 tools/gate.sh`.
 Result: pending gate run.
