@@ -39,28 +39,21 @@ func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
 func nums(s string) []float64 { return must(fixture.Floats(s, ";")) }
 func exact(s string) []*big.Int {
 	return mapped(fields(s, ";"), func(p string) *big.Int {
-		n, ok := new(big.Int).SetString(p, 10)
-		if !ok {
-			panic(p)
-		}
+		n := new(big.Int)
+		must(fmt.Sscan(p, n))
 		return n
 	})
 }
 
 func sig(s string) *Signature {
-	if s == "-" {
-		s = "0:"
+	if s == "-" || s == "0:" {
+		return &Signature{}
 	}
 	_, gs, ok := strings.Cut(s, ":")
 	if !ok {
 		panic(s)
 	}
-	if gs == "" {
-		return &Signature{}
-	}
-	return must(NewSignature(mapped(fields(gs, ","), func(p string) int8 {
-		return int8(must(strconv.ParseInt(p, 10, 8)))
-	})))
+	return must(NewSignature(mapped(strings.FieldsFunc(gs, func(r rune) bool { return r == ',' }), func(p string) int8 { return int8(must(strconv.ParseInt(p, 10, 8))) })))
 }
 
 func intArgs(s string) [][]int64 {
@@ -126,17 +119,16 @@ func closeValue[T float32 | float64](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
-type (
-	report struct {
-		Rows, ErrorRows, XRows int
-		Worst                  float64
-	}
-	// A minimal reporter lets guard tests inspect the single aggregated failure.
-	replayReporter interface {
-		Errorf(string, ...any)
-		Logf(string, ...any)
-	}
-)
+type report struct {
+	Rows, ErrorRows, XRows int
+	Worst                  float64
+}
+
+// A minimal reporter lets guard tests inspect the single aggregated failure.
+type replayReporter interface {
+	Errorf(string, ...any)
+	Logf(string, ...any)
+}
 
 func finish(t replayReporter, failures []string) {
 	if len(failures) > 0 {
@@ -144,68 +136,70 @@ func finish(t replayReporter, failures []string) {
 	}
 }
 
-func replay[T any](t replayReporter, file, function string, args func(string) [][]T, f func(*Signature, [][]T) ([]T, error), check func([]T, func(string) string, *report) bool) report {
+// replay checks errors by kind and input name, O by equality or k*eps*scale,
+// and X by equality or that bound plus |X-O|. It reports every failed row once.
+func replay[T int64 | float32 | float64](t replayReporter, file, name string, epsilon float64, args func(string) [][]T, f func(*Signature, [][]T) ([]T, error)) report {
 	table := must(fixture.Read("../tests/fixtures/" + file))
-	r := report{}
-	failures := []string{}
+	r, failures := report{}, []string{}
 	for _, row := range table.Rows {
 		col := func(n string) string { return row[table.Col(n)] }
-		if col("function") != function {
+		if col("function") != name {
 			continue
 		}
 		r.Rows++
-		got, e := f(sig(col("sig")), args(col("args")))
-		ok := true
-		if col("error") != "-" {
+		y, e := f(sig(col("sig")), args(col("args")))
+		ok := e == nil
+		switch {
+		case col("error") != "-":
 			r.ErrorRows++
 			ok = errorOK(col("error"), e)
-		} else {
-			ok = e == nil && check(got, col, &r)
-			if col("x") != "-" && e == nil {
+		case e == nil:
+			if col("x") != "-" {
 				r.XRows++
 			}
+			ok = checkValues(y, col, epsilon, &r)
 		}
 		if !ok {
-			failures = append(failures, fmt.Sprintf("%s %s case=%s sig=%s: got %v error %v expected %s O=%s X=%s", file, function, col("case"), col("sig"), got, e, col("error"), col("o"), col("x")))
+			failures = append(failures, fmt.Sprintf("%s %s case=%s sig=%s: got %v error %v expected %s O=%s X=%s", file, name, col("case"), col("sig"), y, e, col("error"), col("o"), col("x")))
 		}
 	}
 	if r.Rows == 0 {
-		failures = append(failures, "no rows of "+function)
+		failures = append(failures, "no rows of "+name)
 	}
 	finish(t, failures)
-	t.Logf("%s %s: %+v", file, function, r)
+	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
 
+func checkValues[T int64 | float32 | float64](y []T, col func(string) string, epsilon float64, r *report) bool {
+	if epsilon == 0 {
+		v := mapped(y, func(v T) *big.Int { return big.NewInt(int64(v)) })
+		return reflect.DeepEqual(v, exact(col("o"))) && (col("x") == "-" || reflect.DeepEqual(v, exact(col("x"))))
+	}
+	o, x, scales, k := nums(col("o")), nums(col("x")), nums(col("scale")), num(col("k"))
+	if len(y) != len(o) {
+		return false
+	}
+	ok := true
+	for i, v := range y {
+		bound, err := boundOf(scales, i, k, epsilon), math.Abs(float64(v)-o[i])
+		if units := err / (bound / k); units > r.Worst {
+			r.Worst = units
+		}
+		ok = within(err, bound) && ok
+		if i < len(x) {
+			ok = within(math.Abs(float64(v)-x[i]), bound+math.Abs(x[i]-o[i])) && ok
+		}
+	}
+	return ok
+}
+
 func replayExact(t replayReporter, name string, f func(*Signature, [][]int64) ([]int64, error)) report {
-	return replay(t, "exact.tsv", name, intArgs, f, func(y []int64, col func(string) string, _ *report) bool {
-		return reflect.DeepEqual(wide(y), exact(col("o"))) && (col("x") == "-" || reflect.DeepEqual(wide(y), exact(col("x"))))
-	})
+	return replay(t, "exact.tsv", name, 0, intArgs, f)
 }
 
 func replayFloat[T float32 | float64](t replayReporter, name string, f func(*Signature, [][]T) ([]T, error)) report {
-	file := "values.tsv"
-	if eps[T]() > 1e-10 {
-		file = "values_f32.tsv"
-	}
-	return replay(t, file, name, floatArgs[T], f, func(y []T, col func(string) string, r *report) bool {
-		o, x, scales, k := nums(col("o")), nums(col("x")), nums(col("scale")), num(col("k"))
-		ok := len(y) == len(o)
-		for i, v := range y {
-			if i >= len(o) {
-				return false
-			}
-			bound, err := boundOf(scales, i, k, eps[T]()), math.Abs(float64(v)-o[i])
-			if units := err / (bound / k); units > r.Worst {
-				r.Worst = units
-			}
-			ok = within(err, bound) && ok
-			if i < len(x) {
-				ok = within(math.Abs(float64(v)-x[i]), bound+math.Abs(x[i]-o[i])) && ok
-			}
-		}
-		return ok
-	})
+	return replay(t, map[int]string{24: "values_f32.tsv", 53: "values.tsv"}[(FloatArithmetic[T]{}).MantissaDigits()], eps[T](), floatArgs[T], f)
 }
 
 type replayCapture struct{ failures []string }
