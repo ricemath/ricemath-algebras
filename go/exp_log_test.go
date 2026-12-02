@@ -151,6 +151,11 @@ func elementIdentities[T float32 | float64](t *testing.T) {
 			scalarRequire(t, closeValue(v, want, 256), "exp negative")
 		}
 	}
+	elementBoundaryIdentities[T](t)
+}
+
+func elementBoundaryIdentities[T float32 | float64](t *testing.T) {
+	t.Helper()
 	for _, r := range []T{-2, 0, 1.5} {
 		f := FloatArithmetic[T]{}
 		s := must(NewSignature([]int8{0}))
