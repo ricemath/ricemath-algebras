@@ -69,7 +69,6 @@ func splitRouteP[T float32 | float64](t *testing.T, name string, z, y [2]T) {
 	for i := range square {
 		scalarRequire(t, within(math.Abs(float64(square[i])-float64(want[i])), 64*eps[T]()*scale), name)
 	}
-
 }
 
 func TestSplitPolarSplitFromPolarToNullBasisFromNullBasisSplitSqrtSplitSinSplitCos(t *testing.T) {
