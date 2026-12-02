@@ -100,6 +100,6 @@ func SplitCos[T float32 | float64](z [2]T) ([2]T, error) {
 		return [2]T{}, e
 	}
 	d := &dualEval[T]{}
-	real := d.mul(d.Cos(z[0]), d.Cos(z[1]))
-	return d.pair(real, d.neg(d.mul(d.Sin(z[0]), d.Sin(z[1]))))
+	scalarPart := d.mul(d.Cos(z[0]), d.Cos(z[1]))
+	return d.pair(scalarPart, d.neg(d.mul(d.Sin(z[0]), d.Sin(z[1]))))
 }

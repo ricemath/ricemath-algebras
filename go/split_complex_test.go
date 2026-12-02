@@ -30,9 +30,11 @@ func splitReplay[T float32 | float64](t *testing.T) {
 	t.Helper()
 	for _, f := range splitFunctions[T]()[:4] {
 		r := replayFloat(t, f.name, func(_ *Signature, a [][]T) ([]T, error) {
-			z := [2]T(a[0])
+			var z [2]T
 			if f.name == "split_from_polar" {
 				z = [2]T{a[0][0], a[1][0]}
+			} else {
+				z = [2]T(a[0])
 			}
 			y, e := f.call(z)
 			return y[:], e
@@ -135,8 +137,8 @@ func splitInvalid[T float32 | float64](t *testing.T) {
 		_, e := SplitPolar(z)
 		scalarRequire(t, errorOK("NoValue", e), e)
 	}
-	max := (FloatArithmetic[T]{}).Max()
-	for _, z := range [][2]T{{max, max / 2}, {max, -max / 2}} {
+	maxValue := (FloatArithmetic[T]{}).Max()
+	for _, z := range [][2]T{{maxValue, maxValue / 2}, {maxValue, -maxValue / 2}} {
 		_, e := SplitPolar(z)
 		scalarRequire(t, errorOK("NoValue", e), e)
 	}
