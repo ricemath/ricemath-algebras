@@ -17,3 +17,4 @@ Replay counters now use function-name maps to avoid gosec dynamic-index warnings
 Go lint now reports zero issues. The requested race-test selector includes the elementary replay test after its rename.
 Requested race-test command passes. Full gate passed Go build, vet, formatting, staticcheck, lint, all race tests, and benchmark smoke checks.
 Only cross-platform builds remain; final source scope is the two assigned Go files plus this required worker record (461 Go lines).
+Cross-platform gate builds are still running without errors; final diff whitespace check passes.
