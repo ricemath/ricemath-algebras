@@ -58,27 +58,19 @@ def search(g: tuple[int, ...], o: list[list[list[Fraction]]],
     """Compare the vector-table and sign-table searches for every candidate."""
     found = []
     n = 1 << len(g)
-    for i in range(n):
-        for j in range(i + 1, n):
-            for s in (1, -1):
-                for k in range(n):
-                    for last in range(k + 1, n):
-                        indices = (i ^ k, i ^ last, j ^ k, j ^ last)
-                        for t in (1, -1):
-                            weights = (1, t, s, s * t)
-                            products = (o[i][k], o[i][last], o[j][k], o[j][last])
-                            # Basis tables are rational; integer conversion here is exact.
-                            via_o = all(
-                                sum(w * int(v[r]) for w, v in
-                                    zip(weights, products, strict=True)) == 0
-                                for r in set(indices))
-                            coeffs = (x[i][k], t * x[i][last], s * x[j][k], s * t * x[j][last])
-                            terms = tuple(zip(indices, coeffs, strict=True))
-                            via_x = all(sum(v for r, v in terms if r == index) == 0
-                                        for index in indices)
-                            assert via_o == via_x
-                            if via_o:
-                                found.append((i, j, s, k, last, t))
+    pairs = list(itertools.combinations(range(n), 2))
+    for (i, j), s, (k, last), t in itertools.product(pairs, (1, -1), pairs, (1, -1)):
+        indices = (i ^ k, i ^ last, j ^ k, j ^ last)
+        weights = (1, t, s, s * t)
+        products = (o[i][k], o[i][last], o[j][k], o[j][last])
+        via_o = all(sum(w * int(v[r]) for w, v in zip(weights, products, strict=True)) == 0
+                    for r in set(indices))
+        coeffs = (x[i][k], t * x[i][last], s * x[j][k], s * t * x[j][last])
+        terms = tuple(zip(indices, coeffs, strict=True))
+        via_x = all(sum(v for r, v in terms if r == index) == 0 for index in indices)
+        assert via_o == via_x
+        if via_o:
+            found.append((i, j, s, k, last, t))
     return found
 
 
@@ -97,7 +89,7 @@ def main() -> None:
         values = [len(found), *(v for pair in found[:4] for v in pair)]
         text = ";".join(map(str, values))
         rows.append(["two_term_zero_divisors", f"search{number}", signature, "-", "-", text, text])
-        if len(g) > 4:
+        if number not in (2, 15):
             continue
         n = 1 << len(g)
         a, b = [0] * n, [0] * n
@@ -109,8 +101,6 @@ def main() -> None:
         cases = [("scaled", a, b), ("nonzero", [1] + [0] * (n - 1), b),
                  ("zero", [0] * n, b), ("overflow", [2**40] * n, [2**40] * n),
                  ("length_a", [*a, 0], b), ("length_b", a, [*b, 0])]
-        if number not in (0, 2, 15):
-            continue
         for name, left, right in cases:
             error, result = "-", "-"
             if len(left) != n or len(right) != n:

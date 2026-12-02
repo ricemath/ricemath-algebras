@@ -56,12 +56,8 @@ fn elements(s: &Signature, tuple: [i8; 6]) -> (Vec<i64>, Vec<i64>) {
 
 #[test]
 fn search_counts_and_every_tuple() {
-    for s in [
-        Signature::REAL,
-        Signature::COMPLEX,
-        Signature::QUATERNION,
-        Signature::OCTONION,
-    ] {
+    for levels in 0..4 {
+        let s = Signature::standard(levels).unwrap();
         assert_eq!(two_term_zero_divisors(&s, &mut []), 0);
     }
     let mut previous = 0;
