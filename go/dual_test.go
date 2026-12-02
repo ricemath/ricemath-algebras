@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -63,7 +64,7 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
 	data := must(os.ReadFile(filepath.Clean(file)))
 	functions := dualFunctions[T]()[9:]
-	counts, errorCounts := [7]int{}, [7]int{}
+	counts, errorCounts := make([]int, 7), make([]int, 7)
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
@@ -103,7 +104,7 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 			}
 		}
 	}
-	if counts != [7]int{31, 31, 31, 28, 31, 28, 28} || errorCounts != [7]int{10, 10, 4, 10, 10, 4, 7} {
+	if !slices.Equal(counts, []int{31, 31, 31, 28, 31, 28, 28}) || !slices.Equal(errorCounts, []int{10, 10, 4, 10, 10, 4, 7}) {
 		t.Errorf("%s: rows %v, errors %v", file, counts, errorCounts)
 	}
 	t.Logf("%s: rows=%v errors=%v total=207", file, counts, errorCounts)
