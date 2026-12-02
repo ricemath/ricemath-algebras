@@ -71,6 +71,15 @@ fn search_counts_and_every_tuple() {
         Signature::standard(5).unwrap(),
     ] {
         let count = two_term_zero_divisors(&s, &mut []);
+        assert!(count > 0);
+        assert!(count >= previous);
+        previous = count;
+        let mut first = [[0; 6]; 4];
+        assert_eq!(two_term_zero_divisors(&s, &mut first), count);
+        let mut all = vec![[0; 6]; count + 1];
+        assert_eq!(two_term_zero_divisors(&s, &mut all), count);
+        assert_eq!(&first[..count.min(4)], &all[..count.min(4)]);
+        assert_eq!(all[count], [0; 6]);
         assert!(count > 0 && count >= previous);
         previous = count;
         let mut prefix = [[99; 6]; 4];
