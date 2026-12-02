@@ -6,7 +6,6 @@ import platform
 from collections.abc import Callable
 from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
-from numbers import Real
 from types import ModuleType
 
 import numpy as np
@@ -17,14 +16,15 @@ except ImportError as exc:
     msg = "split-function generation requires mpmath in the oracle environment"
     raise SystemExit(msg) from exc
 
+Number = mp.mpf | np.floating | float
 try:
     SYMPY_VERSION = version("sympy")
 except PackageNotFoundError:
     SYMPY_VERSION = "not-installed (not used)"
 
 
-def stable(fn: str, a: Real, b: Real, backend: ModuleType,
-           cast: Callable[[Real], Real]) -> list[Real]:
+def stable(fn: str, a: Number, b: Number, backend: ModuleType,
+           cast: Callable[[Number], Number]) -> list[Number]:
     """Evaluate the stated method in mpmath or the target numpy float type."""
     if fn == "split_sqrt":
         r = cast(backend.sqrt(cast(a + b)) + backend.sqrt(cast(a - b)))
@@ -36,7 +36,7 @@ def stable(fn: str, a: Real, b: Real, backend: ModuleType,
             cast(-cast(backend.sin(a) * backend.sin(b)))]
 
 
-def null_basis(fn: str, a: Real, b: Real, backend: ModuleType) -> list[Real]:
+def null_basis(fn: str, a: Number, b: Number, backend: ModuleType) -> list[Number]:
     """Independent functional calculus in the two idempotent coordinates."""
     f = {"split_sqrt": backend.sqrt, "split_sin": backend.sin,
          "split_cos": backend.cos}[fn]
