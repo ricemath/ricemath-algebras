@@ -191,10 +191,7 @@ func moufangTriple[T int64 | float32 | float64](state *uint64, n int, conv func(
 func moufangSignatures(alternative bool) []*Signature {
 	table := must(fixture.Read("../tests/fixtures/exact.tsv"))
 	signatures := make([]*Signature, 0, 121)
-	want := "0"
-	if alternative {
-		want = "1"
-	}
+	want := map[bool]string{false: "0", true: "1"}[alternative]
 	for _, row := range table.Rows {
 		if row[table.Col("function")] == "is_alternative" && row[table.Col("error")] == "-" && row[table.Col("o")] == want {
 			signatures = append(signatures, sig(row[table.Col("sig")]))
