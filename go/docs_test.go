@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -67,11 +68,7 @@ func docsExampleMismatch(doc, source string) error {
 	}
 	blocks := docsBlocks(doc, "go")
 	for _, example := range code {
-		found := false
-		for _, block := range blocks {
-			found = found || block == example
-		}
-		if !found {
+		if !slices.Contains(blocks, example) {
 			return fmt.Errorf("missing Go block:\n%s", example)
 		}
 	}
