@@ -168,3 +168,19 @@ func TestReplayGuardsAndHelpers(t *testing.T) {
 	replayExact(c, "absent", cdCall[int64]("norm"))
 	scalarRequire(t, len(c.failures) == 1, c)
 }
+
+func TestReplayCallHelpers(t *testing.T) {
+ q:=must(SignatureStandard(2))
+ a,b:=[]int64{0,1,0,0},[]int64{0,0,1,0}
+ want:=[]int64{0,0,0,1}
+ scalarRequire(t,reflect.DeepEqual(must(binary(q,a,b,Mul[int64])),want),"binary")
+ scalarRequire(t,reflect.DeepEqual(must(unary(q,[]int64{1,2,3,4},4,Conj[int64])),[]int64{1,-2,-3,-4}),"unary")
+ scalarRequire(t,reflect.DeepEqual(must(ternary(q,a,b,a,func(s *Signature,a,b,_ ,out []int64) error {return Mul(s,a,b,out)})),want),"ternary")
+ scalarRequire(t,reflect.DeepEqual(arr([]int64{1,2},2),[]int64{1,2}),"arr")
+ scalarRequire(t,reflect.DeepEqual(wide([]int64{-3}),exact("-3")) && reflect.DeepEqual(flag(true),exact("1")) && reflect.DeepEqual(flag(false),exact("0")) && reflect.DeepEqual(small(-1),exact("-1")),"exact conversions")
+ scalarRequire(t,math.IsNaN(num("nan")) && math.IsInf(num("inf"),1) && !within(math.NaN(),1),"special numbers")
+ scalarRequire(t,len(nums("-"))+len(exact("-"))+len(intArgs("-"))+len(floatArgs[float64]("-"))==0,"empty")
+ scalarRequire(t,reflect.DeepEqual(floatArgs[float32]("0.5|-"),[][]float32{{.5},{}}) && eps[float32]()>eps[float64](),"float args")
+ scalarRequire(t,within(boundOf([]float64{2},3,4,.5),4) && within(4,boundOf([]float64{2},3,4,.5)),"bound")
+ scalarRequire(t,exact("9223372036854775808")[0].String()=="9223372036854775808","wide integer")
+}
