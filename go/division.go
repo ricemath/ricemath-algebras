@@ -11,9 +11,7 @@ func Inverse[T float32 | float64](sig *Signature, a, out []T) error {
 	f := FloatArithmetic[T]{}
 	var m T
 	for _, v := range a {
-		if f.Abs(v) > m {
-			m = f.Abs(v)
-		}
+		m = max(m, f.Abs(v))
 	}
 	if m == 0 {
 		return &NoValueError{Reason: "the element is 0"}
@@ -105,8 +103,7 @@ func MoufangMiddle[T int64 | float32 | float64](sig *Signature, x, y, z, out []T
 		[2]int{2, 0}, [2]int{1, 2}, [2]int{3, 4}, [2]int{0, 1}, [2]int{2, 6}, [2]int{7, 2})
 }
 
-// Operand indices name the inputs first, then each product in evaluation order.
-// left selects a product; the last product is the right side of the difference.
+// Product indices follow the inputs in evaluation order; subtract the last product from product left.
 func divisionDefect[T int64 | float32 | float64](sig *Signature, args [][]T, names []string, out []T, left int, products ...[2]int) error {
 	var operands [9][]T
 	for i, a := range args {
