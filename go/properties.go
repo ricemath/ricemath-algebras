@@ -16,46 +16,34 @@ func IsCommutative(sig *Signature) bool {
 	return true
 }
 
-// IsAssociative checks (xy)z = x(yz) on the basis; unitless, no errors.
-func IsAssociative(sig *Signature) bool {
+func basisTriples(sig *Signature, holds func(int, int, int) bool) bool {
 	for i := range sig.Dim() {
 		for j := range sig.Dim() {
 			for k := range sig.Dim() {
-				if basisAssociator(sig, i, j, k) != 0 {
+				if !holds(i, j, k) {
 					return false
 				}
 			}
 		}
 	}
 	return true
+}
+
+// IsAssociative checks (xy)z = x(yz) on the basis; unitless, no errors.
+func IsAssociative(sig *Signature) bool {
+	return basisTriples(sig, func(i, j, k int) bool { return basisAssociator(sig, i, j, k) == 0 })
 }
 
 // IsAlternative checks (xx)y = x(xy) and y(xx) = (yx)x; unitless, no errors.
 func IsAlternative(sig *Signature) bool {
-	for i := range sig.Dim() {
-		for j := range sig.Dim() {
-			for k := range sig.Dim() {
-				if basisAssociator(sig, i, j, k)+basisAssociator(sig, j, i, k) != 0 || basisAssociator(sig, k, i, j)+basisAssociator(sig, k, j, i) != 0 {
-					return false
-				}
-			}
-		}
-	}
-	return true
+	return basisTriples(sig, func(i, j, k int) bool {
+		return basisAssociator(sig, i, j, k)+basisAssociator(sig, j, i, k) == 0 && basisAssociator(sig, k, i, j)+basisAssociator(sig, k, j, i) == 0
+	})
 }
 
 // IsFlexible checks (xy)x = x(yx) on the basis; unitless, no errors.
 func IsFlexible(sig *Signature) bool {
-	for i := range sig.Dim() {
-		for j := range sig.Dim() {
-			for k := range sig.Dim() {
-				if basisAssociator(sig, i, j, k)+basisAssociator(sig, k, j, i) != 0 {
-					return false
-				}
-			}
-		}
-	}
-	return true
+	return basisTriples(sig, func(i, j, k int) bool { return basisAssociator(sig, i, j, k)+basisAssociator(sig, k, j, i) == 0 })
 }
 
 // IsComposition checks N(xy) = N(x)N(y), including degenerate norms;

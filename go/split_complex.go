@@ -1,14 +1,18 @@
 package algebras
 
+func splitFloatInput[T float32 | float64](name string, z [2]T) *dualEval[T] {
+	return &dualEval[T]{err: checkElement(sigSplitComplex, name, z[:])}
+}
+
 // SplitPolar returns [sqrt((a-b)(a+b)), log1p(2b/(a-b))/2].
 // Radius keeps coefficient units; rapidity is unitless. Nonfinite z gives
 // InvalidInputError naming z; a <= |b| or overflow gives ErrNoValue.
 func SplitPolar[T float32 | float64](z [2]T) ([2]T, error) {
-	if e := checkElement(sigSplitComplex, "z", z[:]); e != nil {
-		return [2]T{}, e
-	}
-	d := &dualEval[T]{}
+	d := splitFloatInput("z", z)
 	a, b := z[0], z[1]
+	if d.err != nil {
+		return [2]T{}, d.err
+	}
 	if a <= d.Abs(b) {
 		return [2]T{}, &NoValueError{Reason: "z must lie in the right sector"}
 	}
@@ -51,10 +55,7 @@ func ToNullBasis[T int64 | float32 | float64](z [2]T) ([2]T, error) {
 // FromNullBasis returns [(p0+p1)/2,(p0-p1)/2], preserving coefficient units.
 // Nonfinite p gives InvalidInputError naming p; intermediate overflow gives ErrNoValue.
 func FromNullBasis[T float32 | float64](p [2]T) ([2]T, error) {
-	if e := checkElement(sigSplitComplex, "p", p[:]); e != nil {
-		return [2]T{}, e
-	}
-	d := &dualEval[T]{}
+	d := splitFloatInput("p", p)
 	sum, difference := d.add(p[0], p[1]), d.sub(p[0], p[1])
 	return d.pair(d.mul(sum, .5), d.mul(difference, .5))
 }
@@ -63,11 +64,11 @@ func FromNullBasis[T float32 | float64](p [2]T) ([2]T, error) {
 // with zero mapped to zero and square-root coefficient units.
 // Nonfinite z gives InvalidInputError naming z; a < |b| or overflow gives ErrNoValue.
 func SplitSqrt[T float32 | float64](z [2]T) ([2]T, error) {
-	if e := checkElement(sigSplitComplex, "z", z[:]); e != nil {
-		return [2]T{}, e
-	}
-	d := &dualEval[T]{}
+	d := splitFloatInput("z", z)
 	a, b := z[0], z[1]
+	if d.err != nil {
+		return [2]T{}, d.err
+	}
 	if a < d.Abs(b) {
 		return [2]T{}, &NoValueError{Reason: "z must lie in the closed right sector"}
 	}
@@ -86,20 +87,14 @@ func SplitSqrt[T float32 | float64](z [2]T) ([2]T, error) {
 // SplitSin returns [sin(a)cos(b),cos(a)sin(b)] for unitless z (radians).
 // Nonfinite z gives InvalidInputError naming z; overflow gives ErrNoValue.
 func SplitSin[T float32 | float64](z [2]T) ([2]T, error) {
-	if e := checkElement(sigSplitComplex, "z", z[:]); e != nil {
-		return [2]T{}, e
-	}
-	d := &dualEval[T]{}
+	d := splitFloatInput("z", z)
 	return d.pair(d.mul(d.Sin(z[0]), d.Cos(z[1])), d.mul(d.Cos(z[0]), d.Sin(z[1])))
 }
 
 // SplitCos returns [cos(a)cos(b),-sin(a)sin(b)] for unitless z (radians).
 // Nonfinite z gives InvalidInputError naming z; overflow gives ErrNoValue.
 func SplitCos[T float32 | float64](z [2]T) ([2]T, error) {
-	if e := checkElement(sigSplitComplex, "z", z[:]); e != nil {
-		return [2]T{}, e
-	}
-	d := &dualEval[T]{}
+	d := splitFloatInput("z", z)
 	scalarPart := d.mul(d.Cos(z[0]), d.Cos(z[1]))
 	return d.pair(scalarPart, d.neg(d.mul(d.Sin(z[0]), d.Sin(z[1]))))
 }

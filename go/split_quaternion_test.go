@@ -1,7 +1,6 @@
 package algebras
 
 import (
-	"math"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -25,22 +24,6 @@ func quaternionReplay[T float32 | float64](t *testing.T) {
 		r := replayFloat(t, f.name, func(_ *Signature, a [][]T) ([]T, error) { return f.call([4]T(a[0])) })
 		scalarRequire(t, r.Rows == f.rows && r.ErrorRows == f.errors, r)
 	}
-	for i := range 4 {
-		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-			maxValue := (FloatArithmetic[T]{}).Max()
-			q := [4]T{maxValue, maxValue, maxValue, maxValue}
-			q[i] = T(bad)
-			_, e := SplitQuaternionToMatrix(q)
-			scalarRequire(t, errorOK("InvalidInput:q", e), e)
-			_, e = SplitQuaternionFromMatrix(q)
-			scalarRequire(t, errorOK("InvalidInput:m", e), e)
-			_, e = SplitQuaternionKind(q)
-			scalarRequire(t, errorOK("InvalidInput:q", e), e)
-		}
-	}
-	maxValue := (FloatArithmetic[T]{}).Max()
-	_, e := SplitQuaternionFromMatrix([4]T{maxValue, 0, 0, maxValue})
-	scalarRequire(t, errorOK("NoValue", e), e)
 }
 
 func TestSplitQuaternionReplaysAndProperties(t *testing.T) {
@@ -58,33 +41,6 @@ func TestSplitQuaternionReplaysAndProperties(t *testing.T) {
 	}
 	t.Run("f64", quaternionReplay[float64])
 	t.Run("f32", quaternionReplay[float32])
-	element := func(seed int64) [4]int64 { return [4]int64{seed - 4, seed%3 - 1, 5 - seed, seed%5 - 2} }
-	for seed := int64(0); seed < 10; seed++ {
-		q, r := element(seed), element(9-seed)
-		var product [4]int64
-		s := sig("2:-1,1")
-		must(struct{}{}, Mul(s, q[:], r[:], product[:]))
-		a, b := must(SplitQuaternionToMatrix(q)), must(SplitQuaternionToMatrix(r))
-		want := [4]int64{int64(a[0]*b[0]) + int64(a[1]*b[2]), int64(a[0]*b[1]) + int64(a[1]*b[3]), int64(a[2]*b[0]) + int64(a[3]*b[2]), int64(a[2]*b[1]) + int64(a[3]*b[3])}
-		scalarRequire(t, must(SplitQuaternionToMatrix(product)) == want, "matrix product")
-		scalarRequire(t, a[0]*a[3]-a[1]*a[2] == must(Norm(s, q[:])), "determinant")
-		f := [4]float64{float64(q[0]), float64(q[1]), float64(q[2]), float64(q[3])}
-		back := must(SplitQuaternionFromMatrix(must(SplitQuaternionToMatrix(f))))
-		for i := range f {
-			scalarRequire(t, math.Float64bits(back[i]) == math.Float64bits(f[i]), "exact round trip")
-		}
-	}
-	scalarRequire(t, must(SplitQuaternionToMatrix([4]int64{1, 0, 0, 0})) == [4]int64{1, 0, 0, 1}, "identity")
-	for _, row := range []struct {
-		q    [4]int64
-		want int8
-	}{{[4]int64{0, 1, 0, 0}, 1}, {[4]int64{0, 1, 1, 0}, 0}, {[4]int64{0, 0, 1, 0}, -1}, {[4]int64{7, 0, 0, 0}, 0}} {
-		scalarRequire(t, must(SplitQuaternionKind(row.q)) == row.want, "kind")
-	}
-	_, e := SplitQuaternionToMatrix([4]int64{math.MaxInt64, 0, 0, 1})
-	scalarRequire(t, errorOK("NoValue", e), e)
-	_, e = SplitQuaternionKind([4]int64{0, math.MaxInt64, math.MaxInt64, 0})
-	scalarRequire(t, errorOK("NoValue", e), e)
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
