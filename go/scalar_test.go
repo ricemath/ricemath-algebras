@@ -29,11 +29,7 @@ func TestScalarCheckedOperations(t *testing.T) {
 			}
 		}
 		got, err := s.CheckedNeg(a)
-		if a == math.MinInt64 {
-			scalarRequire(t, errors.Is(err, ErrNoValue), "negation overflow")
-		} else {
-			scalarRequire(t, err == nil && got == -a, "negation")
-		}
+		scalarRequire(t, (a == math.MinInt64 && errors.Is(err, ErrNoValue)) || (a != math.MinInt64 && err == nil && got == -a), a)
 	}
 	scalarFloatChecks[float32](t, math.MaxFloat32)
 	scalarFloatChecks[float64](t, math.MaxFloat64)
@@ -43,24 +39,18 @@ func TestScalarCheckedOperations(t *testing.T) {
 func scalarFloatChecks[T float32 | float64](t *testing.T, maxValue T) {
 	t.Helper()
 	s := Arithmetic[T]{}
-	for _, op := range []func(T, T) (T, error){s.CheckedAdd, s.CheckedSub, s.CheckedMul} {
-		for _, pair := range [][2]T{{T(math.NaN()), 1}, {T(math.Inf(1)), 1}} {
+	for i, op := range []func(T, T) (T, error){s.CheckedAdd, s.CheckedSub, s.CheckedMul} {
+		overflow := [3][2]T{{maxValue, maxValue}, {-maxValue, maxValue}, {maxValue, 2}}[i]
+		for _, pair := range [][2]T{{T(math.NaN()), 1}, {T(math.Inf(1)), 1}, overflow} {
 			_, err := op(pair[0], pair[1])
 			scalarRequire(t, errors.Is(err, ErrNoValue), "nonfinite result")
 		}
-	}
-	for _, tc := range []struct {
-		op   func(T, T) (T, error)
-		a, b T
-	}{{s.CheckedAdd, maxValue, maxValue}, {s.CheckedSub, -maxValue, maxValue}, {s.CheckedMul, maxValue, 2}} {
-		_, err := tc.op(tc.a, tc.b)
-		scalarRequire(t, errors.Is(err, ErrNoValue), "floating overflow")
 	}
 	got, err := s.CheckedSub(1.5, 0.5)
 	scalarRequire(t, err == nil && math.Float64bits(float64(got)) == math.Float64bits(1), "subtraction")
 	for _, v := range []T{0, 2, T(math.Inf(1)), T(math.NaN())} {
 		got, err = s.CheckedNeg(v)
-		scalarRequire(t, err == nil && (math.IsNaN(float64(v)) || math.Float64bits(float64(got)) == math.Float64bits(float64(-v))), "negation")
+		scalarRequire(t, err == nil && ((math.IsNaN(float64(v)) && math.IsNaN(float64(got))) || math.Float64bits(float64(got)) == math.Float64bits(float64(-v))), "negation")
 	}
 	scalarRequire(t, s.IsValid(1) && !s.IsValid(T(math.NaN())) && !s.IsValid(T(math.Inf(-1))) && s.FromSign(1) == s.One(), "validity/sign")
 }
@@ -84,9 +74,7 @@ func TestScalarChecks(t *testing.T) {
 			t.Fatalf("checkElement: %v", err)
 		}
 	}
-	if err := checkElement(scalarDimension(4), "b", []int64{1, 2, 3, 4}); err != nil {
-		t.Fatal(err)
-	}
+	scalarRequire(t, checkElement(scalarDimension(4), "b", []int64{1, 2, 3, 4}) == nil, "valid integer input")
 	var got *InvalidInputError
 	err := checkOut([]int64{0, 0}, 3)
 	scalarRequire(t, errors.As(err, &got) && got.Name == "out" && got.Reason == "must hold at least the dimension of the signature", err)
@@ -96,8 +84,7 @@ func TestScalarChecks(t *testing.T) {
 
 func TestScalarLibmFunctionsAreUsed(t *testing.T) {
 	// The Go port uses standard-library math in place of Rust libm.
-	f := FloatArithmetic[float64]{}
-	g := FloatArithmetic[float32]{}
+	f, g := FloatArithmetic[float64]{}, FloatArithmetic[float32]{}
 	for _, pair := range [][2]float64{{f.Sqrt(4), 2}, {float64(g.Sqrt(9)), 3}, {f.Exp(0), 1}, {float64(g.Ln(1)), 0}, {f.Hypot(3, 4), 5}, {f.Scale2(1.5, 3), 12}, {f.Atan2(0, 1), 0}, {float64(g.Sin(0) + g.Tanh(0)), 0}, {f.Cos(0) * f.Cosh(0), 1}, {f.ExpM1(0) + f.Ln1p(0) + f.Sinh(0), 0}, {f.Powf(2, 10), 1024}, {float64(g.Atan(0) + g.Atanh(0) + g.Tan(0)), 0}} {
 		scalarRequire(t, math.Float64bits(pair[0]) == math.Float64bits(pair[1]), pair)
 	}
