@@ -318,20 +318,16 @@ fn element_trig<T: Float>(
         .iter()
         .skip(1)
         .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
-    let q = if m > T::ZERO {
-        vector_norm(sig, a, m.exponent())?
+    let q = vector_norm(sig, a, if m > T::ZERO { m.exponent() } else { 0 })?;
+    let (c, s) = if q == T::ZERO {
+        (T::ONE, T::ONE)
     } else {
-        T::ZERO
-    };
-    let (c, s) = if q != T::ZERO {
         let t = finite(q.abs().sqrt().scale2(m.exponent()))?;
         if (q > T::ZERO) == hyper {
             (finite(t.cos())?, finite(t.sin() / t)?)
         } else {
             (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
         }
-    } else {
-        (T::ONE, T::ONE)
     };
     for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
         *dst = if i == 0 {
@@ -343,78 +339,70 @@ fn element_trig<T: Float>(
     Ok(())
 }
 
-/// Computes the element `sin(r + v)` from its quadratic relation.
+/// Computes element `sin` using the quadratic relation and scaled norm.
 /// # Usage
-/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
-/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
-/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Signature, exp_log::sin};
 /// let mut out = [0.0_f64; 2];
-/// sin(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ricemath_algebras::exp_log::sin(&ricemath_algebras::Signature::DUAL,
+///     &[0.3, 0.2], &mut out).unwrap();
 /// ```
 /// # See also
-/// [`exp`] uses the same scaled quadratic decomposition.
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, false, true)
 }
 
-/// Computes the element `cos(r + v)` from its quadratic relation.
+/// Computes element `cos` using the quadratic relation and scaled norm.
 /// # Usage
-/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
-/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
-/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Signature, exp_log::cos};
 /// let mut out = [0.0_f64; 2];
-/// cos(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ricemath_algebras::exp_log::cos(&ricemath_algebras::Signature::DUAL,
+///     &[0.3, 0.2], &mut out).unwrap();
 /// ```
 /// # See also
-/// [`exp`] uses the same scaled quadratic decomposition.
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, false, false)
 }
 
-/// Computes the element `sinh(r + v)` from its quadratic relation.
+/// Computes element `sinh` using the quadratic relation and scaled norm.
 /// # Usage
-/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
-/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
-/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Signature, exp_log::sinh};
 /// let mut out = [0.0_f64; 2];
-/// sinh(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ricemath_algebras::exp_log::sinh(&ricemath_algebras::Signature::DUAL,
+///     &[0.3, 0.2], &mut out).unwrap();
 /// ```
 /// # See also
-/// [`exp`] uses the same scaled quadratic decomposition.
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, true, true)
 }
 
-/// Computes the element `cosh(r + v)` from its quadratic relation.
+/// Computes element `cosh` using the quadratic relation and scaled norm.
 /// # Usage
-/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
-/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
-/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Signature, exp_log::cosh};
 /// let mut out = [0.0_f64; 2];
-/// cosh(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ricemath_algebras::exp_log::cosh(&ricemath_algebras::Signature::DUAL,
+///     &[0.3, 0.2], &mut out).unwrap();
 /// ```
 /// # See also
-/// [`exp`] uses the same scaled quadratic decomposition.
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, true, false)
 }
