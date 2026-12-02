@@ -31,8 +31,11 @@ fn replay<T: Float>(file: &str) {
                 assert_eq!((o.len(), x.len(), scales.len()), (2, 2, 2));
                 for i in 0..2 {
                     let bound = common::num(&r[t.col("k")]) * common::eps::<T>() * scales[i];
-                    close(y[i].to_f64(), o[i], bound, &at);
-                    close(y[i].to_f64(), x[i], bound + (x[i] - o[i]).abs(), &at);
+                    assert!(common::within((y[i].to_f64() - o[i]).abs(), bound), "{at}");
+                    assert!(
+                        common::within((y[i].to_f64() - x[i]).abs(), bound + (x[i] - o[i]).abs()),
+                        "{at}"
+                    );
                 }
             }
             name => panic!("unknown error {name}"),
@@ -68,27 +71,17 @@ fn identity<T: Float>(name: &str, z: [T; 2], y: [T; 2]) {
         if name == "split_sin" && z.iter().all(|v| v.abs().to_f64() <= 4.0) {
             let null = to_null_basis(&y).unwrap();
             for (got, angle) in null.iter().zip([z[0] + z[1], z[0] - z[1]]) {
-                close(
-                    got.to_f64(),
-                    angle.sin().to_f64(),
-                    64.0 * common::eps::<T>(),
-                    name,
-                );
+                assert!(common::close(*got, angle.sin(), 64.0), "{name}");
             }
         }
     }
     for (got, want) in square.iter().zip(want) {
-        close(
-            got.to_f64(),
-            want.to_f64(),
-            64.0 * common::eps::<T>() * scale,
-            name,
+        assert!(
+            common::within(
+                (got.to_f64() - want.to_f64()).abs(),
+                64.0 * common::eps::<T>() * scale
+            ),
+            "{name}"
         );
     }
-}
-fn close(y: f64, o: f64, bound: f64, at: &str) {
-    assert!(
-        common::within((y - o).abs(), bound),
-        "{at}: {y} != {o}, bound {bound}"
-    );
 }
