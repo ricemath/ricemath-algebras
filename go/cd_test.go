@@ -145,3 +145,54 @@ func TestMulConjNormExamplesAndErrors(t *testing.T) {
 	_, e = Norm(s, []float32{float32(math.NaN()), 0})
 	scalarRequire(t, errorOK("InvalidInput:a", e), e)
 }
+
+func TestMulSedenionZeroDivisors(t *testing.T) {
+	s, _ := SignatureStandard(4)
+	found := 0
+	for i := 1; i < 16; i++ {
+		for j := i + 1; j < 16; j++ {
+			for k := 1; k < 16; k++ {
+				for l := k + 1; l < 16; l++ {
+					for _, v := range []int64{1, -1} {
+						a, b := make([]int64, 16), make([]int64, 16)
+						a[i], a[j], b[k], b[l] = 1, 1, 1, v
+						p, e := binary(s, a, b, Mul[int64])
+						scalarRequire(t, e == nil, e)
+						if reflect.DeepEqual(p, make([]int64, 16)) {
+							found++
+						}
+					}
+				}
+			}
+		}
+	}
+	scalarRequire(t, found > 0, "zero divisors")
+}
+
+func TestMulFloatBilinearityAndUnits(t *testing.T) {
+	s := sig("3:-1,-1,1")
+	a, b := make([]float64, 8), make([]float64, 8)
+	twice := make([]float64, 8)
+	for i, v := range ints(5, 8) {
+		a[i] = float64(v) * .25
+		twice[i] = 2 * a[i]
+	}
+	for i, v := range ints(6, 8) {
+		b[i] = float64(v) * .5
+	}
+	p, e := binary(s, a, b, Mul[float64])
+	scalarRequire(t, e == nil, e)
+	p2, e := binary(s, twice, b, Mul[float64])
+	scalarRequire(t, e == nil, e)
+	for i, v := range p {
+		scalarRequire(t, close(2*v, p2[i], 0), i)
+	}
+	q, _ := SignatureStandard(2)
+	p, e = binary(q, []float64{.5, .5, .5, .5}, []float64{.5, -.5, -.5, -.5}, Mul[float64])
+	scalarRequire(t, e == nil && close(p[0], 1, 1), p)
+	for _, v := range p[1:] {
+		scalarRequire(t, math.Abs(v) < 1e-15, v)
+	}
+	f, e := binary(sig("1:-1"), []float32{0, 1}, []float32{0, 1}, Mul[float32])
+	scalarRequire(t, e == nil && math.Float32bits(f[0]) == math.Float32bits(-1) && math.Float32bits(f[1]) == 0, f)
+}
