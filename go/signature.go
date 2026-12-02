@@ -1,7 +1,6 @@
 package algebras
 
-// Signature stores dimensionless gammas in {-1,0,1}; dimension=2^len(gammas).
-// The zero value represents the reals; constructors reject invalid parameters.
+// Signature stores dimensionless gammas in {-1,0,1}; dimension=2^len(gammas), with zero value real.
 type Signature struct{ gammas []int8 }
 
 // NewSignature copies dimensionless gammas; InvalidInput names gammas if len>6 or a value is outside {-1,0,1}.
@@ -34,20 +33,3 @@ func (s *Signature) Levels() int { return len(s.gammas) }
 
 // Dim returns the dimensionless coefficient count 2^m, without error.
 func (s *Signature) Dim() int { return 1 << s.Levels() }
-
-func (s *Signature) gamma(k int) int8 {
-	if k < 1 || k > s.Levels() {
-		return 0
-	}
-	return s.gammas[k-1]
-}
-
-func (s *Signature) weight(i int) int8 {
-	w := int8(1)
-	for k, g := range s.gammas {
-		if i&(1<<k) != 0 {
-			w *= -g
-		}
-	}
-	return w
-}

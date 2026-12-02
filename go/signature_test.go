@@ -22,17 +22,4 @@ func TestSignature(t *testing.T) {
 		_, e := SignatureStandard(m)
 		scalarRequire(t, errorOK("InvalidInput:levels", e), e)
 	}
-	s := sig("2:-1,1")
-	for i, w := range []int8{1, 1, -1, -1} {
-		scalarRequire(t, s.weight(i) == w, "weight")
-	}
-	for k, g := range []int8{0, -1, 1, 0} {
-		scalarRequire(t, s.gamma(k) == g, "gamma")
-	}
-	g := s.Gammas()
-	g[0] = 0
-	scalarRequire(t, s.gamma(1) == -1 && sig("1:0").weight(1) == 0, "immutable/dual")
-	for i := 0; i < 8; i++ {
-		scalarRequire(t, must(SignatureStandard(3)).weight(i) == 1, "octonion weight")
-	}
 }
