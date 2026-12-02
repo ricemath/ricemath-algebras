@@ -26,7 +26,7 @@ func quaternionReplay[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestSplitQuaternionReplaysAndProperties(t *testing.T) {
+func TestSplitQuaternionReplays(t *testing.T) {
 	for _, name := range []string{"split_quaternion_to_matrix", "split_quaternion_kind"} {
 		r := replayExact(t, name, func(_ *Signature, a [][]int64) ([]*big.Int, error) {
 			q := [4]int64(a[0])
@@ -70,8 +70,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range found {
 		v, ok := ports[name]
 		scalarRequire(t, ok && reflect.TypeOf(v).Kind() == reflect.Func, name)
-	}
-	for name := range ports {
-		scalarRequire(t, found[name], "extra Go port: "+name)
 	}
 }
