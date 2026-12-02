@@ -166,14 +166,20 @@ func matrixFloats[T float32 | float64](t *testing.T) {
 	uv := must(Cross7(u, v))
 	scalarRequire(t, closeValue(uv[2], T(1), 0), "cross basis")
 	s := sig("1:1")
-	for _, row := range []struct{ a, b []T; want bool }{
+	for _, row := range []struct {
+		a, b []T
+		want bool
+	}{
 		{[]T{1, 1}, []T{1, -1}, true}, {[]T{1, 1}, []T{1, 1}, false}, {[]T{0, 0}, []T{1, -1}, false},
 	} {
 		scalarRequire(t, must(IsZeroDivisorPair(s, row.a, row.b)) == row.want, "float pair")
 	}
 	_, e = IsZeroDivisorPair(s, []T{maxValue, maxValue}, []T{maxValue, maxValue})
 	scalarRequire(t, errorOK("NoValue", e), "pair overflow")
-	for _, row := range []struct{ a, b []T; name string }{
+	for _, row := range []struct {
+		a, b []T
+		name string
+	}{
 		{[]T{T(math.NaN()), 1}, []T{1, 1}, "a"}, {[]T{1, 1}, []T{1, T(math.Inf(1))}, "b"},
 	} {
 		_, e = IsZeroDivisorPair(s, row.a, row.b)
