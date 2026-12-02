@@ -71,7 +71,8 @@ def generate(dtype: Dtype, date: str) -> str:
     """Check independent routes and emit a values.tsv-compatible table."""
     info = np.finfo(dtype)
     lines = [f"# gen_split_functions.py 1.0; date {date}; Python {platform.python_version()}",
-             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; sympy {SYMPY_VERSION}",
+             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+             f"sympy {SYMPY_VERSION}",
              "# O: stable forms; S: null basis at 90 digits, relative agreement 1e-40",
              "# X: numpy float64 null basis within 1e-9 max(1,abs(O))",
              "# bound: abs(y_i-o_i) <= k eps scale_i; scale=max(abs(o_i),MIN_POSITIVE)",
