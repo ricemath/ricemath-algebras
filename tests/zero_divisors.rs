@@ -71,15 +71,6 @@ fn search_counts_and_every_tuple() {
         Signature::standard(5).unwrap(),
     ] {
         let count = two_term_zero_divisors(&s, &mut []);
-        assert!(count > 0);
-        assert!(count >= previous);
-        previous = count;
-        let mut first = [[0; 6]; 4];
-        assert_eq!(two_term_zero_divisors(&s, &mut first), count);
-        let mut all = vec![[0; 6]; count + 1];
-        assert_eq!(two_term_zero_divisors(&s, &mut all), count);
-        assert_eq!(&first[..count.min(4)], &all[..count.min(4)]);
-        assert_eq!(all[count], [0; 6]);
         assert!(count > 0 && count >= previous);
         previous = count;
         let mut prefix = [[99; 6]; 4];
@@ -102,18 +93,10 @@ fn float_pairs<T: Float>() {
     let s = Signature::SPLIT_COMPLEX;
     let one = T::ONE;
     let minus = -one;
-    assert_eq!(
-        is_zero_divisor_pair(&s, &[one, one], &[one, minus]),
-        Ok(true)
-    );
-    assert_eq!(
-        is_zero_divisor_pair(&s, &[one, one], &[one, one]),
-        Ok(false)
-    );
-    assert_eq!(
-        is_zero_divisor_pair(&s, &[T::ZERO; 2], &[one, minus]),
-        Ok(false)
-    );
+    let pair = |a: &[T], b: &[T]| is_zero_divisor_pair(&s, a, b);
+    assert_eq!(pair(&[one, one], &[one, minus]), Ok(true));
+    assert_eq!(pair(&[one, one], &[one, one]), Ok(false));
+    assert_eq!(pair(&[T::ZERO; 2], &[one, minus]), Ok(false));
     assert!(matches!(
         is_zero_divisor_pair(&s, &[T::MAX; 2], &[T::MAX; 2]),
         Err(Error::NoValue { .. })

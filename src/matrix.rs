@@ -177,30 +177,22 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
 }
 
 /// Enumerates ordered two-term zero-divisor pairs in basis order.
-///
 /// # Usage
-///
 /// Searches `(e_i + s e_j)(e_k + t e_l) = 0`, with `i < j`, `k < l`.
 /// Loops run in order `i, j, s, k, l, t`, with signs `1, -1`.
 /// Writes `[i, j, s, k, l, t]` into the available output slots and returns
 /// the total count even when `out` is empty or truncated. Unused slots stay.
 /// This searches only two-term elements, not every possible zero divisor.
-///
 /// # Errors
-///
 /// None: every valid signature has dimension at most 64; four signed basis
 /// terms and their coefficient sums fit exactly in `i8`.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_algebras::{Signature, matrix::two_term_zero_divisors};
 /// let mut pairs = [[0; 6]; 4];
 /// assert!(two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut pairs) > 0);
 /// ```
-///
 /// # See also
-///
 /// [`is_zero_divisor_pair`] checks arbitrary elements; [`crate::cd::basis_product`]
 /// gives the signed basis products used by this search.
 pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
@@ -250,28 +242,20 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
 }
 
 /// Tests whether two nonzero elements have ordered product zero.
-///
 /// # Usage
-///
 /// Both elements have exactly `sig.dim()` finite coefficients. The test uses
 /// exact coefficient equality, including for floating-point arithmetic; it has
 /// no tolerance. Either zero operand gives false. The product order is `a b`.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] names `a`, then `b`, for a wrong length or nonfinite
 /// coefficient. [`Error::NoValue`] means a product or partial sum overflowed.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_algebras::{Signature, matrix::is_zero_divisor_pair};
 /// assert!(is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &[1_i64, 1], &[1, -1])?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
-///
 /// # See also
-///
 /// [`two_term_zero_divisors`] searches basis pairs; [`crate::cd::mul`] computes
 /// the product with checked arithmetic.
 pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error> {
