@@ -1,7 +1,6 @@
-"""Generate independent split-function values; run with --date YYYY-MM-DD.
+"""Generate split-function values with --date YYYY-MM-DD, without calling Rust.
 
-O uses stable forms, S uses the null basis at 90 digits, X uses numpy float64.
-No library code under test is called. k follows PLAN.md's float-mirror rule.
+Use stable O, 90-digit null-basis S, numpy X and PLAN.md's mirror bound rule.
 """
 import argparse
 import math
@@ -73,8 +72,8 @@ def generate(dtype: Dtype, date: str) -> str:
     lines = [f"# gen_split_functions.py 1.0; date {date}; Python {platform.python_version()}",
              (f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
              f"sympy {SYMPY_VERSION}"),
-             "# O: stable; S: 90-digit null basis, relative 1e-40; X: numpy null basis, 1e-9 max(1,|O|)",
-             "# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); k=power of 2>=max(16,8*mirror_error)",
+             "# O: stable; S: 90-digit null basis, relative 1e-40; X: numpy null, 1e-9 max(1,|O|)",
+             "# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); k=2^n>=max(16,8*mirror_error)",
              "function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
     for fn, label, a, b in cases(dtype):
         prefix = [fn, label, "1:1", field([a, b])]

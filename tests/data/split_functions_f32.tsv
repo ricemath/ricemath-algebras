@@ -1,7 +1,7 @@
 # gen_split_functions.py 1.0; date 2026-12-01; Python 3.14.4
 # mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; sympy not-installed (not used)
-# O: stable; S: 90-digit null basis, relative 1e-40; X: numpy null basis, 1e-9 max(1,|O|)
-# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); k=power of 2>=max(16,8*mirror_error)
+# O: stable; S: 90-digit null basis, relative 1e-40; X: numpy null, 1e-9 max(1,|O|)
+# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); k=2^n>=max(16,8*mirror_error)
 function	case	sig	args	error	o	scale	k	x
 split_sqrt	inside	1:1	5.0;3.0	-	2.1213203435596424;0.7071067811865476	2.1213203435596424;0.7071067811865476	16	2.121320343559643;0.7071067811865476
 split_sqrt	near_null	1:1	1.0;-0.9999990463256836	-	0.7075948938491334;-0.7066183313491334	0.7075948938491334;0.7066183313491334	16	0.7075948938491334;-0.7066183313491334
