@@ -180,6 +180,27 @@ func TestLnHyperbolicNullBoundary(t *testing.T) {
 	nullBoundary(t, []float64{1e-200, 1, 1e200})
 }
 
+func TestExpNoValueTypeAndUnwrittenOutput(t *testing.T) {
+	for _, row := range []struct {
+		signature string
+		a         []float64
+	}{
+		{"1:-1", []float64{1000, 0}},
+		{"1:1", []float64{0, 1000}},
+		{"2:-1,-1", []float64{0, math.MaxFloat64, math.MaxFloat64, 0}},
+	} {
+		out := make([]float64, len(row.a)+1)
+		for i := range out {
+			out[i] = 7
+		}
+		var noValue *NoValueError
+		scalarRequire(t, errors.As(Exp(sig(row.signature), row.a, out), &noValue), "Exp arithmetic error type")
+		for _, x := range out {
+			scalarRequire(t, math.Float64bits(x) == math.Float64bits(7), "failed pre-output step preserves output")
+		}
+	}
+}
+
 func TestExpLnPowfSinCosSinhCoshFixtures(t *testing.T) {
 	elementFixtures[float64](t, "element_trig.tsv")
 	elementFixtures[float32](t, "element_trig_f32.tsv")
