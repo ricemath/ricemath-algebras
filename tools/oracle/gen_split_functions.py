@@ -73,10 +73,8 @@ def generate(dtype: Dtype, date: str) -> str:
     lines = [f"# gen_split_functions.py 1.0; date {date}; Python {platform.python_version()}",
              (f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
              f"sympy {SYMPY_VERSION}"),
-             "# O: stable forms; S: null basis at 90 digits, relative agreement 1e-40",
-             "# X: numpy float64 null basis within 1e-9 max(1,abs(O))",
-             "# bound: abs(y_i-o_i) <= k eps scale_i; scale=max(abs(o_i),MIN_POSITIVE)",
-             "# k: power of two >= 16 and >= 8 times the largest mirror error in eps*scale units",
+             "# O: stable; S: 90-digit null basis, relative 1e-40; X: numpy null basis, 1e-9 max(1,|O|)",
+             "# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); k=power of 2>=max(16,8*mirror_error)",
              "function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
     for fn, label, a, b in cases(dtype):
         prefix = [fn, label, "1:1", field([a, b])]
