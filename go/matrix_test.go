@@ -18,6 +18,8 @@ func TestLeftMulMatrixRightMulMatrixCross7Exact(t *testing.T) {
 			out, e := unary(s, a[0], s.Dim()*s.Dim(), f)
 			if name == "left_mul_matrix" && s.Levels() == 1 && s.gamma(1) >= 0 && len(a[0]) == 2 && a[0][0] == 0 && a[0][1] == math.MinInt64 {
 				scalarRequire(t, e == nil, "representable minimum")
+				right := must(unary(s, a[0], 4, RightMulMatrix[int64]))
+				scalarRequire(t, reflect.DeepEqual(matrixApply(right, []int64{1, 0}), a[0]), "right minimum action")
 				for j := 0; j < 2; j++ {
 					b := make([]int64, 2)
 					b[j] = 1
@@ -207,18 +209,4 @@ func matrixFloatValidation[T float32 | float64](t *testing.T) {
 func TestLeftMulMatrixCross7IsZeroDivisorPairValidation(t *testing.T) {
 	matrixFloatValidation[float32](t)
 	matrixFloatValidation[float64](t)
-}
-
-func TestLeftMulMatrixRightMulMatrixMinimumNegation(t *testing.T) {
-	for _, f := range []func(*Signature, []int64, []int64) error{LeftMulMatrix[int64], RightMulMatrix[int64]} {
-		for _, g := range []int8{0, 1, -1} {
-			s := must(NewSignature([]int8{g}))
-			out, e := unary(s, []int64{0, math.MinInt64}, 4, f)
-			if g < 0 {
-				scalarRequire(t, errorOK("NoValue", e), e)
-				continue
-			}
-			scalarRequire(t, e == nil && reflect.DeepEqual(matrixApply(out, []int64{1, 0}), []int64{0, math.MinInt64}), "minimum coefficient")
-		}
-	}
 }
