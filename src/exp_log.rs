@@ -9,6 +9,10 @@
 //! pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
 //! pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
 //! pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
+//! pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
 //! ```
 //!
 //! Every Cayley-Dickson algebra is quadratic: write `a = r + v` (`r = a_0`, `v` the other
@@ -93,7 +97,6 @@ fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Err
     }
     Ok(positive > negative)
 }
-
 fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T, T), Error> {
     let m = a
         .iter()
@@ -292,7 +295,6 @@ pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(
     }
     exp(sig, work, out)
 }
-
 fn element_trig<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -325,7 +327,6 @@ fn element_trig<T: Float>(
     }
     Ok(())
 }
-
 /// Computes element `sin` using the quadratic relation and scaled norm.
 /// # Usage
 /// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
@@ -338,7 +339,6 @@ fn element_trig<T: Float>(
 pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, false, true)
 }
-
 /// Computes element `cos` using the quadratic relation and scaled norm.
 /// # Usage
 /// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
@@ -351,7 +351,6 @@ pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, false, false)
 }
-
 /// Computes element `sinh` using the quadratic relation and scaled norm.
 /// # Usage
 /// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
@@ -364,7 +363,6 @@ pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, true, true)
 }
-
 /// Computes element `cosh` using the quadratic relation and scaled norm.
 /// # Usage
 /// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
