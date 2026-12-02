@@ -5,3 +5,4 @@ Existing five files found; identified missing helper ports and incomplete Rust t
 Tests added first failed to compile on missing helpers. Added checked signature weights/gammas, exact 128-bit parsing, call adapters, unit and validation-order coverage; running race tests.
 Focused race tests pass: 557 exact and 494 floating rows. Ported seeded independent-operand norm and split-octonion bilinearity tests. Full gate running.
 Full gate has passed fixture checks, Rust lint, tests and report validation; no_std and Go stages remain. Reviewed replay report counts against Rust behavior.
+Mutation experiment: flipped BasisProduct sign; TestCDReplay failed with failed rows as required; restored original source. Gate blocked by staticcheck read-only cache; retry with temporary cache. Include mutation result in launcher commit message.
