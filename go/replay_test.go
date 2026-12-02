@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"reflect"
 	"strconv"
 	"strings"
@@ -89,7 +90,7 @@ type replayReporter interface {
 
 // replay checks errors by kind and input name, O by equality or k*eps*scale,
 // and X by equality or that bound plus |X-O|. It reports every failed row once.
-func replay[T int64 | float32 | float64](t replayReporter, file, name string, epsilon float64, args func(string) [][]T, f func(*Signature, [][]T) ([]T, error)) report {
+func replay[T int64 | float32 | float64, R any](t replayReporter, file, name string, epsilon float64, args func(string) [][]T, f func(*Signature, [][]T) ([]R, error), check func([]R, func(string) string, float64, *report) bool) report {
 	table := must(fixture.Read("../tests/fixtures/" + file))
 	r, failures := report{}, []string{}
 	for _, row := range table.Rows {
@@ -108,7 +109,7 @@ func replay[T int64 | float32 | float64](t replayReporter, file, name string, ep
 			if col("x") != "-" {
 				r.XRows++
 			}
-			ok = checkValues(y, col, epsilon, &r)
+			ok = check(y, col, epsilon, &r)
 		}
 		if !ok {
 			failures = append(failures, fmt.Sprintf("%s %s case=%s sig=%s: got %v error %v expected %s O=%s X=%s", file, name, col("case"), col("sig"), y, e, col("error"), col("o"), col("x")))
@@ -121,10 +122,7 @@ func replay[T int64 | float32 | float64](t replayReporter, file, name string, ep
 	return r
 }
 
-func checkValues[T int64 | float32 | float64](y []T, col func(string) string, epsilon float64, r *report) bool {
-	if epsilon == 0 {
-		return reflect.DeepEqual(y, intArgs(col("o"))[0]) && (col("x") == "-" || reflect.DeepEqual(y, intArgs(col("x"))[0]))
-	}
+func checkValues[T float32 | float64](y []T, col func(string) string, epsilon float64, r *report) bool {
 	o, x, scales, k := nums(col("o")), nums(col("x")), nums(col("scale")), num(col("k"))
 	if len(y) != len(o) {
 		return false
@@ -143,12 +141,12 @@ func checkValues[T int64 | float32 | float64](y []T, col func(string) string, ep
 	return ok
 }
 
-func replayExact(t replayReporter, name string, f func(*Signature, [][]int64) ([]int64, error)) report {
-	return replay(t, "exact.tsv", name, 0, intArgs, f)
+func replayExact(t replayReporter, name string, f func(*Signature, [][]int64) ([]*big.Int, error)) report {
+	return replay(t, "exact.tsv", name, 0, intArgs, f, checkExact)
 }
 
 func replayFloat[T float32 | float64](t replayReporter, name string, f func(*Signature, [][]T) ([]T, error)) report {
-	return replay(t, map[int]string{24: "values_f32.tsv", 53: "values.tsv"}[(FloatArithmetic[T]{}).MantissaDigits()], name, eps[T](), floatArgs[T], f)
+	return replay(t, map[int]string{24: "values_f32.tsv", 53: "values.tsv"}[(FloatArithmetic[T]{}).MantissaDigits()], name, eps[T](), floatArgs[T], f, checkValues[T])
 }
 
 type replayCapture struct{ failures []string }
@@ -165,22 +163,74 @@ func TestReplayGuardsAndHelpers(t *testing.T) {
 	})
 	scalarRequire(t, len(c.failures) == 1 && strings.HasPrefix(c.failures[0], "failed rows"), c.failures)
 	c = &replayCapture{}
-	replayExact(c, "absent", cdCall[int64]("norm"))
+	replayExact(c, "absent", exactCDCall("norm"))
 	scalarRequire(t, len(c.failures) == 1, c)
 }
 
 func TestReplayCallHelpers(t *testing.T) {
- q:=must(SignatureStandard(2))
- a,b:=[]int64{0,1,0,0},[]int64{0,0,1,0}
- want:=[]int64{0,0,0,1}
- scalarRequire(t,reflect.DeepEqual(must(binary(q,a,b,Mul[int64])),want),"binary")
- scalarRequire(t,reflect.DeepEqual(must(unary(q,[]int64{1,2,3,4},4,Conj[int64])),[]int64{1,-2,-3,-4}),"unary")
- scalarRequire(t,reflect.DeepEqual(must(ternary(q,a,b,a,func(s *Signature,a,b,_ ,out []int64) error {return Mul(s,a,b,out)})),want),"ternary")
- scalarRequire(t,reflect.DeepEqual(arr([]int64{1,2},2),[]int64{1,2}),"arr")
- scalarRequire(t,reflect.DeepEqual(wide([]int64{-3}),exact("-3")) && reflect.DeepEqual(flag(true),exact("1")) && reflect.DeepEqual(flag(false),exact("0")) && reflect.DeepEqual(small(-1),exact("-1")),"exact conversions")
- scalarRequire(t,math.IsNaN(num("nan")) && math.IsInf(num("inf"),1) && !within(math.NaN(),1),"special numbers")
- scalarRequire(t,len(nums("-"))+len(exact("-"))+len(intArgs("-"))+len(floatArgs[float64]("-"))==0,"empty")
- scalarRequire(t,reflect.DeepEqual(floatArgs[float32]("0.5|-"),[][]float32{{.5},{}}) && eps[float32]()>eps[float64](),"float args")
- scalarRequire(t,within(boundOf([]float64{2},3,4,.5),4) && within(4,boundOf([]float64{2},3,4,.5)),"bound")
- scalarRequire(t,exact("9223372036854775808")[0].String()=="9223372036854775808","wide integer")
+	q := must(SignatureStandard(2))
+	a, b := []int64{0, 1, 0, 0}, []int64{0, 0, 1, 0}
+	want := []int64{0, 0, 0, 1}
+	scalarRequire(t, reflect.DeepEqual(must(binary(q, a, b, Mul[int64])), want), "binary")
+	scalarRequire(t, reflect.DeepEqual(must(unary(q, []int64{1, 2, 3, 4}, 4, Conj[int64])), []int64{1, -2, -3, -4}), "unary")
+	scalarRequire(t, reflect.DeepEqual(must(ternary(q, a, b, a, func(s *Signature, a, b, _, out []int64) error { return Mul(s, a, b, out) })), want), "ternary")
+	scalarRequire(t, reflect.DeepEqual(arr([]int64{1, 2}, 2), []int64{1, 2}), "arr")
+	scalarRequire(t, reflect.DeepEqual(wide([]int64{-3}), exact("-3")) && reflect.DeepEqual(flag(true), exact("1")) && reflect.DeepEqual(flag(false), exact("0")) && reflect.DeepEqual(small(-1), exact("-1")), "exact conversions")
+	scalarRequire(t, math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && !within(math.NaN(), 1), "special numbers")
+	scalarRequire(t, len(nums("-"))+len(exact("-"))+len(intArgs("-"))+len(floatArgs[float64]("-")) == 0, "empty")
+	scalarRequire(t, reflect.DeepEqual(floatArgs[float32]("0.5|-"), [][]float32{{.5}, {}}) && eps[float32]() > eps[float64](), "float args")
+	scalarRequire(t, within(boundOf([]float64{2}, 3, 4, .5), 4) && within(4, boundOf([]float64{2}, 3, 4, .5)), "bound")
+	scalarRequire(t, exact("9223372036854775808")[0].String() == "9223372036854775808", "wide integer")
+}
+
+// exact parses signed 128-bit integers; '-' denotes no values.
+func exact(s string) []*big.Int {
+	return mapped(fields(s, ";"), func(p string) *big.Int {
+		v, ok := new(big.Int).SetString(p, 10)
+		if !ok || (v.BitLen() > 127 && !(v.Sign() < 0 && v.BitLen() == 128 && v.TrailingZeroBits() == 127)) {
+			panic("bad exact integer: " + p)
+		}
+		return v
+	})
+}
+
+// wide widens each int64 without loss; flag and small encode scalar exact results.
+func wide(v []int64) []*big.Int { return mapped(v, big.NewInt) }
+func flag(b bool) []*big.Int {
+	if b {
+		return small(1)
+	}
+	return small(0)
+}
+func small(v int8) []*big.Int { return wide([]int64{int64(v)}) }
+func checkExact(y []*big.Int, col func(string) string, _ float64, _ *report) bool {
+	return reflect.DeepEqual(y, exact(col("o"))) && (col("x") == "-" || reflect.DeepEqual(y, exact(col("x"))))
+}
+
+// arr copies an argument of the requested fixed length, panicking on mismatch.
+// Go has no const-generic array lengths, so the checked result remains a slice.
+func arr[T any](v []T, n int) []T {
+	if len(v) != n {
+		panic(fmt.Sprintf("expected %d values, got %d", n, len(v)))
+	}
+	return append([]T{}, v...)
+}
+
+// unary, binary and ternary call output-slice functions with zeroed output of the required length.
+func unary[T int64 | float32 | float64](s *Signature, a []T, n int, f func(*Signature, []T, []T) error) ([]T, error) {
+	out := make([]T, n)
+	e := f(s, a, out)
+	return out, e
+}
+
+func binary[T int64 | float32 | float64](s *Signature, a, b []T, f func(*Signature, []T, []T, []T) error) ([]T, error) {
+	out := make([]T, s.Dim())
+	e := f(s, a, b, out)
+	return out, e
+}
+
+func ternary[T int64 | float32 | float64](s *Signature, a, b, c []T, f func(*Signature, []T, []T, []T, []T) error) ([]T, error) {
+	out := make([]T, s.Dim())
+	e := f(s, a, b, c, out)
+	return out, e
 }

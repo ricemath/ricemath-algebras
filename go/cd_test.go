@@ -1,8 +1,9 @@
 package algebras
 
 import (
+	"math"
+	"math/big"
 	"reflect"
- "math"
 	"testing"
 )
 
@@ -29,7 +30,7 @@ func cdCall[T int64 | float32 | float64](name string) func(*Signature, [][]T) ([
 func TestCDReplay(t *testing.T) {
 	// Exact rows include the concrete unit products, conjugates, norms and errors.
 	for i, name := range []string{"basis_product", "mul", "conj", "norm"} {
-		r := replayExact(t, name, cdCall[int64](name))
+		r := replayExact(t, name, exactCDCall(name))
 		scalarRequire(t, r.Rows == []int{311, 91, 77, 78}[i] && r.ErrorRows == []int{26, 39, 25, 26}[i], r)
 	}
 	floatCDReplay[float64](t)
@@ -82,69 +83,92 @@ func TestMulFloatBilinearityAndOutput(t *testing.T) {
 }
 
 func TestBasisProductUnits(t *testing.T) {
- for _, m := range []int{2, 3} {
-  s := must(SignatureStandard(m))
-  for u := 1; u < s.Dim(); u++ {
-   sg, k, e := BasisProduct(s, u, u)
-   scalarRequire(t, e == nil && sg == -1 && k == 0 && sign(s, 0, u) == 1 && sign(s, u, 0) == 1, u)
-   for v := 1; v < s.Dim(); v++ {
-    if u != v { scalarRequire(t, sign(s, u, v) == -sign(s, v, u), []int{u, v}) }
-   }
-  }
- }
- q := must(SignatureStandard(2))
- for _, row := range [][4]int{{1,2,1,3},{2,3,1,1},{3,1,1,2},{3,2,-1,1}} {
-  s, k, e := BasisProduct(q, row[0], row[1])
-  scalarRequire(t, e == nil && int(s) == row[2] && k == row[3], row)
- }
- for _, g := range []int8{0, 1} {
-  s, k, e := BasisProduct(must(NewSignature([]int8{g})), 1, 1)
-  scalarRequire(t, e == nil && s == g && k == 0, g)
- }
+	for _, m := range []int{2, 3} {
+		s := must(SignatureStandard(m))
+		for u := 1; u < s.Dim(); u++ {
+			sg, k, e := BasisProduct(s, u, u)
+			scalarRequire(t, e == nil && sg == -1 && k == 0 && sign(s, 0, u) == 1 && sign(s, u, 0) == 1, u)
+			for v := 1; v < s.Dim(); v++ {
+				if u != v {
+					scalarRequire(t, sign(s, u, v) == -sign(s, v, u), []int{u, v})
+				}
+			}
+		}
+	}
+	q := must(SignatureStandard(2))
+	for _, row := range [][4]int{{1, 2, 1, 3}, {2, 3, 1, 1}, {3, 1, 1, 2}, {3, 2, -1, 1}} {
+		s, k, e := BasisProduct(q, row[0], row[1])
+		scalarRequire(t, e == nil && int(s) == row[2] && k == row[3], row)
+	}
+	for _, g := range []int8{0, 1} {
+		s, k, e := BasisProduct(must(NewSignature([]int8{g})), 1, 1)
+		scalarRequire(t, e == nil && s == g && k == 0, g)
+	}
 }
 
 func TestMulConjNormConcreteAndErrors(t *testing.T) {
- q, c := must(SignatureStandard(2)), must(SignatureStandard(1))
- a, b, out := []int64{1,2,3,4}, []int64{5,6,7,8}, make([]int64, 4)
- scalarRequire(t, Mul(q,a,b,out) == nil && reflect.DeepEqual(out, []int64{-60,12,30,24}), out)
- scalarRequire(t, Conj(q,a,out) == nil && reflect.DeepEqual(out, []int64{1,-2,-3,-4}), out)
- scalarRequire(t, must(Norm(q,a)) == 30 && must(Norm(must(NewSignature([]int8{-1,1})),a)) == -20, "norms")
- scalarRequire(t, must(Norm(must(NewSignature([]int8{0})), []int64{3,math.MaxInt64})) == 9, "zero weight skips square")
- for _, row := range []struct { want string; err error }{
-  {"InvalidInput:i", basisError(q,-1,4)}, {"InvalidInput:j",basisError(q,0,4)},
-  {"InvalidInput:a",Mul(q,a[:3],b[:3],out[:3])}, {"InvalidInput:b",Mul(q,a,b[:3],out[:3])},
-  {"InvalidInput:out",Mul(q,a,b,out[:3])}, {"NoValue",Mul(q,[]int64{math.MaxInt64,0,0,0},[]int64{2,0,0,0},out)},
-  {"NoValue",Conj(q,[]int64{0,math.MinInt64,0,0},out)},
-  {"InvalidInput:a",Conj(c,[]float64{1,math.Inf(1)},[]float64{})},
-  {"InvalidInput:out",Conj(c,[]float64{1,2},[]float64{0})},
- } { scalarRequire(t,errorOK(row.want,row.err),row) }
- _, e := Norm(c,[]float64{1e200,0})
- scalarRequire(t,errorOK("NoValue",e),e)
- _, e = Norm(c,[]float32{float32(math.NaN()),0})
- scalarRequire(t,errorOK("InvalidInput:a",e),e)
- f := make([]float32,2)
- scalarRequire(t,Mul(c,[]float32{0,1},[]float32{0,1},f)==nil && math.Float32bits(f[0])==math.Float32bits(-1) && math.Float32bits(f[1])==0,f)
- for _, pair := range [][2]int64{{3,5},{2,2}} {
-  scalarRequire(t,must(Norm(must(NewSignature([]int8{1})),pair[:]))==pair[0]*pair[0]-pair[1]*pair[1],pair)
- }
- f64 := make([]float64,4)
- scalarRequire(t,Mul(q,[]float64{.5,.5,.5,.5},[]float64{.5,-.5,-.5,-.5},f64)==nil && closeValue(f64[0],1.,1),f64)
- for _, v := range f64[1:] { scalarRequire(t,math.Abs(v)<1e-15,f64) }
+	q, c := must(SignatureStandard(2)), must(SignatureStandard(1))
+	a, b, out := []int64{1, 2, 3, 4}, []int64{5, 6, 7, 8}, make([]int64, 4)
+	scalarRequire(t, Mul(q, a, b, out) == nil && reflect.DeepEqual(out, []int64{-60, 12, 30, 24}), out)
+	scalarRequire(t, Conj(q, a, out) == nil && reflect.DeepEqual(out, []int64{1, -2, -3, -4}), out)
+	scalarRequire(t, must(Norm(q, a)) == 30 && must(Norm(must(NewSignature([]int8{-1, 1})), a)) == -20, "norms")
+	scalarRequire(t, must(Norm(must(NewSignature([]int8{0})), []int64{3, math.MaxInt64})) == 9, "zero weight skips square")
+	for _, row := range []struct {
+		want string
+		err  error
+	}{
+		{"InvalidInput:i", basisError(q, -1, 4)},
+		{"InvalidInput:j", basisError(q, 0, 4)},
+		{"InvalidInput:a", Mul(q, a[:3], b[:3], out[:3])},
+		{"InvalidInput:b", Mul(q, a, b[:3], out[:3])},
+		{"InvalidInput:out", Mul(q, a, b, out[:3])},
+		{"NoValue", Mul(q, []int64{math.MaxInt64, 0, 0, 0}, []int64{2, 0, 0, 0}, out)},
+		{"NoValue", Conj(q, []int64{0, math.MinInt64, 0, 0}, out)},
+		{"InvalidInput:a", Conj(c, []float64{1, math.Inf(1)}, []float64{})},
+		{"InvalidInput:out", Conj(c, []float64{1, 2}, []float64{0})},
+	} {
+		scalarRequire(t, errorOK(row.want, row.err), row)
+	}
+	_, e := Norm(c, []float64{1e200, 0})
+	scalarRequire(t, errorOK("NoValue", e), e)
+	_, e = Norm(c, []float32{float32(math.NaN()), 0})
+	scalarRequire(t, errorOK("InvalidInput:a", e), e)
+	f := make([]float32, 2)
+	scalarRequire(t, Mul(c, []float32{0, 1}, []float32{0, 1}, f) == nil && math.Float32bits(f[0]) == math.Float32bits(-1) && math.Float32bits(f[1]) == 0, f)
+	for _, pair := range [][2]int64{{3, 5}, {2, 2}} {
+		scalarRequire(t, must(Norm(must(NewSignature([]int8{1})), pair[:])) == pair[0]*pair[0]-pair[1]*pair[1], pair)
+	}
+	f64 := make([]float64, 4)
+	scalarRequire(t, Mul(q, []float64{.5, .5, .5, .5}, []float64{.5, -.5, -.5, -.5}, f64) == nil && closeValue(f64[0], 1., 1), f64)
+	for _, v := range f64[1:] {
+		scalarRequire(t, math.Abs(v) < 1e-15, f64)
+	}
 }
-func basisError(s *Signature, i,j int) error { _,_,e:=BasisProduct(s,i,j); return e }
+func basisError(s *Signature, i, j int) error { _, _, e := BasisProduct(s, i, j); return e }
 
 func seededInts(seed uint64, n int) []int64 {
- a:=make([]int64,n)
- for i:=range a { seed=seed*6364136223846793005+1442695040888963407; a[i]=int64(seed>>60)-8 }
- return a
+	a := make([]int64, n)
+	for i := range a {
+		seed = seed*6364136223846793005 + 1442695040888963407
+		a[i] = int64(seed>>60) - 8
+	}
+	return a
 }
+
 func TestNormMultiplicative(t *testing.T) {
- for _, g:=range [][]int8{{-1},{0},{-1,-1},{-1,1},{-1,-1,-1},{-1,-1,1}} {
-  s:=must(NewSignature(g))
-  for k:=uint64(0); k<5; k++ {
-   a,b:=seededInts(17+k,s.Dim()),seededInts(91+k,s.Dim())
-   p:=must(binary(s,a,b,Mul[int64]))
-   scalarRequire(t,must(Norm(s,p))==must(Norm(s,a))*must(Norm(s,b)),p)
-  }
- }
+	for _, g := range [][]int8{{-1}, {0}, {-1, -1}, {-1, 1}, {-1, -1, -1}, {-1, -1, 1}} {
+		s := must(NewSignature(g))
+		for k := uint64(0); k < 5; k++ {
+			a, b := seededInts(17+k, s.Dim()), seededInts(91+k, s.Dim())
+			p := must(binary(s, a, b, Mul[int64]))
+			scalarRequire(t, must(Norm(s, p)) == must(Norm(s, a))*must(Norm(s, b)), p)
+		}
+	}
+}
+
+func exactCDCall(name string) func(*Signature, [][]int64) ([]*big.Int, error) {
+	return func(s *Signature, a [][]int64) ([]*big.Int, error) {
+		y, e := cdCall[int64](name)(s, a)
+		return wide(y), e
+	}
 }
