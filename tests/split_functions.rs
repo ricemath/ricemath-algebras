@@ -41,11 +41,8 @@ fn replay<T: Float>(file: &str) {
 }
 
 #[test]
-fn f64_rows_replay() {
+fn both_types_replay_and_route_p() {
     replay::<f64>("../data/split_functions.tsv");
-}
-#[test]
-fn f32_rows_replay() {
     replay::<f32>("../data/split_functions_f32.tsv");
 }
 
