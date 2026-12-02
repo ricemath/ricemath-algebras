@@ -7,3 +7,5 @@ Focused race tests pass: 557 exact and 494 floating rows. Ported seeded independ
 Full gate has passed fixture checks, Rust lint, tests and report validation; no_std and Go stages remain. Reviewed replay report counts against Rust behavior.
 Mutation experiment: flipped BasisProduct sign; TestCDReplay failed with failed rows as required; restored original source. Gate blocked by staticcheck read-only cache; retry with temporary cache. Include mutation result in launcher commit message.
 Added guard cases for both float types, exact off-by-one, wrong error name and absent function. Float32 1e-6 perturbation fits its existing norm bound, so its guard uses 1e-3; the required float64 1e-6 check remains.
+BasisProduct mutation produced 269 failed rows, then was restored. Final focused race suite passes with strict guards for f64/f32, off-by-one, wrong error name and absent rows; gate retry uses writable tool caches.
+Gate retry reached Go lint: fixed two checked-conversion diagnostics, a shadowed builtin name and exact-parser condition style. No fixture or tolerance changes.

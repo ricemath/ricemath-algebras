@@ -47,7 +47,7 @@ func floatCDReplay[T float32 | float64](t *testing.T) {
 func TestMulConjNormProperties(t *testing.T) {
 	for _, g := range [][]int8{{-1}, {0}, {-1, -1}, {-1, 1}, {-1, -1, -1}, {-1, -1, 1}, {-1, -1, -1, -1}, {1, 0, -1, 1, -1, 0}} {
 		s := must(NewSignature(g))
-		a := seededInts(uint64(s.Dim()), s.Dim())
+		a := seededInts(uint64(1)<<s.Levels(), s.Dim())
 		c := must(cdCall[int64]("conj")(s, [][]int64{a}))
 		want := make([]int64, s.Dim())
 		want[0] = must(Norm(s, a))

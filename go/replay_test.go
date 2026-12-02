@@ -41,7 +41,7 @@ func sig(s string) *Signature {
 	if s == "-" {
 		return &Signature{}
 	}
-	return must(NewSignature(mapped(strings.FieldsFunc(strings.SplitN(s, ":", 2)[1], func(r rune) bool { return r == ',' }), func(p string) int8 { return int8(must(strconv.ParseInt(p, 10, 8))) })))
+	return must(NewSignature(mapped(strings.FieldsFunc(strings.SplitN(s, ":", 2)[1], func(r rune) bool { return r == ',' }), parseGamma)))
 }
 
 func intArgs(s string) [][]int64 {
@@ -216,7 +216,7 @@ func TestReplayCallHelpers(t *testing.T) {
 func exact(s string) []*big.Int {
 	return mapped(fields(s, ";"), func(p string) *big.Int {
 		v, ok := new(big.Int).SetString(p, 10)
-		if !ok || (v.BitLen() > 127 && !(v.Sign() < 0 && v.BitLen() == 128 && v.TrailingZeroBits() == 127)) {
+		if !ok || (v.BitLen() > 127 && (v.Sign() >= 0 || v.BitLen() != 128 || v.TrailingZeroBits() != 127)) {
 			panic("bad exact integer: " + p)
 		}
 		return v
@@ -273,4 +273,12 @@ func finish(t replayReporter, file string, failures []string) {
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
+}
+
+func parseGamma(p string) int8 {
+	v := must(strconv.ParseInt(p, 10, 8))
+	if v < -128 || v > 127 {
+		panic("bad gamma: " + p)
+	}
+	return int8(v)
 }
