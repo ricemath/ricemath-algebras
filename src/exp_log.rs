@@ -318,12 +318,10 @@ fn element_trig<T: Float>(
         (cr, fit(sr.checked_neg())?)
     };
     let (c, s) = vector_factors(sig, a, hyper)?;
-    for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
-        *dst = if i == 0 {
-            fit(real.checked_mul(c))?
-        } else {
-            fit(derivative.checked_mul(fit(s.checked_mul(x))?))?
-        };
+    let (first, rest) = out.split_first_mut().ok_or_else(overflow)?;
+    *first = fit(real.checked_mul(c))?;
+    for (&x, dst) in a.iter().skip(1).zip(rest) {
+        *dst = fit(derivative.checked_mul(fit(s.checked_mul(x))?))?;
     }
     Ok(())
 }
