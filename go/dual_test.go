@@ -53,11 +53,6 @@ func dualReplay[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestDualCosRowsReplayBothTypes(t *testing.T) {
-	t.Run("f64", dualReplay[float64])
-	t.Run("f32", dualReplay[float32])
-}
-
 func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
 	rows := strings.Split(strings.TrimSpace(string(must(os.ReadFile(filepath.Clean(file))))), "\n")
@@ -118,23 +113,21 @@ func dualProperties[T float32 | float64](t *testing.T) {
 	t.Helper()
 	for _, sample := range [][2]float64{{.5, .25}, {1, -.5}, {2, 1.5}, {.25, 3}, {4, -1}} {
 		x := [2]T{T(sample[0]), T(sample[1])}
-		t.Run("sin_squared_plus_cos_squared_is_one", func(t *testing.T) {
-			s, c := must(DualSin(x)), must(DualCos(x))
-			s2, c2 := dualProduct(s, s), dualProduct(c, c)
-			dualNear(t, [2]T{s2[0] + c2[0], s2[1] + c2[1]}, [2]T{1, 0}, 64)
-		})
-		t.Run("tanh_equals_sinh_over_cosh", func(t *testing.T) {
-			s, c := must(DualSinh(x)), must(DualCosh(x))
-			inv := [2]T{1 / c[0], -(c[1] / T(c[0]*c[0]))}
-			dualNear(t, must(DualTanh(x)), dualProduct(s, inv), 64)
-		})
-		t.Run("sqrt_squared_is_the_input", func(t *testing.T) {
-			s := must(DualSqrt(x))
-			dualNear(t, dualProduct(s, s), x, 64)
-		})
-		t.Run("powf_two_equals_the_product", func(t *testing.T) {
-			dualNear(t, must(DualPowf(x, T(2))), dualProduct(x, x), 64)
-		})
+		s, c := must(DualSin(x)), must(DualCos(x))
+		s2, c2 := dualProduct(s, s), dualProduct(c, c)
+		sh, ch, root := must(DualSinh(x)), must(DualCosh(x)), must(DualSqrt(x))
+		inv := [2]T{1 / ch[0], -(ch[1] / T(ch[0]*ch[0]))}
+		for _, test := range []struct {
+			name      string
+			got, want [2]T
+		}{
+			{"sin_squared_plus_cos_squared_is_one", [2]T{s2[0] + c2[0], s2[1] + c2[1]}, [2]T{1, 0}},
+			{"tanh_equals_sinh_over_cosh", must(DualTanh(x)), dualProduct(sh, inv)},
+			{"sqrt_squared_is_the_input", dualProduct(root, root), x},
+			{"powf_two_equals_the_product", must(DualPowf(x, T(2))), dualProduct(x, x)},
+		} {
+			t.Run(test.name, func(t *testing.T) { dualNear(t, test.got, test.want, 64) })
+		}
 	}
 	_, err := DualSqrt([2]T{0, 1})
 	scalarRequire(t, errors.Is(err, ErrNoValue), fmt.Sprintf("sqrt_of_zero_is_no_value: %v", err))
@@ -164,16 +157,6 @@ func dualForwardProperties[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestDualSinCosSinhCoshTanhSqrtPowfProperties(t *testing.T) {
-	t.Run("f64", dualProperties[float64])
-	t.Run("f32", dualProperties[float32])
-}
-
-func TestDualAsinAsinhExpM1Ln1pForwardPropertiesBothTypes(t *testing.T) {
-	t.Run("f64", dualForwardProperties[float64])
-	t.Run("f32", dualForwardProperties[float32])
-}
-
 func dualInvalidInputs[T float32 | float64](t *testing.T) {
 	t.Helper()
 	for _, f := range dualFunctions[T]() {
@@ -195,7 +178,13 @@ func dualInvalidInputs[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestDualSinInvalidInputsAndPowfCheckOrder(t *testing.T) {
-	t.Run("f64", dualInvalidInputs[float64])
-	t.Run("f32", dualInvalidInputs[float32])
+func TestDualSinCosSinhCoshTanhSqrtPowfAsinAsinhExpM1Ln1p(t *testing.T) {
+	t.Run("rows/f64", dualReplay[float64])
+	t.Run("rows/f32", dualReplay[float32])
+	t.Run("properties/f64", dualProperties[float64])
+	t.Run("properties/f32", dualProperties[float32])
+	t.Run("forward/f64", dualForwardProperties[float64])
+	t.Run("forward/f32", dualForwardProperties[float32])
+	t.Run("invalid/f64", dualInvalidInputs[float64])
+	t.Run("invalid/f32", dualInvalidInputs[float32])
 }
