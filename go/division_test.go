@@ -6,6 +6,8 @@ import (
 	"math/big"
 	"reflect"
 	"testing"
+
+	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
 )
 
 func bracketCall[T int64 | float32 | float64](name string, s *Signature, a [][]T) ([]T, error) {
@@ -200,6 +202,54 @@ func moufangTriple[T int64 | float32 | float64](state *uint64, n int, conv func(
 		}
 	}
 	return args
+}
+
+// The independent oracle supplies the classification until the properties API is ported.
+func moufangSignatures(alternative bool) []*Signature {
+	table := must(fixture.Read("../tests/fixtures/exact.tsv"))
+	signatures := make([]*Signature, 0, 121)
+	want := "0"
+	if alternative {
+		want = "1"
+	}
+	for _, row := range table.Rows {
+		if row[table.Col("function")] == "is_alternative" && row[table.Col("error")] == "-" && row[table.Col("o")] == want {
+			signatures = append(signatures, sig(row[table.Col("sig")]))
+		}
+	}
+	return signatures
+}
+
+func TestMoufangLeftMoufangRightMoufangMiddleAlternativeSignaturesGiveZero(t *testing.T) {
+	state, signatures := uint64(7), moufangSignatures(true)
+	scalarRequire(t, len(signatures) >= 4, "alternative signatures")
+	for _, s := range signatures {
+		for i := 0; i < 20; i++ {
+			a := moufangTriple(&state, s.Dim(), func(v int64) int64 { return v })
+			for _, f := range moufangFunctions[int64]() {
+				y := must(ternary(s, a[0], a[1], a[2], f))
+				scalarRequire(t, reflect.DeepEqual(y, make([]int64, s.Dim())), y)
+			}
+		}
+	}
+}
+
+func TestMoufangLeftMoufangRightMoufangMiddleFloat64OfIntegersEqualsInt64(t *testing.T) {
+	state, signatures := uint64(11), moufangSignatures(false)
+	scalarRequire(t, len(signatures) >= 12, "nonalternative signatures")
+	for _, s := range signatures[:12] {
+		a := moufangTriple(&state, s.Dim(), func(v int64) int64 { return v })
+		convert := func(v int64) float64 { return float64(v) }
+		b := mapped(a, func(v []int64) []float64 { return mapped(v, convert) })
+		for i, fi := range moufangFunctions[int64]() {
+			ff := moufangFunctions[float64]()[i]
+			y := must(ternary(s, a[0], a[1], a[2], fi))
+			z := must(ternary(s, b[0], b[1], b[2], ff))
+			for j, v := range y {
+				scalarRequire(t, math.Float64bits(float64(v)) == math.Float64bits(z[j]), z)
+			}
+		}
+	}
 }
 
 func TestMoufangLeftMoufangRightMoufangMiddleFloat32WithinBound(t *testing.T) {
