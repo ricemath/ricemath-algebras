@@ -8,3 +8,4 @@ Wrote fixture, inverse identity, bracket identity, validation-order and float32 
 Base tests failed with undefined symbols for all eight APIs. Implemented scaled inverse, quotients, brackets and Moufang defects with ordered validation and checked differences. Next: race tests and lint.
 Added all remaining Moufang property ports. They use independent fixture classifications instead of the not-yet-ported IsAlternative API, avoiding a dependency on another row. Formatting and focused checks are running.
 Focused race tests passed: 136 exact/Moufang rows and 682 floating rows, with Rust error names and bounds. Lint found zero issues. Full repository gate is running; remaining new classification-based property tests are included there.
+Gate fixture checks, formatting, clippy, lint and the standard Rust integration tests passed so far. No fixture, dependency, shared Go source or repository configuration changes were needed.
