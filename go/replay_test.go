@@ -58,7 +58,13 @@ func sig(s string) *Signature {
 	if gs == "" {
 		return &Signature{}
 	}
-	return must(NewSignature(mapped(fields(gs, ","), func(p string) int8 { return int8(must(strconv.ParseInt(p, 10, 8))) })))
+	return must(NewSignature(mapped(fields(gs, ","), func(p string) int8 {
+		v := must(strconv.ParseInt(p, 10, 8))
+		if v < -128 || v > 127 {
+			panic(p)
+		}
+		return int8(v)
+	})))
 }
 
 func intArgs(s string) [][]int64 {
@@ -201,14 +207,15 @@ func replayFloat[T float32 | float64](t replayReporter, name string, f func(*Sig
 		for i, v := range y {
 			bound := boundOf(scales, i, k, eps[T]())
 			err := math.Abs(float64(v) - o[i])
-			if route == "o" {
+			switch {
+			case route == "o":
 				if units := err / (bound / k); units > r.Worst {
 					r.Worst = units
 				}
-			} else if i < len(x) {
+			case i < len(x):
 				err = math.Abs(float64(v) - x[i])
 				bound += math.Abs(x[i] - o[i])
-			} else {
+			default:
 				continue
 			}
 			ok = within(err, bound) && ok
