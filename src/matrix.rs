@@ -175,3 +175,85 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
     }
     Ok(result)
 }
+
+/// Enumerates ordered two-term zero-divisor pairs in basis order.
+/// # Usage
+/// Searches `(e_i + s e_j)(e_k + t e_l) = 0`, with `i < j`, `k < l`.
+/// Loops run in order `i, j, s, k, l, t`, with signs `1, -1`.
+/// Writes `[i, j, s, k, l, t]` into the available output slots and returns
+/// the total count even when `out` is empty or truncated. Unused slots stay.
+/// This searches only two-term elements, not every possible zero divisor.
+/// # Errors
+/// None: four signed basis terms and their sums fit in `i8` for every valid signature.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, matrix::two_term_zero_divisors};
+/// let mut pairs = [[0; 6]; 4];
+/// assert!(two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut pairs) > 0);
+/// ```
+/// # See also
+/// [`is_zero_divisor_pair`] checks elements; [`crate::cd::basis_product`] gives basis products.
+pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
+    // The dimension bound makes every basis index representable in i8.
+    let n = i8::try_from(sig.dim()).unwrap_or(64);
+    let index = |v: i8| usize::from(v.unsigned_abs());
+    let mut count = 0;
+    for i in 0..n {
+        for j in i + 1..n {
+            for s in [1, -1] {
+                for k in 0..n {
+                    for l in k + 1..n {
+                        let signs = [(i, k), (i, l), (j, k), (j, l)]
+                            .map(|(a, b)| crate::cd::sign(sig, index(a), index(b)));
+                        for t in [1, -1] {
+                            let [a, b, c, d] = signs;
+                            let terms = [
+                                (i ^ k, a),
+                                (i ^ l, t * b),
+                                (j ^ k, s * c),
+                                (j ^ l, s * t * d),
+                            ];
+                            if terms.iter().all(|&(index, _)| {
+                                terms.iter().fold(0_i8, |sum, &(other, v)| {
+                                    sum + if other == index { v } else { 0 }
+                                }) == 0
+                            }) {
+                                if let Some(slot) = out.get_mut(count) {
+                                    *slot = [i, j, s, k, l, t];
+                                }
+                                count += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    count
+}
+
+/// Tests whether two nonzero elements have ordered product zero.
+/// # Usage
+/// Each element has `sig.dim()` finite coefficients. Zero equality is exact, also for floats.
+/// Either zero operand gives false. The product order is `a b`.
+/// # Errors
+/// [`Error::InvalidInput`] names `a`, then `b`, for wrong lengths or nonfinite coefficients.
+/// [`Error::NoValue`] means a product or partial sum overflowed.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, matrix::is_zero_divisor_pair};
+/// assert!(is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &[1_i64, 1], &[1, -1])?);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`two_term_zero_divisors`] searches basis pairs; [`crate::cd::mul`] computes products.
+pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    if a.iter().all(|&x| x == S::ZERO) || b.iter().all(|&x| x == S::ZERO) {
+        return Ok(false);
+    }
+    let mut product = [S::ZERO; crate::MAX_DIM];
+    crate::cd::mul(sig, a, b, &mut product)?;
+    Ok(product.iter().take(sig.dim()).all(|&x| x == S::ZERO))
+}
