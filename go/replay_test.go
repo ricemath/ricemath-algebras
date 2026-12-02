@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"math/big"
 	"reflect"
 	"strconv"
 	"strings"
@@ -37,14 +36,6 @@ func fields(s, sep string) []string {
 }
 func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
 func nums(s string) []float64 { return must(fixture.Floats(s, ";")) }
-func exact(s string) []*big.Int {
-	return mapped(fields(s, ";"), func(p string) *big.Int {
-		n := new(big.Int)
-		must(fmt.Sscan(p, n))
-		return n
-	})
-}
-
 func sig(s string) *Signature {
 	if s == "-" || s == "0:" {
 		return &Signature{}
@@ -153,8 +144,7 @@ func replay[T int64 | float32 | float64](t replayReporter, file, name string, ep
 
 func checkValues[T int64 | float32 | float64](y []T, col func(string) string, epsilon float64, r *report) bool {
 	if epsilon == 0 {
-		v := mapped(y, func(v T) *big.Int { return big.NewInt(int64(v)) })
-		return reflect.DeepEqual(v, exact(col("o"))) && (col("x") == "-" || reflect.DeepEqual(v, exact(col("x"))))
+		return reflect.DeepEqual(y, intArgs(col("o"))[0]) && (col("x") == "-" || reflect.DeepEqual(y, intArgs(col("x"))[0]))
 	}
 	o, x, scales, k := nums(col("o")), nums(col("x")), nums(col("scale")), num(col("k"))
 	if len(y) != len(o) {
@@ -179,7 +169,7 @@ func replayExact(t replayReporter, name string, f func(*Signature, [][]int64) ([
 }
 
 func replayFloat[T float32 | float64](t replayReporter, name string, f func(*Signature, [][]T) ([]T, error)) report {
-	return replay(t, map[int]string{24: "values_f32.tsv", 53: "values.tsv"}[(FloatArithmetic[T]{}).MantissaDigits()], eps[T](), floatArgs[T], f)
+	return replay(t, map[int]string{24: "values_f32.tsv", 53: "values.tsv"}[(FloatArithmetic[T]{}).MantissaDigits()], name, eps[T](), floatArgs[T], f)
 }
 
 type replayCapture struct{ failures []string }

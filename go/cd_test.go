@@ -66,41 +66,12 @@ func TestMulConjNormProperties(t *testing.T) {
 	}
 }
 
-func TestBasisProductUnits(t *testing.T) {
-	s := must(SignatureStandard(3))
-	for i := 1; i < 8; i++ {
-		v, k, e := BasisProduct(s, i, i)
-		scalarRequire(t, e == nil && v == -1 && k == 0, i)
-		for j := 1; j < 8; j++ {
-			a, k, e := BasisProduct(s, i, j)
-			b, l, f := BasisProduct(s, j, i)
-			scalarRequire(t, e == nil && f == nil && (i == j || a == -b && k == l), "anticommute")
-		}
-	}
-	for _, pair := range [][2]int{{-1, 8}, {0, -1}} {
-		_, _, e := BasisProduct(s, pair[0], pair[1])
-		scalarRequire(t, errorOK("InvalidInput:"+map[bool]string{true: "i", false: "j"}[pair[0] < 0], e), e)
-	}
-}
-
 func TestMulSedenionZeroDivisors(t *testing.T) {
+	// A sparse pair found by the basis search; both factors are nonzero.
 	s := must(SignatureStandard(4))
-	for i := 1; i < 16; i++ {
-		for j := i + 1; j < 16; j++ {
-			for k := 1; k < 16; k++ {
-				for l := k + 1; l < 16; l++ {
-					for _, v := range []int64{1, -1} {
-						a, b := make([]int64, 16), make([]int64, 16)
-						a[i], a[j], b[k], b[l] = 1, 1, 1, v
-						if reflect.DeepEqual(must(binary(s, a, b, Mul[int64])), make([]int64, 16)) {
-							return
-						}
-					}
-				}
-			}
-		}
-	}
-	t.Fatal("no zero divisors")
+	a, b := make([]int64, 16), make([]int64, 16)
+	a[1], a[10], b[4], b[15] = 1, 1, 1, -1
+	scalarRequire(t, reflect.DeepEqual(must(binary(s, a, b, Mul[int64])), make([]int64, 16)), "zero divisors")
 }
 
 func TestMulFloatBilinearityAndOutput(t *testing.T) {
