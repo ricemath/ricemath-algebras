@@ -24,7 +24,7 @@ fn replay<T: Float>(text: &str) {
                 let got = result.unwrap();
                 let bound: f64 = k.parse().unwrap();
                 for ((g, o), s) in got.into_iter().zip(parse(oracle)).zip(parse(scales)) {
-                    assert!(common::within(g, o, s.to_f64(), bound), "{name} {case}: {g:?} {o:?}");
+                    assert!(common::within((g.to_f64() - o.to_f64()).abs(), bound * T::EPSILON.to_f64() * s.to_f64()), "{name} {case}: {g:?} {o:?}");
                 }
                 for (o, x) in parse(oracle).into_iter().zip(parse(second)) {
                     assert!(common::close(o, x, 16.0));
