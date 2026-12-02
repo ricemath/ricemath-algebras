@@ -7,14 +7,24 @@ import argparse
 import math
 import pathlib
 import platform
+from collections.abc import Callable, Iterable, Iterator
+from importlib.metadata import PackageNotFoundError, version
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
 import scipy
-import sympy
+
+Number = mp.mpf | np.floating | float
+Dtype = type[np.float64] | type[np.float32]
+try:
+    SYMPY_VERSION = version("sympy")
+except PackageNotFoundError:
+    SYMPY_VERSION = "not-installed (not used)"
 
 
-def stable(fn, a, b, backend, cast):
+def stable(fn: str, a: Number, b: Number, backend: ModuleType,
+           cast: Callable[[Number], Number]) -> list[Number]:
     """Evaluate the stated method in mpmath or the target numpy float type."""
     if fn == "split_sqrt":
         r = cast(backend.sqrt(cast(a + b)) + backend.sqrt(cast(a - b)))
@@ -26,7 +36,7 @@ def stable(fn, a, b, backend, cast):
             cast(-cast(backend.sin(a) * backend.sin(b)))]
 
 
-def null_basis(fn, a, b, backend):
+def null_basis(fn: str, a: Number, b: Number, backend: ModuleType) -> list[Number]:
     """Independent functional calculus in the two idempotent coordinates."""
     f = {"split_sqrt": backend.sqrt, "split_sin": backend.sin,
          "split_cos": backend.cos}[fn]
@@ -34,8 +44,8 @@ def null_basis(fn, a, b, backend):
     return [(plus + minus) / 2, (plus - minus) / 2]
 
 
-def cases(dtype):
-    """Inputs include sectors, null lines, scale extremes and invalid values."""
+def cases(dtype: Dtype) -> Iterator[tuple[str, str, Number, Number]]:
+    """Include sectors, null lines, scale extremes and invalid values."""
     big, small = (1e300, 1e-300) if dtype == np.float64 else (1e37, 1e-37)
     roots = [("inside", 5, 3), ("negative_vector", 5, -3),
              ("near_null", 1, -(1 - 2**-20)), ("null_plus", 2, 2),
@@ -52,16 +62,16 @@ def cases(dtype):
             yield fn, label, dtype(a), dtype(b)
 
 
-def field(values):
+def field(values: Iterable[Number]) -> str:
     """Round-trip decimal text for each component."""
     return ";".join(repr(float(v)) for v in values)
 
 
-def generate(dtype, date):
+def generate(dtype: Dtype, date: str) -> str:
     """Check independent routes and emit a values.tsv-compatible table."""
     info = np.finfo(dtype)
     lines = [f"# gen_split_functions.py 1.0; date {date}; Python {platform.python_version()}",
-             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; sympy {sympy.__version__}",
+             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; sympy {SYMPY_VERSION}",
              "# O: stable forms; S: null basis at 90 digits, relative agreement 1e-40",
              "# X: numpy float64 null basis within 1e-9 max(1,abs(O))",
              "# bound: abs(y_i-o_i) <= k eps scale_i; scale=max(abs(o_i),MIN_POSITIVE)",
@@ -77,28 +87,30 @@ def generate(dtype, date):
                 if a < abs(b) or not (np.isfinite(a + b) and np.isfinite(a - b)):
                     error = "NoValue"
         if error != "-":
-            lines.append("\t".join(prefix + [error, "-", "-", "-", "-"]))
+            lines.append("\t".join([*prefix, error, "-", "-", "-", "-"]))
             continue
         ma, mb = mp.mpf(float(a)), mp.mpf(float(b))
         oracle = stable(fn, ma, mb, mp, mp.mpf)
         second = null_basis(fn, ma, mb, mp)
         for o, s in zip(oracle, second, strict=True):
             if abs(o - s) > mp.mpf("1e-40") * max(abs(o), mp.mpf(float(info.tiny))):
-                raise ValueError(f"S disagreement: {fn} {label}")
+                msg = f"S disagreement: {fn} {label}"
+                raise ValueError(msg)
         x = null_basis(fn, np.float64(a), np.float64(b), np)
         if any(abs(float(o) - v) > 1e-9 * max(1, abs(float(o)))
                for o, v in zip(oracle, x, strict=True)):
-            raise ValueError(f"X disagreement: {fn} {label}")
+            msg = f"X disagreement: {fn} {label}"
+            raise ValueError(msg)
         scales = [max(abs(float(o)), float(info.tiny)) for o in oracle]
         mirror = stable(fn, a, b, np, dtype)
         worst = max(float(abs(mp.mpf(float(y)) - o) / (float(info.eps) * scale))
                     for y, o, scale in zip(mirror, oracle, scales, strict=True))
         k = 2**math.ceil(math.log2(max(16, 8 * worst)))
-        lines.append("\t".join(prefix + ["-", field(oracle), field(scales), str(k), field(x)]))
+        lines.append("\t".join([*prefix, "-", field(oracle), field(scales), str(k), field(x)]))
     return "\n".join(lines) + "\n"
 
 
-def main():
+def main() -> None:
     """Write only the two files assigned to this generator."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -107,7 +119,8 @@ def main():
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        (target / f"split_functions{suffix}.tsv").write_text(generate(dtype, args.date), encoding="utf-8")
+        text = generate(dtype, args.date)
+        (target / f"split_functions{suffix}.tsv").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
