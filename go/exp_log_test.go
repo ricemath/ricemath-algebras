@@ -136,7 +136,11 @@ func TestExpLnPowfArgumentOrderAndTail(t *testing.T) {
 		out := []float64{0, 0, 7}
 		scalarRequire(t, f(s, []float64{1, 0}, out) == nil && math.Float64bits(out[2]) == math.Float64bits(7), "tail")
 	}
-	for _, row := range []struct { a []float64; p float64; name string }{
+	for _, row := range []struct {
+		a    []float64
+		p    float64
+		name string
+	}{
 		{[]float64{1}, math.NaN(), "a"}, {[]float64{0, 0}, math.NaN(), "p"}, {[]float64{0, 0}, 1, "out"},
 	} {
 		scalarRequire(t, errorOK("InvalidInput:"+row.name, Powf(s, row.a, row.p, nil)), row.name)
