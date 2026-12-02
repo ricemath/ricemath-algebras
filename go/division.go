@@ -82,144 +82,64 @@ func quotient[T float32 | float64](sig *Signature, a, b, out []T, left bool) err
 // Commutator computes a*b-b*a, in coefficient-product units.
 // InvalidInput checks a,b,out in order; checked product or difference failure gives NoValue.
 func Commutator[T int64 | float32 | float64](sig *Signature, a, b, out []T) error {
-	if e := checkCD(sig, out, a, b); e != nil {
-		return e
-	}
-	var ab, ba [64]T
-	if e := Mul(sig, a, b, ab[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, b, a, ba[:]); e != nil {
-		return e
-	}
-	return divisionDifference(sig, ab[:], ba[:], out)
+	return divisionDefect(sig, [][]T{a, b}, []string{"a", "b"}, out, 0, [2]int{0, 1}, [2]int{1, 0})
 }
 
 // Associator computes (a*b)*c-a*(b*c), in triple coefficient-product units.
 // InvalidInput checks a,b,c,out in order; checked product or difference failure gives NoValue.
 func Associator[T int64 | float32 | float64](sig *Signature, a, b, c, out []T) error {
-	if e := checkDivisionTriple(sig, a, b, c, out, [3]string{"a", "b", "c"}); e != nil {
-		return e
-	}
-	var ab, bc, left, right [64]T
-	if e := Mul(sig, a, b, ab[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, ab[:sig.Dim()], c, left[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, b, c, bc[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, a, bc[:sig.Dim()], right[:]); e != nil {
-		return e
-	}
-	return divisionDifference(sig, left[:], right[:], out)
-}
-
-func checkDivisionTriple[T int64 | float32 | float64](sig *Signature, a, b, c, out []T, names [3]string) error {
-	for i, v := range [3][]T{a, b, c} {
-		if e := checkElement(sig, names[i], v); e != nil {
-			return e
-		}
-	}
-	return checkOut(out, sig.Dim())
-}
-
-func divisionDifference[T int64 | float32 | float64](sig *Signature, left, right, out []T) error {
-	for i := 0; i < sig.Dim(); i++ {
-		v, e := (Arithmetic[T]{}).CheckedSub(left[i], right[i])
-		if e != nil {
-			return e
-		}
-		out[i] = v
-	}
-	return nil
+	return divisionDefect(sig, [][]T{a, b, c}, []string{"a", "b", "c"}, out, 1,
+		[2]int{0, 1}, [2]int{3, 2}, [2]int{1, 2}, [2]int{0, 5})
 }
 
 // MoufangLeft computes z*(x*(z*y))-((z*x)*z)*y, in fourth coefficient-product units.
 // InvalidInput checks x,y,z,out in order; checked product or difference failure gives NoValue.
 func MoufangLeft[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error {
-	if e := checkDivisionTriple(sig, x, y, z, out, [3]string{"x", "y", "z"}); e != nil {
-		return e
-	}
-	var zy, xzy, left, zx, zxz, right [64]T
-	n := sig.Dim()
-	if e := Mul(sig, z, y, zy[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, x, zy[:n], xzy[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, z, xzy[:n], left[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, z, x, zx[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, zx[:n], z, zxz[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, zxz[:n], y, right[:]); e != nil {
-		return e
-	}
-	return divisionDifference(sig, left[:], right[:], out)
+	return divisionDefect(sig, [][]T{x, y, z}, []string{"x", "y", "z"}, out, 2,
+		[2]int{2, 1}, [2]int{0, 3}, [2]int{2, 4}, [2]int{2, 0}, [2]int{6, 2}, [2]int{7, 1})
 }
 
 // MoufangRight computes x*(z*(y*z))-((x*z)*y)*z, in fourth coefficient-product units.
 // InvalidInput checks x,y,z,out in order; checked product or difference failure gives NoValue.
 func MoufangRight[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error {
-	if e := checkDivisionTriple(sig, x, y, z, out, [3]string{"x", "y", "z"}); e != nil {
-		return e
-	}
-	var yz, zyz, left, xz, xzy, right [64]T
-	n := sig.Dim()
-	if e := Mul(sig, y, z, yz[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, z, yz[:n], zyz[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, x, zyz[:n], left[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, x, z, xz[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, xz[:n], y, xzy[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, xzy[:n], z, right[:]); e != nil {
-		return e
-	}
-	return divisionDifference(sig, left[:], right[:], out)
+	return divisionDefect(sig, [][]T{x, y, z}, []string{"x", "y", "z"}, out, 2,
+		[2]int{1, 2}, [2]int{2, 3}, [2]int{0, 4}, [2]int{0, 2}, [2]int{6, 1}, [2]int{7, 2})
 }
 
 // MoufangMiddle computes (z*x)*(y*z)-(z*(x*y))*z, in fourth coefficient-product units.
 // InvalidInput checks x,y,z,out in order; checked product or difference failure gives NoValue.
 func MoufangMiddle[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error {
-	if e := checkDivisionTriple(sig, x, y, z, out, [3]string{"x", "y", "z"}); e != nil {
+	return divisionDefect(sig, [][]T{x, y, z}, []string{"x", "y", "z"}, out, 2,
+		[2]int{2, 0}, [2]int{1, 2}, [2]int{3, 4}, [2]int{0, 1}, [2]int{2, 6}, [2]int{7, 2})
+}
+
+// Operand indices name the inputs first, then each product in evaluation order.
+// left selects a product; the last product is the right side of the difference.
+func divisionDefect[T int64 | float32 | float64](sig *Signature, args [][]T, names []string, out []T, left int, products ...[2]int) error {
+	var operands [9][]T
+	for i, a := range args {
+		if e := checkElement(sig, names[i], a); e != nil {
+			return e
+		}
+		operands[i] = a
+	}
+	if e := checkOut(out, sig.Dim()); e != nil {
 		return e
 	}
-	var zx, yz, left, xy, zxy, right [64]T
-	n := sig.Dim()
-	if e := Mul(sig, z, x, zx[:]); e != nil {
-		return e
+	var storage [6][64]T
+	for i, pair := range products {
+		p := storage[i][:sig.Dim()]
+		if e := Mul(sig, operands[pair[0]], operands[pair[1]], p); e != nil {
+			return e
+		}
+		operands[len(args)+i] = p
 	}
-	if e := Mul(sig, y, z, yz[:]); e != nil {
-		return e
+	for i, v := range storage[left][:sig.Dim()] {
+		d, e := (Arithmetic[T]{}).CheckedSub(v, storage[len(products)-1][i])
+		if e != nil {
+			return e
+		}
+		out[i] = d
 	}
-	if e := Mul(sig, zx[:n], yz[:n], left[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, x, y, xy[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, z, xy[:n], zxy[:]); e != nil {
-		return e
-	}
-	if e := Mul(sig, zxy[:n], z, right[:]); e != nil {
-		return e
-	}
-	return divisionDifference(sig, left[:], right[:], out)
+	return nil
 }
