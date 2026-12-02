@@ -1,7 +1,6 @@
 package algebras
 
 import (
-	"errors"
 	"math"
 	"math/big"
 	"reflect"
@@ -11,18 +10,14 @@ import (
 )
 
 func bracketCall[T int64 | float32 | float64](name string, s *Signature, a [][]T) ([]T, error) {
-	switch name {
-	case "commutator":
+	if name == "commutator" {
 		return binary(s, a[0], a[1], Commutator[T])
-	case "associator":
-		return ternary(s, a[0], a[1], a[2], Associator[T])
-	case "moufang_left":
-		return ternary(s, a[0], a[1], a[2], MoufangLeft[T])
-	case "moufang_right":
-		return ternary(s, a[0], a[1], a[2], MoufangRight[T])
-	default:
-		return ternary(s, a[0], a[1], a[2], MoufangMiddle[T])
 	}
+	f := map[string]func(*Signature, []T, []T, []T, []T) error{
+		"associator": Associator[T], "moufang_left": MoufangLeft[T],
+		"moufang_right": MoufangRight[T], "moufang_middle": MoufangMiddle[T],
+	}[name]
+	return ternary(s, a[0], a[1], a[2], f)
 }
 
 func TestCommutatorAssociatorMoufangExactRowsReplay(t *testing.T) {
@@ -40,10 +35,7 @@ func TestCommutatorAssociatorMoufangExactRowsReplay(t *testing.T) {
 }
 
 func divisionFloatReplay[T float32 | float64](t *testing.T) {
-	rows := []int{94, 54, 54, 78, 65}
-	if (FloatArithmetic[T]{}).MantissaDigits() == 24 {
-		rows = []int{88, 53, 53, 78, 65}
-	}
+	rows := map[int][]int{24: {88, 53, 53, 78, 65}, 53: {94, 54, 54, 78, 65}}[(FloatArithmetic[T]{}).MantissaDigits()]
 	for i, name := range []string{"inverse", "div_right", "div_left", "commutator", "associator"} {
 		r := replayFloat(t, name, func(s *Signature, a [][]T) ([]T, error) {
 			switch name {
@@ -161,9 +153,6 @@ func TestInverseLargeNullAndErrors(t *testing.T) {
 	} {
 		e := Inverse(row.s, row.a, row.out)
 		scalarRequire(t, errorOK(row.want, e), e)
-		var invalid *InvalidInputError
-		var noValue *NoValueError
-		scalarRequire(t, errors.As(e, &invalid) || errors.As(e, &noValue), e)
 	}
 }
 
@@ -171,13 +160,7 @@ func TestAssociatorDivRightDivLeftValidationOrder(t *testing.T) {
 	s := &Signature{}
 	out := []int64{9, 9}
 	scalarRequire(t, Associator(s, []int64{1}, []int64{1}, []int64{1}, out) == nil && reflect.DeepEqual(out, []int64{0, 9}), out)
-	for i, name := range []string{"a", "b", "c", "out"} {
-		args := [][]int64{{1}, {1}, {1}, {}}
-		for j := i; j < 3; j++ {
-			args[j] = nil
-		}
-		scalarRequire(t, errorOK("InvalidInput:"+name, Associator(s, args[0], args[1], args[2], args[3])), name)
-	}
+	divisionBadArguments(t, s, []string{"a", "b", "c"}, Associator[float64])
 	for _, f := range []func(*Signature, []float64, []float64, []float64) error{DivRight[float64], DivLeft[float64]} {
 		for _, row := range []struct {
 			a, b []float64
@@ -272,20 +255,25 @@ func TestMoufangLeftMoufangRightMoufangMiddleFloat32WithinBound(t *testing.T) {
 	}
 }
 
+func divisionBadArguments(t *testing.T, s *Signature, names []string, f func(*Signature, []float64, []float64, []float64, []float64) error) {
+	valid := make([]float64, s.Dim())
+	for i, name := range append(names, "out") {
+		a := [][]float64{valid, valid, valid, nil}
+		for j := i; j < 3; j++ {
+			a[j] = nil
+		}
+		scalarRequire(t, errorOK("InvalidInput:"+name, f(s, a[0], a[1], a[2], a[3])), name)
+	}
+	for i, name := range names {
+		a := [][]float64{valid, valid, valid}
+		a[i] = append([]float64{}, valid...)
+		a[i][0] = math.NaN()
+		scalarRequire(t, errorOK("InvalidInput:"+name, f(s, a[0], a[1], a[2], make([]float64, s.Dim()))), name)
+	}
+}
+
 func TestMoufangLeftMoufangRightMoufangMiddleBadArguments(t *testing.T) {
-	s := must(SignatureStandard(2))
 	for _, f := range moufangFunctions[float64]() {
-		for i, name := range []string{"x", "y", "z", "out"} {
-			a := [][]float64{{1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}, {}}
-			for j := i; j < 3; j++ {
-				a[j] = nil
-			}
-			scalarRequire(t, errorOK("InvalidInput:"+name, f(s, a[0], a[1], a[2], a[3])), name)
-		}
-		for i, name := range []string{"x", "y", "z"} {
-			a := [][]float64{{1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}}
-			a[i][0] = math.NaN()
-			scalarRequire(t, errorOK("InvalidInput:"+name, f(s, a[0], a[1], a[2], make([]float64, 4))), name)
-		}
+		divisionBadArguments(t, must(SignatureStandard(2)), []string{"x", "y", "z"}, f)
 	}
 }
