@@ -1,13 +1,11 @@
 package algebras
 
-// LeftMulMatrix writes row-major L_a with a*x=L_a*x, retaining the units of a.
-// InvalidInputError checks a then out; a required overflowing negation gives NoValueError.
+// LeftMulMatrix writes row-major L_a with a*x=L_a*x, retaining the units of a. InvalidInputError checks a then out; a required overflowing negation gives NoValueError.
 func LeftMulMatrix[T int64 | float32 | float64](sig *Signature, a, out []T) error {
 	return multiplicationMatrix(sig, a, out, true)
 }
 
-// RightMulMatrix writes row-major R_a with x*a=R_a*x, retaining the units of a.
-// InvalidInputError checks a then out; a required overflowing negation gives NoValueError.
+// RightMulMatrix writes row-major R_a with x*a=R_a*x, retaining the units of a. InvalidInputError checks a then out; a required overflowing negation gives NoValueError.
 func RightMulMatrix[T int64 | float32 | float64](sig *Signature, a, out []T) error {
 	return multiplicationMatrix(sig, a, out, false)
 }
@@ -23,12 +21,11 @@ func multiplicationMatrix[T int64 | float32 | float64](sig *Signature, a, out []
 	for k := 0; k < n; k++ {
 		for j := 0; j < n; j++ {
 			i := k ^ j
-			var s int8
-			if left {
-				s = sign(sig, i, j)
-			} else {
-				s = sign(sig, j, i)
+			u, v := i, j
+			if !left {
+				u, v = j, i
 			}
+			s := sign(sig, u, v)
 			value, e := (Arithmetic[T]{}).CheckedMul(a[i], T(s))
 			if e != nil {
 				return e
@@ -39,8 +36,7 @@ func multiplicationMatrix[T int64 | float32 | float64](sig *Signature, a, out []
 	return nil
 }
 
-// Cross7 returns Im((0,u)*(0,v)) in the standard octonions, in input-product units.
-// InvalidInputError checks u then v; overflow in the full octonion product gives NoValueError.
+// Cross7 returns Im((0,u)*(0,v)) in the standard octonions, in input-product units. InvalidInputError checks u then v; overflow in the full octonion product gives NoValueError.
 func Cross7[T int64 | float32 | float64](u, v [7]T) ([7]T, error) {
 	f := Arithmetic[T]{}
 	for i, a := range [2][7]T{u, v} {
@@ -74,9 +70,7 @@ func twoTermZero(sig *Signature, i, j, k, l int, s, t int8) bool {
 	return true
 }
 
-// TwoTermZeroDivisors enumerates (e_i+s*e_j)(e_k+t*e_l)=0 for i<j,k<l in i,j,s,k,l,t order.
-// Indices/signs are dimensionless; signs iterate +1,-1. Returns the total, writes the available prefix,
-// and preserves unused slots. No errors: all four basis terms and sums fit in int8.
+// TwoTermZeroDivisors enumerates (e_i+s*e_j)(e_k+t*e_l)=0 for i<j,k<l in i,j,s,k,l,t order. Indices/signs are dimensionless; signs iterate +1,-1. Returns the total, writes the available prefix, and preserves unused slots. No errors: all four basis terms and sums fit in int8.
 func TwoTermZeroDivisors(sig *Signature, out [][6]int8) int {
 	count, n := 0, sig.Dim()
 	for i := 0; i < n; i++ {
@@ -100,9 +94,7 @@ func TwoTermZeroDivisors(sig *Signature, out [][6]int8) int {
 	return count
 }
 
-// IsZeroDivisorPair tests a!=0,b!=0,a*b=0 exactly, also for floating coefficients.
-// Coefficients have arbitrary consistent units. InvalidInputError checks a then b;
-// overflow of the ordered product gives NoValueError.
+// IsZeroDivisorPair tests a!=0,b!=0,a*b=0 exactly, also for floating coefficients. Coefficients have arbitrary consistent units. InvalidInputError checks a then b; overflow of the ordered product gives NoValueError.
 func IsZeroDivisorPair[T int64 | float32 | float64](sig *Signature, a, b []T) (bool, error) {
 	if e := checkElement(sig, "a", a); e != nil {
 		return false, e
