@@ -15,9 +15,8 @@ func positiveNorm[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e 
 	var sums [3]T
 	for i, x := range a {
 		u := d.real(d.Scale2(x, -e))
-		square := d.mul(u, u)
 		if w := sig.weight(i); w != 0 {
-			sums[w+1] = d.add(sums[w+1], square)
+			sums[w+1] = d.add(sums[w+1], d.mul(u, u))
 		}
 	}
 	return sums[2] > sums[0]
