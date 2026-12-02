@@ -47,10 +47,7 @@ func floatCDReplay[T float32 | float64](t *testing.T) {
 func TestMulConjNormProperties(t *testing.T) {
 	for _, g := range [][]int8{{-1}, {0}, {-1, -1}, {-1, 1}, {-1, -1, -1}, {-1, -1, 1}, {-1, -1, -1, -1}, {1, 0, -1, 1, -1, 0}} {
 		s := must(NewSignature(g))
-		a := make([]int64, s.Dim())
-		for i := range a {
-			a[i] = int64(i%5) - 2
-		}
+		a := seededInts(uint64(s.Dim()), s.Dim())
 		c := must(cdCall[int64]("conj")(s, [][]int64{a}))
 		want := make([]int64, s.Dim())
 		want[0] = must(Norm(s, a))
@@ -73,13 +70,16 @@ func TestMulSedenionZeroDivisors(t *testing.T) {
 }
 
 func TestMulFloatBilinearityAndOutput(t *testing.T) {
-	s := sig("1:-1")
-	a, b, out := []float64{.25, .5}, []float64{.5, -.25}, []float64{0, 0, 99}
-	p, p2 := must(cdCall[float64]("mul")(s, [][]float64{a, b})), must(cdCall[float64]("mul")(s, [][]float64{{.5, 1}, b}))
+	s := must(NewSignature([]int8{-1, -1, 1}))
+	a, b := mapped(seededInts(5, 8), func(v int64) float64 { return float64(v) * .25 }), mapped(seededInts(6, 8), func(v int64) float64 { return float64(v) * .5 })
+	twoA := mapped(a, func(v float64) float64 { return 2 * v })
+	p, p2 := must(binary(s, a, b, Mul[float64])), must(binary(s, twoA, b, Mul[float64]))
 	for i, v := range p {
 		scalarRequire(t, closeValue(2*v, p2[i], 0), i)
 	}
-	scalarRequire(t, Mul(s, a, b, out) == nil && Conj(s, a, out) == nil && closeValue(out[2], 99., 0), "suffix")
+	c := must(SignatureStandard(1))
+	out := []float64{0, 0, 99}
+	scalarRequire(t, Mul(c, a[:2], b[:2], out) == nil && Conj(c, a[:2], out) == nil && closeValue(out[2], 99., 0), "suffix")
 }
 
 func TestBasisProductUnits(t *testing.T) {
