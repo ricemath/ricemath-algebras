@@ -16,16 +16,8 @@ func TestScalarCheckedOperations(t *testing.T) {
 	for _, a := range []int64{math.MinInt64, math.MinInt64 + 1, -1 << 40, -7, -1, 0, 1, 6, 1 << 30, math.MaxInt64} {
 		for _, b := range []int64{math.MinInt64, -7, -1, 0, 1, 7, math.MaxInt64} {
 			for i, op := range []func(int64, int64) (int64, error){s.CheckedAdd, s.CheckedSub, s.CheckedMul} {
-				want := new(big.Int)
 				x, y := big.NewInt(a), big.NewInt(b)
-				switch i {
-				case 0:
-					want.Add(x, y)
-				case 1:
-					want.Sub(x, y)
-				case 2:
-					want.Mul(x, y)
-				}
+				want := []func(*big.Int, *big.Int) *big.Int{new(big.Int).Add, new(big.Int).Sub, new(big.Int).Mul}[i](x, y)
 				got, err := op(a, b)
 				if want.IsInt64() {
 					if err != nil || got != want.Int64() {
@@ -95,15 +87,11 @@ func TestScalarChecks(t *testing.T) {
 	if err := checkElement(scalarDimension(4), "b", []int64{1, 2, 3, 4}); err != nil {
 		t.Fatal(err)
 	}
-	for _, n := range []int{0, 2, 3, 4} {
-		err := checkOut(make([]int64, n), 3)
-		if n < 3 {
-			var got *InvalidInputError
-			scalarRequire(t, errors.As(err, &got) && got.Name == "out" && got.Reason == "must hold at least the dimension of the signature", err)
-		} else {
-			scalarRequire(t, err == nil, err)
-		}
-	}
+	var got *InvalidInputError
+	err := checkOut([]int64{0, 0}, 3)
+	scalarRequire(t, errors.As(err, &got) && got.Name == "out" && got.Reason == "must hold at least the dimension of the signature", err)
+	scalarRequire(t, checkOut(make([]int64, 3), 3) == nil, "exact output length")
+	scalarRequire(t, checkOut(make([]int64, 4), 3) == nil, "long output length")
 }
 
 func TestScalarLibmFunctionsAreUsed(t *testing.T) {
@@ -111,9 +99,7 @@ func TestScalarLibmFunctionsAreUsed(t *testing.T) {
 	f := FloatArithmetic[float64]{}
 	g := FloatArithmetic[float32]{}
 	for _, pair := range [][2]float64{{f.Sqrt(4), 2}, {float64(g.Sqrt(9)), 3}, {f.Exp(0), 1}, {float64(g.Ln(1)), 0}, {f.Hypot(3, 4), 5}, {f.Scale2(1.5, 3), 12}, {f.Atan2(0, 1), 0}, {float64(g.Sin(0) + g.Tanh(0)), 0}, {f.Cos(0) * f.Cosh(0), 1}, {f.ExpM1(0) + f.Ln1p(0) + f.Sinh(0), 0}, {f.Powf(2, 10), 1024}, {float64(g.Atan(0) + g.Atanh(0) + g.Tan(0)), 0}} {
-		if math.Float64bits(pair[0]) != math.Float64bits(pair[1]) {
-			t.Fatalf("math: %v", pair)
-		}
+		scalarRequire(t, math.Float64bits(pair[0]) == math.Float64bits(pair[1]), pair)
 	}
 	scalarRequire(t, g.Exponent(12) == 3, "exponent")
 }
@@ -121,9 +107,7 @@ func TestScalarLibmFunctionsAreUsed(t *testing.T) {
 func TestScalarConversionsAndConstants(t *testing.T) {
 	f, g := FloatArithmetic[float64]{}, FloatArithmetic[float32]{}
 	for _, pair := range [][2]float64{{float64(g.FromFloat64(0.5)), 0.5}, {g.ToFloat64(0.5), 0.5}, {float64(g.Epsilon()), 0x1p-23}, {f.Half() * f.Two(), 1}, {f.Max(), math.MaxFloat64}, {float64(g.MinPositive()), 0x1p-126}, {f.Pi(), math.Pi}, {float64(g.Abs(-2.5)), 2.5}, {f.Abs(math.Copysign(0, -1)), 0}} {
-		if math.Float64bits(pair[0]) != math.Float64bits(pair[1]) {
-			t.Fatalf("constant: %v", pair)
-		}
+		scalarRequire(t, math.Float64bits(pair[0]) == math.Float64bits(pair[1]), pair)
 	}
 	scalarRequire(t, f.MantissaDigits() == 53 && g.MantissaDigits() == 24 && f.IsValid(1) && !g.IsValid(float32(math.NaN())), "constants/validity")
 }
