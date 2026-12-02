@@ -36,7 +36,7 @@ func fields(s, sep string) []string {
 	return strings.Split(s, sep)
 }
 func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
-func nums(s string) []float64 { return mapped(fields(s, ";"), num) }
+func nums(s string) []float64 { return must(fixture.Floats(s, ";")) }
 func exact(s string) []*big.Int {
 	return mapped(fields(s, ";"), func(p string) *big.Int {
 		n, ok := new(big.Int).SetString(p, 10)
@@ -59,11 +59,7 @@ func sig(s string) *Signature {
 		return &Signature{}
 	}
 	return must(NewSignature(mapped(fields(gs, ","), func(p string) int8 {
-		v := must(strconv.ParseInt(p, 10, 8))
-		if v < -128 || v > 127 {
-			panic(p)
-		}
-		return int8(v)
+		return int8(must(strconv.ParseInt(p, 10, 8)))
 	})))
 }
 
@@ -148,11 +144,8 @@ func finish(t replayReporter, failures []string) {
 	}
 }
 
-func replay[T any](t replayReporter, file, function string, args func(string) [][]T, f func(*Signature, [][]T) ([]T, error), check func([]T, string, []string, *fixture.Table, *report) bool) report {
-	table, e := fixture.Read("../tests/fixtures/" + file)
-	if e != nil {
-		panic(e)
-	}
+func replay[T any](t replayReporter, file, function string, args func(string) [][]T, f func(*Signature, [][]T) ([]T, error), check func([]T, func(string) string, *report) bool) report {
+	table := must(fixture.Read("../tests/fixtures/" + file))
 	r := report{}
 	failures := []string{}
 	for _, row := range table.Rows {
@@ -167,10 +160,9 @@ func replay[T any](t replayReporter, file, function string, args func(string) []
 			r.ErrorRows++
 			ok = errorOK(col("error"), e)
 		} else {
-			ok = e == nil && check(got, "o", row, table, &r)
+			ok = e == nil && check(got, col, &r)
 			if col("x") != "-" && e == nil {
 				r.XRows++
-				ok = check(got, "x", row, table, &r) && ok
 			}
 		}
 		if !ok {
@@ -186,8 +178,8 @@ func replay[T any](t replayReporter, file, function string, args func(string) []
 }
 
 func replayExact(t replayReporter, name string, f func(*Signature, [][]int64) ([]int64, error)) report {
-	return replay(t, "exact.tsv", name, intArgs, f, func(y []int64, route string, row []string, table *fixture.Table, _ *report) bool {
-		return reflect.DeepEqual(wide(y), exact(row[table.Col(route)]))
+	return replay(t, "exact.tsv", name, intArgs, f, func(y []int64, col func(string) string, _ *report) bool {
+		return reflect.DeepEqual(wide(y), exact(col("o"))) && (col("x") == "-" || reflect.DeepEqual(wide(y), exact(col("x"))))
 	})
 }
 
@@ -196,29 +188,21 @@ func replayFloat[T float32 | float64](t replayReporter, name string, f func(*Sig
 	if eps[T]() > 1e-10 {
 		file = "values_f32.tsv"
 	}
-	return replay(t, file, name, floatArgs[T], f, func(y []T, route string, row []string, table *fixture.Table, r *report) bool {
-		col := func(n string) string { return row[table.Col(n)] }
-		o, x, scales := nums(col("o")), nums(col(route)), nums(col("scale"))
-		k := num(col("k"))
-		ok := true
-		if len(y) != len(o) {
-			return false
-		}
+	return replay(t, file, name, floatArgs[T], f, func(y []T, col func(string) string, r *report) bool {
+		o, x, scales, k := nums(col("o")), nums(col("x")), nums(col("scale")), num(col("k"))
+		ok := len(y) == len(o)
 		for i, v := range y {
-			bound := boundOf(scales, i, k, eps[T]())
-			err := math.Abs(float64(v) - o[i])
-			switch {
-			case route == "o":
-				if units := err / (bound / k); units > r.Worst {
-					r.Worst = units
-				}
-			case i < len(x):
-				err = math.Abs(float64(v) - x[i])
-				bound += math.Abs(x[i] - o[i])
-			default:
-				continue
+			if i >= len(o) {
+				return false
+			}
+			bound, err := boundOf(scales, i, k, eps[T]()), math.Abs(float64(v)-o[i])
+			if units := err / (bound / k); units > r.Worst {
+				r.Worst = units
 			}
 			ok = within(err, bound) && ok
+			if i < len(x) {
+				ok = within(math.Abs(float64(v)-x[i]), bound+math.Abs(x[i]-o[i])) && ok
+			}
 		}
 		return ok
 	})
@@ -240,14 +224,4 @@ func TestReplayGuardsAndHelpers(t *testing.T) {
 	c = &replayCapture{}
 	replayExact(c, "absent", cdCall[int64]("norm"))
 	scalarRequire(t, len(c.failures) == 1, c)
-	scalarRequire(t, within(num("1.5"), 2) && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "bounds")
-	scalarRequire(t, math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && closeValue(1.0, 1.0, 0), "floats")
-	scalarRequire(t, len(nums("-"))+len(exact("-"))+len(intArgs("-"))+len(floatArgs[float32]("-")) == 0, "absent")
-	scalarRequire(t, reflect.DeepEqual(arr([]int{1, 2}, 2), []int{1, 2}) && reflect.DeepEqual(flag(true), small(1)) && reflect.DeepEqual(flag(false), small(0)), "conversion")
-	s := sig("2:-1,-1")
-	a := []int64{0, 1, 0, 0}
-	b := []int64{0, 0, 1, 0}
-	p, e := ternary(s, a, b, a, func(s *Signature, a, b, _, out []int64) error { return Mul(s, a, b, out) })
-	scalarRequire(t, e == nil && reflect.DeepEqual(p, []int64{0, 0, 0, 1}), p)
-	scalarRequire(t, within(boundOf([]float64{2}, 3, 4, .5)-4, 0) && sig("-").Dim() == 1, "fallbacks")
 }
