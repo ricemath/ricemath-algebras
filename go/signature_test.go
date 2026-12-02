@@ -35,7 +35,7 @@ func TestSignatureWeightsAndGammas(t *testing.T) {
 	g := []int8{-1, 1}
 	s = must(NewSignature(g))
 	g[0] = 0
-	copy := s.Gammas()
-	copy[1] = 0
+	got := s.Gammas()
+	got[1] = 0
 	scalarRequire(t, reflect.DeepEqual(s.Gammas(), []int8{-1, 1}), "signature owns its gammas")
 }
