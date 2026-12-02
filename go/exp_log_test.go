@@ -2,8 +2,9 @@
 package algebras
 
 import (
-	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
 )
 
 func elementFixtures[T float32 | float64](t *testing.T, file string) {
@@ -18,22 +19,22 @@ func elementFixtures[T float32 | float64](t *testing.T, file string) {
 			return out, e
 		})
 	}
-	for _, name := range []string{"sin", "cos", "sinh", "cosh"} {
-		replay(t, "../data/"+file, name, eps[T](), floatArgs[T], func(s *Signature, a [][]T) ([]T, error) {
-			n := s.Dim()
-			if len(a[0]) == n && name == "sin" && a[0][0] == 0 && n == 4 && a[0][1] == 0 && a[0][2] == 0 && a[0][3] == 0 {
-				n = 1
-			}
-			return unary(s, a[0], n, fs[name])
-		}, checkValues[T])
+	table := must(fixture.Read("../tests/data/" + file))
+	for _, row := range table.Rows {
+		s, a := sig(row[2]), floatArgs[T](row[3])[0]
+		n := s.Dim()
+		if row[1] == "out" {
+			n = 1
+		}
+		y, e := unary(s, a, n, fs[row[0]])
+		if row[4] != "-" {
+			scalarRequire(t, errorOK(row[4], e), row)
+		} else {
+			scalarRequire(t, e == nil && checkValues(y, func(name string) string { return row[table.Col(name)] }, eps[T](), &report{}), row)
+		}
 	}
-	s := must(SignatureStandard(1))
-	for _, f := range fs {
-		scalarRequire(t, errorOK("InvalidInput:a", f(s, []T{T(math.NaN()), 0}, nil)), "a before out")
-		scalarRequire(t, errorOK("InvalidInput:out", f(s, []T{1, 0}, nil)), "out")
-		out := []T{0, 0, 7}
-		scalarRequire(t, f(s, []T{1, 0}, out) == nil && closeValue(out[2], T(7), 0), "tail")
-	}
+	scalarRequire(t, len(table.Rows) == 37, "trig rows")
+	t.Logf("%s: %d rows", file, len(table.Rows))
 }
 
 func TestExpLnPowfSinCosSinhCoshFixtures(t *testing.T) {

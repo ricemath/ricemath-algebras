@@ -12,18 +12,15 @@ func vectorNorm[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e in
 }
 
 func positiveNorm[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e int) bool {
-	var positive, negative T
+	var sums [3]T
 	for i, x := range a {
 		u := d.real(d.Scale2(x, -e))
 		square := d.mul(u, u)
-		switch sig.weight(i) {
-		case 1:
-			positive = d.add(positive, square)
-		case -1:
-			negative = d.add(negative, square)
+		if w := sig.weight(i); w != 0 {
+			sums[w+1] = d.add(sums[w+1], square)
 		}
 	}
-	return positive > negative
+	return sums[2] > sums[0]
 }
 
 func elementMax[T float32 | float64](a []T) T {
@@ -64,9 +61,6 @@ func Exp[T float32 | float64](sig *Signature, a, out []T) error {
 }
 
 func logarithmParts[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e int, r, q T) (T, T) {
-	if d.err != nil {
-		return 0, 0
-	}
 	if q > 0 {
 		t := d.real(d.Sqrt(q))
 		norm := d.add(d.mul(r, r), q)
