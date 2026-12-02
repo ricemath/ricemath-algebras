@@ -246,15 +246,13 @@ pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     Ok([fit(r.checked_mul(T::HALF))?, imaginary])
 }
 
-/// Returns the split-complex sine using products of real trigonometric functions.
+/// Returns the split-complex sine.
 ///
 /// # Usage
-/// Both finite coefficients are dimensionless angles in radians. The result is
-/// `[sin(z_0) cos(z_1), cos(z_0) sin(z_1)]` in the basis `1, j`.
+/// For finite angles in radians, return `[sin(z_0) cos(z_1), cos(z_0) sin(z_1)]` in the basis `1, j`.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] names `z` for nonfinite input.
-/// [`Error::NoValue`] means an intermediate value or result is nonfinite.
+/// Nonfinite `z` gives [`Error::InvalidInput`]; nonfinite results give [`Error::NoValue`].
 ///
 /// # Examples
 /// ```
@@ -274,15 +272,13 @@ pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     ])
 }
 
-/// Returns the split-complex cosine using products of real trigonometric functions.
+/// Returns the split-complex cosine.
 ///
 /// # Usage
-/// Both finite coefficients are dimensionless angles in radians. The result is
-/// `[cos(z_0) cos(z_1), -sin(z_0) sin(z_1)]` in the basis `1, j`.
+/// For finite angles in radians, return `[cos(z_0) cos(z_1), -sin(z_0) sin(z_1)]` in the basis `1, j`.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] names `z` for nonfinite input.
-/// [`Error::NoValue`] means an intermediate value or result is nonfinite.
+/// Nonfinite `z` gives [`Error::InvalidInput`]; nonfinite results give [`Error::NoValue`].
 ///
 /// # Examples
 /// ```

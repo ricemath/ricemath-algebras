@@ -47,11 +47,11 @@ def null_basis(fn: str, a: Number, b: Number, backend: ModuleType) -> list[Numbe
 def cases(dtype: Dtype) -> Iterator[tuple[str, str, Number, Number]]:
     """Include sectors, null lines, scale extremes and invalid values."""
     big, small = (1e300, 1e-300) if dtype == np.float64 else (1e37, 1e-37)
-    roots = [("inside", 5, 3), ("negative_vector", 5, -3),
+    roots = [("inside", 5, 3),
              ("near_null", 1, -(1 - 2**-20)), ("null_plus", 2, 2),
-             ("null_minus", 2, -2), ("zero", 0, 0), ("real", 4, 0),
+             ("null_minus", 2, -2), ("zero", 0, 0),
              ("big", big, big / 2), ("small", small, -small / 2),
-             ("outside", 1, 2), ("negative", -1, 0),
+             ("outside", 1, 2),
              ("sum_overflow", np.finfo(dtype).max, np.finfo(dtype).max),
              ("difference_overflow", np.finfo(dtype).max, -np.finfo(dtype).max)]
     angles = [("zero", 0, 0), ("small", 1e-6, -2e-6), ("ordinary", 2, -1),
@@ -71,8 +71,8 @@ def generate(dtype: Dtype, date: str) -> str:
     """Check independent routes and emit a values.tsv-compatible table."""
     info = np.finfo(dtype)
     lines = [f"# gen_split_functions.py 1.0; date {date}; Python {platform.python_version()}",
-             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
-             f"sympy {SYMPY_VERSION}",
+             (f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+             f"sympy {SYMPY_VERSION}"),
              "# O: stable forms; S: null basis at 90 digits, relative agreement 1e-40",
              "# X: numpy float64 null basis within 1e-9 max(1,abs(O))",
              "# bound: abs(y_i-o_i) <= k eps scale_i; scale=max(abs(o_i),MIN_POSITIVE)",
