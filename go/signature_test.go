@@ -23,3 +23,17 @@ func TestSignature(t *testing.T) {
 		scalarRequire(t, errorOK("InvalidInput:levels", e), e)
 	}
 }
+
+func TestSignatureWeightsAndGammas(t *testing.T) {
+ s := must(NewSignature([]int8{-1, 1}))
+ scalarRequire(t, reflect.DeepEqual([]int8{s.weight(0), s.weight(1), s.weight(2), s.weight(3)}, []int8{1, 1, -1, -1}), "weights")
+ scalarRequire(t, reflect.DeepEqual([]int8{s.gamma(0), s.gamma(1), s.gamma(2), s.gamma(3)}, []int8{0, -1, 1, 0}), "gammas")
+ scalarRequire(t, must(NewSignature([]int8{0})).weight(1) == 0, "dual")
+ for i := 0; i < 8; i++ { scalarRequire(t, must(SignatureStandard(3)).weight(i) == 1, i) }
+ g := []int8{-1, 1}
+ s = must(NewSignature(g))
+ g[0] = 0
+ copy := s.Gammas()
+ copy[1] = 0
+ scalarRequire(t, reflect.DeepEqual(s.Gammas(), []int8{-1, 1}), "signature owns its gammas")
+}
