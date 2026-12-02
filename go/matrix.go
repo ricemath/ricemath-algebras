@@ -1,5 +1,7 @@
 package algebras
 
+import "slices"
+
 // LeftMulMatrix writes row-major L_a with a*x=L_a*x, retaining the units of a. InvalidInputError checks a then out; a required overflowing negation gives NoValueError.
 func LeftMulMatrix[T int64 | float32 | float64](sig *Signature, a, out []T) error {
 	return multiplicationMatrix(sig, a, out, true)
@@ -62,12 +64,7 @@ func twoTermZero(sig *Signature, i, j, k, l int, s, t int8) bool {
 	sums[i^l] += t * sign(sig, i, l)
 	sums[j^k] += s * sign(sig, j, k)
 	sums[j^l] += s * t * sign(sig, j, l)
-	for _, sum := range sums {
-		if sum != 0 {
-			return false
-		}
-	}
-	return true
+	return allZero(sums[:])
 }
 
 // TwoTermZeroDivisors enumerates (e_i+s*e_j)(e_k+t*e_l)=0 for i<j,k<l in i,j,s,k,l,t order. Indices/signs are dimensionless; signs iterate +1,-1. Returns the total, writes the available prefix, and preserves unused slots. No errors: all four basis terms and sums fit in int8.
@@ -113,10 +110,5 @@ func IsZeroDivisorPair[T int64 | float32 | float64](sig *Signature, a, b []T) (b
 }
 
 func allZero[T int64 | float32 | float64](a []T) bool {
-	for _, x := range a {
-		if x != 0 {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(a, func(x T) bool { return x != 0 })
 }
