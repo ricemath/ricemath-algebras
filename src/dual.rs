@@ -488,7 +488,9 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
         real(fit(t.checked_add(scale(t, q)?))?.ln_1p())?
     };
     pair(
-        if a < T::ZERO {
+        if t <= T::ZERO {
+            a
+        } else if a < T::ZERO {
             fit(v.checked_neg())?
         } else {
             v
