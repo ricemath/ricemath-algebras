@@ -93,22 +93,19 @@ func TwoTermZeroDivisors(sig *Signature, out [][6]int8) int {
 
 // IsZeroDivisorPair tests a!=0,b!=0,a*b=0 exactly, also for floating coefficients. Coefficients have arbitrary consistent units. InvalidInputError checks a then b; overflow of the ordered product gives NoValueError.
 func IsZeroDivisorPair[T int64 | float32 | float64](sig *Signature, a, b []T) (bool, error) {
-	if e := checkElement(sig, "a", a); e != nil {
-		return false, e
-	}
-	if e := checkElement(sig, "b", b); e != nil {
+	var product [64]T
+	if e := checkCD(sig, product[:], a, b); e != nil {
 		return false, e
 	}
 	if allZero(a) || allZero(b) {
 		return false, nil
 	}
-	var product [64]T
 	if e := Mul(sig, a, b, product[:]); e != nil {
 		return false, e
 	}
 	return allZero(product[:sig.Dim()]), nil
 }
 
-func allZero[T int64 | float32 | float64](a []T) bool {
+func allZero[T int8 | int64 | float32 | float64](a []T) bool {
 	return !slices.ContainsFunc(a, func(x T) bool { return x != 0 })
 }
