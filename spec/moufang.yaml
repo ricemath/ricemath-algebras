@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: moufang
+module: division
+status: implemented
+row: ALGEBRAS-MOUFANG-IDENTITY-DEFECTS
+functions: [moufang_left, moufang_right, moufang_middle]
+signatures: |
+  pub fn moufang_left<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn moufang_right<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn moufang_middle<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+summary: "the left, right and middle Moufang identity defects of three elements; zero in alternative algebras"
+fixture: ../data/moufang.tsv moufang_left
+formula: "left = z (x (z y)) - ((z x) z) y; right = x (z (y z)) - ((x z) y) z; middle = (z x) (y z) - (z (x y)) z"
+range_note: "NoValue when a product or difference overflows (i64) or is not finite (floats)"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals with the doubling rule on whole vectors, tests/data/moufang.tsv"
+    test: tests/moufang.rs
+  - route: X
+    what: "the sign rule of the basis_product doc, double sum, written separately; equals o"
+    test: tests/moufang.rs
+  - route: P
+    what: "the three defects are 0 in every alternative signature of at most 4 levels; f64 of integer inputs equals i64; f32 octonion floats within 2^10 eps (sum|x|)(sum|y|)(sum|z|)^2"
+    test: tests/moufang.rs
+types: [i64, f32, f64]
