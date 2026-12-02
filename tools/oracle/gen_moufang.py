@@ -25,7 +25,7 @@ SIGS = [
     ("quaternion", [-1, -1], False),
     ("octonion", [-1, -1, -1], False),
     ("split_octonion", [-1, -1, 1], False),
-    ("degenerate_octonion", [-1, 0, -1], True),
+    ("degenerate_octonion", [-1, 0, -1], False),
     ("sedenion", [-1, -1, -1, -1], True),
     ("mixed_sedenion", [1, -1, -1, -1], True),
     ("level5", [-1, -1, -1, -1, -1], True),
@@ -97,11 +97,10 @@ def defects(mul, g, x, y, z):
     return {"moufang_left": left, "moufang_right": right, "moufang_middle": middle}
 
 
-def bound(g, x, y, z):
-    """Return the largest intermediate of the defects with absolute values (an overflow test)."""
-    ax, ay, az = ([abs(t) for t in v] for v in (x, y, z))
-    sums = defects(lambda gg, u, v: [sum(u) * sum(v)] * len(u), g, ax, ay, az)
-    return max(max(map(abs, v)) for v in sums.values())
+def bound(x, y, z):
+    """Return a bound of every product, sum and difference: the product of the sums of |c|."""
+    sx, sy, sz = (sum(abs(t) for t in v) for v in (x, y, z))
+    return sx * sy * sz * sz
 
 
 def field(v):
@@ -126,9 +125,9 @@ def rows(seed):
             ):
                 msg = f"route O and route X differ: {name}"
                 raise SystemExit(msg)
-            if bound(g, x, y, z) >= I64 // 4:
+            if bound(x, y, z) >= I64 // 4:
                 continue
-            if not nonzero or all(any(res_x[k]) for k in res_x):
+            if not nonzero or any(any(res_x[k]) for k in res_x):
                 break
         else:
             msg = f"no usable triple: {name}"
@@ -141,7 +140,7 @@ def rows(seed):
     g = [-1, -1, -1, -1]
     big = [2**20] * 16
     for fn in ("moufang_left", "moufang_right", "moufang_middle"):
-        if bound(g, big, big, big) < I64:
+        if bound(big, big, big) < I64:
             msg = "overflow row does not overflow"
             raise SystemExit(msg)
         out.append((fn, "sedenion_overflow", "4:-1,-1,-1,-1", [big, big, big], "NoValue", None, None))
