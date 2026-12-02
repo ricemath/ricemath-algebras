@@ -74,13 +74,12 @@ func inverseIdentities[T float32 | float64](t *testing.T) {
 			a[0] = 4
 			inv := must(unary(s, a, s.Dim(), Inverse[T]))
 			for _, pair := range [][2][]T{{a, inv}, {inv, a}} {
-				p := must(binary(s, pair[0], pair[1], Mul[T]))
-				for i, v := range p {
+				for i, v := range must(binary(s, pair[0], pair[1], Mul[T])) {
 					var want T
 					if i == 0 {
 						want = 1
 					}
-					scalarRequire(t, closeValue(v, want, 64), p)
+					scalarRequire(t, closeValue(v, want, 64), pair)
 				}
 			}
 		}
@@ -89,15 +88,12 @@ func inverseIdentities[T float32 | float64](t *testing.T) {
 	for seed := 0; seed < 5; seed++ {
 		a, b := divisionElement[T](s.Dim(), seed), divisionElement[T](s.Dim(), seed+1)
 		b[0] = 2
-		for i, f := range []func(*Signature, []T, []T, []T) error{DivRight[T], DivLeft[T]} {
-			q := must(binary(s, a, b, f))
-			pair := [2][]T{q, b}
-			if i == 1 {
-				pair = [2][]T{b, q}
-			}
-			p := must(binary(s, pair[0], pair[1], Mul[T]))
-			for j, v := range p {
-				scalarRequire(t, closeValue(v, a[j], 64), p)
+		for _, pair := range [][2][]T{
+			{must(binary(s, a, b, DivRight[T])), b},
+			{b, must(binary(s, a, b, DivLeft[T]))},
+		} {
+			for j, v := range must(binary(s, pair[0], pair[1], Mul[T])) {
+				scalarRequire(t, closeValue(v, a[j], 64), pair)
 			}
 		}
 	}
@@ -176,15 +172,12 @@ func moufangFunctions[T int64 | float32 | float64]() []func(*Signature, []T, []T
 }
 
 func moufangTriple[T int64 | float32 | float64](state *uint64, n int, conv func(int64) T) [][]T {
-	args := make([][]T, 3)
-	for j := range args {
-		args[j] = make([]T, n)
-		for i := range args[j] {
-			*state = *state*6364136223846793005 + 1442695040888963407
-			args[j][i] = conv(int64((*state>>33)%101) - 50)
-		}
+	values := make([]T, 3*n)
+	for i := range values {
+		*state = *state*6364136223846793005 + 1442695040888963407
+		values[i] = conv(int64((*state>>33)%101) - 50)
 	}
-	return args
+	return [][]T{values[:n], values[n : 2*n], values[2*n:]}
 }
 
 // The independent oracle supplies the classification until the properties API is ported.
@@ -225,9 +218,7 @@ func TestMoufangLeftMoufangRightMoufangMiddleFloat64OfIntegersEqualsInt64(t *tes
 			ff := moufangFunctions[float64]()[i]
 			y := must(ternary(s, a[0], a[1], a[2], fi))
 			z := must(ternary(s, b[0], b[1], b[2], ff))
-			for j, v := range y {
-				scalarRequire(t, math.Float64bits(float64(v)) == math.Float64bits(z[j]), z)
-			}
+			scalarRequire(t, reflect.DeepEqual(mapped(y, func(v int64) uint64 { return math.Float64bits(float64(v)) }), mapped(z, math.Float64bits)), z)
 		}
 	}
 }
