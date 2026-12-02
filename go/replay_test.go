@@ -14,38 +14,37 @@ import (
 )
 
 // Parsing helpers panic on malformed fields, matching the Rust harness.
-func num(s string) float64 {
-	v, e := strconv.ParseFloat(s, 64)
+func must[T any](v T, e error) T {
 	if e != nil {
 		panic(e)
 	}
 	return v
 }
 
-func nums(s string) []float64 {
-	if s == "-" {
-		return nil
+func mapped[A, B any](v []A, f func(A) B) []B {
+	out := make([]B, len(v))
+	for i, x := range v {
+		out[i] = f(x)
 	}
-	v := []float64{}
-	for _, p := range strings.Split(s, ";") {
-		v = append(v, num(p))
-	}
-	return v
+	return out
 }
 
-func exact(s string) []*big.Int {
+func fields(s, sep string) []string {
 	if s == "-" {
 		return nil
 	}
-	v := []*big.Int{}
-	for _, p := range strings.Split(s, ";") {
+	return strings.Split(s, sep)
+}
+func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
+func nums(s string) []float64 { return mapped(fields(s, ";"), num) }
+func exact(s string) []*big.Int {
+	return mapped(fields(s, ";"), func(p string) *big.Int {
 		n, ok := new(big.Int).SetString(p, 10)
 		if !ok {
 			panic(p)
 		}
-		v = append(v, n)
-	}
-	return v
+		return n
+	})
 }
 
 func sig(s string) *Signature {
@@ -56,54 +55,20 @@ func sig(s string) *Signature {
 	if !ok {
 		panic(s)
 	}
-	g := []int8{}
-	if gs != "" {
-		for _, p := range strings.Split(gs, ",") {
-			v, e := strconv.ParseInt(p, 10, 8)
-			if e != nil {
-				panic(e)
-			}
-			g = append(g, int8(v))
-		}
+	if gs == "" {
+		return &Signature{}
 	}
-	v, e := NewSignature(g)
-	if e != nil {
-		panic(e)
-	}
-	return v
+	return must(NewSignature(mapped(fields(gs, ","), func(p string) int8 { return int8(must(strconv.ParseInt(p, 10, 8))) })))
 }
 
 func intArgs(s string) [][]int64 {
-	if s == "-" {
-		return nil
-	}
-	a := [][]int64{}
-	for _, p := range strings.Split(s, "|") {
-		v := []int64{}
-		for _, n := range exact(p) {
-			if !n.IsInt64() {
-				panic(n)
-			}
-			v = append(v, n.Int64())
-		}
-		a = append(a, v)
-	}
-	return a
+	return mapped(fields(s, "|"), func(p string) []int64 {
+		return mapped(fields(p, ";"), func(n string) int64 { return must(strconv.ParseInt(n, 10, 64)) })
+	})
 }
 
 func floatArgs[T float32 | float64](s string) [][]T {
-	if s == "-" {
-		return nil
-	}
-	a := [][]T{}
-	for _, p := range strings.Split(s, "|") {
-		v := []T{}
-		for _, n := range nums(p) {
-			v = append(v, T(n))
-		}
-		a = append(a, v)
-	}
-	return a
+	return mapped(fields(s, "|"), func(p string) []T { return mapped(nums(p), func(v float64) T { return T(v) }) })
 }
 func within(err, bound float64) bool    { return err <= bound }
 func eps[T float32 | float64]() float64 { return float64((FloatArithmetic[T]{}).Epsilon()) }
@@ -114,14 +79,7 @@ func arr[T any](v []T, n int) []T {
 	return append([]T{}, v...)
 }
 
-func wide(v []int64) []*big.Int {
-	a := make([]*big.Int, 0, len(v))
-	for _, n := range v {
-		a = append(a, big.NewInt(n))
-	}
-	return a
-}
-
+func wide(v []int64) []*big.Int { return mapped(v, big.NewInt) }
 func flag(b bool) []*big.Int {
 	if b {
 		return small(1)
