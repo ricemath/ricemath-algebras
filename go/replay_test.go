@@ -37,14 +37,10 @@ func fields(s, sep string) []string {
 func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
 func nums(s string) []float64 { return must(fixture.Floats(s, ";")) }
 func sig(s string) *Signature {
-	if s == "-" || s == "0:" {
+	if s == "-" {
 		return &Signature{}
 	}
-	_, gs, ok := strings.Cut(s, ":")
-	if !ok {
-		panic(s)
-	}
-	return must(NewSignature(mapped(strings.FieldsFunc(gs, func(r rune) bool { return r == ',' }), func(p string) int8 { return int8(must(strconv.ParseInt(p, 10, 8))) })))
+	return must(NewSignature(mapped(strings.FieldsFunc(strings.SplitN(s, ":", 2)[1], func(r rune) bool { return r == ',' }), func(p string) int8 { return int8(must(strconv.ParseInt(p, 10, 8))) })))
 }
 
 func intArgs(s string) [][]int64 {
@@ -58,16 +54,6 @@ func floatArgs[T float32 | float64](s string) [][]T {
 }
 func within(err, bound float64) bool    { return err <= bound }
 func eps[T float32 | float64]() float64 { return float64((FloatArithmetic[T]{}).Epsilon()) }
-func unary[T any](s *Signature, a []T, n int, f func(*Signature, []T, []T) error) ([]T, error) {
-	out := make([]T, n)
-	return out, f(s, a, out)
-}
-
-func binary[T any](s *Signature, a, b []T, f func(*Signature, []T, []T, []T) error) ([]T, error) {
-	out := make([]T, s.Dim())
-	return out, f(s, a, b, out)
-}
-
 func errorOK(want string, e error) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
 		var v *InvalidInputError
@@ -101,12 +87,6 @@ type replayReporter interface {
 	Logf(string, ...any)
 }
 
-func finish(t replayReporter, failures []string) {
-	if len(failures) > 0 {
-		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
-	}
-}
-
 // replay checks errors by kind and input name, O by equality or k*eps*scale,
 // and X by equality or that bound plus |X-O|. It reports every failed row once.
 func replay[T int64 | float32 | float64](t replayReporter, file, name string, epsilon float64, args func(string) [][]T, f func(*Signature, [][]T) ([]T, error)) report {
@@ -134,10 +114,9 @@ func replay[T int64 | float32 | float64](t replayReporter, file, name string, ep
 			failures = append(failures, fmt.Sprintf("%s %s case=%s sig=%s: got %v error %v expected %s O=%s X=%s", file, name, col("case"), col("sig"), y, e, col("error"), col("o"), col("x")))
 		}
 	}
-	if r.Rows == 0 {
-		failures = append(failures, "no rows of "+name)
+	if r.Rows == 0 || len(failures) > 0 {
+		t.Errorf("failed rows: %s (%d rows of %s)", strings.Join(failures, "\n"), r.Rows, name)
 	}
-	finish(t, failures)
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
