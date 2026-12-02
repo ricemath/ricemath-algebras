@@ -4,3 +4,4 @@ Fix only the authorized task files as needed, without changing lint baselines or
 Run the focused Rust tests and the configured full gate, and record their outcomes.
 Reproduced all retained lint failures plus ANN001; added annotations and wrapped strings, replaced flagged random sampling with an explicit deterministic integer sampler, and regenerated data through both oracle routes.
 Focused Moufang tests passed: 7 tests in 0.32 seconds; Ruff passes with the strict configuration and no baseline changes. Full gate started; fixture manifest and all 39 implemented functions pass initial checks.
+Full gate has passed Clippy and all lint checks; workspace tests are running. Regenerating the Moufang data a second time produced byte-for-byte identical output.
