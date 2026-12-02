@@ -2,3 +2,5 @@ Continue the existing Moufang implementation and preserve its acceptance criteri
 Read the repository plan and rules, then inspect the retained generator lint failures.
 Fix only the authorized task files as needed, without changing lint baselines or fixtures by hand.
 Run the focused Rust tests and the configured full gate, and record their outcomes.
+Reproduced all retained lint failures plus ANN001; added annotations and wrapped strings, replaced flagged random sampling with an explicit deterministic integer sampler, and regenerated data through both oracle routes.
+Focused Moufang tests passed: 7 tests in 0.32 seconds; Ruff passes with the strict configuration and no baseline changes. Full gate started; fixture manifest and all 39 implemented functions pass initial checks.
