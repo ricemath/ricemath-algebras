@@ -9,14 +9,17 @@ The generator stops when O and X differ. Standard library only; no code of the c
 
 import argparse
 import pathlib
-import random
 import sys
+from collections.abc import Callable, Sequence
 from fractions import Fraction
+from typing import TypeVar
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "tests" / "data" / "moufang.tsv"
 I64 = 2**63
-VERSION = "1.0"
+VERSION = "1.1"
+T = TypeVar("T", int, Fraction)
+Row = tuple[str, str, str, list[list[int]], str, list[int] | None, list[int] | None]
 
 # (name, gammas, must the defects be nonzero)
 SIGS = [
@@ -33,17 +36,17 @@ SIGS = [
 ]
 
 
-def conj(v):
+def conj(v: list[Fraction]) -> list[Fraction]:
     """Return the conjugate of a vector: the first coefficient stays, the others change sign."""
     return [v[0], *[-t for t in v[1:]]]
 
 
-def add(u, v):
+def add(u: list[Fraction], v: list[Fraction]) -> list[Fraction]:
     """Return u + v."""
     return [p + q for p, q in zip(u, v, strict=True)]
 
 
-def mul_o(g, a, b):
+def mul_o(g: list[int], a: list[Fraction], b: list[Fraction]) -> list[Fraction]:
     """Route O: the doubling rule on whole vectors; g is the list of gammas."""
     if not g:
         return [a[0] * b[0]]
@@ -54,7 +57,7 @@ def mul_o(g, a, b):
     return top + low
 
 
-def sign_x(g, i, j):
+def sign_x(g: list[int], i: int, j: int) -> int:
     """Route X: the sign of e_i e_j by the rule of the cd::basis_product doc."""
     s = 1
     for k in range(len(g), 0, -1):
@@ -74,7 +77,7 @@ def sign_x(g, i, j):
     return s
 
 
-def mul_x(g, a, b):
+def mul_x(g: list[int], a: list[int], b: list[int]) -> list[int]:
     """Route X: the double sum (a b)_(i xor j) += s(i, j) a_i b_j, i outer and j inner."""
     out = [0] * len(a)
     for i, ai in enumerate(a):
@@ -83,12 +86,15 @@ def mul_x(g, a, b):
     return out
 
 
-def defects(mul, g, x, y, z):
+def defects(
+    mul: Callable[[list[int], list[T], list[T]], list[T]],
+    g: list[int], x: list[T], y: list[T], z: list[T],
+) -> dict[str, list[T]]:
     """Return the left, right and middle defects with the product function mul."""
-    def m(u, v):
+    def m(u: list[T], v: list[T]) -> list[T]:
         return mul(g, u, v)
 
-    def sub(u, v):
+    def sub(u: list[T], v: list[T]) -> list[T]:
         return [p - q for p, q in zip(u, v, strict=True)]
 
     left = sub(m(z, m(x, m(z, y))), m(m(m(z, x), z), y))
@@ -97,27 +103,35 @@ def defects(mul, g, x, y, z):
     return {"moufang_left": left, "moufang_right": right, "moufang_middle": middle}
 
 
-def bound(x, y, z):
+def bound(x: list[int], y: list[int], z: list[int]) -> int:
     """Return a bound of every product, sum and difference: the product of the sums of |c|."""
     sx, sy, sz = (sum(abs(t) for t in v) for v in (x, y, z))
     return sx * sy * sz * sz
 
 
-def field(v):
+def field(v: Sequence[int | Fraction]) -> str:
     """Format a vector."""
     return ";".join(str(int(t)) for t in v)
 
 
-def rows(seed):
+def rows(seed: int) -> list[Row]:
     """Return the rows of the table; stop when route O and route X differ."""
-    rng = random.Random(seed)
-    out = []
+    state = seed
+
+    def coefficient() -> int:
+        # Fixed integer sampling for reproducible oracle inputs.
+        nonlocal state
+        state = (6364136223846793005 * state + 1442695040888963407) % (2**64)
+        return (state >> 33) % 19 - 9
+
+    out: list[Row] = []
     for name, g, nonzero in SIGS:
         n = 2 ** len(g)
         sg = f"{len(g)}:" + ",".join(map(str, g))
         for _ in range(50):
-            x, y, z = ([rng.randint(-9, 9) for _ in range(n)] for _ in range(3))
-            res_o = defects(lambda gg, u, v: mul_o(gg, [Fraction(t) for t in u], v), g, x, y, z)
+            x, y, z = ([coefficient() for _ in range(n)] for _ in range(3))
+            xf, yf, zf = ([Fraction(t) for t in v] for v in (x, y, z))
+            res_o = defects(mul_o, g, xf, yf, zf)
             res_x = defects(mul_x, g, x, y, z)
             if any(
                 [int(t) for t in res_o[k]] != res_x[k] or any(t.denominator != 1 for t in res_o[k])
@@ -137,19 +151,22 @@ def rows(seed):
             raise SystemExit(msg)
         for fn, v in res_x.items():
             out.append((fn, name, sg, [x, y, z], "-", v, v))
-    g = [-1, -1, -1, -1]
     big = [2**20] * 16
     for fn in ("moufang_left", "moufang_right", "moufang_middle"):
         if bound(big, big, big) < I64:
             msg = "overflow row does not overflow"
             raise SystemExit(msg)
-        out.append((fn, "sedenion_overflow", "4:-1,-1,-1,-1", [big, big, big], "NoValue", None, None))
+        out.append(
+            (fn, "sedenion_overflow", "4:-1,-1,-1,-1", [big, big, big], "NoValue", None, None)
+        )
         one = [1] * 4
-        out.append((fn, "quaternion_short", "2:-1,-1", [one, one, [1] * 5], "InvalidInput:z", None, None))
+        out.append(
+            (fn, "quaternion_short", "2:-1,-1", [one, one, [1] * 5], "InvalidInput:z", None, None)
+        )
     return out
 
 
-def main():
+def main() -> None:
     """Write the table."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
@@ -159,16 +176,19 @@ def main():
         f"# generator: tools/oracle/gen_moufang.py {VERSION}; python {sys.version.split()[0]}; "
         f"seed {args.seed}; date {args.date}",
         "# file: Moufang identity defects of three i64 elements (columns as in exact.tsv)",
-        "# moufang_left = z (x (z y)) - ((z x) z) y; moufang_right = x (z (y z)) - ((x z) y) z; "
-        "moufang_middle = (z x) (y z) - (z (x y)) z",
-        "# route O: doubling rule on whole vectors in Fractions; route X: sign rule of the "
-        "basis_product doc, double sum; the generator stops when they differ; x equals o",
+        ("# moufang_left = z (x (z y)) - ((z x) z) y; "
+         "moufang_right = x (z (y z)) - ((x z) y) z; "
+         "moufang_middle = (z x) (y z) - (z (x y)) z"),
+        ("# route O: doubling rule on whole vectors in Fractions; route X: sign rule of the "
+         "basis_product doc, double sum; the generator stops when they differ; x equals o"),
         "function\tcase\tsig\targs\terror\to\tx",
     ]
     for fn, case, sg, args3, err, o, x in rows(args.seed):
         a = "|".join(field(v) for v in args3)
         lines.append(
-            "\t".join([fn, case, sg, a, err, "-" if o is None else field(o), "-" if x is None else field(x)])
+            "\t".join([
+                fn, case, sg, a, err, "-" if o is None else field(o), "-" if x is None else field(x)
+            ])
         )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
