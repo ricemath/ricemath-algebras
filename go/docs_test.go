@@ -83,13 +83,9 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, heading := range []string{"Status", "Use", "API", "Errors", "Results", "Tests", "Example"} {
-		if !strings.Contains(doc, "\n## "+heading+"\n") {
-			t.Errorf("missing section %s", heading)
-		}
+		scalarRequire(t, strings.Contains(doc, "\n## "+heading+"\n"), "missing section "+heading)
 	}
-	if strings.Contains(doc, "TODO") {
-		t.Error("unfinished document")
-	}
+	scalarRequire(t, !strings.Contains(doc, "TODO"), "unfinished document")
 	_, output := docsExampleParts(source)
 	changed := strings.Replace(doc, output[0], "changed output", 1)
 	if err := docsExampleMismatch(changed, source); err == nil || !strings.Contains(err.Error(), "output line 1") {
@@ -99,19 +95,13 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := string(must(os.ReadFile("../docs/go.md")))
-	files, err := filepath.Glob("*.go")
-	if err != nil {
-		t.Fatal(err)
-	}
+	files := must(filepath.Glob("*.go"))
 	count := 0
 	for _, file := range files {
 		if strings.HasSuffix(file, "_test.go") {
 			continue
 		}
-		tree, err := parser.ParseFile(token.NewFileSet(), file, nil, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
+		tree := must(parser.ParseFile(token.NewFileSet(), file, nil, 0))
 		for _, declaration := range tree.Decls {
 			fn, ok := declaration.(*ast.FuncDecl)
 			if !ok || fn.Recv != nil || !fn.Name.IsExported() || fn.Name.Name == "NewSignature" || fn.Name.Name == "SignatureStandard" {
