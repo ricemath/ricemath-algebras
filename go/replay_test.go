@@ -106,18 +106,16 @@ func replay[T int64 | float32 | float64, R any](t replayReporter, file, name str
 			r.ErrorRows++
 			ok = errorOK(col("error"), e)
 		case e == nil:
-			if col("x") != "-" {
-				r.XRows++
-			}
 			ok = check(y, col, epsilon, &r)
 		}
 		if !ok {
 			failures = append(failures, fmt.Sprintf("%s %s case=%s sig=%s: got %v error %v expected %s O=%s X=%s", file, name, col("case"), col("sig"), y, e, col("error"), col("o"), col("x")))
 		}
 	}
-	if r.Rows == 0 || len(failures) > 0 {
-		t.Errorf("failed rows: %s (%d rows of %s)", strings.Join(failures, "\n"), r.Rows, name)
+	if r.Rows == 0 {
+		failures = append(failures, "no rows of "+name)
 	}
+	finish(t, file, failures)
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
@@ -126,6 +124,9 @@ func checkValues[T float32 | float64](y []T, col func(string) string, epsilon fl
 	o, x, scales, k := nums(col("o")), nums(col("x")), nums(col("scale")), num(col("k"))
 	if len(y) != len(o) {
 		return false
+	}
+	if len(x) > 0 {
+		r.XRows++
 	}
 	ok := true
 	for i, v := range y {
@@ -196,6 +197,7 @@ func exact(s string) []*big.Int {
 
 // wide widens each int64 without loss; flag and small encode scalar exact results.
 func wide(v []int64) []*big.Int { return mapped(v, big.NewInt) }
+
 func flag(b bool) []*big.Int {
 	if b {
 		return small(1)
@@ -203,7 +205,10 @@ func flag(b bool) []*big.Int {
 	return small(0)
 }
 func small(v int8) []*big.Int { return wide([]int64{int64(v)}) }
-func checkExact(y []*big.Int, col func(string) string, _ float64, _ *report) bool {
+func checkExact(y []*big.Int, col func(string) string, _ float64, r *report) bool {
+	if col("x") != "-" {
+		r.XRows++
+	}
 	return reflect.DeepEqual(y, exact(col("o"))) && (col("x") == "-" || reflect.DeepEqual(y, exact(col("x"))))
 }
 
@@ -233,4 +238,11 @@ func ternary[T int64 | float32 | float64](s *Signature, a, b, c []T, f func(*Sig
 	out := make([]T, s.Dim())
 	e := f(s, a, b, c, out)
 	return out, e
+}
+
+// finish reports every failed row in a single error, with the required prefix.
+func finish(t replayReporter, file string, failures []string) {
+	if len(failures) > 0 {
+		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
+	}
 }
