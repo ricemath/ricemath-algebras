@@ -1,0 +1,32 @@
+name: dual_inverse
+module: dual
+status: implemented
+row: ALGEBRAS-DUAL-INVERSE-TRIG-AND-HYPERBOLIC
+functions: [dual_asin, dual_acos, dual_asinh, dual_acosh, dual_atanh, dual_exp_m1, dual_ln_1p]
+signatures: |
+  pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_ln_1p<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+summary: "dual inverse circular/hyperbolic functions, exponential minus one and logarithm of one plus input"
+fixture: ../data/dual_inverse.tsv dual_asin
+formula: "[f(a), b*f'(a)]; factored circular roots, ln1p hyperbolic values, reciprocal large-input derivatives; operation order in src/dual.rs"
+range_note: "finite coefficients; asin/acos/atanh |a|<1, acosh a>1, ln_1p a>-1; singular boundaries rejected even with zero seed; nonfinite results NoValue"
+citations:
+  - source: "No source text read; mathematical definitions"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath values and closed derivatives at 60 digits; target-type numpy mirror sets k per component-relative row"
+    test: tests/dual_inverse.rs
+  - route: X
+    what: "mpmath.diff of value functions; generator stops above 1e-40 relative disagreement with O"
+    test: tests/dual_inverse.rs
+  - route: P
+    what: "sin(asin(x)) and exp_m1(ln_1p(x)) within 16 eps scale; asin/asinh odd bitwise; zero seeds give zero derivatives; both types"
+    test: tests/dual_inverse.rs
+types: [f32, f64]
