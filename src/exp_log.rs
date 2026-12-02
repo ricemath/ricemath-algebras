@@ -118,7 +118,6 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
         (T::ONE, T::ONE)
     })
 }
-
 /// Computes `exp(r + v) = exp(r) (C + S v)` using the sign of `N(v)`.
 ///
 /// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
