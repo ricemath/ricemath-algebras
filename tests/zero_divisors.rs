@@ -34,7 +34,7 @@ fn oracle_rows() {
                 }
             }
             Err(Error::InvalidInput { name, .. }) => {
-                assert_eq!(*error, format!("InvalidInput:{name}"))
+                assert_eq!(*error, format!("InvalidInput:{name}"));
             }
             Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
             Err(e) => panic!("unexpected error: {e}"),
