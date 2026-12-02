@@ -2,6 +2,7 @@ package algebras
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -48,9 +49,7 @@ func dualReplay[T float32 | float64](t *testing.T) {
 			}
 			return y[:], err
 		})
-		if r.Rows != wantRows[i] || r.ErrorRows != wantErrors[i] {
-			t.Errorf("%s: report %+v", f.name, r)
-		}
+		scalarRequire(t, r.Rows == wantRows[i] && r.ErrorRows == wantErrors[i], fmt.Sprintf("%s: report %+v", f.name, r))
 	}
 }
 
@@ -61,53 +60,40 @@ func TestDualCosRowsReplayBothTypes(t *testing.T) {
 
 func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
-	data := must(os.ReadFile(filepath.Clean(file)))
-	functions := make(map[string]func([2]T) ([2]T, error))
-	for _, f := range dualFunctions[T]()[9:] {
-		functions[f.name] = f.call
-	}
-	counts, errorCounts := make(map[string]int), make(map[string]int)
-	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-		if strings.HasPrefix(line, "#") {
-			continue
-		}
-		v := strings.Split(line, "\t")
-		if len(v) != 9 {
-			t.Fatalf("%s: malformed row", file)
-		}
-		f, ok := functions[v[0]]
-		if !ok {
-			t.Fatalf("unknown function %s", v[0])
-		}
-		counts[v[0]]++
-		y, err := f([2]T(floatArgs[T](v[3])[0]))
-		if v[4] != "-" {
-			errorCounts[v[0]]++
-			if !errorOK(v[4], err) {
-				t.Errorf("%s %s: error %v, want %s", v[0], v[1], err, v[4])
+	rows := strings.Split(strings.TrimSpace(string(must(os.ReadFile(filepath.Clean(file))))), "\n")
+	wantRows, wantErrors := []int{31, 31, 31, 28, 31, 28, 28}, []int{10, 10, 4, 10, 10, 4, 7}
+	total := 0
+	for i, f := range dualFunctions[T]()[9:] {
+		count, errors := 0, 0
+		for _, line := range rows {
+			if strings.HasPrefix(line, "#") {
+				continue
 			}
-			continue
-		}
-		if err != nil {
-			t.Errorf("%s %s: %v", v[0], v[1], err)
-			continue
-		}
-		scale, k := floatArgs[T](v[6])[0], num(v[7])
-		for _, column := range []int{5, 8} {
-			for i, want := range floatArgs[T](v[column])[0] {
-				if !within(math.Abs(float64(y[i])-float64(want)), k*eps[T]()*float64(scale[i])) {
-					t.Errorf("%s %s component %d: got %v, want %v", v[0], v[1], i, y[i], want)
+			v := strings.Split(line, "\t")
+			scalarRequire(t, len(v) == 9, file+": malformed row")
+			if v[0] != f.name {
+				continue
+			}
+			count++
+			y, err := f.call([2]T(floatArgs[T](v[3])[0]))
+			if v[4] != "-" {
+				errors++
+				scalarRequire(t, errorOK(v[4], err), fmt.Sprintf("%s %s: got %v, want %s", f.name, v[1], err, v[4]))
+				continue
+			}
+			scalarRequire(t, err == nil, err)
+			scale, k := floatArgs[T](v[6])[0], num(v[7])
+			for _, column := range []int{5, 8} {
+				for j, want := range floatArgs[T](v[column])[0] {
+					scalarRequire(t, within(math.Abs(float64(y[j])-float64(want)), k*eps[T]()*float64(scale[j])), fmt.Sprintf("%s %s component %d: got %v, want %v", f.name, v[1], j, y[j], want))
 				}
 			}
 		}
+		scalarRequire(t, count == wantRows[i] && errors == wantErrors[i], f.name+": wrong row/error counts")
+		total += count
+		t.Logf("%s %s: rows=%d errors=%d", file, f.name, count, errors)
 	}
-	wantRows, wantErrors := []int{31, 31, 31, 28, 31, 28, 28}, []int{10, 10, 4, 10, 10, 4, 7}
-	for i, f := range dualFunctions[T]()[9:] {
-		if counts[f.name] != wantRows[i] || errorCounts[f.name] != wantErrors[i] {
-			t.Errorf("%s %s: rows %d, errors %d", file, f.name, counts[f.name], errorCounts[f.name])
-		}
-	}
-	t.Logf("%s: rows=%v errors=%v total=207", file, counts, errorCounts)
+	scalarRequire(t, total == 207, "inverse replay must cover 207 rows")
 }
 
 func TestDualAsinAcosAsinhAcoshAtanhExpM1Ln1pRowsReplayBothTypes(t *testing.T) {
@@ -118,9 +104,7 @@ func TestDualAsinAcosAsinhAcoshAtanhExpM1Ln1pRowsReplayBothTypes(t *testing.T) {
 func dualNear[T float32 | float64](t *testing.T, got, want [2]T, k float64) {
 	t.Helper()
 	for i := range got {
-		if !closeValue(got[i], want[i], k) {
-			t.Errorf("component %d: got %v, want %v", i, got, want)
-		}
+		scalarRequire(t, closeValue(got[i], want[i], k), fmt.Sprintf("component %d: got %v, want %v", i, got, want))
 	}
 }
 
@@ -153,9 +137,7 @@ func dualProperties[T float32 | float64](t *testing.T) {
 		})
 	}
 	_, err := DualSqrt([2]T{0, 1})
-	if !errors.Is(err, ErrNoValue) {
-		t.Errorf("sqrt_of_zero_is_no_value: %v", err)
-	}
+	scalarRequire(t, errors.Is(err, ErrNoValue), fmt.Sprintf("sqrt_of_zero_is_no_value: %v", err))
 }
 
 func dualForwardProperties[T float32 | float64](t *testing.T) {
@@ -170,9 +152,7 @@ func dualForwardProperties[T float32 | float64](t *testing.T) {
 	for _, a := range []float64{0, 1e-8, .5, .75} {
 		for _, f := range []func([2]T) ([2]T, error){DualAsin[T], DualAsinh[T]} {
 			p, n := must(f([2]T{T(a), 1})), must(f([2]T{T(-a), 1}))
-			if math.Float64bits(float64(p[0])) != math.Float64bits(float64(-n[0])) || math.Float64bits(float64(p[1])) != math.Float64bits(float64(n[1])) {
-				t.Errorf("odd value or even derivative: %v %v", p, n)
-			}
+			scalarRequire(t, math.Float64bits(float64(p[0])) == math.Float64bits(float64(-n[0])) && math.Float64bits(float64(p[1])) == math.Float64bits(float64(n[1])), fmt.Sprintf("odd value or even derivative: %v %v", p, n))
 		}
 	}
 	for _, f := range dualFunctions[T]()[9:] {
@@ -180,9 +160,7 @@ func dualForwardProperties[T float32 | float64](t *testing.T) {
 		if err != nil {
 			y, err = f.call([2]T{2, 0})
 		}
-		if err != nil || math.Abs(float64(y[1])) > 0 {
-			t.Errorf("%s zero seed: %v %v", f.name, y, err)
-		}
+		scalarRequire(t, err == nil && math.Abs(float64(y[1])) <= 0, fmt.Sprintf("%s zero seed: %v %v", f.name, y, err))
 	}
 }
 
@@ -203,9 +181,7 @@ func dualInvalidInputs[T float32 | float64](t *testing.T) {
 			for _, x := range [][2]T{{T(bad), 1}, {.5, T(bad)}} {
 				_, err := f.call(x)
 				var invalid *InvalidInputError
-				if !errors.As(err, &invalid) || invalid.Name != "x" {
-					t.Errorf("%s: want InvalidInput:x, got %v", f.name, err)
-				}
+				scalarRequire(t, errors.As(err, &invalid) && invalid.Name == "x", fmt.Sprintf("%s: want InvalidInput:x, got %v", f.name, err))
 			}
 		}
 	}
@@ -215,9 +191,7 @@ func dualInvalidInputs[T float32 | float64](t *testing.T) {
 		if math.IsNaN(float64(x[0])) {
 			want = "InvalidInput:x"
 		}
-		if !errorOK(want, err) {
-			t.Errorf("powf input order: %v, want %s", err, want)
-		}
+		scalarRequire(t, errorOK(want, err), fmt.Sprintf("powf input order: %v, want %s", err, want))
 	}
 }
 
