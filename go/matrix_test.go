@@ -64,6 +64,7 @@ func matrixOf(s *Signature, a []int64, left bool) []int64 {
 	}
 	return must(unary(s, a, s.Dim()*s.Dim(), f))
 }
+
 func matrixDot(a, b []int64) int64 {
 	var r int64
 	for i, v := range a {
@@ -206,4 +207,18 @@ func matrixFloatValidation[T float32 | float64](t *testing.T) {
 func TestLeftMulMatrixCross7IsZeroDivisorPairValidation(t *testing.T) {
 	matrixFloatValidation[float32](t)
 	matrixFloatValidation[float64](t)
+}
+
+func TestLeftMulMatrixRightMulMatrixMinimumNegation(t *testing.T) {
+	for _, f := range []func(*Signature, []int64, []int64) error{LeftMulMatrix[int64], RightMulMatrix[int64]} {
+		for _, g := range []int8{0, 1, -1} {
+			s := must(NewSignature([]int8{g}))
+			out, e := unary(s, []int64{0, math.MinInt64}, 4, f)
+			if g < 0 {
+				scalarRequire(t, errorOK("NoValue", e), e)
+				continue
+			}
+			scalarRequire(t, e == nil && reflect.DeepEqual(matrixApply(out, []int64{1, 0}), []int64{0, math.MinInt64}), "minimum coefficient")
+		}
+	}
 }

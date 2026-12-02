@@ -15,6 +15,12 @@ func elementFunctions[T float32 | float64]() map[string]func(*Signature, []T, []
 
 func elementFixtures[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
+	f := FloatArithmetic[T]{}
+	r := T(0.3)
+	for name, want := range map[string]T{"sin": f.Sin(r), "cos": f.Cos(r), "sinh": f.Sinh(r), "cosh": f.Cosh(r), "exp": f.Exp(r)} {
+		out := must(unary(must(SignatureStandard(1)), []T{r, 0}, 2, elementFunctions[T]()[name]))
+		scalarRequire(t, math.Float64bits(float64(out[0])) == math.Float64bits(float64(want)), name+" real restriction")
+	}
 	for _, name := range []string{"exp", "ln", "powf"} {
 		r := replayFloat(t, name, func(s *Signature, a [][]T) ([]T, error) {
 			if name == "powf" {
