@@ -117,17 +117,10 @@ func dualProperties[T float32 | float64](t *testing.T) {
 		s2, c2 := dualProduct(s, s), dualProduct(c, c)
 		sh, ch, root := must(DualSinh(x)), must(DualCosh(x)), must(DualSqrt(x))
 		inv := [2]T{1 / ch[0], -(ch[1] / T(ch[0]*ch[0]))}
-		for _, test := range []struct {
-			name      string
-			got, want [2]T
-		}{
-			{"sin_squared_plus_cos_squared_is_one", [2]T{s2[0] + c2[0], s2[1] + c2[1]}, [2]T{1, 0}},
-			{"tanh_equals_sinh_over_cosh", must(DualTanh(x)), dualProduct(sh, inv)},
-			{"sqrt_squared_is_the_input", dualProduct(root, root), x},
-			{"powf_two_equals_the_product", must(DualPowf(x, T(2))), dualProduct(x, x)},
-		} {
-			t.Run(test.name, func(t *testing.T) { dualNear(t, test.got, test.want, 64) })
-		}
+		t.Run("sin_squared_plus_cos_squared_is_one", func(t *testing.T) { dualNear(t, [2]T{s2[0] + c2[0], s2[1] + c2[1]}, [2]T{1, 0}, 64) })
+		t.Run("tanh_equals_sinh_over_cosh", func(t *testing.T) { dualNear(t, must(DualTanh(x)), dualProduct(sh, inv), 64) })
+		t.Run("sqrt_squared_is_the_input", func(t *testing.T) { dualNear(t, dualProduct(root, root), x, 64) })
+		t.Run("powf_two_equals_the_product", func(t *testing.T) { dualNear(t, must(DualPowf(x, T(2))), dualProduct(x, x), 64) })
 	}
 	_, err := DualSqrt([2]T{0, 1})
 	scalarRequire(t, errors.Is(err, ErrNoValue), fmt.Sprintf("sqrt_of_zero_is_no_value: %v", err))

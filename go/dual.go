@@ -51,23 +51,20 @@ func (d *dualEval[T]) circularRoot(a T) T {
 	return d.real(d.Sqrt(d.mul(d.sub(1, a), d.add(1, a))))
 }
 
-// DualSin returns [sin(a), b*cos(a)] for x=[a,b], with a in radians.
-// InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
+// DualSin returns [sin(a), b*cos(a)] for x=[a,b], with a in radians. InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
 func DualSin[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	return d.pair(d.Sin(x[0]), d.mul(x[1], d.Cos(x[0])))
 }
 
-// DualCos returns [cos(a), -(b*sin(a))] for x=[a,b], with a in radians.
-// InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
+// DualCos returns [cos(a), -(b*sin(a))] for x=[a,b], with a in radians. InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
 func DualCos[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	slope := d.neg(d.mul(x[1], d.Sin(x[0])))
 	return d.pair(d.Cos(x[0]), slope)
 }
 
-// DualTan returns [tan(a), b*(1+tan(a)^2)] for x=[a,b], with a in radians.
-// InvalidInputError names x for nonfinite inputs; intermediate/output overflow gives NoValueError.
+// DualTan returns [tan(a), b*(1+tan(a)^2)] for x=[a,b], with a in radians. InvalidInputError names x for nonfinite inputs; intermediate/output overflow gives NoValueError.
 func DualTan[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	t := d.real(d.Tan(x[0]))
@@ -75,24 +72,21 @@ func DualTan[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(t, slope)
 }
 
-// DualSinh returns [sinh(a), b*cosh(a)] for dimensionless x=[a,b].
-// InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
+// DualSinh returns [sinh(a), b*cosh(a)] for dimensionless x=[a,b]. InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
 func DualSinh[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	v := d.real(d.Sinh(x[0]))
 	return d.pair(v, d.mul(x[1], d.real(d.Cosh(x[0]))))
 }
 
-// DualCosh returns [cosh(a), b*sinh(a)] for dimensionless x=[a,b].
-// InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
+// DualCosh returns [cosh(a), b*sinh(a)] for dimensionless x=[a,b]. InvalidInputError names x for nonfinite inputs; nonfinite arithmetic gives NoValueError.
 func DualCosh[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	v := d.real(d.Cosh(x[0]))
 	return d.pair(v, d.mul(x[1], d.real(d.Sinh(x[0]))))
 }
 
-// DualTanh returns [tanh(a), b*h*h], h=1/cosh(a), for dimensionless x=[a,b].
-// Cosh overflow gives h=0. Nonfinite x gives InvalidInputError:x; other nonfinite results give NoValueError.
+// DualTanh returns [tanh(a), b*h*h], h=1/cosh(a), for dimensionless x=[a,b]. Cosh overflow gives h=0. Nonfinite x gives InvalidInputError:x; other nonfinite results give NoValueError.
 func DualTanh[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	h := d.quot(1, d.Cosh(x[0]))
@@ -100,8 +94,7 @@ func DualTanh[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(v, d.mul(x[1], d.mul(h, h)))
 }
 
-// DualAtan returns [atan(a), b/(1+a*a)] for dimensionless x=[a,b], in radians.
-// Nonfinite x gives InvalidInputError:x; nonfinite arithmetic gives NoValueError. Reciprocal scaling avoids overflow.
+// DualAtan returns [atan(a), b/(1+a*a)] for dimensionless x=[a,b], in radians. Nonfinite x gives InvalidInputError:x; nonfinite arithmetic gives NoValueError. Reciprocal scaling avoids overflow.
 func DualAtan[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	a, b := x[0], x[1]
@@ -117,8 +110,7 @@ func DualAtan[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(v, d.mul(b, slope))
 }
 
-// DualSqrt returns [sqrt(a), b/(2*sqrt(a))] for dimensionless x=[a,b].
-// InvalidInputError names x for nonfinite inputs; a<=0 or nonfinite arithmetic gives NoValueError.
+// DualSqrt returns [sqrt(a), b/(2*sqrt(a))] for dimensionless x=[a,b]. InvalidInputError names x for nonfinite inputs; a<=0 or nonfinite arithmetic gives NoValueError.
 func DualSqrt[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	d.positive(x[0])
@@ -126,8 +118,7 @@ func DualSqrt[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(s, d.quot(x[1], d.mul(2, s)))
 }
 
-// DualPowf returns [v, b*(p*(v/a))], v=a^p, for dimensionless x=[a,b] and p.
-// InvalidInputError checks x then p for finiteness; a<=0 or nonfinite arithmetic gives NoValueError.
+// DualPowf returns [v, b*(p*(v/a))], v=a^p, for dimensionless x=[a,b] and p. InvalidInputError checks x then p for finiteness; a<=0 or nonfinite arithmetic gives NoValueError.
 func DualPowf[T float32 | float64](x [2]T, p T) ([2]T, error) {
 	d := dualInput(x)
 	if d.err == nil && !d.IsValid(p) {
@@ -139,8 +130,7 @@ func DualPowf[T float32 | float64](x [2]T, p T) ([2]T, error) {
 	return d.pair(v, slope)
 }
 
-// DualAsin returns [atan2(a,r), b/r], r=sqrt((1-a)*(1+a)), in radians for dimensionless x=[a,b].
-// InvalidInputError names x for nonfinite inputs; |a|>=1 or nonfinite arithmetic gives NoValueError.
+// DualAsin returns [atan2(a,r), b/r], r=sqrt((1-a)*(1+a)), in radians for dimensionless x=[a,b]. InvalidInputError names x for nonfinite inputs; |a|>=1 or nonfinite arithmetic gives NoValueError.
 func DualAsin[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	r := d.circularRoot(x[0])
@@ -148,8 +138,7 @@ func DualAsin[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(v, d.quot(x[1], r))
 }
 
-// DualAcos returns [atan2(r,a), -(b/r)], r=sqrt((1-a)*(1+a)), in radians for dimensionless x=[a,b].
-// InvalidInputError names x for nonfinite inputs; |a|>=1 or nonfinite arithmetic gives NoValueError.
+// DualAcos returns [atan2(r,a), -(b/r)], r=sqrt((1-a)*(1+a)), in radians for dimensionless x=[a,b]. InvalidInputError names x for nonfinite inputs; |a|>=1 or nonfinite arithmetic gives NoValueError.
 func DualAcos[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	r := d.circularRoot(x[0])
@@ -157,8 +146,7 @@ func DualAcos[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(v, d.neg(d.quot(x[1], r)))
 }
 
-// DualAsinh returns [asinh(a), b/hypot(1,a)] for dimensionless x=[a,b].
-// Nonfinite x gives InvalidInputError:x; nonfinite arithmetic gives NoValueError. Stable logarithms avoid overflow.
+// DualAsinh returns [asinh(a), b/hypot(1,a)] for dimensionless x=[a,b]. Nonfinite x gives InvalidInputError:x; nonfinite arithmetic gives NoValueError. Stable logarithms avoid overflow.
 func DualAsinh[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	a, b := x[0], x[1]
@@ -179,8 +167,7 @@ func DualAsinh[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(v, d.quot(b, h))
 }
 
-// DualAcosh returns [acosh(a), b/sqrt(a*a-1)] for dimensionless x=[a,b].
-// Nonfinite x gives InvalidInputError:x; a<=1 or nonfinite arithmetic gives NoValueError. Scaling avoids overflow.
+// DualAcosh returns [acosh(a), b/sqrt(a*a-1)] for dimensionless x=[a,b]. Nonfinite x gives InvalidInputError:x; a<=1 or nonfinite arithmetic gives NoValueError. Scaling avoids overflow.
 func DualAcosh[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	a, b := x[0], x[1]
@@ -200,8 +187,7 @@ func DualAcosh[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(v, slope)
 }
 
-// DualAtanh returns [atanh(a), (b/(1+|a|))/(1-|a|)] for dimensionless x=[a,b].
-// InvalidInputError names x for nonfinite inputs; |a|>=1 or nonfinite arithmetic gives NoValueError.
+// DualAtanh returns [atanh(a), (b/(1+|a|))/(1-|a|)] for dimensionless x=[a,b]. InvalidInputError names x for nonfinite inputs; |a|>=1 or nonfinite arithmetic gives NoValueError.
 func DualAtanh[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	t := d.Abs(x[0])
@@ -210,16 +196,14 @@ func DualAtanh[T float32 | float64](x [2]T) ([2]T, error) {
 	return d.pair(d.real(d.Atanh(x[0])), slope)
 }
 
-// DualExpM1 returns [expm1(a), b*exp(a)] for dimensionless x=[a,b].
-// Nonfinite x gives InvalidInputError:x; nonfinite arithmetic (even exp(a) with zero seed) gives NoValueError.
+// DualExpM1 returns [expm1(a), b*exp(a)] for dimensionless x=[a,b]. Nonfinite x gives InvalidInputError:x; nonfinite arithmetic (even exp(a) with zero seed) gives NoValueError.
 func DualExpM1[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	v := d.real(d.ExpM1(x[0]))
 	return d.pair(v, d.mul(x[1], d.real(d.Exp(x[0]))))
 }
 
-// DualLn1p returns [ln(1+a), b/(1+a)] for dimensionless x=[a,b].
-// InvalidInputError names x for nonfinite inputs; a<=-1 or nonfinite arithmetic gives NoValueError.
+// DualLn1p returns [ln(1+a), b/(1+a)] for dimensionless x=[a,b]. InvalidInputError names x for nonfinite inputs; a<=-1 or nonfinite arithmetic gives NoValueError.
 func DualLn1p[T float32 | float64](x [2]T) ([2]T, error) {
 	d := dualInput(x)
 	denom := d.add(1, x[0])
