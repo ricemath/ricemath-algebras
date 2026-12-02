@@ -10,3 +10,4 @@ Added guard cases for both float types, exact off-by-one, wrong error name and a
 BasisProduct mutation produced 269 failed rows, then was restored. Final focused race suite passes with strict guards for f64/f32, off-by-one, wrong error name and absent rows; gate retry uses writable tool caches.
 Gate retry reached Go lint: fixed two checked-conversion diagnostics, a shadowed builtin name and exact-parser condition style. No fixture or tolerance changes.
 Go lint now reports zero issues. Final full gate running with temporary writable caches; all changes remain in the five task Go files plus this required note.
+COMPLETE: final tools/gate.sh exited 0 with last line GATE GREEN; Go lint, race tests and all cross builds passed. Exact replay: 557 rows; float replay: 494 rows. Mutation restored. Launcher handles commits; mutation result above is ready for its commit message.
