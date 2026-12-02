@@ -6,3 +6,4 @@ Tests added first failed to compile on missing helpers. Added checked signature 
 Focused race tests pass: 557 exact and 494 floating rows. Ported seeded independent-operand norm and split-octonion bilinearity tests. Full gate running.
 Full gate has passed fixture checks, Rust lint, tests and report validation; no_std and Go stages remain. Reviewed replay report counts against Rust behavior.
 Mutation experiment: flipped BasisProduct sign; TestCDReplay failed with failed rows as required; restored original source. Gate blocked by staticcheck read-only cache; retry with temporary cache. Include mutation result in launcher commit message.
+Added guard cases for both float types, exact off-by-one, wrong error name and absent function. Float32 1e-6 perturbation fits its existing norm bound, so its guard uses 1e-3; the required float64 1e-6 check remains.
