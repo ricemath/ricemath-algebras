@@ -21,9 +21,8 @@ func (d *splitEval[T]) mul(a, b T) T { return d.checked(d.CheckedMul(a, b)) }
 
 var sigSplitQuaternion = &Signature{gammas: []int8{-1, 1}}
 
-// SplitQuaternionToMatrix returns [a+d,b+c,c-b,a-d] in row-major order,
-// preserving coefficient units. Nonfinite q gives InvalidInputError naming q;
-// overflow gives ErrNoValue.
+// SplitQuaternionToMatrix returns row-major [a+d,b+c,c-b,a-d] in coefficient units.
+// Nonfinite q gives InvalidInputError:q; overflow gives ErrNoValue.
 func SplitQuaternionToMatrix[T int64 | float32 | float64](q [4]T) ([4]T, error) {
 	d := splitInput(sigSplitQuaternion, "q", q[:])
 	out := [4]T{d.add(q[0], q[3]), d.add(q[1], q[2]), d.sub(q[2], q[1]), d.sub(q[0], q[3])}
@@ -33,9 +32,8 @@ func SplitQuaternionToMatrix[T int64 | float32 | float64](q [4]T) ([4]T, error) 
 	return out, nil
 }
 
-// SplitQuaternionFromMatrix returns [(a+d)/2,(b-c)/2,(b+c)/2,(a-d)/2]
-// from row-major m, preserving coefficient units. Nonfinite m gives
-// InvalidInputError naming m; intermediate overflow gives ErrNoValue.
+// SplitQuaternionFromMatrix returns [(a+d)/2,(b-c)/2,(b+c)/2,(a-d)/2] from row-major m, in coefficient units.
+// Nonfinite m gives InvalidInputError:m; intermediate overflow gives ErrNoValue.
 func SplitQuaternionFromMatrix[T float32 | float64](m [4]T) ([4]T, error) {
 	d := splitInput(sigSplitQuaternion, "m", m[:])
 	out := [4]T{d.mul(d.add(m[0], m[3]), .5), d.mul(d.sub(m[1], m[2]), .5), d.mul(d.add(m[1], m[2]), .5), d.mul(d.sub(m[0], m[3]), .5)}
@@ -45,13 +43,10 @@ func SplitQuaternionFromMatrix[T float32 | float64](m [4]T) ([4]T, error) {
 	return out, nil
 }
 
-// SplitQuaternionKind returns sign(b*b-c*c-d*d), a unitless kind.
-// Nonfinite q gives InvalidInputError naming q; intermediate overflow gives ErrNoValue.
+// SplitQuaternionKind returns unitless sign(b*b-c*c-d*d); nonfinite q gives InvalidInputError:q, overflow ErrNoValue.
 func SplitQuaternionKind[T int64 | float32 | float64](q [4]T) (int8, error) {
 	d := splitInput(sigSplitQuaternion, "q", q[:])
-	positive := d.mul(q[1], q[1])
-	negative := d.mul(q[2], q[2])
-	mixed := d.mul(q[3], q[3])
+	positive, negative, mixed := d.mul(q[1], q[1]), d.mul(q[2], q[2]), d.mul(q[3], q[3])
 	norm := d.sub(d.sub(positive, negative), mixed)
 	if d.err != nil {
 		return 0, d.err

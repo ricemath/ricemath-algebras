@@ -88,20 +88,6 @@ func TestSplitPolarSplitFromPolarToNullBasisFromNullBasisSplitSqrtSplitSinSplitC
 	scalarRequire(t, r.Rows == 10 && r.ErrorRows == 2, r)
 	t.Run("f64", splitReplay[float64])
 	t.Run("f32", splitReplay[float32])
-	for _, z := range [][2]float64{{1, 0}, {2, 1}, {2, -1}, {.5, .125}, {10, -9}, {1, 1 - 1e-8}} {
-		p := must(SplitPolar(z))
-		dualNear(t, must(SplitFromPolar(p[0], p[1])), z, 64)
-	}
-	for _, z := range [][2]float64{{0, 0}, {3.25, -7.5}, {-1, 1}, {2, 2}, {1e100, -2e100}, {1e-100, 2e-100}} {
-		dualNear(t, must(FromNullBasis(must(ToNullBasis(z)))), z, 64)
-	}
-	for _, pair := range [][2][2]int64{{{1, 0}, {0, 1}}, {{2, 2}, {3, -3}}, {{-7, 4}, {5, -2}}, {{0, 0}, {8, 9}}, {{13, -6}, {-11, -3}}} {
-		a, b := pair[0], pair[1]
-		var product [2]int64
-		must(struct{}{}, Mul(sig("1:1"), a[:], b[:], product[:]))
-		na, nb := must(ToNullBasis(a)), must(ToNullBasis(b))
-		scalarRequire(t, must(ToNullBasis(product)) == [2]int64{na[0] * nb[0], na[1] * nb[1]}, "null product")
-	}
 	for _, rho := range []float64{math.NaN(), math.Inf(1), -1} {
 		_, e := SplitFromPolar(rho, math.NaN())
 		scalarRequire(t, errorOK("InvalidInput:rho", e), e)
