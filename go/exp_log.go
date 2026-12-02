@@ -6,8 +6,7 @@ func vectorNorm[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e in
 	var q T
 	for i, x := range a[1:] {
 		u := d.real(d.Scale2(x, -e))
-		square := d.mul(u, u)
-		q = d.add(q, d.mul(T(sig.weight(i+1)), square))
+		q = d.add(q, d.mul(T(sig.weight(i+1)), d.mul(u, u)))
 	}
 	return q
 }
@@ -31,9 +30,7 @@ func elementMax[T float32 | float64](a []T) T {
 	var m T
 	f := FloatArithmetic[T]{}
 	for _, x := range a {
-		if f.Abs(x) > m {
-			m = f.Abs(x)
-		}
+		m = max(m, f.Abs(x))
 	}
 	return m
 }
@@ -55,8 +52,7 @@ func vectorFactors[T float32 | float64](d *dualEval[T], sig *Signature, a []T, h
 	return d.real(d.Cosh(t)), d.quot(d.real(d.Sinh(t)), t)
 }
 
-// Exp computes exp(r+v)=exp(r)(C+S*v), with scaled N(v) and C=S=1 for null vectors.
-// Inputs are dimensionless. InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
+// Exp computes exp(r+v)=exp(r)(C+S*v), with scaled N(v) and C=S=1 for null vectors. Inputs are dimensionless. InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
 func Exp[T float32 | float64](sig *Signature, a, out []T) error {
 	if e := checkCD(sig, out, a); e != nil {
 		return e
@@ -95,9 +91,7 @@ func logarithmParts[T float32 | float64](d *dualEval[T], sig *Signature, a []T, 
 	return d.real(d.Ln(r)), d.quot(1, r)
 }
 
-// Ln computes the principal ln(r+v), using atan2 for N(v)>0 and the positive cone otherwise.
-// Coefficients are dimensionless; angles are radians. InvalidInputError checks a then out;
-// zero, negative reals, points outside the logarithm cone, and nonfinite arithmetic give NoValueError.
+// Ln computes the principal ln(r+v), using atan2 for N(v)>0 and the positive cone otherwise. Coefficients are dimensionless; angles are radians. InvalidInputError checks a then out; zero, negative reals, points outside the logarithm cone, and nonfinite arithmetic give NoValueError.
 func Ln[T float32 | float64](sig *Signature, a, out []T) error {
 	if err := checkCD(sig, out, a); err != nil {
 		return err
@@ -116,8 +110,7 @@ func Ln[T float32 | float64](sig *Signature, a, out []T) error {
 	return elementOutput(d, a, out, scalarPart, func(x T) T { return d.mul(factor, d.real(d.Scale2(x, -e))) })
 }
 
-// Powf computes exp(p*ln(a)) for dimensionless a,p, including the logarithm domain when p=0.
-// InvalidInputError checks a,p,out in order; logarithm domain or arithmetic failures give NoValueError.
+// Powf computes exp(p*ln(a)) for dimensionless a,p, including the logarithm domain when p=0. InvalidInputError checks a,p,out in order; logarithm domain or arithmetic failures give NoValueError.
 func Powf[T float32 | float64](sig *Signature, a []T, p T, out []T) error {
 	if e := checkElement(sig, "a", a); e != nil {
 		return e
@@ -170,26 +163,22 @@ func elementTrig[T float32 | float64](sig *Signature, a, out []T, hyper, odd boo
 	return elementOutput(d, a, out, d.mul(scalarPart, c), func(x T) T { return d.mul(derivative, d.mul(s, x)) })
 }
 
-// Sin computes sin(r+v)=sin(r)C+cos(r)S*v, with r in radians and scaled N(v).
-// InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
+// Sin computes sin(r+v)=sin(r)C+cos(r)S*v, with r in radians and scaled N(v). InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
 func Sin[T float32 | float64](sig *Signature, a, out []T) error {
 	return elementTrig(sig, a, out, false, true)
 }
 
-// Cos computes cos(r+v)=cos(r)C-sin(r)S*v, with r in radians and scaled N(v).
-// InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
+// Cos computes cos(r+v)=cos(r)C-sin(r)S*v, with r in radians and scaled N(v). InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
 func Cos[T float32 | float64](sig *Signature, a, out []T) error {
 	return elementTrig(sig, a, out, false, false)
 }
 
-// Sinh computes sinh(r+v)=sinh(r)C+cosh(r)S*v, with dimensionless coefficients.
-// InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
+// Sinh computes sinh(r+v)=sinh(r)C+cosh(r)S*v, with dimensionless coefficients. InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
 func Sinh[T float32 | float64](sig *Signature, a, out []T) error {
 	return elementTrig(sig, a, out, true, true)
 }
 
-// Cosh computes cosh(r+v)=cosh(r)C+sinh(r)S*v, with dimensionless coefficients.
-// InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
+// Cosh computes cosh(r+v)=cosh(r)C+sinh(r)S*v, with dimensionless coefficients. InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
 func Cosh[T float32 | float64](sig *Signature, a, out []T) error {
 	return elementTrig(sig, a, out, true, false)
 }
