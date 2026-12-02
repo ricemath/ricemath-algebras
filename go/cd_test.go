@@ -7,18 +7,21 @@ import (
 
 func cdCall[T int64 | float32 | float64](name string) func(*Signature, [][]T) ([]T, error) {
 	return func(s *Signature, a [][]T) ([]T, error) {
+		out := make([]T, s.Dim())
+		var e error
 		switch name {
 		case "mul":
-			return binary(s, a[0], a[1], Mul[T])
+			e = Mul(s, a[0], a[1], out)
 		case "conj":
-			return unary(s, a[0], s.Dim(), Conj[T])
+			e = Conj(s, a[0], out)
 		case "basis_product":
-			v, k, e := BasisProduct(s, int(a[0][0]), int(a[1][0]))
-			return []T{T(v), T(k)}, e
+			v, k, err := BasisProduct(s, int(a[0][0]), int(a[1][0]))
+			return []T{T(v), T(k)}, err
 		default:
-			v, e := Norm(s, a[0])
-			return []T{v}, e
+			v, err := Norm(s, a[0])
+			return []T{v}, err
 		}
+		return out, e
 	}
 }
 
@@ -52,15 +55,15 @@ func TestMulConjNormProperties(t *testing.T) {
 	for _, g := range [][]int8{{-1}, {0}, {-1, -1}, {-1, 1}, {-1, -1, -1}, {-1, -1, 1}, {-1, -1, -1, -1}, {1, 0, -1, 1, -1, 0}} {
 		s := must(NewSignature(g))
 		a := ints(uint64(s.Dim()), s.Dim())
-		c := must(unary(s, a, s.Dim(), Conj[int64]))
+		c := must(cdCall[int64]("conj")(s, [][]int64{a}))
 		want := make([]int64, s.Dim())
 		want[0] = must(Norm(s, a))
 		for _, pair := range [][2][]int64{{a, c}, {c, a}} {
-			scalarRequire(t, reflect.DeepEqual(must(binary(s, pair[0], pair[1], Mul[int64])), want), pair)
+			scalarRequire(t, reflect.DeepEqual(must(cdCall[int64]("mul")(s, pair[:])), want), pair)
 		}
 		for seed := uint64(0); seed < 5 && s.Levels() <= 3; seed++ {
 			a, b := ints(17+seed, s.Dim()), ints(91+seed, s.Dim())
-			p := must(binary(s, a, b, Mul[int64]))
+			p := must(cdCall[int64]("mul")(s, [][]int64{a, b}))
 			scalarRequire(t, must(Norm(s, p)) == must(Norm(s, a))*must(Norm(s, b)), p)
 		}
 	}
@@ -71,13 +74,13 @@ func TestMulSedenionZeroDivisors(t *testing.T) {
 	s := must(SignatureStandard(4))
 	a, b := make([]int64, 16), make([]int64, 16)
 	a[1], a[10], b[4], b[15] = 1, 1, 1, -1
-	scalarRequire(t, reflect.DeepEqual(must(binary(s, a, b, Mul[int64])), make([]int64, 16)), "zero divisors")
+	scalarRequire(t, reflect.DeepEqual(must(cdCall[int64]("mul")(s, [][]int64{a, b})), make([]int64, 16)), "zero divisors")
 }
 
 func TestMulFloatBilinearityAndOutput(t *testing.T) {
 	s := sig("3:-1,-1,1")
 	a, b := mapped(ints(5, 8), func(v int64) float64 { return float64(v) * .25 }), mapped(ints(6, 8), func(v int64) float64 { return float64(v) * .5 })
-	p, p2 := must(binary(s, a, b, Mul[float64])), must(binary(s, mapped(a, func(v float64) float64 { return 2 * v }), b, Mul[float64]))
+	p, p2 := must(cdCall[float64]("mul")(s, [][]float64{a, b})), must(cdCall[float64]("mul")(s, [][]float64{mapped(a, func(v float64) float64 { return 2 * v }), b}))
 	for i, v := range p {
 		scalarRequire(t, closeValue(2*v, p2[i], 0), i)
 	}
