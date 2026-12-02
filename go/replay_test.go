@@ -73,7 +73,6 @@ func arr[T any](v []T, n int) []T {
 	}
 	return append([]T{}, v...)
 }
-
 func wide(v []int64) []*big.Int { return mapped(v, big.NewInt) }
 func flag(b bool) []*big.Int {
 	if b {
