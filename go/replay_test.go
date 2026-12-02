@@ -67,20 +67,6 @@ func floatArgs[T float32 | float64](s string) [][]T {
 }
 func within(err, bound float64) bool    { return err <= bound }
 func eps[T float32 | float64]() float64 { return float64((FloatArithmetic[T]{}).Epsilon()) }
-func arr[T any](v []T, n int) []T {
-	if len(v) != n {
-		panic("wrong array length")
-	}
-	return append([]T{}, v...)
-}
-func wide(v []int64) []*big.Int { return mapped(v, big.NewInt) }
-func flag(b bool) []*big.Int {
-	if b {
-		return small(1)
-	}
-	return small(0)
-}
-func small(v int8) []*big.Int { return wide([]int64{int64(v)}) }
 func unary[T any](s *Signature, a []T, n int, f func(*Signature, []T, []T) error) ([]T, error) {
 	out := make([]T, n)
 	return out, f(s, a, out)
@@ -89,11 +75,6 @@ func unary[T any](s *Signature, a []T, n int, f func(*Signature, []T, []T) error
 func binary[T any](s *Signature, a, b []T, f func(*Signature, []T, []T, []T) error) ([]T, error) {
 	out := make([]T, s.Dim())
 	return out, f(s, a, b, out)
-}
-
-func ternary[T any](s *Signature, a, b, c []T, f func(*Signature, []T, []T, []T, []T) error) ([]T, error) {
-	out := make([]T, s.Dim())
-	return out, f(s, a, b, c, out)
 }
 
 func errorOK(want string, e error) bool {
