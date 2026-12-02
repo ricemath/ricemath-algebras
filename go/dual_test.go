@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -60,7 +61,7 @@ func TestDualSinCosTanSinhCoshTanhAtanSqrtPowfRowsReplay(t *testing.T) {
 
 func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
-	data := must(os.ReadFile(file))
+	data := must(os.ReadFile(filepath.Clean(file)))
 	functions := dualFunctions[T]()[9:]
 	counts, errorCounts := [7]int{}, [7]int{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
@@ -77,7 +78,7 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 				index = i
 			}
 		}
-		if index < 0 {
+		if index < 0 || index >= len(counts) {
 			t.Fatalf("unknown function %s", v[0])
 		}
 		counts[index]++

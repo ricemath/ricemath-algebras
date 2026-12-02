@@ -9,3 +9,5 @@ Confirmed tests fail with undefined Dual functions on the base; implemented all 
 Focused race tests are compiling; all Rust property tests fit, with no omissions.
 Focused race tests pass: 154 standard fixture rows and 414 inverse fixture rows, all property ports, and invalid-input checks.
 Running Go lint and the full project gate; no fixtures or existing implementation files changed.
+Lint found file-path cleaning, explicit replay-index bounds, and a simplified comparison; fixed all three without exceptions.
+Full gate has passed fixture/spec/doc checks, Rust lint, and script lint; Rust tests are building.
