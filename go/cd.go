@@ -1,7 +1,6 @@
 package algebras
 
-// BasisProduct returns s,k where e_i e_j = s e_k and k=i xor j, dimensionless.
-// InvalidInput names i then j when outside [0,Dim()).
+// BasisProduct returns dimensionless s,k with e_i*e_j=s*e_k, k=i xor j; InvalidInput checks i then j.
 func BasisProduct(sig *Signature, i, j int) (int8, int, error) {
 	for n, v := range []int{i, j} {
 		if v < 0 || v >= sig.Dim() {
@@ -19,7 +18,7 @@ func sign(sig *Signature, x, y int) int8 {
 		x, y = x&(h-1), y&(h-1)
 		if xh {
 			if yh {
-				s *= sig.gamma(k)
+				s *= sig.gammas[k-1]
 			}
 			if y != 0 {
 				s = -s
@@ -56,8 +55,7 @@ func Mul[T int64 | float32 | float64](sig *Signature, a, b, out []T) error {
 	return nil
 }
 
-// Conj computes a*=(a_0,-a_1,...), dimensionless; InvalidInput checks a then out.
-// Negation overflow returns NoValue; output suffix is preserved.
+// Conj computes dimensionless a*=(a_0,-a_1,...); InvalidInput checks a,out, and negation overflow gives NoValue.
 func Conj[T int64 | float32 | float64](sig *Signature, a, out []T) error {
 	if e := checkCD(sig, out, a); e != nil {
 		return e
@@ -81,7 +79,12 @@ func Norm[T int64 | float32 | float64](sig *Signature, a []T) (T, error) {
 	}
 	var acc T
 	for i, v := range a {
-		w := sig.weight(i)
+		w := int8(1)
+		for k, g := range sig.gammas {
+			if i&(1<<k) != 0 {
+				w *= -g
+			}
+		}
 		if w != 0 {
 			n, e := signedProduct(acc, w, v, v)
 			if e != nil {
