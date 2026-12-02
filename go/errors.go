@@ -9,7 +9,7 @@ var ErrInvalidInput = errors.New("invalid input")
 var ErrNoValue = errors.New("no value")
 
 // InvalidInputError describes an invalid argument.
-type InvalidInputError struct { Name, Reason string }
+type InvalidInputError struct{ Name, Reason string }
 
 func (e *InvalidInputError) Error() string { return "invalid input " + e.Name + ": " + e.Reason }
 
@@ -17,7 +17,7 @@ func (e *InvalidInputError) Error() string { return "invalid input " + e.Name + 
 func (e *InvalidInputError) Is(target error) bool { return target == ErrInvalidInput }
 
 // NoValueError describes a missing or unrepresentable result.
-type NoValueError struct { Reason string }
+type NoValueError struct{ Reason string }
 
 func (e *NoValueError) Error() string { return "no value: " + e.Reason }
 
