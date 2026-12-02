@@ -293,7 +293,11 @@ pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(
 }
 
 fn element_trig<T: Float>(
-    sig: &Signature, a: &[T], out: &mut [T], hyper: bool, odd: bool,
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+    hyper: bool,
+    odd: bool,
 ) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -303,11 +307,22 @@ fn element_trig<T: Float>(
     } else {
         (finite(r.sin())?, finite(r.cos())?)
     };
-    let (real, derivative) = if odd { (sr, cr) } else if hyper {
+    let (real, derivative) = if odd {
+        (sr, cr)
+    } else if hyper {
         (cr, sr)
-    } else { (cr, fit(sr.checked_neg())?) };
-    let m = a.iter().skip(1).fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
-    let q = if m > T::ZERO { vector_norm(sig, a, m.exponent())? } else { T::ZERO };
+    } else {
+        (cr, fit(sr.checked_neg())?)
+    };
+    let m = a
+        .iter()
+        .skip(1)
+        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
+    let q = if m > T::ZERO {
+        vector_norm(sig, a, m.exponent())?
+    } else {
+        T::ZERO
+    };
     let (c, s) = if q > T::ZERO || q < T::ZERO {
         let t = finite(q.abs().sqrt().scale2(m.exponent()))?;
         if (q > T::ZERO) != hyper {
@@ -315,10 +330,15 @@ fn element_trig<T: Float>(
         } else {
             (finite(t.cos())?, finite(t.sin() / t)?)
         }
-    } else { (T::ONE, T::ONE) };
+    } else {
+        (T::ONE, T::ONE)
+    };
     for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
-        *dst = if i == 0 { fit(real.checked_mul(c))? }
-            else { fit(derivative.checked_mul(fit(s.checked_mul(x))?))? };
+        *dst = if i == 0 {
+            fit(real.checked_mul(c))?
+        } else {
+            fit(derivative.checked_mul(fit(s.checked_mul(x))?))?
+        };
     }
     Ok(())
 }
