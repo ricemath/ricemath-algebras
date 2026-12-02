@@ -48,15 +48,12 @@
 //! `split_complex_near_null`. The principal value: for `qs > 0` the angle `atan2(t, r)` is in
 //! `[0, pi]`; a negative real (`v = 0`, `r < 0`) is `NoValue` (no unique logarithm).
 
-//! Element sin/cos/sinh/cosh follow by separating even and odd powers of v.
-//! Let H denote sinh/cosh and F denote sin/cos. For F, q > 0 uses
-//! (C,S)=(cosh(t),sinh(t)/t), q < 0 uses (cos(t),sin(t)/t).
-//! For H these branches exchange places; t=sqrt(abs(qs)).scale2(e),
-//! with qs accumulated in the same scaled ascending order as exp above.
-//! At qs=0 (including v=0), C=S=1: the result is f(r)+f'(r)v.
-//! Evaluate r's sine/cosine (or sinh/cosh), then C,S, then
-//! `out_0=f(r)*C` and `out_i=f'(r)*(S*v_i)`, checking each step.
-//! For cos the derivative is -sin(r); for cosh it is sinh(r).
+//! Separating even/odd powers gives element sin/cos: for q>0,
+//! `(C,S)=(cosh(t),sinh(t)/t)`; for q<0, `(cos(t),sin(t)/t)`.
+//! Element sinh/cosh exchange these branches. Accumulate qs as exp above;
+//! `t=sqrt(abs(qs)).scale2(e)`. At qs=0 use C=S=1, giving `f(r)+f'(r)v`.
+//! Order: evaluate f(r), f'(r), C,S, then `out_0=f(r)*C`, `out_i=f'(r)*(S*v_i)`.
+//! Check each step; the derivatives of cos and cosh are -sin and sinh respectively.
 
 use crate::error::{check_element, check_out, fit, invalid, no_value, overflow};
 use crate::{Error, Float, MAX_DIM, Signature};
@@ -345,11 +342,7 @@ fn element_trig<T: Float>(
 /// # Errors
 /// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
-/// ```
-/// let mut out = [0.0_f64; 2];
-/// ricemath_algebras::exp_log::sin(&ricemath_algebras::Signature::DUAL,
-///     &[0.3, 0.2], &mut out).unwrap();
-/// ```
+/// A dual input `[r, v]` gives `[sin(r), cos(r)*v]`.
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -362,11 +355,7 @@ pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// # Errors
 /// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
-/// ```
-/// let mut out = [0.0_f64; 2];
-/// ricemath_algebras::exp_log::cos(&ricemath_algebras::Signature::DUAL,
-///     &[0.3, 0.2], &mut out).unwrap();
-/// ```
+/// A dual input `[r, v]` gives `[cos(r), -sin(r)*v]`.
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -379,11 +368,7 @@ pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// # Errors
 /// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
-/// ```
-/// let mut out = [0.0_f64; 2];
-/// ricemath_algebras::exp_log::sinh(&ricemath_algebras::Signature::DUAL,
-///     &[0.3, 0.2], &mut out).unwrap();
-/// ```
+/// A dual input `[r, v]` gives `[sinh(r), cosh(r)*v]`.
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -396,11 +381,7 @@ pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 /// # Errors
 /// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
 /// # Examples
-/// ```
-/// let mut out = [0.0_f64; 2];
-/// ricemath_algebras::exp_log::cosh(&ricemath_algebras::Signature::DUAL,
-///     &[0.3, 0.2], &mut out).unwrap();
-/// ```
+/// A dual input `[r, v]` gives `[cosh(r), sinh(r)*v]`.
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {

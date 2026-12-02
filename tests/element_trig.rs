@@ -13,12 +13,11 @@ fn call<T: Float>(f: &str, sig: &Signature, a: &[T], out: &mut [T]) -> Result<()
 }
 fn real<T: Float>() {
     let r = T::from_f64(0.3);
-    for (f, want) in [
-        ("sin", r.sin()),
-        ("cos", r.cos()),
-        ("sinh", r.sinh()),
-        ("cosh", r.cosh()),
-    ] {
+    for (f, want) in
+        ["sin", "cos", "sinh", "cosh"]
+            .into_iter()
+            .zip([r.sin(), r.cos(), r.sinh(), r.cosh()])
+    {
         let mut out = [T::ZERO; 2];
         call(f, &Signature::COMPLEX, &[r, T::ZERO], &mut out).unwrap();
         assert_eq!(out[0].to_f64().to_bits(), want.to_f64().to_bits());
@@ -35,7 +34,7 @@ fn replay<T: Float>(text: &str) {
         let mut out = vec![T::from_f64(9.0); if r[1] == "out" { 1 } else { sig.dim() + 1 }];
         match call(r[0], &sig, &a, &mut out) {
             Err(Error::InvalidInput { name, .. }) => {
-                assert_eq!(r[4], format!("InvalidInput:{name}"))
+                assert_eq!(r[4], format!("InvalidInput:{name}"));
             }
             Err(Error::NoValue { .. }) => assert_eq!(r[4], "NoValue"),
             Err(e) => panic!("{e}"),
@@ -71,11 +70,11 @@ fn identities<T: Float>(sig: &Signature, a: &[T]) {
         call(cosine, sig, a, &mut c).unwrap();
         mul(sig, &s, &s, &mut ss).unwrap();
         mul(sig, &c, &c, &mut cc).unwrap();
-        let scale = s
+        let magnitude = s
             .iter()
             .chain(&c)
-            .fold(1.0, |sum, v| sum + v.to_f64().abs())
-            .powi(2);
+            .fold(1.0, |sum, v| sum + v.to_f64().abs());
+        let scale = magnitude * magnitude;
         for i in 0..n {
             let want = if i == 0 { 1.0 } else { 0.0 };
             let error = (cc[i].to_f64() + sign * ss[i].to_f64() - want).abs();
