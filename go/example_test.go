@@ -17,6 +17,7 @@ func ExampleBasisProduct() {
 	}
 	fmt.Printf("e0 * e0 = %d e%d\n", sign, index)
 	// docs:end
+
 	// Output:
 	// e0 * e0 = 1 e0
 }
@@ -69,6 +70,7 @@ func Example_errors() {
 		fmt.Printf("argument: %s\nreason: %s\n", invalid.Name, invalid.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: i
