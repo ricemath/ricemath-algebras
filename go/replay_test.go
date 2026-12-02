@@ -115,12 +115,13 @@ func arr[T any](v []T, n int) []T {
 }
 
 func wide(v []int64) []*big.Int {
-	a := []*big.Int{}
+	a := make([]*big.Int, 0, len(v))
 	for _, n := range v {
 		a = append(a, big.NewInt(n))
 	}
 	return a
 }
+
 func flag(b bool) []*big.Int {
 	if b {
 		return small(1)
@@ -161,7 +162,7 @@ func boundOf(scales []float64, i int, k, epsilon float64) float64 {
 	return k * epsilon * scales[i]
 }
 
-func close[T float32 | float64](a, b T, k float64) bool {
+func closeValue[T float32 | float64](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
@@ -271,7 +272,7 @@ func TestReplayGuardsAndHelpers(t *testing.T) {
 	replayExact(c, "absent", cdCall[int64]("norm"))
 	scalarRequire(t, len(c.failures) == 1, c)
 	scalarRequire(t, within(num("1.5"), 2) && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "bounds")
-	scalarRequire(t, math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && close(1.0, 1.0, 0), "floats")
+	scalarRequire(t, math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && closeValue(1.0, 1.0, 0), "floats")
 	scalarRequire(t, len(nums("-"))+len(exact("-"))+len(intArgs("-"))+len(floatArgs[float32]("-")) == 0, "absent")
 	scalarRequire(t, reflect.DeepEqual(arr([]int{1, 2}, 2), []int{1, 2}) && reflect.DeepEqual(flag(true), small(1)) && reflect.DeepEqual(flag(false), small(0)), "conversion")
 	s := sig("2:-1,-1")
