@@ -496,7 +496,14 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
         let q = quot(t, fit(T::ONE.checked_add(h))?)?;
         real(fit(t.checked_add(scale(t, q)?))?.ln_1p())?
     };
-    pair(if a < T::ZERO { fit(v.checked_neg())? } else { v }, quot(b, h)?)
+    pair(
+        if a < T::ZERO {
+            fit(v.checked_neg())?
+        } else {
+            v
+        },
+        quot(b, h)?,
+    )
 }
 
 /// Inverse hyperbolic cosine, with derivative `b/sqrt(a*a-1)`.
@@ -518,7 +525,10 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (v, d) = if a > quot(T::ONE, T::EPSILON.sqrt())? {
         let s = quot(T::ONE, a)?;
         let r = circular_root(s)?;
-        (fit(real(a.ln())?.checked_add(real(T::TWO.ln())?))?, quot(quot(b, a)?, r)?)
+        (
+            fit(real(a.ln())?.checked_add(real(T::TWO.ln())?))?,
+            quot(quot(b, a)?, r)?,
+        )
     } else {
         let u = fit(a.checked_sub(T::ONE))?;
         let r = scale(u.sqrt(), fit(a.checked_add(T::ONE))?.sqrt())?;
@@ -544,7 +554,10 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let t = a.abs();
     positive(fit(T::ONE.checked_sub(t))?)?;
-    let d = quot(quot(b, fit(T::ONE.checked_add(t))?)?, fit(T::ONE.checked_sub(t))?)?;
+    let d = quot(
+        quot(b, fit(T::ONE.checked_add(t))?)?,
+        fit(T::ONE.checked_sub(t))?,
+    )?;
     pair(real(a.atanh())?, d)
 }
 
