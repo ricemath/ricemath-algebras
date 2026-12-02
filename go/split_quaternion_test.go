@@ -27,8 +27,8 @@ func quaternionReplay[T float32 | float64](t *testing.T) {
 	}
 	for i := range 4 {
 		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-			max := (FloatArithmetic[T]{}).Max()
-			q := [4]T{max, max, max, max}
+			maxValue := (FloatArithmetic[T]{}).Max()
+			q := [4]T{maxValue, maxValue, maxValue, maxValue}
 			q[i] = T(bad)
 			_, e := SplitQuaternionToMatrix(q)
 			scalarRequire(t, errorOK("InvalidInput:q", e), e)
@@ -38,8 +38,8 @@ func quaternionReplay[T float32 | float64](t *testing.T) {
 			scalarRequire(t, errorOK("InvalidInput:q", e), e)
 		}
 	}
-	max := (FloatArithmetic[T]{}).Max()
-	_, e := SplitQuaternionFromMatrix([4]T{max, 0, 0, max})
+	maxValue := (FloatArithmetic[T]{}).Max()
+	_, e := SplitQuaternionFromMatrix([4]T{maxValue, 0, 0, maxValue})
 	scalarRequire(t, errorOK("NoValue", e), e)
 }
 
@@ -105,7 +105,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"cd", "division", "dual", "exp_log", "matrix", "properties", "split_complex", "split_quaternion"} {
-		source := strings.SplitN(string(must(os.ReadFile(filepath.Join("..", "src", module+".rs")))), "#[cfg(test)]", 2)[0]
+		source := strings.SplitN(string(must(os.ReadFile(filepath.Clean(filepath.Join("..", "src", module+".rs"))))), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true
 		}
