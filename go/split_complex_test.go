@@ -18,9 +18,9 @@ func splitFunctions[T float32 | float64]() []splitFunction[T] {
 		{"split_from_polar", func(z [2]T) ([2]T, error) { return SplitFromPolar(z[0], z[1]) }, 12, 3},
 		{"to_null_basis", ToNullBasis[T], 6, 2},
 		{"from_null_basis", FromNullBasis[T], 7, 1},
-		{"split_sqrt", SplitSqrt[T], 0, 0},
-		{"split_sin", SplitSin[T], 0, 0},
-		{"split_cos", SplitCos[T], 0, 0},
+		{"split_sqrt", SplitSqrt[T], 12, 5},
+		{"split_sin", SplitSin[T], 8, 2},
+		{"split_cos", SplitCos[T], 8, 2},
 	}
 }
 
@@ -42,7 +42,7 @@ func splitReplay[T float32 | float64](t *testing.T) {
 		file = "split_functions_f32.tsv"
 	}
 	for _, f := range splitFunctions[T]()[4:] {
-		replay(t, "../data/"+file, f.name, eps[T](), floatArgs[T], func(_ *Signature, a [][]T) ([]T, error) {
+		r := replay(t, "../data/"+file, f.name, eps[T](), floatArgs[T], func(_ *Signature, a [][]T) ([]T, error) {
 			z := [2]T(a[0])
 			y, e := f.call(z)
 			if e == nil {
@@ -50,6 +50,7 @@ func splitReplay[T float32 | float64](t *testing.T) {
 			}
 			return y[:], e
 		}, checkValues[T])
+		scalarRequire(t, r.Rows == f.rows && r.ErrorRows == f.errors, r)
 	}
 }
 
