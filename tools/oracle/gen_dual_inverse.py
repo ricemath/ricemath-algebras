@@ -5,7 +5,9 @@ import pathlib
 import platform
 from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
+
 import numpy as np
+
 mp = import_module("mpmath")
 try:
     SYMPY_VERSION = version("sympy")
