@@ -27,10 +27,7 @@ func SignatureStandard(levels int) (*Signature, error) {
 	if levels < 0 || levels > 6 {
 		return nil, &InvalidInputError{Name: "levels", Reason: "at most MAX_LEVELS (6)"}
 	}
-	var g [6]int8
-	for i := 0; i < levels; i++ {
-		g[i] = -1
-	}
+	g := [6]int8{-1, -1, -1, -1, -1, -1}
 	return NewSignature(g[:levels])
 }
 
