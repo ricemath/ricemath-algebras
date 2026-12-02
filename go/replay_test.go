@@ -157,15 +157,43 @@ func (c *replayCapture) Errorf(s string, a ...any) {
 }
 func (*replayCapture) Logf(string, ...any) {}
 func TestReplayGuardsAndHelpers(t *testing.T) {
-	c := &replayCapture{}
-	replayFloat(c, "norm", func(s *Signature, a [][]float64) ([]float64, error) {
-		v, e := Norm(s, a[0])
-		return []float64{v * (1 + 1e-6)}, e
-	})
-	scalarRequire(t, len(c.failures) == 1 && strings.HasPrefix(c.failures[0], "failed rows"), c.failures)
-	c = &replayCapture{}
-	replayExact(c, "absent", exactCDCall("norm"))
-	scalarRequire(t, len(c.failures) == 1, c)
+	for i, run := range []func(*replayCapture){
+		func(c *replayCapture) {
+			replayFloat(c, "norm", func(s *Signature, a [][]float64) ([]float64, error) {
+				v, e := Norm(s, a[0])
+				return []float64{v * (1 + 1e-6)}, e
+			})
+		},
+		func(c *replayCapture) {
+			replayFloat(c, "norm", func(s *Signature, a [][]float32) ([]float32, error) {
+				v, e := Norm(s, a[0])
+				return []float32{v * (1 + 1e-3)}, e
+			})
+		},
+		func(c *replayCapture) {
+			replayExact(c, "basis_product", func(s *Signature, a [][]int64) ([]*big.Int, error) {
+				y, e := exactCDCall("basis_product")(s, a)
+				if e == nil {
+					y[0].Add(y[0], big.NewInt(1))
+				}
+				return y, e
+			})
+		},
+		func(c *replayCapture) {
+			replayExact(c, "basis_product", func(s *Signature, a [][]int64) ([]*big.Int, error) {
+				y, e := exactCDCall("basis_product")(s, a)
+				if e != nil {
+					e = &InvalidInputError{Name: "wrong"}
+				}
+				return y, e
+			})
+		},
+		func(c *replayCapture) { replayExact(c, "absent", exactCDCall("norm")) },
+	} {
+		c := &replayCapture{}
+		run(c)
+		scalarRequire(t, len(c.failures) == 1 && strings.HasPrefix(c.failures[0], "failed rows"), fmt.Sprintf("guard %d: %v", i, c.failures))
+	}
 }
 
 func TestReplayCallHelpers(t *testing.T) {
