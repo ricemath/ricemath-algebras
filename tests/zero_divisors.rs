@@ -15,7 +15,12 @@ fn oracle_rows() {
             let mut out = [[0_i8; 6]; 4];
             let count = two_term_zero_divisors(&s, &mut out);
             let mut values = vec![i128::try_from(count).unwrap()];
-            values.extend(out.iter().take(count.min(4)).flatten().map(|&x| i128::from(x)));
+            values.extend(
+                out.iter()
+                    .take(count.min(4))
+                    .flatten()
+                    .map(|&x| i128::from(x)),
+            );
             Ok(values)
         } else {
             is_zero_divisor_pair(&s, &args[0], &args[1]).map(common::flag)
@@ -28,7 +33,9 @@ fn oracle_rows() {
                     assert_eq!(values, common::exact(&row[table.col(column)]), "{row:?}");
                 }
             }
-            Err(Error::InvalidInput { name, .. }) => assert_eq!(*error, format!("InvalidInput:{name}")),
+            Err(Error::InvalidInput { name, .. }) => {
+                assert_eq!(*error, format!("InvalidInput:{name}"))
+            }
             Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
             Err(e) => panic!("unexpected error: {e}"),
         }
@@ -49,11 +56,20 @@ fn elements(s: &Signature, tuple: [i8; 6]) -> (Vec<i64>, Vec<i64>) {
 
 #[test]
 fn search_counts_and_every_tuple() {
-    for s in [Signature::REAL, Signature::COMPLEX, Signature::QUATERNION, Signature::OCTONION] {
+    for s in [
+        Signature::REAL,
+        Signature::COMPLEX,
+        Signature::QUATERNION,
+        Signature::OCTONION,
+    ] {
         assert_eq!(two_term_zero_divisors(&s, &mut []), 0);
     }
     let mut previous = 0;
-    for s in [Signature::SPLIT_COMPLEX, Signature::SEDENION, Signature::standard(5).unwrap()] {
+    for s in [
+        Signature::SPLIT_COMPLEX,
+        Signature::SEDENION,
+        Signature::standard(5).unwrap(),
+    ] {
         let count = two_term_zero_divisors(&s, &mut []);
         assert!(count > 0 && count >= previous);
         previous = count;
@@ -77,12 +93,29 @@ fn float_pairs<T: Float>() {
     let s = Signature::SPLIT_COMPLEX;
     let one = T::ONE;
     let minus = -one;
-    assert_eq!(is_zero_divisor_pair(&s, &[one, one], &[one, minus]), Ok(true));
-    assert_eq!(is_zero_divisor_pair(&s, &[one, one], &[one, one]), Ok(false));
-    assert_eq!(is_zero_divisor_pair(&s, &[T::ZERO; 2], &[one, minus]), Ok(false));
-    assert!(matches!(is_zero_divisor_pair(&s, &[T::MAX; 2], &[T::MAX; 2]), Err(Error::NoValue { .. })));
-    for (a, b, expected) in [([T::from_f64(f64::NAN), one], [one; 2], "a"), ([one; 2], [one, T::from_f64(f64::INFINITY)], "b")] {
-        assert!(matches!(is_zero_divisor_pair(&s, &a, &b), Err(Error::InvalidInput { name, .. }) if name == expected));
+    assert_eq!(
+        is_zero_divisor_pair(&s, &[one, one], &[one, minus]),
+        Ok(true)
+    );
+    assert_eq!(
+        is_zero_divisor_pair(&s, &[one, one], &[one, one]),
+        Ok(false)
+    );
+    assert_eq!(
+        is_zero_divisor_pair(&s, &[T::ZERO; 2], &[one, minus]),
+        Ok(false)
+    );
+    assert!(matches!(
+        is_zero_divisor_pair(&s, &[T::MAX; 2], &[T::MAX; 2]),
+        Err(Error::NoValue { .. })
+    ));
+    for (a, b, expected) in [
+        ([T::from_f64(f64::NAN), one], [one; 2], "a"),
+        ([one; 2], [one, T::from_f64(f64::INFINITY)], "b"),
+    ] {
+        assert!(
+            matches!(is_zero_divisor_pair(&s, &a, &b), Err(Error::InvalidInput { name, .. }) if name == expected)
+        );
     }
 }
 
