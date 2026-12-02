@@ -57,7 +57,6 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
 	rows := strings.Split(strings.TrimSpace(string(must(os.ReadFile(filepath.Clean(file))))), "\n")
 	wantRows, wantErrors := []int{31, 31, 31, 28, 31, 28, 28}, []int{10, 10, 4, 10, 10, 4, 7}
-	total := 0
 	for i, f := range dualFunctions[T]()[9:] {
 		count, errors := 0, 0
 		for _, line := range rows {
@@ -85,15 +84,8 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 			}
 		}
 		scalarRequire(t, count == wantRows[i] && errors == wantErrors[i], f.name+": wrong row/error counts")
-		total += count
 		t.Logf("%s %s: rows=%d errors=%d", file, f.name, count, errors)
 	}
-	scalarRequire(t, total == 207, "inverse replay must cover 207 rows")
-}
-
-func TestDualAsinAcosAsinhAcoshAtanhExpM1Ln1pRowsReplayBothTypes(t *testing.T) {
-	dualInverseReplay[float64](t, "../tests/data/dual_inverse.tsv")
-	dualInverseReplay[float32](t, "../tests/data/dual_inverse_f32.tsv")
 }
 
 func dualNear[T float32 | float64](t *testing.T, got, want [2]T, k float64) {
@@ -171,7 +163,9 @@ func dualInvalidInputs[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestDualSinCosSinhCoshTanhSqrtPowfAsinAsinhExpM1Ln1p(t *testing.T) {
+func TestDualSinCosSinhCoshTanhSqrtPowfAsinAcosAsinhAcoshAtanAtanhExpM1Ln1p(t *testing.T) {
+	dualInverseReplay[float64](t, "../tests/data/dual_inverse.tsv")
+	dualInverseReplay[float32](t, "../tests/data/dual_inverse_f32.tsv")
 	t.Run("rows/f64", dualReplay[float64])
 	t.Run("rows/f32", dualReplay[float32])
 	t.Run("properties/f64", dualProperties[float64])

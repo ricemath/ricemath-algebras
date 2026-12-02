@@ -1,7 +1,6 @@
 package algebras
 
-// dualEval retains the first error while evaluating the Rust operation sequence.
-// Every arithmetic result rounds to T before it is checked or used again.
+// dualEval retains the first error; each arithmetic result rounds to T before checking or reuse.
 type dualEval[T float32 | float64] struct {
 	FloatArithmetic[T]
 	err error
