@@ -12,17 +12,15 @@ fn functions<T: Float>() -> [Function<T>; 7] {
     [asin, acos, asinh, acosh, atanh, expm1, log1p]
 }
 fn replay<T: Float>(text: &str) {
-    let names: Vec<_> = "asin acos asinh acosh atanh exp_m1 ln_1p"
-        .split_whitespace()
-        .collect();
     let mut counts = [0; 7];
     let mut errors = [0; 7];
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
         let [name, case, _, args, error, oracle, scales, k, second] = common::arr(&fields);
-        let index = names
-            .iter()
-            .position(|n| *n == name.strip_prefix("dual_").unwrap())
+        let key = name.strip_prefix("dual_").unwrap();
+        let index = "asin acos asinh acosh atanh exp_m1 ln_1p"
+            .split_whitespace()
+            .position(|n| n == key)
             .unwrap();
         counts[index] += 1;
         let parse = |s: &str| -> Vec<T> {
@@ -31,32 +29,28 @@ fn replay<T: Float>(text: &str) {
                 .collect()
         };
         let result = functions::<T>()[index](&common::arr(&parse(args)));
-        match error {
-            "-" => {
-                let got = result.unwrap();
-                let bound: f64 = k.parse().unwrap();
-                for ((g, o), s) in got.into_iter().zip(parse(oracle)).zip(parse(scales)) {
-                    assert!(
-                        common::within(
-                            (g.to_f64() - o.to_f64()).abs(),
-                            bound * T::EPSILON.to_f64() * s.to_f64()
-                        ),
-                        "{name} {case}: {g:?} {o:?}"
-                    );
-                }
-                for (o, x) in parse(oracle).into_iter().zip(parse(second)) {
-                    assert!(common::close(o, x, 16.0));
-                }
+        if error == "-" {
+            let got = result.unwrap();
+            let bound: f64 = k.parse().unwrap();
+            for ((g, o), s) in got.into_iter().zip(parse(oracle)).zip(parse(scales)) {
+                assert!(
+                    common::within(
+                        (g.to_f64() - o.to_f64()).abs(),
+                        bound * T::EPSILON.to_f64() * s.to_f64()
+                    ),
+                    "{name} {case}: {g:?} {o:?}"
+                );
             }
-            "NoValue" => {
-                errors[index] += 1;
-                assert!(matches!(result, Err(Error::NoValue { .. })));
+            for (o, x) in parse(oracle).into_iter().zip(parse(second)) {
+                assert!(common::close(o, x, 16.0));
             }
-            "InvalidInput:x" => {
-                errors[index] += 1;
-                assert!(matches!(result, Err(Error::InvalidInput { name: "x", .. })));
-            }
-            _ => panic!("unknown error"),
+        } else {
+            errors[index] += 1;
+            assert!(matches!(
+                (error, result),
+                ("NoValue", Err(Error::NoValue { .. }))
+                    | ("InvalidInput:x", Err(Error::InvalidInput { name: "x", .. }))
+            ));
         }
     }
     assert_eq!(counts, [31, 31, 31, 28, 31, 28, 28]);
@@ -84,7 +78,7 @@ fn properties<T: Float>() {
             }
         }
     }
-    for a in [1e-8, 0.5, 0.75] {
+    for a in [0.0, 1e-8, 0.5, 0.75] {
         for f in [asin::<T>, asinh::<T>] {
             let [p, dp] = f(&[T::from_f64(a), T::ONE]).unwrap();
             let [n, dn] = f(&[T::from_f64(-a), T::ONE]).unwrap();
