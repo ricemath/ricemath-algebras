@@ -107,7 +107,7 @@ def main() -> None:
                     worst = max(float(abs(mp.mpf(float(y)) - o) / (float(info.eps) * scale))
                                 for y, o, scale in zip(mirror, oracle, scales, strict=True))
                     k = 2**math.ceil(math.log2(max(16, 8 * worst)))
-                    fields = [";".join(repr(float(v)) for v in values)
+                    fields = [";".join(map(repr, map(float, values)))
                               for values in (oracle, scales, x)]
                     lines.append("\t".join([*prefix, "-", *fields[:2], str(k), fields[2]]))
             text = "\n".join(lines) + "\n"
