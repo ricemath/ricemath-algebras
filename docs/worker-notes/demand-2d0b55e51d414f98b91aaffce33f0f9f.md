@@ -8,3 +8,5 @@ The shared product evaluator removes 80 implementation lines and passes the focu
 I am consolidating duplicate validation checks and replay dispatch without omitting property tests.
 Focused race tests still pass after consolidating validation; golangci-lint reports zero issues.
 All fixture and property tests remain; shorter API comments retain formulas, units and errors.
+The gate passed the Rust checks but stopped because staticcheck cannot write its default cache; the retry uses a temporary cache directory.
+Further test consolidation retains all assertions and brings the two Go files below 400 lines.

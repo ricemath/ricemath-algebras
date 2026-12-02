@@ -22,10 +22,7 @@ func bracketCall[T int64 | float32 | float64](name string, s *Signature, a [][]T
 
 func TestCommutatorAssociatorMoufangExactRowsReplay(t *testing.T) {
 	for i, name := range []string{"commutator", "associator", "moufang_left", "moufang_right", "moufang_middle"} {
-		file := "exact.tsv"
-		if i >= 2 {
-			file = "../data/moufang.tsv"
-		}
+		file := map[bool]string{false: "exact.tsv", true: "../data/moufang.tsv"}[i >= 2]
 		r := replay(t, file, name, 0, intArgs, func(s *Signature, a [][]int64) ([]*big.Int, error) {
 			y, e := bracketCall(name, s, a)
 			return wide(y), e
@@ -53,9 +50,11 @@ func divisionFloatReplay[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestInverseDivRightDivLeftCommutatorAssociatorFloatRowsReplay(t *testing.T) {
+func TestInverseDivRightDivLeftCommutatorAssociatorFloatReplayAndIdentities(t *testing.T) {
 	divisionFloatReplay[float64](t)
 	divisionFloatReplay[float32](t)
+	inverseIdentities[float32](t)
+	inverseIdentities[float64](t)
 }
 
 func divisionElement[T float32 | float64](n, seed int) []T {
@@ -97,11 +96,6 @@ func inverseIdentities[T float32 | float64](t *testing.T) {
 			}
 		}
 	}
-}
-
-func TestInverseDivRightDivLeftIdentities(t *testing.T) {
-	inverseIdentities[float32](t)
-	inverseIdentities[float64](t)
 }
 
 func TestCommutatorAssociatorBracketIdentities(t *testing.T) {
@@ -200,8 +194,7 @@ func TestMoufangLeftMoufangRightMoufangMiddleAlternativeSignaturesGiveZero(t *te
 		for i := 0; i < 20; i++ {
 			a := moufangTriple(&state, s.Dim(), func(v int64) int64 { return v })
 			for _, f := range moufangFunctions[int64]() {
-				y := must(ternary(s, a[0], a[1], a[2], f))
-				scalarRequire(t, reflect.DeepEqual(y, make([]int64, s.Dim())), y)
+				scalarRequire(t, reflect.DeepEqual(must(ternary(s, a[0], a[1], a[2], f)), make([]int64, s.Dim())), s)
 			}
 		}
 	}
@@ -212,8 +205,7 @@ func TestMoufangLeftMoufangRightMoufangMiddleFloat64OfIntegersEqualsInt64(t *tes
 	scalarRequire(t, len(signatures) >= 12, "nonalternative signatures")
 	for _, s := range signatures[:12] {
 		a := moufangTriple(&state, s.Dim(), func(v int64) int64 { return v })
-		convert := func(v int64) float64 { return float64(v) }
-		b := mapped(a, func(v []int64) []float64 { return mapped(v, convert) })
+		b := mapped(a, func(v []int64) []float64 { return mapped(v, func(x int64) float64 { return float64(x) }) })
 		for i, fi := range moufangFunctions[int64]() {
 			ff := moufangFunctions[float64]()[i]
 			y := must(ternary(s, a[0], a[1], a[2], fi))
