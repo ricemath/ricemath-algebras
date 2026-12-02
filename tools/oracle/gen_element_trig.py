@@ -74,7 +74,7 @@ def generate(dtype: type, date: str) -> list[str]:
              "function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
     for fn in ("sin", "cos", "sinh", "cosh"):
         for label, g, raw in cases:
-            if fn != "sin" and label in {"small", "nan", "length", "out"}:
+            if fn != "sin" and label in {"small", "null", "nan", "length", "out"}:
                 continue
             a = [dtype(v) for v in raw]
             prefix = [fn, label, f"{len(g)}:" + ",".join(map(str, g)),
