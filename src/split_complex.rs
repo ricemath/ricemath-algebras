@@ -268,7 +268,10 @@ pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[a, b] = z;
-    Ok([fit(a.sin().checked_mul(b.cos()))?, fit(a.cos().checked_mul(b.sin()))?])
+    Ok([
+        fit(a.sin().checked_mul(b.cos()))?,
+        fit(a.cos().checked_mul(b.sin()))?,
+    ])
 }
 
 /// Returns the split-complex cosine using products of real trigonometric functions.
@@ -293,5 +296,8 @@ pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[a, b] = z;
-    Ok([fit(a.cos().checked_mul(b.cos()))?, fit(fit(a.sin().checked_mul(b.sin()))?.checked_neg())?])
+    Ok([
+        fit(a.cos().checked_mul(b.cos()))?,
+        fit(fit(a.sin().checked_mul(b.sin()))?.checked_neg())?,
+    ])
 }
