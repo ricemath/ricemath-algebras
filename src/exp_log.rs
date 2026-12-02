@@ -55,7 +55,7 @@
 //! with qs accumulated in the same scaled ascending order as exp above.
 //! At qs=0 (including v=0), C=S=1: the result is f(r)+f'(r)v.
 //! Evaluate r's sine/cosine (or sinh/cosh), then C,S, then
-//! out_0=f(r)*C and out_i=f'(r)*(S*v_i), checking each step.
+//! `out_0=f(r)*C` and `out_i=f'(r)*(S*v_i)`, checking each step.
 //! For cos the derivative is -sin(r); for cosh it is sinh(r).
 
 use crate::error::{check_element, check_out, fit, invalid, no_value, overflow};
@@ -323,12 +323,12 @@ fn element_trig<T: Float>(
     } else {
         T::ZERO
     };
-    let (c, s) = if q > T::ZERO || q < T::ZERO {
+    let (c, s) = if q != T::ZERO {
         let t = finite(q.abs().sqrt().scale2(m.exponent()))?;
-        if (q > T::ZERO) != hyper {
-            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
-        } else {
+        if (q > T::ZERO) == hyper {
             (finite(t.cos())?, finite(t.sin() / t)?)
+        } else {
+            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
         }
     } else {
         (T::ONE, T::ONE)
