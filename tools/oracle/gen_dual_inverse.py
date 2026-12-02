@@ -5,15 +5,12 @@ import pathlib
 import platform
 from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
-
 import numpy as np
-
 mp = import_module("mpmath")
 try:
     SYMPY_VERSION = version("sympy")
 except PackageNotFoundError:
     SYMPY_VERSION = "not-installed (not used)"
-
 
 def mirror(fn: str, a: np.floating, b: np.floating) -> list[np.floating]:
     """Evaluate the Rust operation order in the target numpy type."""
@@ -39,7 +36,6 @@ def mirror(fn: str, a: np.floating, b: np.floating) -> list[np.floating]:
         return [np.arctanh(a), (b / (one + t)) / (one - t)]
     return [np.expm1(a), b * np.exp(a)] if fn == "expm1" else [np.log1p(a), b / (one + a)]
 
-
 def oracle(fn: str, a: object, b: object) -> tuple[list[object], list[object]]:
     """Compare closed derivatives with independent mpmath numerical differentiation."""
     f = getattr(mp, fn)
@@ -53,7 +49,6 @@ def oracle(fn: str, a: object, b: object) -> tuple[list[object], list[object]]:
         msg = f"O/X disagreement: {fn} {a} {b}"
         raise ValueError(msg)
     return o, x
-
 
 def rows(dtype: type[np.floating], date: str) -> list[str]:
     """Make finite, boundary, large and invalid-input rows for one float type."""
@@ -95,11 +90,9 @@ def rows(dtype: type[np.floating], date: str) -> list[str]:
             lines.append("\t".join([*prefix, encode(o), encode(scales), str(k), encode(x)]))
     return lines
 
-
 def encode(vs: list[object]) -> str:
     """Serialize values computed by the independent oracle."""
     return ";".join(repr(float(v)) for v in vs)
-
 
 def main() -> None:
     """Write only the two assigned data files from independently checked values."""
@@ -111,7 +104,6 @@ def main() -> None:
             folder = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
             path = folder / f"dual_inverse{suffix}.tsv"
             path.write_text("\n".join(rows(dtype, args.date)) + "\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     main()

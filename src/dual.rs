@@ -434,14 +434,11 @@ fn circular_root<T: Float>(a: T) -> Result<T, Error> {
     positive(fit(T::ONE.checked_sub(a.abs()))?)?;
     real(scale(fit(T::ONE.checked_sub(a))?, fit(T::ONE.checked_add(a))?)?.sqrt())
 }
-
 /// Inverse sine in radians, with derivative `b/sqrt(1-a*a)`.
-///
 /// # Usage
 /// Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
-/// [`Error::InvalidInput`] `x` for nonfinite coefficients; [`Error::NoValue`] outside the
-/// stated domain or for a nonfinite intermediate or output, including singular zero-seed inputs.
+/// Nonfinite `x`: [`Error::InvalidInput`]; domain or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// assert!(ricemath_algebras::dual::dual_asin(&[0.5_f64, 1.0]).is_ok());
@@ -453,14 +450,11 @@ pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let r = circular_root(a)?;
     pair(real(a.atan2(r))?, quot(b, r)?)
 }
-
 /// Inverse cosine in radians, with derivative `-b/sqrt(1-a*a)`.
-///
 /// # Usage
 /// Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
-/// [`Error::InvalidInput`] `x` for nonfinite coefficients; [`Error::NoValue`] outside the
-/// stated domain or for a nonfinite intermediate or output, including singular zero-seed inputs.
+/// Nonfinite `x`: [`Error::InvalidInput`]; domain or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// assert!(ricemath_algebras::dual::dual_acos(&[0.5_f64, 1.0]).is_ok());
@@ -472,14 +466,11 @@ pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let r = circular_root(a)?;
     pair(real(r.atan2(a))?, fit(quot(b, r)?.checked_neg())?)
 }
-
 /// Inverse hyperbolic sine, with derivative `b/hypot(1,a)`.
-///
 /// # Usage
 /// Use `[a,b]` with any finite `a`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
-/// [`Error::InvalidInput`] `x` for nonfinite coefficients; [`Error::NoValue`] outside the
-/// stated domain or for a nonfinite intermediate or output, including singular zero-seed inputs.
+/// Nonfinite `x`: [`Error::InvalidInput`]; domain or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// assert!(ricemath_algebras::dual::dual_asinh(&[0.5_f64, 1.0]).is_ok());
@@ -505,14 +496,11 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
         quot(b, h)?,
     )
 }
-
 /// Inverse hyperbolic cosine, with derivative `b/sqrt(a*a-1)`.
-///
 /// # Usage
 /// Use `[a,b]` with `a > 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
-/// [`Error::InvalidInput`] `x` for nonfinite coefficients; [`Error::NoValue`] outside the
-/// stated domain or for a nonfinite intermediate or output, including singular zero-seed inputs.
+/// Nonfinite `x`: [`Error::InvalidInput`]; domain or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// assert!(ricemath_algebras::dual::dual_acosh(&[2.0_f64, 1.0]).is_ok());
@@ -536,14 +524,11 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     };
     pair(v, d)
 }
-
 /// Inverse hyperbolic tangent, with derivative `b/(1-a*a)`.
-///
 /// # Usage
 /// Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
-/// [`Error::InvalidInput`] `x` for nonfinite coefficients; [`Error::NoValue`] outside the
-/// stated domain or for a nonfinite intermediate or output, including singular zero-seed inputs.
+/// Nonfinite `x`: [`Error::InvalidInput`]; domain or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// assert!(ricemath_algebras::dual::dual_atanh(&[0.5_f64, 1.0]).is_ok());
@@ -560,14 +545,11 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     )?;
     pair(real(a.atanh())?, d)
 }
-
 /// Exponential minus one, accurate near zero, with derivative `b*exp(a)`.
-///
 /// # Usage
 /// Use `[a,b]` with any finite `a`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
-/// [`Error::InvalidInput`] `x` for nonfinite coefficients; [`Error::NoValue`] outside the
-/// stated domain or for a nonfinite intermediate or output, including singular zero-seed inputs.
+/// Nonfinite `x`: [`Error::InvalidInput`]; domain or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// assert!(ricemath_algebras::dual::dual_exp_m1(&[0.5_f64, 1.0]).is_ok());
@@ -578,14 +560,11 @@ pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.exp_m1())?, scale(b, real(a.exp())?)?)
 }
-
 /// Logarithm of one plus the input, with derivative `b/(1+a)`.
-///
 /// # Usage
 /// Use `[a,b]` with `a > -1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
-/// [`Error::InvalidInput`] `x` for nonfinite coefficients; [`Error::NoValue`] outside the
-/// stated domain or for a nonfinite intermediate or output, including singular zero-seed inputs.
+/// Nonfinite `x`: [`Error::InvalidInput`]; domain or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// assert!(ricemath_algebras::dual::dual_ln_1p(&[0.5_f64, 1.0]).is_ok());
