@@ -9,3 +9,5 @@ Base tests failed with undefined symbols for all eight APIs. Implemented scaled 
 Added all remaining Moufang property ports. They use independent fixture classifications instead of the not-yet-ported IsAlternative API, avoiding a dependency on another row. Formatting and focused checks are running.
 Focused race tests passed: 136 exact/Moufang rows and 682 floating rows, with Rust error names and bounds. Lint found zero issues. Full repository gate is running; remaining new classification-based property tests are included there.
 Gate fixture checks, formatting, clippy, lint and the standard Rust integration tests passed so far. No fixture, dependency, shared Go source or repository configuration changes were needed.
+All ten final focused race tests passed, including alternative signatures and float64/integer Moufang agreement; the longest test took 0.32 seconds. Rust normal and no_std gate suites passed. Waiting for Go gate checks and cross builds.
+Gate stopped at staticcheck because its default cache is outside the writable sandbox. All prior checks passed. Rerunning with XDG_CACHE_HOME under /tmp and no repository configuration changes.
