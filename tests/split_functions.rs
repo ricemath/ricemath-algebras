@@ -24,7 +24,41 @@ fn replay<T: Float>(file: &str) {
             "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{at}: {got:?}"),
             "-" => {
                 let y = got.unwrap_or_else(|e| panic!("{at}: {e}"));
-                identity(&r[0], z, y);
+                let name = r[0].as_str();
+                let mut square = [T::ZERO; 2];
+                cd::mul(&Signature::SPLIT_COMPLEX, &y, &y, &mut square).unwrap();
+                let mut want = z;
+                let mut scale = z[0].abs().to_f64() + z[1].abs().to_f64();
+                if name != "split_sqrt" {
+                    let other = if name == "split_sin" {
+                        split_cos(&z)
+                    } else {
+                        split_sin(&z)
+                    }
+                    .unwrap();
+                    let mut other_square = [T::ZERO; 2];
+                    cd::mul(&Signature::SPLIT_COMPLEX, &other, &other, &mut other_square).unwrap();
+                    for (v, other) in square.iter_mut().zip(other_square) {
+                        *v = *v + other;
+                    }
+                    want = [T::ONE, T::ZERO];
+                    scale = 1.0;
+                    if name == "split_sin" && z.iter().all(|v| v.abs().to_f64() <= 4.0) {
+                        let null = to_null_basis(&y).unwrap();
+                        for (got, angle) in null.iter().zip([z[0] + z[1], z[0] - z[1]]) {
+                            assert!(common::close(*got, angle.sin(), 64.0), "{name}");
+                        }
+                    }
+                }
+                for (got, want) in square.iter().zip(want) {
+                    assert!(
+                        common::within(
+                            (got.to_f64() - want.to_f64()).abs(),
+                            64.0 * common::eps::<T>() * scale
+                        ),
+                        "{name}"
+                    );
+                }
                 let o = common::nums(&r[t.col("o")]);
                 let x = common::nums(&r[t.col("x")]);
                 let scales = common::nums(&r[t.col("scale")]);
@@ -47,41 +81,4 @@ fn replay<T: Float>(file: &str) {
 fn both_types_replay_and_route_p() {
     replay::<f64>("../data/split_functions.tsv");
     replay::<f32>("../data/split_functions_f32.tsv");
-}
-
-fn identity<T: Float>(name: &str, z: [T; 2], y: [T; 2]) {
-    let mut square = [T::ZERO; 2];
-    cd::mul(&Signature::SPLIT_COMPLEX, &y, &y, &mut square).unwrap();
-    let mut want = z;
-    let mut scale = z[0].abs().to_f64() + z[1].abs().to_f64();
-    if name != "split_sqrt" {
-        let other = if name == "split_sin" {
-            split_cos(&z)
-        } else {
-            split_sin(&z)
-        }
-        .unwrap();
-        let mut other_square = [T::ZERO; 2];
-        cd::mul(&Signature::SPLIT_COMPLEX, &other, &other, &mut other_square).unwrap();
-        for (v, other) in square.iter_mut().zip(other_square) {
-            *v = *v + other;
-        }
-        want = [T::ONE, T::ZERO];
-        scale = 1.0;
-        if name == "split_sin" && z.iter().all(|v| v.abs().to_f64() <= 4.0) {
-            let null = to_null_basis(&y).unwrap();
-            for (got, angle) in null.iter().zip([z[0] + z[1], z[0] - z[1]]) {
-                assert!(common::close(*got, angle.sin(), 64.0), "{name}");
-            }
-        }
-    }
-    for (got, want) in square.iter().zip(want) {
-        assert!(
-            common::within(
-                (got.to_f64() - want.to_f64()).abs(),
-                64.0 * common::eps::<T>() * scale
-            ),
-            "{name}"
-        );
-    }
 }

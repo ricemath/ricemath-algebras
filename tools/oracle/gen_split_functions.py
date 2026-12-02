@@ -3,27 +3,24 @@ import argparse
 import math
 import pathlib
 import platform
-from collections.abc import Callable
+from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
-from types import ModuleType
 
 import numpy as np
 
 try:
-    import mpmath as mp
+    mp = import_module("mpmath")
 except ImportError as exc:
     msg = "split-function generation requires mpmath in the oracle environment"
     raise SystemExit(msg) from exc
 
-Number = mp.mpf | np.floating | float
 try:
     SYMPY_VERSION = version("sympy")
 except PackageNotFoundError:
     SYMPY_VERSION = "not-installed (not used)"
 
 
-def stable(fn: str, a: Number, b: Number, backend: ModuleType,
-           cast: Callable[[Number], Number]) -> list[Number]:
+def stable(fn, a, b, backend, cast):
     """Evaluate the stated method in mpmath or the target numpy float type."""
     if fn == "split_sqrt":
         r = cast(backend.sqrt(cast(a + b)) + backend.sqrt(cast(a - b)))
@@ -33,6 +30,14 @@ def stable(fn: str, a: Number, b: Number, backend: ModuleType,
                 cast(backend.cos(a) * backend.sin(b))]
     return [cast(backend.cos(a) * backend.cos(b)),
             cast(-cast(backend.sin(a) * backend.sin(b)))]
+
+
+def null_basis(fn, a, b, backend):
+    """Independent functional calculus in the two idempotent coordinates."""
+    f = {"split_sqrt": backend.sqrt, "split_sin": backend.sin,
+         "split_cos": backend.cos}[fn]
+    plus, minus = f(a + b), f(a - b)
+    return [(plus + minus) / 2, (plus - minus) / 2]
 
 
 def main() -> None:
@@ -55,11 +60,15 @@ def main() -> None:
                      ("difference_overflow", info.max, -info.max)]
             angles = [("zero", 0, 0), ("small", 1e-6, -2e-6), ("ordinary", 2, -1),
                       ("null", 3, 3), ("hundred", 100, -20), ("million", 1e6, -1e6)]
-            lines = [f"# gen_split_functions.py 1.0; date {args.date}; Python {platform.python_version()}",
-                     (f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; "
+            lines = [(f"# gen_split_functions.py 1.0; date {args.date}; "
+                      f"Python {platform.python_version()}"),
+                     (f"# mpmath {mp.__version__}; numpy {np.__version__}; "
+                      f"scipy {version('scipy')}; "
                       f"sympy {SYMPY_VERSION}"),
-                     "# O: stable; S: 90-digit null basis, relative 1e-40; X: numpy null, 1e-9 max(1,|O|)",
-                     "# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); k=2^n>=max(16,8*mirror_error)",
+                     ("# O: stable; S: 90-digit null basis, relative 1e-40; "
+                      "X: numpy null, 1e-9 max(1,|O|)"),
+                     ("# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); "
+                      "k=2^n>=max(16,8*mirror_error)"),
                      "function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
             for fn in ("split_sqrt", "split_sin", "split_cos"):
                 for label, real, vector in (roots if fn == "split_sqrt" else angles) + [
@@ -78,18 +87,13 @@ def main() -> None:
                         continue
                     ma, mb = mp.mpf(float(a)), mp.mpf(float(b))
                     oracle = stable(fn, ma, mb, mp, mp.mpf)
-                    # S and X independently apply functional calculus in the null basis.
-                    routes = []
-                    for backend, u, v in ((mp, ma, mb), (np, np.float64(a), np.float64(b))):
-                        f = {"split_sqrt": backend.sqrt, "split_sin": backend.sin,
-                             "split_cos": backend.cos}[fn]
-                        plus, minus = f(u + v), f(u - v)
-                        routes.append([(plus + minus) / 2, (plus - minus) / 2])
-                    second, x = routes
-                    for o, s in zip(oracle, second, strict=True):
-                        if abs(o - s) > mp.mpf("1e-40") * max(abs(o), mp.mpf(float(info.tiny))):
-                            msg = f"S disagreement: {fn} {label}"
-                            raise ValueError(msg)
+                    second = null_basis(fn, ma, mb, mp)
+                    if any(abs(o - s) > mp.mpf("1e-40") *
+                           max(abs(o), mp.mpf(float(info.tiny)))
+                           for o, s in zip(oracle, second, strict=True)):
+                        msg = f"S disagreement: {fn} {label}"
+                        raise ValueError(msg)
+                    x = null_basis(fn, np.float64(a), np.float64(b), np)
                     if any(abs(float(o) - v) > 1e-9 * max(1, abs(float(o)))
                            for o, v in zip(oracle, x, strict=True)):
                         msg = f"X disagreement: {fn} {label}"
