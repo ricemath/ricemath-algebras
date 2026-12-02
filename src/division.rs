@@ -270,12 +270,15 @@ fn head<'a, S>(sig: &Signature, v: &'a [S; MAX_DIM]) -> Result<&'a [S], Error> {
 /// The two sides of a Moufang identity.
 type Sides<S> = ([S; MAX_DIM], [S; MAX_DIM]);
 
+/// A function that gives the two sides of a Moufang identity.
+type SidesFn<S> = fn(&Signature, &[S], &[S], &[S]) -> Result<Sides<S>, Error>;
+
 /// Checks the three elements and `out`, then writes `left - right` into `out`.
 fn defect<S: Scalar>(
     sig: &Signature,
     (x, y, z): (&[S], &[S], &[S]),
     out: &mut [S],
-    sides: fn(&Signature, &[S], &[S], &[S]) -> Result<Sides<S>, Error>,
+    sides: SidesFn<S>,
 ) -> Result<(), Error> {
     check_element(sig, "x", x)?;
     check_element(sig, "y", y)?;
