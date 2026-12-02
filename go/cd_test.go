@@ -52,7 +52,7 @@ func ints(seed uint64, n int) []int64 {
 func TestMulConjNormProperties(t *testing.T) {
 	for _, g := range [][]int8{{-1}, {0}, {-1, -1}, {-1, 1}, {-1, -1, -1}, {-1, -1, 1}, {-1, -1, -1, -1}, {1, 0, -1, 1, -1, 0}} {
 		s, _ := NewSignature(g)
-		a := ints(uint64(s.Dim()), s.Dim())
+		a := ints(uint64(1)<<s.Levels(), s.Dim())
 		c, e := unary(s, a, s.Dim(), Conj[int64])
 		scalarRequire(t, e == nil, e)
 		n, e := Norm(s, a)
@@ -185,11 +185,11 @@ func TestMulFloatBilinearityAndUnits(t *testing.T) {
 	p2, e := binary(s, twice, b, Mul[float64])
 	scalarRequire(t, e == nil, e)
 	for i, v := range p {
-		scalarRequire(t, close(2*v, p2[i], 0), i)
+		scalarRequire(t, closeValue(2*v, p2[i], 0), i)
 	}
 	q, _ := SignatureStandard(2)
 	p, e = binary(q, []float64{.5, .5, .5, .5}, []float64{.5, -.5, -.5, -.5}, Mul[float64])
-	scalarRequire(t, e == nil && close(p[0], 1, 1), p)
+	scalarRequire(t, e == nil && closeValue(p[0], 1, 1), p)
 	for _, v := range p[1:] {
 		scalarRequire(t, math.Abs(v) < 1e-15, v)
 	}

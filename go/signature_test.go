@@ -9,8 +9,8 @@ func TestSignature(t *testing.T) {
 	for levels := 0; levels <= 6; levels++ {
 		s, err := SignatureStandard(levels)
 		scalarRequire(t, err == nil && s.Levels() == levels && s.Dim() == 1<<levels, s)
-		copy, err := NewSignature(s.Gammas())
-		scalarRequire(t, err == nil && *copy == *s, "round trip")
+		roundtrip, err := NewSignature(s.Gammas())
+		scalarRequire(t, err == nil && *roundtrip == *s, "round trip")
 	}
 	for _, g := range [][]int8{{2}, {-2}, {0, 0, 0, 0, 0, 0, 0}} {
 		_, err := NewSignature(g)

@@ -42,12 +42,14 @@ func (s *Signature) Levels() int { return s.levels }
 
 // Dim returns the dimensionless coefficient count 2^m, without error.
 func (s *Signature) Dim() int { return 1 << s.levels }
+
 func (s *Signature) gamma(k int) int8 {
 	if k < 1 || k > s.levels {
 		return 0
 	}
 	return s.gammas[k-1]
 }
+
 func (s *Signature) weight(i int) int8 {
 	w := int8(1)
 	for k := 1; k <= s.levels; k++ {
