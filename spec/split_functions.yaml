@@ -1,4 +1,3 @@
-# Split-complex elementary functions for release 0.2.
 name: split_functions
 module: split_complex
 status: implemented

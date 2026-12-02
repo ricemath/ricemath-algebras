@@ -1,7 +1,4 @@
-"""Generate split-function values with --date YYYY-MM-DD, without calling Rust.
-
-Use stable O, 90-digit null-basis S, numpy X and PLAN.md's mirror bound rule.
-"""
+"""Generate independent split-function values with --date YYYY-MM-DD."""
 import argparse
 import math
 import pathlib
