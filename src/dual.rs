@@ -487,16 +487,14 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
         let q = quot(t, fit(T::ONE.checked_add(h))?)?;
         real(fit(t.checked_add(scale(t, q)?))?.ln_1p())?
     };
-    pair(
-        if t <= T::ZERO {
-            a
-        } else if a < T::ZERO {
-            fit(v.checked_neg())?
-        } else {
-            v
-        },
-        quot(b, h)?,
-    )
+    let v = if t <= T::ZERO {
+        a
+    } else if a < T::ZERO {
+        fit(v.checked_neg())?
+    } else {
+        v
+    };
+    pair(v, quot(b, h)?)
 }
 /// Inverse hyperbolic cosine, with derivative `b/sqrt(a*a-1)`.
 /// # Usage

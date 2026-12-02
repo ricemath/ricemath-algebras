@@ -31,15 +31,10 @@ fn replay<T: Float>(text: &str) {
         let result = functions::<T>()[index](&common::arr(&parse(args)));
         if error == "-" {
             let got = result.unwrap();
-            let bound: f64 = k.parse().unwrap();
+            let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64();
             for ((g, o), s) in got.into_iter().zip(parse(oracle)).zip(parse(scales)) {
-                assert!(
-                    common::within(
-                        (g.to_f64() - o.to_f64()).abs(),
-                        bound * T::EPSILON.to_f64() * s.to_f64()
-                    ),
-                    "{name} {case}: {g:?} {o:?}"
-                );
+                let delta = (g.to_f64() - o.to_f64()).abs();
+                assert!(common::within(delta, bound * s.to_f64()), "{name} {case}");
             }
             for (o, x) in parse(oracle).into_iter().zip(parse(second)) {
                 assert!(common::close(o, x, 16.0));
