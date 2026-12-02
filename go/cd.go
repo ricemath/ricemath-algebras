@@ -18,7 +18,7 @@ func sign(sig *Signature, x, y int) int8 {
 		x, y = x&(h-1), y&(h-1)
 		if xh {
 			if yh {
-				s *= sig.gammas[k-1]
+				s *= sig.gamma(k)
 			}
 			if y != 0 {
 				s = -s
@@ -27,11 +27,14 @@ func sign(sig *Signature, x, y int) int8 {
 		if yh {
 			x, y = y, x
 		}
+		if s == 0 {
+			return 0
+		}
 	}
 	return s
 }
 
-// Mul computes out_(i xor j) += s(i,j)*a_i*b_j in ascending i,j order, dimensionless.
+// Mul computes out_(i xor j) += s(i,j)*a_i*b_j in ascending i,j order, in coefficient-product units.
 // InvalidInput checks a,b,out in order; arithmetic overflow returns NoValue. Output suffix is preserved.
 func Mul[T int64 | float32 | float64](sig *Signature, a, b, out []T) error {
 	if e := checkCD(sig, out, a, b); e != nil {
@@ -71,7 +74,7 @@ func Conj[T int64 | float32 | float64](sig *Signature, a, out []T) error {
 	return nil
 }
 
-// Norm computes sum_i w_i*a_i^2, w_i=product(-gamma_k) over set bits of i, dimensionless.
+// Norm computes sum_i w_i*a_i^2, w_i=product(-gamma_k) over set bits of i, in squared coefficient units.
 // InvalidInput checks a; squaring or accumulation overflow returns NoValue. Zero weights skip squaring.
 func Norm[T int64 | float32 | float64](sig *Signature, a []T) (T, error) {
 	if e := checkElement(sig, "a", a); e != nil {
@@ -79,12 +82,7 @@ func Norm[T int64 | float32 | float64](sig *Signature, a []T) (T, error) {
 	}
 	var acc T
 	for i, v := range a {
-		w := int8(1)
-		for k, g := range sig.gammas {
-			if i&(1<<k) != 0 {
-				w *= -g
-			}
-		}
+		w := sig.weight(i)
 		if w != 0 {
 			n, e := signedProduct(acc, w, v, v)
 			if e != nil {

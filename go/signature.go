@@ -33,3 +33,22 @@ func (s *Signature) Levels() int { return len(s.gammas) }
 
 // Dim returns the dimensionless coefficient count 2^m, without error.
 func (s *Signature) Dim() int { return 1 << s.Levels() }
+
+// gamma returns the parameter of level k (one-based), or zero outside the signature.
+func (s *Signature) gamma(k int) int8 {
+	if k < 1 || k > s.Levels() {
+		return 0
+	}
+	return s.gammas[k-1]
+}
+
+// weight returns the product of -gamma over the set bits of i.
+func (s *Signature) weight(i int) int8 {
+	w := int8(1)
+	for k, g := range s.gammas {
+		if i&(1<<k) != 0 {
+			w *= -g
+		}
+	}
+	return w
+}
