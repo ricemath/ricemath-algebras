@@ -1,0 +1,252 @@
+# Pure Go package algebras
+
+## Status
+
+The pure Go port covers all 55 public free functions in the current Rust API.
+Nothing is published.
+
+| Part | Content | Status |
+|---|---|---|
+| 1 | Module, signature, scalars, errors and fixture reader | done |
+| 2 | Cayley-Dickson basis product, product, conjugate and norm | done |
+| 3 | Division, commutator, associator and Moufang defects | done |
+| 4 | Exponential, logarithm, powers and elementary functions | done |
+| 5 | Dual elementary functions and derivatives | done |
+| 6 | Multiplication matrices, cross product and zero divisors | done |
+| 7 | Properties, split-complex and split-quaternion functions | done |
+| 8 | This document, checked examples and README link | done |
+
+## Use
+
+The module path is `github.com/ricemath/ricemath-algebras-rust/go`; its package
+name is `algebras`. It requires Go 1.24 or newer and uses the standard library
+only, with no third-party module or cgo dependency.
+
+Use a clone until the owner publishes it. In your application's `go.mod`, add:
+
+```gomod
+require github.com/ricemath/ricemath-algebras-rust/go v0.0.0
+
+replace github.com/ricemath/ricemath-algebras-rust/go => /path/to/clone/go
+```
+
+Replace `/path/to/clone/go` with the local checkout's `go/` directory. Import it
+with its package name explicitly:
+
+```go
+import algebras "github.com/ricemath/ricemath-algebras-rust/go"
+```
+
+## API
+
+Coefficients and algebraic results are dimensionless (unit `1`). Circular
+trigonometric arguments and inverse circular results use radians (`rad`).
+Hyperbolic angles are dimensionless rapidities. Dual numbers are `[a, b]`,
+returning `[f(a), b f'(a)]`; use seed `b = 1` for a derivative.
+
+| Rust function | Go function | Units |
+|---|---|---|
+| `associator` | `Associator` | 1 |
+| `basis_product` | `BasisProduct` | 1 |
+| `commutator` | `Commutator` | 1 |
+| `conj` | `Conj` | 1 |
+| `cos` | `Cos` | input angles rad; output 1 |
+| `cosh` | `Cosh` | 1 |
+| `cross7` | `Cross7` | 1 |
+| `div_left` | `DivLeft` | 1 |
+| `div_right` | `DivRight` | 1 |
+| `dual_acos` | `DualAcos` | input 1; circular result rad |
+| `dual_acosh` | `DualAcosh` | 1 |
+| `dual_asin` | `DualAsin` | input 1; circular result rad |
+| `dual_asinh` | `DualAsinh` | 1 |
+| `dual_atan` | `DualAtan` | input 1; circular result rad |
+| `dual_atanh` | `DualAtanh` | 1 |
+| `dual_cos` | `DualCos` | input angles rad; output 1 |
+| `dual_cosh` | `DualCosh` | 1 |
+| `dual_exp_m1` | `DualExpM1` | 1 |
+| `dual_ln_1p` | `DualLn1p` | 1 |
+| `dual_powf` | `DualPowf` | 1 |
+| `dual_sin` | `DualSin` | input angles rad; output 1 |
+| `dual_sinh` | `DualSinh` | 1 |
+| `dual_sqrt` | `DualSqrt` | 1 |
+| `dual_tan` | `DualTan` | input angles rad; output 1 |
+| `dual_tanh` | `DualTanh` | 1 |
+| `exp` | `Exp` | 1 |
+| `from_null_basis` | `FromNullBasis` | 1 |
+| `inverse` | `Inverse` | 1 |
+| `is_alternative` | `IsAlternative` | 1 |
+| `is_associative` | `IsAssociative` | 1 |
+| `is_commutative` | `IsCommutative` | 1 |
+| `is_composition` | `IsComposition` | 1 |
+| `is_flexible` | `IsFlexible` | 1 |
+| `is_zero_divisor_pair` | `IsZeroDivisorPair` | 1 |
+| `left_mul_matrix` | `LeftMulMatrix` | 1 |
+| `ln` | `Ln` | 1 |
+| `moufang_left` | `MoufangLeft` | 1 |
+| `moufang_middle` | `MoufangMiddle` | 1 |
+| `moufang_right` | `MoufangRight` | 1 |
+| `mul` | `Mul` | 1 |
+| `norm` | `Norm` | 1 |
+| `powf` | `Powf` | 1 |
+| `right_mul_matrix` | `RightMulMatrix` | 1 |
+| `sin` | `Sin` | input angles rad; output 1 |
+| `sinh` | `Sinh` | 1 |
+| `split_cos` | `SplitCos` | input angles rad; output 1 |
+| `split_from_polar` | `SplitFromPolar` | 1 |
+| `split_polar` | `SplitPolar` | 1 |
+| `split_quaternion_from_matrix` | `SplitQuaternionFromMatrix` | 1 |
+| `split_quaternion_kind` | `SplitQuaternionKind` | 1 |
+| `split_quaternion_to_matrix` | `SplitQuaternionToMatrix` | 1 |
+| `split_sin` | `SplitSin` | input angles rad; output 1 |
+| `split_sqrt` | `SplitSqrt` | 1 |
+| `to_null_basis` | `ToNullBasis` | 1 |
+| `two_term_zero_divisors` | `TwoTermZeroDivisors` | 1 |
+
+| Rust type or error variant | Go name | Meaning / units |
+|---|---|---|
+| `Signature` | `Signature` | Up to six gammas in {-1, 0, 1}; dimension at most 64 (1) |
+| `Scalar` | `Scalar[T]`, implemented by `Arithmetic[T]` | Checked `int64`, `float32`, `float64` coefficients (1) |
+| `Float` | `FloatArithmetic[T]` | `float32` or `float64` elementary arithmetic (1; angles rad) |
+| `Error` | `error` | Go error interface |
+| `Error::InvalidInput` | `InvalidInputError`, `ErrInvalidInput` | Invalid argument; `Name` and `Reason` strings |
+| `Error::NoValue` | `NoValueError`, `ErrNoValue` | Domain or arithmetic failure; `Reason` string |
+
+`Signature::new` maps to `NewSignature([]int8)` and `Signature::standard` to
+`SignatureStandard(levels)`, both returning `(*Signature, error)`. The methods
+`gammas`, `levels`, `dim` map to `Gammas`, `Levels`, `Dim`. `Gammas` returns a copy.
+The zero value `new(algebras.Signature)` represents the reals.
+
+Go has no exported named signature constants. Construct Rust's `REAL` with no
+gammas, `COMPLEX` with `[-1]`, `QUATERNION` with `[-1,-1]`, `OCTONION` with
+`[-1,-1,-1]`, `SEDENION` with `[-1,-1,-1,-1]`, `SPLIT_COMPLEX` with `[1]`, `DUAL`
+with `[0]`, `SPLIT_QUATERNION` with `[-1,1]`, and `SPLIT_OCTONION` with
+`[-1,-1,1]`, passing a Go `[]int8` to `NewSignature`. Rust's `MAX_LEVELS` and
+`MAX_DIM` correspond to the Go limits 6 and 64; `Version` is the crate version.
+
+Generic functions accept exactly the coefficient types in their declarations:
+`int64 | float32 | float64` for checked algebraic operations and
+`float32 | float64` for division and elementary functions. These correspond to
+Rust's `i64`, `f32`, `f64`; there is no arbitrary-precision coefficient type.
+Elements are slices of exactly `sig.Dim()` coefficients in basis order, real
+coefficient first. Functions with `out` return an `error` and need at least that
+many output entries; multiplication matrices need `sig.Dim()*sig.Dim()` entries,
+row-major. Functions for fixed dimensions use arrays: two coefficients for dual
+and split-complex values, four for split-quaternions and their row-major matrices,
+and seven for `Cross7`. Property predicates return `bool` directly.
+`TwoTermZeroDivisors` returns a total count and fills the available prefix of
+`[][6]int8` with index/sign tuples; `IsZeroDivisorPair` returns `(bool, error)`.
+
+## Errors
+
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use
+`errors.Is(err, algebras.ErrInvalidInput)` or `errors.Is(err, algebras.ErrNoValue)`
+to classify an error, including an error wrapped with `fmt.Errorf("context: %w", err)`.
+Use `errors.As` with a `*algebras.InvalidInputError` or `*algebras.NoValueError`
+target to read the fields. The marked error example below demonstrates both.
+
+The error strings match Rust's `Display` forms:
+
+- `invalid input {name}: {reason}` for `InvalidInputError{Name, Reason}`.
+- `no value: {reason}` for `NoValueError{Reason}`.
+
+Inputs are checked in argument order. Invalid lengths, insufficient output
+capacity and nonfinite inputs are invalid input. Integer overflow, nonfinite
+arithmetic results and missing mathematical results give no value. Examples are
+a zero-norm inverse, a logarithm outside its domain and a split polar input
+outside the right sector. Do not rely on output contents after an error.
+
+## Results
+
+The Go functions take the steps of the Rust code with the same integer and
+float types, preserving the checked operation order and scaling methods.
+Products that feed sums round at the coefficient precision. Elementary functions
+use Go's standard-library `math`; float32 results are rounded back to float32.
+Rust uses `libm`, so bitwise equality across languages is not promised for
+transcendental results. The Go tests replay the same generated fixture rows as
+the Rust tests: integer results compare exactly; float results use each row's
+component bounds and the coefficient type's epsilon. Domain and error rows are
+replayed too. The fixtures are generated by `tools/oracle/gen_fixtures.py`;
+this document adds no independently entered fixture values.
+
+## Tests
+
+The Go tests replay `tests/fixtures/exact.tsv`, `tests/fixtures/values.tsv`, and
+`tests/fixtures/values_f32.tsv`. They also check algebra identities and error
+handling. Run the examples and document checks from the repository root:
+
+```sh
+cd go
+go test -race -run 'Example|Docs' -v ./...
+```
+
+`TestDocsGoHoldsTheExample` checks the marked code and output below, required
+sections, and absence of unfinished markers. Its mutation check verifies that
+a changed output line reports its line number. `TestDocsGoNamesEveryFunction`
+checks all 55 Go function names; `TestEveryRustFunctionHasAGoFunction` checks
+the mapping to Rust.
+
+Run `tools/gate.sh` from the repository root for the project gate. Its Go steps
+use these commands (run inside `go/` except the formatter commands):
+
+```sh
+go build ./...
+go vet ./...
+# From the repository root; both must print nothing:
+gofumpt -l go
+goimports -l go
+# Inside go/; golangci-lint discovers go/.golangci.yml:
+staticcheck ./...
+golangci-lint run ./...
+CGO_ENABLED=1 go test -race -count=1 ./...
+CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...
+done
+CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
+```
+
+The gate runs installed Go tools offline (`GOTOOLCHAIN=local`, `GOPROXY=off`,
+`GOWORK=off`) and reports unavailable tools as skipped. Without a C compiler it
+runs `CGO_ENABLED=0 go test -count=1 ./...` and the benchmark command without
+the race detector. Cross builds compile the library for the listed targets;
+they do not execute target binaries. The gate also checks that `go/go.sum`
+does not exist and `go/go.mod` has no `require` directive. A successful full
+gate ends with `GATE GREEN`.
+
+## Example
+
+These function bodies are copied from the marked regions of
+`go/example_test.go`. With the import above and standard-library `fmt` and
+`errors`, run them in separate functions. Go's example tests check their output.
+The basis and error arguments are from the first successful and first
+`InvalidInput:i` rows of `basis_product` in `exact.tsv`. `ExampleInverse`,
+`ExampleDualSin` and `ExampleExp` use their first successful rows in `values.tsv`,
+because those floating functions have no rows in `exact.tsv`. Numeric example
+results are printed to 10 significant digits.
+
+```go
+sig := new(algebras.Signature) // The zero value is the real algebra.
+sign, index, err := algebras.BasisProduct(sig, 0, 0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("e0 * e0 = %d e%d\n", sign, index)
+```
+
+```go
+sig := new(algebras.Signature)
+_, _, err := algebras.BasisProduct(sig, 1, 0)
+fmt.Printf("invalid input: %t\n", errors.Is(err, algebras.ErrInvalidInput))
+var invalid *algebras.InvalidInputError
+if errors.As(err, &invalid) {
+	fmt.Printf("argument: %s\nreason: %s\n", invalid.Name, invalid.Reason)
+}
+```
+
+<!-- expected output of go/example_test.go -->
+```text
+e0 * e0 = 1 e0
+invalid input: true
+argument: i
+reason: must be below the dimension of the signature
+```

@@ -3,6 +3,8 @@ package algebras_test
 import (
 	"errors"
 	"fmt"
+
+	algebras "github.com/ricemath/ricemath-algebras-rust/go"
 )
 
 // ExampleBasisProduct uses exact.tsv, real_e0_e0.
