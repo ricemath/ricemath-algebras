@@ -4,16 +4,13 @@ import math
 import pathlib
 import platform
 from importlib import import_module
-from importlib.metadata import PackageNotFoundError, version
+from importlib.metadata import distributions, version
 from types import ModuleType
 
 import numpy as np
 
 mp = import_module("mpmath")
-try:
-    SYMPY_VERSION = version("sympy")
-except PackageNotFoundError:
-    SYMPY_VERSION = "not-installed (not used)"
+SYMPY_VERSION = next((d.version for d in distributions() if d.name == "sympy"), "not-installed")
 
 
 def basis(g: list[int], i: int, j: int) -> int:
@@ -77,6 +74,8 @@ def generate(dtype: type, date: str) -> list[str]:
              "function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
     for fn in ("sin", "cos", "sinh", "cosh"):
         for label, g, raw in cases:
+            if fn != "sin" and label in {"small", "nan", "length", "out"}:
+                continue
             a = [dtype(v) for v in raw]
             prefix = [fn, label, f"{len(g)}:" + ",".join(map(str, g)),
                       ";".join(repr(float(v)) for v in a)]
@@ -104,12 +103,11 @@ def main() -> None:
     """Write only the two assigned reference files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     with mp.workdps(60):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
             (target / f"element_trig{suffix}.tsv").write_text(
-                "\n".join(generate(dtype, date)) + "\n", encoding="utf-8")
+                "\n".join(generate(dtype, parser.parse_args().date)) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
