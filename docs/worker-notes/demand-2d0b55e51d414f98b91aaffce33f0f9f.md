@@ -12,3 +12,4 @@ Gate fixture checks, formatting, clippy, lint and the standard Rust integration 
 All ten final focused race tests passed, including alternative signatures and float64/integer Moufang agreement; the longest test took 0.32 seconds. Rust normal and no_std gate suites passed. Waiting for Go gate checks and cross builds.
 Gate stopped at staticcheck because its default cache is outside the writable sandbox. All prior checks passed. Rerunning with XDG_CACHE_HOME under /tmp and no repository configuration changes.
 The rerun has passed standard Rust tests again and the diff whitespace check is clean. The cache workaround is process-local; code and tests remain unchanged.
+The temporary cache workaround succeeded. Go build, vet, formatters, staticcheck, golangci-lint and full race tests passed; gate is completing the five cross builds.
