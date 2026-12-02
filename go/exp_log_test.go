@@ -27,7 +27,9 @@ func elementFixtures[T float32 | float64](t *testing.T, file string) {
 		scalarRequire(t, [2]int{r.Rows, r.ErrorRows} == counts[name], name)
 	}
 	table := must(fixture.Read("../tests/data/" + file))
+	r := report{}
 	for _, row := range table.Rows {
+		r.Rows++
 		s, a := sig(row[2]), floatArgs[T](row[3])[0]
 		n := s.Dim()
 		if row[1] == "out" {
@@ -35,14 +37,31 @@ func elementFixtures[T float32 | float64](t *testing.T, file string) {
 		}
 		y, e := unary(s, a, n, fs[row[0]])
 		if row[4] != "-" {
+			r.ErrorRows++
 			scalarRequire(t, errorOK(row[4], e), row)
 		} else {
-			scalarRequire(t, e == nil && checkValues(y, func(name string) string { return row[table.Col(name)] }, eps[T](), &report{}), row)
+			scalarRequire(t, e == nil && checkValues(y, func(name string) string { return row[table.Col(name)] }, eps[T](), &r), row)
+			for i, want := range nums(row[table.Col("x")]) {
+				bound := num(row[table.Col("k")]) * eps[T]() * nums(row[table.Col("scale")])[i]
+				scalarRequire(t, within(math.Abs(float64(y[i])-want), bound), row)
+			}
 			trigIdentities(t, s, a)
 		}
 	}
 	scalarRequire(t, len(table.Rows) == 37, "trig rows")
-	t.Logf("%s: %d rows", file, len(table.Rows))
+	t.Logf("%s: %+v", file, r)
+	trigReal[T](t)
+}
+
+func trigReal[T float32 | float64](t *testing.T) {
+	f, r := FloatArithmetic[T]{}, T(.3)
+	for _, row := range []struct {
+		call func(*Signature, []T, []T) error
+		want T
+	}{{Sin[T], f.Sin(r)}, {Cos[T], f.Cos(r)}, {Sinh[T], f.Sinh(r)}, {Cosh[T], f.Cosh(r)}} {
+		out := must(unary(sig("1:-1"), []T{r, 0}, 2, row.call))
+		scalarRequire(t, math.Float64bits(float64(out[0])) == math.Float64bits(float64(row.want)), "real trig bits")
+	}
 }
 
 func elementClose[T float32 | float64](t *testing.T, a, b []T) {
