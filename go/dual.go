@@ -32,7 +32,7 @@ func (d *dualEval[T]) neg(a T) T    { return d.checked(d.CheckedNeg(a)) }
 func (d *dualEval[T]) quot(a, b T) T { return d.real(a / b) }
 
 func (d *dualEval[T]) positive(a T) {
-	if d.err == nil && !(a > 0) {
+	if d.err == nil && a <= 0 {
 		d.err = &NoValueError{Reason: "the derivative does not exist or the power is not real"}
 	}
 }
