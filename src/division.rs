@@ -1,4 +1,4 @@
-//! The inverse, the two quotients, the commutator and the associator.
+//! The inverse, the two quotients, the commutator, the associator and the Moufang defects.
 //!
 //! Status: implemented. Row `INVERSE-DIVISION-COMMUTATOR-ASSOCIATOR`; tests in
 //! `tests/division.rs`, specification in `spec/division.yaml`.
@@ -253,4 +253,163 @@ pub fn associator<S: Scalar>(
         *o = fit(x.checked_sub(y))?;
     }
     Ok(())
+}
+
+/// The product `a b` in a stack array.
+fn product<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<[S; MAX_DIM], Error> {
+    let mut p = [S::ZERO; MAX_DIM];
+    cd::mul(sig, a, b, &mut p)?;
+    Ok(p)
+}
+
+/// The first `sig.dim()` values of a stack array.
+fn head<'a, S>(sig: &Signature, v: &'a [S; MAX_DIM]) -> Result<&'a [S], Error> {
+    v.get(..sig.dim()).ok_or_else(overflow)
+}
+
+/// The two sides of a Moufang identity.
+type Sides<S> = ([S; MAX_DIM], [S; MAX_DIM]);
+
+/// A function that gives the two sides of a Moufang identity.
+type SidesFn<S> = fn(&Signature, &[S], &[S], &[S]) -> Result<Sides<S>, Error>;
+
+/// Checks the three elements and `out`, then writes `left - right` into `out`.
+fn defect<S: Scalar>(
+    sig: &Signature,
+    (x, y, z): (&[S], &[S], &[S]),
+    out: &mut [S],
+    sides: SidesFn<S>,
+) -> Result<(), Error> {
+    check_element(sig, "x", x)?;
+    check_element(sig, "y", y)?;
+    check_element(sig, "z", z)?;
+    check_out(out, sig.dim())?;
+    let (l, r) = sides(sig, x, y, z)?;
+    for ((o, &a), &b) in out.iter_mut().take(sig.dim()).zip(&l).zip(&r) {
+        *o = fit(a.checked_sub(b))?;
+    }
+    Ok(())
+}
+
+/// The left Moufang defect `z (x (z y)) - ((z x) z) y`.
+/// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
+///
+/// # Usage
+///
+/// Use it to measure how far three elements are from the left Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `x`, `y`, `z` or `out`, checked in that order.
+/// Returns [`Error::NoValue`] if a product or difference overflows or is nonfinite.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, division::moufang_left};
+/// let mut out = [1_i64; 4];
+/// let a = [1, 2, 3, 4];
+/// moufang_left(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
+/// assert_eq!(out, [0; 4]);
+/// ```
+///
+/// # See also
+///
+/// [`moufang_right`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
+pub fn moufang_left<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    defect(sig, (x, y, z), out, |sig, x, y, z| {
+        let zy = product(sig, z, y)?;
+        let xzy = product(sig, x, head(sig, &zy)?)?;
+        let left = product(sig, z, head(sig, &xzy)?)?;
+        let zx = product(sig, z, x)?;
+        let zxz = product(sig, head(sig, &zx)?, z)?;
+        let right = product(sig, head(sig, &zxz)?, y)?;
+        Ok((left, right))
+    })
+}
+
+/// The right Moufang defect `x (z (y z)) - ((x z) y) z`.
+/// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
+///
+/// # Usage
+///
+/// Use it to measure how far three elements are from the right Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `x`, `y`, `z` or `out`, checked in that order.
+/// Returns [`Error::NoValue`] if a product or difference overflows or is nonfinite.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, division::moufang_right};
+/// let mut out = [1_i64; 4];
+/// let a = [1, 2, 3, 4];
+/// moufang_right(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
+/// assert_eq!(out, [0; 4]);
+/// ```
+///
+/// # See also
+///
+/// [`moufang_left`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
+pub fn moufang_right<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    defect(sig, (x, y, z), out, |sig, x, y, z| {
+        let yz = product(sig, y, z)?;
+        let zyz = product(sig, z, head(sig, &yz)?)?;
+        let left = product(sig, x, head(sig, &zyz)?)?;
+        let xz = product(sig, x, z)?;
+        let xzy = product(sig, head(sig, &xz)?, y)?;
+        let right = product(sig, head(sig, &xzy)?, z)?;
+        Ok((left, right))
+    })
+}
+
+/// The middle Moufang defect `(z x) (y z) - (z (x y)) z`.
+/// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
+///
+/// # Usage
+///
+/// Use it to measure how far three elements are from the middle Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `x`, `y`, `z` or `out`, checked in that order.
+/// Returns [`Error::NoValue`] if a product or difference overflows or is nonfinite.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, division::moufang_middle};
+/// let mut out = [1_i64; 4];
+/// let a = [1, 2, 3, 4];
+/// moufang_middle(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
+/// assert_eq!(out, [0; 4]);
+/// ```
+///
+/// # See also
+///
+/// [`moufang_left`] and [`moufang_right`] are the other two identities; [`associator`] measures associativity.
+pub fn moufang_middle<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    defect(sig, (x, y, z), out, |sig, x, y, z| {
+        let zx = product(sig, z, x)?;
+        let yz = product(sig, y, z)?;
+        let left = product(sig, head(sig, &zx)?, head(sig, &yz)?)?;
+        let xy = product(sig, x, y)?;
+        let zxy = product(sig, z, head(sig, &xy)?)?;
+        let right = product(sig, head(sig, &zxy)?, z)?;
+        Ok((left, right))
+    })
 }
