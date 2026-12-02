@@ -5,3 +5,7 @@ Run focused race tests and the declared project gate; leave git writes to the la
 Read Rust formulas, checks, property tests, Go arithmetic, and replay helpers; CodeGraph reports an empty index.
 Inverse fixture headers are comments, so their replay needs a dedicated reader rather than fixture.Read.
 Added all Rust property-test ports, both fixture replay routes, and invalid-input/check-order tests before implementation.
+Confirmed tests fail with undefined Dual functions on the base; implemented all 16 functions using first-error checked arithmetic.
+Focused race tests are compiling; all Rust property tests fit, with no omissions.
+Focused race tests pass: 154 standard fixture rows and 414 inverse fixture rows, all property ports, and invalid-input checks.
+Running Go lint and the full project gate; no fixtures or existing implementation files changed.
