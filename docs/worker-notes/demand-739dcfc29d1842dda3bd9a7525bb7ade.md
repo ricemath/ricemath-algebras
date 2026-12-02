@@ -9,3 +9,4 @@ Mutation experiment: flipped BasisProduct sign; TestCDReplay failed with failed 
 Added guard cases for both float types, exact off-by-one, wrong error name and absent function. Float32 1e-6 perturbation fits its existing norm bound, so its guard uses 1e-3; the required float64 1e-6 check remains.
 BasisProduct mutation produced 269 failed rows, then was restored. Final focused race suite passes with strict guards for f64/f32, off-by-one, wrong error name and absent rows; gate retry uses writable tool caches.
 Gate retry reached Go lint: fixed two checked-conversion diagnostics, a shadowed builtin name and exact-parser condition style. No fixture or tolerance changes.
+Go lint now reports zero issues. Final full gate running with temporary writable caches; all changes remain in the five task Go files plus this required note.
