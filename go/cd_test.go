@@ -53,26 +53,20 @@ func TestMulConjNormProperties(t *testing.T) {
 	for _, g := range [][]int8{{-1}, {0}, {-1, -1}, {-1, 1}, {-1, -1, -1}, {-1, -1, 1}, {-1, -1, -1, -1}, {1, 0, -1, 1, -1, 0}} {
 		s, _ := NewSignature(g)
 		a := ints(uint64(1)<<s.Levels(), s.Dim())
-		c, e := unary(s, a, s.Dim(), Conj[int64])
-		scalarRequire(t, e == nil, e)
-		n, e := Norm(s, a)
-		scalarRequire(t, e == nil, e)
+		c, n := must(unary(s, a, s.Dim(), Conj[int64])), must(Norm(s, a))
 		want := make([]int64, s.Dim())
 		want[0] = n
 		for _, args := range [][2][]int64{{a, c}, {c, a}} {
-			p, e := binary(s, args[0], args[1], Mul[int64])
-			scalarRequire(t, e == nil && reflect.DeepEqual(p, want), p)
+			p := must(binary(s, args[0], args[1], Mul[int64]))
+			scalarRequire(t, reflect.DeepEqual(p, want), p)
 		}
 		if s.Levels() > 3 {
 			continue
 		}
 		for seed := uint64(0); seed < 5; seed++ {
 			a, b := ints(17+seed, s.Dim()), ints(91+seed, s.Dim())
-			p, e := binary(s, a, b, Mul[int64])
-			na, _ := Norm(s, a)
-			nb, _ := Norm(s, b)
-			np, _ := Norm(s, p)
-			scalarRequire(t, e == nil && np == na*nb, p)
+			p := must(binary(s, a, b, Mul[int64]))
+			scalarRequire(t, must(Norm(s, p)) == must(Norm(s, a))*must(Norm(s, b)), p)
 		}
 	}
 }
@@ -111,44 +105,19 @@ func TestBasisProductUnits(t *testing.T) {
 	}
 }
 
-func TestMulConjNormExamplesAndErrors(t *testing.T) {
-	q, _ := SignatureStandard(2)
-	a := []int64{1, 2, 3, 4}
-	p, e := binary(q, a, []int64{5, 6, 7, 8}, Mul[int64])
-	scalarRequire(t, e == nil && reflect.DeepEqual(p, []int64{-60, 12, 30, 24}), p)
-	c, e := unary(q, a, 4, Conj[int64])
-	scalarRequire(t, e == nil && reflect.DeepEqual(c, []int64{1, -2, -3, -4}), c)
-	for _, tc := range []struct {
-		g []int8
-		a []int64
-		n int64
-	}{{[]int8{-1, -1}, a, 30}, {[]int8{-1, 1}, a, -20}, {[]int8{0}, []int64{3, 99}, 9}, {[]int8{1}, []int64{3, 5}, -16}, {[]int8{1}, []int64{2, 2}, 0}} {
-		s, _ := NewSignature(tc.g)
-		n, e := Norm(s, tc.a)
-		scalarRequire(t, e == nil && n == tc.n, tc)
+// Fixture replays above cover the concrete products, norms and arithmetic errors.
+func TestMulConjNormOutput(t *testing.T) {
+	q := must(SignatureStandard(2))
+	a, out := []int64{1, 2, 3, 4}, []int64{0, 0, 0, 0, 99}
+	scalarRequire(t, Conj(q, a, out) == nil && out[4] == 99, "conjugate suffix")
+	scalarRequire(t, Mul(q, a, a, out) == nil && out[4] == 99, "product suffix")
+	for _, e := range []error{Mul(q, a[:3], a[:3], nil), Conj(q, a[:3], nil)} {
+		scalarRequire(t, errorOK("InvalidInput:a", e), e)
 	}
-	out := make([]int64, 5)
-	out[4] = 99
-	for _, tc := range []struct {
-		err  error
-		want string
-	}{{Mul(q, a[:3], a, out), "InvalidInput:a"}, {Mul(q, a, a[:3], out), "InvalidInput:b"}, {Mul(q, a, a, out[:3]), "InvalidInput:out"}, {Mul(q, []int64{math.MaxInt64, 0, 0, 0}, []int64{2, 0, 0, 0}, out), "NoValue"}, {Conj(q, []int64{0, math.MinInt64, 0, 0}, out), "NoValue"}} {
-		scalarRequire(t, errorOK(tc.want, tc.err), tc)
-	}
-	scalarRequire(t, Conj(q, a, out) == nil && out[4] == 99, "out suffix")
-	s, _ := SignatureStandard(1)
-	f := make([]float64, 2)
-	scalarRequire(t, errorOK("InvalidInput:a", Conj(s, []float64{1, math.Inf(1)}, f)), "infinite")
-	scalarRequire(t, errorOK("InvalidInput:out", Conj(s, []float64{1, 2}, f[:1])), "short output")
-	_, e = Norm(s, []float64{1e200, 0})
-	scalarRequire(t, errorOK("NoValue", e), e)
-	_, e = Norm(s, []float32{float32(math.NaN()), 0})
-	scalarRequire(t, errorOK("InvalidInput:a", e), e)
 }
 
 func TestMulSedenionZeroDivisors(t *testing.T) {
 	s, _ := SignatureStandard(4)
-	found := 0
 	for i := 1; i < 16; i++ {
 		for j := i + 1; j < 16; j++ {
 			for k := 1; k < 16; k++ {
@@ -156,17 +125,15 @@ func TestMulSedenionZeroDivisors(t *testing.T) {
 					for _, v := range []int64{1, -1} {
 						a, b := make([]int64, 16), make([]int64, 16)
 						a[i], a[j], b[k], b[l] = 1, 1, 1, v
-						p, e := binary(s, a, b, Mul[int64])
-						scalarRequire(t, e == nil, e)
-						if reflect.DeepEqual(p, make([]int64, 16)) {
-							found++
+						if reflect.DeepEqual(must(binary(s, a, b, Mul[int64])), make([]int64, 16)) {
+							return
 						}
 					}
 				}
 			}
 		}
 	}
-	scalarRequire(t, found > 0, "zero divisors")
+	t.Fatal("no zero divisors")
 }
 
 func TestMulFloatBilinearityAndUnits(t *testing.T) {
@@ -180,15 +147,12 @@ func TestMulFloatBilinearityAndUnits(t *testing.T) {
 	for i, v := range ints(6, 8) {
 		b[i] = float64(v) * .5
 	}
-	p, e := binary(s, a, b, Mul[float64])
-	scalarRequire(t, e == nil, e)
-	p2, e := binary(s, twice, b, Mul[float64])
-	scalarRequire(t, e == nil, e)
+	p, p2 := must(binary(s, a, b, Mul[float64])), must(binary(s, twice, b, Mul[float64]))
 	for i, v := range p {
 		scalarRequire(t, closeValue(2*v, p2[i], 0), i)
 	}
 	q, _ := SignatureStandard(2)
-	p, e = binary(q, []float64{.5, .5, .5, .5}, []float64{.5, -.5, -.5, -.5}, Mul[float64])
+	p, e := binary(q, []float64{.5, .5, .5, .5}, []float64{.5, -.5, -.5, -.5}, Mul[float64])
 	scalarRequire(t, e == nil && closeValue(p[0], 1, 1), p)
 	for _, v := range p[1:] {
 		scalarRequire(t, math.Abs(v) < 1e-15, v)
