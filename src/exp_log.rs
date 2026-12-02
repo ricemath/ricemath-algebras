@@ -105,10 +105,10 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
         if q == T::ZERO {
             (T::ONE, T::ONE)
         } else if (q > T::ZERO) == hyper {
-            let t = finite(q.sqrt().scale2(e))?;
+            let t = finite(q.abs().sqrt().scale2(e))?;
             (finite(t.cos())?, finite(t.sin() / t)?)
         } else {
-            let t = finite(fit(q.checked_neg())?.sqrt().scale2(e))?;
+            let t = finite(q.abs().sqrt().scale2(e))?;
             (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
         }
     } else {

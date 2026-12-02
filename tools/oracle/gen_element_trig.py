@@ -66,12 +66,12 @@ def generate(dtype: type, date: str) -> list[str]:
               ("huge", [-1, -1], [0, np.finfo(dtype).max, np.finfo(dtype).max, 0]),
               ("nan", [-1], [math.nan, 0]), ("length", [-1], [0]),
               ("out", [-1], [0, 0])]
-    lines = [f"# gen_element_trig.py 1.0; date {date}; Python {platform.python_version()}",
-             (f"# mpmath {mp.__version__}; numpy {np.__version__}; "
-              f"scipy {version('scipy')}; sympy {SYMPY_VERSION}"),
-             "# O: 60-digit closed forms; X: matrix functions, agreement 1e-40 max(1,|O|)",
-             "# |y-o|<=k eps scale; scale=max(1,|O|); k=power of two >=max(16,8*mirror_error)",
-             "function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
+    header = (f"gen_element_trig.py 1.0; date {date}; Python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; "
+              f"sympy {SYMPY_VERSION}; O: 60-digit closed forms; X: matrix functions; "
+              "agreement 1e-40 max(1,|O|); |y-o|<=k eps scale; scale=max(1,|O|); "
+              "k=power of two >=max(16,8*mirror_error)")
+    lines = ["# " + header, "function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
     for fn in ("sin", "cos", "sinh", "cosh"):
         for label, g, raw in cases:
             if fn != "sin" and label in {"small", "null", "nan", "length", "out"}:
@@ -99,8 +99,7 @@ def generate(dtype: type, date: str) -> list[str]:
     return lines
 
 
-def main() -> None:
-    """Write only the two assigned reference files."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
@@ -108,7 +107,3 @@ def main() -> None:
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
             (target / f"element_trig{suffix}.tsv").write_text(
                 "\n".join(generate(dtype, parser.parse_args().date)) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    main()
