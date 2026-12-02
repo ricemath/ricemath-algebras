@@ -15,12 +15,10 @@ def vector_product(g: tuple[int, ...], a: list[Fraction], b: list[Fraction]) -> 
         return [a[0] * b[0]]
     h = len(a) // 2
     p, q, r, s = a[:h], a[h:], b[:h], b[h:]
-    def conjugate(v: list[Fraction]) -> list[Fraction]:
-        return [v[0], *(-x for x in v[1:])]
     ac = vector_product(g[:-1], p, r)
-    db = vector_product(g[:-1], conjugate(s), q)
+    db = vector_product(g[:-1], [s[0], *(-x for x in s[1:])], q)
     da = vector_product(g[:-1], s, p)
-    bc = vector_product(g[:-1], q, conjugate(r))
+    bc = vector_product(g[:-1], q, [r[0], *(-x for x in r[1:])])
     return [x + g[-1] * y for x, y in zip(ac, db, strict=True)] + [
         x + y for x, y in zip(da, bc, strict=True)]
 
@@ -40,17 +38,6 @@ def basis_sign(g: tuple[int, ...], i: int, j: int) -> int:
         if upper_j:
             i, j = j, i
     return result
-
-
-def tables(g: tuple[int, ...]) -> tuple[list[list[list[Fraction]]], list[list[int]]]:
-    """Build each route separately and reject any basis-table disagreement."""
-    n = 1 << len(g)
-    units = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
-    o = [[vector_product(g, a, b) for b in units] for a in units]
-    x = [[basis_sign(g, i, j) for j in range(n)] for i in range(n)]
-    for i, j in itertools.product(range(n), repeat=2):
-        assert o[i][j] == [Fraction(x[i][j] if k == i ^ j else 0) for k in range(n)]
-    return o, x
 
 
 def search(g: tuple[int, ...], o: list[list[list[Fraction]]],
@@ -83,15 +70,19 @@ def main() -> None:
     signatures = [g for m in range(3) for g in itertools.product((-1, 0, 1), repeat=m)]
     signatures += [(-1,) * 3, (-1, -1, 1), (-1,) * 4, (1, -1, -1, -1), (-1,) * 5]
     for number, g in enumerate(signatures):
-        o, x = tables(g)
+        n = 1 << len(g)
+        units = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+        o = [[vector_product(g, a, b) for b in units] for a in units]
+        x = [[basis_sign(g, i, j) for j in range(n)] for i in range(n)]
+        for i, j in itertools.product(range(n), repeat=2):
+            assert o[i][j] == [Fraction(x[i][j] if k == i ^ j else 0) for k in range(n)]
         found = search(g, o, x)
         signature = f"{len(g)}:" + ",".join(map(str, g))
-        values = [len(found), *(v for pair in found[:4] for v in pair)]
+        values = [len(found), *itertools.chain.from_iterable(found[:4])]
         text = ";".join(map(str, values))
         rows.append(["two_term_zero_divisors", f"search{number}", signature, "-", "-", text, text])
         if number not in (2, 15):
             continue
-        n = 1 << len(g)
         a, b = [0] * n, [0] * n
         if found:
             i, j, s, k, last, t = found[0]
