@@ -81,9 +81,7 @@ func Exp[T float32 | float64](sig *Signature, a, out []T) error {
 	return nil
 }
 
-func logarithmParts[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e int) (T, T) {
-	r := d.real(d.Scale2(a[0], -e))
-	q := vectorNorm(d, sig, a, e)
+func logarithmParts[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e int, r, q T) (T, T) {
 	if d.err != nil {
 		return 0, 0
 	}
@@ -124,8 +122,10 @@ func Ln[T float32 | float64](sig *Signature, a, out []T) error {
 	}
 	d := &dualEval[T]{}
 	e := d.Exponent(m)
+	r := d.real(d.Scale2(a[0], -e))
+	q := vectorNorm(d, sig, a, e)
 	shift := d.mul(T(e), T(math.Ln2))
-	scalarPart, factor := logarithmParts(d, sig, a, e)
+	scalarPart, factor := logarithmParts(d, sig, a, e, r, q)
 	scalarPart = d.add(scalarPart, shift)
 	if d.err != nil {
 		return d.err
