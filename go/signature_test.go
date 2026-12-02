@@ -38,3 +38,11 @@ func TestSignature(t *testing.T) {
 		scalarRequire(t, o.weight(i) == 1, "octonion weight")
 	}
 }
+
+func TestSignatureNamedSignatures(t *testing.T) {
+	for _, g := range [][]int8{{}, {-1}, {-1, -1}, {-1, -1, -1}, {-1, -1, -1, -1}, {1}, {0}, {-1, 1}, {-1, -1, 1}} {
+		s, e := NewSignature(g)
+		scalarRequire(t, e == nil && reflect.DeepEqual(s.Gammas(), g) && s.Dim() == 1<<len(g), g)
+	}
+	scalarRequire(t, Signature{}.levels == 0, "zero value is real")
+}
