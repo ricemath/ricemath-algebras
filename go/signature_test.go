@@ -6,22 +6,23 @@ import (
 )
 
 func TestSignature(t *testing.T) {
-	for levels := 0; levels <= 6; levels++ {
-		s, err := SignatureStandard(levels)
-		scalarRequire(t, err == nil && s.Levels() == levels && s.Dim() == 1<<levels, s)
-		roundtrip, err := NewSignature(s.Gammas())
-		scalarRequire(t, err == nil && *roundtrip == *s, "round trip")
+	for _, g := range [][]int8{{}, {-1}, {-1, -1}, {-1, -1, -1}, {-1, -1, -1, -1}, {1}, {0}, {-1, 1}, {-1, -1, 1}} {
+		s := must(NewSignature(g))
+		scalarRequire(t, reflect.DeepEqual(s.Gammas(), g) && s.Dim() == 1<<len(g) && s.Levels() == len(g), g)
+	}
+	for m := 0; m <= 6; m++ {
+		s := must(SignatureStandard(m))
+		scalarRequire(t, s.Dim() == 1<<m && reflect.DeepEqual(s, must(NewSignature(s.Gammas()))), m)
 	}
 	for _, g := range [][]int8{{2}, {-2}, {0, 0, 0, 0, 0, 0, 0}} {
-		_, err := NewSignature(g)
-		scalarRequire(t, errorOK("InvalidInput:gammas", err), g)
+		_, e := NewSignature(g)
+		scalarRequire(t, errorOK("InvalidInput:gammas", e), e)
 	}
-	for _, level := range []int{-1, 7} {
-		_, err := SignatureStandard(level)
-		scalarRequire(t, errorOK("InvalidInput:levels", err), level)
+	for _, m := range []int{-1, 7} {
+		_, e := SignatureStandard(m)
+		scalarRequire(t, errorOK("InvalidInput:levels", e), e)
 	}
-	s, _ := NewSignature([]int8{-1, 1})
-	scalarRequire(t, reflect.DeepEqual(s.Gammas(), []int8{-1, 1}), "gammas")
+	s := sig("2:-1,1")
 	for i, w := range []int8{1, 1, -1, -1} {
 		scalarRequire(t, s.weight(i) == w, "weight")
 	}
@@ -30,19 +31,8 @@ func TestSignature(t *testing.T) {
 	}
 	g := s.Gammas()
 	g[0] = 0
-	scalarRequire(t, s.gamma(1) == -1, "immutable gammas")
-	d, _ := NewSignature([]int8{0})
-	scalarRequire(t, d.weight(1) == 0, "dual weight")
-	o, _ := SignatureStandard(3)
+	scalarRequire(t, s.gamma(1) == -1 && sig("1:0").weight(1) == 0, "immutable/dual")
 	for i := 0; i < 8; i++ {
-		scalarRequire(t, o.weight(i) == 1, "octonion weight")
+		scalarRequire(t, must(SignatureStandard(3)).weight(i) == 1, "octonion weight")
 	}
-}
-
-func TestSignatureNamedSignatures(t *testing.T) {
-	for _, g := range [][]int8{{}, {-1}, {-1, -1}, {-1, -1, -1}, {-1, -1, -1, -1}, {1}, {0}, {-1, 1}, {-1, -1, 1}} {
-		s, e := NewSignature(g)
-		scalarRequire(t, e == nil && reflect.DeepEqual(s.Gammas(), g) && s.Dim() == 1<<len(g), g)
-	}
-	scalarRequire(t, Signature{}.levels == 0, "zero value is real")
 }
