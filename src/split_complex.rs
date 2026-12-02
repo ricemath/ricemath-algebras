@@ -207,3 +207,81 @@ pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error> {
         fit(difference.checked_mul(T::HALF))?,
     ])
 }
+
+/// Returns the principal split-complex square root, including the null lines.
+/// # Usage
+/// Use finite coefficients with `z_0 >= |z_1|`. The null-basis roots are
+/// nonnegative; factored sums avoid squaring large or tiny coefficients.
+/// # Errors
+/// [`Error::InvalidInput`] names `z` for nonfinite input. [`Error::NoValue`]
+/// means the input is outside the domain or an intermediate sum overflows.
+/// # Examples
+/// ```
+/// use ricemath_algebras::split_complex::split_sqrt;
+/// assert_eq!(split_sqrt(&[4.0_f64, 0.0])?[0].to_bits(), 2.0_f64.to_bits());
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`to_null_basis`], [`split_sin`], [`split_cos`].
+pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
+    check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
+    let &[a, b] = z;
+    if a < b.abs() {
+        return Err(no_value("z must lie in the closed right sector"));
+    }
+    let s = fit(a.checked_add(b))?;
+    let d = fit(a.checked_sub(b))?;
+    let r = fit(s.sqrt().checked_add(d.sqrt()))?;
+    if r <= T::ZERO {
+        return Ok([T::ZERO; 2]);
+    }
+    let imaginary = b / r;
+    if !imaginary.is_finite() {
+        return Err(overflow());
+    }
+    Ok([fit(r.checked_mul(T::HALF))?, imaginary])
+}
+
+/// Returns the split-complex sine.
+/// # Usage
+/// For finite angles in radians, return `[sin(z_0) cos(z_1), cos(z_0) sin(z_1)]` in the basis `1, j`.
+/// # Errors
+/// Nonfinite `z` gives [`Error::InvalidInput`]; nonfinite results give [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_algebras::split_complex::split_sin;
+/// assert_eq!(split_sin(&[0.0_f64, 0.0])?[0].to_bits(), 0.0_f64.to_bits());
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`split_cos`], [`to_null_basis`].
+pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
+    check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
+    let &[a, b] = z;
+    Ok([
+        fit(a.sin().checked_mul(b.cos()))?,
+        fit(a.cos().checked_mul(b.sin()))?,
+    ])
+}
+
+/// Returns the split-complex cosine.
+/// # Usage
+/// For finite angles in radians, return `[cos(z_0) cos(z_1), -sin(z_0) sin(z_1)]` in the basis `1, j`.
+/// # Errors
+/// Nonfinite `z` gives [`Error::InvalidInput`]; nonfinite results give [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_algebras::split_complex::split_cos;
+/// assert_eq!(split_cos(&[0.0_f64, 0.0])?[0].to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`split_sin`], [`to_null_basis`].
+pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
+    check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
+    let &[a, b] = z;
+    Ok([
+        fit(a.cos().checked_mul(b.cos()))?,
+        fit(fit(a.sin().checked_mul(b.sin()))?.checked_neg())?,
+    ])
+}
