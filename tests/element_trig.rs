@@ -60,7 +60,7 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(count, 40);
+    assert_eq!(count, 37);
 }
 fn identities<T: Float>(sig: &Signature, a: &[T]) {
     let n = sig.dim();

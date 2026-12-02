@@ -94,6 +94,28 @@ fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Err
     Ok(positive > negative)
 }
 
+fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T, T), Error> {
+    let m = a
+        .iter()
+        .skip(1)
+        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
+    Ok(if m > T::ZERO {
+        let e = m.exponent();
+        let q = vector_norm(sig, a, e)?;
+        if q == T::ZERO {
+            (T::ONE, T::ONE)
+        } else if (q > T::ZERO) == hyper {
+            let t = finite(q.sqrt().scale2(e))?;
+            (finite(t.cos())?, finite(t.sin() / t)?)
+        } else {
+            let t = finite(fit(q.checked_neg())?.sqrt().scale2(e))?;
+            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
+        }
+    } else {
+        (T::ONE, T::ONE)
+    })
+}
+
 /// Computes `exp(r + v) = exp(r) (C + S v)` using the sign of `N(v)`.
 ///
 /// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
@@ -128,25 +150,7 @@ fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Err
 pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
-    let m = a
-        .iter()
-        .skip(1)
-        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
-    let (c, s) = if m > T::ZERO {
-        let e = m.exponent();
-        let q = vector_norm(sig, a, e)?;
-        if q > T::ZERO {
-            let t = finite(q.sqrt().scale2(e))?;
-            (finite(t.cos())?, finite(t.sin() / t)?)
-        } else if q < T::ZERO {
-            let t = finite(fit(q.checked_neg())?.sqrt().scale2(e))?;
-            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
-        } else {
-            (T::ONE, T::ONE)
-        }
-    } else {
-        (T::ONE, T::ONE)
-    };
+    let (c, s) = vector_factors(sig, a, true)?;
     let r = a.first().copied().ok_or_else(overflow)?;
     let scale = finite(r.exp())?;
     for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
@@ -311,21 +315,7 @@ fn element_trig<T: Float>(
     } else {
         (cr, fit(sr.checked_neg())?)
     };
-    let m = a
-        .iter()
-        .skip(1)
-        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
-    let q = vector_norm(sig, a, if m > T::ZERO { m.exponent() } else { 0 })?;
-    let (c, s) = if q == T::ZERO {
-        (T::ONE, T::ONE)
-    } else {
-        let t = finite(q.abs().sqrt().scale2(m.exponent()))?;
-        if (q > T::ZERO) == hyper {
-            (finite(t.cos())?, finite(t.sin() / t)?)
-        } else {
-            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
-        }
-    };
+    let (c, s) = vector_factors(sig, a, hyper)?;
     for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
         *dst = if i == 0 {
             fit(real.checked_mul(c))?
