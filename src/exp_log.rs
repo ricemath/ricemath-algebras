@@ -9,6 +9,10 @@
 //! pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
 //! pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
 //! pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
+//! pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+//! pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
 //! ```
 //!
 //! Every Cayley-Dickson algebra is quadratic: write `a = r + v` (`r = a_0`, `v` the other
@@ -48,6 +52,13 @@
 //! `split_complex_near_null`. The principal value: for `qs > 0` the angle `atan2(t, r)` is in
 //! `[0, pi]`; a negative real (`v = 0`, `r < 0`) is `NoValue` (no unique logarithm).
 
+//! Separating even/odd powers gives element sin/cos: for q>0,
+//! `(C,S)=(cosh(t),sinh(t)/t)`; for q<0, `(cos(t),sin(t)/t)`.
+//! Element sinh/cosh exchange these branches. Accumulate qs as exp above;
+//! `t=sqrt(abs(qs)).scale2(e)`. At qs=0 use C=S=1, giving `f(r)+f'(r)v`.
+//! Order: evaluate f(r), f'(r), C,S, then `out_0=f(r)*C`, `out_i=f'(r)*(S*v_i)`.
+//! Check each step; the derivatives of cos and cosh are -sin and sinh respectively.
+
 use crate::error::{check_element, check_out, fit, invalid, no_value, overflow};
 use crate::{Error, Float, MAX_DIM, Signature};
 
@@ -86,7 +97,27 @@ fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Err
     }
     Ok(positive > negative)
 }
-
+fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T, T), Error> {
+    let m = a
+        .iter()
+        .skip(1)
+        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
+    Ok(if m > T::ZERO {
+        let e = m.exponent();
+        let q = vector_norm(sig, a, e)?;
+        if q == T::ZERO {
+            (T::ONE, T::ONE)
+        } else if (q > T::ZERO) == hyper {
+            let t = finite(q.abs().sqrt().scale2(e))?;
+            (finite(t.cos())?, finite(t.sin() / t)?)
+        } else {
+            let t = finite(q.abs().sqrt().scale2(e))?;
+            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
+        }
+    } else {
+        (T::ONE, T::ONE)
+    })
+}
 /// Computes `exp(r + v) = exp(r) (C + S v)` using the sign of `N(v)`.
 ///
 /// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
@@ -121,25 +152,7 @@ fn positive_norm<T: Float>(sig: &Signature, a: &[T], e: i32) -> Result<bool, Err
 pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
-    let m = a
-        .iter()
-        .skip(1)
-        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
-    let (c, s) = if m > T::ZERO {
-        let e = m.exponent();
-        let q = vector_norm(sig, a, e)?;
-        if q > T::ZERO {
-            let t = finite(q.sqrt().scale2(e))?;
-            (finite(t.cos())?, finite(t.sin() / t)?)
-        } else if q < T::ZERO {
-            let t = finite(fit(q.checked_neg())?.sqrt().scale2(e))?;
-            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
-        } else {
-            (T::ONE, T::ONE)
-        }
-    } else {
-        (T::ONE, T::ONE)
-    };
+    let (c, s) = vector_factors(sig, a, true)?;
     let r = a.first().copied().ok_or_else(overflow)?;
     let scale = finite(r.exp())?;
     for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
@@ -280,4 +293,82 @@ pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(
         *x = fit(p.checked_mul(*x))?;
     }
     exp(sig, work, out)
+}
+fn element_trig<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+    hyper: bool,
+    odd: bool,
+) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_out(out, sig.dim())?;
+    let r = a.first().copied().ok_or_else(overflow)?;
+    let (sr, cr) = if hyper {
+        (finite(r.sinh())?, finite(r.cosh())?)
+    } else {
+        (finite(r.sin())?, finite(r.cos())?)
+    };
+    let (real, derivative) = if odd {
+        (sr, cr)
+    } else if hyper {
+        (cr, sr)
+    } else {
+        (cr, fit(sr.checked_neg())?)
+    };
+    let (c, s) = vector_factors(sig, a, hyper)?;
+    let (first, rest) = out.split_first_mut().ok_or_else(overflow)?;
+    *first = fit(real.checked_mul(c))?;
+    for (&x, dst) in a.iter().skip(1).zip(rest) {
+        *dst = fit(derivative.checked_mul(fit(s.checked_mul(x))?))?;
+    }
+    Ok(())
+}
+/// Computes element `sin` using the quadratic relation and scaled norm.
+/// # Usage
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
+/// # Errors
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
+/// # Examples
+/// A dual input `[r, v]` gives `[sin(r), cos(r)*v]`.
+/// # See also
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
+pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, false, true)
+}
+/// Computes element `cos` using the quadratic relation and scaled norm.
+/// # Usage
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
+/// # Errors
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
+/// # Examples
+/// A dual input `[r, v]` gives `[cos(r), -sin(r)*v]`.
+/// # See also
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
+pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, false, false)
+}
+/// Computes element `sinh` using the quadratic relation and scaled norm.
+/// # Usage
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
+/// # Errors
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
+/// # Examples
+/// A dual input `[r, v]` gives `[sinh(r), cosh(r)*v]`.
+/// # See also
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
+pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, true, true)
+}
+/// Computes element `cosh` using the quadratic relation and scaled norm.
+/// # Usage
+/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
+/// # Errors
+/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
+/// # Examples
+/// A dual input `[r, v]` gives `[cosh(r), sinh(r)*v]`.
+/// # See also
+/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
+pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, true, false)
 }

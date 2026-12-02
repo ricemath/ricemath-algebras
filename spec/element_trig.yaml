@@ -1,0 +1,25 @@
+name: element_trig
+module: exp_log
+status: implemented
+row: ALGEBRAS-ELEMENT-SIN-COS-SINH-COSH
+functions: [sin, cos, sinh, cosh]
+signatures: "pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>;   pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>;   pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>;   pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>"
+summary: "element sine, cosine, hyperbolic sine and cosine for every signature"
+fixture: ../data/element_trig.tsv sin
+formula: "a=r+v, v^2=-q; f(a)=f(r) C+f'(r) S v; sin/cos use C=cosh(t), S=sinh(t)/t for q>0, cos(t),sin(t)/t for q<0; sinh/cosh exchange branches; C=S=1 for q=0"
+range_note: "finite exact-length input; scaled ascending vector norm as exp; nonfinite intermediate or output gives NoValue; output may be longer"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath closed forms at 60 digits; k from target-type numpy mirror"
+    test: tests/element_trig.rs
+  - route: X
+    what: "mpmath sinm, cosm, and sums/differences of expm(L_a), applied to e_0; generator rejects disagreement over 1e-40 scale"
+    test: tests/element_trig.rs
+  - route: P
+    what: "fixture_rows_and_route_p: sin^2+cos^2=1, cosh^2-sinh^2=1, bitwise sine oddness in both types; real: scalar libm agreement"
+    test: tests/element_trig.rs
+types: [f32, f64]
