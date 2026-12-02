@@ -43,11 +43,11 @@ fn replay<T: Float>(file: &str) {
                     }
                     want = [T::ONE, T::ZERO];
                     scale = 1.0;
-                    if name == "split_sin" && z.iter().all(|v| v.abs().to_f64() <= 4.0) {
-                        let null = to_null_basis(&y).unwrap();
-                        for (got, angle) in null.iter().zip([z[0] + z[1], z[0] - z[1]]) {
-                            assert!(common::close(*got, angle.sin(), 64.0), "{name}");
-                        }
+                }
+                if z.iter().all(|v| v.abs().to_f64() <= 4.0) {
+                    let null = to_null_basis(&split_sin(&z).unwrap()).unwrap();
+                    for (got, angle) in null.iter().zip([z[0] + z[1], z[0] - z[1]]) {
+                        assert!(common::close(*got, angle.sin(), 64.0), "{name}");
                     }
                 }
                 for (got, want) in square.iter().zip(want) {
