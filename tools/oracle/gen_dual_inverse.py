@@ -47,7 +47,7 @@ def oracle(fn: str, a: object, b: object) -> tuple[list[object], list[object]]:
          "asinh": lambda: 1 / mp.sqrt(1 + a*a), "acosh": lambda: 1 / mp.sqrt(a*a - 1),
          "atanh": lambda: 1 / (1 - a*a), "expm1": lambda: mp.exp(a),
          "log1p": lambda: 1 / (1 + a)}[fn]()
-    o, x = [f(a), b*d], [f(a), b*mp.diff(f, a, relative=bool(a))]
+    o, x = [f(a), b*d], [f(a), b*mp.diff(f, a, h=max(1, abs(a))*mp.mpf("1e-30"))]
     if any(abs(v - w) > mp.mpf("1e-40") * max(abs(v), mp.mpf("1e-1000"))
            for v, w in zip(o, x, strict=True)):
         msg = f"O/X disagreement: {fn} {a} {b}"
