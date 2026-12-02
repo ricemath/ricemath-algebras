@@ -11,3 +11,4 @@ Focused race tests pass: 154 standard fixture rows and 414 inverse fixture rows,
 Running Go lint and the full project gate; no fixtures or existing implementation files changed.
 Lint found file-path cleaning, explicit replay-index bounds, and a simplified comparison; fixed all three without exceptions.
 Full gate has passed fixture/spec/doc checks, Rust lint, and script lint; Rust tests are building.
+Changed replay counters to bounded slices after gosec still rejected fixed-array dynamic indexing; no lint exceptions added.
