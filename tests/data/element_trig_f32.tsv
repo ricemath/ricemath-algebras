@@ -1,7 +1,4 @@
-# gen_element_trig.py 1.0; date 2026-12-01; Python 3.14.4
-# mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; sympy not-installed
-# O: 60-digit closed forms; X: matrix functions, agreement 1e-40 max(1,|O|)
-# |y-o|<=k eps scale; scale=max(1,|O|); k=power of two >=max(16,8*mirror_error)
+# gen_element_trig.py 1.0; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; sympy not-installed; O: 60-digit closed forms; X: matrix functions; agreement 1e-40 max(1,|O|); |y-o|<=k eps scale; scale=max(1,|O|); k=power of two >=max(16,8*mirror_error)
 function	case	sig	args	error	o	scale	k	x
 sin	unit0	1:-1	0.30000001192092896;-0.20000000298023224	-	0.3014503502232605;-0.1923436319971683	1.0;1.0	16	0.3014503502232605;-0.1923436319971683
 sin	unit1	2:-1,-1	0.30000001192092896;-0.20000000298023224;0.20000000298023224;-0.20000000298023224	-	0.31342945457309157;-0.1949116397763668;0.1949116397763668;-0.1949116397763668	1.0;1.0;1.0;1.0	16	0.31342945457309157;-0.1949116397763668;0.1949116397763668;-0.1949116397763668
