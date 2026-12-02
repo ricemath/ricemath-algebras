@@ -12,15 +12,6 @@ import (
 	"testing"
 )
 
-func docsRead(t *testing.T, path string) string {
-	t.Helper()
-	data, err := os.ReadFile(filepath.Clean(path))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}
-
 func docsBlocks(text, language string) []string {
 	var blocks []string
 	for _, part := range strings.Split(text, "```"+language+"\n")[1:] {
@@ -39,11 +30,7 @@ func docsExampleParts(source string) ([]string, []string) {
 		if !ok {
 			continue
 		}
-		var lines []string
-		for _, line := range strings.Split(strings.TrimSpace(body), "\n") {
-			lines = append(lines, strings.TrimPrefix(line, "\t"))
-		}
-		code = append(code, strings.Join(lines, "\n"))
+		code = append(code, strings.ReplaceAll(strings.TrimSpace(body), "\n\t", "\n"))
 		_, after, ok := strings.Cut(part, "// Output:\n")
 		if !ok {
 			continue
@@ -78,25 +65,20 @@ func docsExampleMismatch(doc, source string) error {
 		return fmt.Errorf("expected one text block after output marker")
 	}
 	want := strings.Join(output, "\n")
-	actualLines, expectedLines := strings.Split(printed[0], "\n"), strings.Split(want, "\n")
-	for i := 0; i < max(len(actualLines), len(expectedLines)); i++ {
-		actual, expected := "<missing>", "<missing>"
-		if i < len(actualLines) {
-			actual = actualLines[i]
+	if printed[0] != want {
+		actual, expected := strings.Split(printed[0], "\n"), strings.Split(want, "\n")
+		line := 0
+		for line < min(len(actual), len(expected)) && actual[line] == expected[line] {
+			line++
 		}
-		if i < len(expectedLines) {
-			expected = expectedLines[i]
-		}
-		if actual != expected {
-			return fmt.Errorf("example output line %d: got %q; want %q", i+1, actual, expected)
-		}
+		return fmt.Errorf("example output line %d differs: got %q; want %q", line+1, printed[0], want)
 	}
 	return nil
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
-	source := docsRead(t, "example_test.go")
+	doc := string(must(os.ReadFile("../docs/go.md")))
+	source := string(must(os.ReadFile("example_test.go")))
 	if err := docsExampleMismatch(doc, source); err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +98,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := string(must(os.ReadFile("../docs/go.md")))
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)

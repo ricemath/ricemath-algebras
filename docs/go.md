@@ -27,11 +27,7 @@ require github.com/ricemath/ricemath-algebras-rust/go v0.0.0
 replace github.com/ricemath/ricemath-algebras-rust/go => /path/to/clone/go
 ```
 
-Replace `/path/to/clone/go` with the local checkout's `go/` directory. Import it with its package name explicitly:
-
-```go
-import algebras "github.com/ricemath/ricemath-algebras-rust/go"
-```
+Replace `/path/to/clone/go` with the local checkout's `go/` directory. Import with `import algebras "github.com/ricemath/ricemath-algebras-rust/go"`.
 
 ## API
 
@@ -114,10 +110,7 @@ Generic functions accept exactly the coefficient types in their declarations: `i
 
 The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, algebras.ErrInvalidInput)` or `errors.Is(err, algebras.ErrNoValue)` to classify an error, including an error wrapped with `fmt.Errorf("context: %w", err)`. Use `errors.As` with a `*algebras.InvalidInputError` or `*algebras.NoValueError` target to read the fields. The marked error example below demonstrates both.
 
-The error strings match Rust's `Display` forms:
-
-- `invalid input {name}: {reason}` for `InvalidInputError{Name, Reason}`.
-- `no value: {reason}` for `NoValueError{Reason}`.
+The error strings match Rust's `Display`: `invalid input {name}: {reason}` for `InvalidInputError{Name, Reason}` and `no value: {reason}` for `NoValueError{Reason}`.
 
 Inputs are checked in argument order. Invalid lengths, insufficient output capacity and nonfinite inputs are invalid input. Integer overflow, nonfinite arithmetic results and missing mathematical results give no value. Examples are a zero-norm inverse, a logarithm outside its domain and a split polar input outside the right sector. Do not rely on output contents after an error.
 
