@@ -14,3 +14,4 @@ Full gate has passed fixture/spec/doc checks, Rust lint, and script lint; Rust t
 Changed replay counters to bounded slices after gosec still rejected fixed-array dynamic indexing; no lint exceptions added.
 Rust tests, no_std tests, docs, and microcontroller build pass; gate stopped because staticcheck cache is read-only.
 Replay counters now use function-name maps to avoid gosec dynamic-index warnings; rerun gate with writable temporary caches.
+Go lint now reports zero issues. The requested race-test selector includes the elementary replay test after its rename.
