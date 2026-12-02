@@ -4,3 +4,4 @@ Write failing scalar tests, implement only the two assigned Go files, then run f
 Keep this required progress record; leave committing to the launcher.
 Verified input-check ordering and scalar semantics; CodeGraph has zero indexed files, so source reads are necessary. Use a generic arithmetic provider for native Go coefficients; no Signature exists yet, so checks accept a dimension provider.
 Wrote scalar tests first: integer oracle comparisons, float edge cases, ordered input checks, Rust math/constants cases, and real multiplication fixture replay. Running them before adding the implementation to prove the missing API fails.
+Confirmed the new tests fail on the missing API, then implemented checked native-coefficient arithmetic and math adapters. Focused tests now pass except fixture replay parsing an intentionally invalid-length input; fix replay validation and trim the 440-line change to the 400-line limit before the gate.
