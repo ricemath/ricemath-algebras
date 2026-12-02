@@ -17,7 +17,7 @@ fn next(state: &mut u64) -> i32 {
 }
 
 fn triple<S: Scalar>(state: &mut u64, n: usize, conv: fn(i32) -> S) -> (Vec<S>, Vec<S>, Vec<S>) {
-    let mut v = |state: &mut u64| (0..n).map(|_| conv(next(state))).collect::<Vec<S>>();
+    let v = |state: &mut u64| (0..n).map(|_| conv(next(state))).collect::<Vec<S>>();
     let x = v(state);
     let y = v(state);
     let z = v(state);
