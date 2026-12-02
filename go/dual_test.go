@@ -163,7 +163,7 @@ func dualInvalidInputs[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestDualSinCosSinhCoshTanhSqrtPowfAsinAcosAsinhAcoshAtanAtanhExpM1Ln1p(t *testing.T) {
+func TestDualCosSinSinhCoshTanhSqrtPowfAsinAcosAsinhAcoshAtanAtanhExpM1Ln1p(t *testing.T) {
 	dualInverseReplay[float64](t, "../tests/data/dual_inverse.tsv")
 	dualInverseReplay[float32](t, "../tests/data/dual_inverse_f32.tsv")
 	t.Run("rows/f64", dualReplay[float64])
