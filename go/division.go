@@ -1,7 +1,6 @@
 package algebras
 
-// Inverse computes a*/N(a) with power-of-two scaling, in reciprocal coefficient units.
-// InvalidInput checks a then out; zero element, zero norm or nonfinite arithmetic gives NoValue.
+// Inverse computes a*/N(a), in reciprocal units. InvalidInput checks a,out; zero element/norm or nonfinite arithmetic gives NoValue.
 func Inverse[T float32 | float64](sig *Signature, a, out []T) error {
 	if e := checkElement(sig, "a", a); e != nil {
 		return e
@@ -52,14 +51,12 @@ func Inverse[T float32 | float64](sig *Signature, a, out []T) error {
 	return nil
 }
 
-// DivRight computes a*Inverse(b), in coefficient-ratio units.
-// InvalidInput checks a,b,out in order; inversion or product failure gives NoValue.
+// DivRight computes a*Inverse(b), in ratio units. InvalidInput checks a,b,out; inversion/product failure gives NoValue.
 func DivRight[T float32 | float64](sig *Signature, a, b, out []T) error {
 	return quotient(sig, a, b, out, false)
 }
 
-// DivLeft computes Inverse(b)*a, in coefficient-ratio units.
-// InvalidInput checks a,b,out in order; inversion or product failure gives NoValue.
+// DivLeft computes Inverse(b)*a, in ratio units. InvalidInput checks a,b,out; inversion/product failure gives NoValue.
 func DivLeft[T float32 | float64](sig *Signature, a, b, out []T) error {
 	return quotient(sig, a, b, out, true)
 }
@@ -79,35 +76,30 @@ func quotient[T float32 | float64](sig *Signature, a, b, out []T, left bool) err
 	return Mul(sig, a, inv, out)
 }
 
-// Commutator computes a*b-b*a, in coefficient-product units.
-// InvalidInput checks a,b,out in order; checked product or difference failure gives NoValue.
+// Commutator computes a*b-b*a, in squared units. InvalidInput checks a,b,out; product/difference failure gives NoValue.
 func Commutator[T int64 | float32 | float64](sig *Signature, a, b, out []T) error {
 	return divisionDefect(sig, [][]T{a, b}, []string{"a", "b"}, out, 0, [2]int{0, 1}, [2]int{1, 0})
 }
 
-// Associator computes (a*b)*c-a*(b*c), in triple coefficient-product units.
-// InvalidInput checks a,b,c,out in order; checked product or difference failure gives NoValue.
+// Associator computes (a*b)*c-a*(b*c), in cubed units. InvalidInput checks a,b,c,out; product/difference failure gives NoValue.
 func Associator[T int64 | float32 | float64](sig *Signature, a, b, c, out []T) error {
 	return divisionDefect(sig, [][]T{a, b, c}, []string{"a", "b", "c"}, out, 1,
 		[2]int{0, 1}, [2]int{3, 2}, [2]int{1, 2}, [2]int{0, 5})
 }
 
-// MoufangLeft computes z*(x*(z*y))-((z*x)*z)*y, in fourth coefficient-product units.
-// InvalidInput checks x,y,z,out in order; checked product or difference failure gives NoValue.
+// MoufangLeft computes z*(x*(z*y))-((z*x)*z)*y, in fourth-power units. InvalidInput checks x,y,z,out; arithmetic failure gives NoValue.
 func MoufangLeft[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error {
 	return divisionDefect(sig, [][]T{x, y, z}, []string{"x", "y", "z"}, out, 2,
 		[2]int{2, 1}, [2]int{0, 3}, [2]int{2, 4}, [2]int{2, 0}, [2]int{6, 2}, [2]int{7, 1})
 }
 
-// MoufangRight computes x*(z*(y*z))-((x*z)*y)*z, in fourth coefficient-product units.
-// InvalidInput checks x,y,z,out in order; checked product or difference failure gives NoValue.
+// MoufangRight computes x*(z*(y*z))-((x*z)*y)*z, in fourth-power units. InvalidInput checks x,y,z,out; arithmetic failure gives NoValue.
 func MoufangRight[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error {
 	return divisionDefect(sig, [][]T{x, y, z}, []string{"x", "y", "z"}, out, 2,
 		[2]int{1, 2}, [2]int{2, 3}, [2]int{0, 4}, [2]int{0, 2}, [2]int{6, 1}, [2]int{7, 2})
 }
 
-// MoufangMiddle computes (z*x)*(y*z)-(z*(x*y))*z, in fourth coefficient-product units.
-// InvalidInput checks x,y,z,out in order; checked product or difference failure gives NoValue.
+// MoufangMiddle computes (z*x)*(y*z)-(z*(x*y))*z, in fourth-power units. InvalidInput checks x,y,z,out; arithmetic failure gives NoValue.
 func MoufangMiddle[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error {
 	return divisionDefect(sig, [][]T{x, y, z}, []string{"x", "y", "z"}, out, 2,
 		[2]int{2, 0}, [2]int{1, 2}, [2]int{3, 4}, [2]int{0, 1}, [2]int{2, 6}, [2]int{7, 2})

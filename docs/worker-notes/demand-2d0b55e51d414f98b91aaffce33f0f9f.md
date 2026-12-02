@@ -6,3 +6,5 @@ The existing port has 516 lines; its repeated checked product sequences are the 
 CodeGraph reports the current checkout but has no indexed symbols, so repository source reads use the shell fallback.
 The shared product evaluator removes 80 implementation lines and passes the focused race tests with unchanged fixture results.
 I am consolidating duplicate validation checks and replay dispatch without omitting property tests.
+Focused race tests still pass after consolidating validation; golangci-lint reports zero issues.
+All fixture and property tests remain; shorter API comments retain formulas, units and errors.
