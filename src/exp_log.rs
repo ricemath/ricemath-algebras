@@ -48,6 +48,16 @@
 //! `split_complex_near_null`. The principal value: for `qs > 0` the angle `atan2(t, r)` is in
 //! `[0, pi]`; a negative real (`v = 0`, `r < 0`) is `NoValue` (no unique logarithm).
 
+//! Element sin/cos/sinh/cosh follow by separating even and odd powers of v.
+//! Let H denote sinh/cosh and F denote sin/cos. For F, q > 0 uses
+//! (C,S)=(cosh(t),sinh(t)/t), q < 0 uses (cos(t),sin(t)/t).
+//! For H these branches exchange places; t=sqrt(abs(qs)).scale2(e),
+//! with qs accumulated in the same scaled ascending order as exp above.
+//! At qs=0 (including v=0), C=S=1: the result is f(r)+f'(r)v.
+//! Evaluate r's sine/cosine (or sinh/cosh), then C,S, then
+//! out_0=f(r)*C and out_i=f'(r)*(S*v_i), checking each step.
+//! For cos the derivative is -sin(r); for cosh it is sinh(r).
+
 use crate::error::{check_element, check_out, fit, invalid, no_value, overflow};
 use crate::{Error, Float, MAX_DIM, Signature};
 
@@ -280,4 +290,111 @@ pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(
         *x = fit(p.checked_mul(*x))?;
     }
     exp(sig, work, out)
+}
+
+fn element_trig<T: Float>(
+    sig: &Signature, a: &[T], out: &mut [T], hyper: bool, odd: bool,
+) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_out(out, sig.dim())?;
+    let r = a.first().copied().ok_or_else(overflow)?;
+    let (sr, cr) = if hyper {
+        (finite(r.sinh())?, finite(r.cosh())?)
+    } else {
+        (finite(r.sin())?, finite(r.cos())?)
+    };
+    let (real, derivative) = if odd { (sr, cr) } else if hyper {
+        (cr, sr)
+    } else { (cr, fit(sr.checked_neg())?) };
+    let m = a.iter().skip(1).fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
+    let q = if m > T::ZERO { vector_norm(sig, a, m.exponent())? } else { T::ZERO };
+    let (c, s) = if q > T::ZERO || q < T::ZERO {
+        let t = finite(q.abs().sqrt().scale2(m.exponent()))?;
+        if (q > T::ZERO) != hyper {
+            (finite(t.cosh())?, finite(finite(t.sinh())? / t)?)
+        } else {
+            (finite(t.cos())?, finite(t.sin() / t)?)
+        }
+    } else { (T::ONE, T::ONE) };
+    for (i, (&x, dst)) in a.iter().zip(out.iter_mut()).enumerate() {
+        *dst = if i == 0 { fit(real.checked_mul(c))? }
+            else { fit(derivative.checked_mul(fit(s.checked_mul(x))?))? };
+    }
+    Ok(())
+}
+
+/// Computes the element `sin(r + v)` from its quadratic relation.
+/// # Usage
+/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
+/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
+/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, exp_log::sin};
+/// let mut out = [0.0_f64; 2];
+/// sin(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ```
+/// # See also
+/// [`exp`] uses the same scaled quadratic decomposition.
+pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, false, true)
+}
+
+/// Computes the element `cos(r + v)` from its quadratic relation.
+/// # Usage
+/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
+/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
+/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, exp_log::cos};
+/// let mut out = [0.0_f64; 2];
+/// cos(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ```
+/// # See also
+/// [`exp`] uses the same scaled quadratic decomposition.
+pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, false, false)
+}
+
+/// Computes the element `sinh(r + v)` from its quadratic relation.
+/// # Usage
+/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
+/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
+/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, exp_log::sinh};
+/// let mut out = [0.0_f64; 2];
+/// sinh(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ```
+/// # See also
+/// [`exp`] uses the same scaled quadratic decomposition.
+pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, true, true)
+}
+
+/// Computes the element `cosh(r + v)` from its quadratic relation.
+/// # Usage
+/// Pass exactly `sig.dim()` finite coefficients and an output slice at least that long.
+/// Null vector parts use the derivative at `r`; larger outputs retain their trailing values.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `a`, then short `out`;
+/// [`Error::NoValue`] for any nonfinite intermediate or result.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, exp_log::cosh};
+/// let mut out = [0.0_f64; 2];
+/// cosh(&Signature::DUAL, &[0.3, 0.2], &mut out).unwrap();
+/// ```
+/// # See also
+/// [`exp`] uses the same scaled quadratic decomposition.
+pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
+    element_trig(sig, a, out, true, false)
 }
