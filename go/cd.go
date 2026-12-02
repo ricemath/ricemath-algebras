@@ -3,12 +3,9 @@ package algebras
 // BasisProduct returns s,k where e_i e_j = s e_k and k=i xor j, dimensionless.
 // InvalidInput names i then j when outside [0,Dim()).
 func BasisProduct(sig *Signature, i, j int) (int8, int, error) {
-	for _, v := range []struct {
-		name  string
-		index int
-	}{{"i", i}, {"j", j}} {
-		if v.index < 0 || v.index >= sig.Dim() {
-			return 0, 0, &InvalidInputError{Name: v.name, Reason: "must be below the dimension of the signature"}
+	for n, v := range []int{i, j} {
+		if v < 0 || v >= sig.Dim() {
+			return 0, 0, &InvalidInputError{Name: []string{"i", "j"}[n], Reason: "must be below the dimension of the signature"}
 		}
 	}
 	return sign(sig, i, j), i ^ j, nil
@@ -31,18 +28,8 @@ func sign(sig *Signature, x, y int) int8 {
 		if yh {
 			x, y = y, x
 		}
-		if s == 0 {
-			return 0
-		}
 	}
 	return s
-}
-
-func addSigned[T int64 | float32 | float64](acc T, s int8, v T) (T, error) {
-	if s < 0 {
-		return (Arithmetic[T]{}).CheckedSub(acc, v)
-	}
-	return (Arithmetic[T]{}).CheckedAdd(acc, v)
 }
 
 // Mul computes out_(i xor j) += s(i,j)*a_i*b_j in ascending i,j order, dimensionless.
@@ -111,7 +98,10 @@ func signedProduct[T int64 | float32 | float64](acc T, s int8, a, b T) (T, error
 	if e != nil {
 		return 0, e
 	}
-	return addSigned(acc, s, p)
+	if s < 0 {
+		return (Arithmetic[T]{}).CheckedSub(acc, p)
+	}
+	return (Arithmetic[T]{}).CheckedAdd(acc, p)
 }
 
 func checkCD[T int64 | float32 | float64](s *Signature, out []T, args ...[]T) error {
