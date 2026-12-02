@@ -1,3 +1,4 @@
 Repair attempt: reduce the dual Go port to the required 400-line budget.
 Preserve public formulas, error checks, fixture replays, and property coverage.
 Change only dual source/tests and this required worker note; run focused tests and project gate.
+Inspected both dual files: 461 lines; preserve all tests by reusing scalarRequire and simplifying replay bookkeeping.
