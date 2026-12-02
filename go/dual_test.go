@@ -5,7 +5,6 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -55,7 +54,7 @@ func dualReplay[T float32 | float64](t *testing.T) {
 	}
 }
 
-func TestDualSinCosTanSinhCoshTanhAtanSqrtPowfRowsReplay(t *testing.T) {
+func TestDualCosRowsReplayBothTypes(t *testing.T) {
 	t.Run("f64", dualReplay[float64])
 	t.Run("f32", dualReplay[float32])
 }
@@ -63,8 +62,11 @@ func TestDualSinCosTanSinhCoshTanhAtanSqrtPowfRowsReplay(t *testing.T) {
 func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
 	data := must(os.ReadFile(filepath.Clean(file)))
-	functions := dualFunctions[T]()[9:]
-	counts, errorCounts := make([]int, 7), make([]int, 7)
+	functions := make(map[string]func([2]T) ([2]T, error))
+	for _, f := range dualFunctions[T]()[9:] {
+		functions[f.name] = f.call
+	}
+	counts, errorCounts := make(map[string]int), make(map[string]int)
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
@@ -73,19 +75,14 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 		if len(v) != 9 {
 			t.Fatalf("%s: malformed row", file)
 		}
-		index := -1
-		for i, f := range functions {
-			if f.name == v[0] {
-				index = i
-			}
-		}
-		if index < 0 || index >= len(counts) {
+		f, ok := functions[v[0]]
+		if !ok {
 			t.Fatalf("unknown function %s", v[0])
 		}
-		counts[index]++
-		y, err := functions[index].call([2]T(floatArgs[T](v[3])[0]))
+		counts[v[0]]++
+		y, err := f([2]T(floatArgs[T](v[3])[0]))
 		if v[4] != "-" {
-			errorCounts[index]++
+			errorCounts[v[0]]++
 			if !errorOK(v[4], err) {
 				t.Errorf("%s %s: error %v, want %s", v[0], v[1], err, v[4])
 			}
@@ -104,8 +101,11 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 			}
 		}
 	}
-	if !slices.Equal(counts, []int{31, 31, 31, 28, 31, 28, 28}) || !slices.Equal(errorCounts, []int{10, 10, 4, 10, 10, 4, 7}) {
-		t.Errorf("%s: rows %v, errors %v", file, counts, errorCounts)
+	wantRows, wantErrors := []int{31, 31, 31, 28, 31, 28, 28}, []int{10, 10, 4, 10, 10, 4, 7}
+	for i, f := range dualFunctions[T]()[9:] {
+		if counts[f.name] != wantRows[i] || errorCounts[f.name] != wantErrors[i] {
+			t.Errorf("%s %s: rows %d, errors %d", file, f.name, counts[f.name], errorCounts[f.name])
+		}
 	}
 	t.Logf("%s: rows=%v errors=%v total=207", file, counts, errorCounts)
 }
