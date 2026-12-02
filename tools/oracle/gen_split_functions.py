@@ -100,8 +100,8 @@ def main() -> None:
                                 for y, o, scale in zip(mirror, oracle, scales, strict=True))
                     k = 2**math.ceil(math.log2(max(16, 8 * worst)))
                     fields = [";".join(repr(float(v)) for v in values)
-                              for values in (oracle, scales, (k,), x)]
-                    lines.append("\t".join([*prefix, "-", *fields]))
+                              for values in (oracle, scales, x)]
+                    lines.append("\t".join([*prefix, "-", *fields[:2], str(k), fields[2]]))
             text = "\n".join(lines) + "\n"
             (target / f"split_functions{suffix}.tsv").write_text(text, encoding="utf-8")
 
