@@ -15,3 +15,5 @@ Changed replay counters to bounded slices after gosec still rejected fixed-array
 Rust tests, no_std tests, docs, and microcontroller build pass; gate stopped because staticcheck cache is read-only.
 Replay counters now use function-name maps to avoid gosec dynamic-index warnings; rerun gate with writable temporary caches.
 Go lint now reports zero issues. The requested race-test selector includes the elementary replay test after its rename.
+Requested race-test command passes. Full gate passed Go build, vet, formatting, staticcheck, lint, all race tests, and benchmark smoke checks.
+Only cross-platform builds remain; final source scope is the two assigned Go files plus this required worker record (461 Go lines).
