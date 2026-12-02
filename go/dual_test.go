@@ -15,13 +15,22 @@ type dualFunction[T float32 | float64] struct {
 
 func dualFunctions[T float32 | float64]() []dualFunction[T] {
 	return []dualFunction[T]{
-		{"dual_sin", DualSin[T]}, {"dual_cos", DualCos[T]}, {"dual_tan", DualTan[T]},
-		{"dual_sinh", DualSinh[T]}, {"dual_cosh", DualCosh[T]}, {"dual_tanh", DualTanh[T]},
-		{"dual_atan", DualAtan[T]}, {"dual_sqrt", DualSqrt[T]},
+		{"dual_sin", DualSin[T]},
+		{"dual_cos", DualCos[T]},
+		{"dual_tan", DualTan[T]},
+		{"dual_sinh", DualSinh[T]},
+		{"dual_cosh", DualCosh[T]},
+		{"dual_tanh", DualTanh[T]},
+		{"dual_atan", DualAtan[T]},
+		{"dual_sqrt", DualSqrt[T]},
 		{"dual_powf", func(x [2]T) ([2]T, error) { return DualPowf(x, T(2)) }},
-		{"dual_asin", DualAsin[T]}, {"dual_acos", DualAcos[T]}, {"dual_asinh", DualAsinh[T]},
-		{"dual_acosh", DualAcosh[T]}, {"dual_atanh", DualAtanh[T]},
-		{"dual_exp_m1", DualExpM1[T]}, {"dual_ln_1p", DualLn1p[T]},
+		{"dual_asin", DualAsin[T]},
+		{"dual_acos", DualAcos[T]},
+		{"dual_asinh", DualAsinh[T]},
+		{"dual_acosh", DualAcosh[T]},
+		{"dual_atanh", DualAtanh[T]},
+		{"dual_exp_m1", DualExpM1[T]},
+		{"dual_ln_1p", DualLn1p[T]},
 	}
 }
 
