@@ -8,6 +8,7 @@ type splitEval[T int64 | float32 | float64] struct {
 func splitInput[T int64 | float32 | float64](sig *Signature, name string, x []T) *splitEval[T] {
 	return &splitEval[T]{err: checkElement(sig, name, x)}
 }
+
 func (d *splitEval[T]) checked(v T, e error) T {
 	if d.err == nil {
 		d.err = e

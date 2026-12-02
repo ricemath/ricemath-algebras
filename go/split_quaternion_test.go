@@ -42,6 +42,7 @@ func quaternionReplay[T float32 | float64](t *testing.T) {
 	_, e := SplitQuaternionFromMatrix([4]T{max, 0, 0, max})
 	scalarRequire(t, errorOK("NoValue", e), e)
 }
+
 func TestSplitQuaternionReplaysAndProperties(t *testing.T) {
 	for _, name := range []string{"split_quaternion_to_matrix", "split_quaternion_kind"} {
 		r := replayExact(t, name, func(_ *Signature, a [][]int64) ([]*big.Int, error) {
