@@ -125,13 +125,13 @@ func Ln[T float32 | float64](sig *Signature, a, out []T) error {
 	d := &dualEval[T]{}
 	e := d.Exponent(m)
 	shift := d.mul(T(e), T(math.Ln2))
-	real, factor := logarithmParts(d, sig, a, e)
-	real = d.add(real, shift)
+	scalarPart, factor := logarithmParts(d, sig, a, e)
+	scalarPart = d.add(scalarPart, shift)
 	if d.err != nil {
 		return d.err
 	}
 	for i, x := range a {
-		value := real
+		value := scalarPart
 		if i != 0 {
 			value = d.mul(factor, d.real(d.Scale2(x, -e)))
 		}
@@ -183,9 +183,9 @@ func elementTrig[T float32 | float64](sig *Signature, a, out []T, hyper, odd boo
 		sr = d.real(d.Sin(a[0]))
 		cr = d.real(d.Cos(a[0]))
 	}
-	real, derivative := sr, cr
+	scalarPart, derivative := sr, cr
 	if !odd {
-		real, derivative = cr, sr
+		scalarPart, derivative = cr, sr
 		if !hyper {
 			derivative = d.neg(sr)
 		}
@@ -194,7 +194,7 @@ func elementTrig[T float32 | float64](sig *Signature, a, out []T, hyper, odd boo
 		return d.err
 	}
 	c, s := vectorFactors(d, sig, a, hyper)
-	first := d.mul(real, c)
+	first := d.mul(scalarPart, c)
 	if d.err != nil {
 		return d.err
 	}
