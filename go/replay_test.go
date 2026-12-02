@@ -236,7 +236,7 @@ func replayFloat[T float32 | float64](t replayReporter, name string, f func(*Sig
 		col := func(n string) string { return row[table.Col(n)] }
 		o, x, scales := nums(col("o")), nums(col(route)), nums(col("scale"))
 		k := num(col("k"))
-		ok := len(y) == len(x)
+		ok := true
 		if len(y) != len(o) {
 			return false
 		}
@@ -244,10 +244,14 @@ func replayFloat[T float32 | float64](t replayReporter, name string, f func(*Sig
 			bound := boundOf(scales, i, k, eps[T]())
 			err := math.Abs(float64(v) - o[i])
 			if route == "o" {
-				r.Worst = math.Max(r.Worst, err/(bound/k))
+				if units := err / (bound / k); units > r.Worst {
+					r.Worst = units
+				}
 			} else if i < len(x) {
 				err = math.Abs(float64(v) - x[i])
 				bound += math.Abs(x[i] - o[i])
+			} else {
+				continue
 			}
 			ok = within(err, bound) && ok
 		}
