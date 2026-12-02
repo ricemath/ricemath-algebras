@@ -10,7 +10,7 @@ The generator stops when O and X differ. Standard library only; no code of the c
 import argparse
 import pathlib
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from fractions import Fraction
 from typing import TypeVar
 
@@ -114,22 +114,23 @@ def field(v: Sequence[int | Fraction]) -> str:
     return ";".join(str(int(t)) for t in v)
 
 
+def coefficients(seed: int) -> Iterator[int]:
+    """Yield reproducible integer samples in -9..=9."""
+    state = seed
+    while True:
+        state = (6364136223846793005 * state + 1442695040888963407) % (2**64)
+        yield (state >> 33) % 19 - 9
+
+
 def rows(seed: int) -> list[Row]:
     """Return the rows of the table; stop when route O and route X differ."""
-    state = seed
-
-    def coefficient() -> int:
-        # Fixed integer sampling for reproducible oracle inputs.
-        nonlocal state
-        state = (6364136223846793005 * state + 1442695040888963407) % (2**64)
-        return (state >> 33) % 19 - 9
-
+    samples = coefficients(seed)
     out: list[Row] = []
     for name, g, nonzero in SIGS:
         n = 2 ** len(g)
         sg = f"{len(g)}:" + ",".join(map(str, g))
         for _ in range(50):
-            x, y, z = ([coefficient() for _ in range(n)] for _ in range(3))
+            x, y, z = ([next(samples) for _ in range(n)] for _ in range(3))
             xf, yf, zf = ([Fraction(t) for t in v] for v in (x, y, z))
             res_o = defects(mul_o, g, xf, yf, zf)
             res_x = defects(mul_x, g, x, y, z)
@@ -173,8 +174,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261202)
     args = ap.parse_args()
     lines = [
-        f"# generator: tools/oracle/gen_moufang.py {VERSION}; python {sys.version.split()[0]}; "
-        f"seed {args.seed}; date {args.date}",
+        (f"# generator: tools/oracle/gen_moufang.py {VERSION}; python {sys.version.split()[0]}; "
+         f"seed {args.seed}; date {args.date}"),
         "# file: Moufang identity defects of three i64 elements (columns as in exact.tsv)",
         ("# moufang_left = z (x (z y)) - ((z x) z) y; "
          "moufang_right = x (z (y z)) - ((x z) y) z; "
