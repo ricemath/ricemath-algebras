@@ -1,0 +1,29 @@
+# Split-complex elementary functions for release 0.2.
+name: split_functions
+module: split_complex
+status: implemented
+row: ALGEBRAS-SPLIT-COMPLEX-SQRT-SIN-COS
+functions: [split_sqrt, split_sin, split_cos]
+signatures: |
+  pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
+summary: "principal square root, sine and cosine of split-complex numbers"
+fixture: ../data/split_functions.tsv split_sqrt
+formula: "sqrt: r = sqrt(z0+z1)+sqrt(z0-z1), [r/2,z1/r], zero at r=0; sin: [sin(z0)cos(z1),cos(z0)sin(z1)]; cos: [cos(z0)cos(z1),-sin(z0)sin(z1)]"
+range_note: "finite inputs; sqrt requires z0 >= |z1|; overflowing sums give NoValue"
+citations:
+  - source: "Schafer, R. D., An Introduction to Nonassociative Algebras"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath stable forms at 90 digits; S independently uses null-basis evaluation, stopping on relative disagreement above 1e-40; relative component bounds with k from a numpy mirror"
+    test: tests/split_functions.rs
+  - route: X
+    what: "numpy float64 null-basis evaluation, checked within 1e-9 max(1, |o|)"
+    test: tests/split_functions.rs
+  - route: P
+    what: "sqrt squared equals z; sin squared plus cos squared equals 1 using cd::mul; null-basis sine agrees with real sine for coefficients of magnitude at most 4; both float types"
+    test: tests/split_functions.rs
+types: [f32, f64]
