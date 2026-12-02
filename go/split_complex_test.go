@@ -18,10 +18,14 @@ func splitFunctions[T float32 | float64]() []splitFunction[T] {
 	return []splitFunction[T]{
 		{"split_polar", SplitPolar[T], 15, 5},
 		{"split_from_polar", func(z [2]T) ([2]T, error) { return SplitFromPolar(z[0], z[1]) }, 12, 3},
-		{"to_null_basis", ToNullBasis[T], 6, 2}, {"from_null_basis", FromNullBasis[T], 7, 1},
-		{"split_sqrt", SplitSqrt[T], 0, 0}, {"split_sin", SplitSin[T], 0, 0}, {"split_cos", SplitCos[T], 0, 0},
+		{"to_null_basis", ToNullBasis[T], 6, 2},
+		{"from_null_basis", FromNullBasis[T], 7, 1},
+		{"split_sqrt", SplitSqrt[T], 0, 0},
+		{"split_sin", SplitSin[T], 0, 0},
+		{"split_cos", SplitCos[T], 0, 0},
 	}
 }
+
 func splitReplay[T float32 | float64](t *testing.T) {
 	t.Helper()
 	for _, f := range splitFunctions[T]()[:4] {
@@ -52,11 +56,13 @@ func splitReplay[T float32 | float64](t *testing.T) {
 		}, checkValues[T])
 	}
 }
+
 func splitProduct[T float32 | float64](a, b [2]T) [2]T {
 	var out [2]T
 	must(struct{}{}, Mul(sig("1:1"), a[:], b[:], out[:]))
 	return out
 }
+
 func splitRouteP[T float32 | float64](t *testing.T, name string, z, y [2]T) {
 	t.Helper()
 	square, want := splitProduct(y, y), z
@@ -75,6 +81,7 @@ func splitRouteP[T float32 | float64](t *testing.T, name string, z, y [2]T) {
 		dualNear(t, n, [2]T{f.Sin(T(z[0] + z[1])), f.Sin(T(z[0] - z[1]))}, 64)
 	}
 }
+
 func TestSplitPolarSplitFromPolarToNullBasisFromNullBasisSplitSqrtSplitSinSplitCos(t *testing.T) {
 	r := replayExact(t, "to_null_basis", func(_ *Signature, a [][]int64) ([]*big.Int, error) {
 		y, e := ToNullBasis([2]int64(a[0]))
@@ -100,6 +107,7 @@ func TestSplitPolarSplitFromPolarToNullBasisFromNullBasisSplitSqrtSplitSinSplitC
 	splitInvalid[float64](t)
 	splitInvalid[float32](t)
 }
+
 func splitInvalid[T float32 | float64](t *testing.T) {
 	t.Helper()
 	for _, f := range splitFunctions[T]() {
