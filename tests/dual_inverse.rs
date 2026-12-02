@@ -1,0 +1,90 @@
+//! Oracle replay and forward-derivative identities for the dual inverse functions.
+#[cfg(test)]
+mod common;
+use ricemath_algebras::dual::{
+    dual_acos as acos, dual_acosh as acosh, dual_asin as asin, dual_asinh as asinh,
+    dual_atanh as atanh, dual_exp_m1 as expm1, dual_ln_1p as log1p, dual_sin as sin,
+};
+use ricemath_algebras::{Error, Float};
+type Function<T> = fn(&[T; 2]) -> Result<[T; 2], Error>;
+fn functions<T: Float>() -> [Function<T>; 7] {
+    [asin, acos, asinh, acosh, atanh, expm1, log1p]
+}
+fn replay<T: Float>(text: &str) {
+    let mut counts = [0; 7];
+    let mut errors = [0; 7];
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [name, case, _, args, error, oracle, scales, k, second] = common::arr(&fields);
+        let key = name.strip_prefix("dual_").unwrap();
+        let index = "asin acos asinh acosh atanh exp_m1 ln_1p"
+            .split_whitespace()
+            .position(|n| n == key)
+            .unwrap();
+        counts[index] += 1;
+        let parse = |s: &str| -> Vec<T> {
+            s.split(';')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect()
+        };
+        let result = functions::<T>()[index](&common::arr(&parse(args)));
+        if error == "-" {
+            let got = result.unwrap();
+            let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64();
+            for expected in [oracle, second] {
+                for ((g, o), s) in got.into_iter().zip(parse(expected)).zip(parse(scales)) {
+                    let delta = (g.to_f64() - o.to_f64()).abs();
+                    assert!(common::within(delta, bound * s.to_f64()), "{name} {case}");
+                }
+            }
+        } else {
+            errors[index] += 1;
+            assert!(matches!(
+                (error, result),
+                ("NoValue", Err(Error::NoValue { .. }))
+                    | ("InvalidInput:x", Err(Error::InvalidInput { name: "x", .. }))
+            ));
+        }
+    }
+    assert_eq!(counts, [31, 31, 31, 28, 31, 28, 28]);
+    assert_eq!(errors, [10, 10, 4, 10, 10, 4, 7]);
+}
+#[test]
+fn rows_replay_both_types() {
+    replay::<f64>(include_str!("data/dual_inverse.tsv"));
+    replay::<f32>(include_str!("data/dual_inverse_f32.tsv"));
+}
+fn properties<T: Float>() {
+    for a in [-0.75, -1e-8, 0.0, 1e-8, 0.5, 0.75] {
+        for b in [0.0, 1.0, -2.5] {
+            let x = [T::from_f64(a), T::from_f64(b)];
+            for y in [
+                sin(&asin(&x).unwrap()).unwrap(),
+                expm1(&log1p(&x).unwrap()).unwrap(),
+            ] {
+                for (got, want) in y.into_iter().zip(x) {
+                    assert!(common::close(got, want, 16.0));
+                }
+            }
+        }
+    }
+    for a in [0.0, 1e-8, 0.5, 0.75] {
+        for f in [asin::<T>, asinh::<T>] {
+            let [p, dp] = f(&[T::from_f64(a), T::ONE]).unwrap();
+            let [n, dn] = f(&[T::from_f64(-a), T::ONE]).unwrap();
+            assert_eq!(p.to_f64().to_bits(), (-n).to_f64().to_bits());
+            assert_eq!(dp.to_f64().to_bits(), dn.to_f64().to_bits());
+        }
+    }
+    for f in functions::<T>() {
+        let [_, d] = f(&[T::from_f64(0.5), T::ZERO])
+            .or_else(|_| f(&[T::TWO, T::ZERO]))
+            .unwrap();
+        assert!(d.abs() <= T::ZERO);
+    }
+}
+#[test]
+fn forward_properties_both_types() {
+    properties::<f64>();
+    properties::<f32>();
+}
