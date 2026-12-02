@@ -9,11 +9,8 @@ func splitFloatInput[T float32 | float64](name string, z [2]T) *dualEval[T] {
 func SplitPolar[T float32 | float64](z [2]T) ([2]T, error) {
 	d := splitFloatInput("z", z)
 	a, b := z[0], z[1]
-	if d.err != nil {
-		return [2]T{}, d.err
-	}
-	if a <= d.Abs(b) {
-		return [2]T{}, &NoValueError{Reason: "z must lie in the right sector"}
+	if d.err == nil && a <= d.Abs(b) {
+		d.err = &NoValueError{Reason: "z must lie in the right sector"}
 	}
 	difference, sum := d.sub(a, b), d.add(a, b)
 	rho := d.mul(d.Sqrt(difference), d.Sqrt(sum))
@@ -38,7 +35,7 @@ func SplitFromPolar[T float32 | float64](rho, phi T) ([2]T, error) {
 
 // ToNullBasis returns [a+b,a-b] in coefficient units; nonfinite z gives InvalidInputError:z, overflow ErrNoValue.
 func ToNullBasis[T int64 | float32 | float64](z [2]T) ([2]T, error) {
-	d := splitInput(sigSplitComplex, "z", z[:])
+	d := &splitEval[T]{err: checkElement(sigSplitComplex, "z", z[:])}
 	out := [2]T{d.add(z[0], z[1]), d.sub(z[0], z[1])}
 	if d.err != nil {
 		return [2]T{}, d.err
@@ -58,18 +55,12 @@ func FromNullBasis[T float32 | float64](p [2]T) ([2]T, error) {
 func SplitSqrt[T float32 | float64](z [2]T) ([2]T, error) {
 	d := splitFloatInput("z", z)
 	a, b := z[0], z[1]
-	if d.err != nil {
-		return [2]T{}, d.err
-	}
-	if a < d.Abs(b) {
-		return [2]T{}, &NoValueError{Reason: "z must lie in the closed right sector"}
+	if d.err == nil && a < d.Abs(b) {
+		d.err = &NoValueError{Reason: "z must lie in the closed right sector"}
 	}
 	s, difference := d.add(a, b), d.sub(a, b)
 	r := d.add(d.Sqrt(s), d.Sqrt(difference))
-	if d.err != nil {
-		return [2]T{}, d.err
-	}
-	if r <= 0 {
+	if d.err == nil && r <= 0 {
 		return [2]T{}, nil
 	}
 	imaginary := d.quot(b, r)

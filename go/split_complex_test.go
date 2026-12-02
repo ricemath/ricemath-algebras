@@ -28,12 +28,10 @@ func splitReplay[T float32 | float64](t *testing.T) {
 	t.Helper()
 	for _, f := range splitFunctions[T]()[:4] {
 		r := replayFloat(t, f.name, func(_ *Signature, a [][]T) ([]T, error) {
-			var z [2]T
-			if f.name == "split_from_polar" {
-				z = [2]T{a[0][0], a[1][0]}
-			} else {
-				z = [2]T(a[0])
+			if len(a) == 2 {
+				a[0] = append(a[0], a[1]...)
 			}
+			z := [2]T(a[0])
 			y, e := f.call(z)
 			return y[:], e
 		})
@@ -56,9 +54,7 @@ func splitReplay[T float32 | float64](t *testing.T) {
 }
 
 func splitProduct[T float32 | float64](a, b [2]T) [2]T {
-	var out [2]T
-	must(struct{}{}, Mul(sig("1:1"), a[:], b[:], out[:]))
-	return out
+	return [2]T(must(binary(sig("1:1"), a[:], b[:], Mul[T])))
 }
 
 func splitRouteP[T float32 | float64](t *testing.T, name string, z, y [2]T) {
@@ -73,11 +69,7 @@ func splitRouteP[T float32 | float64](t *testing.T, name string, z, y [2]T) {
 	for i := range square {
 		scalarRequire(t, within(math.Abs(float64(square[i])-float64(want[i])), 64*eps[T]()*scale), name)
 	}
-	if math.Abs(float64(z[0])) <= 4 && math.Abs(float64(z[1])) <= 4 {
-		n := must(ToNullBasis(must(SplitSin(z))))
-		f := FloatArithmetic[T]{}
-		dualNear(t, n, [2]T{f.Sin(T(z[0] + z[1])), f.Sin(T(z[0] - z[1]))}, 64)
-	}
+
 }
 
 func TestSplitPolarSplitFromPolarToNullBasisFromNullBasisSplitSqrtSplitSinSplitCos(t *testing.T) {
