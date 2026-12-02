@@ -38,18 +38,14 @@ func TestScalarCheckedOperations(t *testing.T) {
 		}
 		got, err := s.CheckedNeg(a)
 		if a == math.MinInt64 {
-			if !errors.Is(err, ErrNoValue) {
-				t.Fatal("negation overflow")
-			}
-		} else if err != nil || got != -a {
-			t.Fatal("negation")
+			scalarRequire(t, errors.Is(err, ErrNoValue), "negation overflow")
+		} else {
+			scalarRequire(t, err == nil && got == -a, "negation")
 		}
 	}
 	scalarFloatChecks[float32](t, math.MaxFloat32)
 	scalarFloatChecks[float64](t, math.MaxFloat64)
-	if !s.IsValid(math.MinInt64) || s.FromSign(-1) != -1 || s.Zero()+s.One() != 1 {
-		t.Fatal("integer constants")
-	}
+	scalarRequire(t, s.IsValid(math.MinInt64) && s.FromSign(-1) == -1 && s.Zero()+s.One() == 1, "integer constants")
 }
 
 func scalarFloatChecks[T float32 | float64](t *testing.T, maxValue T) {
@@ -57,32 +53,24 @@ func scalarFloatChecks[T float32 | float64](t *testing.T, maxValue T) {
 	s := Arithmetic[T]{}
 	for _, op := range []func(T, T) (T, error){s.CheckedAdd, s.CheckedSub, s.CheckedMul} {
 		for _, pair := range [][2]T{{T(math.NaN()), 1}, {T(math.Inf(1)), 1}} {
-			if _, err := op(pair[0], pair[1]); !errors.Is(err, ErrNoValue) {
-				t.Fatal("nonfinite result")
-			}
+			_, err := op(pair[0], pair[1])
+			scalarRequire(t, errors.Is(err, ErrNoValue), "nonfinite result")
 		}
 	}
 	for _, tc := range []struct {
 		op   func(T, T) (T, error)
 		a, b T
 	}{{s.CheckedAdd, maxValue, maxValue}, {s.CheckedSub, -maxValue, maxValue}, {s.CheckedMul, maxValue, 2}} {
-		if _, err := tc.op(tc.a, tc.b); !errors.Is(err, ErrNoValue) {
-			t.Fatal("floating overflow")
-		}
+		_, err := tc.op(tc.a, tc.b)
+		scalarRequire(t, errors.Is(err, ErrNoValue), "floating overflow")
 	}
 	got, err := s.CheckedSub(1.5, 0.5)
-	if err != nil || math.Float64bits(float64(got)) != math.Float64bits(1) {
-		t.Fatal("subtraction")
-	}
+	scalarRequire(t, err == nil && math.Float64bits(float64(got)) == math.Float64bits(1), "subtraction")
 	for _, v := range []T{0, 2, T(math.Inf(1)), T(math.NaN())} {
 		got, err = s.CheckedNeg(v)
-		if err != nil || (!math.IsNaN(float64(v)) && math.Float64bits(float64(got)) != math.Float64bits(float64(-v))) {
-			t.Fatal("negation")
-		}
+		scalarRequire(t, err == nil && (math.IsNaN(float64(v)) || math.Float64bits(float64(got)) == math.Float64bits(float64(-v))), "negation")
 	}
-	if !s.IsValid(1) || s.IsValid(T(math.NaN())) || s.IsValid(T(math.Inf(-1))) || s.FromSign(1) != s.One() {
-		t.Fatal("validity/sign")
-	}
+	scalarRequire(t, s.IsValid(1) && !s.IsValid(T(math.NaN())) && !s.IsValid(T(math.Inf(-1))) && s.FromSign(1) == s.One(), "validity/sign")
 }
 
 type scalarDimension int
@@ -111,11 +99,9 @@ func TestScalarChecks(t *testing.T) {
 		err := checkOut(make([]int64, n), 3)
 		if n < 3 {
 			var got *InvalidInputError
-			if !errors.As(err, &got) || got.Name != "out" || got.Reason != "must hold at least the dimension of the signature" {
-				t.Fatal(err)
-			}
-		} else if err != nil {
-			t.Fatal(err)
+			scalarRequire(t, errors.As(err, &got) && got.Name == "out" && got.Reason == "must hold at least the dimension of the signature", err)
+		} else {
+			scalarRequire(t, err == nil, err)
 		}
 	}
 }
@@ -129,9 +115,7 @@ func TestScalarLibmFunctionsAreUsed(t *testing.T) {
 			t.Fatalf("math: %v", pair)
 		}
 	}
-	if g.Exponent(12) != 3 {
-		t.Fatal("exponent")
-	}
+	scalarRequire(t, g.Exponent(12) == 3, "exponent")
 }
 
 func TestScalarConversionsAndConstants(t *testing.T) {
@@ -141,89 +125,81 @@ func TestScalarConversionsAndConstants(t *testing.T) {
 			t.Fatalf("constant: %v", pair)
 		}
 	}
-	if f.MantissaDigits() != 53 || g.MantissaDigits() != 24 || !f.IsValid(1) || g.IsValid(float32(math.NaN())) {
-		t.Fatal("constants/validity")
-	}
+	scalarRequire(t, f.MantissaDigits() == 53 && g.MantissaDigits() == 24 && f.IsValid(1) && !g.IsValid(float32(math.NaN())), "constants/validity")
 }
 
 func TestScalarFixtureReplay(t *testing.T) {
-	// Scalar has no standalone fixture rows; real multiplication exercises its checked product.
-	for _, file := range []string{"exact.tsv", "values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + file)
-		if err != nil {
-			t.Fatal(err)
+	scalarReplay[int64](t, "exact.tsv", 0)
+	scalarReplay[float64](t, "values.tsv", 0x1p-52)
+	scalarReplay[float32](t, "values_f32.tsv", 0x1p-23)
+}
+
+func scalarParse[T int64 | float32 | float64](t *testing.T, text string) T {
+	t.Helper()
+	var zero T
+	if _, ok := any(zero).(int64); ok {
+		v, err := strconv.ParseInt(text, 10, 64)
+		scalarRequire(t, err == nil, err)
+		return T(v)
+	}
+	v, err := strconv.ParseFloat(text, 64)
+	scalarRequire(t, err == nil, err)
+	return T(v)
+}
+
+func scalarProduct[T int64 | float32 | float64](t *testing.T, args string) (T, error) {
+	t.Helper()
+	var inputs [2][]T
+	for i, arg := range strings.Split(args, "|") {
+		for _, part := range strings.Split(arg, ";") {
+			inputs[i] = append(inputs[i], scalarParse[T](t, part))
 		}
-		count := 0
-		for _, row := range table.Rows {
-			if row[table.Col("function")] != "mul" || row[table.Col("sig")] != "0:" {
-				continue
-			}
-			args := strings.Split(row[table.Col("args")], "|")
-			expected := row[table.Col("o")]
-			var got string
-			if file == "exact.tsv" {
-				a, e := strconv.ParseInt(args[0], 10, 64)
-				if e != nil {
-					t.Fatal(e)
-				}
-				b, e := strconv.ParseInt(args[1], 10, 64)
-				if e != nil {
-					t.Fatal(e)
-				}
-				value, e := (Arithmetic[int64]{}).CheckedMul(a, b)
-				err = e
-				got = strconv.FormatInt(value, 10)
+		if err := checkElement(scalarDimension(1), []string{"a", "b"}[i], inputs[i]); err != nil {
+			return 0, err
+		}
+	}
+	return (Arithmetic[T]{}).CheckedMul(inputs[0][0], inputs[1][0])
+}
+
+func scalarReplay[T int64 | float32 | float64](t *testing.T, file string, eps float64) {
+	t.Helper()
+	// Scalar has no standalone rows; replay real products through the checked operation.
+	table, err := fixture.Read("../tests/fixtures/" + file)
+	scalarRequire(t, err == nil, err)
+	count := 0
+	for _, row := range table.Rows {
+		if row[table.Col("function")] != "mul" || row[table.Col("sig")] != "0:" {
+			continue
+		}
+		got, err := scalarProduct[T](t, row[table.Col("args")])
+		expected := row[table.Col("error")]
+		switch {
+		case expected == "NoValue":
+			scalarRequire(t, errors.Is(err, ErrNoValue), row[1])
+		case strings.HasPrefix(expected, "InvalidInput:"):
+			var invalid *InvalidInputError
+			scalarRequire(t, errors.As(err, &invalid), row[1])
+			scalarRequire(t, invalid.Name == strings.TrimPrefix(expected, "InvalidInput:"), row[1])
+		default:
+			scalarRequire(t, err == nil, err)
+			if eps == 0 {
+				scalarRequire(t, got == scalarParse[T](t, row[table.Col("o")]), row[1])
 			} else {
-				a, e := strconv.ParseFloat(args[0], 64)
-				if e != nil {
-					t.Fatal(e)
-				}
-				b, e := strconv.ParseFloat(args[1], 64)
-				if e != nil {
-					t.Fatal(e)
-				}
-				var value float64
-				if file == "values_f32.tsv" {
-					v, e := (Arithmetic[float32]{}).CheckedMul(float32(a), float32(b))
-					value, err = float64(v), e
-				} else {
-					value, err = (Arithmetic[float64]{}).CheckedMul(a, b)
-				}
-				if expected != "-" {
-					want, _, e := fixture.Float(expected)
-					if e != nil {
-						t.Fatal(e)
-					}
-					scale, _, e := fixture.Float(row[table.Col("scale")])
-					if e != nil {
-						t.Fatal(e)
-					}
-					k, _, e := fixture.Float(row[table.Col("k")])
-					if e != nil {
-						t.Fatal(e)
-					}
-					eps := 0x1p-52
-					if file == "values_f32.tsv" {
-						eps = 0x1p-23
-					}
-					if math.IsNaN(value) || math.Abs(value-want) > k*eps*scale {
-						t.Fatalf("%s: %g", row[1], value)
-					}
-				}
-				got = expected
+				want := scalarParse[float64](t, row[table.Col("o")])
+				scale := scalarParse[float64](t, row[table.Col("scale")])
+				k := scalarParse[float64](t, row[table.Col("k")])
+				scalarRequire(t, math.Abs(float64(got)-want) <= k*eps*scale, row[1])
 			}
-			if row[table.Col("error")] == "NoValue" {
-				if !errors.Is(err, ErrNoValue) {
-					t.Fatal("missing overflow")
-				}
-			} else if err != nil || got != expected {
-				t.Fatalf("%s: got %s %v want %s", row[1], got, err, expected)
-			}
-			count++
 		}
-		if count == 0 {
-			t.Fatal("empty replay")
-		}
-		t.Logf("%s: %d scalar product rows replayed", file, count)
+		count++
+	}
+	scalarRequire(t, count > 0, "empty replay")
+	t.Logf("%s: %d scalar product rows replayed", file, count)
+}
+
+func scalarRequire(t *testing.T, ok bool, detail any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail)
 	}
 }

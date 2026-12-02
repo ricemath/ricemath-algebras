@@ -51,7 +51,7 @@ func (Arithmetic[T]) CheckedAdd(a, b T) (T, error) {
 	v := a + b
 	if x, ok := any(a).(int64); ok {
 		y, z := any(b).(int64), any(v).(int64)
-		return scalarResult(v, !((y > 0 && z < x) || (y < 0 && z > x)))
+		return scalarResult(v, (y <= 0 || z >= x) && (y >= 0 || z <= x))
 	}
 	return scalarResult(v, true)
 }
@@ -61,7 +61,7 @@ func (Arithmetic[T]) CheckedSub(a, b T) (T, error) {
 	v := a - b
 	if x, ok := any(a).(int64); ok {
 		y, z := any(b).(int64), any(v).(int64)
-		return scalarResult(v, !((y < 0 && z < x) || (y > 0 && z > x)))
+		return scalarResult(v, (y >= 0 || z >= x) && (y <= 0 || z <= x))
 	}
 	return scalarResult(v, true)
 }
@@ -71,7 +71,7 @@ func (Arithmetic[T]) CheckedMul(a, b T) (T, error) {
 	v := T(a * b)
 	if x, ok := any(a).(int64); ok {
 		y, z := any(b).(int64), any(v).(int64)
-		return scalarResult(v, y == 0 || (!(x == math.MinInt64 && y == -1) && z/y == x))
+		return scalarResult(v, y == 0 || ((x != math.MinInt64 || y != -1) && z/y == x))
 	}
 	return scalarResult(v, true)
 }
