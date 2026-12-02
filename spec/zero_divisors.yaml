@@ -1,0 +1,27 @@
+name: zero_divisors
+module: matrix
+status: implemented
+row: ALGEBRAS-TWO-TERM-ZERO-DIVISOR-SEARCH
+functions: [two_term_zero_divisors, is_zero_divisor_pair]
+signatures: |
+  pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize
+  pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error>
+summary: "ordered two-term basis zero-divisor search and checked nonzero pair predicate"
+fixture: ../data/zero_divisors.tsv two_term_zero_divisors
+formula: "(e_i+s e_j)(e_k+t e_l) = sign(i,k)e_(i^k) + t sign(i,l)e_(i^l) + s sign(j,k)e_(j^k) + s t sign(j,l)e_(j^l); pair iff a != 0 and b != 0 and ab = 0"
+range_note: "all signatures; full count independent of output capacity; exact zero equality for all types; InvalidInput for a then b; NoValue on checked product overflow"
+citations:
+  - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Fractions vector doubling on unit vectors; exact count, first four tuples and pair rows; oracle_rows"
+    test: tests/zero_divisors.rs
+  - route: X
+    what: "independent top-down basis sign rule; disagreement aborts generation; oracle_rows"
+    test: tests/zero_divisors.rs
+  - route: P
+    what: "search_counts_and_every_tuple: division algebra counts, split and sedenion pairs, capacity invariance and subalgebra count; float_validation_and_pairs: f32/f64 pairs and input errors"
+    test: tests/zero_divisors.rs
+types: [i64, f32, f64]
