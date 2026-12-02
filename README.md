@@ -2,6 +2,8 @@
 
 Compute quaternion, octonion, sedenion, split-number and dual-number algebra in Rust with the Cayley-Dickson construction, for engineers and scientists working with dimensionless coefficients.
 
+A pure Go port of every function is in `go/` (package `algebras`, standard library only); see [docs/go.md](docs/go.md).
+
 ## Status: 0.1.0 ready for the owner's publish
 
 All 36 functions are implemented and re-exported at the crate root and through their modules.
