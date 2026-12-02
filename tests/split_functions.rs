@@ -30,12 +30,9 @@ fn replay<T: Float>(file: &str) {
                 let mut want = z;
                 let mut scale = z[0].abs().to_f64() + z[1].abs().to_f64();
                 if name != "split_sqrt" {
-                    let other = if name == "split_sin" {
-                        split_cos(&z)
-                    } else {
-                        split_sin(&z)
-                    }
-                    .unwrap();
+                    let sine = split_sin(&z).unwrap();
+                    cd::mul(&Signature::SPLIT_COMPLEX, &sine, &sine, &mut square).unwrap();
+                    let other = split_cos(&z).unwrap();
                     let mut other_square = [T::ZERO; 2];
                     cd::mul(&Signature::SPLIT_COMPLEX, &other, &other, &mut other_square).unwrap();
                     for (v, other) in square.iter_mut().zip(other_square) {
