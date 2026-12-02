@@ -36,14 +36,6 @@ def stable(fn: str, a: Number, b: Number, backend: ModuleType,
             cast(-cast(backend.sin(a) * backend.sin(b)))]
 
 
-def null_basis(fn: str, a: Number, b: Number, backend: ModuleType) -> list[Number]:
-    """Independent functional calculus in the two idempotent coordinates."""
-    f = {"split_sqrt": backend.sqrt, "split_sin": backend.sin,
-         "split_cos": backend.cos}[fn]
-    plus, minus = f(a + b), f(a - b)
-    return [(plus + minus) / 2, (plus - minus) / 2]
-
-
 def main() -> None:
     """Check independent routes and write the two assigned values.tsv-style files."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -91,13 +83,19 @@ def main() -> None:
                         continue
                     ma, mb = mp.mpf(float(a)), mp.mpf(float(b))
                     oracle = stable(fn, ma, mb, mp, mp.mpf)
-                    second = null_basis(fn, ma, mb, mp)
+                    # S and X evaluate the two idempotent coordinates independently of O.
+                    routes = []
+                    for backend, ca, cb in ((mp, ma, mb), (np, np.float64(a), np.float64(b))):
+                        f = {"split_sqrt": backend.sqrt, "split_sin": backend.sin,
+                             "split_cos": backend.cos}[fn]
+                        plus, minus = f(ca + cb), f(ca - cb)
+                        routes.append([(plus + minus) / 2, (plus - minus) / 2])
+                    second, x = routes
                     if any(abs(o - s) > mp.mpf("1e-40") *
                            max(abs(o), mp.mpf(float(info.tiny)))
                            for o, s in zip(oracle, second, strict=True)):
                         msg = f"S disagreement: {fn} {label}"
                         raise ValueError(msg)
-                    x = null_basis(fn, np.float64(a), np.float64(b), np)
                     if any(abs(float(o) - v) > 1e-9 * max(1, abs(float(o)))
                            for o, v in zip(oracle, x, strict=True)):
                         msg = f"X disagreement: {fn} {label}"
