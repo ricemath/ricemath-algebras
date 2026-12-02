@@ -10,3 +10,4 @@ Focused race tests still pass after consolidating validation; golangci-lint repo
 All fixture and property tests remain; shorter API comments retain formulas, units and errors.
 The gate passed the Rust checks but stopped because staticcheck cannot write its default cache; the retry uses a temporary cache directory.
 Further test consolidation retains all assertions and brings the two Go files below 400 lines.
+Final verification: all fixture and property assertions pass, the focused race tests pass, and the final project gate exits 0 with GATE GREEN; the full patch is 398 added lines including this note.
