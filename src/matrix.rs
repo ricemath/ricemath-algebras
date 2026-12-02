@@ -196,19 +196,15 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
 pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
     // The dimension bound makes every basis index representable in i8.
     let n = i8::try_from(sig.dim()).unwrap_or(64);
+    let index = |v: i8| usize::from(v.unsigned_abs());
     let mut count = 0;
     for i in 0..n {
         for j in i + 1..n {
             for s in [1, -1] {
                 for k in 0..n {
                     for l in k + 1..n {
-                        let signs = [(i, k), (i, l), (j, k), (j, l)].map(|(a, b)| {
-                            crate::cd::sign(
-                                sig,
-                                usize::from(a.unsigned_abs()),
-                                usize::from(b.unsigned_abs()),
-                            )
-                        });
+                        let signs = [(i, k), (i, l), (j, k), (j, l)]
+                            .map(|(a, b)| crate::cd::sign(sig, index(a), index(b)));
                         for t in [1, -1] {
                             let [a, b, c, d] = signs;
                             let terms = [
