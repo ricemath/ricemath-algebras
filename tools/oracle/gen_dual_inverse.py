@@ -47,7 +47,7 @@ def oracle(fn: str, a: object, b: object) -> tuple[list[object], list[object]]:
          "asinh": lambda: 1 / mp.sqrt(1 + a*a), "acosh": lambda: 1 / mp.sqrt(a*a - 1),
          "atanh": lambda: 1 / (1 - a*a), "expm1": lambda: mp.exp(a),
          "log1p": lambda: 1 / (1 + a)}[fn]()
-    o, x = [f(a), b*d], [f(a), b*mp.diff(f, a, relative=True)]
+    o, x = [f(a), b*d], [f(a), b*mp.diff(f, a, relative=bool(a))]
     if any(abs(v - w) > mp.mpf("1e-40") * max(abs(v), mp.mpf("1e-1000"))
            for v, w in zip(o, x, strict=True)):
         msg = f"O/X disagreement: {fn} {a} {b}"
@@ -67,7 +67,8 @@ def rows(dtype: type[np.floating], date: str) -> list[str]:
              "expm1": [-20, -2, -0.5, -1e-8, 0, 1e-8, 0.5, 20],
              "log1p": [-edge, -0.5, -1e-8, 0, 1e-8, 0.5, 20]}
     lines = [f"# gen_dual_inverse.py 1.0; date {date}; Python {platform.python_version()}",
-             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; sympy {SYMPY_VERSION}",
+             (f"# mpmath {mp.__version__}; numpy {np.__version__}; "
+              f"scipy {version('scipy')}; sympy {SYMPY_VERSION}"),
              "# O closed derivatives, X mp.diff at 60 digits; disagreement <= 1e-40 relative",
              "# |y-o|<=k eps scale; scale=max(|o|,MIN_POSITIVE); k=2^n>=max(16,8*mirror_error)",
              "# function\tcase\tsig\targs\terror\to\tscale\tk\tx"]
@@ -80,8 +81,8 @@ def rows(dtype: type[np.floating], date: str) -> list[str]:
         inputs += [(a, 0, "NoValue") for a in bad]
         inputs += [(math.nan, 0, "InvalidInput:x"), (math.inf, 0, "InvalidInput:x"),
                    (0, math.nan, "InvalidInput:x"), (0, -math.inf, "InvalidInput:x")]
-        for i, (a, b, error) in enumerate(inputs):
-            a, b = dtype(a), dtype(b)
+        for i, (av, bv, error) in enumerate(inputs):
+            a, b = dtype(av), dtype(bv)
             prefix = [f"dual_{name}", str(i), "1:0", f"{float(a)!r};{float(b)!r}", error]
             if error != "-":
                 lines.append("\t".join([*prefix, "-", "-", "-", "-"]))
@@ -91,9 +92,13 @@ def rows(dtype: type[np.floating], date: str) -> list[str]:
             units = max(abs(mp.mpf(float(v)) - w) / (float(info.eps)*s)
                         for v, w, s in zip(mirror(fn, a, b), o, scales, strict=True))
             k = 2**max(4, math.ceil(math.log2(max(1, float(8*units)))))
-            encode = lambda vs: ";".join(repr(float(v)) for v in vs)
             lines.append("\t".join([*prefix, encode(o), encode(scales), str(k), encode(x)]))
     return lines
+
+
+def encode(vs: list[object]) -> str:
+    """Serialize values computed by the independent oracle."""
+    return ";".join(repr(float(v)) for v in vs)
 
 
 def main() -> None:
@@ -103,7 +108,8 @@ def main() -> None:
     args = parser.parse_args()
     with mp.workdps(60):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-            path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"dual_inverse{suffix}.tsv"
+            folder = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+            path = folder / f"dual_inverse{suffix}.tsv"
             path.write_text("\n".join(rows(dtype, args.date)) + "\n", encoding="utf-8")
 
 
