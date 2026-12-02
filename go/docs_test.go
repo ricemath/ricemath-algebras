@@ -1,0 +1,119 @@
+package algebras
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func docsBlocks(text, language string) []string {
+	var blocks []string
+	for _, part := range strings.Split(text, "```"+language+"\n")[1:] {
+		block, _, ok := strings.Cut(part, "```")
+		if ok {
+			blocks = append(blocks, strings.TrimSpace(block))
+		}
+	}
+	return blocks
+}
+
+func docsExampleParts(source string) ([]string, []string) {
+	var code, output []string
+	for _, part := range strings.Split(source, "// docs:start\n")[1:] {
+		body, _, ok := strings.Cut(part, "// docs:end")
+		if !ok {
+			continue
+		}
+		code = append(code, strings.ReplaceAll(strings.TrimSpace(body), "\n\t", "\n"))
+		_, after, ok := strings.Cut(part, "// Output:\n")
+		if !ok {
+			continue
+		}
+		var printed []string
+		for _, line := range strings.Split(after, "\n") {
+			line = strings.TrimSpace(line)
+			if !strings.HasPrefix(line, "// ") {
+				break
+			}
+			printed = append(printed, strings.TrimPrefix(line, "// "))
+		}
+		output = append(output, strings.Join(printed, "\n"))
+	}
+	return code, output
+}
+
+func docsExampleMismatch(doc, source string) error {
+	code, output := docsExampleParts(source)
+	if len(code) != 2 || len(output) != 2 {
+		return fmt.Errorf("expected two marked examples with output")
+	}
+	blocks := docsBlocks(doc, "go")
+	for _, example := range code {
+		if !slices.Contains(blocks, example) {
+			return fmt.Errorf("missing Go block:\n%s", example)
+		}
+	}
+	_, after, ok := strings.Cut(doc, "<!-- expected output of go/example_test.go -->\n")
+	printed := docsBlocks(after, "text")
+	if !ok || len(printed) != 1 {
+		return fmt.Errorf("expected one text block after output marker")
+	}
+	want := strings.Join(output, "\n")
+	if printed[0] != want {
+		actual, expected := strings.Split(printed[0], "\n"), strings.Split(want, "\n")
+		line := 0
+		for line < min(len(actual), len(expected)) && actual[line] == expected[line] {
+			line++
+		}
+		return fmt.Errorf("example output line %d differs: got %q; want %q", line+1, printed[0], want)
+	}
+	return nil
+}
+
+func TestDocsGoHoldsTheExample(t *testing.T) {
+	doc := string(must(os.ReadFile("../docs/go.md")))
+	source := string(must(os.ReadFile("example_test.go")))
+	if err := docsExampleMismatch(doc, source); err != nil {
+		t.Fatal(err)
+	}
+	for _, heading := range []string{"Status", "Use", "API", "Errors", "Results", "Tests", "Example"} {
+		scalarRequire(t, strings.Contains(doc, "\n## "+heading+"\n"), "missing section "+heading)
+	}
+	scalarRequire(t, !strings.Contains(doc, "TODO"), "unfinished document")
+	_, output := docsExampleParts(source)
+	changed := strings.Replace(doc, output[0], "changed output", 1)
+	if err := docsExampleMismatch(changed, source); err == nil || !strings.Contains(err.Error(), "output line 1") {
+		t.Fatalf("changed output must report line 1: %v", err)
+	}
+}
+
+func TestDocsGoNamesEveryFunction(t *testing.T) {
+	doc := string(must(os.ReadFile("../docs/go.md")))
+	files := must(filepath.Glob("*.go"))
+	count := 0
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		tree := must(parser.ParseFile(token.NewFileSet(), file, nil, 0))
+		for _, declaration := range tree.Decls {
+			fn, ok := declaration.(*ast.FuncDecl)
+			if !ok || fn.Recv != nil || !fn.Name.IsExported() || fn.Name.Name == "NewSignature" || fn.Name.Name == "SignatureStandard" {
+				continue
+			}
+			count++
+			if !strings.Contains(doc, "`"+fn.Name.Name+"`") {
+				t.Errorf("missing Go function %s", fn.Name.Name)
+			}
+		}
+	}
+	if count != 55 {
+		t.Fatalf("expected the 55 ports checked by TestEveryRustFunctionHasAGoFunction; found %d", count)
+	}
+}
