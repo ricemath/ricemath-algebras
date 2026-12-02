@@ -4,3 +4,4 @@ Preserve checked arithmetic and fixture bounds; run focused race tests and proje
 Existing five files found; identified missing helper ports and incomplete Rust test coverage. Checking arithmetic order before edits.
 Tests added first failed to compile on missing helpers. Added checked signature weights/gammas, exact 128-bit parsing, call adapters, unit and validation-order coverage; running race tests.
 Focused race tests pass: 557 exact and 494 floating rows. Ported seeded independent-operand norm and split-octonion bilinearity tests. Full gate running.
+Full gate has passed fixture checks, Rust lint, tests and report validation; no_std and Go stages remain. Reviewed replay report counts against Rust behavior.
