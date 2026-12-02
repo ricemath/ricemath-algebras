@@ -64,21 +64,7 @@ func Exp[T float32 | float64](sig *Signature, a, out []T) error {
 	d := &dualEval[T]{}
 	c, s := vectorFactors(d, sig, a, true)
 	scale := d.real(d.Exp(a[0]))
-	if d.err != nil {
-		return d.err
-	}
-	for i, x := range a {
-		value := c
-		if i != 0 {
-			value = d.mul(s, x)
-		}
-		value = d.mul(scale, value)
-		if d.err != nil {
-			return d.err
-		}
-		out[i] = value
-	}
-	return nil
+	return elementOutput(d, a, out, d.mul(scale, c), func(x T) T { return d.mul(scale, d.mul(s, x)) })
 }
 
 func logarithmParts[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e int, r, q T) (T, T) {
@@ -127,20 +113,7 @@ func Ln[T float32 | float64](sig *Signature, a, out []T) error {
 	shift := d.mul(T(e), T(math.Ln2))
 	scalarPart, factor := logarithmParts(d, sig, a, e, r, q)
 	scalarPart = d.add(scalarPart, shift)
-	if d.err != nil {
-		return d.err
-	}
-	for i, x := range a {
-		value := scalarPart
-		if i != 0 {
-			value = d.mul(factor, d.real(d.Scale2(x, -e)))
-		}
-		if d.err != nil {
-			return d.err
-		}
-		out[i] = value
-	}
-	return nil
+	return elementOutput(d, a, out, scalarPart, func(x T) T { return d.mul(factor, d.real(d.Scale2(x, -e))) })
 }
 
 // Powf computes exp(p*ln(a)) for dimensionless a,p, including the logarithm domain when p=0.
@@ -194,19 +167,7 @@ func elementTrig[T float32 | float64](sig *Signature, a, out []T, hyper, odd boo
 		return d.err
 	}
 	c, s := vectorFactors(d, sig, a, hyper)
-	first := d.mul(scalarPart, c)
-	if d.err != nil {
-		return d.err
-	}
-	out[0] = first
-	for i, x := range a[1:] {
-		value := d.mul(derivative, d.mul(s, x))
-		if d.err != nil {
-			return d.err
-		}
-		out[i+1] = value
-	}
-	return nil
+	return elementOutput(d, a, out, d.mul(scalarPart, c), func(x T) T { return d.mul(derivative, d.mul(s, x)) })
 }
 
 // Sin computes sin(r+v)=sin(r)C+cos(r)S*v, with r in radians and scaled N(v).
@@ -231,4 +192,20 @@ func Sinh[T float32 | float64](sig *Signature, a, out []T) error {
 // InvalidInputError checks a then out; nonfinite arithmetic gives NoValueError.
 func Cosh[T float32 | float64](sig *Signature, a, out []T) error {
 	return elementTrig(sig, a, out, true, false)
+}
+
+// elementOutput preserves the tail and stops before writing a failing component.
+func elementOutput[T float32 | float64](d *dualEval[T], a, out []T, first T, vector func(T) T) error {
+	if d.err != nil {
+		return d.err
+	}
+	out[0] = first
+	for i, x := range a[1:] {
+		value := vector(x)
+		if d.err != nil {
+			return d.err
+		}
+		out[i+1] = value
+	}
+	return nil
 }

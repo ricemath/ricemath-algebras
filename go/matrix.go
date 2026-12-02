@@ -61,15 +61,12 @@ func Cross7[T int64 | float32 | float64](u, v [7]T) ([7]T, error) {
 }
 
 func twoTermZero(sig *Signature, i, j, k, l int, s, t int8) bool {
-	indices := [4]int{i ^ k, i ^ l, j ^ k, j ^ l}
-	values := [4]int8{sign(sig, i, k), t * sign(sig, i, l), s * sign(sig, j, k), s * t * sign(sig, j, l)}
-	for _, index := range indices {
-		var sum int8
-		for p, other := range indices {
-			if other == index {
-				sum += values[p]
-			}
-		}
+	var sums [64]int8
+	sums[i^k] += sign(sig, i, k)
+	sums[i^l] += t * sign(sig, i, l)
+	sums[j^k] += s * sign(sig, j, k)
+	sums[j^l] += s * t * sign(sig, j, l)
+	for _, sum := range sums {
 		if sum != 0 {
 			return false
 		}
