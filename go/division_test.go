@@ -121,7 +121,7 @@ func TestCommutatorAssociatorBracketIdentities(t *testing.T) {
 	}
 }
 
-func TestInverseLargeNullAndErrors(t *testing.T) {
+func TestInverseAssociatorDivRightDivLeftLargeNullAndErrors(t *testing.T) {
 	c, split := must(SignatureStandard(1)), must(NewSignature([]int8{1}))
 	out := []float64{0, 0, 7}
 	scalarRequire(t, Inverse(c, []float64{1e300, 1e300}, out) == nil && out[0] > 0 && out[1] < 0, out)
@@ -144,12 +144,9 @@ func TestInverseLargeNullAndErrors(t *testing.T) {
 		e := Inverse(row.s, row.a, row.out)
 		scalarRequire(t, errorOK(row.want, e), e)
 	}
-}
-
-func TestAssociatorDivRightDivLeftValidationOrder(t *testing.T) {
 	s := &Signature{}
-	out := []int64{9, 9}
-	scalarRequire(t, Associator(s, []int64{1}, []int64{1}, []int64{1}, out) == nil && reflect.DeepEqual(out, []int64{0, 9}), out)
+	integerOut := []int64{9, 9}
+	scalarRequire(t, Associator(s, []int64{1}, []int64{1}, []int64{1}, integerOut) == nil && reflect.DeepEqual(integerOut, []int64{0, 9}), integerOut)
 	divisionBadArguments(t, s, []string{"a", "b", "c"}, Associator[float64])
 	for _, f := range []func(*Signature, []float64, []float64, []float64) error{DivRight[float64], DivLeft[float64]} {
 		for _, row := range []struct {
@@ -178,9 +175,8 @@ func moufangTriple[T int64 | float32 | float64](state *uint64, n int, conv func(
 func moufangSignatures(alternative bool) []*Signature {
 	table := must(fixture.Read("../tests/fixtures/exact.tsv"))
 	signatures := make([]*Signature, 0, 121)
-	want := map[bool]string{false: "0", true: "1"}[alternative]
 	for _, row := range table.Rows {
-		if row[table.Col("function")] == "is_alternative" && row[table.Col("error")] == "-" && row[table.Col("o")] == want {
+		if row[table.Col("function")] == "is_alternative" && row[table.Col("error")] == "-" && row[table.Col("o")] == map[bool]string{false: "0", true: "1"}[alternative] {
 			signatures = append(signatures, sig(row[table.Col("sig")]))
 		}
 	}
@@ -200,22 +196,18 @@ func TestMoufangLeftMoufangRightMoufangMiddleAlternativeSignaturesGiveZero(t *te
 	}
 }
 
-func TestMoufangLeftMoufangRightMoufangMiddleFloat64OfIntegersEqualsInt64(t *testing.T) {
+func TestMoufangLeftMoufangRightMoufangMiddleFloatProperties(t *testing.T) {
 	state, signatures := uint64(11), moufangSignatures(false)
 	scalarRequire(t, len(signatures) >= 12, "nonalternative signatures")
 	for _, s := range signatures[:12] {
 		a := moufangTriple(&state, s.Dim(), func(v int64) int64 { return v })
 		b := mapped(a, func(v []int64) []float64 { return mapped(v, func(x int64) float64 { return float64(x) }) })
 		for i, fi := range moufangFunctions[int64]() {
-			ff := moufangFunctions[float64]()[i]
 			y := must(ternary(s, a[0], a[1], a[2], fi))
-			z := must(ternary(s, b[0], b[1], b[2], ff))
+			z := must(ternary(s, b[0], b[1], b[2], moufangFunctions[float64]()[i]))
 			scalarRequire(t, reflect.DeepEqual(mapped(y, func(v int64) uint64 { return math.Float64bits(float64(v)) }), mapped(z, math.Float64bits)), z)
 		}
 	}
-}
-
-func TestMoufangLeftMoufangRightMoufangMiddleFloat32WithinBound(t *testing.T) {
 	s, state := must(SignatureStandard(3)), uint64(3)
 	for i := 0; i < 20; i++ {
 		a := moufangTriple(&state, s.Dim(), func(v int64) float32 { return float32(float64(v) / 50) })
