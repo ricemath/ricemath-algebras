@@ -84,13 +84,13 @@ def main() -> None:
                     ma, mb = mp.mpf(float(a)), mp.mpf(float(b))
                     oracle = stable(fn, ma, mb, mp, mp.mpf)
                     # S and X evaluate the two idempotent coordinates independently of O.
-                    routes = []
-                    for backend, ca, cb in ((mp, ma, mb), (np, np.float64(a), np.float64(b))):
-                        f = {"split_sqrt": backend.sqrt, "split_sin": backend.sin,
-                             "split_cos": backend.cos}[fn]
-                        plus, minus = f(ca + cb), f(ca - cb)
-                        routes.append([(plus + minus) / 2, (plus - minus) / 2])
-                    second, x = routes
+                    f = getattr(mp, fn.removeprefix("split_"))
+                    plus, minus = f(ma + mb), f(ma - mb)
+                    second = [(plus + minus) / 2, (plus - minus) / 2]
+                    f = getattr(np, fn.removeprefix("split_"))
+                    xa, xb = np.float64(a), np.float64(b)
+                    plus, minus = f(xa + xb), f(xa - xb)
+                    x = [(plus + minus) / 2, (plus - minus) / 2]
                     if any(abs(o - s) > mp.mpf("1e-40") *
                            max(abs(o), mp.mpf(float(info.tiny)))
                            for o, s in zip(oracle, second, strict=True)):
