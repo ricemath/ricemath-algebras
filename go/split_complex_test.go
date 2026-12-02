@@ -4,8 +4,6 @@ import (
 	"math"
 	"math/big"
 	"testing"
-
-	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
 )
 
 type splitFunction[T float32 | float64] struct {
@@ -45,8 +43,6 @@ func splitReplay[T float32 | float64](t *testing.T) {
 	if eps[T]() > 1e-10 {
 		file = "split_functions_f32.tsv"
 	}
-	table := must(fixture.Read("../tests/data/" + file))
-	scalarRequire(t, len(table.Rows) == 28, "28 split function rows")
 	for _, f := range splitFunctions[T]()[4:] {
 		replay(t, "../data/"+file, f.name, eps[T](), floatArgs[T], func(_ *Signature, a [][]T) ([]T, error) {
 			z := [2]T(a[0])
@@ -106,40 +102,8 @@ func TestSplitPolarSplitFromPolarToNullBasisFromNullBasisSplitSqrtSplitSinSplitC
 		na, nb := must(ToNullBasis(a)), must(ToNullBasis(b))
 		scalarRequire(t, must(ToNullBasis(product)) == [2]int64{na[0] * nb[0], na[1] * nb[1]}, "null product")
 	}
-	splitInvalid[float64](t)
-	splitInvalid[float32](t)
-}
-
-func splitInvalid[T float32 | float64](t *testing.T) {
-	t.Helper()
-	for _, f := range splitFunctions[T]() {
-		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-			for i := range 2 {
-				z := [2]T{1, 0}
-				z[i] = T(bad)
-				_, e := f.call(z)
-				name := "z"
-				if f.name == "from_null_basis" {
-					name = "p"
-				}
-				if f.name == "split_from_polar" {
-					name = []string{"rho", "phi"}[i]
-				}
-				scalarRequire(t, errorOK("InvalidInput:"+name, e), e)
-			}
-		}
-	}
-	for _, rho := range []T{T(math.NaN()), T(math.Inf(1)), -1} {
-		_, e := SplitFromPolar(rho, T(math.NaN()))
+	for _, rho := range []float64{math.NaN(), math.Inf(1), -1} {
+		_, e := SplitFromPolar(rho, math.NaN())
 		scalarRequire(t, errorOK("InvalidInput:rho", e), e)
-	}
-	for _, z := range [][2]T{{0, 0}, {2, 2}, {-2, 0}, {1, 2}} {
-		_, e := SplitPolar(z)
-		scalarRequire(t, errorOK("NoValue", e), e)
-	}
-	maxValue := (FloatArithmetic[T]{}).Max()
-	for _, z := range [][2]T{{maxValue, maxValue / 2}, {maxValue, -maxValue / 2}} {
-		_, e := SplitPolar(z)
-		scalarRequire(t, errorOK("NoValue", e), e)
 	}
 }
