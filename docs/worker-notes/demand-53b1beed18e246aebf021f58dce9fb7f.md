@@ -18,3 +18,6 @@ Go lint now reports zero issues. The requested race-test selector includes the e
 Requested race-test command passes. Full gate passed Go build, vet, formatting, staticcheck, lint, all race tests, and benchmark smoke checks.
 Only cross-platform builds remain; final source scope is the two assigned Go files plus this required worker record (461 Go lines).
 Cross-platform gate builds are still running without errors; final diff whitespace check passes.
+Completed: tools/gate.sh exited 0 with final line GATE GREEN, including every cross-platform build and big-endian vet.
+All 16 functions and every requested Rust property port are present; 568 fixture rows replay, with no omitted tests.
+Final scope: go/dual.go, go/dual_test.go, and the mandatory worker notes only; no git writes performed.
