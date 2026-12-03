@@ -9,3 +9,4 @@ Wrong-binding experiment: C dual_sin called core dual_cos; replay failed naming 
 Clippy passes without exceptions; replay includes zero-divisor pair and search outputs, including a four-tuple prefix. Next: rerun focused suite and gate.
 Focused replay/thread suite exit 0; wall time 9.40s including compilation. Counts: exact 1387, values 982, f32 971, dual inverse 208 each (task says 207), trig 37 each, split 28 each, Moufang 36, zero divisors 30; skipped 0.
 Focused tests pass after restoration: 2 passed, harness 8.01s. Full gate running; no production or fixture changes.
+Gate reached workspace tests after lint checks; replay covers 3952 input rows, no skips. Waiting for complete gate result.
