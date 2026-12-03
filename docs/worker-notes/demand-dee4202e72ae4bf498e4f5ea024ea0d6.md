@@ -3,3 +3,5 @@ I will preserve public signatures and arithmetic order while removing suppressio
 I will shrink only the matching lint baseline entries and update the generator source hash if needed.
 I will run focused checks and the declared project gate before handing back the work.
 The five Go files have no suppression markers or baseline entries; direct Go lint verification is running. Ruff reproduces only S311 on the seeded oracle RNG; preserving its sequence rules out replacing it with nondeterministic security randomness.
+Go lint passed with zero issues; all eight named Go sites were already clear. Matched the existing FixtureRandom pattern with a documented OracleRandom subclass; removed the single Ruff baseline pair and updated only the formulas.py SHA256 line using sha256sum.
+Focused Ruff, lint-standard, and fixture integrity checks pass. RNG regression confirms identical initial/final states and 384 draws for each of 200 seeds; the generator was not run. Next: the full gate.
