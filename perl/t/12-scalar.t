@@ -25,8 +25,7 @@ is(
     'i64 overflow gives none'
 );
 is( [ $int->checked_mul( 6, 7 ), $int->checked_add( $max, 0 ), $int->checked_sub( -1, $max ) ], [ 42, $max, $min ], 'exact digits' );
-is( $f64->checked_mul( $f64->constant('max'), 2.0 ), undef, 'f64 overflow gives none' );
-is( $f32->checked_add( $f32->constant('max'), $f32->constant('max') ), undef, 'f32 overflow' );
+is( [ $f64->checked_mul( $f64->constant('max'), 2.0 ), $f32->checked_add( $f32->constant('max'), $f32->constant('max') ) ], [ (undef) x 2 ], 'float overflow gives none' );
 is( [ $f64->checked_sub( 1.5, 0.5 ), $f32->checked_neg(2.0) ], [ 1.0, -2.0 ], 'f64 sub, f32 neg' );
 ok( $int->is_valid($min) && $f64->is_valid(1.0), 'valid values' );
 ok( !$f64->is_valid( $inf - $inf ) && !$f32->is_valid($inf), 'NaN and infinity are not valid' );

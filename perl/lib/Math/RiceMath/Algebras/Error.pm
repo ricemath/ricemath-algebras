@@ -12,10 +12,7 @@ use overload
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(invalid no_value fit);
 
-sub new {
-    my ( $class, %fields ) = @_;
-    return bless {%fields}, $class;
-}
+sub new { return bless { @_[ 1 .. $#_ ] }, $_[0] }
 
 sub throw {
     my ( $class, %fields ) = @_;

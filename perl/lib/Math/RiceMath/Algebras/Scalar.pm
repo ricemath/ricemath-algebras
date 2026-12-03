@@ -70,7 +70,6 @@ sub new {
 sub kind { return $_[0]->{kind} }
 sub zero { return $_[0]->{zero} }
 sub one  { return $_[0]->{one} }
-
 sub constant {
     return $CONSTANT{ $_[0]->{kind} }{ $_[1] } // invalid( 'name', 'there is no such constant for this kind' )->throw;
 }
