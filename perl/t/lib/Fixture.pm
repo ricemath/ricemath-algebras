@@ -11,9 +11,12 @@ use File::Basename qw(dirname);
 use File::Spec;
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = qw(read_table rows_of num nums exact sig_gammas within bound_of close_to eps);
+our @EXPORT_OK = qw(
+    read_table rows_of num nums exact sig_gammas within_bound bound_of close_to eps
+);
 
-my $DIR = abs_path( File::Spec->catdir( dirname(__FILE__), '..', '..', '..', 'tests', 'fixtures' ) );
+my @UP  = ( q{..}, q{..}, q{..} );
+my $DIR = abs_path( File::Spec->catdir( dirname(__FILE__), @UP, 'tests', 'fixtures' ) );
 
 # The rows of tests/fixtures/<name> as hash refs (column name => text field).
 sub read_table {
@@ -78,7 +81,7 @@ sub sig_gammas {
 }
 
 # "err <= bound" (false for NaN).
-sub within {
+sub within_bound {
     my ( $err, $bound ) = @_;
     return $err <= $bound ? 1 : 0;
 }
@@ -100,7 +103,7 @@ sub bound_of {
 sub close_to {
     my ( $x, $y, $k, $kind ) = @_;
     my $mag = abs $y;
-    return within( abs( $x - $y ), $k * eps($kind) * ( $mag > 1 ? $mag : 1 ) );
+    return within_bound( abs( $x - $y ), $k * eps($kind) * ( $mag > 1 ? $mag : 1 ) );
 }
 
 1;
@@ -113,7 +116,7 @@ Fixture - the fixture reader and the tolerance checks of the Perl tests
 
 =head1 SYNOPSIS
 
-    use Fixture qw(read_table rows_of within);
+    use Fixture qw(read_table rows_of within_bound);
     my $rows = read_table('exact.tsv');
 
 =head1 DESCRIPTION
@@ -136,7 +139,7 @@ The rows of one function.
 
 Parse a field. C<-> is none; C<nan> and C<inf> parse.
 
-=head2 within, bound_of, close_to, eps
+=head2 within_bound, bound_of, close_to, eps
 
 The tolerance checks.
 

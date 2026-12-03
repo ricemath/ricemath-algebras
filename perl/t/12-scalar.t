@@ -9,7 +9,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 
-use Fixture qw(read_table rows_of num nums exact sig_gammas within bound_of close_to eps);
+use Fixture qw(read_table rows_of num nums exact sig_gammas within_bound bound_of close_to eps);
 use Math::RiceMath::Algebras qw(invalid no_value overflow fit scalar_type);
 
 my $i64_max = '9223372036854775807';
@@ -127,7 +127,7 @@ is( nums('1.5;-2'),     [ 1.5, -2 ], 'nums' );
 is( exact('1;-2'),      [ 1, -2 ], 'exact' );
 is( sig_gammas('2:-1,-1'), [ -1, -1 ], 'signature' );
 is( sig_gammas('0:'),   [],      'the reals' );
-ok( within( 1, 2 ) && !within( 'nan', 1 ), 'within' );
+ok( within_bound( 1, 2 ) && !within_bound( 'nan', 1 ), 'within_bound' );
 is( bound_of( [2.0], 3, 4.0, 0.5 ), 4.0, 'bound_of uses the first scale for every component' );
 ok( eps('f32') > eps('f64'), 'eps' );
 ok( close_to( 1.0, 1.0, 0.0, 'f64' ), 'close_to' );
