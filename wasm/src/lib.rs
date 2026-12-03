@@ -10,25 +10,17 @@ pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
 /// C export names in stable function-number order, including part 2 reservations.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 55] = [
-    c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj",
-    c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left",
-    c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left",
-    c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm",
-    c"rm_algebras_dual_sin", c"rm_algebras_dual_cos", c"rm_algebras_dual_tan",
-    c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh",
-    c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf",
-    c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh",
-    c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1",
-    c"rm_algebras_dual_ln_1p", c"rm_algebras_exp", c"rm_algebras_ln",
-    c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos",
-    c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix",
-    c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors",
-    c"rm_algebras_is_zero_divisor_pair", c"rm_algebras_is_commutative", c"rm_algebras_is_associative",
-    c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition",
-    c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis",
-    c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos",
-    c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar",
-    c"rm_algebras_split_quaternion_kind",
+    c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right",
+    c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right",
+    c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos", c"rm_algebras_dual_tan",
+    c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt",
+    c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh", c"rm_algebras_dual_acosh",
+    c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p", c"rm_algebras_exp", c"rm_algebras_ln",
+    c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh",
+    c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair",
+    c"rm_algebras_is_commutative", c"rm_algebras_is_associative", c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition",
+    c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis", c"rm_algebras_split_sqrt", c"rm_algebras_split_sin",
+    c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
 ];
 /// A malformed call or an unchanged C-library fault.
 #[derive(Clone, Copy, Debug)]
@@ -139,19 +131,11 @@ fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
 fn zero_detail() -> capi::RmAlgebrasErrorDetail {
     capi::RmAlgebrasErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;32], reason: [0;128] }
 }
-struct State {
-    args: Vec<f64>,
-    out: Vec<f64>,
-    detail: capi::RmAlgebrasErrorDetail,
-}
+#[rustfmt::skip]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: capi::RmAlgebrasErrorDetail }
+#[rustfmt::skip]
 impl Default for State {
-    fn default() -> Self {
-        Self {
-            args: Vec::new(),
-            out: Vec::new(),
-            detail: zero_detail(),
-        }
-    }
+    fn default() -> Self { Self { args: Vec::new(), out: Vec::new(), detail: zero_detail() } }
 }
 #[rustfmt::skip]
 impl State {
@@ -197,21 +181,12 @@ macro_rules! access {
         }
     };
 }
-access!(
-    rm_algebras_wasm_result_ptr,
-    "Address of the result slots.",
-    |s: &State| address(s.out.as_ptr())
-);
-access!(
-    rm_algebras_wasm_result_len,
-    "Number of result slots.",
-    |s: &State| u32::try_from(s.out.len()).unwrap_or(0)
-);
-access!(
-    rm_algebras_wasm_error_ptr,
-    "Address of the C-layout error detail.",
-    |s: &State| address(core::ptr::from_ref(&s.detail))
-);
+#[rustfmt::skip]
+access!(rm_algebras_wasm_result_ptr,"Address of the result slots.",|s: &State| address(s.out.as_ptr()));
+#[rustfmt::skip]
+access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::try_from(s.out.len()).unwrap_or(0));
+#[rustfmt::skip]
+access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
 /// Number of names, including calls reserved for part 2.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_algebras_wasm_function_count() -> u32 {
@@ -250,41 +225,33 @@ mod tests {
     }
     #[test]
     fn given_valid_calls_when_dispatched_then_core_bits() {
-        let s = Signature::COMPLEX;
-        let (a,b,c) = ([0.5,0.25], [1.5,-0.5], [2.0,0.75]);
+        let s = Signature::SEDENION;
+        let a: [f64;16] = core::array::from_fn(|i| f64::from(u32::try_from(i+1).unwrap()) / 8.0);
+        let b = a.map(|x| x + 0.25); let c = a.map(|x| 1.0 - x);
+        let sig = [4.0,-1.0,-1.0,-1.0,-1.0];
         let (sign,index) = cd::basis_product(&s,1,1).unwrap();
-        check(0, &[1.0,-1.0,1.0,1.0], &[f64::from(sign), f64::from(u32::try_from(index).unwrap())]);
-        let mut out = [0.0;2]; cd::mul(&s, &a, &b, &mut out).unwrap(); check(1, &[1.0,-1.0,2.0,0.5,0.25,1.5,-0.5], &out);
-        let mut out = [0.0;2]; cd::conj(&s, &a, &mut out).unwrap(); check(2, &[1.0,-1.0,0.5,0.25], &out);
-        let mut out = [0.0;2]; division::inverse(&s, &a, &mut out).unwrap(); check(3, &[1.0,-1.0,0.5,0.25], &out);
-        let mut out = [0.0;2]; division::div_right(&s, &a, &b, &mut out).unwrap(); check(4, &[1.0,-1.0,2.0,0.5,0.25,1.5,-0.5], &out);
-        let mut out = [0.0;2]; division::div_left(&s, &a, &b, &mut out).unwrap(); check(5, &[1.0,-1.0,2.0,0.5,0.25,1.5,-0.5], &out);
-        let mut out = [0.0;2]; division::commutator(&s, &a, &b, &mut out).unwrap(); check(6, &[1.0,-1.0,2.0,0.5,0.25,1.5,-0.5], &out);
-        let mut out = [0.0;2]; division::associator(&s, &a, &b, &c, &mut out).unwrap(); check(7, &[1.0,-1.0,2.0,0.5,0.25,2.0,1.5,-0.5,2.0,0.75], &out);
-        let mut out = [0.0;2]; division::moufang_left(&s, &a, &b, &c, &mut out).unwrap(); check(8, &[1.0,-1.0,2.0,0.5,0.25,2.0,1.5,-0.5,2.0,0.75], &out);
-        let mut out = [0.0;2]; division::moufang_right(&s, &a, &b, &c, &mut out).unwrap(); check(9, &[1.0,-1.0,2.0,0.5,0.25,2.0,1.5,-0.5,2.0,0.75], &out);
-        let mut out = [0.0;2]; division::moufang_middle(&s, &a, &b, &c, &mut out).unwrap(); check(10, &[1.0,-1.0,2.0,0.5,0.25,2.0,1.5,-0.5,2.0,0.75], &out);
-        check(11, &[1.0,-1.0,0.5,0.25], &[cd::norm(&s,&a).unwrap()]);
-        check(12, &[0.5,0.25], &dual::dual_sin(&[0.5,0.25]).unwrap());
-        check(13, &[0.5,0.25], &dual::dual_cos(&[0.5,0.25]).unwrap());
-        check(14, &[0.5,0.25], &dual::dual_tan(&[0.5,0.25]).unwrap());
-        check(15, &[0.5,0.25], &dual::dual_sinh(&[0.5,0.25]).unwrap());
-        check(16, &[0.5,0.25], &dual::dual_cosh(&[0.5,0.25]).unwrap());
-        check(17, &[0.5,0.25], &dual::dual_tanh(&[0.5,0.25]).unwrap());
-        check(18, &[0.5,0.25], &dual::dual_atan(&[0.5,0.25]).unwrap());
-        check(19, &[0.5,0.25], &dual::dual_sqrt(&[0.5,0.25]).unwrap());
-        check(20, &[0.5,0.25,1.5], &dual::dual_powf(&[0.5,0.25],1.5).unwrap());
-        check(21, &[0.5,0.25], &dual::dual_asin(&[0.5,0.25]).unwrap());
-        check(22, &[0.5,0.25], &dual::dual_acos(&[0.5,0.25]).unwrap());
-        check(23, &[0.5,0.25], &dual::dual_asinh(&[0.5,0.25]).unwrap());
-        check(24, &[2.0,0.25], &dual::dual_acosh(&[2.0,0.25]).unwrap());
-        check(25, &[0.5,0.25], &dual::dual_atanh(&[0.5,0.25]).unwrap());
-        check(26, &[0.5,0.25], &dual::dual_exp_m1(&[0.5,0.25]).unwrap());
+        check(0, &[sig.as_slice(), &[1.0,1.0]].concat(), &[f64::from(sign), f64::from(u32::try_from(index).unwrap())]);
+        let mut out = [0.0;16]; cd::mul(&s, &a, &b, &mut out).unwrap(); check(1, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; cd::conj(&s, &a, &mut out).unwrap(); check(2, &[sig.as_slice(), &a].concat(), &out);
+        let mut out = [0.0;16]; division::inverse(&s, &a, &mut out).unwrap(); check(3, &[sig.as_slice(), &a].concat(), &out);
+        let mut out = [0.0;16]; division::div_right(&s, &a, &b, &mut out).unwrap(); check(4, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; division::div_left(&s, &a, &b, &mut out).unwrap(); check(5, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; division::commutator(&s, &a, &b, &mut out).unwrap(); check(6, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; division::associator(&s, &a, &b, &c, &mut out).unwrap(); check(7, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        let mut out = [0.0;16]; division::moufang_left(&s, &a, &b, &c, &mut out).unwrap(); check(8, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        let mut out = [0.0;16]; division::moufang_right(&s, &a, &b, &c, &mut out).unwrap(); check(9, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        let mut out = [0.0;16]; division::moufang_middle(&s, &a, &b, &c, &mut out).unwrap(); check(10, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        check(11, &[sig.as_slice(), &a].concat(), &[cd::norm(&s,&a).unwrap()]); check(12, &[0.5,0.25], &dual::dual_sin(&[0.5,0.25]).unwrap());
+        check(13, &[0.5,0.25], &dual::dual_cos(&[0.5,0.25]).unwrap()); check(14, &[0.5,0.25], &dual::dual_tan(&[0.5,0.25]).unwrap()); check(15, &[0.5,0.25], &dual::dual_sinh(&[0.5,0.25]).unwrap());
+        check(16, &[0.5,0.25], &dual::dual_cosh(&[0.5,0.25]).unwrap()); check(17, &[0.5,0.25], &dual::dual_tanh(&[0.5,0.25]).unwrap()); check(18, &[0.5,0.25], &dual::dual_atan(&[0.5,0.25]).unwrap());
+        check(19, &[0.5,0.25], &dual::dual_sqrt(&[0.5,0.25]).unwrap()); check(20, &[0.5,0.25,1.5], &dual::dual_powf(&[0.5,0.25],1.5).unwrap());
+        check(21, &[0.5,0.25], &dual::dual_asin(&[0.5,0.25]).unwrap()); check(22, &[0.5,0.25], &dual::dual_acos(&[0.5,0.25]).unwrap()); check(23, &[0.5,0.25], &dual::dual_asinh(&[0.5,0.25]).unwrap());
+        check(24, &[2.0,0.25], &dual::dual_acosh(&[2.0,0.25]).unwrap()); check(25, &[0.5,0.25], &dual::dual_atanh(&[0.5,0.25]).unwrap()); check(26, &[0.5,0.25], &dual::dual_exp_m1(&[0.5,0.25]).unwrap());
         check(27, &[0.5,0.25], &dual::dual_ln_1p(&[0.5,0.25]).unwrap());
     }
     #[test]
     fn given_bad_calls_when_run_then_empty_results() {
-        for (id,args) in [(0,vec![]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(55,vec![]),(u32::MAX,vec![])] {
+        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(55,vec![]),(u32::MAX,vec![])] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
             assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
         }
