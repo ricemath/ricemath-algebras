@@ -204,10 +204,8 @@ mod tests {
     fn given_valid_calls_when_dispatched_then_core_bits() {
         let s = Signature::SEDENION;
         let a: [f64;16] = core::array::from_fn(|i| f64::from(u32::try_from(i+1).unwrap()) / 8.0);
-        let b = a.map(|x| x + 0.25); let c = a.map(|x| 1.0 - x);
-        let sig = [4.0,-1.0,-1.0,-1.0,-1.0];
-        let (sign,index) = cd::basis_product(&s,1,1).unwrap();
-        check(0, &[sig.as_slice(), &[1.0,1.0]].concat(), &[f64::from(sign), f64::from(u32::try_from(index).unwrap())]);
+        let b = a.map(|x| x + 0.25); let c = a.map(|x| 1.0 - x); let sig = [4.0,-1.0,-1.0,-1.0,-1.0];
+        let (sign,index) = cd::basis_product(&s,1,1).unwrap(); check(0, &[sig.as_slice(), &[1.0,1.0]].concat(), &[f64::from(sign), f64::from(u32::try_from(index).unwrap())]);
         let mut out = [0.0;16]; cd::mul(&s, &a, &b, &mut out).unwrap(); check(1, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
         let mut out = [0.0;16]; cd::conj(&s, &a, &mut out).unwrap(); check(2, &[sig.as_slice(), &a].concat(), &out);
         let mut out = [0.0;16]; division::inverse(&s, &a, &mut out).unwrap(); check(3, &[sig.as_slice(), &a].concat(), &out);
