@@ -18,3 +18,4 @@ Go staticcheck and golangci-lint passed with writable caches (0 issues). Gate is
 Go race tests and benchmark run passed. Gate is cross-building supported Go targets before Perl and final C checks.
 Cross-build stage still running with a fresh writable cache; no gate errors. Waiting for declared gate to finish.
 Full gate with writable tool caches exited 0 in 281.16s.
+Complete: tools/gate.sh exited 0 with last line GATE GREEN (281.16s; writable temporary caches). Added 392-line replay test plus required worker record only; no production, fixture, dependency or lint changes. Focused suite 2 passed in 8.01s; wrong binding produced 14 named differences and was restored.
