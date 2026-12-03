@@ -10,3 +10,4 @@ Workspace tests are replaying fixtures successfully so far, including cd exact/f
 Workspace Rust/C/Wasm tests and documentation tests passed; C fixture replay and validation-report comparison passed. The no_std suite is passing so far, and fixture TSV hashes still match the original manifest exactly.
 The first gate stopped at Go staticcheck because its default cache directory is read-only. Earlier stages, including no_std tests, docs, and the microcontroller build, passed. Rerunning with XDG_CACHE_HOME under /tmp; no source/configuration changes are needed.
 With the temporary cache override, the gate passed Go staticcheck and golangci-lint (zero issues), and reached race tests/benchmarks. Rust, C replay, no_std, docs, and microcontroller stages passed again.
+The gate is still running the Go race-test stage with the writable temporary cache; it has reported no new failure. No further edits are planned while validation completes.
