@@ -1,0 +1,3 @@
+ALGEBRAS-MUTANTS-2: kill exp_log zero-vector mutant, list 12 equivalent mutants
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
