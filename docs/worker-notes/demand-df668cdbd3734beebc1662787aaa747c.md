@@ -13,3 +13,4 @@ Gate retry with writable tool caches continues; monitoring the remaining checks 
 Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
 Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
 Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
+Completed: the full gate with writable XDG_CACHE_HOME and GOLANGCI_LINT_CACHE exited 0 in 254.933 s and ended GATE GREEN. It printed types check: 3 value exports and 55 functions, and wasm replay: 3952 fixture rows with equal bits. Both required mutation checks failed as expected and were restored; both missing-tool branches passed. No fixtures or production dispatch code changed.
