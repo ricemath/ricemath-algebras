@@ -23,6 +23,17 @@ sub throw {
 sub kind    { return 'Error' }
 sub message { return $_[0]->kind }
 
+sub invalid {
+    return Math::RiceMath::Algebras::Error::InvalidInput->new( name => $_[0], reason => $_[1] );
+}
+sub no_value { return Math::RiceMath::Algebras::Error::NoValue->new( reason => $_[0] ) }
+
+sub fit {
+    my ($value) = @_;
+    return $value if defined $value;
+    return no_value('the result or an intermediate value does not fit the scalar type')->throw;
+}
+
 ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the error classes
 package Math::RiceMath::Algebras::Error::InvalidInput;
 
@@ -39,21 +50,6 @@ our @ISA = ('Math::RiceMath::Algebras::Error');
 
 sub kind    { return 'NoValue' }
 sub message { return "no value: $_[0]->{reason}" }
-
-## no critic (Modules::ProhibitMultiplePackages) -- back to the main package for the helpers
-package Math::RiceMath::Algebras::Error;
-
-sub invalid {
-    return Math::RiceMath::Algebras::Error::InvalidInput->new( name => $_[0], reason => $_[1] );
-}
-
-sub no_value { return Math::RiceMath::Algebras::Error::NoValue->new( reason => $_[0] ) }
-
-sub fit {
-    my ($value) = @_;
-    return $value if defined $value;
-    return no_value('the result or an intermediate value does not fit the scalar type')->throw;
-}
 
 1;
 
