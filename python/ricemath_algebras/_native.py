@@ -14,33 +14,10 @@ class LibraryNotFoundError(OSError):
 class ErrorDetail(ct.Structure):
     """Caller-owned mirror of RmAlgebrasErrorDetail in the C header."""
 
-    _fields_ = list(
-        zip(
-            (
-                "code",
-                "set",
-                "expected",
-                "found",
-                "index",
-                "expected_value",
-                "found_value",
-                "field",
-                "reason",
-            ),
-            (
-                ct.c_int32,
-                ct.c_uint32,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_double,
-                ct.c_double,
-                ct.c_char * 32,
-                ct.c_char * 128,
-            ),
-            strict=True,
-        ),
-    )
+    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32)]
+    _fields_ += [(name, ct.c_uint64) for name in ("expected", "found", "index")]
+    _fields_ += [(name, ct.c_double) for name in ("expected_value", "found_value")]
+    _fields_ += [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
 
 
 KINDS = {
