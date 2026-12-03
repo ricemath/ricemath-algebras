@@ -1,29 +1,30 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
 
 use Test2::V0;
-use Cwd qw(abs_path);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
-use File::Find qw(find);
+use File::Find     qw(find);
 use File::Spec;
 
 my $dist = abs_path( File::Spec->catdir( dirname(__FILE__), '..' ) );
 
 sub read_file {
     my ($path) = @_;
-    open my $handle, '<', $path or die "Cannot read $path: $!";
+    open my $handle, '<', $path or croak "Cannot read $path: $!";
     local $/ = undef;
     my $text = <$handle>;
-    close $handle or die "Cannot close $path: $!";
+    close $handle or croak "Cannot close $path: $!";
     return $text;
 }
 
 my @listed = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @actual;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -41,7 +42,9 @@ pass('module loads');
 my $cargo = read_file( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo version found' );
-is( $Math::RiceMath::Algebras::VERSION, $version, 'module version matches Cargo.toml' );
-is( \@Math::RiceMath::Algebras::EXPORT_OK, [], 'initial export list is empty' );
+is( $Math::RiceMath::Algebras::VERSION,    $version, 'module version matches Cargo.toml' );
+is( \@Math::RiceMath::Algebras::EXPORT_OK, [],       'initial export list is empty' );
 
 done_testing;
+
+1;

@@ -117,4 +117,45 @@ if have_go "cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=()
+while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
+  find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0
+)
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+    if printf '%s\n' "$out" | grep -Eq '(ERROR|WARNING)'; then
+      printf '%s\n' "$out"; exit 1
+    fi
+  fi
+done
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Check exception syntax even when perlcritic is unavailable.
+perl -e '
+  while (<>) {
+    next unless /##\s*no\s+critic\b/;
+    /## no critic \([A-Za-z]\w*(?:::\w+)+\) -- \S.*$/
+      or die "Invalid Perl lint exception at $ARGV:$.: $_";
+  } continue { close ARGV if eof; }
+' "${PERL_FILES[@]}"
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+fi
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+step "Perl: tests under prove"
+if perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  prove -I perl/lib -r perl/t
+else
+  echo "SKIPPED: Test2::V0 is not installed"
+fi
+
 printf '\nGATE GREEN\n'
