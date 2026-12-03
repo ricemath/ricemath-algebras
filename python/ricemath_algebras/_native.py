@@ -30,8 +30,6 @@ KINDS = {
 }
 KINDS |= {key.upper(): ct.POINTER(value) for key, value in KINDS.copy().items()}
 KINDS["s"] = ct.c_char_p
-# C kinds: capital letters denote pointers; P points to int8_t[6].
-# Entries follow C export order; outputs and caller-owned detail are last.
 PROTOTYPES = tuple(
     row.split()
     for row in """
