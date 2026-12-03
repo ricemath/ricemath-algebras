@@ -398,29 +398,29 @@ export!("Dual `ln_1p`: two coefficients of the value and its seeded derivative; 
 
 // Stage core outputs: caller buffers are written only after the whole operation succeeds.
 macro_rules! element_call {
-    ($f:path, $sig:ident, $sl:ident, $a:ident, $al:ident, $out:ident, $ol:ident, $cap:expr, $matrix:expr $(, $p:ident)?) => {{
+    ($f:path, $sig:ident, $sl:ident, $a:ident, $al:ident, $out:ident, $ol:ident $(, $p:ident)?) => {{
         // SAFETY: `sig` is not null and valid for its declared length.
         let g = unsafe { core::slice::from_raw_parts($sig, $sl) };
         let sig = Signature::new(g)?;
         // SAFETY: `a` is not null and valid for its declared length.
         let a = unsafe { core::slice::from_raw_parts($a, $al) };
-        let mut work = [0.0; $cap];
-        let work = work.get_mut(..$ol.min($cap)).ok_or(Error::NoValue { reason: "output capacity" })?;
+        let mut work = [0.0; ricemath_algebras::MAX_DIM];
+        let work = work.get_mut(..$ol.min(ricemath_algebras::MAX_DIM)).ok_or(Error::NoValue { reason: "output capacity" })?;
         $f(&sig, a, $($p,)? work)?;
-        let n = if $matrix { sig.dim() * sig.dim() } else { sig.dim() };
+        let n = sig.dim();
         // SAFETY: the core checked output capacity; the caller guarantees valid storage.
         unsafe { core::ptr::copy_nonoverlapping(work.as_ptr(), $out, n) };
         Ok(())
     }};
 }
 
-export!("Element exponential (dimensionless); trailing output slots stay intact.", rm_algebras_exp, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::exp::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
-export!("Principal element logarithm (dimensionless); trailing output slots stay intact.", rm_algebras_ln, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::ln::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
-export!("Real element power (dimensionless); trailing output slots stay intact.", rm_algebras_powf, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, p: f64, out: out_f64s, out_len: len), { element_call!(exp_log::powf::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false, p) });
-export!("Element sine (radians); trailing output slots stay intact.", rm_algebras_sin, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::sin::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
-export!("Element cosine (radians); trailing output slots stay intact.", rm_algebras_cos, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cos::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
-export!("Element hyperbolic sine (dimensionless); trailing output slots stay intact.", rm_algebras_sinh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::sinh::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
-export!("Element hyperbolic cosine (dimensionless); trailing output slots stay intact.", rm_algebras_cosh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cosh::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
+export!("Element exponential (dimensionless); trailing output slots stay intact.", rm_algebras_exp, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::exp::<f64>, sig, sig_len, a, a_len, out, out_len) });
+export!("Principal element logarithm (dimensionless); trailing output slots stay intact.", rm_algebras_ln, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::ln::<f64>, sig, sig_len, a, a_len, out, out_len) });
+export!("Real element power (dimensionless); trailing output slots stay intact.", rm_algebras_powf, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, p: f64, out: out_f64s, out_len: len), { element_call!(exp_log::powf::<f64>, sig, sig_len, a, a_len, out, out_len, p) });
+export!("Element sine (radians); trailing output slots stay intact.", rm_algebras_sin, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::sin::<f64>, sig, sig_len, a, a_len, out, out_len) });
+export!("Element cosine (radians); trailing output slots stay intact.", rm_algebras_cos, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cos::<f64>, sig, sig_len, a, a_len, out, out_len) });
+export!("Element hyperbolic sine (dimensionless); trailing output slots stay intact.", rm_algebras_sinh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::sinh::<f64>, sig, sig_len, a, a_len, out, out_len) });
+export!("Element hyperbolic cosine (dimensionless); trailing output slots stay intact.", rm_algebras_cosh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cosh::<f64>, sig, sig_len, a, a_len, out, out_len) });
 // For f64 matrices, finite inputs times a basis sign cannot overflow; validation precedes writes.
 vec_fn!("Row-major left multiplication matrix, retaining the units of a.", rm_algebras_left_mul_matrix, matrix::left_mul_matrix::<f64>, (a: a_len));
 vec_fn!("Row-major right multiplication matrix, retaining the units of a.", rm_algebras_right_mul_matrix, matrix::right_mul_matrix::<f64>, (a: a_len));
@@ -902,6 +902,66 @@ mod tests {
             assert_eq!(unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), 1, null_mut(), 0, &raw mut count, detail) }, 3 + 256 * 3);
             // SAFETY: a null count output is rejected before any writes.
             assert_eq!(unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), 1, pairs.as_mut_ptr(), 4, null_mut(), detail) }, 3 + 256 * 5);
+        }
+    }
+
+    #[test]
+    fn element_overflow_preserves_output_and_short_buffers_fail() {
+        let g = [0_i8];
+        let a = [1.0, f64::MAX];
+        for (f, core) in [(rm_algebras_exp as Unary, exp_log::exp::<f64> as Core1), (rm_algebras_sinh, exp_log::sinh::<f64>)] {
+            let mut scratch = [9.0; 2];
+            let e = core(&Signature::DUAL, &a, &mut scratch).unwrap_err();
+            let fault = fault_of(&e, &[]);
+            assert_eq!(fault.code, RM_ALGEBRAS_NO_VALUE);
+            // SAFETY: the inputs and outputs are valid; null pointers are permitted.
+            check_new_error(|o, d| unsafe { f(g.as_ptr(), 1, a.as_ptr(), 2, o, 16, d) }, fault, 4);
+        }
+        for (name, f, _) in new_unary_functions() {
+            let (g, args) = fixture(name).unwrap();
+            let a = args.first().unwrap();
+            let (mut out, mut d) = ([9.0; 16], Detail::zero());
+            // SAFETY: an empty output slice is valid and rejected by the core.
+            let c = unsafe { f(g.as_ptr(), g.len(), a.as_ptr(), a.len(), out.as_mut_ptr(), 0, &raw mut d) };
+            let fault = Fault { code: 1 + 256 * 5, field: "out", reason: "must hold at least the dimension of the signature" };
+            assert_eq!((c, d, bits(&out)), (fault.code, fault.detail(), bits(&[9.0; 16])));
+            // SAFETY: the null input is rejected before any read or write.
+            let c = unsafe { f(g.as_ptr(), g.len(), null(), 0, out.as_mut_ptr(), 16, &raw mut d) };
+            assert_eq!((c, d), (3 + 256 * 3, Fault::null(2, "a").detail()));
+        }
+    }
+
+    #[test]
+    fn enumeration_truncation_empty_capacity_and_signature_error() {
+        let (g, _) = fixture("two_term_zero_divisors").unwrap();
+        let mut pairs = [[99_i8; 6]; 4];
+        let sig = Signature::new(&g).unwrap();
+        let total = matrix::two_term_zero_divisors(&sig, &mut pairs);
+        assert!(total > 1);
+        for len in [0, 1, 4] {
+            let mut out = [[99_i8; 6]; 4];
+            let mut expected = out;
+            matrix::two_term_zero_divisors(&sig, expected.get_mut(..len).unwrap());
+            let (mut count, mut d) = (99, Detail::zero());
+            // SAFETY: the output array has at least len slots; all other pointers are valid.
+            let c = unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), g.len(), out.as_mut_ptr(), len, &raw mut count, &raw mut d) };
+            assert_eq!((c, out, count, d), (0, expected, total, Detail::zero()));
+        }
+        let bad = [2_i8];
+        let e = Signature::new(&bad).unwrap_err();
+        let fault = fault_of(&e, &[&["sig", "gammas"]]);
+        let (mut out, mut count, mut d) = ([[99_i8; 6]; 4], 99, Detail::zero());
+        for detail in [&raw mut d, null_mut()] {
+            // SAFETY: all buffers are valid; invalid signatures are rejected before writes.
+            let c = unsafe { rm_algebras_two_term_zero_divisors(bad.as_ptr(), 1, out.as_mut_ptr(), 4, &raw mut count, detail) };
+            assert_eq!((c, out, count), (fault.code, [[99_i8; 6]; 4], 99));
+        }
+        assert_eq!(d, fault.detail());
+        for (position, field) in [(2, "out"), (4, "out_count")] {
+            // SAFETY: null outputs are rejected before any writes; other pointers are valid.
+            let c = unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), g.len(), if position == 2 { null_mut() } else { out.as_mut_ptr() }, 4, if position == 4 { null_mut() } else { &raw mut count }, &raw mut d) };
+            let fault = Fault::null(position, field);
+            assert_eq!((c, d, out, count), (fault.code, fault.detail(), [[99_i8; 6]; 4], 99));
         }
     }
 
