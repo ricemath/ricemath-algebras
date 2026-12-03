@@ -6,8 +6,9 @@ import ast
 import inspect
 import os
 import struct
-from collections.abc import Sequence
+from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -15,6 +16,9 @@ import pytest
 import ricemath_algebras as algebra
 from ricemath_algebras import _native
 from ricemath_algebras._errors import check
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 verify = TestCase().assertTrue
 NAMES = [
@@ -97,7 +101,7 @@ def test_core_bits(row: list[str]) -> None:
     args = arguments(row)
     result = getattr(algebra, row[3])(*args)
     if row[3] == "two_term_zero_divisors":
-        result = [result, *(v for pair in args[-1][:result] for v in pair)]
+        result = [result, *chain.from_iterable(args[-1][:result])]
     elif result is None:
         result = args[-1]
     elif isinstance(result, (bool, int)):

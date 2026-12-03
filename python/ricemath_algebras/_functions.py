@@ -31,7 +31,7 @@ PART2.update(
     dict.fromkeys(
         (
             "is_" + n
-            for n in ["commutative", "associative", "alternative", "flexible", "composition"]
+            for n in ("commutative", "associative", "alternative", "flexible", "composition")
         ),
         "sig",
     ),
