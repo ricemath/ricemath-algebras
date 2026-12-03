@@ -1,8 +1,0 @@
-ALGEBRAS-C-LIBRARY-7-C-SMOKE-TEST: C99 smoke test and gate step
-
-Adds capi/tests/smoke.c and the step "C library: C99 smoke test" in tools/gate.sh.
-Not run: this machine has no cargo, so the static library could not be built.
-The program compiles clean with the gate's gcc lint flags (-fsyntax-only).
-The count of checks and the field-swap try (step 5) are not recorded; the program prints the count.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
