@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given every native fixture line, when replayed through the package, then bits and errors agree.
 
@@ -147,7 +148,7 @@ def read_lines(text: str) -> tuple[list[Line], int]:
             end = int(raw[4:])
         elif raw:
             f = raw.split("\t")
-            if f[0] != "R" or len(f) != 9:  # a line has nine fields
+            if f[0] != "R" or len(f) != FIELDS:
                 pytest.fail(f"bad results line: {raw[:80]}")
             lines.append(
                 Line(f[1], int(f[2]), f[3], f[4], from_hex(f[5]), from_hex(f[6]), int(f[7]), f[8]),
@@ -202,18 +203,25 @@ def flatten(line: Line, args: list[object], result: object) -> list[float]:
     return [float(v) for v in result]  # type: ignore[attr-defined]
 
 
+def compare_error(line: Line, error: Exception) -> str | None:
+    """Compare a raised error with the status and detail field of the line."""
+    if line.status == BAD_CALL:
+        return None
+    if not isinstance(error, algebra.AlgebrasError):
+        return f"{line.at}: {type(error).__name__} {error}, native status {line.status}"
+    field = error.name or "-"
+    if (error.status, field) == (line.status, line.field):
+        return None
+    return f"{line.at}: error {error.status} {field!r}, native {line.status} {line.field!r}"
+
+
 def compare(line: Line) -> str | None:
     """Replay one line through the package; return a difference text, or None when equal."""
     args, _ = decode(line)
     try:
         result = getattr(algebra, line.name)(*args)
-    except algebra.AlgebrasError as error:
-        field = error.name or "-"
-        if (error.status, field) == (line.status, line.field):
-            return None
-        return f"{line.at}: error {error.status} {field!r}, native {line.status} {line.field!r}"
     except CAUGHT as error:
-        return f"{line.at}: {type(error).__name__} {error}, native status {line.status}"
+        return compare_error(line, error)
     if line.status:
         return f"{line.at}: no error, native status {line.status} {line.field!r}"
     got = flatten(line, args, result)
