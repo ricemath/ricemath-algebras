@@ -6,6 +6,7 @@ import ast
 import inspect
 import os
 import struct
+from collections.abc import Sequence
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
@@ -173,7 +174,7 @@ def test_output_semantics() -> None:
     matrix = [0.0, 23.0]
     algebra.left_mul_matrix([], [2.0], matrix)
     verify([v.hex() for v in matrix] == [(2.0).hex(), (23.0).hex()])
-    pairs = [(9,) * 6]
+    pairs: list[Sequence[int]] = [(9,) * 6]
     verify(algebra.two_term_zero_divisors([], pairs) == 0)
     verify(pairs == [(9,) * 6])
     verify(algebra.two_term_zero_divisors([1], []) > 0)
