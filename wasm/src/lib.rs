@@ -1,12 +1,14 @@
 //! Plain C ABI for numbered f64 calls. See `docs/wasm.md` for the wire format.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_algebras::{Signature, cd, division, dual};
+use ricemath_algebras::{
+    Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion,
+};
 use ricemath_algebras_capi as capi;
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
-/// C export names in stable function-number order, including part 2 reservations.
+/// C export names in stable function-number order, for all implemented calls.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 55] = [
     c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos",
@@ -66,7 +68,8 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
 }
 #[rustfmt::skip]
 fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
-    if function >= 28 { return Err(Fault::BadCall("unknown or unavailable function")); }
+    if function >= 55 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 28 { return dispatch_part_two(function,input); }
     if function >= 12 {
         let x: &[f64; 2] = input.take(2)?.try_into().map_err(|_| Fault::BadCall("dual length"))?;
         let result = match function {
@@ -117,6 +120,99 @@ fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
         10 => division::moufang_middle(&sig,a,b,c,&mut out),
         _ => return Err(Fault::BadCall("unknown element function")),
     }.map_err(core_fault)?;
+    Ok(out)
+}
+// Fixed-size wire values and all trailing slots are checked before the core call.
+impl<'a> Cursor<'a> {
+    fn end(&self) -> Result<(), Fault> {
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(Fault::BadCall("wrong argument count"))
+        }
+    }
+    fn array<const N: usize>(&mut self) -> Result<&'a [f64; N], Fault> {
+        self.take(N)?
+            .try_into()
+            .map_err(|_| Fault::BadCall("wrong argument count"))
+    }
+}
+#[rustfmt::skip]
+fn dispatch_part_two(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    if function == 37 {
+        let u = input.array::<7>()?; let v = input.array::<7>()?; input.end()?;
+        return matrix::cross7(u,v).map(|v| v.to_vec()).map_err(|e| Fault::Core(capi::fault_of(&e,&[&["u"],&["v"]])));
+    }
+    if function >= 45 {
+        if function == 53 {
+            let &[rho,phi] = input.array::<2>()?; input.end()?;
+            return split_complex::split_from_polar(rho,phi).map(|v| v.to_vec()).map_err(|e| Fault::Core(capi::fault_of(&e,&[&["rho"],&["phi"]])));
+        }
+        if matches!(function,51|52|54) {
+            let a = input.array::<4>()?; input.end()?;
+            let result = match function {
+                51 => split_quaternion::split_quaternion_to_matrix(a).map(|v| v.to_vec()),
+                52 => split_quaternion::split_quaternion_from_matrix(a).map(|v| v.to_vec()),
+                _ => split_quaternion::split_quaternion_kind(a).map(|v| vec![f64::from(v)]),
+            };
+            let field = if function == 52 { "m" } else { "q" };
+            return result.map_err(|e| Fault::Core(capi::fault_of(&e,&[&[field]])));
+        }
+        let a = input.array::<2>()?; input.end()?;
+        let result = match function {
+            45 => split_complex::split_polar(a),
+            46 => split_complex::to_null_basis(a),
+            47 => split_complex::from_null_basis(a),
+            48 => split_complex::split_sqrt(a),
+            49 => split_complex::split_sin(a),
+            50 => split_complex::split_cos(a),
+            _ => return Err(Fault::BadCall("unknown split function")),
+        };
+        let field = if function == 47 { "p" } else { "z" };
+        return result.map(|v| v.to_vec()).map_err(|e| Fault::Core(capi::fault_of(&e,&[&[field]])));
+    }
+    let sig = input.signature()?;
+    if (40..=44).contains(&function) {
+        input.end()?;
+        let value = match function {
+            40 => properties::is_commutative(&sig),
+            41 => properties::is_associative(&sig),
+            42 => properties::is_alternative(&sig),
+            43 => properties::is_flexible(&sig),
+            _ => properties::is_composition(&sig),
+        };
+        return Ok(vec![f64::from(value)]);
+    }
+    if function == 38 {
+        let capacity = input.number()?; input.end()?;
+        if capacity > (MAX_VALUES-1)/6 { return Err(Fault::BadCall("result list too long")); }
+        let mut pairs = vec![[0;6];capacity];
+        let total = matrix::two_term_zero_divisors(&sig,&mut pairs);
+        let mut out = vec![f64::from(u32::try_from(total).map_err(|_| Fault::BadCall("count too large"))?)];
+        out.extend(pairs.iter().take(total).flatten().map(|&v| f64::from(v)));
+        return Ok(out);
+    }
+    let a = if matches!(function,30|39) { input.slice()? } else { input.take(sig.dim())? };
+    if a.len() != sig.dim() { return Err(Fault::BadCall("wrong argument count")); }
+    if function == 39 {
+        let b = input.take(sig.dim())?; input.end()?;
+        return matrix::is_zero_divisor_pair(&sig,a,b).map(|v| vec![f64::from(v)]).map_err(core_fault);
+    }
+    let power = if function == 30 { *input.array::<1>()?.first().ok_or(Fault::BadCall("missing power"))? } else { 0.0 };
+    input.end()?;
+    let mut out = vec![0.0; if matches!(function,35|36) { sig.dim()*sig.dim() } else { sig.dim() }];
+    match function {
+        28 => exp_log::exp(&sig,a,&mut out),
+        29 => exp_log::ln(&sig,a,&mut out),
+        30 => exp_log::powf(&sig,a,power,&mut out),
+        31 => exp_log::sin(&sig,a,&mut out),
+        32 => exp_log::cos(&sig,a,&mut out),
+        33 => exp_log::sinh(&sig,a,&mut out),
+        34 => exp_log::cosh(&sig,a,&mut out),
+        35 => matrix::left_mul_matrix(&sig,a,&mut out),
+        36 => matrix::right_mul_matrix(&sig,a,&mut out),
+        _ => return Err(Fault::BadCall("unknown element function")),
+    }.map_err(|e| Fault::Core(capi::fault_of(&e,&[&["sig","gammas"],&[],&["a"],&[],&["p"]])))?;
     Ok(out)
 }
 #[rustfmt::skip]
@@ -180,7 +276,7 @@ access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::t
 #[rustfmt::skip]
 access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
 #[rustfmt::skip]
-access!(rm_algebras_wasm_function_count,"Number of names, including part 2 reservations.",|_: &State| 55);
+access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 55);
 /// Address of the NUL-terminated C export name, or zero for an unknown number.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -195,6 +291,9 @@ access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.
 #[rustfmt::skip]
 mod tests {
     use super::*;
+    type ElementFn = fn(&Signature,&[f64],&mut [f64])->Result<(),ricemath_algebras::Error>;
+    type PropertyFn = fn(&Signature)->bool;
+    type PairFn = fn(&[f64;2])->Result<[f64;2],ricemath_algebras::Error>;
     fn check(id: u32, args: &[f64], want: &[f64]) {
         let mut out = vec![99.0]; assert!(call(id, args, &mut out).is_ok());
         assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
@@ -222,6 +321,67 @@ mod tests {
         check(21, &[0.5,0.25], &dual::dual_asin(&[0.5,0.25]).unwrap()); check(22, &[0.5,0.25], &dual::dual_acos(&[0.5,0.25]).unwrap()); check(23, &[0.5,0.25], &dual::dual_asinh(&[0.5,0.25]).unwrap());
         check(24, &[2.0,0.25], &dual::dual_acosh(&[2.0,0.25]).unwrap()); check(25, &[0.5,0.25], &dual::dual_atanh(&[0.5,0.25]).unwrap()); check(26, &[0.5,0.25], &dual::dual_exp_m1(&[0.5,0.25]).unwrap());
         check(27, &[0.5,0.25], &dual::dual_ln_1p(&[0.5,0.25]).unwrap());
+    }
+    #[test]
+    fn given_part_two_calls_when_dispatched_then_core_bits() {
+        use ricemath_algebras::{exp_log as e, matrix as m, properties as p, split_complex as z, split_quaternion as q};
+        let sig = Signature::COMPLEX; let a = [2.0,0.25]; let wire = [1.0,-1.0,2.0,0.25];
+        let functions: [(u32, ElementFn);6] = [(28,e::exp), (29,e::ln), (31,e::sin), (32,e::cos), (33,e::sinh), (34,e::cosh)];
+        for (id,f) in functions {
+            let mut out = [0.0;2]; f(&sig,&a,&mut out).unwrap(); check(id,&wire,&out);
+        }
+        let mut out = [0.0;2]; e::powf(&sig,&a,1.5,&mut out).unwrap(); check(30,&[1.0,-1.0,2.0,2.0,0.25,1.5],&out);
+        let functions: [(u32, ElementFn);2] = [(35,m::left_mul_matrix), (36,m::right_mul_matrix)];
+        for (id,f) in functions {
+            let mut out = [0.0;4]; f(&sig,&a,&mut out).unwrap(); check(id,&wire,&out);
+        }
+        let u = [1.0,2.0,3.0,4.0,5.0,6.0,7.0]; let v = u.map(|x| x/2.0+1.0);
+        check(37,&[u.as_slice(),&v].concat(),&m::cross7(&u,&v).unwrap());
+        for capacity in [0,1,4] {
+            let mut pairs = vec![[0;6];capacity]; let total = m::two_term_zero_divisors(&Signature::SPLIT_COMPLEX,&mut pairs);
+            let mut want = vec![f64::from(u32::try_from(total).unwrap())];
+            want.extend(pairs.iter().take(total).flatten().map(|&x| f64::from(x)));
+            check(38,&[1.0,1.0,f64::from(u32::try_from(capacity).unwrap())],&want);
+        }
+        let a = [1.0,1.0]; let b = [1.0,-1.0];
+        check(39,&[1.0,1.0,2.0,1.0,1.0,1.0,-1.0],&[f64::from(m::is_zero_divisor_pair(&Signature::SPLIT_COMPLEX,&a,&b).unwrap())]);
+        for sig in [Signature::REAL,Signature::COMPLEX,Signature::QUATERNION,Signature::OCTONION,Signature::SEDENION] {
+            let mut wire = vec![f64::from(u32::try_from(sig.levels()).unwrap())]; wire.extend(sig.gammas().iter().map(|&g| f64::from(g)));
+            let functions: [(u32, PropertyFn);5] = [(40,p::is_commutative),(41,p::is_associative),(42,p::is_alternative),(43,p::is_flexible),(44,p::is_composition)];
+            for (id,f) in functions { check(id,&wire,&[f64::from(f(&sig))]); }
+        }
+        let a = [2.0,0.25];
+        let functions: [(u32, PairFn);6] = [(45,z::split_polar),(46,z::to_null_basis),(47,z::from_null_basis),(48,z::split_sqrt),(49,z::split_sin),(50,z::split_cos)];
+        for (id,f) in functions { check(id,&a,&f(&a).unwrap()); }
+        check(53,&a,&z::split_from_polar(2.0,0.25).unwrap());
+        let a = [2.0,0.25,0.5,0.75];
+        check(51,&a,&q::split_quaternion_to_matrix(&a).unwrap()); check(52,&a,&q::split_quaternion_from_matrix(&a).unwrap());
+        check(54,&a,&[f64::from(q::split_quaternion_kind(&a).unwrap())]);
+    }
+    #[test]
+    fn given_part_two_core_errors_when_run_then_c_code_and_field() {
+        use ricemath_algebras::{exp_log as e, matrix as m, split_complex as z, split_quaternion as q};
+        for (id,args,error,params) in [
+            (30,vec![1.0,-1.0,2.0,2.0,0.25,f64::NAN],e::powf(&Signature::COMPLEX,&[2.0,0.25],f64::NAN,&mut [0.0;2]).unwrap_err(),vec![&["sig"][..],&[],&["a"],&[],&["p"]]),
+            (37,vec![f64::NAN;14],m::cross7(&[f64::NAN;7],&[0.0;7]).unwrap_err(),vec![&["u"][..],&["v"]]),
+            (40,vec![1.0,2.0],Signature::new(&[2]).unwrap_err(),vec![&["gammas"][..]]),
+            (45,vec![f64::NAN,0.0],z::split_polar(&[f64::NAN,0.0]).unwrap_err(),vec![&["z"][..]]),
+            (52,vec![f64::NAN;4],q::split_quaternion_from_matrix(&[f64::NAN;4]).unwrap_err(),vec![&["m"][..]]),
+            (53,vec![-1.0,0.0],z::split_from_polar(-1.0,0.0).unwrap_err(),vec![&["rho"][..],&["phi"]]),
+        ] {
+            let mut state = State { args, ..State::default() }; state.out.push(1.0);
+            let want = capi::fault_of(&error,&params).detail();
+            assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert_eq!(state.out.len(),0);
+        }
+    }
+    #[test]
+    fn given_part_two_wrong_counts_when_run_then_bad_call_and_empty_results() {
+        for id in 28..55 {
+            for args in [vec![],vec![0.0;20]] {
+                let mut state = State { args, ..State::default() }; state.out.push(1.0);
+                assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
+            }
+        }
     }
     #[test]
     fn given_bad_calls_when_run_then_empty_results() {
