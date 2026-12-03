@@ -7,3 +7,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerunning
 - 2026-12-03T18:31:37Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-59adf19c6efa44018715bec1ff399aeb.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
 Rerun passed Rust tests, no_std tests, documentation examples and docs; now running Go analysis with the writable cache.
 Go staticcheck and golangci-lint passed with zero issues using the temporary cache. Gate is running Go race tests; no additional changes.
+Go race tests and benchmarks passed; gate is completing cross-platform builds and remaining language checks.
