@@ -1,0 +1,8 @@
+ALGEBRAS-REFACTORY-2-FORMULAS: clear lint findings in tools/oracle/formulas.py
+
+Add type annotations, sort imports, reword two section comments.
+Only the formulas.py sha256 line of tests/fixtures/MANIFEST changed (rule R2).
+S311 (seeded random.Random, needed for reproducible fixtures) stays as the only
+formulas.py pair in tools/lint/ruff-baseline.toml; noqa is not allowed by check_lints.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
