@@ -605,8 +605,9 @@ mod tests {
             let _case = cols.next()?;
             let _sig = cols.next()?;
             let mut args = cols.next()?.split('|');
-            let mut x = args.next()?.split(';').map(|v| v.parse::<f64>().unwrap());
-            Some(([x.next().unwrap(), x.next().unwrap()], args.next().map_or(1.0, |v| v.parse().unwrap())))
+            let mut x = args.next()?.split(';').map(|v| v.parse::<f64>().ok());
+            let p = match args.next() { Some(v) => v.parse().ok()?, None => 1.0 };
+            Some(([x.next()??, x.next()??], p))
         })
     }
 
@@ -630,7 +631,8 @@ mod tests {
         for (name, f, g) in dual_functions() {
             let mut successes = 0;
             let mut errors = 0;
-            for (x, _) in dual_rows(name) {
+            // Later dual functions share inputs from existing generated rows.
+            for (x, _) in dual_rows(name).chain(dual_rows("dual_sin")).chain(dual_rows("dual_powf")) {
                 let (mut out, mut d) = ([9.0; 2], Detail { code: 7, ..Detail::zero() });
                 let want = g(&x);
                 if want.is_ok() { successes += 1; } else { errors += 1; }
