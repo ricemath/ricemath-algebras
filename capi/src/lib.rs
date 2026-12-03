@@ -421,8 +421,9 @@ export!("Element sine (radians); trailing output slots stay intact.", rm_algebra
 export!("Element cosine (radians); trailing output slots stay intact.", rm_algebras_cos, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cos::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
 export!("Element hyperbolic sine (dimensionless); trailing output slots stay intact.", rm_algebras_sinh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::sinh::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
 export!("Element hyperbolic cosine (dimensionless); trailing output slots stay intact.", rm_algebras_cosh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cosh::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
-export!("Row-major left multiplication matrix, retaining the units of a.", rm_algebras_left_mul_matrix, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(matrix::left_mul_matrix::<f64>, sig, sig_len, a, a_len, out, out_len, 4096, true) });
-export!("Row-major right multiplication matrix, retaining the units of a.", rm_algebras_right_mul_matrix, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(matrix::right_mul_matrix::<f64>, sig, sig_len, a, a_len, out, out_len, 4096, true) });
+// For f64 matrices, finite inputs times a basis sign cannot overflow; validation precedes writes.
+vec_fn!("Row-major left multiplication matrix, retaining the units of a.", rm_algebras_left_mul_matrix, matrix::left_mul_matrix::<f64>, (a: a_len));
+vec_fn!("Row-major right multiplication matrix, retaining the units of a.", rm_algebras_right_mul_matrix, matrix::right_mul_matrix::<f64>, (a: a_len));
 export!("Seven-dimensional cross product: u, v and out each hold exactly seven doubles; output units are input-product units.", rm_algebras_cross7, (u: in_f64s, v: in_f64s, out: out_f64s), {
     // SAFETY: `u` is not null and valid for seven doubles, as documented.
     let u = unsafe { u.cast::<[f64; 7]>().read() };
@@ -433,7 +434,7 @@ export!("Seven-dimensional cross product: u, v and out each hold exactly seven d
     unsafe { put(out.cast::<[f64; 7]>(), value) };
     Ok(())
 });
-export!("Two-term zero-divisor pairs [i,j,s,k,l,t] (dimensionless); writes the available prefix, preserves unused slots, and returns the total in out_count.", rm_algebras_two_term_zero_divisors, (sig: in_i8s, sig_len: len, out: out_pairs, out_len: len, out_count: out_usize), {
+export!("Two-term zero-divisor pairs [i,j,s,k,l,t] (dimensionless); writes the available prefix, preserves unused slots, and returns the total in `out_count`.", rm_algebras_two_term_zero_divisors, (sig: in_i8s, sig_len: len, out: out_pairs, out_len: len, out_count: out_usize), {
     // SAFETY: `sig` is not null and valid for its declared length.
     let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
     let sig = Signature::new(g)?;
@@ -444,7 +445,7 @@ export!("Two-term zero-divisor pairs [i,j,s,k,l,t] (dimensionless); writes the a
     unsafe { put(out_count, count) };
     Ok(())
 });
-export!("Tests a nonzero ordered zero-divisor pair exactly; out receives int32_t 0 or 1 (dimensionless).", rm_algebras_is_zero_divisor_pair, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, b: in_f64s, b_len: len, out: out_i32), {
+export!("Tests a nonzero ordered zero-divisor pair exactly; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_zero_divisor_pair, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, b: in_f64s, b_len: len, out: out_i32), {
     // SAFETY: `sig` is not null and valid for its declared length.
     let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
     let sig = Signature::new(g)?;
@@ -769,20 +770,23 @@ mod tests {
         assert_eq!(bits(&out), bits(&[9.0; 2]));
     }
     // Given generated inputs, when each new export runs, then it matches the core bit for bit.
-    fn fixture(name: &str) -> (Vec<i8>, Vec<Vec<f64>>) {
+    fn fixture(name: &str) -> Option<(Vec<i8>, Vec<Vec<f64>>)> {
         let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv")];
-        for line in sources.iter().flat_map(|s| s.lines()) {
+        sources.iter().flat_map(|s| s.lines()).find_map(|line| {
             let mut cols = line.split('\t');
-            if cols.next() != Some(name) { continue; }
-            let _case = cols.next();
-            let sig = cols.next().unwrap();
-            let args = cols.next().unwrap();
-            if cols.next() != Some("-") || sig == "0:" { continue; }
-            let g = sig.split_once(':').map_or_else(Vec::new, |(_, v)| v.split(',').map(|v| v.parse().unwrap()).collect());
-            let a = if args == "-" { Vec::new() } else { args.split('|').map(|v| v.split(';').map(|x| x.parse().unwrap()).collect()).collect() };
-            return (g, a);
-        }
-        panic!("missing generated input for {name}");
+            if cols.next()? != name { return None; }
+            let _case = cols.next()?;
+            let sig = cols.next()?;
+            let args = cols.next()?;
+            if cols.next()? != "-" || sig == "0:" { return None; }
+            if name == "two_term_zero_divisors" && sig != "1:1" { return None; }
+            let g = match sig.split_once(':') {
+                Some((_, v)) => v.split(',').map(|v| v.parse().ok()).collect::<Option<Vec<i8>>>()?,
+                None => Vec::new(),
+            };
+            let a = if args == "-" { Vec::new() } else { args.split('|').map(|v| v.split(';').map(|x| x.parse().ok()).collect()).collect::<Option<Vec<Vec<f64>>>>()? };
+            Some((g, a))
+        })
     }
 
     fn new_unary_functions() -> [(&'static str, Unary, Core1); 8] {
@@ -814,7 +818,7 @@ mod tests {
     #[test]
     fn exp_matrix_fixture_bits_and_errors() {
         for (name, f, core) in new_unary_functions() {
-            let (g, args) = fixture(name);
+            let (g, args) = fixture(name).unwrap();
             let a = args.first().unwrap();
             let sig = Signature::new(&g).unwrap();
             let n = if name.ends_with("matrix") { sig.dim() * sig.dim() } else { sig.dim() };
@@ -833,7 +837,7 @@ mod tests {
 
     #[test]
     fn element_powf_fixture_bits_and_errors() {
-        let (g, args) = fixture("powf");
+        let (g, args) = fixture("powf").unwrap();
         let a = args.first().unwrap();
         let p = *args.get(1).unwrap().first().unwrap();
         let sig = Signature::new(&g).unwrap();
@@ -850,7 +854,7 @@ mod tests {
 
     #[test]
     fn cross7_fixture_bits_and_errors() {
-        let (_, args) = fixture("cross7");
+        let (_, args) = fixture("cross7").unwrap();
         let u: [f64; 7] = args.first().unwrap().as_slice().try_into().unwrap();
         let v: [f64; 7] = args.get(1).unwrap().as_slice().try_into().unwrap();
         let want = matrix::cross7(&u, &v).unwrap();
@@ -866,7 +870,7 @@ mod tests {
 
     #[test]
     fn zero_divisor_exports_match_core_and_errors() {
-        let (g, args) = fixture("is_zero_divisor_pair");
+        let (g, args) = fixture("is_zero_divisor_pair").unwrap();
         let (a, b) = (args.first().unwrap(), args.get(1).unwrap());
         let sig = Signature::new(&g).unwrap();
         let want = i32::from(matrix::is_zero_divisor_pair(&sig, a, b).unwrap());
@@ -887,7 +891,7 @@ mod tests {
         let _ = unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), 0, b.as_ptr(), b.len(), &raw mut out, &raw mut d) };
         assert_eq!(d, fault.detail());
         let (mut pairs, mut expected) = ([[99_i8; 6]; 4], [[99_i8; 6]; 4]);
-        let g = [1_i8];
+        let (g, _) = fixture("two_term_zero_divisors").unwrap();
         let total = matrix::two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut expected);
         let mut count = 99;
         // SAFETY: buffers are valid for the supplied lengths and writes.
