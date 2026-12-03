@@ -2,8 +2,8 @@
 """Standard-library Python bindings to the checked ricemath-algebras C library."""
 
 from . import _errors, _functions, _native
-from ._functions import EXPORTS as __all__
 
+__all__ = _functions.EXPORTS
 __version__ = _native.LIB.rm_algebras_version().decode()
 LibraryNotFoundError = _native.LibraryNotFoundError
 for _name, _value in vars(_errors).items():
