@@ -10,7 +10,6 @@ import re
 import struct
 import subprocess
 import sys
-import unittest
 from pathlib import Path
 
 import pytest
@@ -18,7 +17,6 @@ import ricemath_algebras as algebra
 from ricemath_algebras import _native
 from ricemath_algebras._errors import check
 
-VERIFY = unittest.TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 # Hex bits come from one Rust-core replay, never from the Python code under test.
 ROWS = [
@@ -28,6 +26,12 @@ ROWS = [
     and line.split("\t")[3] in algebra.__all__
     and line.split("\t")[7] == "0"
 ]
+
+
+def verify(condition: bool) -> None:
+    """Fail a contract check without a removable Python assert statement."""
+    if not condition:
+        pytest.fail("Contract comparison failed")
 
 
 def arguments(row: list[str]) -> list[object]:
@@ -63,8 +67,9 @@ def test_core_bits(row: list[str]) -> None:
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[6].split(",")]
     # f32 rows compare with struct.pack('<f', v); other rows compare binary64.
     precision = "<f" if "f32" in row[1] else "<d"
-    VERIFY.assertTrue(
-        [struct.pack(precision, v) for v in result] == [struct.pack(precision, v) for v in expected]
+    verify(
+        [struct.pack(precision, v) for v in result]
+        == [struct.pack(precision, v) for v in expected],
     )
 
 
@@ -78,17 +83,17 @@ def test_surface() -> None:
     }
     for name in algebra.__all__:
         function = getattr(algebra, name)
-        VERIFY.assertTrue(list(inspect.signature(function).parameters) == stubs[name])
-        VERIFY.assertTrue(function.__name__ == name and function.__doc__)
-        VERIFY.assertTrue(len({row[5] for row in ROWS if row[3] == name}) > 1)
-    VERIFY.assertTrue(
+        verify(list(inspect.signature(function).parameters) == stubs[name])
+        verify(function.__name__ == name and function.__doc__)
+        verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
+    verify(
         algebra.__version__
-        == re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
+        == re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1],
     )
     header = (ROOT / "capi/include/ricemath_algebras.h").read_text()
-    VERIFY.assertTrue(
+    verify(
         ["rm_algebras_" + row[0] for row in _native.PROTOTYPES]
-        == re.findall(r"^.*?\b(rm_algebras_\w+)\(", header, re.MULTILINE)
+        == re.findall(r"^.*?\b(rm_algebras_\w+)\(", header, re.MULTILINE),
     )
 
 
@@ -114,14 +119,15 @@ def test_error(name: str, args: tuple, native_args: tuple, error: type[Exception
         code = _native.LIB.rm_algebras_dual_sin(kind(*sig), len(sig), out, 2, ct.byref(detail))
     else:
         function = getattr(
-            _native.LIB, "rm_algebras_cd_norm" if name == "norm" else "rm_algebras_division_inverse"
+            _native.LIB,
+            "rm_algebras_cd_norm" if name == "norm" else "rm_algebras_division_inverse",
         )
         inputs = [kind(*sig), len(sig), (ct.c_double * len(values))(*values), len(values), out]
         code = function(*inputs, *([len(out)] if name == "inverse" else []), ct.byref(detail))
     with pytest.raises(error) as caught:
         getattr(algebra, name)(*args)
     failure = caught.value
-    VERIFY.assertTrue(
+    verify(
         (failure.status, failure.kind, failure.name, failure.reason, failure.position)
         == (
             code,
@@ -129,11 +135,11 @@ def test_error(name: str, args: tuple, native_args: tuple, error: type[Exception
             detail.field.decode(),
             detail.reason.decode(),
             (code >> 8) - 1 if code >> 8 else None,
-        )
+        ),
     )
-    VERIFY.assertTrue(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
+    verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
     if name == "inverse":
-        VERIFY.assertTrue(args[-1] == [17.0])
+        verify(args[-1] == [17.0])
 
 
 @pytest.mark.parametrize("code", [1, 2, 3, 4, 5, 255])
@@ -142,10 +148,10 @@ def test_detail_numbers(code: int) -> None:
     detail = _native.ErrorDetail(set=5, expected=7, index=9)
     with pytest.raises(algebra.AlgebrasError) as caught:
         check(code, detail)
-    VERIFY.assertTrue(
-        (caught.value.expected, caught.value.index) == (detail.expected, detail.index)
+    verify(
+        (caught.value.expected, caught.value.index) == (detail.expected, detail.index),
     )
-    VERIFY.assertTrue(not hasattr(caught.value, "found"))
+    verify(not hasattr(caught.value, "found"))
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -158,6 +164,6 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    VERIFY.assertTrue(run.returncode != 0)
-    VERIFY.assertTrue("LibraryNotFoundError" in run.stderr and missing in run.stderr)
-    VERIFY.assertTrue(str(ROOT / "target/release") in run.stderr)
+    verify(run.returncode != 0)
+    verify("LibraryNotFoundError" in run.stderr and missing in run.stderr)
+    verify(str(ROOT / "target/release") in run.stderr)
