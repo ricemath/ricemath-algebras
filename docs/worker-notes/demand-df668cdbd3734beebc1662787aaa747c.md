@@ -9,3 +9,4 @@ Restored checks timed at 0.128 s for types and 0.692 s for replay. Independently
 - 2026-12-03T15:43:34Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-df668cdbd3734beebc1662787aaa747c.md, wasm/examples/fixture_results.rs, wasm/tests/replay.mjs.
 Full gate continues; workspace tests passed and subsequent gate checks are running. No new source edits are needed.
 Full gate reached Go staticcheck but exited 1 after 230.465 s because its default cache is read-only in the sandbox. Retrying the unchanged gate with writable XDG and golangci-lint caches; all Rust checks passed.
+Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
