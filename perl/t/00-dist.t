@@ -44,7 +44,11 @@ my $cargo = read_file( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo version found' );
 is( $Math::RiceMath::Algebras::VERSION,    $version, 'module version matches Cargo.toml' );
-is( \@Math::RiceMath::Algebras::EXPORT_OK, [],       'initial export list is empty' );
+is(
+    [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
+    [qw(fit invalid no_value overflow scalar_type)],
+    'export list holds exactly the public names'
+);
 
 done_testing;
 
