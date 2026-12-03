@@ -25,7 +25,6 @@ sub throw {
 
 sub kind    { return 'Error' }
 sub message { return $_[0]->kind }
-sub reason  { return $_[0]->{reason} }
 
 ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the error classes
 package Math::RiceMath::Algebras::Error::InvalidInput;

@@ -19,17 +19,15 @@ my $nv  = 'Math::RiceMath::Algebras::Error::NoValue';
 my $ii  = 'Math::RiceMath::Algebras::Error::InvalidInput';
 
 # The edge inputs of the Rust unit tests of src/scalar.rs.
-is( $int->checked_add( $max, 1 ),  undef, 'i64 add overflow gives none' );
-is( $int->checked_sub( $min, 1 ),  undef, 'i64 sub overflow gives none' );
-is( $int->checked_mul( 2**40, 2**30 ), undef, 'i64 mul overflow gives none' );
-is( $int->checked_neg($min),       undef, 'i64 neg of the minimum gives none' );
-is( $int->checked_mul( 6, 7 ),     42,    'i64 mul' );
-is( $int->checked_add( $max, 0 ),  $max,  'the digits of the maximum stay exact' );
-is( $int->checked_sub( -1, $max ), $min,  'the digits of the minimum stay exact' );
+is(
+    [ $int->checked_add( $max, 1 ), $int->checked_sub( $min, 1 ), $int->checked_mul( 2**40, 2**30 ), $int->checked_neg($min) ],
+    [ (undef) x 4 ],
+    'i64 overflow gives none'
+);
+is( [ $int->checked_mul( 6, 7 ), $int->checked_add( $max, 0 ), $int->checked_sub( -1, $max ) ], [ 42, $max, $min ], 'exact digits' );
 is( $f64->checked_mul( $f64->constant('max'), 2.0 ), undef, 'f64 overflow gives none' );
 is( $f32->checked_add( $f32->constant('max'), $f32->constant('max') ), undef, 'f32 overflow' );
-is( $f64->checked_sub( 1.5, 0.5 ), 1.0, 'f64 sub' );
-is( $f32->checked_neg(2.0),        -2.0, 'f32 neg' );
+is( [ $f64->checked_sub( 1.5, 0.5 ), $f32->checked_neg(2.0) ], [ 1.0, -2.0 ], 'f64 sub, f32 neg' );
 ok( $int->is_valid($min) && $f64->is_valid(1.0), 'valid values' );
 ok( !$f64->is_valid( $inf - $inf ) && !$f32->is_valid($inf), 'NaN and infinity are not valid' );
 is( $int->from_sign(-1) + $f64->from_sign(1) + $int->zero + $int->one, 1.0, 'from_sign, zero, one' );
@@ -38,17 +36,14 @@ is( $int->from_sign(-1) + $f64->from_sign(1) + $int->zero + $int->one, 1.0, 'fro
 my $caught = dies { $int->add( $max, 1 ) };
 isa_ok( $caught, [$nv], 'overflow throws NoValue' );
 is( "$caught", 'no value: the result or an intermediate value does not fit the scalar type', 'Display text' );
-is( $int->mul( 6, 7 ), 42, 'the throwing form gives the value' );
 isa_ok( dies { fit(undef) }, [$nv], 'fit' );
-is( fit(5), 5, 'fit passes a value' );
+is( [ $int->mul( 6, 7 ), fit(5) ], [ 42, 5 ], 'the throwing forms give the value' );
 my $bad = invalid( 'gamma', 'must be -1, 0 or 1' );
 is( [ $bad->kind, $bad->name, "$bad" ], [ 'InvalidInput', 'gamma', 'invalid input gamma: must be -1, 0 or 1' ], 'InvalidInput' );
 is( "" . no_value('norm is 0'), 'no value: norm is 0', 'NoValue Display text' );
 is( dies { $bad->throw }, $bad, 'throw dies with the object' );
 isa_ok( dies { $nv->throw( reason => 'x' ) }, [$nv], 'class method throw' );
-isa_ok( dies { scalar_type('i32') }, [$ii], 'bad kind' );
-isa_ok( dies { $f64->elementary( nope => 1 ) }, [$ii], 'unknown function' );
-isa_ok( dies { $int->constant('pi') }, [$ii], 'i64 has no pi' );
+isa_ok( $_, [$ii], 'InvalidInput' ) for dies { scalar_type('i32') }, dies { $f64->elementary( nope => 1 ) }, dies { $int->constant('pi') };
 
 # libm_functions_are_used.
 is( [ $f64->elementary( sqrt => 4.0 ), $f32->elementary( sqrt => 9.0 ), $f64->elementary( exp => 0.0 ) ], [ 2, 3, 1 ], 'sqrt, exp' );
