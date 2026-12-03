@@ -4,3 +4,4 @@ Use generated Rust outputs for comparison, then run ruff, focused tests, and gat
 Initial package test fails because bindings do not exist; implement ABI table and factory next.
 - 2026-12-03T16:25:43Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-34a3c45d37d64caebc41af7c10af1424.md, python/tests/test_part1.py.
 Implemented loader, all 58 prototypes, exceptions, 28 wrappers and stubs; Rust build/replay succeeded. Resolving all-rule ruff constraints and enforcing the 400-line limit before focused replay.
+All 1,950 focused tests pass in 5 seconds. Native replay uses f64 even for f32 fixture inputs; tests now compare binary64 and additionally representable binary32 results. Compacting within 400 lines and tightening annotations/index bounds.

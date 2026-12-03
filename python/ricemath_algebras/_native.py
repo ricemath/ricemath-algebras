@@ -26,24 +26,16 @@ class ErrorDetail(ct.Structure):
 
 
 # Compact C kinds: capitals are pointers; P points to int8_t[6].
-KINDS = dict(
-    zip(
-        "izdsBIZDEP",
-        (
-            ct.c_int32,
-            ct.c_size_t,
-            ct.c_double,
-            ct.c_char_p,
-            ct.POINTER(ct.c_int8),
-            ct.POINTER(ct.c_int32),
-            ct.POINTER(ct.c_size_t),
-            ct.POINTER(ct.c_double),
-            ct.POINTER(ErrorDetail),
-            ct.POINTER(ct.c_int8 * 6),
-        ),
-        strict=True,
-    ),
-)
+KINDS = {
+    "i": ct.c_int32,
+    "z": ct.c_size_t,
+    "d": ct.c_double,
+    "b": ct.c_int8,
+    "E": ErrorDetail,
+    "P": ct.c_int8 * 6,
+}
+KINDS |= {key.upper(): ct.POINTER(value) for key, value in KINDS.copy().items()}
+KINDS["s"] = ct.c_char_p
 # Header/export order, including fixed utilities; outputs and detail are last.
 PROTOTYPES = tuple(
     line.split()

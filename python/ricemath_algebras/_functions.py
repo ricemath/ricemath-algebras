@@ -2,7 +2,7 @@
 """Table-driven wrappers preserving Rust parameter names and output semantics."""
 
 import ctypes as ct
-from collections.abc import Callable
+from collections.abc import Callable, MutableSequence, Sequence
 from inspect import Parameter, Signature
 
 from ._errors import check
@@ -23,7 +23,16 @@ FUNCTIONS["dual_powf"] = "x p"
 def factory(name: str, parameters: str) -> Callable[..., object]:
     """Build one checked, annotated function with an inspectable signature."""
     names = parameters.split()
-    signature = Signature([Parameter(key, Parameter.POSITIONAL_OR_KEYWORD) for key in names])
+    types = {"sig": Sequence[int], "out": MutableSequence[float], "i": int, "j": int, "p": float}
+    annotations = {key: types.get(key, Sequence[float]) for key in names}
+    returns = tuple[int, int] if name == "basis_product" else float if name == "norm" else object
+    signature = Signature(
+        [
+            Parameter(key, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations[key])
+            for key in names
+        ],
+        return_annotation=returns,
+    )
     prefix = "cd_" if name in {"mul", "conj", "norm"} else ""
     if name in {"inverse", "div_right", "div_left", "commutator", "associator"} or name.startswith(
         "moufang_",
@@ -37,6 +46,8 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
         for key, original in bound.items():
             value = original
             if key in {"i", "j", "p"}:
+                if key != "p" and not 0 <= value < 64:
+                    value = 64  # Every supported basis index is below 64; prevent size_t wrapping.
                 cargs.append(value)
             else:
                 kind = ct.c_int8 if key == "sig" else ct.c_double
@@ -65,5 +76,5 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
     call.__name__ = name
     call.__doc__ = f"Call Rust {name}({', '.join(names)}); raise AlgebrasError on a C failure."
     call.__signature__ = signature
-    call.__annotations__ = dict.fromkeys(names, object) | {"return": object}
+    call.__annotations__ = annotations | {"return": returns}
     return call
