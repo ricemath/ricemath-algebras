@@ -15,3 +15,4 @@ The space check isolated the failure to the /tmp tmpfs; the checkout filesystem 
 - 2026-12-03T10:35:13Z launcher: no commit for 60 s; 620 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-cbf518417a3d45d29c87af60adb2d76c.md.
 With temporary files redirected to target/gate-tmp, Rust checks passed again and the gate is running Go build/vet on the filesystem with free space.
 Go build/vet and formatting passed after the temp-directory change. Staticcheck then hit a read-only default cache; rerunning with XDG_CACHE_HOME under target/gate-cache as well.
+- 2026-12-03T10:36:47Z launcher: no commit for 61 s; 713 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-cbf518417a3d45d29c87af60adb2d76c.md.
