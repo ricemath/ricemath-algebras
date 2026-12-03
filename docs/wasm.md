@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: module, CD, division, dual (28 calls) | Implemented |
-| 2: remaining 27 calls | Reserved |
+| 2: remaining 27 calls | Implemented |
 | 3: JavaScript wrapper | Planned |
 | 4: types and fixture replay gate | Planned |
 | 5: wrapper guide and example | Planned |
@@ -24,11 +24,11 @@ Read results only on success. Refresh views after calls because memory can grow.
 | `rm_algebras_wasm_result_ptr` | none | u32 result address |
 | `rm_algebras_wasm_result_len` | none | u32 f64 slot count |
 | `rm_algebras_wasm_error_ptr` | none | u32 detail address |
-| `rm_algebras_wasm_function_count` | none | u32 55, including reservations |
+| `rm_algebras_wasm_function_count` | none | u32 55 |
 | `rm_algebras_wasm_function_name` | u32 function | u32 C export name address; 0 if unknown |
 | `rm_algebras_wasm_status_name` | i32 status | u32 status kind name address |
 | `rm_algebras_wasm_version` | none | u32 version string address |
-Status is 0 on success, the unchanged [C error code](c-api.md#codes-and-caller-owned-details) on core failure, or 100 (`bad_call`) for malformed counts, integer slots, unknown or reserved calls, and lists above 16777216 slots. Every failed call clears the results. Argument allocation clears old results and details; an excessive count also clears arguments and sets detail code 100.
+Status is 0 on success, the unchanged [C error code](c-api.md#codes-and-caller-owned-details) on core failure, or 100 (`bad_call`) for malformed counts, integer slots, unknown calls, and lists above 16777216 slots. Every failed call clears the results. Argument allocation clears old results and details; an excessive count also clears arguments and sets detail code 100.
 The detail record is the C library's `RmAlgebrasErrorDetail`: little-endian code i32 at byte 0, set u32 at 4, expected/found/index u64 at 8/16/24, expected_value/found_value f64 at 32/40, field[32] at 48 and reason[128] at 80 (208 bytes, alignment 8). Text is NUL-terminated; success zeroes every field.
 All call arguments/results occupy f64 slots. `sig` means `[gamma_count, gammas...]`; gammas are -1, 0 or 1 and count is at most six. `L(a)` means `[a.length, ...a]`; an unprefixed final slice consumes the rest. Each element has `2^gamma_count` coefficients. Dual `x` is two slots `[value, seeded_derivative]`. Indices and lengths use nonnegative integer-valued slots. Wider-than-53-bit integers in later calls use `f64::from_bits` transport, for a wrapper to expose as BigInt. Result records flatten fields in declaration order. The safe native entry point is `call(function, args, out)`; it uses the same format and clears `out` on failure.
 
@@ -62,30 +62,32 @@ All call arguments/results occupy f64 slots. `sig` means `[gamma_count, gammas..
 | 25 | `rm_algebras_dual_atanh` | x | value, derivative |
 | 26 | `rm_algebras_dual_exp_m1` | x | value, derivative |
 | 27 | `rm_algebras_dual_ln_1p` | x | value, derivative |
-| 28 | `rm_algebras_exp` | reserved (status 100) | none |
-| 29 | `rm_algebras_ln` | reserved (status 100) | none |
-| 30 | `rm_algebras_powf` | reserved (status 100) | none |
-| 31 | `rm_algebras_sin` | reserved (status 100) | none |
-| 32 | `rm_algebras_cos` | reserved (status 100) | none |
-| 33 | `rm_algebras_sinh` | reserved (status 100) | none |
-| 34 | `rm_algebras_cosh` | reserved (status 100) | none |
-| 35 | `rm_algebras_left_mul_matrix` | reserved (status 100) | none |
-| 36 | `rm_algebras_right_mul_matrix` | reserved (status 100) | none |
-| 37 | `rm_algebras_cross7` | reserved (status 100) | none |
-| 38 | `rm_algebras_two_term_zero_divisors` | reserved (status 100) | none |
-| 39 | `rm_algebras_is_zero_divisor_pair` | reserved (status 100) | none |
-| 40 | `rm_algebras_is_commutative` | reserved (status 100) | none |
-| 41 | `rm_algebras_is_associative` | reserved (status 100) | none |
-| 42 | `rm_algebras_is_alternative` | reserved (status 100) | none |
-| 43 | `rm_algebras_is_flexible` | reserved (status 100) | none |
-| 44 | `rm_algebras_is_composition` | reserved (status 100) | none |
-| 45 | `rm_algebras_split_polar` | reserved (status 100) | none |
-| 46 | `rm_algebras_to_null_basis` | reserved (status 100) | none |
-| 47 | `rm_algebras_from_null_basis` | reserved (status 100) | none |
-| 48 | `rm_algebras_split_sqrt` | reserved (status 100) | none |
-| 49 | `rm_algebras_split_sin` | reserved (status 100) | none |
-| 50 | `rm_algebras_split_cos` | reserved (status 100) | none |
-| 51 | `rm_algebras_split_quaternion_to_matrix` | reserved (status 100) | none |
-| 52 | `rm_algebras_split_quaternion_from_matrix` | reserved (status 100) | none |
-| 53 | `rm_algebras_split_from_polar` | reserved (status 100) | none |
-| 54 | `rm_algebras_split_quaternion_kind` | reserved (status 100) | none |
+| 28 | `rm_algebras_exp` | sig, a | element |
+| 29 | `rm_algebras_ln` | sig, a | element |
+| 30 | `rm_algebras_powf` | sig, L(a), p | element |
+| 31 | `rm_algebras_sin` | sig, a | element |
+| 32 | `rm_algebras_cos` | sig, a | element |
+| 33 | `rm_algebras_sinh` | sig, a | element |
+| 34 | `rm_algebras_cosh` | sig, a | element |
+| 35 | `rm_algebras_left_mul_matrix` | sig, a | row-major matrix (dim × dim) |
+| 36 | `rm_algebras_right_mul_matrix` | sig, a | row-major matrix (dim × dim) |
+| 37 | `rm_algebras_cross7` | u (7 slots), v (7 slots) | cross product (7 slots) |
+| 38 | `rm_algebras_two_term_zero_divisors` | sig, capacity | total, flattened written pairs |
+| 39 | `rm_algebras_is_zero_divisor_pair` | sig, L(a), b | 0 or 1 |
+| 40 | `rm_algebras_is_commutative` | sig | 0 or 1 |
+| 41 | `rm_algebras_is_associative` | sig | 0 or 1 |
+| 42 | `rm_algebras_is_alternative` | sig | 0 or 1 |
+| 43 | `rm_algebras_is_flexible` | sig | 0 or 1 |
+| 44 | `rm_algebras_is_composition` | sig | 0 or 1 |
+| 45 | `rm_algebras_split_polar` | z (2 slots) | 2 slots |
+| 46 | `rm_algebras_to_null_basis` | z (2 slots) | 2 slots |
+| 47 | `rm_algebras_from_null_basis` | p (2 slots) | 2 slots |
+| 48 | `rm_algebras_split_sqrt` | z (2 slots) | 2 slots |
+| 49 | `rm_algebras_split_sin` | z (2 slots) | 2 slots |
+| 50 | `rm_algebras_split_cos` | z (2 slots) | 2 slots |
+| 51 | `rm_algebras_split_quaternion_to_matrix` | q (4 slots) | row-major matrix (4 slots) |
+| 52 | `rm_algebras_split_quaternion_from_matrix` | m (4 slots) | quaternion (4 slots) |
+| 53 | `rm_algebras_split_from_polar` | rho, phi | 2 slots |
+| 54 | `rm_algebras_split_quaternion_kind` | q (4 slots) | kind (-1, 0 or 1) |
+
+Call 38 takes a nonnegative integer capacity, at most 2796202. It returns the total number of pairs followed by up to `capacity` entries `[i, j, s, k, l, t]`, flattened in core basis order. Capacity zero returns only the total. Matrix results are row-major. All fixed arrays require exactly the documented slot counts.
