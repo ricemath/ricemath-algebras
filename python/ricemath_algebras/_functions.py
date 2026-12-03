@@ -20,13 +20,94 @@ DUAL_NAMES = "sin cos tan sinh cosh tanh atan sqrt powf asin acos asinh acosh at
 FUNCTIONS.update(dict.fromkeys(("dual_" + name for name in DUAL_NAMES.split()), "x"))
 FUNCTIONS["dual_powf"] = "x p"
 
+PART2 = dict.fromkeys(
+    "exp ln sin cos sinh cosh left_mul_matrix right_mul_matrix".split(), "sig a out"
+)
+PART2["powf"] = "sig a p out"
+PART2.update({"cross7": "u v", "two_term_zero_divisors": "sig out"})
+PART2["is_zero_divisor_pair"] = "sig a b"
+PART2.update(
+    dict.fromkeys(
+        ("is_" + n for n in "commutative associative alternative flexible composition".split()),
+        "sig",
+    )
+)
+PART2.update(dict.fromkeys("split_polar to_null_basis split_sqrt split_sin split_cos".split(), "z"))
+PART2.update({"from_null_basis": "p", "split_from_polar": "rho phi"})
+PART2.update(dict.fromkeys("split_quaternion_to_matrix split_quaternion_kind".split(), "q"))
+PART2["split_quaternion_from_matrix"] = "m"
+
+
+def part2_call(name: str, bound: dict, native: Callable, abi: str) -> object:
+    """Marshal part-2 pointers with their declared lengths and typed outputs."""
+    cargs = []
+    remaining = abi
+    for key, value in bound.items():
+        kind, remaining = remaining[0], remaining[1:]
+        if kind == "d":
+            cargs.append(value)
+            continue
+        if key == "sig" and any(v not in (-1, 0, 1) for v in value):
+            value = [2]
+        scalar = ct.c_int8 if key == "sig" else ct.c_double
+        if kind == "P":
+            scalar = ct.c_int8 * 6
+            value = [scalar(*pair) for pair in value]
+        buffer = (scalar * len(value))(*value)
+        cargs.append(buffer)
+        if remaining.startswith("z"):
+            cargs.append(len(value))
+            remaining = remaining[1:]
+        else:
+            size = 7 if name == "cross7" else 4 if "quaternion" in name else 2
+            if len(value) != size:
+                message = f"{name}: {key} must hold exactly {size} coefficients"
+                raise ValueError(message)
+    detail = ErrorDetail()
+    if "out" in bound:
+        result = cargs[-2]
+    elif name.startswith("is_"):
+        result = ct.c_int32()
+        cargs.append(ct.byref(result))
+    elif name == "split_quaternion_kind":
+        result = ct.c_int8()
+        cargs.append(ct.byref(result))
+    else:
+        size = 7 if name == "cross7" else 4 if "quaternion" in name else 2
+        result = (ct.c_double * size)()
+        cargs.append(result)
+    count = ct.c_size_t()
+    if name == "two_term_zero_divisors":
+        cargs.append(ct.byref(count))
+    check(native(*cargs, ct.byref(detail)), detail)
+    if name == "two_term_zero_divisors":
+        bound["out"][:] = [tuple(pair) for pair in result]
+        return count.value
+    if "out" in bound:
+        bound["out"][:] = tuple(result)
+        return None
+    if name.startswith("is_"):
+        return bool(result.value)
+    if name == "split_quaternion_kind":
+        return result.value
+    return tuple(result)
+
 
 def factory(name: str, parameters: str) -> Callable[..., object]:
     """Build one checked, annotated function with an inspectable signature."""
     names = parameters.split()
     types = {"sig": Sequence[int], "out": MutableSequence[float], "i": int, "j": int, "p": float}
+    types.update({"rho": float, "phi": float})
+    if name == "from_null_basis":
+        types["p"] = Sequence[float]
+    if name == "two_term_zero_divisors":
+        types["out"] = MutableSequence[Sequence[int]]
     annotations = {key: types.get(key, Sequence[float]) for key in names}
     returns = tuple[int, int] if name == "basis_product" else float if name == "norm" else object
+    if name in PART2:
+        returns = bool if name.startswith("is_") else object
+        if name in {"two_term_zero_divisors", "split_quaternion_kind"}:
+            returns = int
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
         [Parameter(key, kind, annotation=annotations[key]) for key in names],
@@ -38,6 +119,9 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
+        if name in PART2:
+            abi = next(row[1] for row in PROTOTYPES if row[0] == export)
+            return part2_call(name, bound, native, abi)
         cargs = []
         for key, original in bound.items():
             value = original
