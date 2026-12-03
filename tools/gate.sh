@@ -177,4 +177,9 @@ echo '#include "ricemath_algebras.h"' > target/capi/header_check.c
 if have cc; then cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c; fi
 if have c++; then c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c; fi
 
+step "C library: C99 smoke test"
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+fi
+
 printf '\nGATE GREEN\n'
