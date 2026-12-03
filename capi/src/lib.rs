@@ -1,9 +1,8 @@
 //! The C library of `ricemath-algebras`: stateless error codes, the caller-owned error detail
 //! struct and the exported `rm_algebras_*` functions.
 //!
-//! A return code is 0 for success, else `kind + 256 * (position + 1)`; the position is the
-//! 0-based place of the faulty argument in the C parameter list. The optional last argument
-//! `detail` (null allowed) receives the details. The library keeps no state.
+//! A return code is 0 or `kind + 256 * (position + 1)`; the optional last argument `detail`
+//! (null allowed) receives the details. The library keeps no state.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::{CStr, c_char};
@@ -66,18 +65,9 @@ pub struct RmAlgebrasErrorDetail {
 }
 
 impl RmAlgebrasErrorDetail {
+    #[rustfmt::skip]
     const fn zero() -> Self {
-        Self {
-            code: 0,
-            set: 0,
-            expected: 0,
-            found: 0,
-            index: 0,
-            expected_value: 0.0,
-            found_value: 0.0,
-            field: [0; 32],
-            reason: [0; 128],
-        }
+        Self { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
     }
 }
 
@@ -102,20 +92,14 @@ fn copy_text(dst: &mut [c_char], text: &str) {
 }
 
 impl Fault {
+    #[rustfmt::skip]
     fn null(position: usize, name: &'static str) -> Self {
-        Self {
-            code: make_code(RM_ALGEBRAS_NULL_POINTER, Some(position)),
-            field: name,
-            reason: "the pointer is null",
-        }
+        Self { code: make_code(RM_ALGEBRAS_NULL_POINTER, Some(position)), field: name, reason: "the pointer is null" }
     }
 
+    #[rustfmt::skip]
     fn panic() -> Self {
-        Self {
-            code: RM_ALGEBRAS_PANIC,
-            field: "",
-            reason: "the library had an internal error",
-        }
+        Self { code: RM_ALGEBRAS_PANIC, field: "", reason: "the library had an internal error" }
     }
 
     /// The caller-owned detail struct of this fault.
@@ -130,12 +114,8 @@ impl Fault {
 }
 
 fn make_code(kind: i32, position: Option<usize>) -> i32 {
-    match position {
-        Some(p) => kind.saturating_add(
-            256_i32.saturating_mul(i32::try_from(p).unwrap_or(0).saturating_add(1)),
-        ),
-        None => kind,
-    }
+    let p = position.map_or(0, |p| i32::try_from(p).unwrap_or(0).saturating_add(1));
+    kind.saturating_add(256_i32.saturating_mul(p))
 }
 
 /// The return code of a core error; `params[k]` holds the core error names of C parameter `k`.
@@ -190,7 +170,7 @@ fn run<T>(
     }
 }
 
-/// Writes one output, once; the caller has checked that `out` is not null.
+/// Writes one output, once.
 ///
 /// # Safety
 /// `out` must be valid for a write of `T`.
@@ -223,31 +203,19 @@ macro_rules! abi {
     (out_usize) => { *mut usize };
 }
 
+#[rustfmt::skip]
 macro_rules! null {
-    (in_i8s, $v:expr) => {
-        $v.is_null()
-    };
-    (len, $v:expr) => {
-        false
-    };
-    (index, $v:expr) => {
-        false
-    };
-    (out_i8, $v:expr) => {
-        $v.is_null()
-    };
-    (out_usize, $v:expr) => {
-        $v.is_null()
-    };
+    (in_i8s, $v:expr) => { $v.is_null() };
+    (len, $v:expr) => { false };
+    (index, $v:expr) => { false };
+    (out_i8, $v:expr) => { $v.is_null() };
+    (out_usize, $v:expr) => { $v.is_null() };
 }
 
+#[rustfmt::skip]
 macro_rules! names {
-    (gammas_len) => {
-        &["gammas"]
-    };
-    ($p:ident) => {
-        &[stringify!($p)]
-    };
+    (gammas_len) => { &["gammas"] };
+    ($p:ident) => { &[stringify!($p)] };
 }
 
 macro_rules! export {
