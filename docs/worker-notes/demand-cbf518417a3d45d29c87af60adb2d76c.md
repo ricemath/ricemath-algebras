@@ -7,3 +7,4 @@ The tests first failed on the twelve missing exports. All fourteen C API tests n
 Workspace lint identified large matrix staging buffers; finite f64 matrix entries only multiply by basis signs, so these wrappers use the existing direct helper after validation. Added overflow-preservation, short-buffer, and enumeration truncation tests without lint exceptions.
 The gate passed fixture integrity, specs, formatting, workspace clippy, and lint checks. It is now running workspace tests; no dependencies or lint baseline changes were needed.
 All workspace tests passed, including sixteen C API tests in 0.04 seconds. The gate continues through documentation, no_std, and the existing language-port checks.
+Workspace tests and all 59 core documentation examples passed; validation report matches. Waiting for the no-default-features build and the remaining gate checks.
