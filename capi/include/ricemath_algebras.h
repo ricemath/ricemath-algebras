@@ -44,7 +44,6 @@ int32_t rm_algebras_error_kind(int32_t code);
 /* The static name of the kind of a return code; `unknown` for an unknown kind. */
 const char *rm_algebras_error_kind_name(int32_t code);
 /* The version of the library as a text that ends with a 0 byte. */
-const char *rm_algebras_version(void);
 /* The sign (-1 or 1, unitless) and the index (unitless) of the basis product `e_i e_j` of the signature of `gammas_len` gamma values. */
 int32_t rm_algebras_basis_product(const int8_t *gammas, size_t gammas_len, size_t i, size_t j, int8_t *out_sign, size_t *out_index, RmAlgebrasErrorDetail *detail);
 /* The product `a b` (unitless) of two elements. */
