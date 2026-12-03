@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `python/`: unpublished ctypes package with fixture bit replay, concurrent-call tests and a checked example in [docs/python.md](docs/python.md).
+
 - `capi/`: unpublished C99 library with 55 numeric and property functions, three utilities, caller-owned error details, tests and a checked example in [docs/c-api.md](docs/c-api.md).
 
 ## 0.1.0
