@@ -32,9 +32,27 @@ KINDS = {
 }
 KINDS |= {key.upper(): ct.POINTER(value) for key, value in KINDS.copy().items()}
 KINDS["s"] = ct.c_char_p
+# C kinds: capital letters denote pointers; P points to int8_t[6].
+# Entries follow C export order; outputs and caller-owned detail are last.
 PROTOTYPES = tuple(
-    line.split()
-    for line in "\nerror_kind i i;error_kind_name i s;version - s;basis_product BzzzBZE i;cd_mul BzDzDzDzE i\ncd_conj BzDzDzE i;division_inverse BzDzDzE i;division_div_right BzDzDzDzE i\ndivision_div_left BzDzDzDzE i;division_commutator BzDzDzDzE i;division_associator BzDzDzDzDzE i\ndivision_moufang_left BzDzDzDzDzE i;division_moufang_right BzDzDzDzDzE i\ndivision_moufang_middle BzDzDzDzDzE i;cd_norm BzDzDE i;dual_sin DzDzE i;dual_cos DzDzE i\ndual_tan DzDzE i;dual_sinh DzDzE i;dual_cosh DzDzE i;dual_tanh DzDzE i;dual_atan DzDzE i\ndual_sqrt DzDzE i;dual_powf DzdDzE i;dual_asin DzDzE i;dual_acos DzDzE i;dual_asinh DzDzE i\ndual_acosh DzDzE i;dual_atanh DzDzE i;dual_exp_m1 DzDzE i;dual_ln_1p DzDzE i;exp BzDzDzE i\nln BzDzDzE i;powf BzDzdDzE i;sin BzDzDzE i;cos BzDzDzE i;sinh BzDzDzE i;cosh BzDzDzE i\nleft_mul_matrix BzDzDzE i;right_mul_matrix BzDzDzE i;cross7 DDDE i;two_term_zero_divisors BzPzZE i\nis_zero_divisor_pair BzDzDzIE i;is_commutative BzIE i;is_associative BzIE i;is_alternative BzIE i\nis_flexible BzIE i;is_composition BzIE i;split_polar DDE i;to_null_basis DDE i\nfrom_null_basis DDE i;split_sqrt DDE i;split_sin DDE i;split_cos DDE i\nsplit_quaternion_to_matrix DDE i;split_quaternion_from_matrix DDE i;split_from_polar ddDE i\nsplit_quaternion_kind DBE i\n".strip()
+    row.split()
+    for row in """
+error_kind i i;error_kind_name i s;version - s;basis_product BzzzBZE i;cd_mul BzDzDzDzE i
+cd_conj BzDzDzE i;division_inverse BzDzDzE i;division_div_right BzDzDzDzE i
+division_div_left BzDzDzDzE i;division_commutator BzDzDzDzE i;division_associator BzDzDzDzDzE i
+division_moufang_left BzDzDzDzDzE i;division_moufang_right BzDzDzDzDzE i
+division_moufang_middle BzDzDzDzDzE i;cd_norm BzDzDE i;dual_sin DzDzE i;dual_cos DzDzE i
+dual_tan DzDzE i;dual_sinh DzDzE i;dual_cosh DzDzE i;dual_tanh DzDzE i;dual_atan DzDzE i
+dual_sqrt DzDzE i;dual_powf DzdDzE i;dual_asin DzDzE i;dual_acos DzDzE i;dual_asinh DzDzE i
+dual_acosh DzDzE i;dual_atanh DzDzE i;dual_exp_m1 DzDzE i;dual_ln_1p DzDzE i;exp BzDzDzE i
+ln BzDzDzE i;powf BzDzdDzE i;sin BzDzDzE i;cos BzDzDzE i;sinh BzDzDzE i;cosh BzDzDzE i
+left_mul_matrix BzDzDzE i;right_mul_matrix BzDzDzE i;cross7 DDDE i;two_term_zero_divisors BzPzZE i
+is_zero_divisor_pair BzDzDzIE i;is_commutative BzIE i;is_associative BzIE i;is_alternative BzIE i
+is_flexible BzIE i;is_composition BzIE i;split_polar DDE i;to_null_basis DDE i
+from_null_basis DDE i;split_sqrt DDE i;split_sin DDE i;split_cos DDE i
+split_quaternion_to_matrix DDE i;split_quaternion_from_matrix DDE i;split_from_polar ddDE i
+split_quaternion_kind DBE i
+""".strip()
     .replace("\n", ";")
     .split(";")
 )
