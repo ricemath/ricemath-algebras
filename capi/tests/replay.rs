@@ -1,8 +1,11 @@
 //! Fixture inputs replayed against the f64 core and stateless C exports.
 #![cfg(test)]
-use ricemath_algebras::{Error, Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion};
-use ricemath_algebras_capi::*;
 use core::ffi::c_char;
+use ricemath_algebras::{
+    Error, Signature, cd, division, dual, exp_log, matrix, properties, split_complex,
+    split_quaternion,
+};
+use ricemath_algebras_capi::*;
 
 type Positions = &'static [(&'static str, i32)];
 #[derive(Debug)]
@@ -13,36 +16,102 @@ struct Row<'a> {
     args: Vec<Vec<f64>>,
 }
 impl Row<'_> {
-    fn arg(&self, i: usize) -> &[f64] { &self.args[i] }
-    fn array<const N: usize>(&self, i: usize) -> [f64; N] { self.arg(i).try_into().unwrap() }
-    fn index(&self, i: usize) -> usize { self.fields[3].split('|').nth(i).unwrap().parse().unwrap() }
+    fn arg(&self, i: usize) -> &[f64] {
+        &self.args[i]
+    }
+    fn array<const N: usize>(&self, i: usize) -> [f64; N] {
+        self.arg(i).try_into().unwrap()
+    }
+    fn index(&self, i: usize) -> usize {
+        self.fields[3].split('|').nth(i).unwrap().parse().unwrap()
+    }
     fn len(&self) -> usize {
-        if self.fields[1] == "out" { 1 }
-        else if self.fields[0].ends_with("mul_matrix") { self.sig.dim() * self.sig.dim() }
-        else { self.sig.dim() }
+        if self.fields[1] == "out" {
+            1
+        } else if self.fields[0].ends_with("mul_matrix") {
+            self.sig.dim() * self.sig.dim()
+        } else {
+            self.sig.dim()
+        }
     }
 }
 fn rows<'a>(file: &'a str, text: &'a str) -> Vec<Row<'a>> {
-    text.lines().filter(|l| !l.starts_with('#') && !l.is_empty() && !l.starts_with("function\t")).map(|l| {
-        let fields: Vec<_> = l.split('\t').collect();
-        let gammas: Vec<i8> = fields[2].split_once(':').map_or("", |(_, g)| g).split(',').filter(|s| !s.is_empty()).map(|s| s.parse().unwrap()).collect();
-        // The ABI is f64 only; f32 fixture inputs are rounded to their source type first.
-        let args = if fields[3] == "-" { Vec::new() } else { fields[3].split('|').map(|a| a.split(';').map(|s| {
-            if file.contains("f32") { f64::from(s.parse::<f32>().unwrap()) } else { s.parse().unwrap() }
-        }).collect()).collect() };
-        Row { file, fields, sig: Signature::new(&gammas).unwrap(), args }
-    }).collect()
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty() && !l.starts_with("function\t"))
+        .map(|l| {
+            let fields: Vec<_> = l.split('\t').collect();
+            let gammas: Vec<i8> = fields[2]
+                .split_once(':')
+                .map_or("", |(_, g)| g)
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(|s| s.parse().unwrap())
+                .collect();
+            // The ABI is f64 only; f32 fixture inputs are rounded to their source type first.
+            let args = if fields[3] == "-" {
+                Vec::new()
+            } else {
+                fields[3]
+                    .split('|')
+                    .map(|a| {
+                        a.split(';')
+                            .map(|s| {
+                                if file.contains("f32") {
+                                    f64::from(s.parse::<f32>().unwrap())
+                                } else {
+                                    s.parse().unwrap()
+                                }
+                            })
+                            .collect()
+                    })
+                    .collect()
+            };
+            Row {
+                file,
+                fields,
+                sig: Signature::new(&gammas).unwrap(),
+                args,
+            }
+        })
+        .collect()
 }
-fn bits(a: &[f64]) -> Vec<u64> { a.iter().map(|v| v.to_bits()).collect() }
+fn bits(a: &[f64]) -> Vec<u64> {
+    a.iter().map(|v| v.to_bits()).collect()
+}
 fn text(a: &[c_char]) -> String {
-    String::from_utf8(a.iter().take_while(|v| **v != 0).map(|v| v.to_ne_bytes()[0]).collect()).unwrap()
+    String::from_utf8(
+        a.iter()
+            .take_while(|v| **v != 0)
+            .map(|v| v.to_ne_bytes()[0])
+            .collect(),
+    )
+    .unwrap()
 }
 fn detail() -> RmAlgebrasErrorDetail {
-    RmAlgebrasErrorDetail { code: -99, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    RmAlgebrasErrorDetail {
+        code: -99,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 #[derive(Debug, PartialEq, Eq)]
-struct Snapshot { code: i32, bits: Vec<u64>, field: String }
-struct Pair { core: Result<Vec<u64>, Error>, c: Snapshot, before: Vec<u64>, positions: Positions }
+struct Snapshot {
+    code: i32,
+    bits: Vec<u64>,
+    field: String,
+}
+struct Pair {
+    core: Result<Vec<u64>, Error>,
+    c: Snapshot,
+    before: Vec<u64>,
+    positions: Positions,
+}
 
 // Each adapter calls its supplied core and C functions with separate output buffers.
 #[rustfmt::skip]
@@ -111,6 +180,27 @@ macro_rules! invoke {
         // SAFETY: both inputs and output contain seven doubles.
         let code = unsafe { $c($r.arg(0).as_ptr(), $r.arg(1).as_ptr(), $o.as_mut_ptr(), &raw mut $d) };
         (result, code)
+    }};
+    (pair [], $f:path, $c:ident, $r:ident, $o:ident, $d:ident) => {{
+        let result = $f(&$r.sig, $r.arg(0), $r.arg(1)).map(|v| bits(&[f64::from(v)]));
+        let mut value = 9_i32;
+        // SAFETY: both inputs are valid for their lengths; output and detail are writable.
+        let code = unsafe { $c($r.sig.gammas().as_ptr(), $r.sig.levels(), $r.arg(0).as_ptr(), $r.arg(0).len(), $r.arg(1).as_ptr(), $r.arg(1).len(), &raw mut value, &raw mut $d) };
+        $o = vec![f64::from(value)];
+        (result, code)
+    }};
+    (search [], $f:path, $c:ident, $r:ident, $o:ident, $d:ident) => {{
+        let mut core = [[99_i8; 6]; 4];
+        let mut actual = core;
+        let count = $f(&$r.sig, &mut core);
+        let mut found = 9_usize;
+        // SAFETY: both output buffers and the signature are valid for their stated lengths.
+        let code = unsafe { $c($r.sig.gammas().as_ptr(), $r.sig.levels(), actual.as_mut_ptr(), actual.len(), &raw mut found, &raw mut $d) };
+        let encode = |count: usize, pairs: &[[i8; 6]]| {
+            core::iter::once(u64::try_from(count).unwrap()).chain(pairs.iter().flatten().map(|v| u64::from_ne_bytes(i64::from(*v).to_ne_bytes()))).collect::<Vec<_>>()
+        };
+        $o = encode(found, &actual).into_iter().map(f64::from_bits).collect();
+        (Ok(encode(count, &core)), code)
     }};
     (basis [], $f:path, $c:ident, $r:ident, $o:ident, $d:ident) => {{
         let result = $f(&$r.sig, $r.index(0), $r.index(1)).map(|(s, k)| vec![u64::from_ne_bytes(i64::from(s).to_ne_bytes()), u64::try_from(k).unwrap()]);
@@ -192,6 +282,8 @@ functions! {
     "is_composition": property [], properties::is_composition, rm_algebras_is_composition, &[("sig", 0), ("gammas", 0)];
     "split_quaternion_kind": kind [], split_quaternion::split_quaternion_kind::<f64>, rm_algebras_split_quaternion_kind, &[("q", 0)];
     "cross7": cross [], matrix::cross7::<f64>, rm_algebras_cross7, &[("u", 0), ("v", 1)];
+    "is_zero_divisor_pair": pair [], matrix::is_zero_divisor_pair::<f64>, rm_algebras_is_zero_divisor_pair, &[("sig", 0), ("gammas", 0), ("a", 2), ("b", 4)];
+    "two_term_zero_divisors": search [], matrix::two_term_zero_divisors, rm_algebras_two_term_zero_divisors, &[("sig", 0), ("gammas", 0)];
     "basis_product": basis [], cd::basis_product, rm_algebras_basis_product, &[("sig", 0), ("gammas", 0), ("i", 2), ("j", 3)];
 }
 fn compare(pair: &Pair) -> Result<(), String> {
@@ -199,13 +291,24 @@ fn compare(pair: &Pair) -> Result<(), String> {
         Ok(v) => (0, "", v),
         Err(Error::NoValue { .. }) => (2, "", &pair.before),
         Err(Error::InvalidInput { name, .. }) => {
-            let position = pair.positions.iter().find(|(n, _)| n == name).ok_or_else(|| format!("unmapped core error name {name}"))?.1;
+            let position = pair
+                .positions
+                .iter()
+                .find(|(n, _)| n == name)
+                .ok_or_else(|| format!("unmapped core error name {name}"))?
+                .1;
             (1 + 256 * (position + 1), *name, &pair.before)
         }
         Err(e) => return Err(format!("unmapped core error {e:?}")),
     };
-    if pair.c.code == code && pair.c.field == field && pair.c.bits == *output { Ok(()) }
-    else { Err(format!("expected code={code} field={field} bits={output:?}; C={:?}", pair.c)) }
+    if pair.c.code == code && pair.c.field == field && pair.c.bits == *output {
+        Ok(())
+    } else {
+        Err(format!(
+            "expected code={code} field={field} bits={output:?}; C={:?}",
+            pair.c
+        ))
+    }
 }
 #[rustfmt::skip]
 fn fixtures() -> Vec<(&'static str, &'static str)> {
@@ -234,17 +337,36 @@ fn fixture_replay() {
                 used += 1;
                 if let Err(e) = compare(&pair) {
                     total += 1;
-                    if differences.len() < 20 { differences.push(format!("{} {} {}: {e}", row.file, row.fields[0], row.fields[1])); }
+                    if differences.len() < 20 {
+                        differences.push(format!(
+                            "{} {} {}: {e}",
+                            row.file, row.fields[0], row.fields[1]
+                        ));
+                    }
                 }
-            } else { skipped += 1; }
+            } else {
+                skipped += 1;
+            }
         }
-        eprintln!("{file}: read={} replayed={used} skipped={skipped}", used + skipped);
+        eprintln!(
+            "{file}: read={} replayed={used} skipped={skipped}",
+            used + skipped
+        );
     }
-    assert_eq!(total, 0, "{total} differences (first 20):\n{}", differences.join("\n"));
+    assert_eq!(
+        total,
+        0,
+        "{total} differences (first 20):\n{}",
+        differences.join("\n")
+    );
 }
 #[test]
 fn four_threads_match_serial() {
-    let selected: Vec<_> = fixtures().into_iter().flat_map(|(file, data)| rows(file, data)).filter(|r| matches!(r.fields[0], "mul" | "inverse" | "dual_asin" | "split_sqrt")).collect();
+    let selected: Vec<_> = fixtures()
+        .into_iter()
+        .flat_map(|(file, data)| rows(file, data))
+        .filter(|r| matches!(r.fields[0], "mul" | "inverse" | "dual_asin" | "split_sqrt"))
+        .collect();
     let serial: Vec<_> = selected.iter().map(|r| dispatch(r).unwrap().c).collect();
     std::thread::scope(|scope| {
         for start in 0..4 {
@@ -254,7 +376,14 @@ fn four_threads_match_serial() {
                     for offset in 0..selected.len() {
                         let i = (start + repeat + offset) % selected.len();
                         let row = &selected[i];
-                        assert_eq!(dispatch(row).unwrap().c, serial[i], "{} {} {}", row.file, row.fields[0], row.fields[1]);
+                        assert_eq!(
+                            dispatch(row).unwrap().c,
+                            serial[i],
+                            "{} {} {}",
+                            row.file,
+                            row.fields[0],
+                            row.fields[1]
+                        );
                     }
                 }
             });
