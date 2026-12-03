@@ -93,7 +93,8 @@ ok( $replayed > 0, "the error column maps to the error classes ($replayed rows)"
 
 # The reader and the tolerance checks.
 ok( num('nan') != num('nan'), 'nan parses' );
-is( [ num('inf'), num('-'), num('1.5') ], [ $inf, undef, 1.5 ], 'inf, none and a number' );
+is( scalar num('-'), undef, 'a dash is none' );
+is( [ num('inf'), num('1.5') ], [ $inf, 1.5 ], 'inf and a number' );
 ok( within_bound( 1, 2 ) && !within_bound( 'nan', 1 ), 'within_bound' );
 ok( eps('f32') > eps('f64') && close_to( 1.0, 1.0, 0.0, 'f64' ), 'eps and close_to' );
 
