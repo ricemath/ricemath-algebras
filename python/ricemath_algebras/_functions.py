@@ -6,8 +6,9 @@ from collections.abc import Callable, MutableSequence, Sequence
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import LIB, ErrorDetail
+from ._native import LIB, PROTOTYPES, ErrorDetail
 
+MAX_DIMENSION = 64
 FUNCTIONS = {"basis_product": "sig i j", "mul": "sig a b out", "conj": "sig a out"}
 FUNCTIONS.update(dict.fromkeys(["inverse"], "sig a out"))
 FUNCTIONS.update(dict.fromkeys(["div_right", "div_left", "commutator"], "sig a b out"))
@@ -33,12 +34,9 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
         ],
         return_annotation=returns,
     )
-    prefix = "cd_" if name in {"mul", "conj", "norm"} else ""
-    if name in {"inverse", "div_right", "div_left", "commutator", "associator"} or name.startswith(
-        "moufang_",
-    ):
-        prefix = "division_"
-    native = getattr(LIB, "rm_algebras_" + prefix + name)
+    candidates = {name, "cd_" + name, "division_" + name}
+    export = next(row[0] for row in PROTOTYPES if row[0] in candidates)
+    native = getattr(LIB, "rm_algebras_" + export)
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
@@ -46,20 +44,20 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
         for key, original in bound.items():
             value = original
             if key in {"i", "j", "p"}:
-                if key != "p" and not 0 <= value < 64:
-                    value = 64  # Every supported basis index is below 64; prevent size_t wrapping.
+                if key != "p" and (not 0 <= value < MAX_DIMENSION):
+                    value = MAX_DIMENSION
                 cargs.append(value)
             else:
                 kind = ct.c_int8 if key == "sig" else ct.c_double
                 if key == "sig" and any(v not in (-1, 0, 1) for v in value):
-                    value = [2]  # Report invalid gammas without integer wrapping.
+                    value = [2]
                 buffer = (kind * len(value))(*value)
                 cargs.extend((buffer, len(value)))
         detail = ErrorDetail()
         if name == "basis_product":
-            sign, index = ct.c_int8(), ct.c_size_t()
+            sign, index = (ct.c_int8(), ct.c_size_t())
             check(native(*cargs, ct.byref(sign), ct.byref(index), ct.byref(detail)), detail)
-            return sign.value, index.value
+            return (sign.value, index.value)
         if name == "norm":
             result = ct.c_double()
             check(native(*cargs, ct.byref(result), ct.byref(detail)), detail)
