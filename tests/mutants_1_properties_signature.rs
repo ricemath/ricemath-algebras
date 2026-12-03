@@ -2,7 +2,7 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_algebras::{Float, Signature};
+use ricemath_algebras::{Float, Signature, dual::dual_asinh};
 
 #[test]
 fn sedenion_constant_has_four_negative_gammas() {
@@ -29,5 +29,23 @@ fn float_exp_m1_preserves_nonzero_tiny_inputs() {
     }
     for x in [f64::EPSILON / 4.0, -f64::EPSILON / 4.0] {
         assert_eq!(<f64 as Float>::exp_m1(x).to_bits(), x.to_bits());
+    }
+}
+
+#[test]
+fn dual_asinh_accepts_maximum_finite_inputs_with_zero_seed() {
+    // Given a finite extreme, when taking asinh, then value and zero tangent exist.
+    // Asinh grows logarithmically; doubling the input as an intermediate can overflow.
+    for a in [f32::MAX, -f32::MAX] {
+        let [value, tangent] = dual_asinh(&[a, 0.0]).unwrap();
+        assert!(value.is_finite());
+        assert_eq!(value.is_sign_negative(), a.is_sign_negative());
+        assert_eq!(tangent.to_bits(), 0.0_f32.to_bits());
+    }
+    for a in [f64::MAX, -f64::MAX] {
+        let [value, tangent] = dual_asinh(&[a, 0.0]).unwrap();
+        assert!(value.is_finite());
+        assert_eq!(value.is_sign_negative(), a.is_sign_negative());
+        assert_eq!(tangent.to_bits(), 0.0_f64.to_bits());
     }
 }
