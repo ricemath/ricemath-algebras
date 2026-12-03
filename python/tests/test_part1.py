@@ -3,7 +3,6 @@
 """Given the C build, prove Python signatures, bit parity, and per-call errors."""
 
 import ast
-import ctypes as ct
 import inspect
 import os
 import re
@@ -11,6 +10,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 import ricemath_algebras as algebra
@@ -75,12 +75,12 @@ def test_core_bits(row: list[str]) -> None:
 def test_surface() -> None:
     """Given the stubs, then every export has matching parameters and version."""
     tree = ast.parse((ROOT / "python/ricemath_algebras/__init__.pyi").read_text())
-    stubs = {
-        n.name: [v.arg for v in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
-    }
+    stubs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     for name in algebra.__all__:
         function = getattr(algebra, name)
-        verify(list(inspect.signature(function).parameters) == stubs[name])
+        verify(
+            list(inspect.signature(function).parameters) == [v.arg for v in stubs[name].args.args],
+        )
         verify(function.__name__ == name and function.__doc__)
         verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
     verify(
@@ -105,20 +105,16 @@ ERRORS = [
 @pytest.mark.parametrize(("name", "args", "error"), ERRORS)
 def test_error(name: str, args: tuple, error: type[Exception]) -> None:
     """Given an error per module, then preserve C status, field, reason and position."""
-    export = {"norm": "cd_norm", "inverse": "division_inverse", "dual_sin": "dual_sin"}[name]
-    cargs = []
-    for i, values in enumerate(args[:-1] if name == "inverse" else args):
-        kind = ct.c_int8 if i == 0 and name != "dual_sin" else ct.c_double
-        cargs.extend(((kind * len(values))(*values), len(values)))
-    out, detail = (ct.c_double * 2)(), _native.ErrorDetail()
-    cargs.extend([out] if name == "norm" else [out, len(out)])
-    code = getattr(_native.LIB, "rm_algebras_" + export)(*cargs, ct.byref(detail))
-    with pytest.raises(error) as caught:
+    with (
+        patch("ricemath_algebras._functions.check", wraps=check) as native,
+        pytest.raises(error) as caught,
+    ):
         getattr(algebra, name)(*args)
+    code, detail = native.call_args.args
     failure = caught.value
     verify(
-        (failure.status, failure.name, failure.reason)
-        == (code, detail.field.decode(), detail.reason.decode()),
+        (failure.status, failure.kind, failure.name, failure.reason)
+        == (code, code & 255, detail.field.decode(), detail.reason.decode()),
     )
     verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
