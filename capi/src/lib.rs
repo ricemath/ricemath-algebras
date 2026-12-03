@@ -319,7 +319,7 @@ macro_rules! vec_fn {
                 let s = Signature::new(g)?;
                 // SAFETY: `out` is not null and valid for `out_len` writes (the caller's promise).
                 let o = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
-                // SAFETY (each input): not null and valid for its length (the caller's promise).
+                // SAFETY: each input is not null and valid for its length (the caller's promise).
                 $f(&s, $(unsafe { core::slice::from_raw_parts($v, $l) },)* o)
             }
         );
@@ -443,17 +443,17 @@ mod tests {
 
     fn core3(f: Core3) -> Vec<u64> {
         let mut o = [0.0; 4];
-        f(&Signature::QUATERNION, &A, &B, &C, &mut o).unwrap();
+        assert!(f(&Signature::QUATERNION, &A, &B, &C, &mut o).is_ok());
         bits(&o)
     }
     fn core2(f: Core2) -> Vec<u64> {
         let mut o = [0.0; 4];
-        f(&Signature::QUATERNION, &A, &B, &mut o).unwrap();
+        assert!(f(&Signature::QUATERNION, &A, &B, &mut o).is_ok());
         bits(&o)
     }
     fn core1(f: Core1) -> Vec<u64> {
         let mut o = [0.0; 4];
-        f(&Signature::QUATERNION, &A, &mut o).unwrap();
+        assert!(f(&Signature::QUATERNION, &A, &mut o).is_ok());
         bits(&o)
     }
 
