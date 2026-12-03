@@ -307,6 +307,16 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return faults when valid inputs fail or forbidden changes pass (R6)."""
     out = []
+    samples = [
+        ('#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused_imports))]',
+         ["expect", "allow"]),
+        ('#![cfg_attr(test, cfg_attr(unix, expect(dead_code, reason = "unbalanced (")), '
+         + 'expect(unused_imports, reason = "x"))]', ["expect", "expect"]),
+        ('#[doc = "#[allow(dead_code)]"]', []),
+    ]
+    for sample, expected in samples:
+        if [kind for kind, _ in attributes(sample)] != expected:
+            out.append(f"self-test: lint attributes parsed incorrectly: {sample}")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
@@ -319,10 +329,6 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
-            (copy / "src/scalar.rs",
-             lambda t: t.replace("#[expect(", "#[cfg_attr(test, expect(").replace(
-                 "    )]\n    fn from_f64", "    ), allow(unused_imports))]\n    fn from_f64"),
-             "an allow after another cfg_attr attribute"),
             (copy / "tools/lint/baseline.txt", lambda t: t + t.splitlines()[-1] + "\n",
              "a duplicate baseline entry"),
         ]
