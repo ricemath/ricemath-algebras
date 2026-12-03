@@ -10,3 +10,4 @@ Restored checks timed at 0.128 s for types and 0.692 s for replay. Independently
 Full gate continues; workspace tests passed and subsequent gate checks are running. No new source edits are needed.
 Full gate reached Go staticcheck but exited 1 after 230.465 s because its default cache is read-only in the sandbox. Retrying the unchanged gate with writable XDG and golangci-lint caches; all Rust checks passed.
 Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
+Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
