@@ -8,6 +8,8 @@ when two routes differ. The tolerance factor k of a float row comes from a state
 functions). No code of the crate is used.
 """
 
+from __future__ import annotations
+
 import argparse
 import cmath
 import hashlib
@@ -18,6 +20,11 @@ import platform
 import random
 import sys
 from fractions import Fraction
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from types import ModuleType
 
 try:
     import mpmath
@@ -31,7 +38,7 @@ except ImportError as exc:
 HERE = pathlib.Path(__file__).resolve().parent
 
 
-def _load(name):
+def _load(name: str) -> ModuleType:
     """Load a module of tools/oracle by its path (python3 -I does not add the script folder)."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
@@ -45,6 +52,13 @@ def _load(name):
 
 fo = _load("formulas")
 mi = _load("mirror")
+
+Number = int | float | Fraction | mpmath.mpf
+
+
+class FixtureRandom(random.Random):
+    """Use a reproducible PRNG stream for fixtures, never for security tokens."""
+
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -74,18 +88,18 @@ TYPES = {"f64": (np.float64, 2.0**-52, sys.float_info.min, sys.float_info.max),
          "f32": (np.float32, 2.0**-23, 2.0**-126, float(np.finfo(np.float32).max))}
 
 
-def sig_field(g):
+def sig_field(g: Sequence[int]) -> str:
     """Return the signature field m:g1,g2,..."""
     return f"{len(g)}:" + ",".join(str(t) for t in g)
 
 
-def fmt_int(v):
+def fmt_int(v: Number) -> str:
     """Return an exact value as an integer text."""
     assert v == int(v), v
     return str(int(v))
 
 
-def pow2ceil(x):
+def pow2ceil(x: Number) -> int:
     """Return the smallest power of two >= x."""
     return 1 << max(0, math.ceil(math.log2(max(x, 1))))
 
@@ -94,12 +108,12 @@ def pow2ceil(x):
 class Exact:
     """Collects the rows of exact.tsv."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Start with no rows."""
         self.rows = []
         self.s_checks = 0
 
-    def add(self, fn, case, sig, args, o=None, error="-", x=None):
+    def add(self, fn: str, case: str, sig: str, args: Sequence[Sequence[Number]], o: Sequence[Number] | None=None, *, error: str="-", x: Sequence[Number] | None=None) -> None:
         """Add one row; o and x are lists of integers (or None for an error row)."""
         if args is None:
             msg = f"{fn} {case}: arguments are missing"
@@ -120,7 +134,7 @@ class Exact:
             raise SystemExit(msg)
         self.rows.append([fn, case, sig, a, "-", ";".join(fmt_int(t) for t in o), xs])
 
-    def same(self, fn, case, o, s):
+    def same(self, fn: str, case: str, o: Sequence[Number], s: Sequence[Number]) -> None:
         """Stop when route S differs from route O."""
         self.s_checks += 1
         if list(o) != list(s):
@@ -128,12 +142,12 @@ class Exact:
             raise SystemExit(msg)
 
 
-def rand_el(rnd, n, lo=-9, hi=9):
+def rand_el(rnd: random.Random, n: int, lo: int=-9, hi: int=9) -> list[int]:
     """Return a random integer element."""
     return [rnd.randint(lo, hi) for _ in range(n)]
 
 
-def absmul(g, a, b):
+def absmul(g: Sequence[int], a: Sequence[Number], b: Sequence[Number]) -> list[Number]:
     """Return the sums of |a_i b_j| per output index (s != 0)."""
     n = len(a)
     out = [0] * n
@@ -144,12 +158,12 @@ def absmul(g, a, b):
     return out
 
 
-def fits_terms(g, a, b):
+def fits_terms(g: Sequence[int], a: Sequence[Number], b: Sequence[Number]) -> bool:
     """Return True when every |a_i b_j| sum fits i64 (no intermediate overflow)."""
     return max(absmul(g, a, b)) <= I64_MAX
 
 
-def exact_core(ex, rnd):
+def exact_core(ex: Exact, rnd: random.Random) -> None:
     """Rows of basis_product, mul, conj and norm."""
     for name in CORE:
         g = SIGS[name]
@@ -199,14 +213,14 @@ def exact_core(ex, rnd):
         ex.add("norm", f"{name}_len", sf, [[1] * (n + 1)], error="InvalidInput:a")
 
 
-def all_sigs(levels):
+def all_sigs(levels: int) -> list[list[int]]:
     """Return every gamma list of the given number of levels."""
     if levels == 0:
         return [[]]
     return [[*s, g] for s in all_sigs(levels - 1) for g in (-1, 0, 1)]
 
 
-def exact_properties(ex):
+def exact_properties(ex: Exact) -> None:
     """Rows of the five properties."""
     sigs = [s for m in range(5) for s in all_sigs(m)]
     sigs += [SIGS["std5"], [-1, -1, -1, 1, 1], [0] * 5, SIGS["mixed6"], [-1] * 6]
@@ -224,7 +238,7 @@ def exact_properties(ex):
                    x=None if x is None else [int(x[fn])])
 
 
-def exact_brackets(ex, rnd):
+def exact_brackets(ex: Exact, rnd: random.Random) -> None:
     """Rows of commutator and associator (i64)."""
     for name in CORE:
         g = SIGS[name]
@@ -255,7 +269,7 @@ def exact_brackets(ex, rnd):
                 ex.add("commutator", f"{name}_overflow", sf, [e1, e2], error="NoValue")
 
 
-def exact_split_and_matrix(ex, rnd):
+def exact_split_and_matrix(ex: Exact, rnd: random.Random) -> None:
     """Rows of to_null_basis, the split-quaternion functions, the matrices and cross7."""
     for t in range(8):
         z = rand_el(rnd, 2, -1000, 1000)
@@ -324,18 +338,18 @@ def exact_split_and_matrix(ex, rnd):
 class Values:
     """Collects the rows of one float file."""
 
-    def __init__(self, tname):
+    def __init__(self, tname: str) -> None:
         """Start the file of type tname (f64 or f32)."""
         self.tname = tname
         self.ft, self.eps, self.minpos, self.max = TYPES[tname]
         self.rows = []
         self.worst = {}
 
-    def rep(self, v):
+    def rep(self, v: Number) -> str:
         """Return the input value of this type as text (nearest value of the type)."""
         return repr(float(self.ft(v)))
 
-    def conv(self, args):
+    def conv(self, args: Sequence[Sequence[Number]]) -> list[list[float]] | None:
         """Return the inputs rounded to the type, as Fractions (None when not finite)."""
         out = []
         for g in args:
@@ -345,17 +359,17 @@ class Values:
             out.append(gv)
         return out
 
-    def args_field(self, args):
+    def args_field(self, args: Sequence[Sequence[Number]]) -> str:
         """Return the args field."""
         return "|".join(";".join(self.rep(t) for t in g) for g in args) or "-"
 
-    def error(self, fn, case, sig, args, error):
+    def error(self, fn: str, case: str, sig: str, args: Sequence[Sequence[Number]], error: str) -> None:
         """Add an error row (args may hold NaN)."""
         a = "|".join(";".join(repr(float(self.ft(t))) if math.isfinite(t) else
                               ("nan" if math.isnan(t) else "inf") for t in g) for g in args)
         self.rows.append([fn, case, sig, a, error, "-", "-", "-", "-"])
 
-    def value(self, fn, case, sig, args, o, scale, k, x=None):
+    def value(self, fn: str, case: str, sig: str, args: Sequence[Sequence[Number]], *, o: Sequence[Number], scale: Sequence[Number], k: int, x: Sequence[Number] | None=None) -> None:
         """Add a value row: o exact (Fraction or mpf), scale per component, factor k."""
         o = [float(t) for t in o]
         if any(not math.isfinite(t) or abs(t) > self.max for t in o):
@@ -368,17 +382,17 @@ class Values:
                           str(k), xs])
 
 
-def frac_args(args):
+def frac_args(args: Sequence[Sequence[Number]]) -> list[list[Fraction]]:
     """Return the inputs as Fractions."""
     return [[Fraction(t) for t in g] for g in args]
 
 
-def rand_f(rnd, n, lo=-3.0, hi=3.0):
+def rand_f(rnd: random.Random, n: int, lo: float=-3.0, hi: float=3.0) -> list[float]:
     """Return random floats rounded to 6 significant digits."""
     return [float(f"{rnd.uniform(lo, hi):.6g}") for _ in range(n)]
 
 
-def float_core(vf, rnd):
+def float_core(vf: Values, rnd: random.Random) -> None:
     """Rows of mul, conj, norm, commutator and associator for one float type."""
     for name in CORE:
         g = SIGS[name]
@@ -395,24 +409,24 @@ def float_core(vf, rnd):
         for case, a0, b0, c0 in cases:
             a, b, c = frac_args(vf.conv([a0, b0, c0]))
             ab = fo.mul_o(g, a, b)
-            vf.value("mul", case, sf, [a, b], ab, absmul(g, a, b), k_mul,
+            vf.value("mul", case, sf, [a, b], o=ab, scale=absmul(g, a, b), k=k_mul,
                      x=complex_x(name, a, b))
-            vf.value("conj", case, sf, [a], fo.conj_v(a), [abs(t) for t in a], 16)
+            vf.value("conj", case, sf, [a], o=fo.conj_v(a), scale=[abs(t) for t in a], k=16)
             no = fo.norm_o(g, a)
             assert no == fo.norm_s(g, a)
-            vf.value("norm", case, sf, [a], [no],
-                     [sum(abs(fo.weight(g, i)) * a[i] ** 2 for i in range(n))], k_mul)
+            vf.value("norm", case, sf, [a], o=[no],
+                     scale=[sum(abs(fo.weight(g, i)) * a[i] ** 2 for i in range(n))], k=k_mul)
             ba = fo.mul_o(g, b, a)
             sc = [p + q for p, q in zip(absmul(g, a, b), absmul(g, b, a), strict=True)]
-            vf.value("commutator", case, sf, [a, b], fo.sub_v(ab, ba), sc,
-                     pow2ceil(max(16, 4 * n)))
+            vf.value("commutator", case, sf, [a, b], o=fo.sub_v(ab, ba), scale=sc,
+                     k=pow2ceil(max(16, 4 * n)))
             if case.endswith("huge"):
                 continue
             o = fo.sub_v(fo.mul_o(g, ab, c), fo.mul_o(g, a, fo.mul_o(g, b, c)))
             aa, bb, cc = ([abs(t) for t in e] for e in (a, b, c))
             sc = [p + q for p, q in zip(absmul(g, absmul(g, aa, bb), cc),
                                         absmul(g, aa, absmul(g, bb, cc)), strict=True)]
-            vf.value("associator", case, sf, [a, b, c], o, sc, pow2ceil(max(16, 8 * n)))
+            vf.value("associator", case, sf, [a, b, c], o=o, scale=sc, k=pow2ceil(max(16, 8 * n)))
         over = 1e200 if vf.tname == "f64" else 1e30
         vf.error("mul", f"{name}_overflow", sf,
                  [[over] + [0.0] * (n - 1), [over] + [0.0] * (n - 1)], "NoValue")
@@ -425,7 +439,7 @@ def float_core(vf, rnd):
                  "InvalidInput:c")
 
 
-def complex_x(name, a, b):
+def complex_x(name: str, a: Sequence[Number], b: Sequence[Number]) -> list[float] | None:
     """Return route X of a complex product (Python complex, double), else None."""
     if name != "complex":
         return None
@@ -433,7 +447,7 @@ def complex_x(name, a, b):
     return [z.real, z.imag]
 
 
-def complex_inverse_x(name, a):
+def complex_inverse_x(name: str, a: Sequence[Number]) -> list[float] | None:
     """Return route X of a complex inverse (Python complex, double), else None."""
     if name != "complex":
         return None
@@ -441,7 +455,7 @@ def complex_inverse_x(name, a):
     return [z.real, z.imag]
 
 
-def inverse_o(g, a):
+def inverse_o(g: Sequence[int], a: Sequence[Number]) -> list[Number] | None:
     """Return a* / N(a) exactly, or None when N(a) = 0."""
     no = fo.norm_o(g, a)
     if no == 0:
@@ -449,12 +463,12 @@ def inverse_o(g, a):
     return [t / no for t in fo.conj_v(a)]
 
 
-def kappa(g, a):
+def kappa(g: Sequence[int], a: Sequence[Number]) -> Number:
     """Return the condition sum |w_i| a_i^2 / |N(a)|."""
     return sum(abs(fo.weight(g, i)) * a[i] ** 2 for i in range(len(a))) / abs(fo.norm_o(g, a))
 
 
-def float_division(vf, rnd):
+def float_division(vf: Values, rnd: random.Random) -> None:
     """Rows of inverse, div_right and div_left."""
     for name in CORE:
         g = SIGS[name]
@@ -472,17 +486,17 @@ def float_division(vf, rnd):
             if inv is None or kappa(g, a) > 64:
                 continue
             ka = kappa(g, a)
-            vf.value("inverse", case, sf, [a], inv,
-                     [abs(t) * (ka + 1) for t in inv], pow2ceil(max(16, 4 * n)),
+            vf.value("inverse", case, sf, [a], o=inv,
+                     scale=[abs(t) * (ka + 1) for t in inv], k=pow2ceil(max(16, 4 * n)),
                      x=complex_inverse_x(name, a))
             invb = inverse_o(g, b)
             if invb is None or kappa(g, b) > 64 or case.endswith(("big", "small")):
                 continue
             kb = kappa(g, b) + 2
-            vf.value("div_right", case, sf, [a, b], fo.mul_o(g, a, invb),
-                     [t * kb for t in absmul(g, a, invb)], pow2ceil(max(16, 8 * n)))
-            vf.value("div_left", case, sf, [a, b], fo.mul_o(g, invb, a),
-                     [t * kb for t in absmul(g, invb, a)], pow2ceil(max(16, 8 * n)))
+            vf.value("div_right", case, sf, [a, b], o=fo.mul_o(g, a, invb),
+                     scale=[t * kb for t in absmul(g, a, invb)], k=pow2ceil(max(16, 8 * n)))
+            vf.value("div_left", case, sf, [a, b], o=fo.mul_o(g, invb, a),
+                     scale=[t * kb for t in absmul(g, invb, a)], k=pow2ceil(max(16, 8 * n)))
         if n > 1:
             zd = [1.0] + [0.0] * (n - 1)
             zd[1] = 1.0
@@ -500,7 +514,7 @@ def float_division(vf, rnd):
     vf.error("inverse", "complex_result_overflow", sig_field([-1]), [[tiny, 0.0]], "NoValue")
 
 
-def mirror_k(vf, got, o, scale):
+def mirror_k(vf: Values, got: Sequence[Number] | None, o: Sequence[Number], scale: Sequence[Number]) -> tuple[int, float]:
     """Return k from the mirror error in units of eps * scale_i."""
     if got is None:
         msg = "the mirror gives no value for a value row"
@@ -510,12 +524,12 @@ def mirror_k(vf, got, o, scale):
     return pow2ceil(max(16, 8 * float(err))), float(err)
 
 
-def scales_rel(vf, o):
+def scales_rel(vf: Values, o: Sequence[Number]) -> list[float]:
     """Return the relative scale max(|o_i|, MIN_POSITIVE) of each component."""
     return [max(abs(float(t)), vf.minpos) for t in o]
 
 
-def exp_scale(g, a, o):
+def exp_scale(g: Sequence[int], a: Sequence[Number], o: Sequence[Number]) -> list[Number]:
     """Return the per-component scale of exp (the stated error bound of PLAN.md)."""
     r, v = a[0], a[1:]
     q = sum(fo.weight(g, i + 1) * v[i] ** 2 for i in range(len(v)))
@@ -526,136 +540,166 @@ def exp_scale(g, a, o):
         [max(abs(o[i + 1]), 2 * e * h * abs(v[i])) for i in range(len(v))]
 
 
-def float_exp_log(vf, rnd):
-    """Rows of exp, ln and powf."""
-    ft = vf.ft
+def float_exp_log(vf: Values, rnd: random.Random) -> None:
+    """Rows of exp, ln and powf, in their original random-stream order."""
     for name in TRANS:
-        g = SIGS[name]
-        sf, n = sig_field(g), 1 << len(g)
-        w = [fo.weight(g, i) for i in range(n)]
-        cases = [(f"{name}_r{t}", rand_f(rnd, n, -2.0, 2.0)) for t in range(3)]
-        cases.append((f"{name}_real", [0.75] + [0.0] * (n - 1)))
-        if n > 1:
-            cases.append((f"{name}_tiny_v", [0.5] + [1e-30 * t for t in rand_f(rnd, n - 1)]))
-            cases.append((f"{name}_large_v", [0.25] + [40.0 * t for t in rand_f(rnd, n - 1)]))
-        if name == "split_quaternion":
-            cases.append(("split_quaternion_null_v", [0.5, 1.0, 1.0, 0.0]))
-        if name == "dual_complex":
-            cases.append(("dual_complex_null_v", [0.5, 0.0, 3.0, -2.0]))
-        if vf.tname == "f64" and name in {"complex", "quaternion", "octonion"}:
-            cases.append((f"{name}_huge_v", [0.0] + [1e170] + [0.0] * (n - 2)))
-        for case, a0 in cases:
-            conv = vf.conv([a0])
-            if conv is None:
-                continue
-            (a,) = frac_args(conv)
-            am = [mpmath.mpf(t.numerator) / t.denominator for t in a]
-            with mpmath.workdps(fo.DPS_O):
-                o = fo.exp_o(g, am)
-                sc = exp_scale(g, am, o)
-            if max(abs(float(t)) for t in o) > vf.max:
-                continue
-            if max(abs(t) for t in am) < 8:
-                with mpmath.workdps(fo.DPS_S):
-                    s = fo.exp_s(g, [mpmath.mpf(t.numerator) / t.denominator for t in a])
-                if max(abs(p - q) for p, q in zip(o, s, strict=True)) > mpmath.mpf(10) ** -50 * \
-                        max(1, max(abs(t) for t in o)):
-                    msg = f"exp {case}: route S differs"
-                    raise SystemExit(msg)
-            k, err = mirror_k(vf, mi.exp_m(ft, w, conv[0]), o, sc)
-            vf.worst["exp"] = max(vf.worst.get("exp", 0), err)
-            x = None
-            if name == "complex":
-                z = cmath.exp(complex(conv[0][0], conv[0][1]))
-                x = [z.real, z.imag]
-            vf.value("exp", case, sf, [a], o, sc, k, x=x)
-        vf.error("exp", f"{name}_overflow", sf, [[800.0] + [0.0] * (n - 1)], "NoValue")
-        vf.error("exp", f"{name}_nan", sf, [[math.nan] * n], "InvalidInput:a")
-        # ln
-        lcases = [(f"{name}_r{t}", [rnd.uniform(1.0, 3.0), *rand_f(rnd, n - 1, -0.9, 0.9)])
-                  for t in range(3)]
-        lcases[0] = (lcases[0][0], [float(f"{t:.6g}") for t in lcases[0][1]])
-        lcases.append((f"{name}_near_one", [1.0 + 2.0**-20] + [2.0**-21] * (n - 1)))
-        big = 1e200 if vf.tname == "f64" else 1e30
-        lcases.append((f"{name}_big", [big] + [big * 0.5] * (n - 1)))
-        lcases.append((f"{name}_small", [1e-200 if vf.tname == "f64" else 1e-30] * n))
-        if name == "split_complex":
-            lcases.append(("split_complex_near_null", [1.0, near_null(vf)]))
-        if name == "quaternion":
-            lcases.append(("quaternion_negative_r", [-2.0, 0.5, -0.25, 1.0]))
-        if name == "complex":
-            lcases.append(("complex_imaginary", [0.0, 2.0]))
-        for case, a0 in lcases:
-            conv = vf.conv([a0])
-            if conv is None:
-                continue
-            (a,) = frac_args(conv)
-            am = [mpmath.mpf(t.numerator) / t.denominator for t in a]
-            with mpmath.workdps(fo.DPS_O):
-                o = fo.ln_o(g, am)
-            if o is None:
-                vf.error("ln", case, sf, [conv[0]], "NoValue")
-                continue
+        float_exp(vf, rnd, name)
+        float_ln(vf, rnd, name)
+        float_powf(vf, rnd, name)
+
+
+def float_exp(vf: Values, rnd: random.Random, name: str) -> None:
+    """Rows of exp."""
+    ft = vf.ft
+    g = SIGS[name]
+    sf, n = sig_field(g), 1 << len(g)
+    w = [fo.weight(g, i) for i in range(n)]
+    cases = [(f"{name}_r{t}", rand_f(rnd, n, -2.0, 2.0)) for t in range(3)]
+    cases.append((f"{name}_real", [0.75] + [0.0] * (n - 1)))
+    if n > 1:
+        cases.append((f"{name}_tiny_v", [0.5] + [1e-30 * t for t in rand_f(rnd, n - 1)]))
+        cases.append((f"{name}_large_v", [0.25] + [40.0 * t for t in rand_f(rnd, n - 1)]))
+    if name == "split_quaternion":
+        cases.append(("split_quaternion_null_v", [0.5, 1.0, 1.0, 0.0]))
+    if name == "dual_complex":
+        cases.append(("dual_complex_null_v", [0.5, 0.0, 3.0, -2.0]))
+    if vf.tname == "f64" and name in {"complex", "quaternion", "octonion"}:
+        cases.append((f"{name}_huge_v", [0.0] + [1e170] + [0.0] * (n - 2)))
+    for case, a0 in cases:
+        conv = vf.conv([a0])
+        if conv is None:
+            continue
+        (a,) = frac_args(conv)
+        am = [mpmath.mpf(t.numerator) / t.denominator for t in a]
+        with mpmath.workdps(fo.DPS_O):
+            o = fo.exp_o(g, am)
+            sc = exp_scale(g, am, o)
+        if max(abs(float(t)) for t in o) > vf.max:
+            continue
+        if max(abs(t) for t in am) < 8:
             with mpmath.workdps(fo.DPS_S):
-                back = fo.exp_s(g, o) if max(abs(t) for t in o) < 50 else None
-            if back is not None:
-                rel = max(abs(p - q) for p, q in zip(back, am, strict=True)) / \
-                    max(abs(t) for t in am)
-                if rel > mpmath.mpf(10) ** -50:
-                    msg = f"ln {case}: exp(ln a) differs from a"
-                    raise SystemExit(msg)
-            sc = [max(abs(o[0]), 1), *scales_rel(vf, o[1:])]
-            k, err = mirror_k(vf, mi.ln_m(ft, w, conv[0]), o, sc)
-            vf.worst["ln"] = max(vf.worst.get("ln", 0), err)
-            x = None
-            if name == "complex":
-                z = cmath.log(complex(conv[0][0], conv[0][1]))
-                x = [z.real, z.imag]
-            vf.value("ln", case, sf, [a], o, sc, k, x=x)
-        vf.error("ln", f"{name}_zero", sf, [[0.0] * n], "NoValue")
-        vf.error("ln", f"{name}_negative_real", sf, [[-1.0] + [0.0] * (n - 1)], "NoValue")
-        vf.error("ln", f"{name}_inf", sf, [[math.inf] * n], "InvalidInput:a")
-        # powf
-        for t, p in enumerate([0.5, 2.0, 3.0, -1.0, 1.0 / 3.0, 2.5]):
-            a0 = [rnd.uniform(0.5, 2.0), *rand_f(rnd, n - 1, -0.4, 0.4)]
-            a0 = [float(f"{v:.6g}") for v in a0]
-            conv = vf.conv([a0, [p]])
-            a, pp = frac_args(conv)
-            am = [mpmath.mpf(v.numerator) / v.denominator for v in a]
-            pm = mpmath.mpf(pp[0].numerator) / pp[0].denominator
-            with mpmath.workdps(fo.DPS_O):
-                lg = fo.ln_o(g, am)
-                o = fo.exp_o(g, [pm * v for v in lg])
-            if pm == int(pm):
-                pw = [mpmath.mpf(1)] + [mpmath.mpf(0)] * (n - 1)
-                if pm < 0:
-                    with mpmath.workdps(fo.DPS_O):
-                        nn = fo.norm_s(g, am)
-                    base = [v / nn for v in fo.conj_v(am)]
-                else:
-                    base = am
-                for _ in range(abs(int(pm))):
-                    pw = fo.mul_o(g, pw, base)
-                if max(abs(u - v) for u, v in zip(pw, o, strict=True)) > mpmath.mpf(10) ** -45:
-                    msg = f"powf {name} p={p}: route S differs"
-                    raise SystemExit(msg)
-            lmax = max(abs(v) for v in lg)
-            f = max(abs(v) for v in o) * (1 + abs(pm) * (1 + lmax))
-            sc = [max(abs(v), f) for v in o]
-            k, err = mirror_k(vf, mi.powf_m(ft, w, conv[0], conv[1][0]), o, sc)
-            vf.worst["powf"] = max(vf.worst.get("powf", 0), err)
-            vf.value("powf", f"{name}_p{t}", sf, [a, pp], o, sc, k)
-        vf.error("powf", f"{name}_zero", sf, [[0.0] * n, [2.0]], "NoValue")
-        vf.error("powf", f"{name}_p_nan", sf, [[1.0] * n, [math.nan]], "InvalidInput:p")
+                s = fo.exp_s(g, [mpmath.mpf(t.numerator) / t.denominator for t in a])
+            if max(abs(p - q) for p, q in zip(o, s, strict=True)) > mpmath.mpf(10) ** -50 * \
+                    max(1, *(abs(t) for t in o)):
+                msg = f"exp {case}: route S differs"
+                raise SystemExit(msg)
+        k, err = mirror_k(vf, mi.exp_m(ft, w, conv[0]), o, sc)
+        vf.worst["exp"] = max(vf.worst.get("exp", 0), err)
+        x = None
+        if name == "complex":
+            z = cmath.exp(complex(conv[0][0], conv[0][1]))
+            x = [z.real, z.imag]
+        vf.value("exp", case, sf, [a], o=o, scale=sc, k=k, x=x)
+    vf.error("exp", f"{name}_overflow", sf, [[800.0] + [0.0] * (n - 1)], "NoValue")
+    vf.error("exp", f"{name}_nan", sf, [[math.nan] * n], "InvalidInput:a")
 
 
-def near_null(vf):
+def float_ln(vf: Values, rnd: random.Random, name: str) -> None:
+    """Rows of ln."""
+    ft = vf.ft
+    g = SIGS[name]
+    sf, n = sig_field(g), 1 << len(g)
+    w = [fo.weight(g, i) for i in range(n)]
+    lcases = [(f"{name}_r{t}", [rnd.uniform(1.0, 3.0), *rand_f(rnd, n - 1, -0.9, 0.9)])
+              for t in range(3)]
+    lcases[0] = (lcases[0][0], [float(f"{t:.6g}") for t in lcases[0][1]])
+    lcases.append((f"{name}_near_one", [1.0 + 2.0**-20] + [2.0**-21] * (n - 1)))
+    big = 1e200 if vf.tname == "f64" else 1e30
+    lcases.append((f"{name}_big", [big] + [big * 0.5] * (n - 1)))
+    lcases.append((f"{name}_small", [1e-200 if vf.tname == "f64" else 1e-30] * n))
+    if name == "split_complex":
+        lcases.append(("split_complex_near_null", [1.0, near_null(vf)]))
+    if name == "quaternion":
+        lcases.append(("quaternion_negative_r", [-2.0, 0.5, -0.25, 1.0]))
+    if name == "complex":
+        lcases.append(("complex_imaginary", [0.0, 2.0]))
+    for case, a0 in lcases:
+        conv = vf.conv([a0])
+        if conv is None:
+            continue
+        (a,) = frac_args(conv)
+        am = [mpmath.mpf(t.numerator) / t.denominator for t in a]
+        with mpmath.workdps(fo.DPS_O):
+            o = fo.ln_o(g, am)
+        if o is None:
+            vf.error("ln", case, sf, [conv[0]], "NoValue")
+            continue
+        with mpmath.workdps(fo.DPS_S):
+            back = fo.exp_s(g, o) if max(abs(t) for t in o) < 50 else None
+        if back is not None:
+            rel = max(abs(p - q) for p, q in zip(back, am, strict=True)) / \
+                max(abs(t) for t in am)
+            if rel > mpmath.mpf(10) ** -50:
+                msg = f"ln {case}: exp(ln a) differs from a"
+                raise SystemExit(msg)
+        sc = [max(abs(o[0]), 1), *scales_rel(vf, o[1:])]
+        k, err = mirror_k(vf, mi.ln_m(ft, w, conv[0]), o, sc)
+        vf.worst["ln"] = max(vf.worst.get("ln", 0), err)
+        x = None
+        if name == "complex":
+            z = cmath.log(complex(conv[0][0], conv[0][1]))
+            x = [z.real, z.imag]
+        vf.value("ln", case, sf, [a], o=o, scale=sc, k=k, x=x)
+    vf.error("ln", f"{name}_zero", sf, [[0.0] * n], "NoValue")
+    vf.error("ln", f"{name}_negative_real", sf, [[-1.0] + [0.0] * (n - 1)], "NoValue")
+    vf.error("ln", f"{name}_inf", sf, [[math.inf] * n], "InvalidInput:a")
+
+
+def float_powf(vf: Values, rnd: random.Random, name: str) -> None:
+    """Rows of powf."""
+    ft = vf.ft
+    g = SIGS[name]
+    sf, n = sig_field(g), 1 << len(g)
+    w = [fo.weight(g, i) for i in range(n)]
+    for t, p in enumerate([0.5, 2.0, 3.0, -1.0, 1.0 / 3.0, 2.5]):
+        a0 = [rnd.uniform(0.5, 2.0), *rand_f(rnd, n - 1, -0.4, 0.4)]
+        a0 = [float(f"{v:.6g}") for v in a0]
+        conv = vf.conv([a0, [p]])
+        a, pp = frac_args(conv)
+        am = [mpmath.mpf(v.numerator) / v.denominator for v in a]
+        pm = mpmath.mpf(pp[0].numerator) / pp[0].denominator
+        with mpmath.workdps(fo.DPS_O):
+            lg = fo.ln_o(g, am)
+            o = fo.exp_o(g, [pm * v for v in lg])
+        if pm == int(pm):
+            pw = [mpmath.mpf(1)] + [mpmath.mpf(0)] * (n - 1)
+            if pm < 0:
+                with mpmath.workdps(fo.DPS_O):
+                    nn = fo.norm_s(g, am)
+                base = [v / nn for v in fo.conj_v(am)]
+            else:
+                base = am
+            for _ in range(abs(int(pm))):
+                pw = fo.mul_o(g, pw, base)
+            if max(abs(u - v) for u, v in zip(pw, o, strict=True)) > mpmath.mpf(10) ** -45:
+                msg = f"powf {name} p={p}: route S differs"
+                raise SystemExit(msg)
+        lmax = max(abs(v) for v in lg)
+        f = max(abs(v) for v in o) * (1 + abs(pm) * (1 + lmax))
+        sc = [max(abs(v), f) for v in o]
+        k, err = mirror_k(vf, mi.powf_m(ft, w, conv[0], conv[1][0]), o, sc)
+        vf.worst["powf"] = max(vf.worst.get("powf", 0), err)
+        vf.value("powf", f"{name}_p{t}", sf, [a, pp], o=o, scale=sc, k=k)
+    vf.error("powf", f"{name}_zero", sf, [[0.0] * n, [2.0]], "NoValue")
+    vf.error("powf", f"{name}_p_nan", sf, [[1.0] * n, [math.nan]], "InvalidInput:p")
+
+
+
+def near_null(vf: Values) -> float:
     """Return t < 1 near 1 whose square needs more bits than the type has (1 - t^2 cancels)."""
     return 1.0 - 2.0**-30 + 2.0**-50 if vf.tname == "f64" else 1.0 - 2.0**-12 + 2.0**-22
 
 
-def float_split(vf, rnd):
-    """Rows of split_polar, split_from_polar, from_null_basis, split_quaternion_from_matrix."""
+def float_split(vf: Values, rnd: random.Random) -> None:
+    """Rows of the split functions, preserving the random-stream order."""
+    float_split_polar(vf, rnd)
+    float_split_from_polar(vf, rnd)
+    float_null_basis(vf, rnd)
+    float_split_quaternion(vf, rnd)
+
+
+def float_split_polar(vf: Values, rnd: random.Random) -> None:
+    """Rows of split_polar."""
     ft = vf.ft
     zs = [(f"r{t}", [rnd.uniform(1.0, 4.0), rnd.uniform(-0.9, 0.9)]) for t in range(6)]
     zs = [(c, [float(f"{v:.6g}") for v in z]) for c, z in zs]
@@ -676,11 +720,16 @@ def float_split(vf, rnd):
         sc = scales_rel(vf, o)
         k, err = mirror_k(vf, mi.split_polar_m(ft, conv[0]), o, sc)
         vf.worst["split_polar"] = max(vf.worst.get("split_polar", 0), err)
-        vf.value("split_polar", case, "-", [z], o, sc, k)
+        vf.value("split_polar", case, "-", [z], o=o, scale=sc, k=k)
     for case, z in [("on_cone", [1.0, 1.0]), ("left", [-2.0, 0.5]), ("space_like", [1.0, 3.0]),
                     ("zero", [0.0, 0.0])]:
         vf.error("split_polar", case, "-", [z], "NoValue")
     vf.error("split_polar", "nan", "-", [[math.nan, 0.0]], "InvalidInput:z")
+
+
+def float_split_from_polar(vf: Values, rnd: random.Random) -> None:
+    """Rows of split_from_polar."""
+    ft = vf.ft
     ps = [(f"r{t}", [rnd.uniform(0.0, 3.0), rnd.uniform(-3.0, 3.0)]) for t in range(6)]
     ps = [(c, [float(f"{v:.6g}") for v in z]) for c, z in ps]
     ps += [("phi_zero", [2.0, 0.0]), ("rho_zero", [0.0, 1.5]), ("phi_large", [1e-300 if
@@ -697,32 +746,40 @@ def float_split(vf, rnd):
         sc = scales_rel(vf, o)
         k, err = mirror_k(vf, mi.split_from_polar_m(ft, conv[0][0], conv[1][0]), o, sc)
         vf.worst["split_from_polar"] = max(vf.worst.get("split_from_polar", 0), err)
-        vf.value("split_from_polar", case, "-", [rho, phi], o, sc, k)
+        vf.value("split_from_polar", case, "-", [rho, phi], o=o, scale=sc, k=k)
     vf.error("split_from_polar", "overflow", "-", [[1.0], [800.0]], "NoValue")
     vf.error("split_from_polar", "rho_negative", "-", [[-1.0], [0.5]], "InvalidInput:rho")
     vf.error("split_from_polar", "phi_nan", "-", [[1.0], [math.nan]], "InvalidInput:phi")
+
+
+def float_null_basis(vf: Values, rnd: random.Random) -> None:
+    """Rows of both null-basis maps."""
     for t in range(6):
         p0 = rand_f(rnd, 2, -100.0, 100.0)
         (p,) = frac_args(vf.conv([p0]))
         o = [(p[0] + p[1]) / 2, (p[0] - p[1]) / 2]
-        vf.value("from_null_basis", f"r{t}", "-", [p], o,
-                 [(abs(p[0]) + abs(p[1])) / 2] * 2, 16)
+        vf.value("from_null_basis", f"r{t}", "-", [p], o=o,
+                 scale=[(abs(p[0]) + abs(p[1])) / 2] * 2, k=16)
     vf.error("from_null_basis", "nan", "-", [[1.0, math.nan]], "InvalidInput:p")
     for t in range(4):
         (z,) = frac_args(vf.conv([rand_f(rnd, 2, -100.0, 100.0)]))
-        vf.value("to_null_basis", f"r{t}", "-", [z], [z[0] + z[1], z[0] - z[1]],
-                 [abs(z[0]) + abs(z[1])] * 2, 16)
+        vf.value("to_null_basis", f"r{t}", "-", [z], o=[z[0] + z[1], z[0] - z[1]],
+                 scale=[abs(z[0]) + abs(z[1])] * 2, k=16)
     vf.error("to_null_basis", "inf", "-", [[math.inf, 1.0]], "InvalidInput:z")
     vf.error("to_null_basis", "overflow", "-", [[vf.max, vf.max]], "NoValue")
+
+
+def float_split_quaternion(vf: Values, rnd: random.Random) -> None:
+    """Rows of the split-quaternion matrix maps and kind."""
     gq = SIGS["split_quaternion"]
     for t in range(4):
         (q,) = frac_args(vf.conv([rand_f(rnd, 4)]))
         sc = [abs(q[0]) + abs(q[3]), abs(q[1]) + abs(q[2])] * 2
-        vf.value("split_quaternion_to_matrix", f"r{t}", "-", [q], fo.split_quaternion_matrix(q),
-                 sc, 16)
+        vf.value("split_quaternion_to_matrix", f"r{t}", "-", [q], o=fo.split_quaternion_matrix(q),
+                 scale=sc, k=16)
         nv = fo.norm_s(gq, [0, *q[1:]])
         if abs(nv) > Fraction(1, 100):
-            vf.value("split_quaternion_kind", f"r{t}", "-", [q], [(nv > 0) - (nv < 0)], [1], 16)
+            vf.value("split_quaternion_kind", f"r{t}", "-", [q], o=[(nv > 0) - (nv < 0)], scale=[1], k=16)
     vf.error("split_quaternion_to_matrix", "nan", "-", [[math.nan, 0.0, 0.0, 0.0]],
              "InvalidInput:q")
     vf.error("split_quaternion_kind", "overflow", "-", [[0.0, vf.max, 0.0, 0.0]], "NoValue")
@@ -733,16 +790,18 @@ def float_split(vf, rnd):
         o = [(mf[0] + mf[3]) / 2, (mf[1] - mf[2]) / 2, (mf[1] + mf[2]) / 2, (mf[0] - mf[3]) / 2]
         assert fo.split_quaternion_matrix(o) == mf
         sc = [(abs(mf[0]) + abs(mf[3])) / 2, (abs(mf[1]) + abs(mf[2])) / 2] * 2
-        vf.value("split_quaternion_from_matrix", f"r{t}", "-", [mf], o, sc, 16)
+        vf.value("split_quaternion_from_matrix", f"r{t}", "-", [mf], o=o, scale=sc, k=16)
     vf.error("split_quaternion_from_matrix", "inf", "-", [[1.0, 0.0, math.inf, 0.0]],
              "InvalidInput:m")
+
+
 
 
 DUALS = ["dual_sin", "dual_cos", "dual_tan", "dual_sinh", "dual_cosh", "dual_tanh",
          "dual_atan", "dual_sqrt", "dual_powf"]
 
 
-def float_dual(vf, rnd):
+def float_dual(vf: Values, rnd: random.Random) -> None:
     """Rows of the nine dual-number functions."""
     ft = vf.ft
     f64 = vf.tname == "f64"
@@ -778,7 +837,7 @@ def float_dual(vf, rnd):
                 with mpmath.workdps(fo.DPS_S):
                     s = fo.dual_s(fn, xm[0], xm[1], pm)
                 if max(abs(u - v) for u, v in zip(o, s, strict=True)) > \
-                        mpmath.mpf(10) ** -40 * max(1, max(abs(t) for t in o)):
+                        mpmath.mpf(10) ** -40 * max(1, *(abs(t) for t in o)):
                     msg = f"{fn} {case}: route S differs"
                     raise SystemExit(msg)
             if max(abs(float(t)) for t in o) > vf.max:
@@ -788,7 +847,7 @@ def float_dual(vf, rnd):
             k, err = mirror_k(vf, got, o, sc)
             vf.worst[fn] = max(vf.worst.get(fn, 0), err)
             args = fa if p is not None else [fa[0]]
-            vf.value(fn, case if p is None else f"{case}_p{p}", "-", args, o, sc, k)
+            vf.value(fn, case if p is None else f"{case}_p{p}", "-", args, o=o, scale=sc, k=k)
         extra = [[2.0]] if fn == "dual_powf" else []
         vf.error(fn, "nan", "-", [[math.nan, 1.0], *extra], "InvalidInput:x")
     for case, x in [("zero", [0.0, 1.0]), ("negative", [-1.0, 1.0])]:
@@ -799,14 +858,14 @@ def float_dual(vf, rnd):
 
 
 # ---------------------------------------------------------------- writing
-def header(date):
+def header(date: str) -> str:
     """Return the common first header line."""
     return (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
             f"{platform.python_version()}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
             f"scipy {scipy.__version__}; sympy {sympy.__version__}; date {date}")
 
 
-def write_exact(ex, date):
+def write_exact(ex: Exact, date: str) -> None:
     """Write exact.tsv."""
     lines = [
         header(date),
@@ -827,7 +886,7 @@ def write_exact(ex, date):
     (FIX / "exact.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_values(vf, date, name):
+def write_values(vf: Values, date: str, name: str) -> None:
     """Write values.tsv or values_f32.tsv."""
     lines = [
         header(date),
@@ -848,7 +907,7 @@ def write_values(vf, date, name):
     (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_manifest(counts):
+def write_manifest(counts: dict[str, int]) -> None:
     """Write MANIFEST."""
     lines = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
              " a source file). Written by tools/oracle/gen_fixtures.py; checked by"
@@ -863,14 +922,14 @@ def write_manifest(counts):
     (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Make every fixture file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
     mpmath.mp.dps = fo.DPS_O
     ex = Exact()
-    rnd = random.Random(20261201)
+    rnd = FixtureRandom(20261201)
     exact_core(ex, rnd)
     exact_properties(ex)
     exact_brackets(ex, rnd)
@@ -879,7 +938,7 @@ def main():
     write_exact(ex, date)
     for tname, fname in [("f64", "values.tsv"), ("f32", "values_f32.tsv")]:
         vf = Values(tname)
-        rnd = random.Random(7 if tname == "f64" else 11)
+        rnd = FixtureRandom(7 if tname == "f64" else 11)
         float_core(vf, rnd)
         float_division(vf, rnd)
         float_exp_log(vf, rnd)
