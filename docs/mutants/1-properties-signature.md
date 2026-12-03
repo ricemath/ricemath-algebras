@@ -38,3 +38,23 @@ Validation: cargo-mutants 27.1.0 caught all nine non-equivalent mutations in a
 targeted run using only `--lib --test mutants_1_properties_signature` (nine
 caught, zero missed, zero timeouts). The new tests also pass without mutation,
 and the workspace passes clippy with warnings denied.
+
+The current source also has inverse hyperbolic functions beyond the original
+report. The full scan exposed these additional survivors:
+
+| Location | Mutation | Resolution |
+| --- | --- | --- |
+| `dual.rs:484`, `dual_asinh` | `>` to `==` | `dual_inverse_hyperbolics_accept_maximum_finite_inputs_with_zero_seed` requires successful evaluation at signed finite extremes, where the small branch overflows. |
+| `dual.rs:484`, `dual_asinh` | `>` to `>=` | `dual_inverse_hyperbolics_use_small_branch_at_exact_threshold` checks the rounded value at the branch limit for both float types. |
+| `dual.rs:492`, `dual_asinh` | `<` to `<=` | Equivalent: the preceding `t <= 0` arm already handles both signed zeros, so this comparison only sees nonzero `a`. |
+| `dual.rs:513`, `dual_acosh` | `>` to `==` | `dual_inverse_hyperbolics_accept_maximum_finite_inputs_with_zero_seed` requires a value at the finite maximum, where the small branch overflows. |
+| `dual.rs:513`, `dual_acosh` | `>` to `>=` | `dual_inverse_hyperbolics_use_small_branch_at_exact_threshold` checks the rounded value at the branch limit for both float types. |
+
+For the threshold test, a separate calculation with Python's standard-library
+`decimal` at precision 90 evaluated the definitions
+`ln(t + sqrt(t*t + 1))` and `ln(t + sqrt(t*t - 1))` at each representable
+threshold. Both round to the same result as `ln(2*t)` for each float width;
+the implementation's alternative large-argument expression differs by one ulp.
+The test derives its reference from this asymptote, without storing oracle values
+or reproducing the implementation's small-argument formula. The first-line
+counts concern the original 16 only.
