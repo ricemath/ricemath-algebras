@@ -8,3 +8,4 @@ No source defect reproduced from the report-error finding; retain the existing i
 Gate stopped at Go staticcheck because its default cache is read-only. Retry with writable temporary cache locations; source checks remain unchanged.
 Confirmed both supported Refurb invocations exit 0 with no findings. No Python source edits are needed for the reported structured-report failure.
 Gate retry continues with writable temporary caches; all Rust tests reported so far pass.
+Writable-cache retry passed Go staticcheck and golangci-lint (0 issues); gate proceeds to Go race tests.
