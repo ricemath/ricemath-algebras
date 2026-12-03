@@ -49,7 +49,9 @@ const FILES: [(&str, &str); 11] = [
 ];
 
 fn number(field: &str) -> Result<f64, String> {
-    field.parse().map_err(|e| format!("bad number {field:?}: {e}"))
+    field
+        .parse()
+        .map_err(|e| format!("bad number {field:?}: {e}"))
 }
 
 fn numbers(field: &str) -> Result<Vec<f64>, String> {
@@ -76,22 +78,34 @@ fn wire(function: u32, sig: &str, args: &str) -> Result<Vec<f64>, String> {
     let mut slots = Vec::new();
     if !matches!(function, 12..=27 | 37 | 45..=54) {
         let gammas = match sig.split_once(':') {
-            Some((_, g)) => numbers(if g.is_empty() { "-" } else { g })?,
+            Some((_, g)) => g
+                .split(',')
+                .filter(|v| !v.is_empty())
+                .map(number)
+                .collect::<Result<Vec<_>, _>>()?,
             None => Vec::new(),
         };
-        slots.push(f64::from(u32::try_from(gammas.len()).map_err(|e| e.to_string())?));
+        slots.push(f64::from(
+            u32::try_from(gammas.len()).map_err(|e| e.to_string())?,
+        ));
         slots.extend(gammas);
     }
     if function == 38 {
         slots.push(4.0);
         return Ok(slots);
     }
-    let list: Vec<&str> = if args == "-" { Vec::new() } else { args.split('|').collect() };
+    let list: Vec<&str> = if args == "-" {
+        Vec::new()
+    } else {
+        args.split('|').collect()
+    };
     let prefixed = matches!(function, 1 | 4..=10 | 30 | 39);
     for (i, arg) in list.iter().enumerate() {
         let values = numbers(arg)?;
         if prefixed && i + 1 < list.len() {
-            slots.push(f64::from(u32::try_from(values.len()).map_err(|e| e.to_string())?));
+            slots.push(f64::from(
+                u32::try_from(values.len()).map_err(|e| e.to_string())?,
+            ));
         }
         slots.extend(values);
     }
@@ -104,7 +118,12 @@ fn hex(values: &[f64]) -> String {
     }
     let mut text = String::new();
     for (i, v) in values.iter().enumerate() {
-        let _ = write!(text, "{}{:016x}", if i == 0 { "" } else { "," }, v.to_bits());
+        let _ = write!(
+            text,
+            "{}{:016x}",
+            if i == 0 { "" } else { "," },
+            v.to_bits()
+        );
     }
     text
 }
@@ -135,7 +154,14 @@ fn row(kind: &str, line: &str) -> Result<String, String> {
                 .take_while(|&b| b != 0)
                 .collect();
             let field = String::from_utf8_lossy(&bytes).into_owned();
-            (d.code, if field.is_empty() { "-".to_string() } else { field })
+            (
+                d.code,
+                if field.is_empty() {
+                    "-".to_string()
+                } else {
+                    field
+                },
+            )
         }
     };
     let want = match (error, status) {
@@ -145,9 +171,15 @@ fn row(kind: &str, line: &str) -> Result<String, String> {
         _ => false,
     };
     if !want {
-        return Err(format!("{at}: error column {error}, status {status} field {field}"));
+        return Err(format!(
+            "{at}: error column {error}, status {status} field {field}"
+        ));
     }
-    Ok(format!("R\t{kind}\t{function}\t{name}\t{case}\t{}\t{}\t{status}\t{field}", hex(&slots), hex(&out)))
+    Ok(format!(
+        "R\t{kind}\t{function}\t{name}\t{case}\t{}\t{}\t{status}\t{field}",
+        hex(&slots),
+        hex(&out)
+    ))
 }
 
 fn main() -> std::process::ExitCode {
@@ -155,7 +187,10 @@ fn main() -> std::process::ExitCode {
     let mut count = 0_usize;
     let mut failures = 0_usize;
     for (kind, text) in FILES {
-        for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function\t")) {
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        {
             match row(kind, line) {
                 Ok(r) => {
                     let _ = writeln!(stdout, "{r}");
