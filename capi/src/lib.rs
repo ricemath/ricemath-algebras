@@ -6,7 +6,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::{CStr, c_char};
-use ricemath_algebras::{Error, Signature, cd};
+use ricemath_algebras::{Error, Signature, cd, division};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -195,7 +195,17 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmAlgebrasErrorDetail) 
     code
 }
 
+/// The argument rules of every exported function: `f64` is `double`; integers keep their width
+/// (`u64` is `uint64_t`, `i64` is `int64_t`, `usize` is `size_t`, `u32` is `uint32_t`); `bool` is
+/// `int32_t` 0 or 1; a slice is a pointer and a `size_t` length (an empty slice is a pointer that
+/// is not null with length 0); a result struct is a `#[repr(C)]` mirror with a `From` of the core
+/// struct; an `Option` result is the value and an `int32_t` flag; a `Vec` result is a caller
+/// buffer, its capacity and a written count; a callback is a C function pointer with a `void *ctx`;
+/// an enum without data is an `int32_t` code. Outputs come last, then `detail`.
 macro_rules! abi {
+    (in_f64s) => { *const f64 };
+    (out_f64s) => { *mut f64 };
+    (out_f64) => { *mut f64 };
     (in_i8s) => { *const i8 };
     (len) => { usize };
     (index) => { usize };
@@ -205,6 +215,9 @@ macro_rules! abi {
 
 #[rustfmt::skip]
 macro_rules! null {
+    (in_f64s, $v:expr) => { $v.is_null() };
+    (out_f64s, $v:expr) => { $v.is_null() };
+    (out_f64, $v:expr) => { $v.is_null() };
     (in_i8s, $v:expr) => { $v.is_null() };
     (len, $v:expr) => { false };
     (index, $v:expr) => { false };
@@ -215,6 +228,15 @@ macro_rules! null {
 #[rustfmt::skip]
 macro_rules! names {
     (gammas_len) => { &["gammas"] };
+    (sig) => { &["sig", "gammas"] };
+    (sig_len) => { &["sig", "gammas"] };
+    (a_len) => { &["a"] };
+    (b_len) => { &["b"] };
+    (c_len) => { &["c"] };
+    (x_len) => { &["x"] };
+    (y_len) => { &["y"] };
+    (z_len) => { &["z"] };
+    (out_len) => { &["out"] };
     ($p:ident) => { &[stringify!($p)] };
 }
 
@@ -281,6 +303,53 @@ export!(
         unsafe { put(out_sign, s) };
         // SAFETY: `out_index` is not null and valid for one write (the caller's promise).
         unsafe { put(out_index, k) };
+        Ok(())
+    }
+);
+
+macro_rules! vec_fn {
+    ($doc:literal, $name:ident, $f:path, ($($v:ident: $l:ident),*)) => {
+        export!(
+            $doc,
+            $name,
+            (sig: in_i8s, sig_len: len, $($v: in_f64s, $l: len,)* out: out_f64s, out_len: len),
+            {
+                // SAFETY: `sig` is not null and valid for `sig_len` reads (the caller's promise).
+                let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+                let s = Signature::new(g)?;
+                // SAFETY: `out` is not null and valid for `out_len` writes (the caller's promise).
+                let o = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+                // SAFETY: each input is not null and valid for its length (the caller's promise).
+                $f(&s, $(unsafe { core::slice::from_raw_parts($v, $l) },)* o)
+            }
+        );
+    };
+}
+
+vec_fn!("The product `a b` (unitless) of two elements.", rm_algebras_cd_mul, cd::mul::<f64>, (a: a_len, b: b_len));
+vec_fn!("The conjugate (unitless) of `a`.", rm_algebras_cd_conj, cd::conj::<f64>, (a: a_len));
+vec_fn!("The inverse (unitless) of `a`.", rm_algebras_division_inverse, division::inverse::<f64>, (a: a_len));
+vec_fn!("The right quotient `a b^-1` (unitless).", rm_algebras_division_div_right, division::div_right::<f64>, (a: a_len, b: b_len));
+vec_fn!("The left quotient `b^-1 a` (unitless).", rm_algebras_division_div_left, division::div_left::<f64>, (a: a_len, b: b_len));
+vec_fn!("The commutator `a b - b a` (unitless).", rm_algebras_division_commutator, division::commutator::<f64>, (a: a_len, b: b_len));
+vec_fn!("The associator `(a b) c - a (b c)` (unitless).", rm_algebras_division_associator, division::associator::<f64>, (a: a_len, b: b_len, c: c_len));
+vec_fn!("The left Moufang defect (unitless).", rm_algebras_division_moufang_left, division::moufang_left::<f64>, (x: x_len, y: y_len, z: z_len));
+vec_fn!("The right Moufang defect (unitless).", rm_algebras_division_moufang_right, division::moufang_right::<f64>, (x: x_len, y: y_len, z: z_len));
+vec_fn!("The middle Moufang defect (unitless).", rm_algebras_division_moufang_middle, division::moufang_middle::<f64>, (x: x_len, y: y_len, z: z_len));
+
+export!(
+    "The norm (unitless) of `a`.",
+    rm_algebras_cd_norm,
+    (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64),
+    {
+        // SAFETY: `sig` is not null and valid for `sig_len` reads (the caller's promise).
+        let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+        let s = Signature::new(g)?;
+        // SAFETY: `a` is not null and valid for `a_len` reads (the caller's promise).
+        let av = unsafe { core::slice::from_raw_parts(a, a_len) };
+        let n = cd::norm::<f64>(&s, av)?;
+        // SAFETY: `out` is not null and valid for one write (the caller's promise).
+        unsafe { put(out, n) };
         Ok(())
     }
 );
@@ -356,5 +425,115 @@ mod tests {
         assert!(text(&long.detail().reason).len() <= 127);
         assert_eq!(text(&Fault::panic().detail().reason), "the library had an internal error");
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
+    }
+
+    type Detail = RmAlgebrasErrorDetail;
+    type Ternary = unsafe extern "C" fn(*const i8, usize, *const f64, usize, *const f64, usize, *const f64, usize, *mut f64, usize, *mut Detail) -> i32;
+    type Binary = unsafe extern "C" fn(*const i8, usize, *const f64, usize, *const f64, usize, *mut f64, usize, *mut Detail) -> i32;
+    type Unary = unsafe extern "C" fn(*const i8, usize, *const f64, usize, *mut f64, usize, *mut Detail) -> i32;
+    type Core3 = fn(&Signature, &[f64], &[f64], &[f64], &mut [f64]) -> Result<(), Error>;
+    type Core2 = fn(&Signature, &[f64], &[f64], &mut [f64]) -> Result<(), Error>;
+    type Core1 = fn(&Signature, &[f64], &mut [f64]) -> Result<(), Error>;
+    const Q: [i8; 2] = [-1, -1];
+    const A: [f64; 4] = [1.0, 2.0, 3.0, 4.0];
+    const B: [f64; 4] = [0.5, -1.0, 2.0, 0.25];
+    const C: [f64; 4] = [2.0, 0.0, -1.0, 1.5];
+
+    fn bits(v: &[f64]) -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() }
+
+    fn core3(f: Core3) -> Vec<u64> {
+        let mut o = [0.0; 4];
+        assert!(f(&Signature::QUATERNION, &A, &B, &C, &mut o).is_ok());
+        bits(&o)
+    }
+    fn core2(f: Core2) -> Vec<u64> {
+        let mut o = [0.0; 4];
+        assert!(f(&Signature::QUATERNION, &A, &B, &mut o).is_ok());
+        bits(&o)
+    }
+    fn core1(f: Core1) -> Vec<u64> {
+        let mut o = [0.0; 4];
+        assert!(f(&Signature::QUATERNION, &A, &mut o).is_ok());
+        bits(&o)
+    }
+
+    #[test]
+    fn all_functions_match_core() {
+        let t: [(Ternary, Vec<u64>); 4] = [
+            (rm_algebras_division_associator, core3(division::associator::<f64>)),
+            (rm_algebras_division_moufang_left, core3(division::moufang_left::<f64>)),
+            (rm_algebras_division_moufang_right, core3(division::moufang_right::<f64>)),
+            (rm_algebras_division_moufang_middle, core3(division::moufang_middle::<f64>)),
+        ];
+        for (f, want) in t {
+            let mut o = [9.0; 4];
+            let mut d = Detail { code: 7, ..Detail::zero() };
+            // SAFETY: all pointers are valid for the lengths given.
+            let c = unsafe { f(Q.as_ptr(), 2, A.as_ptr(), 4, B.as_ptr(), 4, C.as_ptr(), 4, o.as_mut_ptr(), 4, &raw mut d) };
+            assert_eq!((c, bits(&o)), (0, want));
+            assert_eq!(d, Detail::zero());
+        }
+        let b: [(Binary, Vec<u64>); 4] = [
+            (rm_algebras_cd_mul, core2(cd::mul::<f64>)),
+            (rm_algebras_division_div_right, core2(division::div_right::<f64>)),
+            (rm_algebras_division_div_left, core2(division::div_left::<f64>)),
+            (rm_algebras_division_commutator, core2(division::commutator::<f64>)),
+        ];
+        for (f, want) in b {
+            let mut o = [9.0; 4];
+            // SAFETY: all pointers are valid for the lengths given.
+            let c = unsafe { f(Q.as_ptr(), 2, A.as_ptr(), 4, B.as_ptr(), 4, o.as_mut_ptr(), 4, null_mut()) };
+            assert_eq!((c, bits(&o)), (0, want));
+        }
+        let u: [(Unary, Core1); 2] = [(rm_algebras_cd_conj, cd::conj::<f64>), (rm_algebras_division_inverse, division::inverse::<f64>)];
+        for (f, g) in u {
+            let mut o = [9.0; 4];
+            // SAFETY: all pointers are valid for the lengths given.
+            let c = unsafe { f(Q.as_ptr(), 2, A.as_ptr(), 4, o.as_mut_ptr(), 4, null_mut()) };
+            assert_eq!((c, bits(&o)), (0, core1(g)));
+        }
+        let mut n = 9.0;
+        // SAFETY: all pointers are valid for the lengths given.
+        let c = unsafe { rm_algebras_cd_norm(Q.as_ptr(), 2, A.as_ptr(), 4, &raw mut n, null_mut()) };
+        assert_eq!((c, n.to_bits()), (0, cd::norm(&Signature::QUATERNION, &A).unwrap().to_bits()));
+    }
+
+    #[test]
+    fn errors_leave_out_unchanged() {
+        let mut d = Detail::zero();
+        let mut o = [9.0; 4];
+        // SAFETY: all pointers are valid for the lengths given; `a` has a wrong length.
+        let c = unsafe { rm_algebras_cd_conj(Q.as_ptr(), 2, A.as_ptr(), 3, o.as_mut_ptr(), 4, &raw mut d) };
+        let want = cd::conj(&Signature::QUATERNION, &A[..3], &mut [0.0; 4]).unwrap_err();
+        let Error::InvalidInput { name, reason } = want else { panic!("kind") };
+        assert_eq!((c, o), (1 + 256 * 3, [9.0; 4]));
+        assert_eq!((d.code, text(&d.field), text(&d.reason)), (c, name.into(), reason.into()));
+        let zero = [0.0; 4];
+        // SAFETY: all pointers are valid for the lengths given; `a` is zero.
+        let c = unsafe { rm_algebras_division_inverse(Q.as_ptr(), 2, zero.as_ptr(), 4, o.as_mut_ptr(), 4, &raw mut d) };
+        let want = division::inverse(&Signature::QUATERNION, &zero, &mut [0.0; 4]).unwrap_err();
+        let Error::NoValue { reason } = want else { panic!("kind") };
+        assert_eq!((c, o), (2, [9.0; 4]));
+        assert_eq!((d.code, text(&d.field), text(&d.reason)), (2, String::new(), reason.into()));
+        // SAFETY: a bad signature is answered with a code.
+        let c = unsafe { rm_algebras_cd_conj([5_i8].as_ptr(), 1, A.as_ptr(), 4, o.as_mut_ptr(), 4, &raw mut d) };
+        assert_eq!((c, text(&d.field)), (1 + 256, "gammas".into()));
+    }
+
+    #[test]
+    fn nulls() {
+        let (mut o, mut d, mut n) = ([9.0; 4], Detail::zero(), 9.0);
+        // SAFETY: a null output is answered with a code.
+        let c = unsafe { rm_algebras_division_associator(Q.as_ptr(), 2, A.as_ptr(), 4, B.as_ptr(), 4, C.as_ptr(), 4, null_mut(), 4, &raw mut d) };
+        assert_eq!((c, text(&d.field)), (3 + 256 * 9, "out".into()));
+        // SAFETY: a null detail is allowed; the null input is answered with a code.
+        let c = unsafe { rm_algebras_division_commutator(Q.as_ptr(), 2, A.as_ptr(), 4, null(), 4, o.as_mut_ptr(), 4, null_mut()) };
+        assert_eq!((c, o), (3 + 256 * 5, [9.0; 4]));
+        // SAFETY: a null output is answered with a code.
+        let c = unsafe { rm_algebras_cd_norm(Q.as_ptr(), 2, A.as_ptr(), 4, null_mut(), &raw mut d) };
+        assert_eq!((c, text(&d.field)), (3 + 256 * 5, "out".into()));
+        // SAFETY: a null detail is allowed.
+        let c = unsafe { rm_algebras_cd_norm(Q.as_ptr(), 2, A.as_ptr(), 4, &raw mut n, null_mut()) };
+        assert_eq!(c, 0);
     }
 }
