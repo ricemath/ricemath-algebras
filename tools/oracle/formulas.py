@@ -20,7 +20,8 @@ from sympy.algebras.quaternion import Quaternion
 DPS_O = 60
 DPS_S = 90
 
-Vec = list[Any]
+Num = Any  # Fraction, int or mpmath.mpf, by route
+Vec = list[Num]
 Gammas = list[int]
 Props = dict[str, bool]
 
@@ -68,7 +69,7 @@ def basis_product_o(g: Gammas, i: int, j: int) -> tuple[int, int]:
     return int(nz[0][1]), nz[0][0]
 
 
-def norm_o(g: Gammas, a: Vec) -> Any:
+def norm_o(g: Gammas, a: Vec) -> Num:
     """Return N(a) as the e_0 part of a a* (the other parts must be 0)."""
     p = mul_o(g, a, conj_v(a))
     assert all(v == 0 for v in p[1:]), "a a* is not real"
@@ -118,7 +119,7 @@ def weight(g: Gammas, i: int) -> int:
     return w
 
 
-def norm_s(g: Gammas, a: Vec) -> Any:
+def norm_s(g: Gammas, a: Vec) -> Num:
     """Return N(a) = sum w_i a_i^2."""
     return sum(weight(g, i) * a[i] * a[i] for i in range(len(a)))
 
@@ -281,7 +282,7 @@ def exp_o(g: Gammas, a: Vec) -> Vec:
     return [e * c] + [e * s * t for t in v]
 
 
-def exp_s(g, a):
+def exp_s(g: Gammas, a: Vec) -> Vec:
     """Return exp(a) by the power series of a / 2^m and m squarings."""
     m = 0
     big = max(abs(t) for t in a)
@@ -301,7 +302,7 @@ def exp_s(g, a):
     return total
 
 
-def ln_o(g, a):
+def ln_o(g: Gammas, a: Vec) -> Vec | None:
     """Return ln(a) by the closed form, or None when it has no value."""
     r, v = a[0], a[1:]
     q = sum(weight(g, i + 1) * v[i] ** 2 for i in range(len(v)))
@@ -323,7 +324,7 @@ def ln_o(g, a):
     return [re] + [f * t for t in v]
 
 
-def dual_o(name, a, b, p=None):
+def dual_o(name: str, a: Num, b: Num, p: Num = None) -> Vec | None:
     """Return f(a) + b f'(a) e for the dual function name, or None when it has no value."""
     m = mpmath
     table = {
@@ -346,7 +347,7 @@ def dual_o(name, a, b, p=None):
     return [f(a), b * d(a)]
 
 
-def dual_s(name, a, b, p=None):
+def dual_s(name: str, a: Num, b: Num, p: Num = None) -> Vec:
     """Return the same by mpmath.diff (numerical differentiation at high precision)."""
     m = mpmath
     fs = {"dual_sin": m.sin, "dual_cos": m.cos, "dual_tan": m.tan, "dual_sinh": m.sinh,
