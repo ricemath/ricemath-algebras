@@ -6,7 +6,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::{CStr, c_char};
-use ricemath_algebras::{Error, Signature, cd};
+use ricemath_algebras::{Error, Signature, cd, division};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -195,7 +195,17 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmAlgebrasErrorDetail) 
     code
 }
 
+/// The argument rules of every exported function: `f64` is `double`; integers keep their width
+/// (`u64` is `uint64_t`, `i64` is `int64_t`, `usize` is `size_t`, `u32` is `uint32_t`); `bool` is
+/// `int32_t` 0 or 1; a slice is a pointer and a `size_t` length (an empty slice is a pointer that
+/// is not null with length 0); a result struct is a `#[repr(C)]` mirror with a `From` of the core
+/// struct; an `Option` result is the value and an `int32_t` flag; a `Vec` result is a caller
+/// buffer, its capacity and a written count; a callback is a C function pointer with a `void *ctx`;
+/// an enum without data is an `int32_t` code. Outputs come last, then `detail`.
 macro_rules! abi {
+    (in_f64s) => { *const f64 };
+    (out_f64s) => { *mut f64 };
+    (out_f64) => { *mut f64 };
     (in_i8s) => { *const i8 };
     (len) => { usize };
     (index) => { usize };
@@ -205,6 +215,9 @@ macro_rules! abi {
 
 #[rustfmt::skip]
 macro_rules! null {
+    (in_f64s, $v:expr) => { $v.is_null() };
+    (out_f64s, $v:expr) => { $v.is_null() };
+    (out_f64, $v:expr) => { $v.is_null() };
     (in_i8s, $v:expr) => { $v.is_null() };
     (len, $v:expr) => { false };
     (index, $v:expr) => { false };
@@ -215,6 +228,15 @@ macro_rules! null {
 #[rustfmt::skip]
 macro_rules! names {
     (gammas_len) => { &["gammas"] };
+    (sig) => { &["sig", "gammas"] };
+    (sig_len) => { &["sig", "gammas"] };
+    (a_len) => { &["a"] };
+    (b_len) => { &["b"] };
+    (c_len) => { &["c"] };
+    (x_len) => { &["x"] };
+    (y_len) => { &["y"] };
+    (z_len) => { &["z"] };
+    (out_len) => { &["out"] };
     ($p:ident) => { &[stringify!($p)] };
 }
 
@@ -281,6 +303,53 @@ export!(
         unsafe { put(out_sign, s) };
         // SAFETY: `out_index` is not null and valid for one write (the caller's promise).
         unsafe { put(out_index, k) };
+        Ok(())
+    }
+);
+
+macro_rules! vec_fn {
+    ($doc:literal, $name:ident, $f:path, ($($v:ident: $l:ident),*)) => {
+        export!(
+            $doc,
+            $name,
+            (sig: in_i8s, sig_len: len, $($v: in_f64s, $l: len,)* out: out_f64s, out_len: len),
+            {
+                // SAFETY: `sig` is not null and valid for `sig_len` reads (the caller's promise).
+                let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+                let s = Signature::new(g)?;
+                // SAFETY: `out` is not null and valid for `out_len` writes (the caller's promise).
+                let o = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+                // SAFETY (each input): not null and valid for its length (the caller's promise).
+                $f(&s, $(unsafe { core::slice::from_raw_parts($v, $l) },)* o)
+            }
+        );
+    };
+}
+
+vec_fn!("The product `a b` (unitless) of two elements.", rm_algebras_cd_mul, cd::mul::<f64>, (a: a_len, b: b_len));
+vec_fn!("The conjugate (unitless) of `a`.", rm_algebras_cd_conj, cd::conj::<f64>, (a: a_len));
+vec_fn!("The inverse (unitless) of `a`.", rm_algebras_division_inverse, division::inverse::<f64>, (a: a_len));
+vec_fn!("The right quotient `a b^-1` (unitless).", rm_algebras_division_div_right, division::div_right::<f64>, (a: a_len, b: b_len));
+vec_fn!("The left quotient `b^-1 a` (unitless).", rm_algebras_division_div_left, division::div_left::<f64>, (a: a_len, b: b_len));
+vec_fn!("The commutator `a b - b a` (unitless).", rm_algebras_division_commutator, division::commutator::<f64>, (a: a_len, b: b_len));
+vec_fn!("The associator `(a b) c - a (b c)` (unitless).", rm_algebras_division_associator, division::associator::<f64>, (a: a_len, b: b_len, c: c_len));
+vec_fn!("The left Moufang defect (unitless).", rm_algebras_division_moufang_left, division::moufang_left::<f64>, (x: x_len, y: y_len, z: z_len));
+vec_fn!("The right Moufang defect (unitless).", rm_algebras_division_moufang_right, division::moufang_right::<f64>, (x: x_len, y: y_len, z: z_len));
+vec_fn!("The middle Moufang defect (unitless).", rm_algebras_division_moufang_middle, division::moufang_middle::<f64>, (x: x_len, y: y_len, z: z_len));
+
+export!(
+    "The norm (unitless) of `a`.",
+    rm_algebras_cd_norm,
+    (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64),
+    {
+        // SAFETY: `sig` is not null and valid for `sig_len` reads (the caller's promise).
+        let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+        let s = Signature::new(g)?;
+        // SAFETY: `a` is not null and valid for `a_len` reads (the caller's promise).
+        let av = unsafe { core::slice::from_raw_parts(a, a_len) };
+        let n = cd::norm::<f64>(&s, av)?;
+        // SAFETY: `out` is not null and valid for one write (the caller's promise).
+        unsafe { put(out, n) };
         Ok(())
     }
 );
