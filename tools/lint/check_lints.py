@@ -12,7 +12,7 @@ R4 per file, the lint names in expect attributes plus the C and Go exception mar
    equal tools/lint/baseline.txt.
 R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; when ruff
    is on PATH, the (file, code) pairs that ruff finds equal the pairs of that table.
-R6 --self-test: a copy of the repository passes, and fails after each of three changes.
+R6 --self-test: a copy passes, and each forbidden configuration or exception change fails.
 
 Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else prints
 `lint standard v1: ok, <N> baseline exceptions`.
@@ -103,7 +103,9 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+ATTR = re.compile(r"#!?\[\s*(allow|expect|cfg_attr)\s*\(")
+LINT_ATTR = re.compile(r"\b(allow|expect)\s*\(")
+QUOTED = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -171,17 +173,28 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
         faults.append("tools/lint/tsconfig.lint.json: compilerOptions differ from lint standard v1")
 
 
+def closing_paren(text: str, start: int) -> int:
+    """Find the closing parenthesis in text with string contents masked."""
+    depth = 0
+    for i in range(start, len(text)):
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        if depth == 0:
+            return i
+    return len(text)
+
+
 def attributes(text: str) -> list[tuple[str, str]]:
-    """Return (kind, attribute text) of each allow or expect lint attribute."""
+    """Return every allow or expect, including multiple attributes inside cfg_attr."""
+    masked = QUOTED.sub(lambda m: " " * len(m.group()), text)
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for m in ATTR.finditer(masked):
+        end = closing_paren(masked, m.end() - 1)
+        if m.group(1) != "cfg_attr":
+            out.append((m.group(1), text[m.end():end]))
+            continue
+        for inner in LINT_ATTR.finditer(masked, m.end(), end):
+            close = closing_paren(masked, inner.end() - 1)
+            out.append((inner.group(1), text[inner.end():close]))
     return out
 
 
@@ -226,6 +239,8 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
         if len(parts) != 2 or not parts[1].isdigit():
             faults.append(f"tools/lint/baseline.txt: bad line {line!r}")
             continue
+        if parts[0] in out:
+            faults.append(f"tools/lint/baseline.txt: duplicate path {parts[0]}")
         out[parts[0]] = int(parts[1])
     return out
 
@@ -290,8 +305,20 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """Return the faults of the self test (R6): one pass and three failing changes."""
+    """Return faults when valid inputs fail or forbidden changes pass (R6)."""
     out = []
+    samples = [
+        ('#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused_imports))]',
+         ["expect", "allow"]),
+        (
+            '#![cfg_attr(test, cfg_attr(unix, expect(x, reason = "(")), expect(y, reason = "x"))]',
+            ["expect", "expect"],
+        ),
+        ('#[doc = "#[allow(dead_code)]"]', []),
+    ]
+    for sample, expected in samples:
+        if [kind for kind, _ in attributes(sample)] != expected:
+            out.append(f"self-test: lint attributes parsed incorrectly: {sample}")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
@@ -304,6 +331,8 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
+            (copy / "tools/lint/baseline.txt", lambda t: t + t.splitlines()[-1] + "\n",
+             "a duplicate baseline entry"),
         ]
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
