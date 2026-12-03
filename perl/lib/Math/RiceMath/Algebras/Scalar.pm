@@ -79,8 +79,8 @@ sub constant {
 }
 
 # The value rounded to the kind (f32: the nearest binary32 value).
-sub from_f64 { return $_[0]->{kind} eq 'f32' ? unpack( 'f', pack 'f', $_[1] ) : 0.0 + $_[1] }
-sub to_f64   { return 0.0 + $_[1] }
+sub from_f64  { return $_[0]->{kind} eq 'f32' ? unpack( 'f', pack 'f', $_[1] ) : 0.0 + $_[1] }
+sub to_f64    { return 0.0 + $_[1] }
 sub is_finite { return ( $_[1] - $_[1] ) == 0 ? 1 : 0 }
 sub is_valid  { return $_[0]->{kind} eq 'i64' ? 1 : $_[0]->is_finite( $_[1] ) }
 sub from_sign { return $_[0]->{kind} eq 'i64' ? $_[1] : 0.0 + $_[1] }
