@@ -30,6 +30,22 @@ export class AlgebrasError extends Error {
   }
 }
 
+/**
+ * The numeric wire ABI exported by the module built in wasm/src/lib.rs.
+ * @typedef {WebAssembly.Exports & {
+ *   memory: WebAssembly.Memory,
+ *   rm_algebras_wasm_error_ptr: () => number,
+ *   rm_algebras_wasm_status_name: (status: number) => number,
+ *   rm_algebras_wasm_args: (length: number) => number,
+ *   rm_algebras_wasm_call: (index: number) => number,
+ *   rm_algebras_wasm_result_len: () => number,
+ *   rm_algebras_wasm_result_ptr: () => number,
+ *   rm_algebras_wasm_function_count: () => number,
+ *   rm_algebras_wasm_function_name: (index: number) => number,
+ *   rm_algebras_wasm_version: () => number
+ * }} ModuleExports
+ */
+
 const PREFIX = 'rm_algebras_';
 const DETAIL_BYTES = 208;
 
@@ -94,27 +110,45 @@ const TABLE = [
   ['splitQuaternionKind', 'split_quaternion_kind', 'q:R', 's'],
 ];
 
+/** @param {Uint8Array} bytes */
 const text = (bytes) => {
   const end = bytes.indexOf(0);
   return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
 };
 
-/** Reads a NUL-terminated string at an address of the module memory. */
+/**
+ * Reads a NUL-terminated string at an address of the module memory.
+ * @param {ModuleExports} ex
+ * @param {number} address
+ */
 const cString = (ex, address) => {
   if (address === 0) return '';
   return text(new Uint8Array(ex.memory.buffer, address));
 };
 
+/**
+ * @param {string} name
+ * @param {string} kind
+ * @param {unknown} value
+ * @returns {number[]}
+ */
 const flat = (name, kind, value) => {
   if (kind === 'N') {
     if (typeof value !== 'number') throw new TypeError(`${name} must be a number`);
     return [value];
   }
   if (!Array.isArray(value) && !ArrayBuffer.isView(value)) throw new TypeError(`${name} must be a list`);
-  const list = Array.from(value);
+  // The public API supplies numeric lists; keep the existing Array.from coercion
+  // for other views (including DataView) without adding runtime validation.
+  const list = Array.from(/** @type {ArrayLike<number>} */ (value));
   return kind === 'R' ? list : [list.length, ...list];
 };
 
+/**
+ * @param {string} kind
+ * @param {number[]} out
+ * @param {number} pairCount
+ */
 const decode = (kind, out, pairCount) => {
   switch (kind) {
     case 'd': return Object.freeze({ value: out[0], derivative: out[1] });
@@ -137,7 +171,7 @@ class Precision {
   #ex;
   #names;
 
-  /** @param {WebAssembly.Exports} ex @param {string[]} names */
+  /** @param {ModuleExports} ex @param {string[]} names */
   constructor(ex, names) {
     this.#ex = ex;
     this.#names = names;
@@ -146,17 +180,23 @@ class Precision {
       const full = PREFIX + name;
       Object.defineProperty(this, member, {
         enumerable: true,
+        /** @param {...unknown} values */
         value: (...values) => {
+          /** @type {number[]} */
           const slots = [];
           spec.forEach(([n, kind], index) => slots.push(...flat(n, kind, values[index])));
-          const capacity = name === 'two_term_zero_divisors' ? values[1] : 0;
+          const capacity = name === 'two_term_zero_divisors' ? /** @type {number} */ (values[1]) : 0;
           return decode(result, this.#slots(full, slots), capacity);
         },
       });
     }
   }
 
-  /** Throws the error class for the last status of the module. */
+  /**
+   * Throws the error class for the last status of the module.
+   * @param {number} status
+   * @returns {never}
+   */
   #fail(status) {
     const ex = this.#ex;
     const detail = new Uint8Array(ex.memory.buffer, ex.rm_algebras_wasm_error_ptr(), DETAIL_BYTES);
@@ -164,7 +204,11 @@ class Precision {
     throw new AlgebrasError(status, kind, text(detail.subarray(48, 80)), text(detail.subarray(80, 208)));
   }
 
-  /** Runs one call and returns a copy of the result slots. */
+  /**
+   * Runs one call and returns a copy of the result slots.
+   * @param {string} name
+   * @param {number[]} slots
+   */
   #slots(name, slots) {
     const number = this.#names.indexOf(name);
     if (number < 0) {
@@ -197,9 +241,14 @@ class Precision {
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision}>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+    // The public source type also includes views backed by shared buffers;
+    // WebAssembly.compile retains responsibility for accepting the buffer.
+    /** @type {BufferSource} */ (source),
+  );
   const instance = await WebAssembly.instantiate(module, {});
-  const ex = instance.exports;
+  // This loader targets the module's fixed wire ABI.
+  const ex = /** @type {ModuleExports} */ (instance.exports);
   const functionNames = [];
   for (let n = 0; n < ex.rm_algebras_wasm_function_count(); n += 1) {
     functionNames.push(cString(ex, ex.rm_algebras_wasm_function_name(n)));
