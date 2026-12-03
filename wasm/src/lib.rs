@@ -224,6 +224,63 @@ mod tests {
         check(27, &[0.5,0.25], &dual::dual_ln_1p(&[0.5,0.25]).unwrap());
     }
     #[test]
+    fn given_part_two_calls_when_dispatched_then_core_bits() {
+        use ricemath_algebras::{exp_log as e, matrix as m, properties as p, split_complex as z, split_quaternion as q};
+        let sig = Signature::COMPLEX; let a = [2.0,0.25]; let wire = [1.0,-1.0,2.0,0.25];
+        for (id,f) in [(28,e::exp::<f64> as fn(&Signature,&[f64],&mut [f64])->_), (29,e::ln), (31,e::sin), (32,e::cos), (33,e::sinh), (34,e::cosh)] {
+            let mut out = [0.0;2]; f(&sig,&a,&mut out).unwrap(); check(id,&wire,&out);
+        }
+        let mut out = [0.0;2]; e::powf(&sig,&a,1.5,&mut out).unwrap(); check(30,&[1.0,-1.0,2.0,2.0,0.25,1.5],&out);
+        for (id,f) in [(35,m::left_mul_matrix::<f64> as fn(&Signature,&[f64],&mut [f64])->_), (36,m::right_mul_matrix)] {
+            let mut out = [0.0;4]; f(&sig,&a,&mut out).unwrap(); check(id,&wire,&out);
+        }
+        let u = [1.0,2.0,3.0,4.0,5.0,6.0,7.0]; let v = u.map(|x| x/2.0+1.0);
+        check(37,&[u.as_slice(),&v].concat(),&m::cross7(&u,&v).unwrap());
+        for capacity in [0,1,4] {
+            let mut pairs = vec![[0;6];capacity]; let total = m::two_term_zero_divisors(&Signature::SPLIT_COMPLEX,&mut pairs);
+            let mut want = vec![f64::from(u32::try_from(total).unwrap())];
+            want.extend(pairs.iter().take(total).flatten().map(|&x| f64::from(x)));
+            check(38,&[1.0,1.0,f64::from(u32::try_from(capacity).unwrap())],&want);
+        }
+        let a = [1.0,1.0]; let b = [1.0,-1.0];
+        check(39,&[1.0,1.0,2.0,1.0,1.0,1.0,-1.0],&[f64::from(m::is_zero_divisor_pair(&Signature::SPLIT_COMPLEX,&a,&b).unwrap())]);
+        for sig in [Signature::REAL,Signature::COMPLEX,Signature::QUATERNION,Signature::OCTONION,Signature::SEDENION] {
+            let mut wire = vec![f64::from(u32::try_from(sig.levels()).unwrap())]; wire.extend(sig.gammas().iter().map(|&g| f64::from(g)));
+            for (id,f) in [(40,p::is_commutative as fn(&Signature)->bool),(41,p::is_associative),(42,p::is_alternative),(43,p::is_flexible),(44,p::is_composition)] { check(id,&wire,&[f64::from(f(&sig))]); }
+        }
+        let a = [2.0,0.25];
+        for (id,f) in [(45,z::split_polar::<f64> as fn(&[f64;2])->_),(46,z::to_null_basis),(47,z::from_null_basis),(48,z::split_sqrt),(49,z::split_sin),(50,z::split_cos)] { check(id,&a,&f(&a).unwrap()); }
+        check(53,&a,&z::split_from_polar(2.0,0.25).unwrap());
+        let a = [2.0,0.25,0.5,0.75];
+        check(51,&a,&q::split_quaternion_to_matrix(&a).unwrap()); check(52,&a,&q::split_quaternion_from_matrix(&a).unwrap());
+        check(54,&a,&[f64::from(q::split_quaternion_kind(&a).unwrap())]);
+    }
+    #[test]
+    fn given_part_two_core_errors_when_run_then_c_code_and_field() {
+        use ricemath_algebras::{exp_log as e, matrix as m, split_complex as z, split_quaternion as q};
+        for (id,args,error,params) in [
+            (30,vec![1.0,-1.0,2.0,2.0,0.25,f64::NAN],e::powf(&Signature::COMPLEX,&[2.0,0.25],f64::NAN,&mut [0.0;2]).unwrap_err(),vec![&["sig"][..],&[],&["a"],&[],&["p"]]),
+            (37,vec![f64::NAN;14],m::cross7(&[f64::NAN;7],&[0.0;7]).unwrap_err(),vec![&["u"][..],&["v"]]),
+            (40,vec![1.0,2.0],Signature::new(&[2]).unwrap_err(),vec![&["gammas"][..]]),
+            (45,vec![f64::NAN,0.0],z::split_polar(&[f64::NAN,0.0]).unwrap_err(),vec![&["z"][..]]),
+            (52,vec![f64::NAN;4],q::split_quaternion_from_matrix(&[f64::NAN;4]).unwrap_err(),vec![&["m"][..]]),
+            (53,vec![-1.0,0.0],z::split_from_polar(-1.0,0.0).unwrap_err(),vec![&["rho"][..],&["phi"]]),
+        ] {
+            let mut state = State { args, ..State::default() }; state.out.push(1.0);
+            let want = capi::fault_of(&error,&params).detail();
+            assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert!(state.out.is_empty());
+        }
+    }
+    #[test]
+    fn given_part_two_wrong_counts_when_run_then_bad_call_and_empty_results() {
+        for id in 28..55 {
+            for args in [vec![],vec![0.0;20]] {
+                let mut state = State { args, ..State::default() }; state.out.push(1.0);
+                assert_eq!(state.run(id),100); assert!(state.out.is_empty());
+            }
+        }
+    }
+    #[test]
     fn given_bad_calls_when_run_then_empty_results() {
         for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(55,vec![]),(u32::MAX,vec![])] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
