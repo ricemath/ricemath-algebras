@@ -26,6 +26,10 @@ Gammas = list[int]
 Props = dict[str, bool]
 
 
+class OracleRandom(random.Random):
+    """Use a reproducible PRNG stream for oracle trials, never for security tokens."""
+
+
 # ---------------------------------------------------------------- route O: vector recursion
 def conj_v(x: Vec) -> Vec:
     """Return the conjugate: e_0 kept, every other coefficient negated."""
@@ -170,7 +174,7 @@ def composition_o(g: Gammas) -> bool:
 def props_s(g: Gammas, seed: int) -> Props:
     """Return the five properties tested on random integer elements by the vector rule."""
     n = 1 << len(g)
-    rnd = random.Random(seed)
+    rnd = OracleRandom(seed)
     def el() -> Vec:
         return [Fraction(rnd.randint(-5, 5)) for _ in range(n)]
 
