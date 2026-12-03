@@ -37,7 +37,7 @@ PART2.update(
     ),
 )
 PART2.update(
-    dict.fromkeys(["split_polar", "to_null_basis", "split_sqrt", "split_sin", "split_cos"], "z")
+    dict.fromkeys(["split_polar", "to_null_basis", "split_sqrt", "split_sin", "split_cos"], "z"),
 )
 PART2.update({"from_null_basis": "p", "split_from_polar": "rho phi"})
 PART2.update(dict.fromkeys(["split_quaternion_to_matrix", "split_quaternion_kind"], "q"))
