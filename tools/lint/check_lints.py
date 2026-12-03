@@ -12,7 +12,7 @@ R4 per file, the lint names in expect attributes plus the C and Go exception mar
    equal tools/lint/baseline.txt.
 R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; when ruff
    is on PATH, the (file, code) pairs that ruff finds equal the pairs of that table.
-R6 --self-test: a copy of the repository passes, and fails after each of three changes.
+R6 --self-test: a copy passes, and each forbidden configuration or exception change fails.
 
 Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else prints
 `lint standard v1: ok, <N> baseline exceptions`.
@@ -290,7 +290,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """Return the faults of the self test (R6): one pass and three failing changes."""
+    """Return the faults of the self test (R6): one pass and failing configuration and exception changes."""
     out = []
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
@@ -304,6 +304,11 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
+            (lib, lambda t: t + '\n#[cfg_attr(test, doc = "x", '
+             'allow(unused_imports))]\nconst _Z: u8 = 0;\n',
+             "an allow after another cfg_attr attribute"),
+            (copy / "tools/lint/baseline.txt", lambda t: t + t.splitlines()[-1] + "\n",
+             "a duplicate baseline entry"),
         ]
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
