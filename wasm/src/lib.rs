@@ -1,12 +1,12 @@
 //! Plain C ABI for numbered f64 calls. See `docs/wasm.md` for the wire format.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_algebras::{Signature, cd, division, dual};
+use ricemath_algebras::{Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion};
 use ricemath_algebras_capi as capi;
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
-/// C export names in stable function-number order, including part 2 reservations.
+/// C export names in stable function-number order, for all implemented calls.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 55] = [
     c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos",
@@ -66,7 +66,8 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
 }
 #[rustfmt::skip]
 fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
-    if function >= 28 { return Err(Fault::BadCall("unknown or unavailable function")); }
+    if function >= 55 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 28 { return dispatch_part_two(function,input); }
     if function >= 12 {
         let x: &[f64; 2] = input.take(2)?.try_into().map_err(|_| Fault::BadCall("dual length"))?;
         let result = match function {
@@ -117,6 +118,93 @@ fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
         10 => division::moufang_middle(&sig,a,b,c,&mut out),
         _ => return Err(Fault::BadCall("unknown element function")),
     }.map_err(core_fault)?;
+    Ok(out)
+}
+// Fixed-size wire values and all trailing slots are checked before the core call.
+impl Cursor<'_> {
+    fn end(&self) -> Result<(), Fault> {
+        if self.0.is_empty() { Ok(()) } else { Err(Fault::BadCall("wrong argument count")) }
+    }
+    fn array<const N: usize>(&mut self) -> Result<&[f64; N], Fault> {
+        self.take(N)?.try_into().map_err(|_| Fault::BadCall("wrong argument count"))
+    }
+}
+#[rustfmt::skip]
+fn dispatch_part_two(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    if function == 37 {
+        let u = input.array::<7>()?; let v = input.array::<7>()?; input.end()?;
+        return matrix::cross7(u,v).map(|v| v.to_vec()).map_err(|e| Fault::Core(capi::fault_of(&e,&[&["u"],&["v"]])));
+    }
+    if function >= 45 {
+        if function == 53 {
+            let &[rho,phi] = input.array::<2>()?; input.end()?;
+            return split_complex::split_from_polar(rho,phi).map(|v| v.to_vec()).map_err(|e| Fault::Core(capi::fault_of(&e,&[&["rho"],&["phi"]])));
+        }
+        if matches!(function,51|52|54) {
+            let a = input.array::<4>()?; input.end()?;
+            let result = match function {
+                51 => split_quaternion::split_quaternion_to_matrix(a).map(|v| v.to_vec()),
+                52 => split_quaternion::split_quaternion_from_matrix(a).map(|v| v.to_vec()),
+                _ => split_quaternion::split_quaternion_kind(a).map(|v| vec![f64::from(v)]),
+            };
+            let field = if function == 52 { "m" } else { "q" };
+            return result.map_err(|e| Fault::Core(capi::fault_of(&e,&[&[field]])));
+        }
+        let a = input.array::<2>()?; input.end()?;
+        let result = match function {
+            45 => split_complex::split_polar(a),
+            46 => split_complex::to_null_basis(a),
+            47 => split_complex::from_null_basis(a),
+            48 => split_complex::split_sqrt(a),
+            49 => split_complex::split_sin(a),
+            50 => split_complex::split_cos(a),
+            _ => return Err(Fault::BadCall("unknown split function")),
+        };
+        let field = if function == 47 { "p" } else { "z" };
+        return result.map(|v| v.to_vec()).map_err(|e| Fault::Core(capi::fault_of(&e,&[&[field]])));
+    }
+    let sig = input.signature()?;
+    if (40..=44).contains(&function) {
+        input.end()?;
+        let value = match function {
+            40 => properties::is_commutative(&sig),
+            41 => properties::is_associative(&sig),
+            42 => properties::is_alternative(&sig),
+            43 => properties::is_flexible(&sig),
+            _ => properties::is_composition(&sig),
+        };
+        return Ok(vec![f64::from(value)]);
+    }
+    if function == 38 {
+        let capacity = input.number()?; input.end()?;
+        if capacity > (MAX_VALUES-1)/6 { return Err(Fault::BadCall("result list too long")); }
+        let mut pairs = vec![[0;6];capacity];
+        let total = matrix::two_term_zero_divisors(&sig,&mut pairs);
+        let mut out = vec![f64::from(u32::try_from(total).map_err(|_| Fault::BadCall("count too large"))?)];
+        out.extend(pairs.iter().take(total).flatten().map(|&v| f64::from(v)));
+        return Ok(out);
+    }
+    let a = if matches!(function,30|39) { input.slice()? } else { input.take(sig.dim())? };
+    if a.len() != sig.dim() { return Err(Fault::BadCall("wrong argument count")); }
+    if function == 39 {
+        let b = input.take(sig.dim())?; input.end()?;
+        return matrix::is_zero_divisor_pair(&sig,a,b).map(|v| vec![f64::from(v)]).map_err(core_fault);
+    }
+    let power = if function == 30 { *input.array::<1>()?.first().ok_or(Fault::BadCall("missing power"))? } else { 0.0 };
+    input.end()?;
+    let mut out = vec![0.0; if matches!(function,35|36) { sig.dim()*sig.dim() } else { sig.dim() }];
+    match function {
+        28 => exp_log::exp(&sig,a,&mut out),
+        29 => exp_log::ln(&sig,a,&mut out),
+        30 => exp_log::powf(&sig,a,power,&mut out),
+        31 => exp_log::sin(&sig,a,&mut out),
+        32 => exp_log::cos(&sig,a,&mut out),
+        33 => exp_log::sinh(&sig,a,&mut out),
+        34 => exp_log::cosh(&sig,a,&mut out),
+        35 => matrix::left_mul_matrix(&sig,a,&mut out),
+        36 => matrix::right_mul_matrix(&sig,a,&mut out),
+        _ => return Err(Fault::BadCall("unknown element function")),
+    }.map_err(|e| Fault::Core(capi::fault_of(&e,&[&["sig","gammas"],&[],&["a"],&[],&["p"]])))?;
     Ok(out)
 }
 #[rustfmt::skip]
@@ -180,7 +268,7 @@ access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::t
 #[rustfmt::skip]
 access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
 #[rustfmt::skip]
-access!(rm_algebras_wasm_function_count,"Number of names, including part 2 reservations.",|_: &State| 55);
+access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 55);
 /// Address of the NUL-terminated C export name, or zero for an unknown number.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
