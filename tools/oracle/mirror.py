@@ -138,7 +138,12 @@ def dual_m(
             h = ft(one / np.cosh(a))
         out = [np.tanh(a), ft(b * ft(h * h))]
     elif name == "dual_atan":
-        out = _dual_atan(ft, a, b, one)
+        if abs(a) <= 1:
+            d = ft(one / ft(one + ft(a * a)))
+        else:
+            s = ft(one / a)
+            d = ft(ft(s * s) / ft(one + ft(s * s)))
+        out = [np.arctan(a), ft(b * d)]
     else:
         out = _dual_positive(ft, name, a, b, p)
     return out if out is not None and _fin(out) else None
@@ -160,14 +165,4 @@ def _dual_positive(
         out = [v, ft(b * ft(ft(p) * ft(v / a)))]
     else:
         raise ValueError(name)
-    return out if _fin(out) else None
-
-
-def _dual_atan(ft: FloatType, a: Float, b: Float, one: Float) -> list[Float]:
-    """Mirror dual_atan with the stable derivative for large real parts."""
-    if abs(a) <= 1:
-        d = ft(one / ft(one + ft(a * a)))
-    else:
-        s = ft(one / a)
-        d = ft(ft(s * s) / ft(one + ft(s * s)))
-    return [np.arctan(a), ft(b * d)]
+    return out
