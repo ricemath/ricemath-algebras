@@ -245,7 +245,6 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     return out
 
 
-
 async def ruff_output(cmd: list[str], root: pathlib.Path) -> tuple[str, str]:
     """Capture Ruff output with an argument vector and no command shell."""
     process = await asyncio.create_subprocess_exec(
