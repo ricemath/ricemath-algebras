@@ -74,20 +74,10 @@ __END__
 
 Fixture - the fixture reader and the tolerance checks of the Perl tests
 
-=head1 DESCRIPTION
-
-Reads a file of F<tests/fixtures>: C<#> lines are skipped, the first other line
-names the columns, fields are tab separated.
-
 =head1 FUNCTIONS
 
-=head2 read_table, rows_of, num
+=head2 read_table, rows_of, num, within_bound, close_to, eps
 
-The rows as hash refs, the rows of one function, and a number field (C<->
-is undef; C<nan> and C<inf> parse).
-
-=head2 within_bound, close_to, eps
-
-The tolerance checks of F<tests/common/mod.rs>.
+Read a fixture file as hash refs, and the tolerance checks of F<tests/common/mod.rs>.
 
 =cut

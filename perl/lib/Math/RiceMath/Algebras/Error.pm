@@ -69,22 +69,14 @@ Math::RiceMath::Algebras::Error - the error classes of every function
 
 =head1 DESCRIPTION
 
-The base class has C<kind>, C<message> and C<reason>; an object stringifies to
-the text of the Rust C<Display>. The subclasses C<InvalidInput> (also C<name>)
-and C<NoValue> are the Rust variants.
+An error object stringifies to the text of the Rust C<Display>. The subclasses
+C<InvalidInput> and C<NoValue> are the Rust variants.
 
 =head1 FUNCTIONS
 
-=head2 throw
+=head2 throw, invalid, no_value, fit
 
-Throws the object, or makes one from the fields and throws it.
-
-=head2 invalid( $name, $reason ), no_value( $reason )
-
-Return an C<InvalidInput> or a C<NoValue> error.
-
-=head2 fit( $value )
-
-Returns C<$value>, or throws C<NoValue> when it is undefined (an overflow).
+Throw an object; make an C<InvalidInput> or C<NoValue>; throw C<NoValue> for an
+undefined (overflow) value.
 
 =cut
