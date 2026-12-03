@@ -7,3 +7,4 @@ The focused command harness now passes and bash syntax validation passes. The fu
 Standard Rust tests and all 59 doctests pass; the generated validation report matches its committed file. The no_std suite is progressing without failures; next verify the Go stages and final gate exit.
 The no_std tests, doctests, and documentation checks pass. The microcontroller target is unavailable and is explicitly skipped; the gate has reached Go checks, including the previously failing lint invocation.
 The first gate run stopped because staticcheck's default cache is on a read-only filesystem. Rerunning with XDG_CACHE_HOME under target/ supplies a writable build cache without changing repository settings or lint policy.
+- 2026-12-03T06:14:44Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-49ba07b24d8a4028abcee6aa38e8c87b.md, tools/gate.sh.
