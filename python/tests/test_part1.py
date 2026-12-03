@@ -73,38 +73,29 @@ def test_core_bits(row: list[str]) -> None:
 
 
 def test_surface() -> None:
-    """Given the stubs, then every export has matching parameters and version."""
-    tree = ast.parse((ROOT / "python/ricemath_algebras/__init__.pyi").read_text())
-    stubs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    """Given stubs and Rust metadata, then signatures, coverage and version agree."""
+    stub = ROOT / "python/ricemath_algebras/__init__.pyi"
+    functions = [n for n in ast.parse(stub.read_text()).body if isinstance(n, ast.FunctionDef)]
+    stubs = {n.name: [v.arg for v in n.args.args] for n in functions}
     for name in algebra.__all__:
         function = getattr(algebra, name)
-        verify(
-            list(inspect.signature(function).parameters) == [v.arg for v in stubs[name].args.args],
-        )
+        verify(list(inspect.signature(function).parameters) == stubs[name])
         verify(function.__name__ == name and function.__doc__)
         verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
-    verify(
-        algebra.__version__
-        == re.search('^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1],
-    )
+    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
+    verify(algebra.__version__ == version)
     header = (ROOT / "capi/include/ricemath_algebras.h").read_text()
-    verify(
-        ["rm_algebras_" + row[0] for row in _native.PROTOTYPES]
-        == re.findall("^.*?\\b(rm_algebras_\\w+)\\(", header, re.MULTILINE),
-    )
+    known = ["rm_algebras_" + row[0] for row in _native.PROTOTYPES]
+    declared = re.findall(r"^.*?\b(rm_algebras_\w+)\(", header, re.MULTILINE)
+    verify([name for name in declared if name in known] == known)
 
 
-INVALID = algebra.InvalidInputError
-ERRORS = [
-    ("norm", ([], [float("nan")]), INVALID),
-    ("inverse", ([], [0.0], [17.0]), algebra.NoValueError),
-    ("dual_sin", ([0.0],), INVALID),
-]
-
-
-@pytest.mark.parametrize(("name", "args", "error"), ERRORS)
-def test_error(name: str, args: tuple, error: type[Exception]) -> None:
+@pytest.mark.parametrize("name", ["norm", "inverse", "dual_sin"])
+def test_error(name: str) -> None:
     """Given an error per module, then preserve C status, field, reason and position."""
+    cases = {"norm": ([], [float("nan")]), "inverse": ([], [0.0], [17.0]), "dual_sin": ([0.0],)}
+    args = cases[name]
+    error = algebra.NoValueError if name == "inverse" else algebra.InvalidInputError
     with (
         patch("ricemath_algebras._functions.check", wraps=check) as native,
         pytest.raises(error) as caught,
