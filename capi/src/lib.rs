@@ -6,7 +6,9 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::{CStr, c_char};
-use ricemath_algebras::{Error, Signature, cd, division, dual, exp_log, matrix};
+use ricemath_algebras::{
+    Error, Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion,
+};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -456,6 +458,63 @@ export!("Tests a nonzero ordered zero-divisor pair exactly; out receives `int32_
     let value = matrix::is_zero_divisor_pair(&sig, a, b)?;
     // SAFETY: `out` is not null and valid for one write.
     unsafe { put(out, i32::from(value)) };
+    Ok(())
+});
+
+macro_rules! property_fn {
+    ($doc:literal, $name:ident, $f:path) => {
+        export!($doc, $name, (sig: in_i8s, sig_len: len, out: out_i32), {
+            // SAFETY: `sig` is not null and valid for `sig_len` reads (the caller's promise).
+            let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+            let s = Signature::new(g)?;
+            // SAFETY: `out` is not null and valid for one write (the caller's promise).
+            unsafe { put(out, i32::from($f(&s))) };
+            Ok(())
+        });
+    };
+}
+
+property_fn!("Tests commutativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_commutative, properties::is_commutative);
+property_fn!("Tests associativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_associative, properties::is_associative);
+property_fn!("Tests alternativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_alternative, properties::is_alternative);
+property_fn!("Tests flexibility of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_flexible, properties::is_flexible);
+property_fn!("Tests the composition property of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_composition, properties::is_composition);
+
+/// A function of a fixed array of `$n` doubles to a fixed array of `$n` doubles.
+macro_rules! array_fn {
+    ($doc:literal, $name:ident, $f:path, $n:literal, $arg:ident) => {
+        export!($doc, $name, ($arg: in_f64s, out: out_f64s), {
+            // SAFETY: the input is not null and valid for the documented count of doubles.
+            let x = unsafe { $arg.cast::<[f64; $n]>().read() };
+            let value = $f(&x)?;
+            // SAFETY: `out` is not null and valid for the documented count of doubles.
+            unsafe { put(out.cast::<[f64; $n]>(), value) };
+            Ok(())
+        });
+    };
+}
+
+array_fn!("Hyperbolic polar form `[rho, phi]` (unitless) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_polar, split_complex::split_polar::<f64>, 2, z);
+array_fn!("Null-basis coordinates (unitless) of `z`; `z` and out hold exactly two doubles.", rm_algebras_to_null_basis, split_complex::to_null_basis::<f64>, 2, z);
+array_fn!("Split-complex number (unitless) of null-basis coordinates `p`; `p` and out hold exactly two doubles.", rm_algebras_from_null_basis, split_complex::from_null_basis::<f64>, 2, p);
+array_fn!("Split-complex square root (unitless) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_sqrt, split_complex::split_sqrt::<f64>, 2, z);
+array_fn!("Split-complex sine (radians) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_sin, split_complex::split_sin::<f64>, 2, z);
+array_fn!("Split-complex cosine (radians) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_cos, split_complex::split_cos::<f64>, 2, z);
+array_fn!("Matrix entries (row-major, unitless) of split quaternion `q`; `q` and out hold exactly four doubles.", rm_algebras_split_quaternion_to_matrix, split_quaternion::split_quaternion_to_matrix::<f64>, 4, q);
+array_fn!("Split quaternion (unitless) of matrix entries `m` (row-major); `m` and out hold exactly four doubles.", rm_algebras_split_quaternion_from_matrix, split_quaternion::split_quaternion_from_matrix::<f64>, 4, m);
+
+export!("Split-complex number (unitless) from polar `rho` and `phi`; out holds exactly two doubles.", rm_algebras_split_from_polar, (rho: f64, phi: f64, out: out_f64s), {
+    let value = split_complex::split_from_polar(rho, phi)?;
+    // SAFETY: `out` is not null and valid for two doubles, as documented.
+    unsafe { put(out.cast::<[f64; 2]>(), value) };
+    Ok(())
+});
+export!("The kind (`int8_t`, unitless) of split quaternion `q`; `q` holds exactly four doubles.", rm_algebras_split_quaternion_kind, (q: in_f64s, out: out_i8), {
+    // SAFETY: `q` is not null and valid for four doubles, as documented.
+    let q = unsafe { q.cast::<[f64; 4]>().read() };
+    let kind = split_quaternion::split_quaternion_kind(&q)?;
+    // SAFETY: `out` is not null and valid for one write.
+    unsafe { put(out, kind) };
     Ok(())
 });
 
