@@ -9,13 +9,10 @@ pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
 /// C export names in stable function-number order, including part 2 reservations.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 55] = [
-    c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator",
-    c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos", c"rm_algebras_dual_tan", c"rm_algebras_dual_sinh",
-    c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh",
-    c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p", c"rm_algebras_exp", c"rm_algebras_ln", c"rm_algebras_powf", c"rm_algebras_sin",
-    c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair",
-    c"rm_algebras_is_commutative", c"rm_algebras_is_associative", c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition", c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis",
-    c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
+    c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos",
+    c"rm_algebras_dual_tan", c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh", c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p",
+    c"rm_algebras_exp", c"rm_algebras_ln", c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair", c"rm_algebras_is_commutative", c"rm_algebras_is_associative",
+    c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition", c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis", c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
 ];
 /// A malformed call or an unchanged C-library fault.
 #[derive(Clone, Copy, Debug)]
