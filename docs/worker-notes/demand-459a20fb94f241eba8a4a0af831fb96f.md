@@ -12,3 +12,4 @@ Focused tests pass after restoration: 2 passed, harness 8.01s. Full gate running
 Gate reached workspace tests after lint checks; replay covers 3952 input rows, no skips. Waiting for complete gate result.
 Workspace suite passed, including new replay/thread tests in 7.51s. no_std tests, docs and microcontroller build passed; gate now checks Go and Perl.
 Gate stopped at Go staticcheck: default cache path is read-only. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no source changes needed.
+Session-base scope verified against d3fcb2bec67d114c978bf7144fd451041b0411fb: only capi/tests/replay.rs and required worker notes. Production C source restored; dependency-head tool/fixture differences predate this session. Gate rerun in progress.
