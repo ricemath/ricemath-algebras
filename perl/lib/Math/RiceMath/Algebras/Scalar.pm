@@ -21,13 +21,11 @@ my %CONSTANT = (
     i64 => { mantissa_digits => 63 },
     f32 => {
         half => 0.5, two => 2.0, epsilon => 2**-23, mantissa_digits => 24,
-        max  => ( 2 - 2**-23 ) * 2**127, min_positive => 2**-126,
-        pi   => unpack( 'f', pack 'f', $PI ),
+        max  => ( 2 - 2**-23 ) * 2**127, min_positive => 2**-126, pi => unpack( 'f', pack 'f', $PI ),
     },
     f64 => {
         half => 0.5, two => 2.0, epsilon => 2**-52, mantissa_digits => 53,
-        max  => 1.7976931348623157e308, min_positive => 2.2250738585072014e-308,
-        pi   => $PI,
+        max  => 1.7976931348623157e308, min_positive => 2.2250738585072014e-308, pi => $PI,
     },
 );
 
@@ -74,18 +72,15 @@ sub zero { return $_[0]->{zero} }
 sub one  { return $_[0]->{one} }
 
 sub constant {
-    my ( $self, $name ) = @_;
-    return $CONSTANT{ $self->{kind} }{$name} // invalid( 'name', 'there is no such constant for this kind' )->throw;
+    return $CONSTANT{ $_[0]->{kind} }{ $_[1] } // invalid( 'name', 'there is no such constant for this kind' )->throw;
 }
 
-# The value rounded to the kind (f32: the nearest binary32 value).
 sub from_f64  { return $_[0]->{kind} eq 'f32' ? unpack( 'f', pack 'f', $_[1] ) : 0.0 + $_[1] }
 sub to_f64    { return 0.0 + $_[1] }
 sub is_finite { return ( $_[1] - $_[1] ) == 0 ? 1 : 0 }
 sub is_valid  { return $_[0]->{kind} eq 'i64' ? 1 : $_[0]->is_finite( $_[1] ) }
 sub from_sign { return $_[0]->{kind} eq 'i64' ? $_[1] : 0.0 + $_[1] }
 
-# The integer result as a Perl integer, or undef when it does not fit i64.
 sub _int_result { return ( $_[0] < $I64_MIN || $_[0] > $I64_MAX ) ? undef : 0 + $_[0]->bstr }
 
 sub _checked {
@@ -97,9 +92,9 @@ sub _checked {
     return $self->is_finite($r) ? $r : undef;
 }
 
-sub checked_add { return $_[0]->_checked( 'add', $_[1], $_[2] ) }
-sub checked_sub { return $_[0]->_checked( 'sub', $_[1], $_[2] ) }
-sub checked_mul { return $_[0]->_checked( 'mul', $_[1], $_[2] ) }
+sub checked_add { return $_[0]->_checked( 'add', @_[ 1, 2 ] ) }
+sub checked_sub { return $_[0]->_checked( 'sub', @_[ 1, 2 ] ) }
+sub checked_mul { return $_[0]->_checked( 'mul', @_[ 1, 2 ] ) }
 
 sub checked_neg {
     my ( $self, $v ) = @_;

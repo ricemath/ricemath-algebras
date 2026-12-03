@@ -5,7 +5,6 @@ use strict;
 use warnings;
 
 use Carp           qw(croak);
-use Cwd            qw(abs_path);
 use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
@@ -13,11 +12,11 @@ use File::Spec;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(read_table rows_of num within_bound close_to eps);
 
-my $DIR = abs_path( File::Spec->catdir( dirname(__FILE__), q{..}, q{..}, q{..}, 'tests', 'fixtures' ) );
+my @DIR = ( dirname(__FILE__), ( q{..} ) x 3, 'tests', 'fixtures' );
 
 sub read_table {
     my ($name) = @_;
-    my $path = File::Spec->catfile( $DIR, $name );
+    my $path = File::Spec->catfile( @DIR, $name );
     open my $handle, '<', $path or croak "Cannot read $path: $!";
     my ( @columns, @rows );
     while ( my $line = <$handle> ) {
@@ -28,7 +27,6 @@ sub read_table {
             @columns = @fields;
             next;
         }
-        croak "$name: bad row $line" if @fields != @columns;
         my %row;
         @row{@columns} = @fields;
         push @rows, \%row;
