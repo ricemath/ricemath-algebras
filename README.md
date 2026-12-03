@@ -146,6 +146,10 @@ These are fixture measurements. See [examples/validation_report.rs](examples/val
 
 The unpublished `capi/` library provides 55 numeric and property functions plus three utility functions through a C99 header, with static and shared builds. See [docs/c-api.md](docs/c-api.md) for build and link commands, error details and a gate-checked example.
 
+## Python
+
+The unpublished `python/ricemath_algebras` package uses standard-library `ctypes` to call the C library. No wheel is published. See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+
 ## Citations and licence
 
 The records in [spec/](spec/) cite R. D. Schafer, *An Introduction to Nonassociative Algebras*, and J. C. Baez, *The Octonions*, *Bulletin of the AMS* (2002).

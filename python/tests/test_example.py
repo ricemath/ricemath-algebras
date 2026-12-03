@@ -33,9 +33,8 @@ def test_example_output() -> None:
     expected = expected_output(document, "python/examples/example.py")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     verify(expected == expected_output(c_document, "capi/examples/example.c"))
-    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     completed = subprocess.run(
-        command,
+        [sys.executable, "python/examples/example.py"],
         check=True,
         capture_output=True,
         text=True,
