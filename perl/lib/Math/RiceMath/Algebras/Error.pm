@@ -10,7 +10,7 @@ use overload
     fallback => 1;
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = qw(invalid no_value overflow fit);
+our @EXPORT_OK = qw(invalid no_value fit);
 
 sub new {
     my ( $class, %fields ) = @_;
@@ -48,22 +48,15 @@ sub message { return "no value: $_[0]->{reason}" }
 package Math::RiceMath::Algebras::Error;
 
 sub invalid {
-    my ( $name, $reason ) = @_;
-    return Math::RiceMath::Algebras::Error::InvalidInput->new( name => $name, reason => $reason );
+    return Math::RiceMath::Algebras::Error::InvalidInput->new( name => $_[0], reason => $_[1] );
 }
 
-sub no_value {
-    my ($reason) = @_;
-    return Math::RiceMath::Algebras::Error::NoValue->new( reason => $reason );
-}
-
-sub overflow {
-    return no_value('the result or an intermediate value does not fit the scalar type');
-}
+sub no_value { return Math::RiceMath::Algebras::Error::NoValue->new( reason => $_[0] ) }
 
 sub fit {
     my ($value) = @_;
-    return defined $value ? $value : overflow()->throw;
+    return $value if defined $value;
+    return no_value('the result or an intermediate value does not fit the scalar type')->throw;
 }
 
 1;
@@ -74,18 +67,11 @@ __END__
 
 Math::RiceMath::Algebras::Error - the error classes of every function
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Algebras::Error qw(invalid no_value);
-    invalid( 'x', 'a coefficient is NaN or infinite' )->throw;
-
 =head1 DESCRIPTION
 
-The base class has the methods C<kind>, C<message> and C<reason>. The message is
-the text of the Rust C<Display> of C<Error>. There is one subclass for each Rust
-variant: C<Math::RiceMath::Algebras::Error::InvalidInput> (also C<name>) and
-C<Math::RiceMath::Algebras::Error::NoValue>. An error object stringifies to its
-message.
+The base class has C<kind>, C<message> and C<reason>; an object stringifies to
+the text of the Rust C<Display>. The subclasses C<InvalidInput> (also C<name>)
+and C<NoValue> are the Rust variants.
 
 =head1 FUNCTIONS
 
@@ -93,20 +79,12 @@ message.
 
 Throws the object, or makes one from the fields and throws it.
 
-=head2 invalid( $name, $reason )
+=head2 invalid( $name, $reason ), no_value( $reason )
 
-Returns an C<InvalidInput> error for the argument C<$name>.
-
-=head2 no_value( $reason )
-
-Returns a C<NoValue> error.
-
-=head2 overflow
-
-Returns the C<NoValue> error of a value that does not fit the scalar type.
+Return an C<InvalidInput> or a C<NoValue> error.
 
 =head2 fit( $value )
 
-Returns C<$value>, or throws C<overflow> when it is undefined.
+Returns C<$value>, or throws C<NoValue> when it is undefined (an overflow).
 
 =cut
