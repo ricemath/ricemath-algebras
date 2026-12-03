@@ -16,3 +16,4 @@ Session-base scope verified against d3fcb2bec67d114c978bf7144fd451041b0411fb: on
 Gate rerun again passed Rust workspace, no_std, docs and target build; writable-cache Go lint checks now running. New suite took 9.65s under gate load.
 Go staticcheck and golangci-lint passed with writable caches (0 issues). Gate is running Go race tests and benchmarks; no implementation changes since focused pass.
 Go race tests and benchmark run passed. Gate is cross-building supported Go targets before Perl and final C checks.
+Cross-build stage still running with a fresh writable cache; no gate errors. Waiting for declared gate to finish.
