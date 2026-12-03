@@ -310,8 +310,10 @@ def self_test() -> list[str]:
     samples = [
         ('#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused_imports))]',
          ["expect", "allow"]),
-        ('#![cfg_attr(test, cfg_attr(unix, expect(dead_code, reason = "unbalanced (")), '
-         + 'expect(unused_imports, reason = "x"))]', ["expect", "expect"]),
+        (
+            '#![cfg_attr(test, cfg_attr(unix, expect(x, reason = "(")), expect(y, reason = "x"))]',
+            ["expect", "expect"],
+        ),
         ('#[doc = "#[allow(dead_code)]"]', []),
     ]
     for sample, expected in samples:
