@@ -6,7 +6,7 @@
 |---|---|
 | 1: module, CD, division, dual (28 calls) | Implemented |
 | 2: remaining 27 calls | Implemented |
-| 3: JavaScript wrapper | Planned |
+| 3: JavaScript wrapper | done |
 | 4: types and fixture replay gate | Planned |
 | 5: wrapper guide and example | Planned |
 
