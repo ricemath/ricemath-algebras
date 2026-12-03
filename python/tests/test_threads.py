@@ -8,7 +8,16 @@ from time import monotonic
 from unittest import TestCase
 
 import ricemath_algebras as algebra
-from test_replay import CAUGHT, TABLE, Line, bits, decode, flatten, read_lines, results_text
+from test_replay import (
+    CAUGHT,
+    TABLE,
+    Line,
+    bits,
+    decode,
+    flatten,
+    read_lines,
+    results_text,
+)
 
 verify = TestCase().assertTrue
 LIMIT_SECONDS = 20
