@@ -7,3 +7,5 @@ Go lint passed with zero issues; all eight named Go sites were already clear. Ma
 Focused Ruff, lint-standard, and fixture integrity checks pass. RNG regression confirms identical initial/final states and 384 draws for each of 200 seeds; the generator was not run. Next: the full gate.
 The full gate has passed workspace Clippy and lint-standard checks; it is continuing through language checks and fixture replays. Public API files, arithmetic functions, and all fixture TSV files were left unchanged.
 Workspace tests are replaying fixtures successfully so far, including cd exact/f32/f64 rows. No additional code changes were needed after focused verification; the gate continues.
+Workspace Rust/C/Wasm tests and documentation tests passed; C fixture replay and validation-report comparison passed. The no_std suite is passing so far, and fixture TSV hashes still match the original manifest exactly.
+The first gate stopped at Go staticcheck because its default cache directory is read-only. Earlier stages, including no_std tests, docs, and the microcontroller build, passed. Rerunning with XDG_CACHE_HOME under /tmp; no source/configuration changes are needed.
