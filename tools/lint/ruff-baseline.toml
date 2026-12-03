@@ -2,4 +2,3 @@ extend = "ruff.toml"
 
 # Lint standard v1 baseline of the Python files (it only shrinks).
 [lint.extend-per-file-ignores]
-"tools/oracle/formulas.py" = ["S311"]
