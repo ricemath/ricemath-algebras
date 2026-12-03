@@ -195,6 +195,8 @@ access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.
 #[rustfmt::skip]
 mod tests {
     use super::*;
+    type ElementFn = fn(&Signature,&[f64],&mut [f64])->Result<(),ricemath_algebras::Error>;
+    type PairFn = fn(&[f64;2])->Result<[f64;2],ricemath_algebras::Error>;
     fn check(id: u32, args: &[f64], want: &[f64]) {
         let mut out = vec![99.0]; assert!(call(id, args, &mut out).is_ok());
         assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
@@ -227,11 +229,13 @@ mod tests {
     fn given_part_two_calls_when_dispatched_then_core_bits() {
         use ricemath_algebras::{exp_log as e, matrix as m, properties as p, split_complex as z, split_quaternion as q};
         let sig = Signature::COMPLEX; let a = [2.0,0.25]; let wire = [1.0,-1.0,2.0,0.25];
-        for (id,f) in [(28,e::exp::<f64> as fn(&Signature,&[f64],&mut [f64])->_), (29,e::ln), (31,e::sin), (32,e::cos), (33,e::sinh), (34,e::cosh)] {
+        let functions: [(u32, ElementFn);6] = [(28,e::exp), (29,e::ln), (31,e::sin), (32,e::cos), (33,e::sinh), (34,e::cosh)];
+        for (id,f) in functions {
             let mut out = [0.0;2]; f(&sig,&a,&mut out).unwrap(); check(id,&wire,&out);
         }
         let mut out = [0.0;2]; e::powf(&sig,&a,1.5,&mut out).unwrap(); check(30,&[1.0,-1.0,2.0,2.0,0.25,1.5],&out);
-        for (id,f) in [(35,m::left_mul_matrix::<f64> as fn(&Signature,&[f64],&mut [f64])->_), (36,m::right_mul_matrix)] {
+        let functions: [(u32, ElementFn);2] = [(35,m::left_mul_matrix), (36,m::right_mul_matrix)];
+        for (id,f) in functions {
             let mut out = [0.0;4]; f(&sig,&a,&mut out).unwrap(); check(id,&wire,&out);
         }
         let u = [1.0,2.0,3.0,4.0,5.0,6.0,7.0]; let v = u.map(|x| x/2.0+1.0);
@@ -246,10 +250,12 @@ mod tests {
         check(39,&[1.0,1.0,2.0,1.0,1.0,1.0,-1.0],&[f64::from(m::is_zero_divisor_pair(&Signature::SPLIT_COMPLEX,&a,&b).unwrap())]);
         for sig in [Signature::REAL,Signature::COMPLEX,Signature::QUATERNION,Signature::OCTONION,Signature::SEDENION] {
             let mut wire = vec![f64::from(u32::try_from(sig.levels()).unwrap())]; wire.extend(sig.gammas().iter().map(|&g| f64::from(g)));
-            for (id,f) in [(40,p::is_commutative as fn(&Signature)->bool),(41,p::is_associative),(42,p::is_alternative),(43,p::is_flexible),(44,p::is_composition)] { check(id,&wire,&[f64::from(f(&sig))]); }
+            let functions: [(u32, fn(&Signature)->bool);5] = [(40,p::is_commutative),(41,p::is_associative),(42,p::is_alternative),(43,p::is_flexible),(44,p::is_composition)];
+            for (id,f) in functions { check(id,&wire,&[f64::from(f(&sig))]); }
         }
         let a = [2.0,0.25];
-        for (id,f) in [(45,z::split_polar::<f64> as fn(&[f64;2])->_),(46,z::to_null_basis),(47,z::from_null_basis),(48,z::split_sqrt),(49,z::split_sin),(50,z::split_cos)] { check(id,&a,&f(&a).unwrap()); }
+        let functions: [(u32, PairFn);6] = [(45,z::split_polar),(46,z::to_null_basis),(47,z::from_null_basis),(48,z::split_sqrt),(49,z::split_sin),(50,z::split_cos)];
+        for (id,f) in functions { check(id,&a,&f(&a).unwrap()); }
         check(53,&a,&z::split_from_polar(2.0,0.25).unwrap());
         let a = [2.0,0.25,0.5,0.75];
         check(51,&a,&q::split_quaternion_to_matrix(&a).unwrap()); check(52,&a,&q::split_quaternion_from_matrix(&a).unwrap());
