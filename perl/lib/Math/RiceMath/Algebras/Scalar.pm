@@ -29,7 +29,6 @@ my %CONSTANT = (
     },
 );
 
-# The elementary functions of the trait Float (the libm functions of the Rust crate).
 my %ELEMENTARY = (
     abs  => sub { return abs $_[0] },
     sqrt => sub { return sqrt $_[0] },
@@ -46,11 +45,7 @@ my %ELEMENTARY = (
     scale2 => sub { return POSIX::ldexp( $_[0], $_[1] ) },
 );
 
-my %BIG = (
-    add => sub { return $_[0]->copy->badd( $_[1] ) },
-    sub => sub { return $_[0]->copy->bsub( $_[1] ) },
-    mul => sub { return $_[0]->copy->bmul( $_[1] ) },
-);
+my %BIG = ( add => 'badd', sub => 'bsub', mul => 'bmul' );
 my %FLOAT = (
     add => sub { return $_[0] + $_[1] },
     sub => sub { return $_[0] - $_[1] },
@@ -84,9 +79,8 @@ sub _int_result { return ( $_[0] < $I64_MIN || $_[0] > $I64_MAX ) ? undef : 0 + 
 
 sub _checked {
     my ( $self, $op, $left, $right ) = @_;
-    if ( $self->{kind} eq 'i64' ) {
-        return _int_result( $BIG{$op}->( Math::BigInt->new("$left"), Math::BigInt->new("$right") ) );
-    }
+    my $big = $BIG{$op};
+    return _int_result( Math::BigInt->new("$left")->$big( Math::BigInt->new("$right") ) ) if $self->{kind} eq 'i64';
     my $r = $self->from_f64( $FLOAT{$op}->( $left, $right ) );
     return $self->is_finite($r) ? $r : undef;
 }
@@ -100,16 +94,11 @@ sub checked_neg {
     return $self->{kind} eq 'i64' ? _int_result( Math::BigInt->new("$v")->bneg ) : -$v;
 }
 
-# A result or an overflow error (NoValue) as in the Rust functions.
 sub add  { return fit( $_[0]->checked_add( $_[1], $_[2] ) ) }
 sub sub_ { return fit( $_[0]->checked_sub( $_[1], $_[2] ) ) }
 sub mul  { return fit( $_[0]->checked_mul( $_[1], $_[2] ) ) }
 
-# The binary exponent e of a finite nonzero value: 2^e <= |v| < 2^(e+1).
-sub exponent {
-    my ( undef, $e ) = POSIX::frexp( $_[1] );
-    return $e - 1;
-}
+sub exponent { return ( POSIX::frexp( $_[1] ) )[1] - 1 }
 
 sub elementary {
     my ( $self, $name, @args ) = @_;
