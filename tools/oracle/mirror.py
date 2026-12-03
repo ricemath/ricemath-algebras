@@ -139,7 +139,16 @@ def dual_m(
         out = [np.tanh(a), ft(b * ft(h * h))]
     elif name == "dual_atan":
         out = _dual_atan(ft, a, b, one)
-    elif name == "dual_sqrt":
+    else:
+        out = _dual_positive(ft, name, a, b, p)
+    return out if out is not None and _fin(out) else None
+
+
+def _dual_positive(
+    ft: FloatType, name: str, a: Float, b: Float, p: Number | None
+) -> list[Float] | None:
+    """Mirror dual functions whose real input must be positive."""
+    if name == "dual_sqrt":
         if a <= 0:
             return None
         s = np.sqrt(a)
