@@ -28,7 +28,7 @@ ROWS = [
 ]
 
 
-def verify(condition: bool) -> None:
+def verify(condition: object) -> None:
     """Fail a contract check without a removable Python assert statement."""
     if not condition:
         pytest.fail("Contract comparison failed")
@@ -66,11 +66,13 @@ def test_core_bits(row: list[str]) -> None:
         result = (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[6].split(",")]
     # f32 rows compare with struct.pack('<f', v); other rows compare binary64.
-    precision = "<f" if "f32" in row[1] else "<d"
+    precision = "<d"
     verify(
         [struct.pack(precision, v) for v in result]
         == [struct.pack(precision, v) for v in expected],
     )
+    if "f32" in row[1] and all(abs(v) <= 3.4028234663852886e38 for v in expected):
+        verify([struct.pack("<f", v) for v in result] == [struct.pack("<f", v) for v in expected])
 
 
 def test_surface() -> None:
