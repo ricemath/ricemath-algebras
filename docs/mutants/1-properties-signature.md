@@ -6,7 +6,7 @@ same expressions in the current source. Production code is unchanged.
 | Location | Mutation | Why equivalent |
 | --- | --- | --- |
 | `properties.rs:148`, `is_alternative` (original 130) | `||` to `&&` | Flexibility gives `A(k,i,j) = -A(j,i,k)`, so the two tested sums are negatives and are nonzero together. |
-| `properties.rs:179`, `is_flexible` (original 156) | Return `true` | Every supported Cayley-Dickson signature is flexible, including degenerate signatures, so the function already returns true for every constructible input. |
+| `properties.rs:180`, `is_flexible` (original 156) | Return `true` | Every supported Cayley-Dickson signature is flexible, including degenerate signatures, so the function already returns true for every constructible input. |
 | `properties.rs:227`, `is_composition` (original 198) | `i + 1` to `i * 1` | The only added iteration has `i2 = i`, which forces `j2 = j` and fails the strict `j < j2` guard. |
 | `properties.rs:231`, `is_composition` (original 202) | `<` to `<=` | Since `i2 > i`, their XOR is nonzero and `j2 = i ^ i2 ^ j` can never equal `j`. |
 | `properties.rs:231`, `is_composition` (original 202) | `<` to `>` | Reversing the selected pair `j,j2` exchanges the two integer summands without changing their sum or the set of constraints. |
@@ -64,3 +64,6 @@ The full initial command tested 277 mutations: 249 caught, 19 missed, nine
 unviable, zero timeouts. The updated-test rerun uses the same command with
 `--iterate`, reusing the 258 previously caught or unviable results and retesting
 all 19 survivors. No production code changed between these runs.
+The three scalar mutations from the supplied older report were already caught
+by the current checkout's existing tests; the new tests independently catch them
+as well, as confirmed by the targeted nine-mutation run.
