@@ -13,7 +13,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 ricemath-algebras = { path = "..", default-features = false }
-
 ricemath-algebras-capi = { path = "../capi" }
 
 [features]

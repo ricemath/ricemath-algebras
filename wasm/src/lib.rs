@@ -38,64 +38,31 @@ pub enum Fault {
     /// The core error with its C argument positions.
     Core(capi::Fault),
 }
-const PARAMS: &[&[&str]] = &[
-    &["sig", "gammas"],
-    &[],
-    &["a", "x"],
-    &[],
-    &["b", "y"],
-    &[],
-    &["c", "z"],
-];
+#[rustfmt::skip]
+const PARAMS: &[&[&str]] = &[&["sig", "gammas"], &[], &["a", "x"], &[], &["b", "y"], &[], &["c", "z"]];
 fn core_fault(e: ricemath_algebras::Error) -> Fault {
     Fault::Core(capi::fault_of(&e, PARAMS))
 }
+#[rustfmt::skip]
 fn count(value: f64) -> Result<usize, Fault> {
-    value
-        .to_string()
-        .parse::<usize>()
-        .ok()
-        .filter(|n| *n <= MAX_VALUES)
-        .ok_or(Fault::BadCall("invalid integer slot"))
+    value.to_string().parse::<usize>().ok().filter(|n| *n <= MAX_VALUES).ok_or(Fault::BadCall("invalid integer slot"))
 }
 struct Cursor<'a>(&'a [f64]);
+#[rustfmt::skip]
 impl<'a> Cursor<'a> {
     fn take(&mut self, n: usize) -> Result<&'a [f64], Fault> {
-        let head = self
-            .0
-            .get(..n)
-            .ok_or(Fault::BadCall("wrong argument count"))?;
-        self.0 = self
-            .0
-            .get(n..)
-            .ok_or(Fault::BadCall("wrong argument count"))?;
+        let head = self.0.get(..n).ok_or(Fault::BadCall("wrong argument count"))?;
+        self.0 = self.0.get(n..).ok_or(Fault::BadCall("wrong argument count"))?;
         Ok(head)
     }
-    fn number(&mut self) -> Result<usize, Fault> {
-        count(
-            *self
-                .take(1)?
-                .first()
-                .ok_or(Fault::BadCall("missing integer"))?,
-        )
-    }
-    fn slice(&mut self) -> Result<&'a [f64], Fault> {
-        let n = self.number()?;
-        self.take(n)
-    }
-    fn rest(&mut self) -> &'a [f64] {
-        core::mem::take(&mut self.0)
-    }
+    fn number(&mut self) -> Result<usize, Fault> { count(*self.take(1)?.first().ok_or(Fault::BadCall("missing integer"))?) }
+    fn slice(&mut self) -> Result<&'a [f64], Fault> { let n = self.number()?; self.take(n) }
+    fn rest(&mut self) -> &'a [f64] { core::mem::take(&mut self.0) }
     fn signature(&mut self) -> Result<Signature, Fault> {
         let values = self.slice()?;
         let mut gammas = Vec::with_capacity(values.len().min(7));
         for v in values.iter().take(7) {
-            gammas.push(match *v {
-                -1.0 => -1,
-                0.0 => 0,
-                1.0 => 1,
-                _ => 2,
-            });
+            gammas.push(match *v { -1.0 => -1, 0.0 => 0, 1.0 => 1, _ => 2 });
         }
         Signature::new(&gammas).map_err(core_fault)
     }
@@ -105,11 +72,10 @@ impl<'a> Cursor<'a> {
 /// # Errors
 /// Returns `BadCall` for malformed wire arguments or unavailable functions, and `Core`
 /// for the original core error translated through the C library.
+#[rustfmt::skip]
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    if args.len() > MAX_VALUES {
-        return Err(Fault::BadCall("argument list too long"));
-    }
+    if args.len() > MAX_VALUES { return Err(Fault::BadCall("argument list too long")); }
     let value = dispatch(function, &mut Cursor(args))?;
     *out = value;
     Ok(())
@@ -169,18 +135,9 @@ fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     }.map_err(core_fault)?;
     Ok(out)
 }
+#[rustfmt::skip]
 fn zero_detail() -> capi::RmAlgebrasErrorDetail {
-    capi::RmAlgebrasErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
+    capi::RmAlgebrasErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;32], reason: [0;128] }
 }
 struct State {
     args: Vec<f64>,
@@ -196,17 +153,15 @@ impl Default for State {
         }
     }
 }
+#[rustfmt::skip]
 impl State {
     fn run(&mut self, function: u32) -> i32 {
         self.detail = match call(function, &self.args, &mut self.out) {
             Ok(()) => zero_detail(),
             Err(Fault::Core(fault)) => fault.detail(),
             Err(Fault::BadCall(reason)) => {
-                let mut d = zero_detail();
-                d.code = RM_ALGEBRAS_WASM_BAD_CALL;
-                for (slot, byte) in d.reason.iter_mut().take(127).zip(reason.bytes()) {
-                    *slot = core::ffi::c_char::from_ne_bytes([byte]);
-                }
+                let mut d = zero_detail(); d.code = RM_ALGEBRAS_WASM_BAD_CALL;
+                for (slot,byte) in d.reason.iter_mut().take(127).zip(reason.bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); }
                 d
             }
         };
@@ -219,21 +174,13 @@ fn address<T>(ptr: *const T) -> u32 {
 }
 /// Allocates zeroed argument slots; returns their address, or zero for an excessive count.
 #[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub extern "C" fn rm_algebras_wasm_args(count: u32) -> u32 {
     STATE.with(|s| {
-        let mut s = s.borrow_mut();
-        s.out.clear();
-        s.detail = zero_detail();
-        s.args.clear();
-        let Ok(n) = usize::try_from(count) else {
-            return 0;
-        };
-        if n > MAX_VALUES {
-            s.detail.code = RM_ALGEBRAS_WASM_BAD_CALL;
-            return 0;
-        }
-        s.args.resize(n, 0.0);
-        address(s.args.as_ptr())
+        let mut s = s.borrow_mut(); s.out.clear(); s.detail = zero_detail(); s.args.clear();
+        let Ok(n) = usize::try_from(count) else { return 0; };
+        if n > MAX_VALUES { s.detail.code = RM_ALGEBRAS_WASM_BAD_CALL; return 0; }
+        s.args.resize(n,0.0); address(s.args.as_ptr())
     })
 }
 /// Runs the prepared call and returns zero, a C error code, or 100.
