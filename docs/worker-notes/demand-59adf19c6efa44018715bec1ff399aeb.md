@@ -8,3 +8,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerunning
 Rerun passed Rust tests, no_std tests, documentation examples and docs; now running Go analysis with the writable cache.
 Go staticcheck and golangci-lint passed with zero issues using the temporary cache. Gate is running Go race tests; no additional changes.
 Go race tests and benchmarks passed; gate is completing cross-platform builds and remaining language checks.
+Finished: import expansion passes default Ruff and project lint/format checks; all 3311 Python tests passed again in 9.63 seconds. Full gate exited 0 with final line GATE GREEN using writable XDG_CACHE_HOME.
