@@ -536,4 +536,130 @@ mod tests {
         let c = unsafe { rm_algebras_cd_norm(Q.as_ptr(), 2, A.as_ptr(), 4, &raw mut n, null_mut()) };
         assert_eq!(c, 0);
     }
+
+    type Dual = unsafe extern "C" fn(*const f64, usize, *mut f64, usize, *mut Detail) -> i32;
+    type DualCore = fn(&[f64; 2]) -> Result<[f64; 2], Error>;
+
+    fn dual_functions() -> [(&'static str, Dual, DualCore); 15] {
+        [
+            ("dual_sin", rm_algebras_dual_sin, ricemath_algebras::dual::dual_sin::<f64>),
+            ("dual_cos", rm_algebras_dual_cos, ricemath_algebras::dual::dual_cos::<f64>),
+            ("dual_tan", rm_algebras_dual_tan, ricemath_algebras::dual::dual_tan::<f64>),
+            ("dual_sinh", rm_algebras_dual_sinh, ricemath_algebras::dual::dual_sinh::<f64>),
+            ("dual_cosh", rm_algebras_dual_cosh, ricemath_algebras::dual::dual_cosh::<f64>),
+            ("dual_tanh", rm_algebras_dual_tanh, ricemath_algebras::dual::dual_tanh::<f64>),
+            ("dual_atan", rm_algebras_dual_atan, ricemath_algebras::dual::dual_atan::<f64>),
+            ("dual_sqrt", rm_algebras_dual_sqrt, ricemath_algebras::dual::dual_sqrt::<f64>),
+            ("dual_asin", rm_algebras_dual_asin, ricemath_algebras::dual::dual_asin::<f64>),
+            ("dual_acos", rm_algebras_dual_acos, ricemath_algebras::dual::dual_acos::<f64>),
+            ("dual_asinh", rm_algebras_dual_asinh, ricemath_algebras::dual::dual_asinh::<f64>),
+            ("dual_acosh", rm_algebras_dual_acosh, ricemath_algebras::dual::dual_acosh::<f64>),
+            ("dual_atanh", rm_algebras_dual_atanh, ricemath_algebras::dual::dual_atanh::<f64>),
+            ("dual_exp_m1", rm_algebras_dual_exp_m1, ricemath_algebras::dual::dual_exp_m1::<f64>),
+            ("dual_ln_1p", rm_algebras_dual_ln_1p, ricemath_algebras::dual::dual_ln_1p::<f64>),
+        ]
+    }
+
+    fn dual_rows(name: &str) -> impl Iterator<Item = ([f64; 2], f64)> + '_ {
+        include_str!("../../tests/fixtures/values.tsv").lines().filter_map(move |line| {
+            let mut cols = line.split('\t');
+            if cols.next()? != name { return None; }
+            let _case = cols.next()?;
+            let _sig = cols.next()?;
+            let mut args = cols.next()?.split('|');
+            let mut x = args.next()?.split(';').map(|v| v.parse::<f64>().unwrap());
+            Some(([x.next().unwrap(), x.next().unwrap()], args.next().map_or(1.0, |v| v.parse().unwrap())))
+        })
+    }
+
+    fn dual_result(code: i32, out: [f64; 2], detail: Detail, want: Result<[f64; 2], Error>, params: &[&[&str]]) {
+        match want {
+            Ok(value) => {
+                assert_eq!((code, bits(&out)), (0, bits(&value)));
+                assert_eq!(detail, Detail::zero());
+            }
+            Err(e) => {
+                let fault = fault_of(&e, params);
+                assert_eq!(code, fault.code);
+                assert_eq!(detail, fault.detail());
+                assert_eq!(bits(&out), bits(&[9.0; 2]));
+            }
+        }
+    }
+
+    #[test]
+    fn dual_functions_match_fixture_inputs_and_errors() {
+        for (name, f, g) in dual_functions() {
+            let mut successes = 0;
+            let mut errors = 0;
+            for (x, _) in dual_rows(name) {
+                let (mut out, mut d) = ([9.0; 2], Detail { code: 7, ..Detail::zero() });
+                let want = g(&x);
+                if want.is_ok() { successes += 1; } else { errors += 1; }
+                // SAFETY: all pointers are valid for the supplied lengths.
+                let code = unsafe { f(x.as_ptr(), 2, out.as_mut_ptr(), 2, &raw mut d) };
+                dual_result(code, out, d, want, &[&["x"], &["x"], &["out"], &["out"]]);
+                // SAFETY: the buffers are valid and a null detail is permitted.
+                let no_detail = unsafe { f(x.as_ptr(), 2, out.as_mut_ptr(), 2, null_mut()) };
+                assert_eq!(no_detail, code);
+                if code != 0 { assert_eq!(bits(&out), bits(&[9.0; 2])); }
+            }
+            assert!(successes > 0 && errors > 0, "{name}");
+        }
+    }
+
+    #[test]
+    fn dual_powf_matches_fixture_inputs_and_errors() {
+        let mut successes = 0;
+        let mut errors = 0;
+        for (x, p) in dual_rows("dual_powf") {
+            let (mut out, mut d) = ([9.0; 2], Detail { code: 7, ..Detail::zero() });
+            let want = ricemath_algebras::dual::dual_powf(&x, p);
+            if want.is_ok() { successes += 1; } else { errors += 1; }
+            // SAFETY: all pointers are valid for the supplied lengths.
+            let code = unsafe { rm_algebras_dual_powf(x.as_ptr(), 2, p, out.as_mut_ptr(), 2, &raw mut d) };
+            dual_result(code, out, d, want, &[&["x"], &["x"], &["p"], &["out"], &["out"]]);
+            // SAFETY: the buffers are valid and a null detail is permitted.
+            let no_detail = unsafe { rm_algebras_dual_powf(x.as_ptr(), 2, p, out.as_mut_ptr(), 2, null_mut()) };
+            assert_eq!(no_detail, code);
+            if code != 0 { assert_eq!(bits(&out), bits(&[9.0; 2])); }
+        }
+        assert!(successes > 0 && errors > 0);
+    }
+
+    #[test]
+    fn dual_nulls_and_lengths() {
+        for (_, f, _) in dual_functions() {
+            let (mut out, mut d) = ([9.0; 2], Detail::zero());
+            let x = [0.5, 1.0];
+            // SAFETY: a null output is rejected; the input and detail are valid.
+            let c = unsafe { f(x.as_ptr(), 2, null_mut(), 2, &raw mut d) };
+            assert_eq!((c, d), (3 + 256 * 3, Fault::null(2, "out").detail()));
+            // SAFETY: a null output is rejected and a null detail is permitted.
+            assert_eq!(unsafe { f(x.as_ptr(), 2, null_mut(), 2, null_mut()) }, c);
+            // SAFETY: a null input is rejected before any read or write.
+            let c = unsafe { f(null(), 2, out.as_mut_ptr(), 2, &raw mut d) };
+            assert_eq!((c, d), (3 + 256, Fault::null(0, "x").detail()));
+            for len in [0, 1, 3] {
+                // SAFETY: invalid lengths are rejected before accessing the arrays.
+                let c = unsafe { f(x.as_ptr(), len, out.as_mut_ptr(), 2, &raw mut d) };
+                assert_eq!((c, text(&d.field)), (1 + 256, "x".into()));
+                // SAFETY: invalid output lengths are rejected before writing the array.
+                let c = unsafe { f(x.as_ptr(), 2, out.as_mut_ptr(), len, &raw mut d) };
+                assert_eq!((c, text(&d.field)), (1 + 256 * 3, "out".into()));
+            }
+            assert_eq!(bits(&out), bits(&[9.0; 2]));
+        }
+        let (mut out, mut d) = ([9.0; 2], Detail::zero());
+        let x = [0.5, 1.0];
+        // SAFETY: the null output is rejected before dereferencing it.
+        let c = unsafe { rm_algebras_dual_powf(x.as_ptr(), 2, 2.0, null_mut(), 2, &raw mut d) };
+        assert_eq!((c, d), (3 + 256 * 4, Fault::null(3, "out").detail()));
+        // SAFETY: the null output is rejected and a null detail is permitted.
+        assert_eq!(unsafe { rm_algebras_dual_powf(x.as_ptr(), 2, 2.0, null_mut(), 2, null_mut()) }, c);
+        // SAFETY: the null input is rejected before accessing the output.
+        let c = unsafe { rm_algebras_dual_powf(null(), 2, 2.0, out.as_mut_ptr(), 2, &raw mut d) };
+        assert_eq!((c, d), (3 + 256, Fault::null(0, "x").detail()));
+        assert_eq!(bits(&out), bits(&[9.0; 2]));
+    }
 }
