@@ -292,6 +292,7 @@ access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.
 mod tests {
     use super::*;
     type ElementFn = fn(&Signature,&[f64],&mut [f64])->Result<(),ricemath_algebras::Error>;
+    type PropertyFn = fn(&Signature)->bool;
     type PairFn = fn(&[f64;2])->Result<[f64;2],ricemath_algebras::Error>;
     fn check(id: u32, args: &[f64], want: &[f64]) {
         let mut out = vec![99.0]; assert!(call(id, args, &mut out).is_ok());
@@ -346,7 +347,7 @@ mod tests {
         check(39,&[1.0,1.0,2.0,1.0,1.0,1.0,-1.0],&[f64::from(m::is_zero_divisor_pair(&Signature::SPLIT_COMPLEX,&a,&b).unwrap())]);
         for sig in [Signature::REAL,Signature::COMPLEX,Signature::QUATERNION,Signature::OCTONION,Signature::SEDENION] {
             let mut wire = vec![f64::from(u32::try_from(sig.levels()).unwrap())]; wire.extend(sig.gammas().iter().map(|&g| f64::from(g)));
-            let functions: [(u32, fn(&Signature)->bool);5] = [(40,p::is_commutative),(41,p::is_associative),(42,p::is_alternative),(43,p::is_flexible),(44,p::is_composition)];
+            let functions: [(u32, PropertyFn);5] = [(40,p::is_commutative),(41,p::is_associative),(42,p::is_alternative),(43,p::is_flexible),(44,p::is_composition)];
             for (id,f) in functions { check(id,&wire,&[f64::from(f(&sig))]); }
         }
         let a = [2.0,0.25];
@@ -370,7 +371,7 @@ mod tests {
         ] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
             let want = capi::fault_of(&error,&params).detail();
-            assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert!(state.out.is_empty());
+            assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert_eq!(state.out.len(),0);
         }
     }
     #[test]
@@ -378,7 +379,7 @@ mod tests {
         for id in 28..55 {
             for args in [vec![],vec![0.0;20]] {
                 let mut state = State { args, ..State::default() }; state.out.push(1.0);
-                assert_eq!(state.run(id),100); assert!(state.out.is_empty());
+                assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
             }
         }
     }
