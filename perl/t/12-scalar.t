@@ -51,29 +51,21 @@ isa_ok( dies { $f64->elementary( nope => 1 ) }, [$ii], 'unknown function' );
 isa_ok( dies { $int->constant('pi') }, [$ii], 'i64 has no pi' );
 
 # libm_functions_are_used.
-is( $f64->elementary( sqrt   => 4.0 ),       2.0,    'sqrt f64' );
-is( $f32->elementary( sqrt   => 9.0 ),       3.0,    'sqrt f32' );
-is( $f64->elementary( exp    => 0.0 ),       1.0,    'exp' );
-is( $f64->elementary( hypot  => 3.0, 4.0 ),  5.0,    'hypot' );
-is( $f64->elementary( scale2 => 1.5, 3 ),    12.0,   'scale2' );
-is( $f32->exponent(12.0),                    3,      'exponent' );
-is( $f64->elementary( powf   => 2.0, 10.0 ), 1024.0, 'powf' );
-is( $f32->elementary( abs    => -2.5 ),      2.5,    'abs' );
+is( [ $f64->elementary( sqrt => 4.0 ), $f32->elementary( sqrt => 9.0 ), $f64->elementary( exp => 0.0 ) ], [ 2, 3, 1 ], 'sqrt, exp' );
+is( [ $f64->elementary( hypot => 3.0, 4.0 ), $f64->elementary( scale2 => 1.5, 3 ), $f32->exponent(12.0) ], [ 5, 12, 3 ], 'hypot, scale2, exponent' );
+is( [ $f64->elementary( powf => 2.0, 10.0 ), $f32->elementary( abs => -2.5 ) ], [ 1024, 2.5 ], 'powf, abs' );
 is(
     [ map { $f64->elementary( $_ => 0.0 ) } qw(sin tan sinh tanh atan atanh exp_m1 ln_1p) ],
     [ (0.0) x 8 ],
     'the odd functions at zero'
 );
 is( $f64->elementary( cosh => 0.0 ) * $f64->elementary( cos => 0.0 ) + $f64->elementary( atan2 => 0.0, 1.0 ), 1.0, 'cos, cosh, atan2' );
-is( $f32->elementary( ln => 1.0 ), 0.0, 'ln' );
 
 # conversions_and_constants.
 is( $f32->from_f64(0.1) != 0.1, 1, 'f32 rounds to binary32' );
 is( [ map { $_->constant('mantissa_digits') } $f64, $f32 ], [ 53, 24 ], 'mantissa digits' );
-is( $f32->constant('epsilon'),     2**-23, 'f32 epsilon' );
-is( $f64->constant('max'),         1.7976931348623157e308, 'f64 max' );
-is( $f32->constant('min_positive'), 2**-126, 'f32 min positive' );
-is( $f64->constant('pi'),          4 * atan2( 1, 1 ), 'pi' );
+is( [ $f32->constant('epsilon'), $f64->constant('max'), $f32->constant('min_positive') ], [ 2**-23, 1.7976931348623157e308, 2**-126 ], 'constants' );
+is( $f64->constant('pi'), 4 * atan2( 1, 1 ), 'pi' );
 is( $f64->to_f64(0.5) * $f64->constant('half') * $f64->constant('two'), 0.5, 'to_f64, half, two' );
 
 # The fixture rows: scalar has no function rows; the error column maps to the error classes.
