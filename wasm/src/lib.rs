@@ -3,24 +3,19 @@ use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_algebras::{Signature, cd, division, dual};
 use ricemath_algebras_capi as capi;
-
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
 /// C export names in stable function-number order, including part 2 reservations.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 55] = [
-    c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right",
-    c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right",
-    c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos", c"rm_algebras_dual_tan",
-    c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt",
-    c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh", c"rm_algebras_dual_acosh",
-    c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p", c"rm_algebras_exp", c"rm_algebras_ln",
-    c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh",
-    c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair",
-    c"rm_algebras_is_commutative", c"rm_algebras_is_associative", c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition",
-    c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis", c"rm_algebras_split_sqrt", c"rm_algebras_split_sin",
-    c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
+    c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator",
+    c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos", c"rm_algebras_dual_tan", c"rm_algebras_dual_sinh",
+    c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh",
+    c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p", c"rm_algebras_exp", c"rm_algebras_ln", c"rm_algebras_powf", c"rm_algebras_sin",
+    c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair",
+    c"rm_algebras_is_commutative", c"rm_algebras_is_associative", c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition", c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis",
+    c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
 ];
 /// A malformed call or an unchanged C-library fault.
 #[derive(Clone, Copy, Debug)]
@@ -37,7 +32,7 @@ fn core_fault(e: ricemath_algebras::Error) -> Fault {
 }
 #[rustfmt::skip]
 fn count(value: f64) -> Result<usize, Fault> {
-    value.to_string().parse::<usize>().ok().filter(|n| *n <= MAX_VALUES).ok_or(Fault::BadCall("invalid integer slot"))
+    value.to_string().parse::<usize>().ok().ok_or(Fault::BadCall("invalid integer slot"))
 }
 struct Cursor<'a>(&'a [f64]);
 #[rustfmt::skip]
@@ -187,33 +182,18 @@ access!(rm_algebras_wasm_result_ptr,"Address of the result slots.",|s: &State| a
 access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::try_from(s.out.len()).unwrap_or(0));
 #[rustfmt::skip]
 access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
-/// Number of names, including calls reserved for part 2.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_algebras_wasm_function_count() -> u32 {
-    55
-}
+#[rustfmt::skip]
+access!(rm_algebras_wasm_function_count,"Number of names, including part 2 reservations.",|_: &State| 55);
 /// Address of the NUL-terminated C export name, or zero for an unknown number.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_algebras_wasm_function_name(function: u32) -> u32 {
-    usize::try_from(function)
-        .ok()
-        .and_then(|n| FUNCTION_NAMES.get(n))
-        .map_or(0, |s| address(s.as_ptr()))
-}
+#[rustfmt::skip]
+pub extern "C" fn rm_algebras_wasm_function_name(function: u32) -> u32 { usize::try_from(function) .ok() .and_then(|n| FUNCTION_NAMES.get(n)) .map_or(0, |s| address(s.as_ptr())) }
 /// Address of the NUL-terminated status kind name.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_algebras_wasm_status_name(status: i32) -> u32 {
-    if status == RM_ALGEBRAS_WASM_BAD_CALL {
-        address(c"bad_call".as_ptr())
-    } else {
-        address(capi::rm_algebras_error_kind_name(status))
-    }
-}
-/// Address of the NUL-terminated package version.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_algebras_wasm_version() -> u32 {
-    address(capi::rm_algebras_version())
-}
+#[rustfmt::skip]
+pub extern "C" fn rm_algebras_wasm_status_name(status: i32) -> u32 { if status == RM_ALGEBRAS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_algebras_error_kind_name(status)) } }
+#[rustfmt::skip]
+access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.",|_: &State| address(capi::rm_algebras_version()));
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
