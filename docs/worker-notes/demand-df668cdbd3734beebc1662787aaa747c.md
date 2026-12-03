@@ -7,3 +7,4 @@ Both requested negative checks failed as expected and were restored: removing Fu
 Verified the exact gate WebAssembly block with simulated missing node and missing target: both exit 0, print SKIPPED, and end GATE GREEN. Restored Node checks pass again; the full gate has passed formatting, clippy, lint checks and reached workspace tests.
 Restored checks timed at 0.128 s for types and 0.692 s for replay. Independently counted all 11 source tables and confirmed 3952 R lines plus END 3952. Full gate remains in the initial workspace test build; no new failures reported.
 - 2026-12-03T15:43:34Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-df668cdbd3734beebc1662787aaa747c.md, wasm/examples/fixture_results.rs, wasm/tests/replay.mjs.
+Full gate continues; workspace tests passed and subsequent gate checks are running. No new source edits are needed.
