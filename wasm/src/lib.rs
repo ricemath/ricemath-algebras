@@ -1,0 +1,261 @@
+//! Plain C ABI for numbered f64 calls. See `docs/wasm.md` for the wire format.
+use core::cell::RefCell;
+use core::ffi::CStr;
+use ricemath_algebras::{Signature, cd, division, dual};
+use ricemath_algebras_capi as capi;
+const MAX_VALUES: usize = 16_777_216;
+/// Malformed or unavailable numbered call.
+pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
+/// C export names in stable function-number order, including part 2 reservations.
+#[rustfmt::skip]
+pub const FUNCTION_NAMES: [&CStr; 55] = [
+    c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos",
+    c"rm_algebras_dual_tan", c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh", c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p",
+    c"rm_algebras_exp", c"rm_algebras_ln", c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair", c"rm_algebras_is_commutative", c"rm_algebras_is_associative",
+    c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition", c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis", c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
+];
+/// A malformed call or an unchanged C-library fault.
+#[derive(Clone, Copy, Debug)]
+pub enum Fault {
+    /// The wire arguments cannot describe this call.
+    BadCall(&'static str),
+    /// The core error with its C argument positions.
+    Core(capi::Fault),
+}
+#[rustfmt::skip]
+const PARAMS: &[&[&str]] = &[&["sig", "gammas"], &[], &["a", "x"], &[], &["b", "y"], &[], &["c", "z"]];
+fn core_fault(e: ricemath_algebras::Error) -> Fault {
+    Fault::Core(capi::fault_of(&e, PARAMS))
+}
+#[rustfmt::skip]
+fn count(value: f64) -> Result<usize, Fault> {
+    value.to_string().parse::<usize>().ok().ok_or(Fault::BadCall("invalid integer slot"))
+}
+struct Cursor<'a>(&'a [f64]);
+#[rustfmt::skip]
+impl<'a> Cursor<'a> {
+    fn take(&mut self, n: usize) -> Result<&'a [f64], Fault> {
+        let head = self.0.get(..n).ok_or(Fault::BadCall("wrong argument count"))?;
+        self.0 = self.0.get(n..).ok_or(Fault::BadCall("wrong argument count"))?;
+        Ok(head)
+    }
+    fn number(&mut self) -> Result<usize, Fault> { count(*self.take(1)?.first().ok_or(Fault::BadCall("missing integer"))?) }
+    fn slice(&mut self) -> Result<&'a [f64], Fault> { let n = self.number()?; self.take(n) }
+    fn rest(&mut self) -> &'a [f64] { core::mem::take(&mut self.0) }
+    fn signature(&mut self) -> Result<Signature, Fault> {
+        let values = self.slice()?;
+        let mut gammas = Vec::with_capacity(values.len().min(7));
+        for v in values.iter().take(7) {
+            gammas.push(match *v { -1.0 => -1, 0.0 => 0, 1.0 => 1, _ => 2 });
+        }
+        Signature::new(&gammas).map_err(core_fault)
+    }
+}
+/// Dispatches one call, replacing `out` on success and clearing it on every error.
+///
+/// # Errors
+/// Returns `BadCall` for malformed wire arguments or unavailable functions, and `Core`
+/// for the original core error translated through the C library.
+#[rustfmt::skip]
+pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES { return Err(Fault::BadCall("argument list too long")); }
+    let value = dispatch(function, &mut Cursor(args))?;
+    *out = value;
+    Ok(())
+}
+#[rustfmt::skip]
+fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    if function >= 28 { return Err(Fault::BadCall("unknown or unavailable function")); }
+    if function >= 12 {
+        let x: &[f64; 2] = input.take(2)?.try_into().map_err(|_| Fault::BadCall("dual length"))?;
+        let result = match function {
+            12 => dual::dual_sin(x),
+            13 => dual::dual_cos(x),
+            14 => dual::dual_tan(x),
+            15 => dual::dual_sinh(x),
+            16 => dual::dual_cosh(x),
+            17 => dual::dual_tanh(x),
+            18 => dual::dual_atan(x),
+            19 => dual::dual_sqrt(x),
+            20 => dual::dual_powf(x, *input.take(1)?.first().ok_or(Fault::BadCall("missing power"))?),
+            21 => dual::dual_asin(x),
+            22 => dual::dual_acos(x),
+            23 => dual::dual_asinh(x),
+            24 => dual::dual_acosh(x),
+            25 => dual::dual_atanh(x),
+            26 => dual::dual_exp_m1(x),
+            27 => dual::dual_ln_1p(x),
+            _ => return Err(Fault::BadCall("unknown dual function")),
+        };
+        if !input.0.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+        return result.map(|v| v.to_vec()).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["x"], &[], &["p"]])));
+    }
+    let sig = input.signature()?;
+    if function == 0 {
+        let (i,j) = (input.number()?,input.number()?);
+        if !input.0.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+        let (sign,index) = cd::basis_product(&sig,i,j).map_err(|e| Fault::Core(capi::fault_of(&e,&[&["gammas"],&[],&["i"],&["j"]])))?;
+        return Ok(vec![f64::from(sign),f64::from(u32::try_from(index).map_err(|_| Fault::BadCall("index too large"))?)]);
+    }
+    let a = if matches!(function,2|3|11) { input.rest() } else { input.slice()? };
+    let b = if matches!(function,1|4..=6) { input.rest() } else if (7..=10).contains(&function) { input.slice()? } else { &[] };
+    let c = input.rest();
+    if a.len() != sig.dim() || (!matches!(function,2|3|11) && b.len() != sig.dim()) || ((7..=10).contains(&function) && c.len() != sig.dim()) { return Err(Fault::BadCall("wrong argument count")); }
+    if function == 11 { return cd::norm(&sig,a).map(|v| vec![v]).map_err(core_fault); }
+    let mut out = vec![0.0;sig.dim()];
+    match function {
+        1 => cd::mul(&sig,a,b,&mut out),
+        2 => cd::conj(&sig,a,&mut out),
+        3 => division::inverse(&sig,a,&mut out),
+        4 => division::div_right(&sig,a,b,&mut out),
+        5 => division::div_left(&sig,a,b,&mut out),
+        6 => division::commutator(&sig,a,b,&mut out),
+        7 => division::associator(&sig,a,b,c,&mut out),
+        8 => division::moufang_left(&sig,a,b,c,&mut out),
+        9 => division::moufang_right(&sig,a,b,c,&mut out),
+        10 => division::moufang_middle(&sig,a,b,c,&mut out),
+        _ => return Err(Fault::BadCall("unknown element function")),
+    }.map_err(core_fault)?;
+    Ok(out)
+}
+#[rustfmt::skip]
+fn zero_detail() -> capi::RmAlgebrasErrorDetail {
+    capi::RmAlgebrasErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;32], reason: [0;128] }
+}
+#[rustfmt::skip]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: capi::RmAlgebrasErrorDetail }
+#[rustfmt::skip]
+impl Default for State {
+    fn default() -> Self { Self { args: Vec::new(), out: Vec::new(), detail: zero_detail() } }
+}
+#[rustfmt::skip]
+impl State {
+    fn run(&mut self, function: u32) -> i32 {
+        self.detail = match call(function, &self.args, &mut self.out) {
+            Ok(()) => zero_detail(),
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(reason)) => {
+                let mut d = zero_detail(); d.code = RM_ALGEBRAS_WASM_BAD_CALL;
+                for (slot,byte) in d.reason.iter_mut().take(127).zip(reason.bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); }
+                d
+            }
+        };
+        self.detail.code
+    }
+}
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from(ptr as usize).unwrap_or(0)
+}
+/// Allocates zeroed argument slots; returns their address, or zero for an excessive count.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub extern "C" fn rm_algebras_wasm_args(count: u32) -> u32 {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut(); s.out.clear(); s.detail = zero_detail(); s.args.clear();
+        let Ok(n) = usize::try_from(count) else { return 0; };
+        if n > MAX_VALUES { s.detail.code = RM_ALGEBRAS_WASM_BAD_CALL; return 0; }
+        s.args.resize(n,0.0); address(s.args.as_ptr())
+    })
+}
+/// Runs the prepared call and returns zero, a C error code, or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_call(function: u32) -> i32 {
+    STATE.with(|s| s.borrow_mut().run(function))
+}
+macro_rules! access {
+    ($name:ident,$doc:literal,$body:expr) => {
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name() -> u32 {
+            STATE.with(|s| $body(&s.borrow()))
+        }
+    };
+}
+#[rustfmt::skip]
+access!(rm_algebras_wasm_result_ptr,"Address of the result slots.",|s: &State| address(s.out.as_ptr()));
+#[rustfmt::skip]
+access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::try_from(s.out.len()).unwrap_or(0));
+#[rustfmt::skip]
+access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
+#[rustfmt::skip]
+access!(rm_algebras_wasm_function_count,"Number of names, including part 2 reservations.",|_: &State| 55);
+/// Address of the NUL-terminated C export name, or zero for an unknown number.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub extern "C" fn rm_algebras_wasm_function_name(function: u32) -> u32 { usize::try_from(function) .ok() .and_then(|n| FUNCTION_NAMES.get(n)) .map_or(0, |s| address(s.as_ptr())) }
+/// Address of the NUL-terminated status kind name.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub extern "C" fn rm_algebras_wasm_status_name(status: i32) -> u32 { if status == RM_ALGEBRAS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_algebras_error_kind_name(status)) } }
+#[rustfmt::skip]
+access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.",|_: &State| address(capi::rm_algebras_version()));
+#[cfg(test)]
+#[rustfmt::skip]
+mod tests {
+    use super::*;
+    fn check(id: u32, args: &[f64], want: &[f64]) {
+        let mut out = vec![99.0]; assert!(call(id, args, &mut out).is_ok());
+        assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+    }
+    #[test]
+    fn given_valid_calls_when_dispatched_then_core_bits() {
+        let s = Signature::SEDENION;
+        let a: [f64;16] = core::array::from_fn(|i| f64::from(u32::try_from(i+1).unwrap()) / 8.0);
+        let b = a.map(|x| x + 0.25); let c = a.map(|x| 1.0 - x); let sig = [4.0,-1.0,-1.0,-1.0,-1.0];
+        let (sign,index) = cd::basis_product(&s,1,1).unwrap(); check(0, &[sig.as_slice(), &[1.0,1.0]].concat(), &[f64::from(sign), f64::from(u32::try_from(index).unwrap())]);
+        let mut out = [0.0;16]; cd::mul(&s, &a, &b, &mut out).unwrap(); check(1, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; cd::conj(&s, &a, &mut out).unwrap(); check(2, &[sig.as_slice(), &a].concat(), &out);
+        let mut out = [0.0;16]; division::inverse(&s, &a, &mut out).unwrap(); check(3, &[sig.as_slice(), &a].concat(), &out);
+        let mut out = [0.0;16]; division::div_right(&s, &a, &b, &mut out).unwrap(); check(4, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; division::div_left(&s, &a, &b, &mut out).unwrap(); check(5, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; division::commutator(&s, &a, &b, &mut out).unwrap(); check(6, &[sig.as_slice(), &[16.0], &a, &b].concat(), &out);
+        let mut out = [0.0;16]; division::associator(&s, &a, &b, &c, &mut out).unwrap(); check(7, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        let mut out = [0.0;16]; division::moufang_left(&s, &a, &b, &c, &mut out).unwrap(); check(8, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        let mut out = [0.0;16]; division::moufang_right(&s, &a, &b, &c, &mut out).unwrap(); check(9, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        let mut out = [0.0;16]; division::moufang_middle(&s, &a, &b, &c, &mut out).unwrap(); check(10, &[sig.as_slice(), &[16.0], &a, &[16.0], &b, &c].concat(), &out);
+        check(11, &[sig.as_slice(), &a].concat(), &[cd::norm(&s,&a).unwrap()]); check(12, &[0.5,0.25], &dual::dual_sin(&[0.5,0.25]).unwrap());
+        check(13, &[0.5,0.25], &dual::dual_cos(&[0.5,0.25]).unwrap()); check(14, &[0.5,0.25], &dual::dual_tan(&[0.5,0.25]).unwrap()); check(15, &[0.5,0.25], &dual::dual_sinh(&[0.5,0.25]).unwrap());
+        check(16, &[0.5,0.25], &dual::dual_cosh(&[0.5,0.25]).unwrap()); check(17, &[0.5,0.25], &dual::dual_tanh(&[0.5,0.25]).unwrap()); check(18, &[0.5,0.25], &dual::dual_atan(&[0.5,0.25]).unwrap());
+        check(19, &[0.5,0.25], &dual::dual_sqrt(&[0.5,0.25]).unwrap()); check(20, &[0.5,0.25,1.5], &dual::dual_powf(&[0.5,0.25],1.5).unwrap());
+        check(21, &[0.5,0.25], &dual::dual_asin(&[0.5,0.25]).unwrap()); check(22, &[0.5,0.25], &dual::dual_acos(&[0.5,0.25]).unwrap()); check(23, &[0.5,0.25], &dual::dual_asinh(&[0.5,0.25]).unwrap());
+        check(24, &[2.0,0.25], &dual::dual_acosh(&[2.0,0.25]).unwrap()); check(25, &[0.5,0.25], &dual::dual_atanh(&[0.5,0.25]).unwrap()); check(26, &[0.5,0.25], &dual::dual_exp_m1(&[0.5,0.25]).unwrap());
+        check(27, &[0.5,0.25], &dual::dual_ln_1p(&[0.5,0.25]).unwrap());
+    }
+    #[test]
+    fn given_bad_calls_when_run_then_empty_results() {
+        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(55,vec![]),(u32::MAX,vec![])] {
+            let mut state = State { args, ..State::default() }; state.out.push(1.0);
+            assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
+        }
+        let mut out = vec![1.0];
+        assert!(matches!(call(12,&vec![0.0;MAX_VALUES+1],&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0);
+        STATE.with(|s| s.borrow_mut().out.push(1.0));
+        assert_eq!(rm_algebras_wasm_args(16_777_217),0); assert_eq!(rm_algebras_wasm_result_len(),0);
+    }
+    #[test]
+    fn given_core_errors_when_run_then_c_code_and_field() {
+        for (id,args,error,params) in [
+            (0,vec![1.0,-1.0,2.0,0.0],cd::basis_product(&Signature::COMPLEX,2,0).unwrap_err(),vec![&["gammas"][..],&[],&["i"],&["j"]]),
+            (3,vec![1.0,-1.0,f64::NAN,0.0],division::inverse(&Signature::COMPLEX,&[f64::NAN,0.0],&mut [0.0;2]).unwrap_err(),vec![&["sig","gammas"][..],&[],&["a"]]),
+            (12,vec![f64::NAN,1.0],dual::dual_sin(&[f64::NAN,1.0]).unwrap_err(),vec![&["x"][..]]),
+        ] {
+            let mut state = State { args, ..State::default() };
+            let want = capi::fault_of(&error,&params).detail();
+            assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert_eq!(state.out.len(),0);
+        }
+    }
+    #[test]
+    fn given_c_exports_when_named_then_same_order_and_count() {
+        let source = include_str!("../../capi/src/lib.rs").split("#[cfg(test)]").next().unwrap();
+        let names: Vec<_> = source.lines().enumerate().filter(|(_,line)| ["export!(","vec_fn!(","property_fn!(","array_fn!("].iter().any(|prefix| line.starts_with(prefix))).filter_map(|(i,_)| {
+            let declaration = source.lines().skip(i).take(8).collect::<Vec<_>>().join("\n");
+            let (_,rest) = declaration.split_once("rm_algebras_")?;
+            let name = rest.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next()?;
+            Some(format!("rm_algebras_{name}"))
+        }).collect();
+        assert_eq!(names.len(),FUNCTION_NAMES.len());
+        for (name,actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(),actual.to_bytes()); }
+    }
+}

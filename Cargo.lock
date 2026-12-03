@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-algebras",
 ]
+
+[[package]]
+name = "ricemath-algebras-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-algebras",
+ "ricemath-algebras-capi",
+]
