@@ -196,8 +196,7 @@ access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.
 mod tests {
     use super::*;
     fn check(id: u32, args: &[f64], want: &[f64]) {
-        let mut out = vec![99.0];
-        assert!(call(id, args, &mut out).is_ok());
+        let mut out = vec![99.0]; assert!(call(id, args, &mut out).is_ok());
         assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
     }
     #[test]
