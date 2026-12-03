@@ -9,6 +9,7 @@ import re
 import struct
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from unittest.mock import patch
 
@@ -41,7 +42,8 @@ def arguments(row: list[str]) -> list[object]:
     if name.startswith("dual_"):
         return [slots[:2], *slots[2:]]
     count = int(slots.pop(0))
-    result = [[int(v) for v in slots[:count]]]
+    sig = [int(v) for v in slots[:count]]
+    result: list[Sequence[float]] = [sig]
     slots = slots[count:]
     if name == "basis_product":
         return [*result, *map(int, slots)]
@@ -51,7 +53,7 @@ def arguments(row: list[str]) -> list[object]:
         count = int(slots.pop(0))
         result.append(slots[:count])
         slots = slots[count:]
-    return [*result, slots, [0.0] * (1 << len(result[0]))]
+    return [*result, slots, [0.0] * (1 << len(sig))]
 
 
 @pytest.mark.parametrize("row", ROWS, ids=lambda row: "-".join(row[1:5]))
@@ -61,6 +63,8 @@ def test_core_bits(row: list[str]) -> None:
     result = getattr(algebra, row[3])(*args)
     result = args[-1] if result is None else result
     result = (result,) if isinstance(result, float) else result
+    if not isinstance(result, (tuple, list)):
+        pytest.fail("Expected a scalar, tuple, or output buffer")
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[6].split(",")]
     verify([struct.pack("<d", v) for v in result] == [struct.pack("<d", v) for v in expected])
     # Additionally compare representable f32 bits with struct.pack('<f', v).
@@ -75,14 +79,24 @@ def test_surface() -> None:
     stubs = {n.name: [v.arg for v in n.args.args] for n in functions}
     for name in algebra.__all__:
         function = getattr(algebra, name)
+        verify(function.__name__ == name)
+        verify(name in function.__doc__)
+        verify(function.__signature__ == inspect.signature(function))
+        verify(set(function.__annotations__) == {*stubs[name], "return"})
         verify(list(inspect.signature(function).parameters) == stubs[name])
         verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
-    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
-    verify(algebra.__version__ == version)
+    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    if version is None:
+        pytest.fail("Cargo package version is missing")
+    verify(algebra.__version__ == version[1])
     header = (ROOT / "capi/include/ricemath_algebras.h").read_text()
     known = ["rm_algebras_" + row[0] for row in _native.PROTOTYPES]
     declared = re.findall(r"^.*?\b(rm_algebras_\w+)\(", header, re.MULTILINE)
     verify([name for name in declared if name in known] == known)
+    for name, arguments, result in _native.PROTOTYPES:
+        function = getattr(_native.LIB, "rm_algebras_" + name)
+        verify(function.argtypes == [_native.KINDS[k] for k in arguments if k != "-"])
+        verify(function.restype is _native.KINDS[result])
 
 
 @pytest.mark.parametrize("name", ["norm", "inverse", "dual_sin"])
@@ -104,6 +118,7 @@ def test_error(name: str) -> None:
     )
     verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
+    verify(failure.kind == algebra.ErrorKind(code & 255))
 
 
 def test_missing_library(tmp_path: Path) -> None:

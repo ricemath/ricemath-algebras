@@ -15,6 +15,7 @@ _G: TypeAlias = Sequence[int]
 _V: TypeAlias = Sequence[float]
 _O: TypeAlias = MutableSequence[float]
 __version__: str
+__all__: list[str]
 
 def basis_product(sig: _G, i: int, j: int) -> tuple[int, int]: ...
 def mul(sig: _G, a: _V, b: _V, out: _O) -> None: ...

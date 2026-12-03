@@ -3,7 +3,8 @@
 
 from . import _errors, _functions, _native
 
-__all__ = list(_functions.FUNCTIONS)
+__all__: list[str] = []
+__all__ += _functions.FUNCTIONS.keys()
 __version__ = _native.LIB.rm_algebras_version().decode()
 LibraryNotFoundError = _native.LibraryNotFoundError
 for _name, _value in vars(_errors).items():
