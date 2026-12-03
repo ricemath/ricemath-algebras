@@ -6,3 +6,4 @@ Added the tests first; preparing the native library and replay output to demonst
 Confirmed both document tests fail before implementation; built the native library and replay values. The Python example produces the exact C example text, including the invalid-input detail.
 Thread replay passed in 3.29 seconds with eight workers and four repetitions. Wrote all 55 API mappings, setup/error/thread guidance and output captured from the example; Ruff check and format pass.
 All 3311 Python tests passed in 9.81 seconds. Full gate has passed fixture/spec checks, formatting, Clippy and lint checks and is running Rust tests; task additions remain below the 400-line limit.
+- 2026-12-03T18:25:23Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-59adf19c6efa44018715bec1ff399aeb.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
