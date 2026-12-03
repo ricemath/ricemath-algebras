@@ -6,7 +6,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::{CStr, c_char};
-use ricemath_algebras::{Error, Signature, cd, division, dual, exp_log, matrix};
+use ricemath_algebras::{
+    Error, Signature, cd, division, dual, exp_log, matrix, properties, split_complex,
+    split_quaternion,
+};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -459,6 +462,131 @@ export!("Tests a nonzero ordered zero-divisor pair exactly; out receives `int32_
     Ok(())
 });
 
+macro_rules! property_fn {
+    ($doc:literal, $name:ident, $f:path) => {
+        export!($doc, $name, (sig: in_i8s, sig_len: len, out: out_i32), {
+            // SAFETY: `sig` is not null and valid for `sig_len` reads (the caller's promise).
+            let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+            let s = Signature::new(g)?;
+            // SAFETY: `out` is not null and valid for one write (the caller's promise).
+            unsafe { put(out, i32::from($f(&s))) };
+            Ok(())
+        });
+    };
+}
+
+property_fn!(
+    "Tests commutativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_commutative,
+    properties::is_commutative
+);
+property_fn!(
+    "Tests associativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_associative,
+    properties::is_associative
+);
+property_fn!(
+    "Tests alternativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_alternative,
+    properties::is_alternative
+);
+property_fn!(
+    "Tests flexibility of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_flexible,
+    properties::is_flexible
+);
+property_fn!(
+    "Tests the composition property of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_composition,
+    properties::is_composition
+);
+
+/// A function of a fixed array of `$n` doubles to a fixed array of `$n` doubles.
+macro_rules! array_fn {
+    ($doc:literal, $name:ident, $f:path, $n:literal, $arg:ident) => {
+        export!($doc, $name, ($arg: in_f64s, out: out_f64s), {
+            // SAFETY: the input is not null and valid for the documented count of doubles.
+            let x = unsafe { $arg.cast::<[f64; $n]>().read() };
+            let value = $f(&x)?;
+            // SAFETY: `out` is not null and valid for the documented count of doubles.
+            unsafe { put(out.cast::<[f64; $n]>(), value) };
+            Ok(())
+        });
+    };
+}
+
+array_fn!(
+    "Hyperbolic polar form `[rho, phi]` (unitless) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_polar,
+    split_complex::split_polar::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Null-basis coordinates (unitless) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_to_null_basis,
+    split_complex::to_null_basis::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Split-complex number (unitless) of null-basis coordinates `p`; `p` and out hold exactly two doubles.",
+    rm_algebras_from_null_basis,
+    split_complex::from_null_basis::<f64>,
+    2,
+    p
+);
+array_fn!(
+    "Split-complex square root (unitless) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_sqrt,
+    split_complex::split_sqrt::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Split-complex sine (radians) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_sin,
+    split_complex::split_sin::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Split-complex cosine (radians) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_cos,
+    split_complex::split_cos::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Matrix entries (row-major, unitless) of split quaternion `q`; `q` and out hold exactly four doubles.",
+    rm_algebras_split_quaternion_to_matrix,
+    split_quaternion::split_quaternion_to_matrix::<f64>,
+    4,
+    q
+);
+array_fn!(
+    "Split quaternion (unitless) of matrix entries `m` (row-major); `m` and out hold exactly four doubles.",
+    rm_algebras_split_quaternion_from_matrix,
+    split_quaternion::split_quaternion_from_matrix::<f64>,
+    4,
+    m
+);
+
+export!("Split-complex number (unitless) from polar `rho` and `phi`; out holds exactly two doubles.", rm_algebras_split_from_polar, (rho: f64, phi: f64, out: out_f64s), {
+    let value = split_complex::split_from_polar(rho, phi)?;
+    // SAFETY: `out` is not null and valid for two doubles, as documented.
+    unsafe { put(out.cast::<[f64; 2]>(), value) };
+    Ok(())
+});
+export!("The kind (`int8_t`, unitless) of split quaternion `q`; `q` holds exactly four doubles.", rm_algebras_split_quaternion_kind, (q: in_f64s, out: out_i8), {
+    // SAFETY: `q` is not null and valid for four doubles, as documented.
+    let q = unsafe { q.cast::<[f64; 4]>().read() };
+    let kind = split_quaternion::split_quaternion_kind(&q)?;
+    // SAFETY: `out` is not null and valid for one write.
+    unsafe { put(out, kind) };
+    Ok(())
+});
+
 #[cfg(all(test, feature = "std"))]
 #[rustfmt::skip]
 mod tests {
@@ -771,7 +899,7 @@ mod tests {
     }
     // Given generated inputs, when each new export runs, then it matches the core bit for bit.
     fn fixture(name: &str) -> Option<(Vec<i8>, Vec<Vec<f64>>)> {
-        let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv")];
+        let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv"), include_str!("../../tests/data/split_functions.tsv")];
         sources.iter().flat_map(|s| s.lines()).find_map(|line| {
             let mut cols = line.split('\t');
             if cols.next()? != name { return None; }
@@ -966,4 +1094,132 @@ mod tests {
         }
     }
 
+    // Given fixture inputs, when each array export runs, then it matches the core bit for bit.
+    type Arr = unsafe extern "C" fn(*const f64, *mut f64, *mut Detail) -> i32;
+
+    // A macro, so that the `unwrap` calls sit in the `#[test]` function that clippy allows them in.
+    macro_rules! check_arr {
+        ($name:literal, $param:literal, $f:path, $core:path, $n:literal) => {{
+            let f: Arr = $f;
+            let (_, args) = fixture($name).unwrap();
+            let a: [f64; $n] = args.first().unwrap().as_slice().try_into().unwrap();
+            let want = $core(&a).unwrap();
+            let (mut out, mut d) = ([9.0; $n], Detail { code: 7, ..Detail::zero() });
+            // SAFETY: the input and output hold the documented doubles; the detail is valid.
+            let c = unsafe { f(a.as_ptr(), out.as_mut_ptr(), &raw mut d) };
+            assert_eq!((c, bits(&out), d), (0, bits(&want), Detail::zero()), $name);
+            let bad = [f64::NAN; $n];
+            let fault = fault_of(&$core(&bad).unwrap_err(), &[&[$param], &["out"]]);
+            assert_eq!(fault.code, 1 + 256, "{}", $name);
+            assert_eq!(text(&fault.detail().field), $param);
+            // SAFETY: the buffers are valid; null output and detail pointers are permitted.
+            check_new_error(|o, d| unsafe { f(bad.as_ptr(), o, d) }, fault, 1);
+            // SAFETY: the null input is rejected before any read or write.
+            let c = unsafe { f(null(), out.as_mut_ptr(), &raw mut d) };
+            assert_eq!((c, d), (3 + 256, Fault::null(0, $param).detail()));
+        }};
+    }
+
+    #[test]
+    fn split_complex_exports_match_core_and_errors() {
+        use split_complex as s;
+        check_arr!("split_polar", "z", rm_algebras_split_polar, s::split_polar::<f64>, 2);
+        check_arr!("to_null_basis", "z", rm_algebras_to_null_basis, s::to_null_basis::<f64>, 2);
+        check_arr!("from_null_basis", "p", rm_algebras_from_null_basis, s::from_null_basis::<f64>, 2);
+    }
+
+    #[test]
+    fn split_functions_export_match_core_and_errors() {
+        use split_complex as s;
+        check_arr!("split_sqrt", "z", rm_algebras_split_sqrt, s::split_sqrt::<f64>, 2);
+        check_arr!("split_sin", "z", rm_algebras_split_sin, s::split_sin::<f64>, 2);
+        check_arr!("split_cos", "z", rm_algebras_split_cos, s::split_cos::<f64>, 2);
+    }
+
+    #[test]
+    fn split_from_polar_export_matches_core_and_errors() {
+        use split_complex as s;
+        let (_, args) = fixture("split_from_polar").unwrap();
+        let (rho, phi) = (*args.first().unwrap().first().unwrap(), *args.get(1).unwrap().first().unwrap());
+        let want = s::split_from_polar(rho, phi).unwrap();
+        let (mut out, mut d) = ([9.0; 2], Detail { code: 7, ..Detail::zero() });
+        // SAFETY: the output holds two doubles; the detail is valid.
+        let c = unsafe { rm_algebras_split_from_polar(rho, phi, out.as_mut_ptr(), &raw mut d) };
+        assert_eq!((c, bits(&out), d), (0, bits(&want), Detail::zero()));
+        let fault = fault_of(&s::split_from_polar(-1.0, 0.5).unwrap_err(), &[&["rho"], &["phi"], &["out"]]);
+        assert_eq!(fault.code, 1 + 256);
+        // SAFETY: the buffers are valid; null output and detail pointers are permitted.
+        check_new_error(|o, d| unsafe { rm_algebras_split_from_polar(-1.0, 0.5, o, d) }, fault, 2);
+    }
+
+    #[test]
+    fn split_quaternion_exports_match_core_and_errors() {
+        use split_quaternion as s;
+        check_arr!("split_quaternion_to_matrix", "q", rm_algebras_split_quaternion_to_matrix, s::split_quaternion_to_matrix::<f64>, 4);
+        check_arr!("split_quaternion_from_matrix", "m", rm_algebras_split_quaternion_from_matrix, s::split_quaternion_from_matrix::<f64>, 4);
+        let (_, args) = fixture("split_quaternion_kind").unwrap();
+        let q: [f64; 4] = args.first().unwrap().as_slice().try_into().unwrap();
+        let (mut out, mut d) = (99_i8, Detail { code: 7, ..Detail::zero() });
+        // SAFETY: the input holds four doubles; the output and detail are valid.
+        let c = unsafe { rm_algebras_split_quaternion_kind(q.as_ptr(), &raw mut out, &raw mut d) };
+        assert_eq!((c, out, d), (0, s::split_quaternion_kind(&q).unwrap(), Detail::zero()));
+        let bad = [f64::NAN; 4];
+        let fault = fault_of(&s::split_quaternion_kind(&bad).unwrap_err(), &[&["q"], &["out"]]);
+        out = 99;
+        // SAFETY: the input is valid; a null detail is permitted.
+        assert_eq!(unsafe { rm_algebras_split_quaternion_kind(bad.as_ptr(), &raw mut out, &raw mut d) }, fault.code);
+        assert_eq!((d, out), (fault.detail(), 99));
+        // SAFETY: a null detail is permitted.
+        assert_eq!(unsafe { rm_algebras_split_quaternion_kind(bad.as_ptr(), &raw mut out, null_mut()) }, fault.code);
+        // SAFETY: a null output is rejected before any write.
+        let c = unsafe { rm_algebras_split_quaternion_kind(q.as_ptr(), null_mut(), &raw mut d) };
+        assert_eq!((c, d), (3 + 256 * 2, Fault::null(1, "out").detail()));
+        // SAFETY: a null output and a null detail are both permitted.
+        assert_eq!(unsafe { rm_algebras_split_quaternion_kind(q.as_ptr(), null_mut(), null_mut()) }, c);
+        // SAFETY: a null input is rejected before any read.
+        assert_eq!(unsafe { rm_algebras_split_quaternion_kind(null(), &raw mut out, null_mut()) }, 3 + 256);
+        assert_eq!(out, 99);
+    }
+
+    type Prop = unsafe extern "C" fn(*const i8, usize, *mut i32, *mut Detail) -> i32;
+
+    #[test]
+    fn property_exports_match_core_and_errors() {
+        use ricemath_algebras::properties as p;
+        type Row = (&'static str, Prop, fn(&Signature) -> bool);
+        let all: [Row; 5] = [
+            ("is_commutative", rm_algebras_is_commutative, p::is_commutative),
+            ("is_associative", rm_algebras_is_associative, p::is_associative),
+            ("is_alternative", rm_algebras_is_alternative, p::is_alternative),
+            ("is_flexible", rm_algebras_is_flexible, p::is_flexible),
+            ("is_composition", rm_algebras_is_composition, p::is_composition),
+        ];
+        for (name, f, core) in all {
+            let (g, _) = fixture(name).unwrap();
+            let want = i32::from(core(&Signature::new(&g).unwrap()));
+            let (mut out, mut d) = (99, Detail { code: 7, ..Detail::zero() });
+            // SAFETY: the signature, output and detail are valid.
+            let c = unsafe { f(g.as_ptr(), g.len(), &raw mut out, &raw mut d) };
+            assert_eq!((c, out, d), (0, want, Detail::zero()), "{name}");
+            let bad = [5_i8];
+            let fault = fault_of(&Signature::new(&bad).unwrap_err(), &[&["sig", "gammas"]]);
+            for detail in [&raw mut d, null_mut()] {
+                out = 99;
+                // SAFETY: an invalid signature is rejected before any write.
+                assert_eq!(unsafe { f(bad.as_ptr(), 1, &raw mut out, detail) }, fault.code);
+                assert_eq!(out, 99);
+                // SAFETY: a null output is rejected.
+                assert_eq!(unsafe { f(g.as_ptr(), g.len(), null_mut(), detail) }, 3 + 256 * 3);
+            }
+            // SAFETY: the invalid signature is rejected; the detail is valid.
+            let _ = unsafe { f(bad.as_ptr(), 1, &raw mut out, &raw mut d) };
+            assert_eq!(d, fault.detail());
+            // SAFETY: a null output is rejected; the detail is valid.
+            let _ = unsafe { f(g.as_ptr(), g.len(), null_mut(), &raw mut d) };
+            assert_eq!(d, Fault::null(2, "out").detail());
+            // SAFETY: a null signature is rejected before any read.
+            let c = unsafe { f(null(), 0, &raw mut out, &raw mut d) };
+            assert_eq!((c, d), (3 + 256, Fault::null(0, "sig").detail()));
+        }
+    }
 }
