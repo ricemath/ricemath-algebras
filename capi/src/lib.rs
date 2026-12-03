@@ -6,7 +6,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::{CStr, c_char};
-use ricemath_algebras::{Error, Signature, cd, division, dual};
+use ricemath_algebras::{Error, Signature, cd, division, dual, exp_log, matrix};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -212,6 +212,8 @@ macro_rules! abi {
     (index) => { usize };
     (out_i8) => { *mut i8 };
     (out_usize) => { *mut usize };
+    (out_i32) => { *mut i32 };
+    (out_pairs) => { *mut [i8; 6] };
 }
 
 #[rustfmt::skip]
@@ -225,6 +227,8 @@ macro_rules! null {
     (index, $v:expr) => { false };
     (out_i8, $v:expr) => { $v.is_null() };
     (out_usize, $v:expr) => { $v.is_null() };
+    (out_i32, $v:expr) => { $v.is_null() };
+    (out_pairs, $v:expr) => { $v.is_null() };
 }
 
 #[rustfmt::skip]
@@ -391,6 +395,68 @@ export!("Dual `acosh`: two coefficients of the value and its seeded derivative; 
 export!("Dual `atanh`: two coefficients of the value and its seeded derivative; lengths must be 2.", rm_algebras_dual_atanh, (x: in_f64s, x_len: len, out: out_f64s, out_len: len), { dual_call!(dual::dual_atanh::<f64>, x, x_len, out, out_len) });
 export!("Dual `exp_m1`: two coefficients of the value and its seeded derivative; lengths must be 2.", rm_algebras_dual_exp_m1, (x: in_f64s, x_len: len, out: out_f64s, out_len: len), { dual_call!(dual::dual_exp_m1::<f64>, x, x_len, out, out_len) });
 export!("Dual `ln_1p`: two coefficients of the value and its seeded derivative; lengths must be 2.", rm_algebras_dual_ln_1p, (x: in_f64s, x_len: len, out: out_f64s, out_len: len), { dual_call!(dual::dual_ln_1p::<f64>, x, x_len, out, out_len) });
+
+// Stage core outputs: caller buffers are written only after the whole operation succeeds.
+macro_rules! element_call {
+    ($f:path, $sig:ident, $sl:ident, $a:ident, $al:ident, $out:ident, $ol:ident, $cap:expr, $matrix:expr $(, $p:ident)?) => {{
+        // SAFETY: `sig` is not null and valid for its declared length.
+        let g = unsafe { core::slice::from_raw_parts($sig, $sl) };
+        let sig = Signature::new(g)?;
+        // SAFETY: `a` is not null and valid for its declared length.
+        let a = unsafe { core::slice::from_raw_parts($a, $al) };
+        let mut work = [0.0; $cap];
+        let work = work.get_mut(..$ol.min($cap)).ok_or(Error::NoValue { reason: "output capacity" })?;
+        $f(&sig, a, $($p,)? work)?;
+        let n = if $matrix { sig.dim() * sig.dim() } else { sig.dim() };
+        // SAFETY: the core checked output capacity; the caller guarantees valid storage.
+        unsafe { core::ptr::copy_nonoverlapping(work.as_ptr(), $out, n) };
+        Ok(())
+    }};
+}
+
+export!("Element exponential (dimensionless); trailing output slots stay intact.", rm_algebras_exp, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::exp::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
+export!("Principal element logarithm (dimensionless); trailing output slots stay intact.", rm_algebras_ln, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::ln::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
+export!("Real element power (dimensionless); trailing output slots stay intact.", rm_algebras_powf, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, p: f64, out: out_f64s, out_len: len), { element_call!(exp_log::powf::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false, p) });
+export!("Element sine (radians); trailing output slots stay intact.", rm_algebras_sin, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::sin::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
+export!("Element cosine (radians); trailing output slots stay intact.", rm_algebras_cos, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cos::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
+export!("Element hyperbolic sine (dimensionless); trailing output slots stay intact.", rm_algebras_sinh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::sinh::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
+export!("Element hyperbolic cosine (dimensionless); trailing output slots stay intact.", rm_algebras_cosh, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(exp_log::cosh::<f64>, sig, sig_len, a, a_len, out, out_len, 64, false) });
+export!("Row-major left multiplication matrix, retaining the units of a.", rm_algebras_left_mul_matrix, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(matrix::left_mul_matrix::<f64>, sig, sig_len, a, a_len, out, out_len, 4096, true) });
+export!("Row-major right multiplication matrix, retaining the units of a.", rm_algebras_right_mul_matrix, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, out: out_f64s, out_len: len), { element_call!(matrix::right_mul_matrix::<f64>, sig, sig_len, a, a_len, out, out_len, 4096, true) });
+export!("Seven-dimensional cross product: u, v and out each hold exactly seven doubles; output units are input-product units.", rm_algebras_cross7, (u: in_f64s, v: in_f64s, out: out_f64s), {
+    // SAFETY: `u` is not null and valid for seven doubles, as documented.
+    let u = unsafe { u.cast::<[f64; 7]>().read() };
+    // SAFETY: `v` is not null and valid for seven doubles, as documented.
+    let v = unsafe { v.cast::<[f64; 7]>().read() };
+    let value = matrix::cross7(&u, &v)?;
+    // SAFETY: `out` is not null and valid for seven doubles, as documented.
+    unsafe { put(out.cast::<[f64; 7]>(), value) };
+    Ok(())
+});
+export!("Two-term zero-divisor pairs [i,j,s,k,l,t] (dimensionless); writes the available prefix, preserves unused slots, and returns the total in out_count.", rm_algebras_two_term_zero_divisors, (sig: in_i8s, sig_len: len, out: out_pairs, out_len: len, out_count: out_usize), {
+    // SAFETY: `sig` is not null and valid for its declared length.
+    let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+    let sig = Signature::new(g)?;
+    // SAFETY: `out` is not null and valid for `out_len` arrays of six i8 values.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    let count = matrix::two_term_zero_divisors(&sig, out);
+    // SAFETY: `out_count` is not null and valid for one write.
+    unsafe { put(out_count, count) };
+    Ok(())
+});
+export!("Tests a nonzero ordered zero-divisor pair exactly; out receives int32_t 0 or 1 (dimensionless).", rm_algebras_is_zero_divisor_pair, (sig: in_i8s, sig_len: len, a: in_f64s, a_len: len, b: in_f64s, b_len: len, out: out_i32), {
+    // SAFETY: `sig` is not null and valid for its declared length.
+    let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
+    let sig = Signature::new(g)?;
+    // SAFETY: `a` is not null and valid for its declared length.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: `b` is not null and valid for its declared length.
+    let b = unsafe { core::slice::from_raw_parts(b, b_len) };
+    let value = matrix::is_zero_divisor_pair(&sig, a, b)?;
+    // SAFETY: `out` is not null and valid for one write.
+    unsafe { put(out, i32::from(value)) };
+    Ok(())
+});
 
 #[cfg(all(test, feature = "std"))]
 #[rustfmt::skip]
@@ -712,7 +778,7 @@ mod tests {
             let sig = cols.next().unwrap();
             let args = cols.next().unwrap();
             if cols.next() != Some("-") || sig == "0:" { continue; }
-            let g = sig.split_once(':').unwrap().1.split(',').map(|v| v.parse().unwrap()).collect();
+            let g = sig.split_once(':').map_or_else(Vec::new, |(_, v)| v.split(',').map(|v| v.parse().unwrap()).collect());
             let a = if args == "-" { Vec::new() } else { args.split('|').map(|v| v.split(';').map(|x| x.parse().unwrap()).collect()).collect() };
             return (g, a);
         }
@@ -721,14 +787,14 @@ mod tests {
 
     fn new_unary_functions() -> [(&'static str, Unary, Core1); 8] {
         [
-            ("exp", rm_algebras_exp, ricemath_algebras::exp_log::exp::<f64>),
-            ("ln", rm_algebras_ln, ricemath_algebras::exp_log::ln::<f64>),
-            ("sin", rm_algebras_sin, ricemath_algebras::exp_log::sin::<f64>),
-            ("cos", rm_algebras_cos, ricemath_algebras::exp_log::cos::<f64>),
-            ("sinh", rm_algebras_sinh, ricemath_algebras::exp_log::sinh::<f64>),
-            ("cosh", rm_algebras_cosh, ricemath_algebras::exp_log::cosh::<f64>),
-            ("left_mul_matrix", rm_algebras_left_mul_matrix, ricemath_algebras::matrix::left_mul_matrix::<f64>),
-            ("right_mul_matrix", rm_algebras_right_mul_matrix, ricemath_algebras::matrix::right_mul_matrix::<f64>),
+            ("exp", rm_algebras_exp, exp_log::exp::<f64>),
+            ("ln", rm_algebras_ln, exp_log::ln::<f64>),
+            ("sin", rm_algebras_sin, exp_log::sin::<f64>),
+            ("cos", rm_algebras_cos, exp_log::cos::<f64>),
+            ("sinh", rm_algebras_sinh, exp_log::sinh::<f64>),
+            ("cosh", rm_algebras_cosh, exp_log::cosh::<f64>),
+            ("left_mul_matrix", rm_algebras_left_mul_matrix, matrix::left_mul_matrix::<f64>),
+            ("right_mul_matrix", rm_algebras_right_mul_matrix, matrix::right_mul_matrix::<f64>),
         ]
     }
 
@@ -772,7 +838,7 @@ mod tests {
         let p = *args.get(1).unwrap().first().unwrap();
         let sig = Signature::new(&g).unwrap();
         let (mut out, mut want) = (vec![9.0; sig.dim() + 1], vec![9.0; sig.dim() + 1]);
-        ricemath_algebras::exp_log::powf(&sig, a, p, &mut want).unwrap();
+        exp_log::powf(&sig, a, p, &mut want).unwrap();
         let mut d = Detail::zero();
         // SAFETY: all pointers are valid for their supplied lengths.
         let c = unsafe { rm_algebras_powf(g.as_ptr(), g.len(), a.as_ptr(), a.len(), p, out.as_mut_ptr(), out.len(), &raw mut d) };
@@ -787,7 +853,7 @@ mod tests {
         let (_, args) = fixture("cross7");
         let u: [f64; 7] = args.first().unwrap().as_slice().try_into().unwrap();
         let v: [f64; 7] = args.get(1).unwrap().as_slice().try_into().unwrap();
-        let want = ricemath_algebras::matrix::cross7(&u, &v).unwrap();
+        let want = matrix::cross7(&u, &v).unwrap();
         let (mut out, mut d) = ([9.0; 7], Detail::zero());
         // SAFETY: each pointer is valid for seven coefficients or one detail.
         let c = unsafe { rm_algebras_cross7(u.as_ptr(), v.as_ptr(), out.as_mut_ptr(), &raw mut d) };
@@ -803,7 +869,7 @@ mod tests {
         let (g, args) = fixture("is_zero_divisor_pair");
         let (a, b) = (args.first().unwrap(), args.get(1).unwrap());
         let sig = Signature::new(&g).unwrap();
-        let want = i32::from(ricemath_algebras::matrix::is_zero_divisor_pair(&sig, a, b).unwrap());
+        let want = i32::from(matrix::is_zero_divisor_pair(&sig, a, b).unwrap());
         let (mut out, mut d) = (99, Detail::zero());
         // SAFETY: input slices and output pointers are valid for the supplied lengths.
         let c = unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), a.len(), b.as_ptr(), b.len(), &raw mut out, &raw mut d) };
@@ -816,13 +882,13 @@ mod tests {
             // SAFETY: a null output is rejected before reading any inputs.
             assert_eq!(unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), a.len(), b.as_ptr(), b.len(), null_mut(), detail) }, 3 + 256 * 7);
         }
-        let fault = Fault { code: 1 + 256 * 3, field: "a", reason: "length must equal the dimension of the signature" };
+        let fault = Fault { code: 1 + 256 * 3, field: "a", reason: "the length must be the dimension of the signature" };
         // SAFETY: invalid input length is checked; remaining pointers are valid.
         let _ = unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), 0, b.as_ptr(), b.len(), &raw mut out, &raw mut d) };
         assert_eq!(d, fault.detail());
         let (mut pairs, mut expected) = ([[99_i8; 6]; 4], [[99_i8; 6]; 4]);
         let g = [1_i8];
-        let total = ricemath_algebras::matrix::two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut expected);
+        let total = matrix::two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut expected);
         let mut count = 99;
         // SAFETY: buffers are valid for the supplied lengths and writes.
         let c = unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), 1, pairs.as_mut_ptr(), 4, &raw mut count, &raw mut d) };
