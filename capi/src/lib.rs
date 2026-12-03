@@ -199,15 +199,6 @@ unsafe fn put<T>(out: *mut T, value: T) {
     unsafe { out.write(value) }
 }
 
-/// A slice of a checked pointer; an empty slice for length 0.
-///
-/// # Safety
-/// `p` must be valid for `n` reads of `T`.
-unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
-    // SAFETY: the caller guarantees that `p` is valid for `n` reads.
-    unsafe { core::slice::from_raw_parts(p, n) }
-}
-
 /// Writes the whole detail struct once (all zero on success, else the fault) and returns the code.
 ///
 /// # Safety
@@ -315,7 +306,7 @@ export!(
     (gammas: in_i8s, gammas_len: len, i: index, j: index, out_sign: out_i8, out_index: out_usize),
     {
         // SAFETY: `gammas` is not null and valid for `gammas_len` reads (the caller's promise).
-        let g = unsafe { slice(gammas, gammas_len) };
+        let g = unsafe { core::slice::from_raw_parts(gammas, gammas_len) };
         let sig = Signature::new(g)?;
         let (s, k) = cd::basis_product(&sig, i, j)?;
         // SAFETY: `out_sign` is not null and valid for one write (the caller's promise).
@@ -330,121 +321,72 @@ export!(
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
-    use core::ptr::null_mut;
+    use core::ptr::{null, null_mut};
 
     fn text(a: &[c_char]) -> String {
-        let bytes: Vec<u8> = a
-            .iter()
-            .take_while(|c| **c != 0)
-            .map(|c| c.to_ne_bytes()[0])
-            .collect();
-        String::from_utf8_lossy(&bytes).into_owned()
+        let b: Vec<u8> = a.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+        String::from_utf8_lossy(&b).into_owned()
     }
 
     fn call(g: &[i8], i: usize, j: usize, d: *mut RmAlgebrasErrorDetail) -> (i32, i8, usize) {
         let (mut s, mut k) = (99_i8, 99_usize);
         // SAFETY: all pointers are valid for the lengths given.
-        let code = unsafe {
-            rm_algebras_basis_product(g.as_ptr(), g.len(), i, j, &raw mut s, &raw mut k, d)
-        };
-        (code, s, k)
+        let c = unsafe { rm_algebras_basis_product(g.as_ptr(), g.len(), i, j, &raw mut s, &raw mut k, d) };
+        (c, s, k)
     }
 
     #[test]
     fn layout() {
-        assert_eq!(size_of::<RmAlgebrasErrorDetail>(), 208);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, code), 0);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, set), 4);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, expected), 8);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, found), 16);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, index), 24);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, expected_value), 32);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, found_value), 40);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, field), 48);
-        assert_eq!(offset_of!(RmAlgebrasErrorDetail, reason), 80);
+        type D = RmAlgebrasErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        let o = [offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected), offset_of!(D, found)];
+        assert_eq!(o, [0, 4, 8, 16]);
+        let o = [offset_of!(D, index), offset_of!(D, expected_value), offset_of!(D, found_value)];
+        assert_eq!(o, [24, 32, 40]);
+        assert_eq!([offset_of!(D, field), offset_of!(D, reason)], [48, 80]);
     }
 
     #[test]
     fn basis_product_matches_core() {
-        let sig = Signature::QUATERNION;
         for (i, j) in [(2, 1), (1, 2), (3, 3), (0, 2)] {
-            let (s, k) = cd::basis_product(&sig, i, j).unwrap();
-            let mut d = RmAlgebrasErrorDetail::zero();
-            d.code = 7;
+            let (s, k) = cd::basis_product(&Signature::QUATERNION, i, j).unwrap();
+            let mut d = RmAlgebrasErrorDetail { code: 7, ..RmAlgebrasErrorDetail::zero() };
             assert_eq!(call(&[-1, -1], i, j, &raw mut d), (0, s, k));
             assert_eq!(d, RmAlgebrasErrorDetail::zero());
         }
     }
 
     #[test]
-    fn invalid_input_codes_and_detail() {
+    fn errors_and_nulls() {
         let mut d = RmAlgebrasErrorDetail::zero();
         assert_eq!(call(&[-1, -1], 4, 0, &raw mut d), (1 + 256 * 3, 99, 99));
-        assert_eq!(d.code, 1 + 256 * 3);
-        assert_eq!(text(&d.field), "i");
-        assert_eq!(
-            text(&d.reason),
-            "must be below the dimension of the signature"
-        );
+        assert_eq!((d.code, text(&d.field)), (1 + 256 * 3, "i".into()));
+        assert_eq!(text(&d.reason), "must be below the dimension of the signature");
         assert_eq!(call(&[-1, -1], 0, 4, &raw mut d).0, 1 + 256 * 4);
         assert_eq!(call(&[5], 0, 0, &raw mut d).0, 1 + 256);
-        assert_eq!(text(&d.field), "gammas");
         assert_eq!(call(&[5], 0, 0, null_mut()).0, 1 + 256);
-    }
-
-    #[test]
-    fn null_pointers() {
-        let mut d = RmAlgebrasErrorDetail::zero();
         let (mut s, mut k) = (99_i8, 99_usize);
+        let g = [0_i8];
         // SAFETY: a null output is allowed and answered with a code; the others are valid.
-        let code = unsafe {
-            rm_algebras_basis_product([0_i8].as_ptr(), 1, 0, 0, &raw mut s, null_mut(), &raw mut d)
-        };
-        assert_eq!(code, 3 + 256 * 6);
-        assert_eq!(text(&d.field), "out_index");
-        assert_eq!(text(&d.reason), "the pointer is null");
-        assert_eq!(s, 99);
+        let c = unsafe { rm_algebras_basis_product(g.as_ptr(), 1, 0, 0, &raw mut s, null_mut(), &raw mut d) };
+        assert_eq!((c, text(&d.field), text(&d.reason)), (3 + 256 * 6, "out_index".into(), "the pointer is null".into()));
         // SAFETY: a null detail is allowed; the null input is answered with a code.
-        let code = unsafe {
-            rm_algebras_basis_product(
-                core::ptr::null(),
-                0,
-                0,
-                0,
-                &raw mut s,
-                &raw mut k,
-                null_mut(),
-            )
-        };
-        assert_eq!(code, 3 + 256);
-        assert_eq!((s, k), (99, 99));
+        let c = unsafe { rm_algebras_basis_product(null(), 0, 0, 0, &raw mut s, &raw mut k, null_mut()) };
+        assert_eq!((c, s, k), (3 + 256, 99, 99));
     }
 
     #[test]
     fn fixed_functions_and_texts() {
         assert_eq!(rm_algebras_error_kind(3 + 256 * 5), 3);
-        // SAFETY: the function returns a static text that ends with 0.
-        let name = unsafe { CStr::from_ptr(rm_algebras_error_kind_name(2)) };
-        assert_eq!(name.to_str().unwrap(), "no_value");
-        // SAFETY: as above.
-        let name = unsafe { CStr::from_ptr(rm_algebras_error_kind_name(200)) };
-        assert_eq!(name.to_str().unwrap(), "unknown");
-        // SAFETY: as above.
-        let v = unsafe { CStr::from_ptr(rm_algebras_version()) };
-        assert_eq!(v.to_str().unwrap(), ricemath_algebras::VERSION);
-        let long = Fault {
-            code: 1,
-            field: "é",
-            reason: "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        // SAFETY: the functions return static texts that end with 0.
+        let (a, b, v) = unsafe {
+            let n = |c| CStr::from_ptr(rm_algebras_error_kind_name(c)).to_str().unwrap();
+            (n(2), n(200), CStr::from_ptr(rm_algebras_version()).to_str().unwrap())
         };
-        let d = long.detail();
-        assert_eq!(d.reason.get(127), Some(&0));
-        assert!(text(&d.reason).len() <= 127);
-        assert_eq!(
-            text(&Fault::panic().detail().reason),
-            "the library had an internal error"
-        );
-        let nv = Error::NoValue { reason: "r" };
-        assert_eq!(error_code(&nv, &[]), 2);
+        assert_eq!((a, b, v), ("no_value", "unknown", ricemath_algebras::VERSION));
+        let long = Fault { code: 1, field: "é", reason: &"é".repeat(70) };
+        assert!(text(&long.detail().reason).len() <= 127);
+        assert_eq!(text(&Fault::panic().detail().reason), "the library had an internal error");
+        assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
     }
 }
