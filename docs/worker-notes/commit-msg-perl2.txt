@@ -1,0 +1,9 @@
+ALGEBRAS-PERL-2-ERRORS-SCALAR: Perl error classes, fixture reader, scalar port
+
+Error.pm (InvalidInput, NoValue), t/lib/Fixture.pm, Scalar.pm, t/12-scalar.t.
+Scalar has 0 fixture functions: 0 function rows replayed. The test reads all
+3340 rows of the 3 fixture files (1387 + 982 + 971) and maps every error row
+to its error class. 93 Perl tests pass; GATE GREEN.
+perlcritic and perltidy are not installed on this machine, so those steps were skipped.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
