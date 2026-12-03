@@ -2,7 +2,10 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_algebras::{Float, Signature, dual::dual_asinh};
+use ricemath_algebras::{
+    Float, Signature,
+    dual::{dual_acosh, dual_asinh},
+};
 
 #[test]
 fn sedenion_constant_has_four_negative_gammas() {
@@ -33,9 +36,9 @@ fn float_exp_m1_preserves_nonzero_tiny_inputs() {
 }
 
 #[test]
-fn dual_asinh_accepts_maximum_finite_inputs_with_zero_seed() {
-    // Given a finite extreme, when taking asinh, then value and zero tangent exist.
-    // Asinh grows logarithmically; doubling the input as an intermediate can overflow.
+fn dual_inverse_hyperbolics_accept_maximum_finite_inputs_with_zero_seed() {
+    // Given finite extremes, when taking inverse hyperbolics, then outputs exist.
+    // These functions grow logarithmically; doubling the input can overflow.
     for a in [f32::MAX, -f32::MAX] {
         let [value, tangent] = dual_asinh(&[a, 0.0]).unwrap();
         assert!(value.is_finite());
@@ -48,4 +51,26 @@ fn dual_asinh_accepts_maximum_finite_inputs_with_zero_seed() {
         assert_eq!(value.is_sign_negative(), a.is_sign_negative());
         assert_eq!(tangent.to_bits(), 0.0_f64.to_bits());
     }
+    assert!(dual_acosh(&[f32::MAX, 0.0]).is_ok());
+    assert!(dual_acosh(&[f64::MAX, 0.0]).is_ok());
+}
+
+fn inverse_hyperbolics_at_threshold<T: Float>() {
+    let threshold = T::ONE / T::EPSILON.sqrt();
+    // At this threshold, both exact functions round to ln(2t); the corrections
+    // of order 1/(4t²) are below the rounding margin (checked with 90-digit decimals).
+    // This uses the asymptote, not the implementation's ln1p formula.
+    let expected = (T::TWO * threshold).ln();
+    for function in [dual_asinh::<T>, dual_acosh::<T>] {
+        let [value, tangent] = function(&[threshold, T::ZERO]).unwrap();
+        assert_eq!(value.to_f64().to_bits(), expected.to_f64().to_bits());
+        assert_eq!(tangent.to_f64().to_bits(), 0.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn dual_inverse_hyperbolics_use_small_branch_at_exact_threshold() {
+    // Given the exact branch limit, when evaluated, then the value rounds correctly.
+    inverse_hyperbolics_at_threshold::<f32>();
+    inverse_hyperbolics_at_threshold::<f64>();
 }
