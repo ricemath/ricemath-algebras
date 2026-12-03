@@ -19,7 +19,7 @@ from ricemath_algebras._errors import check
 
 F32_MAX = float.fromhex("0x1.fffffep127")
 ROOT = Path(__file__).resolve().parents[2]
-# Expected hex is from one Rust-core replay, not the Python code under test.
+# Expected hex comes from one native Rust-core replay, never Python results.
 ROWS = [
     line.split("\t")
     for line in Path(os.environ["RICEMATH_ALGEBRAS_RESULTS"]).read_text().splitlines()
@@ -67,7 +67,7 @@ def test_core_bits(row: list[str]) -> None:
         result = (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[6].split(",")]
     verify([struct.pack("<d", v) for v in result] == [struct.pack("<d", v) for v in expected])
-    # f32 rows also compare bits with struct.pack('<f', v) when representable.
+    # Additionally compare representable f32 bits with struct.pack('<f', v).
     if "f32" in row[1] and all(abs(v) <= F32_MAX for v in expected):
         verify([struct.pack("<f", v) for v in result] == [struct.pack("<f", v) for v in expected])
 
