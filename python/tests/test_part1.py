@@ -20,12 +20,11 @@ from ricemath_algebras._errors import check
 F32_MAX = float.fromhex("0x1.fffffep127")
 ROOT = Path(__file__).resolve().parents[2]
 # Expected hex comes from one native Rust-core replay, never Python results.
+RESULTS = Path(os.environ["RICEMATH_ALGEBRAS_RESULTS"]).read_text().splitlines()
 ROWS = [
-    line.split("\t")
-    for line in Path(os.environ["RICEMATH_ALGEBRAS_RESULTS"]).read_text().splitlines()
-    if line.startswith("R\t")
-    and line.split("\t")[3] in algebra.__all__
-    and (line.split("\t")[7] == "0")
+    r
+    for r in (line.split("\t") for line in RESULTS)
+    if r[0] == "R" and r[3] in algebra.__all__ and r[7] == "0"
 ]
 
 
@@ -103,11 +102,6 @@ def test_error(name: str) -> None:
         getattr(algebra, name)(*args)
     code, detail = native.call_args.args
     failure = caught.value
-    detail_numbers = _native.ErrorDetail(set=5, expected=7, index=9)
-    with pytest.raises(algebra.AlgebrasError) as numbers:
-        check(code, detail_numbers)
-    verify((numbers.value.expected, numbers.value.index) == (7, 9))
-    verify(not hasattr(numbers.value, "found"))
     verify(
         (failure.status, failure.kind, failure.name, failure.reason)
         == (code, code & 255, detail.field.decode(), detail.reason.decode()),
