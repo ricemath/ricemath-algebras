@@ -1,3 +1,4 @@
 I will inspect the repository plan and retained WebAssembly gate implementation.
 I will reproduce the review failure and correct the authorized files without changing the task plan.
 I will run focused checks and the declared gate, recording outcomes and remaining limitations here.
+Reproduced rustfmt failure; formatted the example and corrected comma-separated signature parsing. An attempted include-path change failed compilation and was reverted. Next: record native f64 statuses, including BadCall, as the owner clarification requires.
