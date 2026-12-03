@@ -335,9 +335,8 @@ mod tests {
         assert_eq!(call(&[5], 0, 0, &raw mut d).0, 1 + 256);
         assert_eq!(call(&[5], 0, 0, null_mut()).0, 1 + 256);
         let (mut s, mut k) = (99_i8, 99_usize);
-        let g = [0_i8];
         // SAFETY: a null output is allowed and answered with a code; the others are valid.
-        let c = unsafe { rm_algebras_basis_product(g.as_ptr(), 1, 0, 0, &raw mut s, null_mut(), &raw mut d) };
+        let c = unsafe { rm_algebras_basis_product([0_i8].as_ptr(), 1, 0, 0, &raw mut s, null_mut(), &raw mut d) };
         assert_eq!((c, text(&d.field), text(&d.reason)), (3 + 256 * 6, "out_index".into(), "the pointer is null".into()));
         // SAFETY: a null detail is allowed; the null input is answered with a code.
         let c = unsafe { rm_algebras_basis_product(null(), 0, 0, 0, &raw mut s, &raw mut k, null_mut()) };
@@ -348,10 +347,10 @@ mod tests {
     fn fixed_functions_and_texts() {
         assert_eq!(rm_algebras_error_kind(3 + 256 * 5), 3);
         // SAFETY: the functions return static texts that end with 0.
-        let (a, b, v) = unsafe {
-            let n = |c| CStr::from_ptr(rm_algebras_error_kind_name(c)).to_str().unwrap();
-            (n(2), n(200), CStr::from_ptr(rm_algebras_version()).to_str().unwrap())
-        };
+        let n = |c| unsafe { CStr::from_ptr(rm_algebras_error_kind_name(c)) }.to_str().unwrap();
+        let (a, b) = (n(2), n(200));
+        // SAFETY: as above.
+        let v = unsafe { CStr::from_ptr(rm_algebras_version()) }.to_str().unwrap();
         assert_eq!((a, b, v), ("no_value", "unknown", ricemath_algebras::VERSION));
         let long = Fault { code: 1, field: "é", reason: Box::leak("é".repeat(70).into_boxed_str()) };
         assert!(text(&long.detail().reason).len() <= 127);
