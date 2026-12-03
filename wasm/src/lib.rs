@@ -1,7 +1,9 @@
 //! Plain C ABI for numbered f64 calls. See `docs/wasm.md` for the wire format.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_algebras::{Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion};
+use ricemath_algebras::{
+    Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion,
+};
 use ricemath_algebras_capi as capi;
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
@@ -121,12 +123,18 @@ fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     Ok(out)
 }
 // Fixed-size wire values and all trailing slots are checked before the core call.
-impl Cursor<'_> {
+impl<'a> Cursor<'a> {
     fn end(&self) -> Result<(), Fault> {
-        if self.0.is_empty() { Ok(()) } else { Err(Fault::BadCall("wrong argument count")) }
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(Fault::BadCall("wrong argument count"))
+        }
     }
-    fn array<const N: usize>(&mut self) -> Result<&[f64; N], Fault> {
-        self.take(N)?.try_into().map_err(|_| Fault::BadCall("wrong argument count"))
+    fn array<const N: usize>(&mut self) -> Result<&'a [f64; N], Fault> {
+        self.take(N)?
+            .try_into()
+            .map_err(|_| Fault::BadCall("wrong argument count"))
     }
 }
 #[rustfmt::skip]
