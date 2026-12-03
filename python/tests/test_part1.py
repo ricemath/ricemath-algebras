@@ -74,7 +74,7 @@ def test_surface() -> None:
     stubs = {n.name: [v.arg for v in n.args.args] for n in functions}
     for name in algebra.__all__:
         function = getattr(algebra, name)
-                verify(name in function.__doc__)
+        verify(name in function.__doc__)
         verify((function.__name__, function.__signature__) == (name, inspect.signature(function)))
         verify(set(function.__annotations__) == {*stubs[name], "return"})
         verify(list(inspect.signature(function).parameters) == stubs[name])
@@ -106,12 +106,15 @@ def test_error(name: str) -> None:
         getattr(algebra, name)(*args)
     code, detail = native.call_args.args
     failure = caught.value
-    verify((failure.status, failure.kind, failure.name, failure.reason) == (
-        code,
-        code & 255,
-        detail.field.decode(),
-        detail.reason.decode(),
-    ))
+    verify(
+        (failure.status, failure.kind, failure.name, failure.reason)
+        == (
+            code,
+            code & 255,
+            detail.field.decode(),
+            detail.reason.decode(),
+        )
+    )
     verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
     verify(failure.kind == algebra.ErrorKind(code & 255))
