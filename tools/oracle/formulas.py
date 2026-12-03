@@ -97,7 +97,7 @@ def sign_s(g: Gammas, i: int, j: int) -> int:
     return s
 
 
-def mul_s(g, a, b):
+def mul_s(g: Gammas, a: Vec, b: Vec) -> Vec:
     """Return a b by the basis sign table (double sum)."""
     n = len(a)
     out = [0] * n
@@ -109,7 +109,7 @@ def mul_s(g, a, b):
     return out
 
 
-def weight(g, i):
+def weight(g: Gammas, i: int) -> int:
     """Return the norm weight w_i: the product of -g_k over the set bits k - 1 of i."""
     w = 1
     for k in range(1, len(g) + 1):
@@ -118,18 +118,18 @@ def weight(g, i):
     return w
 
 
-def norm_s(g, a):
+def norm_s(g: Gammas, a: Vec) -> Any:
     """Return N(a) = sum w_i a_i^2."""
     return sum(weight(g, i) * a[i] * a[i] for i in range(len(a)))
 
 
-# ---------------------------------------------------------------- properties (exact)
-def assoc_basis(g, i, j, k):
+# ---------------------------------------------------------------- exact properties
+def assoc_basis(g: Gammas, i: int, j: int, k: int) -> int:
     """Return the coefficient of the basis associator [e_i, e_j, e_k] (index i^j^k)."""
     return sign_s(g, i, j) * sign_s(g, i ^ j, k) - sign_s(g, j, k) * sign_s(g, i, j ^ k)
 
 
-def props_o(g):
+def props_o(g: Gammas) -> Props:
     """Return the five properties by the basis rules of the stub doc."""
     n = 1 << len(g)
     rng = range(n)
@@ -144,7 +144,7 @@ def props_o(g):
             "is_flexible": flex, "is_composition": comp}
 
 
-def composition_o(g):
+def composition_o(g: Gammas) -> bool:
     """Return True when N(x y) = N(x) N(y) as a polynomial identity (coefficient rule)."""
     n = 1 << len(g)
     sg = [[sign_s(g, i, j) for j in range(n)] for i in range(n)]
@@ -166,12 +166,12 @@ def composition_o(g):
     return True
 
 
-def props_s(g, seed):
+def props_s(g: Gammas, seed: int) -> Props:
     """Return the five properties tested on random integer elements by the vector rule."""
     n = 1 << len(g)
-    rnd = random.Random(seed)
+    rnd = random.Random(seed)  # noqa: S311 (seeded test data, not a secret)
 
-    def el():
+    def el() -> Vec:
         return [Fraction(rnd.randint(-5, 5)) for _ in range(n)]
 
     trials = 4 if n <= 16 else 2
@@ -189,7 +189,7 @@ def props_s(g, seed):
             "is_flexible": flex, "is_composition": comp}
 
 
-def props_x(g):
+def props_x(g: Gammas) -> Props:
     """Return the five properties by sympy symbolic expansion (route X, n <= 8)."""
     n = 1 << len(g)
     xs = sp.symbols(f"x0:{n}")
@@ -197,7 +197,7 @@ def props_x(g):
     zs = sp.symbols(f"z0:{n}")
     x, y, z = list(xs), list(ys), list(zs)
 
-    def zero(v):
+    def zero(v: Vec) -> bool:
         return all(sp.expand(t) == 0 for t in v)
 
     xy, yx = mul_o(g, x, y), mul_o(g, y, x)
@@ -212,9 +212,9 @@ def props_x(g):
     }
 
 
-def quaternion_x(a, b):
+def quaternion_x(a: Vec, b: Vec) -> Vec:
     """Return a b by sympy.algebras.Quaternion (Hamilton, i j = k)."""
-    def q(v):
+    def q(v: Vec) -> Quaternion:
         return Quaternion(*[sp.Rational(t.numerator, t.denominator) for t in v])
 
     p = q(a) * q(b)
@@ -222,50 +222,50 @@ def quaternion_x(a, b):
 
 
 # ---------------------------------------------------------------- matrices and the cross product
-def left_matrix(g, a):
+def left_matrix(g: Gammas, a: Vec) -> Vec:
     """Return L_a row-major: column j is a e_j (vector rule)."""
     n = len(a)
     cols = [mul_o(g, a, unit(n, j)) for j in range(n)]
     return [cols[j][k] for k in range(n) for j in range(n)]
 
 
-def right_matrix(g, a):
+def right_matrix(g: Gammas, a: Vec) -> Vec:
     """Return R_a row-major: column j is e_j a (vector rule)."""
     n = len(a)
     cols = [mul_o(g, unit(n, j), a) for j in range(n)]
     return [cols[j][k] for k in range(n) for j in range(n)]
 
 
-def cross7(u, v):
+def cross7(u: Vec, v: Vec) -> Vec:
     """Return the imaginary part of (0, u)(0, v) in the octonions."""
     p = mul_o([-1, -1, -1], [0, *u], [0, *v])
     return p[1:]
 
 
-def split_quaternion_matrix(x):
+def split_quaternion_matrix(x: Vec) -> Vec:
     """Return the 2x2 real matrix of a split-quaternion, row-major."""
     x0, x1, x2, x3 = x
     return [x0 + x3, x1 + x2, x2 - x1, x0 - x3]
 
 
-def matmul2(m, n):
+def matmul2(m: Vec, n: Vec) -> Vec:
     """Return the 2x2 product, row-major."""
     return [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3],
             m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3]]
 
 
-# ---------------------------------------------------------------- transcendental (mpmath)
-def mpv(a):
+# ---------------------------------------------------------------- transcendental, in mpmath
+def mpv(a: Vec) -> Vec:
     """Return the vector as mpf values."""
     return [mpmath.mpf(t) for t in a]
 
 
-def mul_mp(g, a, b):
+def mul_mp(g: Gammas, a: Vec, b: Vec) -> Vec:
     """Return a b by the vector rule with mpf values."""
     return mul_o(g, a, b)
 
 
-def exp_o(g, a):
+def exp_o(g: Gammas, a: Vec) -> Vec:
     """Return exp(a) by the closed form with q = N(v)."""
     r, v = a[0], a[1:]
     q = sum(weight(g, i + 1) * v[i] ** 2 for i in range(len(v)))
