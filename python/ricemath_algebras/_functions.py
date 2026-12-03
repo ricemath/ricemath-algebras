@@ -27,11 +27,9 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
     types = {"sig": Sequence[int], "out": MutableSequence[float], "i": int, "j": int, "p": float}
     annotations = {key: types.get(key, Sequence[float]) for key in names}
     returns = tuple[int, int] if name == "basis_product" else float if name == "norm" else object
+    kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
-        [
-            Parameter(key, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations[key])
-            for key in names
-        ],
+        [Parameter(key, kind, annotation=annotations[key]) for key in names],
         return_annotation=returns,
     )
     candidates = {name, "cd_" + name, "division_" + name}

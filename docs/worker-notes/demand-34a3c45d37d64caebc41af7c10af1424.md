@@ -6,3 +6,4 @@ Focused Python replay passes: 1,944 tests. Added metadata and ABI checks to prov
 Pyright now reports zero errors and warnings; Vulture and Refurb pass. Export names remain generated from the function table.
 Started the full gate after clean focused static checks; checking the final line budget while it runs.
 The full gate reached Go staticcheck but its default cache is outside the writable sandbox. Retry with XDG_CACHE_HOME inside target/.
+The gate passes Go checks after redirecting only the cache; Python remains within the requested code budget using standard-library assertions.

@@ -106,15 +106,8 @@ def test_error(name: str) -> None:
         getattr(algebra, name)(*args)
     code, detail = native.call_args.args
     failure = caught.value
-    verify(
-        (failure.status, failure.kind, failure.name, failure.reason)
-        == (
-            code,
-            code & 255,
-            detail.field.decode(),
-            detail.reason.decode(),
-        )
-    )
+    expected = (code, code & 255, detail.field.decode(), detail.reason.decode())
+    verify((failure.status, failure.kind, failure.name, failure.reason) == expected)
     verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
     verify(failure.kind == algebra.ErrorKind(code & 255))
