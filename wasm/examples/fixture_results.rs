@@ -5,7 +5,7 @@
 //! `to_bits`, with `,` between them (`-` for none). The Node replay calls the module with the same
 //! arguments and compares the lines. Native f64 outcomes include `BadCall`; typed fixture
 //! error columns are checked by the existing native fixture tests. Invalid rows fail the run.
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::io::Write as _;
 
 use ricemath_algebras_wasm::{FUNCTION_NAMES, Fault, call};
