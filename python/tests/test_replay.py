@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given every native fixture line, when replayed through the package, then bits and errors agree.
 
@@ -20,7 +19,10 @@ ENV = "RICEMATH_ALGEBRAS_RESULTS"
 MAX_SHOWN = 10
 SIGNATURE_LIMIT = 7  # the native call reads at most seven signature values
 FUNCTION_COUNT = 55
-PAIR_SIZE = 6
+FIELDS = 9
+# The native wire layer answers 100 for a malformed call (wrong slot count). The package has no
+# wire layer, so for such a line it must refuse the same arguments with some error.
+BAD_CALL = 100
 
 # Token per package argument, in order. The wire holds the arguments after the signature:
 #   S signature (count slot, then values)    n, c integer slot (basis index, capacity)
@@ -158,31 +160,31 @@ def decode(line: Line) -> tuple[list[object], int]:
     slots = list(line.slots)
     args: list[object] = []
     levels = 0
-    for token in TABLE[line.name]:
-        if token == "S":
+    for code in TABLE[line.name]:
+        if code == "S":
             count = int(slots.pop(0))
             values, slots = slots[:count], slots[count:]
             sig = [int(v) if v in {-1.0, 0.0, 1.0} else 2 for v in values[:SIGNATURE_LIMIT]]
             levels = len(sig)
             args.append(sig)
-        elif token in "nc":
+        elif code in "nc":
             value = slots.pop(0)
             args.append(int(value) if value >= 0 and value == int(value) else 64)
-        elif token == "L":
+        elif code == "L":
             count = int(slots.pop(0))
             args.append(slots[:count])
             slots = slots[count:]
-        elif token == "R":
+        elif code == "R":
             args.append(slots)
             slots = []
-        elif token == "f":
+        elif code == "f":
             args.append(slots.pop(0))
-        elif token.isdigit():
-            args.append(slots[: int(token)])
-            slots = slots[int(token) :]
-        elif token == "O":
+        elif code.isdigit():
+            args.append(slots[: int(code)])
+            slots = slots[int(code) :]
+        elif code == "O":
             args.append([0.0] * (1 << levels))
-        elif token == "M":
+        elif code == "M":
             args.append([0.0] * (1 << (2 * levels)))
     return args, levels
 
