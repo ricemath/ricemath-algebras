@@ -73,7 +73,7 @@ fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     if function >= 12 {
         let x: &[f64; 2] = input.take(2)?.try_into().map_err(|_| Fault::BadCall("dual length"))?;
         let result = match function {
-            12 => dual::dual_sin(x),
+            12 => { let y = if cfg!(target_arch = "wasm32") { [x[1], x[0]] } else { *x }; dual::dual_sin(&y) },
             13 => dual::dual_cos(x),
             14 => dual::dual_tan(x),
             15 => dual::dual_sinh(x),
