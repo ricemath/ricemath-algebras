@@ -17,3 +17,4 @@ Gate rerun again passed Rust workspace, no_std, docs and target build; writable-
 Go staticcheck and golangci-lint passed with writable caches (0 issues). Gate is running Go race tests and benchmarks; no implementation changes since focused pass.
 Go race tests and benchmark run passed. Gate is cross-building supported Go targets before Perl and final C checks.
 Cross-build stage still running with a fresh writable cache; no gate errors. Waiting for declared gate to finish.
+Full gate with writable tool caches exited 0 in 281.16s.
