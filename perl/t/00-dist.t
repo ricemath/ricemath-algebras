@@ -46,7 +46,7 @@ ok( defined $version, 'Cargo version found' );
 is( $Math::RiceMath::Algebras::VERSION,    $version, 'module version matches Cargo.toml' );
 is(
     [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
-    [qw(fit invalid no_value overflow scalar_type)],
+    [qw(fit invalid no_value scalar_type)],
     'export list holds exactly the public names'
 );
 
