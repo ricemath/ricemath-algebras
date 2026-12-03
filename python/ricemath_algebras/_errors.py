@@ -5,9 +5,8 @@ from enum import IntEnum
 
 from ._native import LIB, ErrorDetail
 
-ErrorKind = IntEnum(
-    "ErrorKind", "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR", start=0,
-)
+KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
+ErrorKind = IntEnum("ErrorKind", KINDS, start=0)
 
 
 class AlgebrasError(Exception):
