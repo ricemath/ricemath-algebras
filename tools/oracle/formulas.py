@@ -9,8 +9,9 @@ series with squaring (exp) at 90 digits, mpmath.diff for the dual numbers.
 Route X: sympy (Quaternion, symbolic expansion), Python complex numbers.
 """
 
-from fractions import Fraction
 import random
+from fractions import Fraction
+from typing import Any
 
 import mpmath
 import sympy as sp
@@ -19,14 +20,18 @@ from sympy.algebras.quaternion import Quaternion
 DPS_O = 60
 DPS_S = 90
 
+Vec = list[Any]
+Gammas = list[int]
+Props = dict[str, bool]
+
 
 # ---------------------------------------------------------------- route O: vector recursion
-def conj_v(x):
+def conj_v(x: Vec) -> Vec:
     """Return the conjugate: e_0 kept, every other coefficient negated."""
     return [x[0]] + [-t for t in x[1:]]
 
 
-def mul_o(g, a, b):
+def mul_o(g: Gammas, a: Vec, b: Vec) -> Vec:
     """Return the product a b by the doubling rule on whole vectors (g: gammas, level 1 up)."""
     if not g:
         return [a[0] * b[0]]
@@ -42,17 +47,17 @@ def mul_o(g, a, b):
     ]
 
 
-def sub_v(a, b):
+def sub_v(a: Vec, b: Vec) -> Vec:
     """Return a - b."""
     return [x - y for x, y in zip(a, b, strict=True)]
 
 
-def unit(n, i):
+def unit(n: int, i: int) -> Vec:
     """Return the basis element e_i of dimension n (rationals)."""
     return [Fraction(1) if k == i else Fraction(0) for k in range(n)]
 
 
-def basis_product_o(g, i, j):
+def basis_product_o(g: Gammas, i: int, j: int) -> tuple[int, int]:
     """Return (s, k) with e_i e_j = s e_k from the vector rule."""
     n = 1 << len(g)
     p = mul_o(g, unit(n, i), unit(n, j))
@@ -63,7 +68,7 @@ def basis_product_o(g, i, j):
     return int(nz[0][1]), nz[0][0]
 
 
-def norm_o(g, a):
+def norm_o(g: Gammas, a: Vec) -> Any:
     """Return N(a) as the e_0 part of a a* (the other parts must be 0)."""
     p = mul_o(g, a, conj_v(a))
     assert all(v == 0 for v in p[1:]), "a a* is not real"
@@ -71,7 +76,7 @@ def norm_o(g, a):
 
 
 # ---------------------------------------------------------------- route S: sign table
-def sign_s(g, i, j):
+def sign_s(g: Gammas, i: int, j: int) -> int:
     """Return the sign of e_i e_j from the top level down (the rule of the crate doc)."""
     x, y, s = i, j, 1
     for k in range(len(g), 0, -1):
