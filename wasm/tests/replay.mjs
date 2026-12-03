@@ -76,10 +76,10 @@ for (let n = 0; n < m.functionNames.length; n += 1) {
 
 // Three named members agree with call.
 const same = (a, b) => hexList(a) === hexList(b);
-const sig = [2, -1, -1];
+const sig = [-1, -1];
 const q = [1, 2, 3, 4];
 const r = [0.5, -1.5, 2, 0.25];
-if (!same(m.f64.cdMul(sig, q, r), m.f64.call('rm_algebras_cd_mul', [...sig, 4, ...q, ...r]))) {
+if (!same(m.f64.cdMul(sig, q, r), m.f64.call('rm_algebras_cd_mul', [sig.length, ...sig, 4, ...q, ...r]))) {
   fail('member cdMul differs from call');
 }
 const d = m.f64.dualSin([0.5, 0.25]);
