@@ -49,6 +49,7 @@ report. The full scan exposed these additional survivors:
 | `dual.rs:492`, `dual_asinh` | `<` to `<=` | Equivalent: the preceding `t <= 0` arm already handles both signed zeros, so this comparison only sees nonzero `a`. |
 | `dual.rs:513`, `dual_acosh` | `>` to `==` | `dual_inverse_hyperbolics_accept_maximum_finite_inputs_with_zero_seed` requires a value at the finite maximum, where the small branch overflows. |
 | `dual.rs:513`, `dual_acosh` | `>` to `>=` | `dual_inverse_hyperbolics_use_small_branch_at_exact_threshold` checks the rounded value at the branch limit for both float types. |
+| `exp_log.rs:110`, `vector_factors` | `>` to `>=` | Equivalent: the preceding `q == 0` arm handles zero, so this comparison only sees nonzero `q`. |
 
 For the threshold test, a separate calculation with Python's standard-library
 `decimal` at precision 90 evaluated the definitions
