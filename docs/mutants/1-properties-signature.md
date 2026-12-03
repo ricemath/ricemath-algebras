@@ -33,3 +33,8 @@ helper tests are confined to the `#[cfg(test)]` module in `src/dual.rs`.
 The scalar expected results follow exact mathematics rather than another
 implementation of the function: `3² + 4² = 5²`, and for the chosen tiny
 arguments the correction to `expm1(x) = x + x²/2 + …` is below half an ulp.
+
+Validation: cargo-mutants 27.1.0 caught all nine non-equivalent mutations in a
+targeted run using only `--lib --test mutants_1_properties_signature` (nine
+caught, zero missed, zero timeouts). The new tests also pass without mutation,
+and the workspace passes clippy with warnings denied.
