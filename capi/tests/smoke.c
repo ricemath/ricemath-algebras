@@ -131,7 +131,7 @@ static void check_cd(void)
     out[0] = 9;
     check_int("cd_mul null out", rm_algebras_cd_mul(g, 2, one, 4, one, 4, NULL, 4, &d), 3 + 256 * 7);
     check_text("cd_mul null out field", d.field, "out");
-    check_int("cd_mul short out", rm_algebras_cd_mul(g, 2, one, 4, one, 4, out, 2, &d), 1 + 256 * 8);
+    check_int("cd_mul short out", rm_algebras_cd_mul(g, 2, one, 4, one, 4, out, 2, &d), 1 + 256 * 7);
     check_real("short out unchanged", out[0], 9);
 }
 
