@@ -1,0 +1,35 @@
+Previously uncaught: 16; killed by this row's tests: 9; equivalent: 7.
+
+The locations below identify the original report; function names identify the
+same expressions in the current source. Production code is unchanged.
+
+| Location | Mutation | Why equivalent |
+| --- | --- | --- |
+| `properties.rs`, `is_alternative`, original line 130 | `||` to `&&` | Flexibility gives `A(k,i,j) = -A(j,i,k)`, so the two tested sums are negatives and are nonzero together. |
+| `properties.rs`, `is_flexible`, original line 156 | Return `true` | Every supported Cayley-Dickson signature is flexible, including degenerate signatures, so the function already returns true for every constructible input. |
+| `properties.rs`, `is_composition`, original line 198 | `i + 1` to `i * 1` | The only added iteration has `i2 = i`, which forces `j2 = j` and fails the strict `j < j2` guard. |
+| `properties.rs`, `is_composition`, original line 202 | `<` to `<=` | Since `i2 > i`, their XOR is nonzero and `j2 = i ^ i2 ^ j` can never equal `j`. |
+| `properties.rs`, `is_composition`, original line 202 | `<` to `>` | Reversing the selected pair `j,j2` exchanges the two integer summands without changing their sum or the set of constraints. |
+| `exp_log.rs`, `exp` maximum fold (now `vector_factors`), original line 113 | `>` to `>=` | Validated finite coefficients have nonnegative absolute values, so equal candidates and the running maximum have identical bits, including positive zero. |
+| `exp_log.rs`, `ln` maximum fold, original line 164 | `>` to `>=` | Validated finite coefficients have nonnegative absolute values, so choosing either operand on a tie leaves the maximum's bits unchanged. |
+
+The alternative-identity argument uses the associator notation from the module
+documentation: flexibility says `A(x,y,z) = -A(z,y,x)`; therefore the right
+alternative sum is the negative of the left alternative sum at the same triple.
+All these coefficients are small exact integers, so no rounding or overflow can
+invalidate the argument. The composition sum is likewise exact integer arithmetic.
+
+| Non-equivalent mutation | Regression test |
+| --- | --- |
+| `dual.rs`, `pair`: `&&` to `||` | `dual::tests::pair_rejects_either_nonfinite_component` checks a nonfinite value and a nonfinite derivative separately. |
+| `dual.rs`, `positive`: `>` to `>=` | `dual::tests::positive_rejects_signed_zero_at_domain_boundary` checks both signed zeros, with positive and negative controls. |
+| `scalar.rs`, `Float for f32::hypot`: return default | `float_hypot_has_exact_pythagorean_result` checks the exact 3-4-5 triangle with signed arguments. |
+| `scalar.rs`, `Float for f32::exp_m1`: return default | `float_exp_m1_preserves_nonzero_tiny_inputs` checks exact rounding at signed powers of two. |
+| `scalar.rs`, `Float for f64::exp_m1`: return default | `float_exp_m1_preserves_nonzero_tiny_inputs` checks exact rounding at signed powers of two. |
+| `signature.rs`, `SEDENION`: delete each of four minus signs | `sedenion_constant_has_four_negative_gammas` checks the four public gammas directly, killing four distinct mutations. |
+
+Integration tests are in `tests/mutants_1_properties_signature.rs`; private
+helper tests are confined to the `#[cfg(test)]` module in `src/dual.rs`.
+The scalar expected results follow exact mathematics rather than another
+implementation of the function: `3² + 4² = 5²`, and for the chosen tiny
+arguments the correction to `expm1(x) = x + x²/2 + …` is below half an ulp.
