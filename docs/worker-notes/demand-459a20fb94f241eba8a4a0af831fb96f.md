@@ -7,3 +7,4 @@ CodeGraph status points to checkout but index has zero symbols; direct reads nee
 - 2026-12-03T13:29:57Z launcher: no commit for 60 s; 723 s elapsed. Files changed so far: docs/worker-notes/demand-459a20fb94f241eba8a4a0af831fb96f.md.
 Wrong-binding experiment: C dual_sin called core dual_cos; replay failed naming dual_sin in 9.13s; original C source restored byte for byte.
 Clippy passes without exceptions; replay includes zero-divisor pair and search outputs, including a four-tuple prefix. Next: rerun focused suite and gate.
+Focused replay/thread suite exit 0; wall time 9.40s including compilation. Counts: exact 1387, values 982, f32 971, dual inverse 208 each (task says 207), trig 37 each, split 28 each, Moufang 36, zero divisors 30; skipped 0.
