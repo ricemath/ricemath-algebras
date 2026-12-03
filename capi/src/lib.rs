@@ -318,6 +318,7 @@ export!(
 );
 
 #[cfg(all(test, feature = "std"))]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
@@ -384,7 +385,7 @@ mod tests {
             (n(2), n(200), CStr::from_ptr(rm_algebras_version()).to_str().unwrap())
         };
         assert_eq!((a, b, v), ("no_value", "unknown", ricemath_algebras::VERSION));
-        let long = Fault { code: 1, field: "é", reason: &"é".repeat(70) };
+        let long = Fault { code: 1, field: "é", reason: Box::leak("é".repeat(70).into_boxed_str()) };
         assert!(text(&long.detail().reason).len() <= 127);
         assert_eq!(text(&Fault::panic().detail().reason), "the library had an internal error");
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
