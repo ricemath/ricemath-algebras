@@ -6,7 +6,7 @@
 //! `detail` (null allowed) receives the details. The library keeps no state.
 #![cfg_attr(not(feature = "std"), no_std)]
 
-use core::ffi::{c_char, CStr};
+use core::ffi::{CStr, c_char};
 use ricemath_algebras::{Error, Signature, cd};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -131,7 +131,9 @@ impl Fault {
 
 fn make_code(kind: i32, position: Option<usize>) -> i32 {
     match position {
-        Some(p) => kind.saturating_add(256_i32.saturating_mul(i32::try_from(p).unwrap_or(0).saturating_add(1))),
+        Some(p) => kind.saturating_add(
+            256_i32.saturating_mul(i32::try_from(p).unwrap_or(0).saturating_add(1)),
+        ),
         None => kind,
     }
 }
@@ -157,7 +159,11 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         Error::NoValue { reason } => ("", *reason),
         _ => ("", "unknown error"),
     };
-    Fault { code: error_code(e, params), field, reason }
+    Fault {
+        code: error_code(e, params),
+        field,
+        reason,
+    }
 }
 
 /// Null checks (the first null pointer wins), then the core call; a panic becomes a fault.
@@ -227,16 +233,30 @@ macro_rules! abi {
 }
 
 macro_rules! null {
-    (in_i8s, $v:expr) => { $v.is_null() };
-    (len, $v:expr) => { false };
-    (index, $v:expr) => { false };
-    (out_i8, $v:expr) => { $v.is_null() };
-    (out_usize, $v:expr) => { $v.is_null() };
+    (in_i8s, $v:expr) => {
+        $v.is_null()
+    };
+    (len, $v:expr) => {
+        false
+    };
+    (index, $v:expr) => {
+        false
+    };
+    (out_i8, $v:expr) => {
+        $v.is_null()
+    };
+    (out_usize, $v:expr) => {
+        $v.is_null()
+    };
 }
 
 macro_rules! names {
-    (gammas_len) => { &["gammas"] };
-    ($p:ident) => { &[stringify!($p)] };
+    (gammas_len) => {
+        &["gammas"]
+    };
+    ($p:ident) => {
+        &[stringify!($p)]
+    };
 }
 
 macro_rules! export {
@@ -313,14 +333,20 @@ mod tests {
     use core::ptr::null_mut;
 
     fn text(a: &[c_char]) -> String {
-        let bytes: Vec<u8> = a.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
-        String::from_utf8(bytes).unwrap()
+        let bytes: Vec<u8> = a
+            .iter()
+            .take_while(|c| **c != 0)
+            .map(|c| c.to_ne_bytes()[0])
+            .collect();
+        String::from_utf8_lossy(&bytes).into_owned()
     }
 
     fn call(g: &[i8], i: usize, j: usize, d: *mut RmAlgebrasErrorDetail) -> (i32, i8, usize) {
         let (mut s, mut k) = (99_i8, 99_usize);
         // SAFETY: all pointers are valid for the lengths given.
-        let code = unsafe { rm_algebras_basis_product(g.as_ptr(), g.len(), i, j, &raw mut s, &raw mut k, d) };
+        let code = unsafe {
+            rm_algebras_basis_product(g.as_ptr(), g.len(), i, j, &raw mut s, &raw mut k, d)
+        };
         (code, s, k)
     }
 
@@ -356,7 +382,10 @@ mod tests {
         assert_eq!(call(&[-1, -1], 4, 0, &raw mut d), (1 + 256 * 3, 99, 99));
         assert_eq!(d.code, 1 + 256 * 3);
         assert_eq!(text(&d.field), "i");
-        assert_eq!(text(&d.reason), "must be below the dimension of the signature");
+        assert_eq!(
+            text(&d.reason),
+            "must be below the dimension of the signature"
+        );
         assert_eq!(call(&[-1, -1], 0, 4, &raw mut d).0, 1 + 256 * 4);
         assert_eq!(call(&[5], 0, 0, &raw mut d).0, 1 + 256);
         assert_eq!(text(&d.field), "gammas");
@@ -377,7 +406,15 @@ mod tests {
         assert_eq!(s, 99);
         // SAFETY: a null detail is allowed; the null input is answered with a code.
         let code = unsafe {
-            rm_algebras_basis_product(core::ptr::null(), 0, 0, 0, &raw mut s, &raw mut k, null_mut())
+            rm_algebras_basis_product(
+                core::ptr::null(),
+                0,
+                0,
+                0,
+                &raw mut s,
+                &raw mut k,
+                null_mut(),
+            )
         };
         assert_eq!(code, 3 + 256);
         assert_eq!((s, k), (99, 99));
@@ -395,11 +432,18 @@ mod tests {
         // SAFETY: as above.
         let v = unsafe { CStr::from_ptr(rm_algebras_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_algebras::VERSION);
-        let long = Fault { code: 1, field: "é", reason: "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" };
+        let long = Fault {
+            code: 1,
+            field: "é",
+            reason: "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        };
         let d = long.detail();
         assert_eq!(d.reason.get(127), Some(&0));
         assert!(text(&d.reason).len() <= 127);
-        assert_eq!(text(&Fault::panic().detail().reason), "the library had an internal error");
+        assert_eq!(
+            text(&Fault::panic().detail().reason),
+            "the library had an internal error"
+        );
         let nv = Error::NoValue { reason: "r" };
         assert_eq!(error_code(&nv, &[]), 2);
     }
