@@ -5,3 +5,5 @@ Only replay tests and this required worker record are planned changes.
 Read ABI wrappers and fixture readers; C exports are f64 only, so replay uses f64 core on each file input.
 CodeGraph status points to checkout but index has zero symbols; direct reads needed. Building shared dispatch table next.
 - 2026-12-03T13:29:57Z launcher: no commit for 60 s; 723 s elapsed. Files changed so far: docs/worker-notes/demand-459a20fb94f241eba8a4a0af831fb96f.md.
+Wrong-binding experiment: C dual_sin called core dual_cos; replay failed naming dual_sin in 9.13s; original C source restored byte for byte.
+Clippy passes without exceptions; replay includes zero-divisor pair and search outputs, including a four-tuple prefix. Next: rerun focused suite and gate.
