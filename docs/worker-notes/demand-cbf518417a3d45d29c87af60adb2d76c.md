@@ -18,3 +18,4 @@ Go build/vet and formatting passed after the temp-directory change. Staticcheck 
 - 2026-12-03T10:36:47Z launcher: no commit for 61 s; 713 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-cbf518417a3d45d29c87af60adb2d76c.md.
 The full gate is rerunning with build scratch and tool caches on the checkout filesystem. No tracked code changed after the documentation fix.
 Go staticcheck and golangci-lint passed with zero issues using the local cache. The gate is running Go race tests and benchmarks.
+Go race tests and benchmarks passed. Waiting for the gate's Go cross builds and Perl checks; the cache and scratch changes are only invocation environment variables.
