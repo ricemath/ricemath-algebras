@@ -1,0 +1,209 @@
+// JavaScript wrapper of the algebras WebAssembly module. ES module for Node 22 and browsers.
+// The wrapper computes nothing: every number comes from the module. See docs/wasm.md.
+
+/** Status codes: the C kinds and the call status of the module. */
+export const STATUS = Object.freeze({
+  OK: 0,
+  INVALID_INPUT: 1,
+  NO_VALUE: 2,
+  NULL_POINTER: 3,
+  PANIC: 4,
+  UNKNOWN_ERROR: 5,
+  BAD_CALL: 100,
+});
+
+/** A failed call: the status, the kind name, the faulty argument and the reason. */
+export class AlgebrasError extends Error {
+  /**
+   * @param {number} status The status of the call.
+   * @param {string} code The kind name of the status.
+   * @param {string} input The detail field: the name of the faulty argument.
+   * @param {string} reason What is wrong.
+   */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ''}: ${reason}`);
+    this.name = 'AlgebrasError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+const PREFIX = 'rm_algebras_';
+const DETAIL_BYTES = 208;
+
+// One row per function: member, function name after the prefix, argument names with a kind
+// (S = signature, L = list with length slot, R = list without length, N = number), result kind
+// (e = element list, d = dual, s = number, b = flag, p = basis product, z = zero divisors).
+const TABLE = [
+  ['basisProduct', 'basis_product', 'sig:S,i:N,j:N', 'p'],
+  ['cdMul', 'cd_mul', 'sig:S,a:L,b:R', 'e'],
+  ['cdConj', 'cd_conj', 'sig:S,a:R', 'e'],
+  ['divisionInverse', 'division_inverse', 'sig:S,a:R', 'e'],
+  ['divisionDivRight', 'division_div_right', 'sig:S,a:L,b:R', 'e'],
+  ['divisionDivLeft', 'division_div_left', 'sig:S,a:L,b:R', 'e'],
+  ['divisionCommutator', 'division_commutator', 'sig:S,a:L,b:R', 'e'],
+  ['divisionAssociator', 'division_associator', 'sig:S,a:L,b:L,c:R', 'e'],
+  ['divisionMoufangLeft', 'division_moufang_left', 'sig:S,a:L,b:L,c:R', 'e'],
+  ['divisionMoufangRight', 'division_moufang_right', 'sig:S,a:L,b:L,c:R', 'e'],
+  ['divisionMoufangMiddle', 'division_moufang_middle', 'sig:S,a:L,b:L,c:R', 'e'],
+  ['cdNorm', 'cd_norm', 'sig:S,a:R', 's'],
+  ['dualSin', 'dual_sin', 'x:R', 'd'],
+  ['dualCos', 'dual_cos', 'x:R', 'd'],
+  ['dualTan', 'dual_tan', 'x:R', 'd'],
+  ['dualSinh', 'dual_sinh', 'x:R', 'd'],
+  ['dualCosh', 'dual_cosh', 'x:R', 'd'],
+  ['dualTanh', 'dual_tanh', 'x:R', 'd'],
+  ['dualAtan', 'dual_atan', 'x:R', 'd'],
+  ['dualSqrt', 'dual_sqrt', 'x:R', 'd'],
+  ['dualPowf', 'dual_powf', 'x:R,p:N', 'd'],
+  ['dualAsin', 'dual_asin', 'x:R', 'd'],
+  ['dualAcos', 'dual_acos', 'x:R', 'd'],
+  ['dualAsinh', 'dual_asinh', 'x:R', 'd'],
+  ['dualAcosh', 'dual_acosh', 'x:R', 'd'],
+  ['dualAtanh', 'dual_atanh', 'x:R', 'd'],
+  ['dualExpM1', 'dual_exp_m1', 'x:R', 'd'],
+  ['dualLn1p', 'dual_ln_1p', 'x:R', 'd'],
+  ['exp', 'exp', 'sig:S,a:R', 'e'],
+  ['ln', 'ln', 'sig:S,a:R', 'e'],
+  ['powf', 'powf', 'sig:S,a:L,p:N', 'e'],
+  ['sin', 'sin', 'sig:S,a:R', 'e'],
+  ['cos', 'cos', 'sig:S,a:R', 'e'],
+  ['sinh', 'sinh', 'sig:S,a:R', 'e'],
+  ['cosh', 'cosh', 'sig:S,a:R', 'e'],
+  ['leftMulMatrix', 'left_mul_matrix', 'sig:S,a:R', 'e'],
+  ['rightMulMatrix', 'right_mul_matrix', 'sig:S,a:R', 'e'],
+  ['cross7', 'cross7', 'u:R,v:R', 'e'],
+  ['twoTermZeroDivisors', 'two_term_zero_divisors', 'sig:S,capacity:N', 'z'],
+  ['isZeroDivisorPair', 'is_zero_divisor_pair', 'sig:S,a:L,b:R', 'b'],
+  ['isCommutative', 'is_commutative', 'sig:S', 'b'],
+  ['isAssociative', 'is_associative', 'sig:S', 'b'],
+  ['isAlternative', 'is_alternative', 'sig:S', 'b'],
+  ['isFlexible', 'is_flexible', 'sig:S', 'b'],
+  ['isComposition', 'is_composition', 'sig:S', 'b'],
+  ['splitPolar', 'split_polar', 'z:R', 'e'],
+  ['toNullBasis', 'to_null_basis', 'z:R', 'e'],
+  ['fromNullBasis', 'from_null_basis', 'p:R', 'e'],
+  ['splitSqrt', 'split_sqrt', 'z:R', 'e'],
+  ['splitSin', 'split_sin', 'z:R', 'e'],
+  ['splitCos', 'split_cos', 'z:R', 'e'],
+  ['splitQuaternionToMatrix', 'split_quaternion_to_matrix', 'q:R', 'e'],
+  ['splitQuaternionFromMatrix', 'split_quaternion_from_matrix', 'm:R', 'e'],
+  ['splitFromPolar', 'split_from_polar', 'rho:N,phi:N', 'e'],
+  ['splitQuaternionKind', 'split_quaternion_kind', 'q:R', 's'],
+];
+
+const text = (bytes) => {
+  const end = bytes.indexOf(0);
+  return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
+};
+
+/** Reads a NUL-terminated string at an address of the module memory. */
+const cString = (ex, address) => {
+  if (address === 0) return '';
+  return text(new Uint8Array(ex.memory.buffer, address));
+};
+
+const flat = (name, kind, value) => {
+  if (kind === 'N') {
+    if (typeof value !== 'number') throw new TypeError(`${name} must be a number`);
+    return [value];
+  }
+  if (!Array.isArray(value) && !ArrayBuffer.isView(value)) throw new TypeError(`${name} must be a list`);
+  const list = Array.from(value);
+  return kind === 'R' ? list : [list.length, ...list];
+};
+
+const decode = (kind, out, pairCount) => {
+  switch (kind) {
+    case 'd': return Object.freeze({ value: out[0], derivative: out[1] });
+    case 'p': return Object.freeze({ sign: out[0], index: out[1] });
+    case 's': return out[0];
+    case 'b': return out[0] !== 0;
+    case 'z': {
+      const pairs = [];
+      for (let k = 0; k < out[0] && k < pairCount; k += 1) {
+        const [i, j, s, kk, l, t] = out.slice(1 + 6 * k, 7 + 6 * k);
+        pairs.push(Object.freeze({ i, j, s, k: kk, l, t }));
+      }
+      return Object.freeze({ total: out[0], pairs: Object.freeze(pairs) });
+    }
+    default: return Object.freeze(out);
+  }
+};
+
+class Precision {
+  #ex;
+  #names;
+
+  /** @param {WebAssembly.Exports} ex @param {string[]} names */
+  constructor(ex, names) {
+    this.#ex = ex;
+    this.#names = names;
+    for (const [member, name, args, result] of TABLE) {
+      const spec = args.split(',').map((a) => a.split(':'));
+      const full = PREFIX + name;
+      Object.defineProperty(this, member, {
+        enumerable: true,
+        value: (...values) => {
+          const slots = [];
+          spec.forEach(([n, kind], index) => slots.push(...flat(n, kind, values[index])));
+          const capacity = name === 'two_term_zero_divisors' ? values[1] : 0;
+          return decode(result, this.#slots(full, slots), capacity);
+        },
+      });
+    }
+  }
+
+  /** Throws the error class for the last status of the module. */
+  #fail(status) {
+    const ex = this.#ex;
+    const detail = new Uint8Array(ex.memory.buffer, ex.rm_algebras_wasm_error_ptr(), DETAIL_BYTES);
+    const kind = cString(ex, ex.rm_algebras_wasm_status_name(status));
+    throw new AlgebrasError(status, kind, text(detail.subarray(48, 80)), text(detail.subarray(80, 208)));
+  }
+
+  /** Runs one call and returns a copy of the result slots. */
+  #slots(name, slots) {
+    const number = this.#names.indexOf(name);
+    if (number < 0) {
+      throw new AlgebrasError(STATUS.BAD_CALL, 'bad_call', '', `unknown function ${String(name)}`);
+    }
+    const ex = this.#ex;
+    const address = ex.rm_algebras_wasm_args(slots.length);
+    if (address === 0 && slots.length > 0) this.#fail(STATUS.BAD_CALL);
+    new Float64Array(ex.memory.buffer, address, slots.length).set(slots);
+    const status = ex.rm_algebras_wasm_call(number);
+    if (status !== 0) this.#fail(status);
+    const count = ex.rm_algebras_wasm_result_len();
+    return Array.from(new Float64Array(ex.memory.buffer, ex.rm_algebras_wasm_result_ptr(), count));
+  }
+
+  /**
+   * Calls a function by its C export name with the wire slots of docs/wasm.md.
+   * @param {string} name
+   * @param {number[]} args
+   * @returns {number[]}
+   */
+  call(name, args) {
+    return this.#slots(name, Array.from(args));
+  }
+}
+
+/**
+ * Loads the module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision}>}
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const instance = await WebAssembly.instantiate(module, {});
+  const ex = instance.exports;
+  const functionNames = [];
+  for (let n = 0; n < ex.rm_algebras_wasm_function_count(); n += 1) {
+    functionNames.push(cString(ex, ex.rm_algebras_wasm_function_name(n)));
+  }
+  const version = cString(ex, ex.rm_algebras_wasm_version());
+  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames) };
+}
