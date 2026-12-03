@@ -290,7 +290,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """Return the faults of the self test (R6): one pass and failing configuration and exception changes."""
+    """Return faults when valid inputs fail or forbidden changes pass (R6)."""
     out = []
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
@@ -304,8 +304,9 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
-            (lib, lambda t: t + '\n#[cfg_attr(test, doc = "x", '
-             'allow(unused_imports))]\nconst _Z: u8 = 0;\n',
+            (copy / "src/scalar.rs",
+             lambda t: t.replace("#[expect(", "#[cfg_attr(test, expect(").replace(
+                 "    )]\n    fn from_f64", "    ), allow(unused_imports))]\n    fn from_f64"),
              "an allow after another cfg_attr attribute"),
             (copy / "tools/lint/baseline.txt", lambda t: t + t.splitlines()[-1] + "\n",
              "a duplicate baseline entry"),
