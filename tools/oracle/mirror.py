@@ -7,23 +7,29 @@ as a reference value. A result of None is the error NoValue.
 """
 
 import math
+from collections.abc import Iterable, Sequence
+from typing import TypeAlias
 
 import numpy as np
+
+Float: TypeAlias = np.float32 | np.float64
+FloatType: TypeAlias = type[np.float32] | type[np.float64]
+Number: TypeAlias = int | float | Float
 
 LN_2 = math.log(2.0)
 
 
-def _fin(v):
+def _fin(v: Iterable[Float]) -> bool:
     """Return True when every value is finite."""
     return all(np.isfinite(t) for t in v)
 
 
-def _exponent(x):
+def _exponent(x: Float) -> int:
     """Return e with 2^e <= |x| < 2^(e+1) (ilogb)."""
     return math.frexp(float(x))[1] - 1
 
 
-def exp_m(ft, w, a):
+def exp_m(ft: FloatType, w: Sequence[int], a: Sequence[Number]) -> list[Float] | None:
     """Mirror of exp: w are the norm weights, a the coefficients (type ft)."""
     a = [ft(t) for t in a]
     r, v = a[0], a[1:]
@@ -49,7 +55,7 @@ def exp_m(ft, w, a):
     return out if _fin(out) else None
 
 
-def ln_m(ft, w, a):
+def ln_m(ft: FloatType, w: Sequence[int], a: Sequence[Number]) -> list[Float] | None:
     """Mirror of ln."""
     a = [ft(t) for t in a]
     m = max(abs(t) for t in a)
@@ -81,7 +87,9 @@ def ln_m(ft, w, a):
     return out if _fin(out) else None
 
 
-def powf_m(ft, w, a, p):
+def powf_m(
+    ft: FloatType, w: Sequence[int], a: Sequence[Number], p: Number
+) -> list[Float] | None:
     """Mirror of powf: exp(p ln a)."""
     lg = ln_m(ft, w, a)
     if lg is None:
@@ -89,7 +97,7 @@ def powf_m(ft, w, a, p):
     return exp_m(ft, w, [ft(ft(p) * t) for t in lg])
 
 
-def split_polar_m(ft, z):
+def split_polar_m(ft: FloatType, z: Sequence[Number]) -> list[Float] | None:
     """Mirror of split_polar: (rho, phi) for z0 > |z1|."""
     z0, z1 = ft(z[0]), ft(z[1])
     if z0 <= abs(z1):
@@ -101,14 +109,16 @@ def split_polar_m(ft, z):
     return out if _fin(out) else None
 
 
-def split_from_polar_m(ft, rho, phi):
+def split_from_polar_m(ft: FloatType, rho: Number, phi: Number) -> list[Float] | None:
     """Mirror of split_from_polar."""
     rho, phi = ft(rho), ft(phi)
     out = [ft(rho * np.cosh(phi)), ft(rho * np.sinh(phi))]
     return out if _fin(out) else None
 
 
-def dual_m(ft, name, x, p=None):
+def dual_m(
+    ft: FloatType, name: str, x: Sequence[Number], p: Number | None = None
+) -> list[Float] | None:
     """Mirror of the dual-number function name at x = (a, b)."""
     a, b = ft(x[0]), ft(x[1])
     one = ft(1)
@@ -128,12 +138,7 @@ def dual_m(ft, name, x, p=None):
             h = ft(one / np.cosh(a))
         out = [np.tanh(a), ft(b * ft(h * h))]
     elif name == "dual_atan":
-        if abs(a) <= 1:
-            d = ft(one / ft(one + ft(a * a)))
-        else:
-            s = ft(one / a)
-            d = ft(ft(s * s) / ft(one + ft(s * s)))
-        out = [np.arctan(a), ft(b * d)]
+        out = _dual_atan(ft, a, b, one)
     elif name == "dual_sqrt":
         if a <= 0:
             return None
@@ -147,3 +152,13 @@ def dual_m(ft, name, x, p=None):
     else:
         raise ValueError(name)
     return out if _fin(out) else None
+
+
+def _dual_atan(ft: FloatType, a: Float, b: Float, one: Float) -> list[Float]:
+    """Mirror dual_atan with the stable derivative for large real parts."""
+    if abs(a) <= 1:
+        d = ft(one / ft(one + ft(a * a)))
+    else:
+        s = ft(one / a)
+        d = ft(ft(s * s) / ft(one + ft(s * s)))
+    return [np.arctan(a), ft(b * d)]
