@@ -29,7 +29,7 @@ class AlgebrasError(Exception):
         self.reason = detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
-            if detail.set & (1 << bit):
+            if detail.set & 1 << bit:
                 setattr(self, name, getattr(detail, name))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 

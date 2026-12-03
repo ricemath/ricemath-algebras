@@ -85,53 +85,41 @@ def test_surface() -> None:
         verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
     verify(
         algebra.__version__
-        == re.search('^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
+        == re.search('^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1],
     )
     header = (ROOT / "capi/include/ricemath_algebras.h").read_text()
     verify(
         ["rm_algebras_" + row[0] for row in _native.PROTOTYPES]
-        == re.findall("^.*?\\b(rm_algebras_\\w+)\\(", header, re.MULTILINE)
+        == re.findall("^.*?\\b(rm_algebras_\\w+)\\(", header, re.MULTILINE),
     )
 
 
-@pytest.mark.parametrize(
-    ("name", "args", "native_args", "error"),
-    [
-        (
-            "norm",
-            ([], [float("nan")]),
-            (ct.c_int8 * 0, [], [float("nan")]),
-            algebra.InvalidInputError,
-        ),
-        ("inverse", ([], [0.0], [17.0]), (ct.c_int8 * 0, [], [0.0]), algebra.NoValueError),
-        ("dual_sin", ([0.0],), (ct.c_double * 1, [0.0], []), algebra.InvalidInputError),
-    ],
-)
-def test_error(name: str, args: tuple, native_args: tuple, error: type[Exception]) -> None:
+INVALID = algebra.InvalidInputError
+ERRORS = [
+    ("norm", ([], [float("nan")]), INVALID),
+    ("inverse", ([], [0.0], [17.0]), algebra.NoValueError),
+    ("dual_sin", ([0.0],), INVALID),
+]
+
+
+@pytest.mark.parametrize(("name", "args", "error"), ERRORS)
+def test_error(name: str, args: tuple, error: type[Exception]) -> None:
     """Given one error per module, then Python preserves that C call's detail."""
-    kind, sig, values = native_args
-    out = (ct.c_double * 2)()
-    detail = _native.ErrorDetail()
-    if name == "dual_sin":
-        code = _native.LIB.rm_algebras_dual_sin(kind(*sig), len(sig), out, 2, ct.byref(detail))
-    else:
-        function = getattr(
-            _native.LIB, "rm_algebras_cd_norm" if name == "norm" else "rm_algebras_division_inverse"
-        )
-        inputs = [kind(*sig), len(sig), (ct.c_double * len(values))(*values), len(values), out]
-        code = function(*inputs, *([len(out)] if name == "inverse" else []), ct.byref(detail))
+    export = {"norm": "cd_norm", "inverse": "division_inverse", "dual_sin": "dual_sin"}[name]
+    inputs = args[:-1] if name == "inverse" else args
+    cargs = []
+    for i, values in enumerate(inputs):
+        kind = ct.c_int8 if i == 0 and name != "dual_sin" else ct.c_double
+        cargs.extend(((kind * len(values))(*values), len(values)))
+    out, detail = (ct.c_double * 2)(), _native.ErrorDetail()
+    cargs.extend([out] if name == "norm" else [out, len(out)])
+    code = getattr(_native.LIB, "rm_algebras_" + export)(*cargs, ct.byref(detail))
     with pytest.raises(error) as caught:
         getattr(algebra, name)(*args)
     failure = caught.value
-    wanted = (
-        code,
-        code & 255,
-        detail.field.decode(),
-        detail.reason.decode(),
-        (code >> 8) - 1 if code >> 8 else None,
-    )
-    actual = (failure.status, failure.kind, failure.name, failure.reason, failure.position)
-    verify(actual == wanted)
+    wanted = (code, code & 255, detail.field.decode(), detail.reason.decode())
+    verify((failure.status, failure.kind, failure.name, failure.reason) == wanted)
+    verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
     if name == "inverse":
         verify(args[-1] == [17.0])
@@ -150,9 +138,14 @@ def test_detail_numbers(code: int) -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given an absent explicit path, then importing reports both search places."""
     missing = str(tmp_path / "absent-library")
-    command = [sys.executable, "-c", "import ricemath_algebras"]
     environment = os.environ | {"RICEMATH_ALGEBRAS_LIB": missing}
-    run = subprocess.run(command, env=environment, capture_output=True, text=True, check=False)
+    run = subprocess.run(
+        [sys.executable, "-c", "import ricemath_algebras"],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     verify(run.returncode != 0)
     verify("LibraryNotFoundError" in run.stderr and missing in run.stderr)
     verify(str(ROOT / "target/release") in run.stderr)
