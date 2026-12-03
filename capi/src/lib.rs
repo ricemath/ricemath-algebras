@@ -434,7 +434,7 @@ export!("Seven-dimensional cross product: u, v and out each hold exactly seven d
     unsafe { put(out.cast::<[f64; 7]>(), value) };
     Ok(())
 });
-export!("Two-term zero-divisor pairs [i,j,s,k,l,t] (dimensionless); writes the available prefix, preserves unused slots, and returns the total in `out_count`.", rm_algebras_two_term_zero_divisors, (sig: in_i8s, sig_len: len, out: out_pairs, out_len: len, out_count: out_usize), {
+export!("Two-term zero-divisor pairs `[i,j,s,k,l,t]` (dimensionless); writes the available prefix, preserves unused slots, and returns the total in `out_count`.", rm_algebras_two_term_zero_divisors, (sig: in_i8s, sig_len: len, out: out_pairs, out_len: len, out_count: out_usize), {
     // SAFETY: `sig` is not null and valid for its declared length.
     let g = unsafe { core::slice::from_raw_parts(sig, sig_len) };
     let sig = Signature::new(g)?;
