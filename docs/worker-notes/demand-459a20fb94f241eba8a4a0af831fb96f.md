@@ -15,3 +15,4 @@ Gate stopped at Go staticcheck: default cache path is read-only. Rerunning uncha
 Session-base scope verified against d3fcb2bec67d114c978bf7144fd451041b0411fb: only capi/tests/replay.rs and required worker notes. Production C source restored; dependency-head tool/fixture differences predate this session. Gate rerun in progress.
 Gate rerun again passed Rust workspace, no_std, docs and target build; writable-cache Go lint checks now running. New suite took 9.65s under gate load.
 Go staticcheck and golangci-lint passed with writable caches (0 issues). Gate is running Go race tests and benchmarks; no implementation changes since focused pass.
+Go race tests and benchmark run passed. Gate is cross-building supported Go targets before Perl and final C checks.
