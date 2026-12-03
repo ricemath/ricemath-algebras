@@ -12,3 +12,4 @@ Full gate reached Go staticcheck but exited 1 after 230.465 s because its defaul
 Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
 Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
 Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
+Gate retry with writable tool caches continues; monitoring the remaining checks without changing source or fixtures.
