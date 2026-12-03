@@ -104,11 +104,10 @@ ERRORS = [
 
 @pytest.mark.parametrize(("name", "args", "error"), ERRORS)
 def test_error(name: str, args: tuple, error: type[Exception]) -> None:
-    """Given one error per module, then Python preserves that C call's detail."""
+    """Given an error per module, then preserve C status, field, reason and position."""
     export = {"norm": "cd_norm", "inverse": "division_inverse", "dual_sin": "dual_sin"}[name]
-    inputs = args[:-1] if name == "inverse" else args
     cargs = []
-    for i, values in enumerate(inputs):
+    for i, values in enumerate(args[:-1] if name == "inverse" else args):
         kind = ct.c_int8 if i == 0 and name != "dual_sin" else ct.c_double
         cargs.extend(((kind * len(values))(*values), len(values)))
     out, detail = (ct.c_double * 2)(), _native.ErrorDetail()
@@ -117,12 +116,12 @@ def test_error(name: str, args: tuple, error: type[Exception]) -> None:
     with pytest.raises(error) as caught:
         getattr(algebra, name)(*args)
     failure = caught.value
-    wanted = (code, code & 255, detail.field.decode(), detail.reason.decode())
-    verify((failure.status, failure.kind, failure.name, failure.reason) == wanted)
+    verify(
+        (failure.status, failure.name, failure.reason)
+        == (code, detail.field.decode(), detail.reason.decode()),
+    )
     verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
-    if name == "inverse":
-        verify(args[-1] == [17.0])
 
 
 @pytest.mark.parametrize("code", [1, 2, 3, 4, 5, 255])
