@@ -6,3 +6,5 @@ Focused pytest: 1,944 passed in 3.04 seconds. Ruff passes; full gate is running.
 Refurb passes python/ and the standalone stub. Its JSON format is unsupported; explicitly passing both __init__.py and __init__.pyi produces a duplicate-module diagnostic.
 No source defect reproduced from the report-error finding; retain the existing implementation and avoid unrelated changes.
 Gate stopped at Go staticcheck because its default cache is read-only. Retry with writable temporary cache locations; source checks remain unchanged.
+Confirmed both supported Refurb invocations exit 0 with no findings. No Python source edits are needed for the reported structured-report failure.
+Gate retry continues with writable temporary caches; all Rust tests reported so far pass.
