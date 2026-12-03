@@ -1,0 +1,16 @@
+ALGEBRAS-C-LIBRARY-6-HEADER-GENERATOR: generate capi/include/ricemath_algebras.h
+
+tools/gen_capi.py (standard library only) writes the C99 header from capi/src/lib.rs;
+--check fails with "not current: capi/include/ricemath_algebras.h". Four gate steps are
+added before GATE GREEN; no present step changed.
+
+Tries (each once, text put back):
+- changed parameter name in the header: --check exit 1, "not current:".
+- unknown kind (out_bogus) in one export! line: generator exit 1,
+  "error: unknown kind out_bogus in rm_algebras_cd_norm".
+- removed declaration (rm_algebras_version): symbol diff shows the name as exported only.
+
+Gate: GATE GREEN. SKIPPED steps of this row: none (nm, cc and c++ are present).
+Other SKIPPED steps of the gate: perlcritic, perltidy.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
