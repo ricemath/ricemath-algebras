@@ -6,7 +6,7 @@
 |---|---|
 | 1: module, CD, division, dual (28 calls) | Implemented |
 | 2: remaining 27 calls | Implemented |
-| 3: JavaScript wrapper | Planned |
+| 3: JavaScript wrapper | done |
 | 4: types and fixture replay gate | Planned |
 | 5: wrapper guide and example | Planned |
 
@@ -91,3 +91,31 @@ All call arguments/results occupy f64 slots. `sig` means `[gamma_count, gammas..
 | 54 | `rm_algebras_split_quaternion_kind` | q (4 slots) | kind (-1, 0 or 1) |
 
 Call 38 takes a nonnegative integer capacity, at most 2796202. It returns the total number of pairs followed by up to `capacity` entries `[i, j, s, k, l, t]`, flattened in core basis order. Capacity zero returns only the total. Matrix results are row-major. All fixed arrays require exactly the documented slot counts.
+
+## JavaScript wrapper
+
+`wasm/js/algebras.js` is an ES module for Node 22 and browsers, with hand-written types in `wasm/js/algebras.d.ts`. It has no import, no network use and no table of function numbers: a number is the index of the C export name in `functionNames`. The wrapper computes nothing; every number comes from the module.
+
+| Export | Meaning |
+|---|---|
+| `STATUS` | Frozen status codes: the C kinds and `BAD_CALL: 100` |
+| `AlgebrasError` | Error with `status`, `code` (kind name), `input` (detail field) and `reason` |
+| `load(source)` | Takes an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; returns `{ version, exports, functionNames, f64 }` |
+
+`f64.call(name, args)` runs one call by C export name with the wire slots above; an unknown name throws status 100 and makes no call. Views of the memory are made after each export call, because memory can grow.
+`f64` also has one camelCase member per function, made from one table (member, function name, argument names). Signatures are lists of gammas, for example `[-1, -1]`; length slots are added by the wrapper. Element results are frozen arrays; dual functions return `{ value, derivative }`; `basisProduct` returns `{ sign, index }`; `twoTermZeroDivisors` returns `{ total, pairs }`; property functions return booleans.
+
+Members, in the order of the call numbers 0 to 54: `basisProduct`, `cdMul`, `cdConj`, `divisionInverse`, `divisionDivRight`, `divisionDivLeft`, `divisionCommutator`, `divisionAssociator`, `divisionMoufangLeft`, `divisionMoufangRight`, `divisionMoufangMiddle`, `cdNorm`, `dualSin`, `dualCos`, `dualTan`, `dualSinh`, `dualCosh`, `dualTanh`, `dualAtan`, `dualSqrt`, `dualPowf`, `dualAsin`, `dualAcos`, `dualAsinh`, `dualAcosh`, `dualAtanh`, `dualExpM1`, `dualLn1p`, `exp`, `ln`, `powf`, `sin`, `cos`, `sinh`, `cosh`, `leftMulMatrix`, `rightMulMatrix`, `cross7`, `twoTermZeroDivisors`, `isZeroDivisorPair`, `isCommutative`, `isAssociative`, `isAlternative`, `isFlexible`, `isComposition`, `splitPolar`, `toNullBasis`, `fromNullBasis`, `splitSqrt`, `splitSin`, `splitCos`, `splitQuaternionToMatrix`, `splitQuaternionFromMatrix`, `splitFromPolar`, `splitQuaternionKind`.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, AlgebrasError } from './wasm/js/algebras.js';
+
+const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm'));
+console.log(m.f64.dualSin([0.5, 1]));
+try {
+  m.f64.call('rm_algebras_unknown', []);
+} catch (e) {
+  if (e instanceof AlgebrasError) console.log(e.status, e.code, e.reason);
+}
+```

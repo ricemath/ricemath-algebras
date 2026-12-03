@@ -1,0 +1,14 @@
+{
+  "name": "@ricemath/algebras",
+  "private": true,
+  "type": "module",
+  "main": "algebras.js",
+  "types": "algebras.d.ts",
+  "exports": {
+    ".": {
+      "types": "./algebras.d.ts",
+      "default": "./algebras.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
