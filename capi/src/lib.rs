@@ -1097,34 +1097,38 @@ mod tests {
     // Given fixture inputs, when each array export runs, then it matches the core bit for bit.
     type Arr = unsafe extern "C" fn(*const f64, *mut f64, *mut Detail) -> i32;
 
-    fn check_arr<const N: usize>(name: &str, param: &'static str, f: Arr, core: fn(&[f64; N]) -> Result<[f64; N], Error>) {
-        let (_, args) = fixture(name).unwrap();
-        let a: [f64; N] = args.first().unwrap().as_slice().try_into().unwrap();
-        let want = core(&a).unwrap();
-        let (mut out, mut d) = ([9.0; N], Detail { code: 7, ..Detail::zero() });
-        // SAFETY: the input and output hold N doubles; the detail is valid.
-        let c = unsafe { f(a.as_ptr(), out.as_mut_ptr(), &raw mut d) };
-        assert_eq!((c, bits(&out), d), (0, bits(&want), Detail::zero()), "{name}");
-        let bad = [f64::NAN; N];
-        let fault = fault_of(&core(&bad).unwrap_err(), &[&[param], &["out"]]);
-        assert_eq!(fault.code, 1 + 256, "{name}");
-        assert_eq!(text(&fault.detail().field), param);
-        // SAFETY: the buffers are valid; null output and detail pointers are permitted.
-        check_new_error(|o, d| unsafe { f(bad.as_ptr(), o, d) }, fault, 1);
-        // SAFETY: the null input is rejected before any read or write.
-        let c = unsafe { f(null(), out.as_mut_ptr(), &raw mut d) };
-        assert_eq!((c, d), (3 + 256, Fault::null(0, param).detail()));
+    // A macro, so that the `unwrap` calls sit in the `#[test]` function that clippy allows them in.
+    macro_rules! check_arr {
+        ($name:literal, $param:literal, $f:path, $core:path, $n:literal) => {{
+            let f: Arr = $f;
+            let (_, args) = fixture($name).unwrap();
+            let a: [f64; $n] = args.first().unwrap().as_slice().try_into().unwrap();
+            let want = $core(&a).unwrap();
+            let (mut out, mut d) = ([9.0; $n], Detail { code: 7, ..Detail::zero() });
+            // SAFETY: the input and output hold the documented doubles; the detail is valid.
+            let c = unsafe { f(a.as_ptr(), out.as_mut_ptr(), &raw mut d) };
+            assert_eq!((c, bits(&out), d), (0, bits(&want), Detail::zero()), $name);
+            let bad = [f64::NAN; $n];
+            let fault = fault_of(&$core(&bad).unwrap_err(), &[&[$param], &["out"]]);
+            assert_eq!(fault.code, 1 + 256, "{}", $name);
+            assert_eq!(text(&fault.detail().field), $param);
+            // SAFETY: the buffers are valid; null output and detail pointers are permitted.
+            check_new_error(|o, d| unsafe { f(bad.as_ptr(), o, d) }, fault, 1);
+            // SAFETY: the null input is rejected before any read or write.
+            let c = unsafe { f(null(), out.as_mut_ptr(), &raw mut d) };
+            assert_eq!((c, d), (3 + 256, Fault::null(0, $param).detail()));
+        }};
     }
 
     #[test]
     fn split_complex_exports_match_core_and_errors() {
         use split_complex as s;
-        check_arr("split_polar", "z", rm_algebras_split_polar, s::split_polar::<f64>);
-        check_arr("to_null_basis", "z", rm_algebras_to_null_basis, s::to_null_basis::<f64>);
-        check_arr("from_null_basis", "p", rm_algebras_from_null_basis, s::from_null_basis::<f64>);
-        check_arr("split_sqrt", "z", rm_algebras_split_sqrt, s::split_sqrt::<f64>);
-        check_arr("split_sin", "z", rm_algebras_split_sin, s::split_sin::<f64>);
-        check_arr("split_cos", "z", rm_algebras_split_cos, s::split_cos::<f64>);
+        check_arr!("split_polar", "z", rm_algebras_split_polar, s::split_polar::<f64>, 2);
+        check_arr!("to_null_basis", "z", rm_algebras_to_null_basis, s::to_null_basis::<f64>, 2);
+        check_arr!("from_null_basis", "p", rm_algebras_from_null_basis, s::from_null_basis::<f64>, 2);
+        check_arr!("split_sqrt", "z", rm_algebras_split_sqrt, s::split_sqrt::<f64>, 2);
+        check_arr!("split_sin", "z", rm_algebras_split_sin, s::split_sin::<f64>, 2);
+        check_arr!("split_cos", "z", rm_algebras_split_cos, s::split_cos::<f64>, 2);
         let (_, args) = fixture("split_from_polar").unwrap();
         let (rho, phi) = (*args.first().unwrap().first().unwrap(), *args.get(1).unwrap().first().unwrap());
         let want = s::split_from_polar(rho, phi).unwrap();
@@ -1172,7 +1176,8 @@ mod tests {
     #[test]
     fn property_exports_match_core_and_errors() {
         use ricemath_algebras::properties as p;
-        let all: [(&str, Prop, fn(&Signature) -> bool); 5] = [
+        type Row = (&'static str, Prop, fn(&Signature) -> bool);
+        let all: [Row; 5] = [
             ("is_commutative", rm_algebras_is_commutative, p::is_commutative),
             ("is_associative", rm_algebras_is_associative, p::is_associative),
             ("is_alternative", rm_algebras_is_alternative, p::is_alternative),
