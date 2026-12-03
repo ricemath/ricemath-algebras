@@ -1,5 +1,7 @@
 # WebAssembly module and JavaScript wrapper
+
 ## Status
+
 | Part | Status |
 |---|---|
 | 1: module, CD, division, dual (28 calls) | Implemented |
@@ -7,11 +9,14 @@
 | 3: JavaScript wrapper | Planned |
 | 4: types and fixture replay gate | Planned |
 | 5: wrapper guide and example | Planned |
+
 ## Module ABI
+
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-algebras-wasm`.
 The module has no imports and uses no wasm-bindgen. All addresses are unsigned 32-bit byte offsets into exported `memory`.
 Call `rm_algebras_wasm_args(count)`, refresh the memory view, fill its `count` f64 slots, then call `rm_algebras_wasm_call(function)`.
 Read results only on success. Refresh views after calls because memory can grow. Copy results before the next allocation or call; error storage is valid until the next allocation or call. Names and version are static NUL-terminated strings.
+
 | Export | Parameters | Return |
 |---|---|---|
 | `rm_algebras_wasm_args` | u32 count | u32 argument address; 0 if count exceeds 16777216 |
@@ -26,6 +31,7 @@ Read results only on success. Refresh views after calls because memory can grow.
 Status is 0 on success, the unchanged [C error code](c-api.md#codes-and-caller-owned-details) on core failure, or 100 (`bad_call`) for malformed counts, integer slots, unknown or reserved calls, and lists above 16777216 slots. Every failed call clears the results. Argument allocation clears old results and details; an excessive count also clears arguments and sets detail code 100.
 The detail record is the C library's `RmAlgebrasErrorDetail`: little-endian code i32 at byte 0, set u32 at 4, expected/found/index u64 at 8/16/24, expected_value/found_value f64 at 32/40, field[32] at 48 and reason[128] at 80 (208 bytes, alignment 8). Text is NUL-terminated; success zeroes every field.
 All call arguments/results occupy f64 slots. `sig` means `[gamma_count, gammas...]`; gammas are -1, 0 or 1 and count is at most six. `L(a)` means `[a.length, ...a]`; an unprefixed final slice consumes the rest. Each element has `2^gamma_count` coefficients. Dual `x` is two slots `[value, seeded_derivative]`. Indices and lengths use nonnegative integer-valued slots. Wider-than-53-bit integers in later calls use `f64::from_bits` transport, for a wrapper to expose as BigInt. Result records flatten fields in declaration order. The safe native entry point is `call(function, args, out)`; it uses the same format and clears `out` on failure.
+
 | Number | C export name | Argument slots | Result slots |
 |---|---|---|---|
 | 0 | `rm_algebras_basis_product` | sig, i, j | sign, index |
