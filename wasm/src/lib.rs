@@ -151,6 +151,7 @@ fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     let a = if matches!(function,2|3|11) { input.rest() } else { input.slice()? };
     let b = if matches!(function,1|4..=6) { input.rest() } else if (7..=10).contains(&function) { input.slice()? } else { &[] };
     let c = input.rest();
+    if a.len() != sig.dim() || (!matches!(function,2|3|11) && b.len() != sig.dim()) || ((7..=10).contains(&function) && c.len() != sig.dim()) { return Err(Fault::BadCall("wrong argument count")); }
     if function == 11 { return cd::norm(&sig,a).map(|v| vec![v]).map_err(core_fault); }
     let mut out = vec![0.0;sig.dim()];
     match function {
@@ -338,10 +339,10 @@ mod tests {
     fn given_bad_calls_when_run_then_empty_results() {
         for (id,args) in [(0,vec![]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(55,vec![]),(u32::MAX,vec![])] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
-            assert_eq!(state.run(id),100); assert!(state.out.is_empty());
+            assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
         }
         let mut out = vec![1.0];
-        assert!(matches!(call(12,&vec![0.0;MAX_VALUES+1],&mut out),Err(Fault::BadCall(_)))); assert!(out.is_empty());
+        assert!(matches!(call(12,&vec![0.0;MAX_VALUES+1],&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0);
         STATE.with(|s| s.borrow_mut().out.push(1.0));
         assert_eq!(rm_algebras_wasm_args(16_777_217),0); assert_eq!(rm_algebras_wasm_result_len(),0);
     }
@@ -354,15 +355,17 @@ mod tests {
         ] {
             let mut state = State { args, ..State::default() };
             let want = capi::fault_of(&error,&params).detail();
-            assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert!(state.out.is_empty());
+            assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert_eq!(state.out.len(),0);
         }
     }
     #[test]
     fn given_c_exports_when_named_then_same_order_and_count() {
         let source = include_str!("../../capi/src/lib.rs").split("#[cfg(test)]").next().unwrap();
-        let names: Vec<_> = source.lines().filter(|line| !line.trim_start().starts_with("//")).flat_map(|line| line.split("rm_algebras_").skip(1)).filter_map(|tail| {
-            let name = tail.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next()?;
-            if ["error_kind","error_kind_name","version"].contains(&name) { None } else { Some(format!("rm_algebras_{name}")) }
+        let names: Vec<_> = source.split("!(").skip(1).filter_map(|tail| {
+            let tail = tail.trim_start(); if !tail.starts_with('"') { return None; }
+            let (_,rest) = tail.split_once("rm_algebras_")?;
+            let name = rest.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next()?;
+            Some(format!("rm_algebras_{name}"))
         }).collect();
         assert_eq!(names.len(),FUNCTION_NAMES.len());
         for (name,actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(),actual.to_bytes()); }
