@@ -361,9 +361,9 @@ mod tests {
     #[test]
     fn given_c_exports_when_named_then_same_order_and_count() {
         let source = include_str!("../../capi/src/lib.rs").split("#[cfg(test)]").next().unwrap();
-        let names: Vec<_> = source.split("!(").skip(1).filter_map(|tail| {
-            let tail = tail.trim_start(); if !tail.starts_with('"') { return None; }
-            let (_,rest) = tail.split_once("rm_algebras_")?;
+        let names: Vec<_> = source.lines().enumerate().filter(|(_,line)| ["export!(","vec_fn!(","property_fn!(","array_fn!("].iter().any(|prefix| line.starts_with(prefix))).filter_map(|(i,_)| {
+            let declaration = source.lines().skip(i).take(8).collect::<Vec<_>>().join("\n");
+            let (_,rest) = declaration.split_once("rm_algebras_")?;
             let name = rest.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next()?;
             Some(format!("rm_algebras_{name}"))
         }).collect();
