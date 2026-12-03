@@ -909,7 +909,8 @@ mod tests {
     fn element_overflow_preserves_output_and_short_buffers_fail() {
         let g = [0_i8];
         let a = [1.0, f64::MAX];
-        for (f, core) in [(rm_algebras_exp as Unary, exp_log::exp::<f64> as Core1), (rm_algebras_sinh, exp_log::sinh::<f64>)] {
+        let functions: [(Unary, Core1); 2] = [(rm_algebras_exp, exp_log::exp::<f64>), (rm_algebras_sinh, exp_log::sinh::<f64>)];
+        for (f, core) in functions {
             let mut scratch = [9.0; 2];
             let e = core(&Signature::DUAL, &a, &mut scratch).unwrap_err();
             let fault = fault_of(&e, &[]);
