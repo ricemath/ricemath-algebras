@@ -19,7 +19,6 @@ FUNCTIONS["norm"] = "sig a"
 DUAL_NAMES = "sin cos tan sinh cosh tanh atan sqrt powf asin acos asinh acosh atanh exp_m1 ln_1p"
 FUNCTIONS.update(dict.fromkeys(("dual_" + name for name in DUAL_NAMES.split()), "x"))
 FUNCTIONS["dual_powf"] = "x p"
-EXPORTS = list(FUNCTIONS)
 
 
 def factory(name: str, parameters: str) -> Callable[..., object]:
