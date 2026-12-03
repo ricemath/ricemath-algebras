@@ -32,7 +32,7 @@ KINDS |= {key.upper(): ct.POINTER(value) for key, value in KINDS.copy().items()}
 KINDS["s"] = ct.c_char_p
 PROTOTYPES = tuple(
     row.split()
-    for row in """
+    for row in """\
 error_kind i i;error_kind_name i s;version - s;basis_product BzzzBZE i;cd_mul BzDzDzDzE i
 cd_conj BzDzDzE i;division_inverse BzDzDzE i;division_div_right BzDzDzDzE i
 division_div_left BzDzDzDzE i;division_commutator BzDzDzDzE i;division_associator BzDzDzDzDzE i
@@ -47,10 +47,8 @@ is_zero_divisor_pair BzDzDzIE i;is_commutative BzIE i;is_associative BzIE i;is_a
 is_flexible BzIE i;is_composition BzIE i;split_polar DDE i;to_null_basis DDE i
 from_null_basis DDE i;split_sqrt DDE i;split_sin DDE i;split_cos DDE i
 split_quaternion_to_matrix DDE i;split_quaternion_from_matrix DDE i;split_from_polar ddDE i
-split_quaternion_kind DBE i
-""".strip()
-    .replace("\n", ";")
-    .split(";")
+split_quaternion_kind DBE i\
+""".replace("\n", ";").split(";")
 )
 
 
