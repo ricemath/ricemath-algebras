@@ -9,3 +9,4 @@ The no_std tests, doctests, and documentation checks pass. The microcontroller t
 The first gate run stopped because staticcheck's default cache is on a read-only filesystem. Rerunning with XDG_CACHE_HOME under target/ supplies a writable build cache without changing repository settings or lint policy.
 - 2026-12-03T06:14:44Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-49ba07b24d8a4028abcee6aa38e8c87b.md, tools/gate.sh.
 With the writable cache, Go staticcheck and golangci-lint now pass (0 issues), including the corrected invocation. The gate is running Go race tests, benchmarks, and cross builds before final completion.
+Go race tests pass in 12.402 seconds and the benchmark invocation passes. All lint stages passed; only the final cross-build stage remains in the running gate.
