@@ -67,3 +67,11 @@ all 19 survivors. No production code changed between these runs.
 The three scalar mutations from the supplied older report were already caught
 by the current checkout's existing tests; the new tests independently catch them
 as well, as confirmed by the targeted nine-mutation run.
+
+The final rerun caught 10 of the 19 survivors, with nine missed and zero
+timeouts. All nine remaining mutations are equivalent: seven from the original
+report, plus the guarded `dual_asinh` sign comparison and the guarded
+`vector_factors` norm comparison listed above. Combining cached results with the
+rerun gives 259 caught, nine equivalent survivors and nine unviable mutations
+across all 277 candidates. The seven new tests finish in under one second in
+focused runs; each is below the five-second limit.
