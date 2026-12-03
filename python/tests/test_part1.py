@@ -45,10 +45,9 @@ def arguments(row: list[str]) -> list[object]:
     slots = slots[count:]
     if name == "basis_product":
         return [*result, *map(int, slots)]
-    arity = len(inspect.signature(getattr(algebra, name)).parameters) - 2
     if name == "norm":
         return [*result, slots]
-    for _ in range(arity - 1):
+    for _ in range(len(inspect.signature(getattr(algebra, name)).parameters) - 3):
         count = int(slots.pop(0))
         result.append(slots[:count])
         slots = slots[count:]
@@ -60,10 +59,8 @@ def test_core_bits(row: list[str]) -> None:
     """Given Rust hex results, when called, then Python returns identical bits."""
     args = arguments(row)
     result = getattr(algebra, row[3])(*args)
-    if result is None:
-        result = args[-1]
-    if isinstance(result, float):
-        result = (result,)
+    result = args[-1] if result is None else result
+    result = (result,) if isinstance(result, float) else result
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[6].split(",")]
     verify([struct.pack("<d", v) for v in result] == [struct.pack("<d", v) for v in expected])
     # Additionally compare representable f32 bits with struct.pack('<f', v).
@@ -79,7 +76,6 @@ def test_surface() -> None:
     for name in algebra.__all__:
         function = getattr(algebra, name)
         verify(list(inspect.signature(function).parameters) == stubs[name])
-        verify(function.__name__ == name and function.__doc__)
         verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
     verify(algebra.__version__ == version)

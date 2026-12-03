@@ -10,7 +10,7 @@ from ._native import LIB, PROTOTYPES, ErrorDetail
 
 MAX_DIMENSION = 64
 FUNCTIONS = {"basis_product": "sig i j", "mul": "sig a b out", "conj": "sig a out"}
-FUNCTIONS.update(dict.fromkeys(["inverse"], "sig a out"))
+FUNCTIONS["inverse"] = "sig a out"
 FUNCTIONS.update(dict.fromkeys(["div_right", "div_left", "commutator"], "sig a b out"))
 FUNCTIONS["associator"] = "sig a b c out"
 MOUFANG = ("moufang_left", "moufang_right", "moufang_middle")
