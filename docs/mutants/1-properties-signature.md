@@ -5,13 +5,13 @@ same expressions in the current source. Production code is unchanged.
 
 | Location | Mutation | Why equivalent |
 | --- | --- | --- |
-| `properties.rs`, `is_alternative`, original line 130 | `||` to `&&` | Flexibility gives `A(k,i,j) = -A(j,i,k)`, so the two tested sums are negatives and are nonzero together. |
-| `properties.rs`, `is_flexible`, original line 156 | Return `true` | Every supported Cayley-Dickson signature is flexible, including degenerate signatures, so the function already returns true for every constructible input. |
-| `properties.rs`, `is_composition`, original line 198 | `i + 1` to `i * 1` | The only added iteration has `i2 = i`, which forces `j2 = j` and fails the strict `j < j2` guard. |
-| `properties.rs`, `is_composition`, original line 202 | `<` to `<=` | Since `i2 > i`, their XOR is nonzero and `j2 = i ^ i2 ^ j` can never equal `j`. |
-| `properties.rs`, `is_composition`, original line 202 | `<` to `>` | Reversing the selected pair `j,j2` exchanges the two integer summands without changing their sum or the set of constraints. |
-| `exp_log.rs`, `exp` maximum fold (now `vector_factors`), original line 113 | `>` to `>=` | Validated finite coefficients have nonnegative absolute values, so equal candidates and the running maximum have identical bits, including positive zero. |
-| `exp_log.rs`, `ln` maximum fold, original line 164 | `>` to `>=` | Validated finite coefficients have nonnegative absolute values, so choosing either operand on a tie leaves the maximum's bits unchanged. |
+| `properties.rs:148`, `is_alternative` (original 130) | `||` to `&&` | Flexibility gives `A(k,i,j) = -A(j,i,k)`, so the two tested sums are negatives and are nonzero together. |
+| `properties.rs:179`, `is_flexible` (original 156) | Return `true` | Every supported Cayley-Dickson signature is flexible, including degenerate signatures, so the function already returns true for every constructible input. |
+| `properties.rs:227`, `is_composition` (original 198) | `i + 1` to `i * 1` | The only added iteration has `i2 = i`, which forces `j2 = j` and fails the strict `j < j2` guard. |
+| `properties.rs:231`, `is_composition` (original 202) | `<` to `<=` | Since `i2 > i`, their XOR is nonzero and `j2 = i ^ i2 ^ j` can never equal `j`. |
+| `properties.rs:231`, `is_composition` (original 202) | `<` to `>` | Reversing the selected pair `j,j2` exchanges the two integer summands without changing their sum or the set of constraints. |
+| `exp_log.rs:104`, `vector_factors` maximum fold (`exp`, original 113) | `>` to `>=` | Validated finite coefficients have nonnegative absolute values, so equal candidates and the running maximum have identical bits, including positive zero. |
+| `exp_log.rs:207`, `ln` maximum fold (original 164) | `>` to `>=` | Validated finite coefficients have nonnegative absolute values, so choosing either operand on a tie leaves the maximum's bits unchanged. |
 
 The alternative-identity argument uses the associator notation from the module
 documentation: flexibility says `A(x,y,z) = -A(z,y,x)`; therefore the right
