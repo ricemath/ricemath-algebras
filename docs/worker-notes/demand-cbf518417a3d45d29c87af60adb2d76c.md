@@ -9,3 +9,4 @@ The gate passed fixture integrity, specs, formatting, workspace clippy, and lint
 All workspace tests passed, including sixteen C API tests in 0.04 seconds. The gate continues through documentation, no_std, and the existing language-port checks.
 Workspace tests and all 59 core documentation examples passed; validation report matches. Waiting for the no-default-features build and the remaining gate checks.
 The first gate passed all tests including no_std, but rustdoc rejected the unquoted pair tuple as a link. Marked the tuple as code and reran the full gate.
+The rerun passed workspace and no_std tests again and reached documentation generation with the corrected tuple comment. All implementation changes remain confined to capi/src/lib.rs.
