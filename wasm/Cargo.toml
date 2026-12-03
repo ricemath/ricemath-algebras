@@ -1,0 +1,24 @@
+[package]
+name = "ricemath-algebras-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly numbered-call interface to ricemath-algebras. Not published."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_algebras_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-algebras = { path = "..", default-features = false }
+
+ricemath-algebras-capi = { path = "../capi" }
+
+[features]
+default = ["std"]
+std = ["ricemath-algebras/std"]
+
+[lints]
+workspace = true
