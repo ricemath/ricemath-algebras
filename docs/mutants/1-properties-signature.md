@@ -59,3 +59,8 @@ the implementation's alternative large-argument expression differs by one ulp.
 The test derives its reference from this asymptote, without storing oracle values
 or reproducing the implementation's small-argument formula. The first-line
 counts concern the original 16 only.
+
+The full initial command tested 277 mutations: 249 caught, 19 missed, nine
+unviable, zero timeouts. The updated-test rerun uses the same command with
+`--iterate`, reusing the 258 previously caught or unviable results and retesting
+all 19 survivors. No production code changed between these runs.
