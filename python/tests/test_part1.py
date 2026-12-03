@@ -17,14 +17,15 @@ import ricemath_algebras as algebra
 from ricemath_algebras import _native
 from ricemath_algebras._errors import check
 
+F32_MAX = float.fromhex("0x1.fffffep127")
 ROOT = Path(__file__).resolve().parents[2]
-# Hex bits come from one Rust-core replay, never from the Python code under test.
+# Expected hex is from one Rust-core replay, not the Python code under test.
 ROWS = [
     line.split("\t")
     for line in Path(os.environ["RICEMATH_ALGEBRAS_RESULTS"]).read_text().splitlines()
     if line.startswith("R\t")
     and line.split("\t")[3] in algebra.__all__
-    and line.split("\t")[7] == "0"
+    and (line.split("\t")[7] == "0")
 ]
 
 
@@ -65,13 +66,9 @@ def test_core_bits(row: list[str]) -> None:
     if isinstance(result, float):
         result = (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[6].split(",")]
-    # f32 rows compare with struct.pack('<f', v); other rows compare binary64.
-    precision = "<d"
-    verify(
-        [struct.pack(precision, v) for v in result]
-        == [struct.pack(precision, v) for v in expected],
-    )
-    if "f32" in row[1] and all(abs(v) <= 3.4028234663852886e38 for v in expected):
+    verify([struct.pack("<d", v) for v in result] == [struct.pack("<d", v) for v in expected])
+    # f32 rows also compare bits with struct.pack('<f', v) when representable.
+    if "f32" in row[1] and all(abs(v) <= F32_MAX for v in expected):
         verify([struct.pack("<f", v) for v in result] == [struct.pack("<f", v) for v in expected])
 
 
@@ -79,9 +76,7 @@ def test_surface() -> None:
     """Given the stubs, then every export has matching parameters and version."""
     tree = ast.parse((ROOT / "python/ricemath_algebras/__init__.pyi").read_text())
     stubs = {
-        node.name: [v.arg for v in node.args.args]
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef)
+        n.name: [v.arg for v in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
     for name in algebra.__all__:
         function = getattr(algebra, name)
@@ -90,12 +85,12 @@ def test_surface() -> None:
         verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
     verify(
         algebra.__version__
-        == re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1],
+        == re.search('^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
     )
     header = (ROOT / "capi/include/ricemath_algebras.h").read_text()
     verify(
         ["rm_algebras_" + row[0] for row in _native.PROTOTYPES]
-        == re.findall(r"^.*?\b(rm_algebras_\w+)\(", header, re.MULTILINE),
+        == re.findall("^.*?\\b(rm_algebras_\\w+)\\(", header, re.MULTILINE)
     )
 
 
@@ -121,24 +116,22 @@ def test_error(name: str, args: tuple, native_args: tuple, error: type[Exception
         code = _native.LIB.rm_algebras_dual_sin(kind(*sig), len(sig), out, 2, ct.byref(detail))
     else:
         function = getattr(
-            _native.LIB,
-            "rm_algebras_cd_norm" if name == "norm" else "rm_algebras_division_inverse",
+            _native.LIB, "rm_algebras_cd_norm" if name == "norm" else "rm_algebras_division_inverse"
         )
         inputs = [kind(*sig), len(sig), (ct.c_double * len(values))(*values), len(values), out]
         code = function(*inputs, *([len(out)] if name == "inverse" else []), ct.byref(detail))
     with pytest.raises(error) as caught:
         getattr(algebra, name)(*args)
     failure = caught.value
-    verify(
-        (failure.status, failure.kind, failure.name, failure.reason, failure.position)
-        == (
-            code,
-            code & 255,
-            detail.field.decode(),
-            detail.reason.decode(),
-            (code >> 8) - 1 if code >> 8 else None,
-        ),
+    wanted = (
+        code,
+        code & 255,
+        detail.field.decode(),
+        detail.reason.decode(),
+        (code >> 8) - 1 if code >> 8 else None,
     )
+    actual = (failure.status, failure.kind, failure.name, failure.reason, failure.position)
+    verify(actual == wanted)
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
     if name == "inverse":
         verify(args[-1] == [17.0])
@@ -150,22 +143,16 @@ def test_detail_numbers(code: int) -> None:
     detail = _native.ErrorDetail(set=5, expected=7, index=9)
     with pytest.raises(algebra.AlgebrasError) as caught:
         check(code, detail)
-    verify(
-        (caught.value.expected, caught.value.index) == (detail.expected, detail.index),
-    )
+    verify((caught.value.expected, caught.value.index) == (detail.expected, detail.index))
     verify(not hasattr(caught.value, "found"))
 
 
 def test_missing_library(tmp_path: Path) -> None:
     """Given an absent explicit path, then importing reports both search places."""
     missing = str(tmp_path / "absent-library")
-    run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_algebras"],
-        env=os.environ | {"RICEMATH_ALGEBRAS_LIB": missing},
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    command = [sys.executable, "-c", "import ricemath_algebras"]
+    environment = os.environ | {"RICEMATH_ALGEBRAS_LIB": missing}
+    run = subprocess.run(command, env=environment, capture_output=True, text=True, check=False)
     verify(run.returncode != 0)
     verify("LibraryNotFoundError" in run.stderr and missing in run.stderr)
     verify(str(ROOT / "target/release") in run.stderr)
