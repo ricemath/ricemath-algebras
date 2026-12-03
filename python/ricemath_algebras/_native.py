@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """ctypes ABI declarations; no C pointer escapes a public call."""
 
 import ctypes as ct
@@ -13,21 +14,40 @@ class LibraryNotFoundError(OSError):
 class ErrorDetail(ct.Structure):
     """Caller-owned mirror of RmAlgebrasErrorDetail in the C header."""
 
-    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32)] + [
-        (name, ct.c_uint64) for name in ("expected", "found", "index")
-    ] + [(name, ct.c_double) for name in ("expected_value", "found_value")] + [
-        ("field", ct.c_char * 32), ("reason", ct.c_char * 128)
-    ]
+    _fields_ = (
+        [("code", ct.c_int32), ("set", ct.c_uint32)]
+        + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
+        + [(name, ct.c_double) for name in ("expected_value", "found_value")]
+        + [
+            ("field", ct.c_char * 32),
+            ("reason", ct.c_char * 128),
+        ]
+    )
 
 
 # Compact C kinds: capitals are pointers; P points to int8_t[6].
-KINDS = dict(zip("izdsBIZDEP", (
-    ct.c_int32, ct.c_size_t, ct.c_double, ct.c_char_p,
-    ct.POINTER(ct.c_int8), ct.POINTER(ct.c_int32), ct.POINTER(ct.c_size_t),
-    ct.POINTER(ct.c_double), ct.POINTER(ErrorDetail), ct.POINTER(ct.c_int8 * 6),
-), strict=True))
+KINDS = dict(
+    zip(
+        "izdsBIZDEP",
+        (
+            ct.c_int32,
+            ct.c_size_t,
+            ct.c_double,
+            ct.c_char_p,
+            ct.POINTER(ct.c_int8),
+            ct.POINTER(ct.c_int32),
+            ct.POINTER(ct.c_size_t),
+            ct.POINTER(ct.c_double),
+            ct.POINTER(ErrorDetail),
+            ct.POINTER(ct.c_int8 * 6),
+        ),
+        strict=True,
+    )
+)
 # Header/export order, including fixed utilities; outputs and detail are last.
-PROTOTYPES = tuple(line.split() for line in """
+PROTOTYPES = tuple(
+    line.split()
+    for line in """
 error_kind i i
 error_kind_name i s
 version - s
@@ -86,7 +106,8 @@ split_quaternion_to_matrix DDE i
 split_quaternion_from_matrix DDE i
 split_from_polar ddDE i
 split_quaternion_kind DBE i
-""".strip().splitlines())
+""".strip().splitlines()
+)
 
 
 def load() -> ct.CDLL:

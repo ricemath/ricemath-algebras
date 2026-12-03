@@ -1,24 +1,61 @@
-"""Typed public surface of the first binding group."""
-
+# Copyright (c) 2026 Kevin J. Rice
 from collections.abc import MutableSequence, Sequence
 
-from ._errors import (AlgebrasError as AlgebrasError, ErrorKind as ErrorKind, InvalidInputError as InvalidInputError, NoValueError as NoValueError, NullPointerError as NullPointerError, PanicError as PanicError, UnknownError as UnknownError)
+from ._errors import AlgebrasError as AlgebrasError
+from ._errors import ErrorKind as ErrorKind
+from ._errors import InvalidInputError as InvalidInputError
+from ._errors import NoValueError as NoValueError
+from ._errors import NullPointerError as NullPointerError
+from ._errors import PanicError as PanicError
+from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__: list[str]
+__all__: list[str] = []
 
 def basis_product(sig: Sequence[int], i: int, j: int) -> tuple[int, int]: ...
-def mul(sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]) -> None: ...
+def mul(
+    sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]
+) -> None: ...
 def conj(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None: ...
 def inverse(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None: ...
-def div_right(sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]) -> None: ...
-def div_left(sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]) -> None: ...
-def commutator(sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]) -> None: ...
-def associator(sig: Sequence[int], a: Sequence[float], b: Sequence[float], c: Sequence[float], out: MutableSequence[float]) -> None: ...
-def moufang_left(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None: ...
-def moufang_right(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None: ...
-def moufang_middle(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None: ...
+def div_right(
+    sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]
+) -> None: ...
+def div_left(
+    sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]
+) -> None: ...
+def commutator(
+    sig: Sequence[int], a: Sequence[float], b: Sequence[float], out: MutableSequence[float]
+) -> None: ...
+def associator(
+    sig: Sequence[int],
+    a: Sequence[float],
+    b: Sequence[float],
+    c: Sequence[float],
+    out: MutableSequence[float],
+) -> None: ...
+def moufang_left(
+    sig: Sequence[int],
+    x: Sequence[float],
+    y: Sequence[float],
+    z: Sequence[float],
+    out: MutableSequence[float],
+) -> None: ...
+def moufang_right(
+    sig: Sequence[int],
+    x: Sequence[float],
+    y: Sequence[float],
+    z: Sequence[float],
+    out: MutableSequence[float],
+) -> None: ...
+def moufang_middle(
+    sig: Sequence[int],
+    x: Sequence[float],
+    y: Sequence[float],
+    z: Sequence[float],
+    out: MutableSequence[float],
+) -> None: ...
 def norm(sig: Sequence[int], a: Sequence[float]) -> float: ...
 def dual_sin(x: Sequence[float]) -> tuple[float, float]: ...
 def dual_cos(x: Sequence[float]) -> tuple[float, float]: ...
