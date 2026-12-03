@@ -58,7 +58,7 @@ def buffers(name: str, bound: dict, abi: str) -> list:
             value = [2]
         if kind == "P":
             pair_type = ct.c_int8 * 6
-            buffer = (pair_type * len(value))(*(pair_type(*pair) for pair in value))
+            buffer = (pair_type * len(original))(*(pair_type(*pair) for pair in original))
         else:
             scalar = ct.c_int8 if key == "sig" else ct.c_double
             buffer = (scalar * len(value))(*value)
