@@ -9,3 +9,5 @@ Gate stopped at Go staticcheck because its default cache is read-only. Retry wit
 Confirmed both supported Refurb invocations exit 0 with no findings. No Python source edits are needed for the reported structured-report failure.
 Gate retry continues with writable temporary caches; all Rust tests reported so far pass.
 Writable-cache retry passed Go staticcheck and golangci-lint (0 issues); gate proceeds to Go race tests.
+Final: full tools/gate.sh exited 0 and ended GATE GREEN with temporary writable caches; Python gate tests: 1,944 passed in 3.77 seconds.
+Refurb 2.3.1 exits 0 for python/ and for the standalone stub; Ruff check and format pass. Only this required investigation note changed; no source defect reproduced.
