@@ -5,7 +5,12 @@ use ricemath_algebras::{Signature, exp_log::exp};
 fn exp_of_pure_real_element_is_exact_in_every_plane() {
     // Given an element with a zero vector part, when exponentiated, then the
     // result is exp(r) in the real slot and exactly zero elsewhere, with no panic.
-    for sig in [Signature::COMPLEX, Signature::SPLIT_COMPLEX, Signature::DUAL, Signature::QUATERNION] {
+    for sig in [
+        Signature::COMPLEX,
+        Signature::SPLIT_COMPLEX,
+        Signature::DUAL,
+        Signature::QUATERNION,
+    ] {
         let n = sig.dim();
         let mut a = vec![0.0_f64; n];
         let mut out = vec![9.0_f64; n];
