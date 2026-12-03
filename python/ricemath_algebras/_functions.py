@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Table-driven wrappers preserving Rust parameter names and output semantics."""
 
 import ctypes as ct
@@ -8,14 +9,39 @@ from ._errors import check
 from ._native import LIB, ErrorDetail
 
 FUNCTIONS = {"basis_product": "sig i j", "mul": "sig a b out", "conj": "sig a out"}
-FUNCTIONS.update(dict.fromkeys("inverse".split(), "sig a out"))
-FUNCTIONS.update(dict.fromkeys("div_right div_left commutator".split(), "sig a b out"))
+FUNCTIONS.update(dict.fromkeys(["inverse"], "sig a out"))
+FUNCTIONS.update(dict.fromkeys(["div_right", "div_left", "commutator"], "sig a b out"))
 FUNCTIONS["associator"] = "sig a b c out"
-FUNCTIONS.update(dict.fromkeys("moufang_left moufang_right moufang_middle".split(), "sig x y z out"))
+FUNCTIONS.update(
+    dict.fromkeys(["moufang_left", "moufang_right", "moufang_middle"], "sig x y z out")
+)
 FUNCTIONS["norm"] = "sig a"
-FUNCTIONS.update(dict.fromkeys(("dual_" + name for name in (
-    "sin cos tan sinh cosh tanh atan sqrt powf asin acos asinh acosh atanh exp_m1 ln_1p"
-).split()), "x"))
+FUNCTIONS.update(
+    dict.fromkeys(
+        (
+            "dual_" + name
+            for name in [
+                "sin",
+                "cos",
+                "tan",
+                "sinh",
+                "cosh",
+                "tanh",
+                "atan",
+                "sqrt",
+                "powf",
+                "asin",
+                "acos",
+                "asinh",
+                "acosh",
+                "atanh",
+                "exp_m1",
+                "ln_1p",
+            ]
+        ),
+        "x",
+    )
+)
 FUNCTIONS["dual_powf"] = "x p"
 
 
@@ -24,20 +50,25 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
     names = parameters.split()
     signature = Signature([Parameter(key, Parameter.POSITIONAL_OR_KEYWORD) for key in names])
     prefix = "cd_" if name in {"mul", "conj", "norm"} else ""
-    if name in {"inverse", "div_right", "div_left", "commutator", "associator"} or name.startswith("moufang_"):
+    if name in {"inverse", "div_right", "div_left", "commutator", "associator"} or name.startswith(
+        "moufang_"
+    ):
         prefix = "division_"
     native = getattr(LIB, "rm_algebras_" + prefix + name)
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
         cargs = []
-        for key, value in bound.items():
+        for key, original in bound.items():
+            value = original
             if key in {"i", "j", "p"}:
                 cargs.append(value)
             else:
                 kind = ct.c_int8 if key == "sig" else ct.c_double
                 if key == "sig" and any(v not in (-1, 0, 1) for v in value):
-                    value = [2]  # Let the C boundary report invalid gammas without integer wrapping.
+                    value = [
+                        2
+                    ]  # Let the C boundary report invalid gammas without integer wrapping.
                 buffer = (kind * len(value))(*value)
                 cargs.extend((buffer, len(value)))
         detail = ErrorDetail()
