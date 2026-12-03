@@ -56,11 +56,12 @@ def buffers(name: str, bound: dict, abi: str) -> list:
             continue
         if key == "sig" and any(v not in (-1, 0, 1) for v in value):
             value = [2]
-        scalar = ct.c_int8 if key == "sig" else ct.c_double
         if kind == "P":
-            scalar = ct.c_int8 * 6
-            value = [scalar(*pair) for pair in value]
-        buffer = (scalar * len(value))(*value)
+            pair_type = ct.c_int8 * 6
+            buffer = (pair_type * len(value))(*(pair_type(*pair) for pair in value))
+        else:
+            scalar = ct.c_int8 if key == "sig" else ct.c_double
+            buffer = (scalar * len(value))(*value)
         cargs.append(buffer)
         if remaining.startswith("z"):
             cargs.append(len(value))
@@ -77,14 +78,12 @@ def part2_call(name: str, bound: dict, native: Callable, abi: str) -> object:
     """Call the typed ABI and copy outputs only after success."""
     cargs = buffers(name, bound, abi)
     detail = ErrorDetail()
+    if name.startswith("is_") or name == "split_quaternion_kind":
+        scalar_result = ct.c_int32() if name.startswith("is_") else ct.c_int8()
+        check(native(*cargs, ct.byref(scalar_result), ct.byref(detail)), detail)
+        return bool(scalar_result.value) if name.startswith("is_") else scalar_result.value
     if "out" in bound:
         result = cargs[-2]
-    elif name.startswith("is_"):
-        result = ct.c_int32()
-        cargs.append(ct.byref(result))
-    elif name == "split_quaternion_kind":
-        result = ct.c_int8()
-        cargs.append(ct.byref(result))
     else:
         size = 7 if name == "cross7" else 4 if "quaternion" in name else 2
         result = (ct.c_double * size)()
@@ -99,10 +98,6 @@ def part2_call(name: str, bound: dict, native: Callable, abi: str) -> object:
     if "out" in bound:
         bound["out"][:] = tuple(result)
         return None
-    if name.startswith("is_"):
-        return bool(result.value)
-    if name == "split_quaternion_kind":
-        return result.value
     return tuple(result)
 
 
