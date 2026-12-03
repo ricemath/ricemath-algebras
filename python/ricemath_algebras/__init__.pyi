@@ -9,13 +9,18 @@ from ._errors import NoValueError as NoValueError
 from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import UnknownError as UnknownError
-from ._functions import EXPORTS as __all__
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _G: TypeAlias = Sequence[int]
 _V: TypeAlias = Sequence[float]
 _O: TypeAlias = MutableSequence[float]
 __version__: str
+__all__ = ["basis_product", "conj", "mul", "norm"]
+__all__ += ["associator", "commutator", "div_left", "div_right", "inverse"]
+__all__ += ["moufang_left", "moufang_middle", "moufang_right"]
+__all__ += ["dual_cos", "dual_cosh", "dual_sin", "dual_sinh", "dual_tan", "dual_tanh"]
+__all__ += ["dual_acos", "dual_asin", "dual_asinh", "dual_atan", "dual_powf", "dual_sqrt"]
+__all__ += ["dual_acosh", "dual_atanh", "dual_exp_m1", "dual_ln_1p"]
 
 def basis_product(sig: _G, i: int, j: int) -> tuple[int, int]: ...
 def mul(sig: _G, a: _V, b: _V, out: _O) -> None: ...
