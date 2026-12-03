@@ -75,3 +75,7 @@ report, plus the guarded `dual_asinh` sign comparison and the guarded
 rerun gives 259 caught, nine equivalent survivors and nine unviable mutations
 across all 277 candidates. The seven new tests finish in under one second in
 focused runs; each is below the five-second limit.
+
+The final `tools/gate.sh` run exited zero and ended with `GATE GREEN`, using
+writable caches under `target/`. It covered workspace and no_std tests, lint,
+documentation, the microcontroller build, and the Go, Perl and C checks.
