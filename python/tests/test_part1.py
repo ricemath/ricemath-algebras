@@ -112,22 +112,17 @@ def test_error(name: str, args: tuple, error: type[Exception]) -> None:
         getattr(algebra, name)(*args)
     code, detail = native.call_args.args
     failure = caught.value
+    detail_numbers = _native.ErrorDetail(set=5, expected=7, index=9)
+    with pytest.raises(algebra.AlgebrasError) as numbers:
+        check(code, detail_numbers)
+    verify((numbers.value.expected, numbers.value.index) == (7, 9))
+    verify(not hasattr(numbers.value, "found"))
     verify(
         (failure.status, failure.kind, failure.name, failure.reason)
         == (code, code & 255, detail.field.decode(), detail.reason.decode()),
     )
     verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
     verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
-
-
-@pytest.mark.parametrize("code", [1, 2, 3, 4, 5, 255])
-def test_detail_numbers(code: int) -> None:
-    """Given presence bits, then only marked numeric fields appear on exceptions."""
-    detail = _native.ErrorDetail(set=5, expected=7, index=9)
-    with pytest.raises(algebra.AlgebrasError) as caught:
-        check(code, detail)
-    verify((caught.value.expected, caught.value.index) == (detail.expected, detail.index))
-    verify(not hasattr(caught.value, "found"))
 
 
 def test_missing_library(tmp_path: Path) -> None:

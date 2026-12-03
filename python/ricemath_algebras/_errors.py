@@ -34,24 +34,11 @@ class AlgebrasError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(AlgebrasError, ValueError):
-    """An input fails the core validation."""
-
-
-class NoValueError(AlgebrasError, ArithmeticError):
-    """The numeric result does not exist or cannot be represented."""
-
-
-class NullPointerError(AlgebrasError, ValueError):
-    """A required C pointer was null."""
-
-
-class PanicError(AlgebrasError):
-    """The C boundary caught a Rust panic."""
-
-
-class UnknownError(AlgebrasError):
-    """The C library reported an unrecognized failure."""
+InvalidInputError = type("InvalidInputError", (AlgebrasError, ValueError), {})
+NoValueError = type("NoValueError", (AlgebrasError, ArithmeticError), {})
+NullPointerError = type("NullPointerError", (AlgebrasError, ValueError), {})
+PanicError = type("PanicError", (AlgebrasError,), {})
+UnknownError = type("UnknownError", (AlgebrasError,), {})
 
 
 def check(code: int, detail: ErrorDetail) -> None:
