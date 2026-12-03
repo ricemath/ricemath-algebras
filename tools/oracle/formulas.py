@@ -170,8 +170,7 @@ def composition_o(g: Gammas) -> bool:
 def props_s(g: Gammas, seed: int) -> Props:
     """Return the five properties tested on random integer elements by the vector rule."""
     n = 1 << len(g)
-    rnd = random.Random(seed)  # noqa: S311 (seeded test data, not a secret)
-
+    rnd = random.Random(seed)
     def el() -> Vec:
         return [Fraction(rnd.randint(-5, 5)) for _ in range(n)]
 
