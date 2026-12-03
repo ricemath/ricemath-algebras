@@ -33,23 +33,18 @@ my %CONSTANT = (
 
 # The elementary functions of the trait Float (the libm functions of the Rust crate).
 my %ELEMENTARY = (
-    abs    => sub { return abs $_[0] },
-    sqrt   => sub { return sqrt $_[0] },
-    hypot  => sub { return POSIX::hypot( $_[0], $_[1] ) },
-    exp    => sub { return exp $_[0] },
+    abs  => sub { return abs $_[0] },
+    sqrt => sub { return sqrt $_[0] },
+    exp  => sub { return exp $_[0] },
+    ln   => sub { return log $_[0] },
+    sin  => sub { return sin $_[0] },
+    cos  => sub { return cos $_[0] },
+    atan => sub { return atan2 $_[0], 1 },
+    atan2 => sub { return atan2 $_[0], $_[1] },
+    powf  => sub { return $_[0]**$_[1] },
+    ( map { my $f = POSIX->can($_); ( $_ => sub { return $f->(@_) } ) } qw(hypot tan sinh cosh tanh atanh) ),
     exp_m1 => sub { return POSIX::expm1( $_[0] ) },
-    ln     => sub { return log $_[0] },
     ln_1p  => sub { return POSIX::log1p( $_[0] ) },
-    powf   => sub { return $_[0]**$_[1] },
-    sin    => sub { return sin $_[0] },
-    cos    => sub { return cos $_[0] },
-    tan    => sub { return POSIX::tan( $_[0] ) },
-    sinh   => sub { return POSIX::sinh( $_[0] ) },
-    cosh   => sub { return POSIX::cosh( $_[0] ) },
-    tanh   => sub { return POSIX::tanh( $_[0] ) },
-    atan   => sub { return atan2 $_[0], 1 },
-    atan2  => sub { return atan2 $_[0], $_[1] },
-    atanh  => sub { return POSIX::atanh( $_[0] ) },
     scale2 => sub { return POSIX::ldexp( $_[0], $_[1] ) },
 );
 
@@ -136,43 +131,24 @@ __END__
 
 Math::RiceMath::Algebras::Scalar - the coefficient types i64, f32 and f64
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Algebras::Scalar qw(scalar_type);
-    scalar_type('i64')->checked_add( 9_223_372_036_854_775_807, 1 );    # undef
-
 =head1 DESCRIPTION
 
-The port of the Rust traits C<Scalar> and C<Float>. An object has a C<kind>
-(C<i64>, C<f32> or C<f64>), C<zero> and C<one>. A checked operation gives the
-value, or C<undef> when an C<i64> result does not fit or a float result is not
-finite. C<add>, C<sub_> and C<mul> throw C<NoValue> instead. C<Math::BigInt>
-does the C<i64> overflow test, so the digits equal the Rust value.
+The port of the Rust traits C<Scalar> and C<Float> for the kinds C<i64>, C<f32>
+and C<f64>. A checked operation gives the value, or C<undef> on overflow;
+C<add>, C<sub_> and C<mul> throw C<NoValue> instead.
 
 =head1 FUNCTIONS
 
-=head2 scalar_type( $kind ), new( kind => $kind )
+=head2 scalar_type, new, kind, zero, one, constant
 
-Make the object; another kind throws C<InvalidInput>.
+Make the object (another kind throws C<InvalidInput>) and read its fields.
 
-=head2 kind, zero, one, constant( $name )
+=head2 from_f64, to_f64, from_sign, is_finite, is_valid, exponent, elementary
 
-The fields, and C<half>, C<two>, C<epsilon>, C<mantissa_digits>, C<max>,
-C<min_positive> or C<pi>.
-
-=head2 from_f64, to_f64, from_sign, is_finite, is_valid
-
-Conversions and tests of a value.
+Conversions, tests and the elementary functions of the trait C<Float>.
 
 =head2 checked_add, checked_sub, checked_mul, checked_neg, add, sub_, mul
 
 The checked operations, and the forms that throw.
-
-=head2 exponent( $v ), elementary( $name, @args )
-
-The binary exponent, and a function of the trait C<Float> (C<abs>, C<sqrt>,
-C<hypot>, C<exp>, C<exp_m1>, C<ln>, C<ln_1p>, C<powf>, C<sin>, C<cos>, C<tan>,
-C<sinh>, C<cosh>, C<tanh>, C<atan>, C<atan2>, C<atanh>, C<scale2>) rounded to
-the kind.
 
 =cut
