@@ -7,7 +7,8 @@
 
 use core::ffi::{CStr, c_char};
 use ricemath_algebras::{
-    Error, Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion,
+    Error, Signature, cd, division, dual, exp_log, matrix, properties, split_complex,
+    split_quaternion,
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -474,11 +475,31 @@ macro_rules! property_fn {
     };
 }
 
-property_fn!("Tests commutativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_commutative, properties::is_commutative);
-property_fn!("Tests associativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_associative, properties::is_associative);
-property_fn!("Tests alternativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_alternative, properties::is_alternative);
-property_fn!("Tests flexibility of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_flexible, properties::is_flexible);
-property_fn!("Tests the composition property of the signature; out receives `int32_t` 0 or 1 (dimensionless).", rm_algebras_is_composition, properties::is_composition);
+property_fn!(
+    "Tests commutativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_commutative,
+    properties::is_commutative
+);
+property_fn!(
+    "Tests associativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_associative,
+    properties::is_associative
+);
+property_fn!(
+    "Tests alternativity of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_alternative,
+    properties::is_alternative
+);
+property_fn!(
+    "Tests flexibility of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_flexible,
+    properties::is_flexible
+);
+property_fn!(
+    "Tests the composition property of the signature; out receives `int32_t` 0 or 1 (dimensionless).",
+    rm_algebras_is_composition,
+    properties::is_composition
+);
 
 /// A function of a fixed array of `$n` doubles to a fixed array of `$n` doubles.
 macro_rules! array_fn {
@@ -494,14 +515,62 @@ macro_rules! array_fn {
     };
 }
 
-array_fn!("Hyperbolic polar form `[rho, phi]` (unitless) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_polar, split_complex::split_polar::<f64>, 2, z);
-array_fn!("Null-basis coordinates (unitless) of `z`; `z` and out hold exactly two doubles.", rm_algebras_to_null_basis, split_complex::to_null_basis::<f64>, 2, z);
-array_fn!("Split-complex number (unitless) of null-basis coordinates `p`; `p` and out hold exactly two doubles.", rm_algebras_from_null_basis, split_complex::from_null_basis::<f64>, 2, p);
-array_fn!("Split-complex square root (unitless) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_sqrt, split_complex::split_sqrt::<f64>, 2, z);
-array_fn!("Split-complex sine (radians) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_sin, split_complex::split_sin::<f64>, 2, z);
-array_fn!("Split-complex cosine (radians) of `z`; `z` and out hold exactly two doubles.", rm_algebras_split_cos, split_complex::split_cos::<f64>, 2, z);
-array_fn!("Matrix entries (row-major, unitless) of split quaternion `q`; `q` and out hold exactly four doubles.", rm_algebras_split_quaternion_to_matrix, split_quaternion::split_quaternion_to_matrix::<f64>, 4, q);
-array_fn!("Split quaternion (unitless) of matrix entries `m` (row-major); `m` and out hold exactly four doubles.", rm_algebras_split_quaternion_from_matrix, split_quaternion::split_quaternion_from_matrix::<f64>, 4, m);
+array_fn!(
+    "Hyperbolic polar form `[rho, phi]` (unitless) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_polar,
+    split_complex::split_polar::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Null-basis coordinates (unitless) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_to_null_basis,
+    split_complex::to_null_basis::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Split-complex number (unitless) of null-basis coordinates `p`; `p` and out hold exactly two doubles.",
+    rm_algebras_from_null_basis,
+    split_complex::from_null_basis::<f64>,
+    2,
+    p
+);
+array_fn!(
+    "Split-complex square root (unitless) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_sqrt,
+    split_complex::split_sqrt::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Split-complex sine (radians) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_sin,
+    split_complex::split_sin::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Split-complex cosine (radians) of `z`; `z` and out hold exactly two doubles.",
+    rm_algebras_split_cos,
+    split_complex::split_cos::<f64>,
+    2,
+    z
+);
+array_fn!(
+    "Matrix entries (row-major, unitless) of split quaternion `q`; `q` and out hold exactly four doubles.",
+    rm_algebras_split_quaternion_to_matrix,
+    split_quaternion::split_quaternion_to_matrix::<f64>,
+    4,
+    q
+);
+array_fn!(
+    "Split quaternion (unitless) of matrix entries `m` (row-major); `m` and out hold exactly four doubles.",
+    rm_algebras_split_quaternion_from_matrix,
+    split_quaternion::split_quaternion_from_matrix::<f64>,
+    4,
+    m
+);
 
 export!("Split-complex number (unitless) from polar `rho` and `phi`; out holds exactly two doubles.", rm_algebras_split_from_polar, (rho: f64, phi: f64, out: out_f64s), {
     let value = split_complex::split_from_polar(rho, phi)?;
@@ -830,7 +899,7 @@ mod tests {
     }
     // Given generated inputs, when each new export runs, then it matches the core bit for bit.
     fn fixture(name: &str) -> Option<(Vec<i8>, Vec<Vec<f64>>)> {
-        let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv")];
+        let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv"), include_str!("../../tests/data/split_functions.tsv")];
         sources.iter().flat_map(|s| s.lines()).find_map(|line| {
             let mut cols = line.split('\t');
             if cols.next()? != name { return None; }
