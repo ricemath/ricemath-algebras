@@ -1126,9 +1126,19 @@ mod tests {
         check_arr!("split_polar", "z", rm_algebras_split_polar, s::split_polar::<f64>, 2);
         check_arr!("to_null_basis", "z", rm_algebras_to_null_basis, s::to_null_basis::<f64>, 2);
         check_arr!("from_null_basis", "p", rm_algebras_from_null_basis, s::from_null_basis::<f64>, 2);
+    }
+
+    #[test]
+    fn split_functions_export_match_core_and_errors() {
+        use split_complex as s;
         check_arr!("split_sqrt", "z", rm_algebras_split_sqrt, s::split_sqrt::<f64>, 2);
         check_arr!("split_sin", "z", rm_algebras_split_sin, s::split_sin::<f64>, 2);
         check_arr!("split_cos", "z", rm_algebras_split_cos, s::split_cos::<f64>, 2);
+    }
+
+    #[test]
+    fn split_from_polar_export_matches_core_and_errors() {
+        use split_complex as s;
         let (_, args) = fixture("split_from_polar").unwrap();
         let (rho, phi) = (*args.first().unwrap().first().unwrap(), *args.get(1).unwrap().first().unwrap());
         let want = s::split_from_polar(rho, phi).unwrap();
@@ -1145,8 +1155,8 @@ mod tests {
     #[test]
     fn split_quaternion_exports_match_core_and_errors() {
         use split_quaternion as s;
-        check_arr("split_quaternion_to_matrix", "q", rm_algebras_split_quaternion_to_matrix, s::split_quaternion_to_matrix::<f64>);
-        check_arr("split_quaternion_from_matrix", "m", rm_algebras_split_quaternion_from_matrix, s::split_quaternion_from_matrix::<f64>);
+        check_arr!("split_quaternion_to_matrix", "q", rm_algebras_split_quaternion_to_matrix, s::split_quaternion_to_matrix::<f64>, 4);
+        check_arr!("split_quaternion_from_matrix", "m", rm_algebras_split_quaternion_from_matrix, s::split_quaternion_from_matrix::<f64>, 4);
         let (_, args) = fixture("split_quaternion_kind").unwrap();
         let q: [f64; 4] = args.first().unwrap().as_slice().try_into().unwrap();
         let (mut out, mut d) = (99_i8, Detail { code: 7, ..Detail::zero() });
