@@ -119,3 +119,14 @@ try {
   if (e instanceof AlgebrasError) console.log(e.status, e.code, e.reason);
 }
 ```
+
+## Tests and proof of equal bits
+
+The gate step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build" runs when `node` and the target `wasm32-unknown-unknown` are installed; otherwise it prints `SKIPPED:` and the gate goes on.
+
+1. The step builds the module and copies it to `target/wasm/`.
+2. `wasm/tests/check-types.mjs` compares the value exports of `wasm/js/algebras.js` with `Object.keys(await import(...))` and with `wasm/js/algebras.d.ts` in both directions. It compares `Functions` with `Object.keys(m.f64)`. It checks that `package.json` is private and has no dependencies. It prints a `types check:` line.
+3. `wasm/examples/fixture_results.rs` runs every row of the 11 fixture files natively through `call` and writes one `R` line per row (type, function number, function, case, arguments and results as 16 hex digits of `to_bits`, status, detail field) and a last line `END <count>`. A `BadCall`, or a status that differs from the `error` column, is a failure (stderr, exit 1).
+4. `wasm/tests/replay.mjs` rejects a module with imports, calls each `R` line through `call`, and compares status, bits (NaN by bits) and detail field. It prints at most 20 differences and exits 1. It also exits 1 when the count differs from `END` or a function number has no line. Then it checks three named members (`cdMul`, `dualSin`, `isCommutative`) against `call`. It prints `wasm replay: <n> fixture rows with equal bits`.
+
+If a result differs only in WebAssembly, no fixture changes: correct `wasm/src/lib.rs` or `wasm/js/algebras.js`.
