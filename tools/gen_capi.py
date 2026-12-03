@@ -294,7 +294,8 @@ def structs(text: str) -> list[str]:
     """Return the typedef lines of the `#[repr(C)]` structs."""
     lines: list[str] = []
     pattern = re.compile(
-        r"^#\[repr\(C\)\]\n(?:#\[.*\]\n)*pub struct (\w+)(<T>)? \{\n(.*?)^\}", re.M | re.S
+        r"^#\[repr\(C\)\]\n(?:#\[[^\n]*\]\n)*pub struct (\w+)(<T>)? \{\n(.*?)^\}",
+        re.MULTILINE | re.DOTALL,
     )
     found = 0
     for match in pattern.finditer(text):
