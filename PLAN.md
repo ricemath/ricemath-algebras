@@ -157,6 +157,7 @@ used. The owner then decides on a new generator run.
 | DUAL-NUMBER-FUNCTIONS | `dual`: 9 functions | - | done |
 | MULTIPLICATION-MATRICES-AND-CROSS-PRODUCT | `matrix`: 3 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| C-LIBRARY-1 to -9 | C library: 55 numeric and property functions, three utilities, C ABI tests and `docs/c-api.md` with a checked example | Rust function rows | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
