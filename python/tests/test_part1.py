@@ -28,12 +28,6 @@ ROWS = [
 ]
 
 
-def verify(condition: object) -> None:
-    """Fail a contract check without a removable Python assert statement."""
-    if not condition:
-        pytest.fail("Contract comparison failed")
-
-
 def arguments(row: list[str]) -> list[object]:
     """Decode the native replay's wire slots into the public Rust parameter order."""
     slots = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[5].split(",")]
@@ -65,10 +59,10 @@ def test_core_bits(row: list[str]) -> None:
     if not isinstance(result, (tuple, list)):
         pytest.fail("Expected a scalar, tuple, or output buffer")
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[6].split(",")]
-    verify([struct.pack("<d", v) for v in result] == [struct.pack("<d", v) for v in expected])
+    assert [struct.pack("<d", v) for v in result] == [struct.pack("<d", v) for v in expected]
     # Additionally compare representable f32 bits with struct.pack('<f', v).
     if "f32" in row[1] and all(abs(v) <= F32_MAX for v in expected):
-        verify([struct.pack("<f", v) for v in result] == [struct.pack("<f", v) for v in expected])
+        assert [struct.pack("<f", v) for v in result] == [struct.pack("<f", v) for v in expected]
 
 
 def test_surface() -> None:
@@ -78,24 +72,24 @@ def test_surface() -> None:
     stubs = {n.name: [v.arg for v in n.args.args] for n in functions}
     for name in algebra.__all__:
         function = getattr(algebra, name)
-        verify(function.__name__ == name)
-        verify(name in function.__doc__)
-        verify(function.__signature__ == inspect.signature(function))
-        verify(set(function.__annotations__) == {*stubs[name], "return"})
-        verify(list(inspect.signature(function).parameters) == stubs[name])
-        verify(len({row[5] for row in ROWS if row[3] == name}) > 1)
+        assert function.__name__ == name
+        assert name in function.__doc__
+        assert function.__signature__ == inspect.signature(function)
+        assert set(function.__annotations__) == {*stubs[name], "return"}
+        assert list(inspect.signature(function).parameters) == stubs[name]
+        assert len({row[5] for row in ROWS if row[3] == name}) > 1
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     if version is None:
         pytest.fail("Cargo package version is missing")
-    verify(algebra.__version__ == version[1])
+    assert algebra.__version__ == version[1]
     header = (ROOT / "capi/include/ricemath_algebras.h").read_text()
     known = ["rm_algebras_" + row[0] for row in _native.PROTOTYPES]
     declared = re.findall(r"^.*?\b(rm_algebras_\w+)\(", header, re.MULTILINE)
-    verify([name for name in declared if name in known] == known)
+    assert [name for name in declared if name in known] == known
     for name, arguments, result in _native.PROTOTYPES:
         function = getattr(_native.LIB, "rm_algebras_" + name)
-        verify(function.argtypes == [_native.KINDS[k] for k in arguments if k != "-"])
-        verify(function.restype is _native.KINDS[result])
+        assert function.argtypes == [_native.KINDS[k] for k in arguments if k != "-"]
+        assert function.restype is _native.KINDS[result]
 
 
 @pytest.mark.parametrize("name", ["norm", "inverse", "dual_sin"])
@@ -111,13 +105,15 @@ def test_error(name: str) -> None:
         getattr(algebra, name)(*args)
     code, detail = native.call_args.args
     failure = caught.value
-    verify(
-        (failure.status, failure.kind, failure.name, failure.reason)
-        == (code, code & 255, detail.field.decode(), detail.reason.decode()),
+    assert (failure.status, failure.kind, failure.name, failure.reason) == (
+        code,
+        code & 255,
+        detail.field.decode(),
+        detail.reason.decode(),
     )
-    verify(failure.position == ((code >> 8) - 1 if code >> 8 else None))
-    verify(failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode())
-    verify(failure.kind == algebra.ErrorKind(code & 255))
+    assert failure.position == ((code >> 8) - 1 if code >> 8 else None)
+    assert failure.kind_name == _native.LIB.rm_algebras_error_kind_name(code).decode()
+    assert failure.kind == algebra.ErrorKind(code & 255)
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -131,6 +127,6 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    verify(run.returncode != 0)
-    verify("LibraryNotFoundError" in run.stderr and missing in run.stderr)
-    verify(str(ROOT / "target/release") in run.stderr)
+    assert run.returncode != 0
+    assert "LibraryNotFoundError" in run.stderr and missing in run.stderr
+    assert str(ROOT / "target/release") in run.stderr
