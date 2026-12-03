@@ -5,3 +5,4 @@ Reproduced I001 with default Ruff settings; expanded the import to pass both def
 All 3311 Python tests passed in 11.81 seconds; default import lint, project Ruff checks, and formatting pass. Full gate is progressing through existing checks; documentation examples passed.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in writable /tmp; no source or gate changes needed.
 - 2026-12-03T18:31:37Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-59adf19c6efa44018715bec1ff399aeb.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
+Rerun passed Rust tests, no_std tests, documentation examples and docs; now running Go analysis with the writable cache.
