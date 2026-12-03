@@ -1,0 +1,6 @@
+ALGEBRAS-PERL-2-ERRORS-SCALAR: cut Perl port to the 400-line budget
+
+Merge the error helpers into the base package, share the BigInt method
+names, and shorten exponent. Gate green; the replay test still passes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
