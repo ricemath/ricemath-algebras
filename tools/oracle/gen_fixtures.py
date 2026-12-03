@@ -1090,8 +1090,8 @@ def write_exact(ex: Exact, date: str) -> None:
             " basis_product as s;k, a property as 1 (true) or 0 (false), a kind as -1, 0 or 1"
         ),
         (
-            f"# route O check: the result equals o exactly. Route S (a second method: the basis sign"
-            f" table, the norm weights, random elements, products of matrices) equals o in every row"
+            "# route O check: the result equals o exactly. Route S (a second method: the basis sign"
+            " table, the norm weights, random elements, products of matrices) equals o in every row"
             f" where it ran ({ex.s_checks} checks)"
         ),
         (
