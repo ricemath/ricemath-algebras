@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the Python document, then its runnable example and public API stay current."""
 
@@ -33,7 +34,7 @@ def test_example_output() -> None:
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     verify(expected == expected_output(c_document, "capi/examples/example.c"))
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        args=[sys.executable, str(ROOT / "python/examples/example.py")],
         check=True,
         capture_output=True,
         text=True,

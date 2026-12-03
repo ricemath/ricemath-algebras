@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given concurrent fixture calls, then their values and errors equal serial calls."""
 
@@ -8,7 +9,6 @@ from unittest import TestCase
 
 import ricemath_algebras as algebra
 from test_replay import CAUGHT, TABLE, Line, bits, decode, flatten, read_lines, results_text
-
 
 verify = TestCase().assertTrue
 LIMIT_SECONDS = 20
