@@ -111,7 +111,7 @@ class Exact:
         if o is None:
             msg = f"{fn} {case}: exact result is missing"
             raise SystemExit(msg)
-        if any(not I64_MIN <= v <= I64_MAX for v in o) and fn not in {"basis_product"}:
+        if any(not I64_MIN <= v <= I64_MAX for v in o) and fn != "basis_product":
             msg = f"{fn} {case}: o does not fit i64"
             raise SystemExit(msg)
         xs = "-" if x is None else ";".join(fmt_int(t) for t in x)
@@ -203,7 +203,7 @@ def all_sigs(levels):
     """Return every gamma list of the given number of levels."""
     if levels == 0:
         return [[]]
-    return [s + [g] for s in all_sigs(levels - 1) for g in (-1, 0, 1)]
+    return [[*s, g] for s in all_sigs(levels - 1) for g in (-1, 0, 1)]
 
 
 def exact_properties(ex):
@@ -572,7 +572,7 @@ def float_exp_log(vf, rnd):
         vf.error("exp", f"{name}_overflow", sf, [[800.0] + [0.0] * (n - 1)], "NoValue")
         vf.error("exp", f"{name}_nan", sf, [[math.nan] * n], "InvalidInput:a")
         # ln
-        lcases = [(f"{name}_r{t}", [rnd.uniform(1.0, 3.0)] + rand_f(rnd, n - 1, -0.9, 0.9))
+        lcases = [(f"{name}_r{t}", [rnd.uniform(1.0, 3.0), *rand_f(rnd, n - 1, -0.9, 0.9)])
                   for t in range(3)]
         lcases[0] = (lcases[0][0], [float(f"{t:.6g}") for t in lcases[0][1]])
         lcases.append((f"{name}_near_one", [1.0 + 2.0**-20] + [2.0**-21] * (n - 1)))
@@ -604,7 +604,7 @@ def float_exp_log(vf, rnd):
                 if rel > mpmath.mpf(10) ** -50:
                     msg = f"ln {case}: exp(ln a) differs from a"
                     raise SystemExit(msg)
-            sc = [max(abs(o[0]), 1)] + scales_rel(vf, o[1:])
+            sc = [max(abs(o[0]), 1), *scales_rel(vf, o[1:])]
             k, err = mirror_k(vf, mi.ln_m(ft, w, conv[0]), o, sc)
             vf.worst["ln"] = max(vf.worst.get("ln", 0), err)
             x = None
@@ -617,7 +617,7 @@ def float_exp_log(vf, rnd):
         vf.error("ln", f"{name}_inf", sf, [[math.inf] * n], "InvalidInput:a")
         # powf
         for t, p in enumerate([0.5, 2.0, 3.0, -1.0, 1.0 / 3.0, 2.5]):
-            a0 = [rnd.uniform(0.5, 2.0)] + rand_f(rnd, n - 1, -0.4, 0.4)
+            a0 = [rnd.uniform(0.5, 2.0), *rand_f(rnd, n - 1, -0.4, 0.4)]
             a0 = [float(f"{v:.6g}") for v in a0]
             conv = vf.conv([a0, [p]])
             a, pp = frac_args(conv)
@@ -811,16 +811,16 @@ def write_exact(ex, date):
     lines = [
         header(date),
         f"# file: exact values (i64 inputs) of every exact function of the plan; {len(ex.rows)} rows",
-        "# sig: m:g1,...,gm (the gammas of Signature::new; '0:' the reals; '-': no signature);"
-        " args: the inputs, '|' between arguments, ';' between coefficients ('-': none)",
-        "# error: '-' (a value), NoValue or InvalidInput:<name>; o: the route O values, exact"
+        ("# sig: m:g1,...,gm (the gammas of Signature::new; '0:' the reals; '-': no signature);"
+        " args: the inputs, '|' between arguments, ';' between coefficients ('-': none)"),
+        ("# error: '-' (a value), NoValue or InvalidInput:<name>; o: the route O values, exact"
         " integers (';' between them): an element as its coefficients, a matrix row-major,"
-        " basis_product as s;k, a property as 1 (true) or 0 (false), a kind as -1, 0 or 1",
-        f"# route O check: the result equals o exactly. Route S (a second method: the basis sign"
+        " basis_product as s;k, a property as 1 (true) or 0 (false), a kind as -1, 0 or 1"),
+        (f"# route O check: the result equals o exactly. Route S (a second method: the basis sign"
         f" table, the norm weights, random elements, products of matrices) equals o in every row"
-        f" where it ran ({ex.s_checks} checks)",
-        "# x (route X): sympy Quaternion and symbolic expansion, Python complex ('-': none);"
-        " it equals o",
+        f" where it ran ({ex.s_checks} checks)"),
+        ("# x (route X): sympy Quaternion and symbolic expansion, Python complex ('-': none);"
+        " it equals o"),
         "function\tcase\tsig\targs\terror\to\tx",
     ]
     lines += ["\t".join(r) for r in ex.rows]
@@ -831,17 +831,17 @@ def write_values(vf, date, name):
     """Write values.tsv or values_f32.tsv."""
     lines = [
         header(date),
-        f"# file: {vf.tname} values of the float functions; {len(vf.rows)} rows;"
-        f" eps = {vf.eps!r}",
-        "# sig, args, error: as in exact.tsv; inputs are values of the type; o: route O (exact"
-        " rationals, or mpmath at 60 digits) as the nearest binary64 values",
-        "# route O check: |y_i - o_i| <= k * eps * scale_i for each component i; scale: one"
-        " value per component (the rule of each function is in PLAN.md, 'Tolerances')",
-        "# k: a stated bound (sums of products: the smallest power of two >= 2n, 4n or 8n, at"
+        (f"# file: {vf.tname} values of the float functions; {len(vf.rows)} rows;"
+        f" eps = {vf.eps!r}"),
+        ("# sig, args, error: as in exact.tsv; inputs are values of the type; o: route O (exact"
+        " rationals, or mpmath at 60 digits) as the nearest binary64 values"),
+        ("# route O check: |y_i - o_i| <= k * eps * scale_i for each component i; scale: one"
+        " value per component (the rule of each function is in PLAN.md, 'Tolerances')"),
+        ("# k: a stated bound (sums of products: the smallest power of two >= 2n, 4n or 8n, at"
         " least 16) or the smallest power of two >= 8 * (the largest error of the float mirror"
-        " tools/oracle/mirror.py in units of eps * scale_i), at least 16",
-        "# x (route X): Python complex and cmath in double ('-': none); check"
-        " |y_i - x_i| <= k * eps * scale_i + |x_i - o_i|",
+        " tools/oracle/mirror.py in units of eps * scale_i), at least 16"),
+        ("# x (route X): Python complex and cmath in double ('-': none); check"
+        " |y_i - x_i| <= k * eps * scale_i + |x_i - o_i|"),
         "function\tcase\tsig\targs\terror\to\tscale\tk\tx",
     ]
     lines += ["\t".join(r) for r in vf.rows]
@@ -850,9 +850,9 @@ def write_values(vf, date, name):
 
 def write_manifest(counts):
     """Write MANIFEST."""
-    lines = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
+    lines = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
              " a source file). Written by tools/oracle/gen_fixtures.py; checked by"
-             " tools/check_fixtures.py."]
+             " tools/check_fixtures.py.")]
     for rel, rows in [("tests/fixtures/exact.tsv", counts["exact"]),
                       ("tests/fixtures/values.tsv", counts["f64"]),
                       ("tests/fixtures/values_f32.tsv", counts["f32"]),
