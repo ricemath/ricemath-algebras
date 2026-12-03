@@ -26,11 +26,12 @@ FIELDS = 9
 BAD_CALL = 100
 
 # Token per package argument, in order. The wire holds the arguments after the signature:
-#   S signature (count slot, then values)    n, c integer slot (basis index, capacity)
+#   S signature (count slot, then values)    n integer slot (basis index)
+#   c capacity slot, decoded as a list of that many zero pairs for the output
 #   L vector with a count slot               R vector with all remaining slots
 #   f one float slot                         digit: vector of that many slots
 #   O output of 2**levels floats             M output of 4**levels floats (not on the wire)
-# `n` and `c` are the integer positions; every other slot decodes as a float.
+# `n` and `c` are the integer positions (and the signature values); other slots are floats.
 TABLE = {
     "basis_product": "Snn",
     "mul": "SLRO",
@@ -168,7 +169,9 @@ def decode(line: Line) -> tuple[list[object], int]:
             sig = [int(v) if v in {-1.0, 0.0, 1.0} else 2 for v in values[:SIGNATURE_LIMIT]]
             levels = len(sig)
             args.append(sig)
-        elif code in "nc":
+        elif code == "c":
+            args.append([(0,) * 6] * int(slots.pop(0)))
+        elif code == "n":
             value = slots.pop(0)
             args.append(int(value) if value >= 0 and value == int(value) else 64)
         elif code == "L":
@@ -183,10 +186,8 @@ def decode(line: Line) -> tuple[list[object], int]:
         elif code.isdigit():
             args.append(slots[: int(code)])
             slots = slots[int(code) :]
-        elif code == "O":
-            args.append([0.0] * (1 << levels))
-        elif code == "M":
-            args.append([0.0] * (1 << (2 * levels)))
+        elif code in "OM":
+            args.append([0.0] * (1 << (levels * (1 + (code == "M")))))
     return args, levels
 
 
