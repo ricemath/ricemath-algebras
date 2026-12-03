@@ -5,8 +5,12 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import ricemath_algebras as algebra
+from test_replay import TABLE as TABLE_NAMES
+
+verify = TestCase().assertTrue
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -14,11 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 def expected_output(document: str, example: str) -> str:
     """Extract the nonempty text block immediately after the example marker."""
     marker = f"<!-- expected output of {example} -->"
-    assert document.count(marker) == 1
+    verify(document.count(marker) == 1)
     block = document.split(marker)[1].lstrip()
-    assert block.startswith("```text\n")
+    verify(block.startswith("```text\n"))
     output, closing, _ = block.removeprefix("```text\n").partition("```")
-    assert closing and output.strip()
+    verify(closing and output.strip())
     return output
 
 
@@ -27,8 +31,8 @@ def test_example_output() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
-    assert expected == expected_output(c_document, "capi/examples/example.c")
-    completed = subprocess.run(  # trusted repository example, no shell
+    verify(expected == expected_output(c_document, "capi/examples/example.c"))
+    completed = subprocess.run(
         [sys.executable, str(ROOT / "python/examples/example.py")],
         check=True,
         capture_output=True,
@@ -36,21 +40,17 @@ def test_example_output() -> None:
         timeout=10,
         cwd=ROOT,
     )
-    assert completed.stdout == expected
-    assert not completed.stderr
+    verify(completed.stdout == expected)
+    verify(not completed.stderr)
 
 
 def test_document_sections_and_api() -> None:
     """Given the document, when inspected, then required sections and every public name exist."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
-        assert f"## {section}\n" in document
+        verify(f"## {section}\n" in document)
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     names = re.findall(r"^\| `([a-z_0-9]+)\(.*?\)` \|", api, re.MULTILINE)
-    assert len(names) == len(set(names))
-    assert set(algebra.__all__) <= set(names)
-    assert set(TABLE_NAMES) <= set(names)
-
-
-# Include the named-import surface as well as the original wildcard exports.
-from test_replay import TABLE as TABLE_NAMES
+    verify(len(names) == len(set(names)))
+    verify(set(algebra.__all__) <= set(names))
+    verify(set(TABLE_NAMES) <= set(names))

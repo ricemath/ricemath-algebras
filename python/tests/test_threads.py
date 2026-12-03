@@ -4,9 +4,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from itertools import chain, repeat
 from time import monotonic
+from unittest import TestCase
 
 import ricemath_algebras as algebra
 from test_replay import CAUGHT, TABLE, Line, bits, decode, flatten, read_lines, results_text
+
+
+verify = TestCase().assertTrue
+LIMIT_SECONDS = 20
 
 
 def outcome(line: Line) -> tuple[object, ...]:
@@ -23,13 +28,13 @@ def test_threads_equal_serial_bits() -> None:
     """Given eight threads, when every fixture runs four times, then serial bits agree in 20 s."""
     started = monotonic()
     lines, end = read_lines(results_text())
-    assert len(lines) == end
-    assert {line.name for line in lines} == set(TABLE)
+    verify(len(lines) == end)
+    verify({line.name for line in lines} == set(TABLE))
     serial = [outcome(line) for line in lines]
     # The C library has no state. Each call makes its own detail struct, and ctypes.CDLL
     # releases the interpreter lock during the C call. No output buffer is shared here.
     with ThreadPoolExecutor(max_workers=8) as pool:
         concurrent = pool.map(outcome, chain.from_iterable(repeat(lines, 4)))
         for index, actual in enumerate(concurrent):
-            assert actual == serial[index % len(lines)], lines[index % len(lines)].at
-    assert monotonic() - started < 20
+            verify(actual == serial[index % len(lines)], lines[index % len(lines)].at)
+    verify(monotonic() - started < LIMIT_SECONDS)
