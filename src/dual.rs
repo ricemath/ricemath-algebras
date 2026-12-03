@@ -577,3 +577,35 @@ pub fn dual_ln_1p<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     positive(d)?;
     pair(real(a.ln_1p())?, quot(b, d)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{pair, positive};
+    use crate::Error;
+
+    #[test]
+    fn pair_rejects_either_nonfinite_component() {
+        // Given one nonfinite component, when assembled, then the pair has no value.
+        for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert!(matches!(pair(bad, 1.0), Err(Error::NoValue { .. })));
+            assert!(matches!(pair(1.0, bad), Err(Error::NoValue { .. })));
+        }
+        assert_eq!(
+            pair(1.0_f64, 2.0).unwrap().map(f64::to_bits),
+            [1.0_f64, 2.0].map(f64::to_bits)
+        );
+    }
+
+    #[test]
+    fn positive_rejects_signed_zero_at_domain_boundary() {
+        // Given signed zero, when checking the strict domain, then it has no value.
+        for zero in [0.0_f64, -0.0] {
+            assert!(matches!(positive(zero), Err(Error::NoValue { .. })));
+        }
+        assert!(positive(f64::MIN_POSITIVE).is_ok());
+        assert!(matches!(
+            positive(-f64::MIN_POSITIVE),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
