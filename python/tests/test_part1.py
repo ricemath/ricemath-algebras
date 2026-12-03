@@ -9,7 +9,6 @@ import re
 import struct
 import subprocess
 import sys
-from collections.abc import Sequence
 from pathlib import Path
 from unittest.mock import patch
 
@@ -43,7 +42,7 @@ def arguments(row: list[str]) -> list[object]:
         return [slots[:2], *slots[2:]]
     count = int(slots.pop(0))
     sig = [int(v) for v in slots[:count]]
-    result: list[Sequence[float]] = [sig]
+    result: list[list[int] | list[float]] = [sig]
     slots = slots[count:]
     if name == "basis_product":
         return [*result, *map(int, slots)]

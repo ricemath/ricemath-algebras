@@ -15,7 +15,12 @@ _G: TypeAlias = Sequence[int]
 _V: TypeAlias = Sequence[float]
 _O: TypeAlias = MutableSequence[float]
 __version__: str
-__all__: list[str]
+__all__ = []
+__all__ += ["basis_product", "mul", "conj", "inverse", "div_right", "div_left", "commutator"]
+__all__ += ["associator", "moufang_left", "moufang_right", "moufang_middle", "norm", "dual_sin"]
+__all__ += ["dual_cos", "dual_tan", "dual_sinh", "dual_cosh", "dual_tanh", "dual_atan", "dual_sqrt"]
+__all__ += ["dual_powf", "dual_asin", "dual_acos", "dual_asinh", "dual_acosh", "dual_atanh"]
+__all__ += ["dual_exp_m1", "dual_ln_1p"]
 
 def basis_product(sig: _G, i: int, j: int) -> tuple[int, int]: ...
 def mul(sig: _G, a: _V, b: _V, out: _O) -> None: ...
