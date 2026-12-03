@@ -2,10 +2,6 @@
 from collections.abc import MutableSequence, Sequence
 from typing import TypeAlias
 
-Gammas: TypeAlias = Sequence[int]
-Vector: TypeAlias = Sequence[float]
-Output: TypeAlias = MutableSequence[float]
-
 from ._errors import AlgebrasError as AlgebrasError
 from ._errors import ErrorKind as ErrorKind
 from ._errors import InvalidInputError as InvalidInputError
@@ -15,64 +11,23 @@ from ._errors import PanicError as PanicError
 from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
+Gammas: TypeAlias = Sequence[int]
+Vector: TypeAlias = Sequence[float]
+Output: TypeAlias = MutableSequence[float]
 __version__: str
 __all__: list[str] = []
 
 def basis_product(sig: Gammas, i: int, j: int) -> tuple[int, int]: ...
-def mul(
-    sig: Gammas,
-    a: Vector,
-    b: Vector,
-    out: Output,
-) -> None: ...
+def mul(sig: Gammas, a: Vector, b: Vector, out: Output) -> None: ...
 def conj(sig: Gammas, a: Vector, out: Output) -> None: ...
 def inverse(sig: Gammas, a: Vector, out: Output) -> None: ...
-def div_right(
-    sig: Gammas,
-    a: Vector,
-    b: Vector,
-    out: Output,
-) -> None: ...
-def div_left(
-    sig: Gammas,
-    a: Vector,
-    b: Vector,
-    out: Output,
-) -> None: ...
-def commutator(
-    sig: Gammas,
-    a: Vector,
-    b: Vector,
-    out: Output,
-) -> None: ...
-def associator(
-    sig: Gammas,
-    a: Vector,
-    b: Vector,
-    c: Vector,
-    out: Output,
-) -> None: ...
-def moufang_left(
-    sig: Gammas,
-    x: Vector,
-    y: Vector,
-    z: Vector,
-    out: Output,
-) -> None: ...
-def moufang_right(
-    sig: Gammas,
-    x: Vector,
-    y: Vector,
-    z: Vector,
-    out: Output,
-) -> None: ...
-def moufang_middle(
-    sig: Gammas,
-    x: Vector,
-    y: Vector,
-    z: Vector,
-    out: Output,
-) -> None: ...
+def div_right(sig: Gammas, a: Vector, b: Vector, out: Output) -> None: ...
+def div_left(sig: Gammas, a: Vector, b: Vector, out: Output) -> None: ...
+def commutator(sig: Gammas, a: Vector, b: Vector, out: Output) -> None: ...
+def associator(sig: Gammas, a: Vector, b: Vector, c: Vector, out: Output) -> None: ...
+def moufang_left(sig: Gammas, x: Vector, y: Vector, z: Vector, out: Output) -> None: ...
+def moufang_right(sig: Gammas, x: Vector, y: Vector, z: Vector, out: Output) -> None: ...
+def moufang_middle(sig: Gammas, x: Vector, y: Vector, z: Vector, out: Output) -> None: ...
 def norm(sig: Gammas, a: Vector) -> float: ...
 def dual_sin(x: Vector) -> tuple[float, float]: ...
 def dual_cos(x: Vector) -> tuple[float, float]: ...

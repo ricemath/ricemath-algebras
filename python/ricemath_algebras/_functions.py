@@ -12,6 +12,9 @@ FUNCTIONS = {"basis_product": "sig i j", "mul": "sig a b out", "conj": "sig a ou
 FUNCTIONS.update(dict.fromkeys(["inverse"], "sig a out"))
 FUNCTIONS.update(dict.fromkeys(["div_right", "div_left", "commutator"], "sig a b out"))
 FUNCTIONS["associator"] = "sig a b c out"
+MOUFANG = ("moufang_left", "moufang_right", "moufang_middle")
+FUNCTIONS.update(dict.fromkeys(MOUFANG, "sig x y z out"))
+FUNCTIONS["norm"] = "sig a"
 DUAL_NAMES = "sin cos tan sinh cosh tanh atan sqrt powf asin acos asinh acosh atanh exp_m1 ln_1p"
 FUNCTIONS.update(dict.fromkeys(("dual_" + name for name in DUAL_NAMES.split()), "x"))
 FUNCTIONS["dual_powf"] = "x p"
@@ -38,9 +41,7 @@ def factory(name: str, parameters: str) -> Callable[..., object]:
             else:
                 kind = ct.c_int8 if key == "sig" else ct.c_double
                 if key == "sig" and any(v not in (-1, 0, 1) for v in value):
-                    value = [
-                        2,
-                    ]  # Let the C boundary report invalid gammas without integer wrapping.
+                    value = [2]  # Report invalid gammas without integer wrapping.
                 buffer = (kind * len(value))(*value)
                 cargs.extend((buffer, len(value)))
         detail = ErrorDetail()
