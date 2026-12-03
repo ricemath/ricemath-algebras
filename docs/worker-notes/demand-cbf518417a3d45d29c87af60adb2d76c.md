@@ -5,3 +5,4 @@ I will run focused C API tests and tools/gate.sh; the launcher handles commits.
 Read the existing ABI and core methods; new output wrappers will stage results so errors preserve caller buffers. Tests will load generated fixture inputs rather than type fixture values.
 The tests first failed on the twelve missing exports. All fourteen C API tests now pass; I am extending edge coverage and checking workspace lint before the gate.
 Workspace lint identified large matrix staging buffers; finite f64 matrix entries only multiply by basis signs, so these wrappers use the existing direct helper after validation. Added overflow-preservation, short-buffer, and enumeration truncation tests without lint exceptions.
+The gate passed fixture integrity, specs, formatting, workspace clippy, and lint checks. It is now running workspace tests; no dependencies or lint baseline changes were needed.
