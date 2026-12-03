@@ -702,4 +702,137 @@ mod tests {
         assert_eq!((c, d), (3 + 256, Fault::null(0, "x").detail()));
         assert_eq!(bits(&out), bits(&[9.0; 2]));
     }
+    // Given generated inputs, when each new export runs, then it matches the core bit for bit.
+    fn fixture(name: &str) -> (Vec<i8>, Vec<Vec<f64>>) {
+        let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv")];
+        for line in sources.iter().flat_map(|s| s.lines()) {
+            let mut cols = line.split('\t');
+            if cols.next() != Some(name) { continue; }
+            let _case = cols.next();
+            let sig = cols.next().unwrap();
+            let args = cols.next().unwrap();
+            if cols.next() != Some("-") || sig == "0:" { continue; }
+            let g = sig.split_once(':').unwrap().1.split(',').map(|v| v.parse().unwrap()).collect();
+            let a = if args == "-" { Vec::new() } else { args.split('|').map(|v| v.split(';').map(|x| x.parse().unwrap()).collect()).collect() };
+            return (g, a);
+        }
+        panic!("missing generated input for {name}");
+    }
+
+    fn new_unary_functions() -> [(&'static str, Unary, Core1); 8] {
+        [
+            ("exp", rm_algebras_exp, ricemath_algebras::exp_log::exp::<f64>),
+            ("ln", rm_algebras_ln, ricemath_algebras::exp_log::ln::<f64>),
+            ("sin", rm_algebras_sin, ricemath_algebras::exp_log::sin::<f64>),
+            ("cos", rm_algebras_cos, ricemath_algebras::exp_log::cos::<f64>),
+            ("sinh", rm_algebras_sinh, ricemath_algebras::exp_log::sinh::<f64>),
+            ("cosh", rm_algebras_cosh, ricemath_algebras::exp_log::cosh::<f64>),
+            ("left_mul_matrix", rm_algebras_left_mul_matrix, ricemath_algebras::matrix::left_mul_matrix::<f64>),
+            ("right_mul_matrix", rm_algebras_right_mul_matrix, ricemath_algebras::matrix::right_mul_matrix::<f64>),
+        ]
+    }
+
+    fn check_new_error(mut call: impl FnMut(*mut f64, *mut Detail) -> i32, fault: Fault, position: usize) {
+        let (mut out, mut d) = ([9.0; 16], Detail::zero());
+        assert_eq!(call(out.as_mut_ptr(), &raw mut d), fault.code);
+        assert_eq!(d, fault.detail());
+        assert_eq!(bits(&out), bits(&[9.0; 16]));
+        assert_eq!(call(out.as_mut_ptr(), null_mut()), fault.code);
+        assert_eq!(bits(&out), bits(&[9.0; 16]));
+        let null_fault = Fault::null(position, "out");
+        assert_eq!(call(null_mut(), &raw mut d), null_fault.code);
+        assert_eq!(d, null_fault.detail());
+        assert_eq!(call(null_mut(), null_mut()), null_fault.code);
+    }
+
+    #[test]
+    fn exp_matrix_fixture_bits_and_errors() {
+        for (name, f, core) in new_unary_functions() {
+            let (g, args) = fixture(name);
+            let a = args.first().unwrap();
+            let sig = Signature::new(&g).unwrap();
+            let n = if name.ends_with("matrix") { sig.dim() * sig.dim() } else { sig.dim() };
+            let (mut out, mut want) = (vec![9.0; n + 1], vec![9.0; n + 1]);
+            core(&sig, a, &mut want).unwrap();
+            let mut d = Detail { code: 7, ..Detail::zero() };
+            // SAFETY: all buffers are valid for the specified lengths.
+            let code = unsafe { f(g.as_ptr(), g.len(), a.as_ptr(), a.len(), out.as_mut_ptr(), out.len(), &raw mut d) };
+            assert_eq!((code, bits(&out), d), (0, bits(&want), Detail::zero()));
+            let bad = [f64::NAN];
+            let fault = Fault { code: 1 + 256 * 3, field: "a", reason: "a coefficient is NaN or infinite" };
+            // SAFETY: buffers are valid; null output and detail pointers are permitted.
+            check_new_error(|o, d| unsafe { f(g.as_ptr(), 0, bad.as_ptr(), 1, o, 16, d) }, fault, 4);
+        }
+    }
+
+    #[test]
+    fn element_powf_fixture_bits_and_errors() {
+        let (g, args) = fixture("powf");
+        let a = args.first().unwrap();
+        let p = *args.get(1).unwrap().first().unwrap();
+        let sig = Signature::new(&g).unwrap();
+        let (mut out, mut want) = (vec![9.0; sig.dim() + 1], vec![9.0; sig.dim() + 1]);
+        ricemath_algebras::exp_log::powf(&sig, a, p, &mut want).unwrap();
+        let mut d = Detail::zero();
+        // SAFETY: all pointers are valid for their supplied lengths.
+        let c = unsafe { rm_algebras_powf(g.as_ptr(), g.len(), a.as_ptr(), a.len(), p, out.as_mut_ptr(), out.len(), &raw mut d) };
+        assert_eq!((c, bits(&out), d), (0, bits(&want), Detail::zero()));
+        let fault = Fault { code: 1 + 256 * 5, field: "p", reason: "must be finite" };
+        // SAFETY: buffers are valid; null output and detail pointers are permitted.
+        check_new_error(|o, d| unsafe { rm_algebras_powf(g.as_ptr(), g.len(), a.as_ptr(), a.len(), f64::NAN, o, 16, d) }, fault, 5);
+    }
+
+    #[test]
+    fn cross7_fixture_bits_and_errors() {
+        let (_, args) = fixture("cross7");
+        let u: [f64; 7] = args.first().unwrap().as_slice().try_into().unwrap();
+        let v: [f64; 7] = args.get(1).unwrap().as_slice().try_into().unwrap();
+        let want = ricemath_algebras::matrix::cross7(&u, &v).unwrap();
+        let (mut out, mut d) = ([9.0; 7], Detail::zero());
+        // SAFETY: each pointer is valid for seven coefficients or one detail.
+        let c = unsafe { rm_algebras_cross7(u.as_ptr(), v.as_ptr(), out.as_mut_ptr(), &raw mut d) };
+        assert_eq!((c, bits(&out), d), (0, bits(&want), Detail::zero()));
+        let bad = [f64::NAN; 7];
+        let fault = Fault { code: 1 + 256, field: "u", reason: "a coefficient is NaN or infinite" };
+        // SAFETY: arrays are valid for seven coefficients; null pointers are permitted.
+        check_new_error(|o, d| unsafe { rm_algebras_cross7(bad.as_ptr(), v.as_ptr(), o, d) }, fault, 2);
+    }
+
+    #[test]
+    fn zero_divisor_exports_match_core_and_errors() {
+        let (g, args) = fixture("is_zero_divisor_pair");
+        let (a, b) = (args.first().unwrap(), args.get(1).unwrap());
+        let sig = Signature::new(&g).unwrap();
+        let want = i32::from(ricemath_algebras::matrix::is_zero_divisor_pair(&sig, a, b).unwrap());
+        let (mut out, mut d) = (99, Detail::zero());
+        // SAFETY: input slices and output pointers are valid for the supplied lengths.
+        let c = unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), a.len(), b.as_ptr(), b.len(), &raw mut out, &raw mut d) };
+        assert_eq!((c, out, d), (0, want, Detail::zero()));
+        for detail in [&raw mut d, null_mut()] {
+            out = 99;
+            // SAFETY: invalid input length is checked; other buffers are valid.
+            let c = unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), 0, b.as_ptr(), b.len(), &raw mut out, detail) };
+            assert_eq!((c, out), (1 + 256 * 3, 99));
+            // SAFETY: a null output is rejected before reading any inputs.
+            assert_eq!(unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), a.len(), b.as_ptr(), b.len(), null_mut(), detail) }, 3 + 256 * 7);
+        }
+        let fault = Fault { code: 1 + 256 * 3, field: "a", reason: "length must equal the dimension of the signature" };
+        // SAFETY: invalid input length is checked; remaining pointers are valid.
+        let _ = unsafe { rm_algebras_is_zero_divisor_pair(g.as_ptr(), g.len(), a.as_ptr(), 0, b.as_ptr(), b.len(), &raw mut out, &raw mut d) };
+        assert_eq!(d, fault.detail());
+        let (mut pairs, mut expected) = ([[99_i8; 6]; 4], [[99_i8; 6]; 4]);
+        let g = [1_i8];
+        let total = ricemath_algebras::matrix::two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut expected);
+        let mut count = 99;
+        // SAFETY: buffers are valid for the supplied lengths and writes.
+        let c = unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), 1, pairs.as_mut_ptr(), 4, &raw mut count, &raw mut d) };
+        assert_eq!((c, pairs, count, d), (0, expected, total, Detail::zero()));
+        for detail in [&raw mut d, null_mut()] {
+            // SAFETY: a null output is rejected before any writes.
+            assert_eq!(unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), 1, null_mut(), 0, &raw mut count, detail) }, 3 + 256 * 3);
+            // SAFETY: a null count output is rejected before any writes.
+            assert_eq!(unsafe { rm_algebras_two_term_zero_divisors(g.as_ptr(), 1, pairs.as_mut_ptr(), 4, null_mut(), detail) }, 3 + 256 * 5);
+        }
+    }
+
 }
