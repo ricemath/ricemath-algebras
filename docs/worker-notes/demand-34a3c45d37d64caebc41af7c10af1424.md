@@ -3,3 +3,4 @@ Read project constraints and C ABI before editing; preserve existing gate steps.
 Use generated Rust outputs for comparison, then run ruff, focused tests, and gate.
 Initial package test fails because bindings do not exist; implement ABI table and factory next.
 - 2026-12-03T16:25:43Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-34a3c45d37d64caebc41af7c10af1424.md, python/tests/test_part1.py.
+Implemented loader, all 58 prototypes, exceptions, 28 wrappers and stubs; Rust build/replay succeeded. Resolving all-rule ruff constraints and enforcing the 400-line limit before focused replay.
