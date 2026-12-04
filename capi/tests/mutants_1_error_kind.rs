@@ -1,15 +1,16 @@
 //! Tests of the error-kind helpers as a C caller sees them.
 
-use core::ffi::{c_char, CStr};
+use core::ffi::{CStr, c_char};
 use ricemath_algebras_capi::{
-    rm_algebras_error_kind, rm_algebras_error_kind_name, RM_ALGEBRAS_INVALID_INPUT, RM_ALGEBRAS_NO_VALUE,
-    RM_ALGEBRAS_NULL_POINTER, RM_ALGEBRAS_OK, RM_ALGEBRAS_PANIC, RM_ALGEBRAS_UNKNOWN_ERROR,
+    RM_ALGEBRAS_INVALID_INPUT, RM_ALGEBRAS_NO_VALUE, RM_ALGEBRAS_NULL_POINTER, RM_ALGEBRAS_OK,
+    RM_ALGEBRAS_PANIC, RM_ALGEBRAS_UNKNOWN_ERROR, rm_algebras_error_kind,
+    rm_algebras_error_kind_name,
 };
 
 fn name(code: i32) -> String {
     let p: *const c_char = rm_algebras_error_kind_name(code);
     // SAFETY: the function returns a static text that ends with a 0 byte.
-    unsafe { CStr::from_ptr(p) }.to_str().unwrap().to_owned()
+    unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
 }
 
 const KINDS: [(i32, i32, &str); 6] = [

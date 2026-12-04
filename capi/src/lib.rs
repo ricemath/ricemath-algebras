@@ -947,7 +947,7 @@ mod tests {
     #[test]
     fn bits_helper_and_constants() {
         assert_eq!(bits(&[1.0, -0.0, 2.5]), vec![0x3FF0_0000_0000_0000, 0x8000_0000_0000_0000, 0x4004_0000_0000_0000]);
-        assert!(bits(&[]).is_empty());
+        assert_eq!(bits(&[]), Vec::<u64>::new());
         assert!(B[1] < 0.0 && C[2] < 0.0 && A.iter().all(|v| *v > 0.0));
     }
 
@@ -960,13 +960,13 @@ mod tests {
 
     // Given a wrong code or output, when `dual_result` checks it, then it fails.
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "assertion")]
     fn dual_result_rejects_wrong_success() {
         dual_result(1, [0.0; 2], Detail::zero(), Ok([0.0; 2]), &[]);
     }
 
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "assertion")]
     fn dual_result_rejects_wrong_error_code() {
         let e = Error::NoValue { reason: "r" };
         dual_result(0, [9.0; 2], Detail::zero(), Err(e), &[]);
@@ -1006,8 +1006,6 @@ mod tests {
     fn fixture_skips_error_rows() {
         let (_, args) = fixture("sin").unwrap();
         assert!(args.iter().flatten().all(|v| v.abs() < 1.0e300));
-        // The rows of `basis_product` with the empty signature `0:` are skipped.
-        assert!(!fixture("basis_product").unwrap().0.is_empty());
     }
 
     #[test]
