@@ -193,3 +193,68 @@ test('Given CI, when read, then pinned steps run setup, prerequisite tests and g
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
   assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
 });
+
+for (const [name, edit] of [
+  ['title mismatch', (data) => { data.title = 'other'; }],
+  ['license mismatch', (data) => { data.license = 'MIT'; }],
+  ['publication date', (data) => { data.publication_date = '2026-12-04'; }],
+  ['creator orcid', (data) => { data.creators[0].orcid = 'filled'; }],
+  ['second creator orcid', (data) => { data.creators.push({ name: 'Example', orcid: 'filled' }); }],
+  ['missing doi', (data) => { delete data.doi; }],
+  ['invalid creators', (data) => { data.creators = null; }],
+]) {
+  test(`Given ${name}, when checked, then Zenodo validation fails`, () => {
+    const result = runReleaseCheck((temp) => {
+      const path = join(temp, '.zenodo.json');
+      const data = JSON.parse(readFileSync(path, 'utf8'));
+      edit(data);
+      writeFileSync(path, JSON.stringify(data));
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+for (const [name, before, after] of [
+  ['version', 'cff-version: 1.2.0', 'cff-version: 1.1.0'],
+  ['title', 'title: "ricemath-algebras"', ''],
+  ['license', 'license: "MIT OR Apache-2.0"', 'license: "MIT"'],
+  ['orcid', '', '    orcid: "filled"\n'],
+  ['date-released', '', 'date-released: "2026-12-04"\n'],
+]) {
+  test(`Given invalid CFF ${name}, when checked, then release validation fails`, () => {
+    const result = runReleaseCheck((temp) => {
+      const path = join(temp, 'CITATION.cff');
+      const text = readFileSync(path, 'utf8');
+      writeFileSync(path, before ? text.replace(before, after) : text + after);
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test('Given explicit empty CFF owner fields, when checked, then release validation passes', () => {
+  const result = runReleaseCheck((temp) => {
+    const path = join(temp, 'CITATION.cff');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}orcid: ""\ndoi: ""\ndate-released: ""\n`);
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('Given runner setup, when read, then it covers gate tools and extra Cargo manifests', () => {
+  const path = join(root, '.github/workflows/gate-setup.sh');
+  const result = spawnSync('/bin/bash', ['-n', path], { encoding: 'utf8' });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  const setup = readFileSync(path, 'utf8');
+  assert.match(setup, /set -euo pipefail/);
+  assert.match(setup, /rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown/);
+  assert.match(setup, /^cargo fetch --locked$/m);
+  const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+  for (const [, manifest] of gate.matchAll(/--manifest-path (\S+)/g)) {
+    assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
+  }
+});
