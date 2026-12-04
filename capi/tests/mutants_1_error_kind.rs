@@ -1,10 +1,12 @@
 //! Tests of the error-kind helpers as a C caller sees them.
 
 use core::ffi::{CStr, c_char};
+use core::ptr::{null, null_mut};
+use ricemath_algebras::{Error, dual};
 use ricemath_algebras_capi::{
     RM_ALGEBRAS_INVALID_INPUT, RM_ALGEBRAS_NO_VALUE, RM_ALGEBRAS_NULL_POINTER, RM_ALGEBRAS_OK,
-    RM_ALGEBRAS_PANIC, RM_ALGEBRAS_UNKNOWN_ERROR, rm_algebras_error_kind,
-    rm_algebras_error_kind_name,
+    RM_ALGEBRAS_PANIC, RM_ALGEBRAS_UNKNOWN_ERROR, RmAlgebrasErrorDetail,
+    rm_algebras_dual_sqrt, rm_algebras_error_kind, rm_algebras_error_kind_name,
 };
 
 fn name(code: i32) -> String {
@@ -52,4 +54,126 @@ fn unknown_kinds_are_named_unknown() {
     }
     assert_eq!(rm_algebras_error_kind(-1), 255);
     assert_eq!(rm_algebras_error_kind(256), 0);
+}
+
+fn dirty_detail() -> RmAlgebrasErrorDetail {
+    RmAlgebrasErrorDetail {
+        code: -1,
+        set: u32::MAX,
+        expected: 7,
+        found: 8,
+        index: 9,
+        expected_value: -1.0,
+        found_value: -2.0,
+        field: [1; 32],
+        reason: [1; 128],
+    }
+}
+
+fn assert_text(actual: &[c_char], expected: &str) {
+    let bytes: Vec<u8> = actual.iter().map(|c| c.to_ne_bytes()[0]).collect();
+    assert_eq!(bytes.get(..expected.len()), Some(expected.as_bytes()));
+    assert!(bytes.iter().skip(expected.len()).all(|b| *b == 0));
+}
+
+fn assert_detail(detail: &RmAlgebrasErrorDetail, code: i32, field: &str, reason: &str) {
+    assert_eq!(detail.code, code);
+    assert_eq!(detail.set, 0);
+    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+    assert_eq!(detail.expected_value.to_bits(), 0);
+    assert_eq!(detail.found_value.to_bits(), 0);
+    assert_text(&detail.field, field);
+    assert_text(&detail.reason, reason);
+}
+
+// Given boundary inputs, when the export fails, then code, detail and output match the core contract.
+#[test]
+fn dual_boundaries_report_exact_codes_and_core_details() {
+    for x in [[0.0, 1.0], [-1.0, 1.0], [f64::NAN, 1.0]] {
+        for x_len in 0..=2 {
+            for out_len in 0..=2 {
+                let mut core_out = [9.0; 2];
+                let result = dual::dual_sqrt(
+                    x.get(..x_len).unwrap_or_default(),
+                );
+                // The dual core returns an array; output length is checked by the C wrapper.
+                let error = match result {
+                    Err(error) => error,
+                    Ok(_) if out_len < 2 => Error::InvalidInput {
+                        name: "out",
+                        reason: "the output buffer is too short",
+                    },
+                    Ok(value) => {
+                        core_out = value;
+                        continue;
+                    }
+                };
+                let (code, field, reason, kind_name) = match error {
+                    Error::InvalidInput { name, reason } => {
+                        let position = if name == "x" { 0 } else { 2 };
+                        (1 + 256 * (position + 1), name, reason, "invalid_input")
+                    }
+                    Error::NoValue { reason } => (2, "", reason, "no_value"),
+                    _ => unreachable!(),
+                };
+                let mut output = [9.0; 2];
+                let mut detail = dirty_detail();
+                // SAFETY: inputs and outputs are valid for their stated lengths; detail is writable.
+                let actual = unsafe {
+                    rm_algebras_dual_sqrt(
+                        x.as_ptr(), x_len, output.as_mut_ptr(), out_len, &raw mut detail,
+                    )
+                };
+                assert_eq!(actual, code);
+                assert_eq!(rm_algebras_error_kind(actual), code & 255);
+                assert_eq!(name(actual), kind_name);
+                assert_detail(&detail, code, field, reason);
+                assert_eq!(output.map(f64::to_bits), core_out.map(f64::to_bits));
+            }
+        }
+    }
+}
+
+// Given exact output capacity, when sqrt succeeds, then core bits are returned and all detail fields clear.
+#[test]
+fn dual_exact_capacity_matches_core_and_clears_detail() {
+    let x = [4.0, 1.0];
+    let expected = dual::dual_sqrt(&x).unwrap();
+    let mut output = [9.0; 3];
+    let mut detail = dirty_detail();
+    for detail_ptr in [&raw mut detail, null_mut()] {
+        // SAFETY: x has two readable elements, output has capacity two plus a sentinel; detail is valid or null.
+        let code = unsafe {
+            rm_algebras_dual_sqrt(x.as_ptr(), 2, output.as_mut_ptr(), 2, detail_ptr)
+        };
+        assert_eq!(code, 0);
+        assert_eq!(name(code), "ok");
+        assert_eq!(output.get(..2), Some(expected.as_slice()));
+        assert_eq!(output.last().map(|v| v.to_bits()), Some(9.0_f64.to_bits()));
+    }
+    assert_detail(&detail, 0, "", "");
+}
+
+// Given null pointers, when the export runs, then the first null argument determines code and field.
+#[test]
+fn dual_nulls_have_exact_argument_positions() {
+    let x = [4.0, 1.0];
+    let mut output = [9.0; 2];
+    for null_input in [true, false] {
+        let mut detail = dirty_detail();
+        let input = if null_input { null() } else { x.as_ptr() };
+        let code = if null_input { 259 } else { 771 };
+        // SAFETY: null pointers are rejected; the non-null input points to two readable elements.
+        let actual = unsafe {
+            rm_algebras_dual_sqrt(input, 2, null_mut(), 2, &raw mut detail)
+        };
+        assert_eq!(actual, code);
+        assert_eq!(rm_algebras_error_kind(actual), 3);
+        assert_eq!(name(actual), "null_pointer");
+        assert_detail(&detail, code, if null_input { "x" } else { "out" }, "the pointer is null");
+    }
+    // SAFETY: null input is rejected before output is written, and null detail is allowed.
+    let code = unsafe { rm_algebras_dual_sqrt(null(), 0, output.as_mut_ptr(), 0, null_mut()) };
+    assert_eq!(code, 259);
+    assert_eq!(output.map(f64::to_bits), [9.0_f64.to_bits(); 2]);
 }
