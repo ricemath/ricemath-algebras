@@ -57,7 +57,7 @@ static const RmEntry *find_entry(const char *name)
 
 static size_t arg_count(const mxArray *arr, size_t size)
 {
-    if (!mxIsDouble(arr) || mxIsComplex(arr)) {
+    if (!mxIsDouble(arr) || mxIsComplex(arr) || mxIsSparse(arr)) {
         fail("invalid_input", "every input must be a real double array");
         return 0;
     }
