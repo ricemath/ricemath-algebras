@@ -9,3 +9,4 @@ Focused validation passed: 34 unit tests, eight mutation integration tests, and 
 Diff checks pass. The launcher has captured the test and documentation changes; first full mutation pass and release checks are still running.
 Additional no-default-features helper tests are running. No production line has changed; mutation validation remains active and gate has passed C lint.
 The no-default-features probe selects zero tests because the existing C API unit module requires std; default-feature unit and integration coverage already passes. Gate has reached workspace tests.
+First mutation pass finished; running the required second full pass against the final tests.
