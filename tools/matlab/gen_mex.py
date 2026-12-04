@@ -221,7 +221,17 @@ def check(files: dict[Path, str]) -> int:
                 have.splitlines(), text.splitlines(), str(path), "generated", lineterm=""
             )
             bad.extend(diff)
-    bad.extend(f"stale file: {p}" for p in OUT.rglob("*") if p.is_file() and p not in files)
+    for path in sorted(OUT.rglob("*")):
+        if path.is_file() and path not in files:
+            bad.extend(
+                difflib.unified_diff(
+                    path.read_text(encoding="utf-8").splitlines(),
+                    [],
+                    str(path),
+                    "removed stale file",
+                    lineterm="",
+                )
+            )
     if bad:
         print("\n".join(bad))
         return 1
