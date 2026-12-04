@@ -129,7 +129,7 @@ def wrapper(func):
     first = func["doc"].rstrip(".")
     lines = ["function out = %s(%s)" % (func["name"], ", ".join(args)),
              "%%%s %s." % (func["name"].upper(), first[0].upper() + first[1:]),
-             "%   out = ricemath.algebras.%s(%s)" % (func["name"], ", ".join(args)),
+             "%%   out = ricemath.algebras.%s(%s)" % (func["name"], ", ".join(args)),
              "%", "%   Inputs (real arrays, converted to double; broadcast over elements):"]
     for var, size in func["args"]:
         shape = "scalar" if size == 1 else "%d-by-N, one element per column" % size
