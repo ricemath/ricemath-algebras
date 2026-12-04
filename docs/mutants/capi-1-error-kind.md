@@ -1,8 +1,8 @@
-Mutants not caught before this row: 14; killed by this row: 14; listed as equivalent: 0.
+Mutants not caught before this row: 14; killed by this row: 13; listed as equivalent: 1.
 
 ## Coverage of the original survivor list
 
-Locations below use the original report's line numbers; function names identify the current code. The existing tests from the earlier attempt remain, with additional coverage for the last survivor and the C caller's detail contract.
+Locations below use the original report's line numbers; function names identify the current code. The tests check the C caller's detail contract and all 256 kind bytes with five high-bit patterns, including negative codes.
 
 | Location | Mutation | Test and checkable reason |
 | --- | --- | --- |
@@ -11,12 +11,12 @@ Locations below use the original report's line numbers; function names identify 
 | `tests::bits`, line 675 | Return `vec![0]`, `vec![1]` or `vec![]` (3 mutants). | `tests::bits_helper_and_constants` requires three distinct bit patterns in order and checks empty input separately. |
 | `tests::dual_rows`, line 799 | Replace `!=` with `==`. | `tests::dual_rows_selects_by_name` requires no rows for an absent name and at least one row for `dual_sin`. |
 | `tests::dual_result`, line 810 | Replace the body with `()`. | The two `dual_result_rejects_wrong_*` tests require an assertion panic for an incorrect success code or error code. |
-| `tests::fixture`, line 909 | Replace `\|\|` with `&&`. | `tests::fixture_skips_real_signature` requests `mul`, whose generated rows begin with successful `0:` signatures, and requires a nonempty signature. |
+| `tests::fixture`, line 909 | Replace `\|\|` with `&&`. | Equivalent: real rows fail parsing their empty gamma string, and for every function name in the five embedded sources the first parsable non-real row already has error `-`, so both filters select the same inputs. |
 | `tests::check_new_error`, line 934 | Replace the body with `()`. | `tests::check_new_error_rejects_wrong_code` requires an assertion panic for a callback returning success instead of the expected fault. |
 
 ## Equivalent mutants
 
-None of the original 14 survivors is equivalent. The earlier report classified the fixture mutation as equivalent only for its existing callers. Calling the same helper with `mul` distinguishes it without changing fixtures or production code.
+The `fixture` mutation is equivalent for the current embedded sources, including every possible function-name argument: absent names return `None`, and present names select identical inputs. A scan of all names across the five sources confirmed this. The `fixture_skips_real_signature` test passes under both versions because the later gamma parser also rejects `0:`; it does not kill this mutant. Changing generated fixtures to distinguish it is outside this row.
 
 ## Additional boundary coverage
 
@@ -28,4 +28,4 @@ The original loop decrements `n` until it reaches a UTF-8 boundary; zero is alwa
 
 ## Verification
 
-The first cargo-mutants 27.1.0 pass tested 116 mutants: 104 caught, one missed (`fixture`, `||` to `&&`), ten unviable and one timeout (`copy_text`, delete `!`). The final pass adds the distinguishing real-signature test; its result and the gate result follow after completion.
+The verification pass with cargo-mutants 27.1.0 tested 116 mutants: 104 caught, one missed (`fixture`, `||` to `&&`, equivalent as explained above), ten unviable and one timeout (`copy_text`, delete `!`). Runs use two workers to obey the repository CPU limit. The final pass and gate results are recorded after completion.
