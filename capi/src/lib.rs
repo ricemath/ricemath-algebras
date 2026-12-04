@@ -943,6 +943,70 @@ mod tests {
         assert_eq!(call(null_mut(), null_mut()), null_fault.code);
     }
 
+    // Given known floats, when `bits` runs, then it returns their exact bit patterns in order.
+    #[test]
+    fn bits_helper_and_constants() {
+        assert_eq!(bits(&[1.0, -0.0, 2.5]), vec![0x3FF0_0000_0000_0000, 0x8000_0000_0000_0000, 0x4004_0000_0000_0000]);
+        assert!(bits(&[]).is_empty());
+        assert!(B[1] < 0.0 && C[2] < 0.0 && A.iter().all(|v| *v > 0.0));
+    }
+
+    // Given a name with no row and a name with rows, when `dual_rows` runs, then only matching rows come back.
+    #[test]
+    fn dual_rows_selects_by_name() {
+        assert_eq!(dual_rows("no_such_function").count(), 0);
+        assert!(dual_rows("dual_sin").count() > 0);
+    }
+
+    // Given a wrong code or output, when `dual_result` checks it, then it fails.
+    #[test]
+    #[should_panic]
+    fn dual_result_rejects_wrong_success() {
+        dual_result(1, [0.0; 2], Detail::zero(), Ok([0.0; 2]), &[]);
+    }
+
+    #[test]
+    #[should_panic]
+    fn dual_result_rejects_wrong_error_code() {
+        let e = Error::NoValue { reason: "r" };
+        dual_result(0, [9.0; 2], Detail::zero(), Err(e), &[]);
+    }
+
+    // Given a call that returns the wrong code, when `check_new_error` checks it, then it fails.
+    #[test]
+    #[should_panic]
+    fn check_new_error_rejects_wrong_code() {
+        check_new_error(|_, _| 0, Fault::panic(), 0);
+    }
+
+    // Given a short buffer, when `copy_text` runs, then the text is cut and a 0 byte ends it.
+    #[test]
+    fn copy_text_truncation_and_nul() {
+        let mut d = [0 as c_char; 4];
+        copy_text(&mut d, "abcdef");
+        assert_eq!(d, [97, 98, 99, 0]);
+        let mut d = [0 as c_char; 4];
+        copy_text(&mut d, "abc");
+        assert_eq!(d, [97, 98, 99, 0]);
+        let mut d = [0 as c_char; 4];
+        copy_text(&mut d, "ab");
+        assert_eq!(d, [97, 98, 0, 0]);
+        let mut d = [0 as c_char; 3];
+        copy_text(&mut d, "aé");
+        assert_eq!(d, [97, 0, 0]);
+        let mut d = [0 as c_char; 1];
+        copy_text(&mut d, "abc");
+        assert_eq!(d, [0]);
+        copy_text(&mut [], "abc");
+    }
+
+    // Given the generated rows, when `fixture` picks a row, then it takes only rows whose 5th column is `-`.
+    #[test]
+    fn fixture_skips_error_rows() {
+        let (_, args) = fixture("sin").unwrap();
+        assert!(args.iter().flatten().all(|v| v.abs() < 1.0e300));
+    }
+
     #[test]
     fn exp_matrix_fixture_bits_and_errors() {
         for (name, f, core) in new_unary_functions() {
