@@ -19,3 +19,4 @@ Validation continues: initial gate. No further code changes are needed while the
 Validation continues: initial gate. No further code changes are needed while these checks run.
 Both mutation passes finished; running the final gate after mutation validation.
 Validation continues: final gate. No further code changes are needed while these checks run.
+Both full mutation passes reproduced 116 mutants: 104 caught, one equivalent fixture survivor, ten unviable, and the known unbounded copy_text timeout. Final tools/gate.sh exited 0 and ended GATE GREEN; all task work is complete.
