@@ -906,7 +906,7 @@ mod tests {
             let _case = cols.next()?;
             let sig = cols.next()?;
             let args = cols.next()?;
-            if cols.next()? != "-" || sig == "0:" { return None; }
+            if cols.next()? != "-" && sig == "0:" { return None; }
             if name == "two_term_zero_divisors" && sig != "1:1" { return None; }
             let g = match sig.split_once(':') {
                 Some((_, v)) => v.split(',').map(|v| v.parse().ok()).collect::<Option<Vec<i8>>>()?,
@@ -982,19 +982,20 @@ mod tests {
     // Given a short buffer, when `copy_text` runs, then the text is cut and a 0 byte ends it.
     #[test]
     fn copy_text_truncation_and_nul() {
-        let mut d = [0 as c_char; 4];
+        let z = c_char::default();
+        let mut d = [z; 4];
         copy_text(&mut d, "abcdef");
         assert_eq!(d, [97, 98, 99, 0]);
-        let mut d = [0 as c_char; 4];
+        let mut d = [z; 4];
         copy_text(&mut d, "abc");
         assert_eq!(d, [97, 98, 99, 0]);
-        let mut d = [0 as c_char; 4];
+        let mut d = [z; 4];
         copy_text(&mut d, "ab");
         assert_eq!(d, [97, 98, 0, 0]);
-        let mut d = [0 as c_char; 3];
+        let mut d = [z; 3];
         copy_text(&mut d, "aé");
         assert_eq!(d, [97, 0, 0]);
-        let mut d = [0 as c_char; 1];
+        let mut d = [z; 1];
         copy_text(&mut d, "abc");
         assert_eq!(d, [0]);
         copy_text(&mut [], "abc");
@@ -1005,6 +1006,8 @@ mod tests {
     fn fixture_skips_error_rows() {
         let (_, args) = fixture("sin").unwrap();
         assert!(args.iter().flatten().all(|v| v.abs() < 1.0e300));
+        // The rows of `basis_product` with the empty signature `0:` are skipped.
+        assert!(!fixture("basis_product").unwrap().0.is_empty());
     }
 
     #[test]
