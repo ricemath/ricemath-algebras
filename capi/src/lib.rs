@@ -972,6 +972,40 @@ mod tests {
         dual_result(0, [9.0; 2], Detail::zero(), Err(e), &[]);
     }
 
+    // Given success with wrong output bits, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_wrong_success_bits() {
+        dual_result(0, [-0.0, 0.0], Detail::zero(), Ok([0.0; 2]), &[]);
+    }
+
+    // Given success with stale detail, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_stale_success_detail() {
+        let detail = Detail { set: RM_ALGEBRAS_DETAIL_INDEX, ..Detail::zero() };
+        dual_result(0, [0.0; 2], detail, Ok([0.0; 2]), &[]);
+    }
+
+    // Given the correct error code but missing text, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_wrong_error_detail() {
+        let e = dual::dual_sqrt(&[-1.0, 1.0]).unwrap_err();
+        let fault = fault_of(&e, &[]);
+        let detail = Detail { code: fault.code, ..Detail::zero() };
+        dual_result(fault.code, [9.0; 2], detail, Err(e), &[]);
+    }
+
+    // Given the correct fault but overwritten output, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_overwritten_error_output() {
+        let e = dual::dual_sqrt(&[-1.0, 1.0]).unwrap_err();
+        let fault = fault_of(&e, &[]);
+        dual_result(fault.code, [0.0; 2], fault.detail(), Err(e), &[]);
+    }
+
     // Given a call that returns the wrong code, when `check_new_error` checks it, then it fails.
     #[test]
     #[should_panic(expected = "assertion")]
