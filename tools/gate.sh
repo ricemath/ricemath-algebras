@@ -155,11 +155,11 @@ perl -e '
       or die "Invalid Perl lint exception at $ARGV:$.: $_";
   } continue { close ARGV if eof; }
 ' "${PERL_FILES[@]}"
-  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
 step "Perl: perltidy -st shows no change"
-  for f in "${PERL_FILES[@]}"; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
+for f in "${PERL_FILES[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
@@ -171,46 +171,46 @@ cargo build --offline --locked $J --release -p ricemath-algebras-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-  nm -D --defined-only target/release/libricemath_algebras_capi.so | awk '{print $3}' | grep '^rm_algebras_' | sort > target/capi/exported.txt
-  grep -v '^/\*' capi/include/ricemath_algebras.h | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
-  diff -u target/capi/declared.txt target/capi/exported.txt
+nm -D --defined-only target/release/libricemath_algebras_capi.so | awk '{print $3}' | grep '^rm_algebras_' | sort > target/capi/exported.txt
+grep -v '^/\*' capi/include/ricemath_algebras.h | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
 echo '#include "ricemath_algebras.h"' > target/capi/header_check.c
-if have cc; then cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c
-if have c++; then c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c
 
 step "C library: C99 smoke test"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/example-static
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_algebras_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
-    marked && $0 == "```text" { copying = 1; next }
-    copying && $0 == "```" { exit }
-    copying { print }
-  ' docs/c-api.md > target/capi/example-expected.txt
-  test -s target/capi/example-expected.txt
-  target/capi/example-static > target/capi/example-static.txt
-  target/capi/example-shared > target/capi/example-shared.txt
-  diff -u target/capi/example-expected.txt target/capi/example-static.txt
-  diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_algebras_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
+  marked && $0 == "```text" { copying = 1; next }
+  copying && $0 == "```" { exit }
+  copying { print }
+' docs/c-api.md > target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static > target/capi/example-static.txt
+target/capi/example-shared > target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-algebras-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm/
-  node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
-  cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-algebras-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
 
 step "Python: ruff check and ruff format --check (python/)"
-  ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 printf '\nGATE GREEN\n'

@@ -1,7 +1,7 @@
 // Gate prerequisites fail before builds, using an isolated tool PATH.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,7 +108,7 @@ test('unpinned workflow action fails', () => {
 for (const [name, workflow] of [
   ['no workflow folder', undefined],
   ['pinned workflow action', 'steps:\n  - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n'],
-  ['pinned action subpath', 'steps:\n  - uses: owner/repo/path@ABCDEF0123456789abcdef0123456789abcdef0123 # v1\n'],
+  ['pinned action subpath', 'steps:\n  - uses: owner/repo/path@0123456789ABCDEF0123456789ABCDEF0123456789 # v1\n'],
 ]) {
   test(`${name} passes workflow check`, () => {
     const result = runGate({ allowComponents: true, workflow });
@@ -119,3 +119,19 @@ for (const [name, workflow] of [
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|gate: ERROR:/);
   });
 }
+
+test('the complete gate parses as Bash', () => {
+  const result = spawnSync('/bin/bash', ['-n', join(root, 'tools/gate.sh')], { encoding: 'utf8' });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+test('only repository-file skip paths remain', () => {
+  const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|command -v cc|rustup target list.*grep/);
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.deepEqual(skips, [
+    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
+    'if [ -z "$TS_FILES" ]; then echo "SKIPPED: no wasm JavaScript files for TypeScript checking"',
+  ]);
+});
