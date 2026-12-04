@@ -58,14 +58,14 @@ static const RmEntry *find_entry(const char *name)
 static size_t arg_count(const mxArray *arr, size_t size)
 {
     if (!mxIsDouble(arr) || mxIsComplex(arr) || mxIsSparse(arr)) {
-        fail("invalid_input", "every input must be a real double array");
+        fail("invalid_input", "every input must be a real full double array");
         return 0;
     }
-    if (size > 1U && (mxGetM(arr) != size || mxGetNumberOfElements(arr) % size != 0U)) {
+    if (size > 1U && ((size_t)mxGetM(arr) != size || (size_t)mxGetNumberOfElements(arr) % size != 0U)) {
         fail("invalid_input", "an input has the wrong first dimension");
         return 0;
     }
-    return mxGetNumberOfElements(arr) / size;
+    return (size_t)mxGetNumberOfElements(arr) / size;
 }
 
 /* Count the elements of every argument; return n, the broadcast count, and the driver index. */
@@ -102,12 +102,12 @@ static mxArray *make_output(const mxArray *driver, size_t driver_size, size_t ou
         od[d] = dd[d];
     }
     if (driver_size > 1U || (out_size > 1U && dd[0] == 1U)) {
-        od[0] = out_size;
+        od[0] = (mwSize)out_size;
     } else if (out_size > 1U) {
         for (mwSize d = nd; d > 0U; --d) {
             od[d] = dd[d - 1U];
         }
-        od[0] = out_size;
+        od[0] = (mwSize)out_size;
         out_nd = nd + 1U;
     }
     return mxCreateNumericArray(out_nd, od, mxDOUBLE_CLASS, mxREAL);
@@ -142,7 +142,7 @@ static void list_functions(mxArray *plhs[])
 {
     plhs[0] = mxCreateCellMatrix(1, RM_TABLE_LEN);
     for (size_t i = 0; i < RM_TABLE_LEN; ++i) {
-        mxSetCell(plhs[0], i, mxCreateString(rm_table[i].name));
+        mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_table[i].name));
     }
 }
 

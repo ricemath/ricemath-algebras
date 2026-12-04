@@ -229,7 +229,7 @@ M_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-M_BAD=$(grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]|pragma Justify\(mh_[a-z]+, "[^"]+", "[^"]+"\)' || true)
+M_BAD=$({ grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]' || true; grep -rn 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_[a-z]+, "[^"]+", "[^" ]' || true; })
 if [ -n "$M_BAD" ]; then printf '%s\n' "$M_BAD"; echo "a lint exception needs a reason"; exit 1; fi
 if have mh_style; then mh_style matlab; else echo "SKIPPED: mh_style is not installed"; fi
 if have mh_lint; then mh_lint matlab; else echo "SKIPPED: mh_lint is not installed"; fi
@@ -242,7 +242,7 @@ else
   M_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated"
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_FLAGS -isystem "$M_OCT" -c matlab/src/mex_core.c -o /dev/null
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS -isystem "$M_OCT"; else echo "SKIPPED: clang-tidy is not installed"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_FLAGS -isystem "$M_OCT" matlab/src/mex_core.c; else echo "SKIPPED: cppcheck is not installed"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_FLAGS -I "$M_OCT" --suppress="*:$M_OCT/*" matlab/src/mex_core.c; else echo "SKIPPED: cppcheck is not installed"; fi
 fi
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
