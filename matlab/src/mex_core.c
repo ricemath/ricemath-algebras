@@ -153,6 +153,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         fail("invalid_input", "usage: ricemath_algebras_mex(name, inputs...)");
         return;
     }
+    if ((strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) && nrhs != 1) {
+        fail("invalid_input", "utility commands take no inputs");
+        return;
+    }
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_algebras_version());
     } else if (strcmp(name, "functions") == 0) {
