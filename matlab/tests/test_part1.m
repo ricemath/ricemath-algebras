@@ -19,7 +19,7 @@ end
 %! assert(typecast(z(:).', 'uint64'), typecast([3, 1], 'uint64'));
 
 %!test
-%! % cross7, module cross: u x u is zero.
+%! % cross7, the seven-dimensional cross product: u x u is zero.
 %! u = (1:7).';
 %! out = ricemath.algebras.cross7(u, u);
 %! assert(size(out), [7, 1]);
