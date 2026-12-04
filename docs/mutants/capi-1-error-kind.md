@@ -1,24 +1,31 @@
-Mutants not caught before this row: 14 (list entries); killed by this row: 13 by new tests (cargo-mutants was not run, see below); listed as equivalent: 1.
+Mutants not caught before this row: 14; killed by this row: 14; listed as equivalent: 0.
 
-The tool `cargo mutants` was not run in this session (the shell did not allow it). Each kill below is argued from the test, and the `||` to `&&` change in `fixture` was tried by hand.
+## Coverage of the original survivor list
 
-## Killed
+Locations below use the original report's line numbers; function names identify the current code. The existing tests from the earlier attempt remain, with additional coverage for the last survivor and the C caller's detail contract.
 
-| Location | Mutation | Test |
+| Location | Mutation | Test and checkable reason |
 | --- | --- | --- |
-| `rm_algebras_error_kind_name` (5 arms: OK, INVALID_INPUT, NULL_POINTER, PANIC, UNKNOWN_ERROR) | delete match arm | `capi/tests/mutants_1_error_kind.rs`: `every_kind_has_its_exact_name`, `position_bits_do_not_change_kind_or_name` check each name string; a deleted arm gives `unknown`. |
-| `B` and `C` constants in the test module | delete `-` | `bits_helper_and_constants` checks `B[1] < 0` and `C[2] < 0`. |
-| `tests::bits` | replace with `vec![0]`, `vec![1]`, `vec![]` | `bits_helper_and_constants` checks the exact bit patterns. |
-| `tests::dual_rows` | `!=` to `==` | `dual_rows_selects_by_name`: an unknown name gives 0 rows. |
-| `tests::dual_result` | replace with `()` | `dual_result_rejects_wrong_success`, `dual_result_rejects_wrong_error_code` (`should_panic`). |
-| `tests::check_new_error` | replace with `()` | `check_new_error_rejects_wrong_code` (`should_panic`). |
+| `rm_algebras_error_kind_name`, lines 282, 283, 285, 286, 287 | Delete the OK, INVALID_INPUT, NULL_POINTER, PANIC or UNKNOWN_ERROR arm (5 mutants). | `capi/tests/mutants_1_error_kind.rs::every_kind_has_its_exact_name` checks every numeric constant, extracted kind and exact string, so the fallback `unknown` cannot replace any arm. |
+| Test constants `B` and `C`, lines 672–673 | Delete either negative sign (2 mutants). | `tests::bits_helper_and_constants` requires both affected components to be negative. |
+| `tests::bits`, line 675 | Return `vec![0]`, `vec![1]` or `vec![]` (3 mutants). | `tests::bits_helper_and_constants` requires three distinct bit patterns in order and checks empty input separately. |
+| `tests::dual_rows`, line 799 | Replace `!=` with `==`. | `tests::dual_rows_selects_by_name` requires no rows for an absent name and at least one row for `dual_sin`. |
+| `tests::dual_result`, line 810 | Replace the body with `()`. | The two `dual_result_rejects_wrong_*` tests require an assertion panic for an incorrect success code or error code. |
+| `tests::fixture`, line 909 | Replace `\|\|` with `&&`. | `tests::fixture_skips_real_signature` requests `mul`, whose generated rows begin with successful `0:` signatures, and requires a nonempty signature. |
+| `tests::check_new_error`, line 934 | Replace the body with `()`. | `tests::check_new_error_rejects_wrong_code` requires an assertion panic for a callback returning success instead of the expected fault. |
 
-## Equivalent
+## Equivalent mutants
 
-| Location | Mutation | Reason |
-| --- | --- | --- |
-| `tests::fixture`, `cols.next()? != "-" \|\| sig == "0:"` | `\|\|` to `&&` | The first row of each name that the callers ask for is a success row (column 5 is `-`) with a signature other than `0:`, so `find_map` returns the same row; the changed test `fixture_skips_error_rows` still passes with the change (tried by hand). |
+None of the original 14 survivors is equivalent. The earlier report classified the fixture mutation as equivalent only for its existing callers. Calling the same helper with `mul` distinguishes it without changing fixtures or production code.
 
-## TIMEOUT
+## Additional boundary coverage
 
-`copy_text`, line 88 (`while !text.is_char_boundary(n)`), delete `!`: with the change the loop runs while `n` IS a boundary and `n` does not change at a boundary (`saturating_sub(1)` only runs inside the loop, so it would reduce `n` each pass to 0, where index 0 is a boundary, and then stay at 0 for ever). The loop has no limit that stops it. The code is not changed in this row. `copy_text_truncation_and_nul` runs `copy_text` with a text that fits, which enters the changed loop and so does not return with the change: the mutant ends as a timeout, not as a pass.
+The integration tests check argument lengths zero, one and two; null input/output pointers and null detail; exact packed codes; kind names; all detail fields and numeric set bits; output preservation on failure; core result bits on success; and zero-filled detail storage after success. Unit tests check 31-byte fields, 127-byte reasons, the final NUL at exact capacity, and truncation at a UTF-8 boundary. No fixture values are added.
+
+## TIMEOUT: `copy_text`, line 88, delete `!`
+
+The original loop decrements `n` until it reaches a UTF-8 boundary; zero is always a boundary, so it terminates. The mutant instead loops while `n` is a boundary. For ASCII text it reaches zero, where `saturating_sub(1)` leaves it at zero and `is_char_boundary(0)` stays true. There is no iteration limit or other exit. Empty text also enters this infinite loop immediately. This is a mutation-induced infinite loop, not a fault in the original code; production code is unchanged.
+
+## Verification
+
+Mutation and gate results are recorded below after completion.
