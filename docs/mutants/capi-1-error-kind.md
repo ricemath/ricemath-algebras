@@ -28,4 +28,6 @@ The original loop decrements `n` until it reaches a UTF-8 boundary; zero is alwa
 
 ## Verification
 
-The verification pass with cargo-mutants 27.1.0 tested 116 mutants: 104 caught, one missed (`fixture`, `||` to `&&`, equivalent as explained above), ten unviable and one timeout (`copy_text`, delete `!`). Runs use two workers to obey the repository CPU limit. The final pass and gate results are recorded after completion.
+Both verification passes with cargo-mutants 27.1.0 tested 116 mutants: 104 caught, one missed (`fixture`, `||` to `&&`, equivalent as explained above), ten unviable and one timeout (`copy_text`, delete `!`). Both commands exited 3 because of the documented survivor and timeout. Runs use `-j 2 --jobserver-tasks 2` instead of `-j 4` to obey the repository CPU limit; the other requested arguments are unchanged. The final pass includes the oversized-length test.
+
+All eight integration tests pass in under 0.01 seconds total. The workspace tests pass through the gate, which exited 0 with final line `GATE GREEN`. The first gate attempt encountered a read-only default staticcheck cache; the successful retry used `XDG_CACHE_HOME="$PWD/target/xdg-cache" GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache" nice -n 10 tools/gate.sh`, without changing repository configuration.
