@@ -943,6 +943,129 @@ mod tests {
         assert_eq!(call(null_mut(), null_mut()), null_fault.code);
     }
 
+    // Given known floats, when `bits` runs, then it returns their exact bit patterns in order.
+    #[test]
+    fn bits_helper_and_constants() {
+        assert_eq!(bits(&[1.0, -0.0, 2.5]), vec![0x3FF0_0000_0000_0000, 0x8000_0000_0000_0000, 0x4004_0000_0000_0000]);
+        assert_eq!(bits(&[]), Vec::<u64>::new());
+        assert!(B[1] < 0.0 && C[2] < 0.0 && A.iter().all(|v| *v > 0.0));
+    }
+
+    // Given a name with no row and a name with rows, when `dual_rows` runs, then only matching rows come back.
+    #[test]
+    fn dual_rows_selects_by_name() {
+        assert_eq!(dual_rows("no_such_function").count(), 0);
+        assert!(dual_rows("dual_sin").count() > 0);
+    }
+
+    // Given a wrong code or output, when `dual_result` checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_wrong_success() {
+        dual_result(1, [0.0; 2], Detail::zero(), Ok([0.0; 2]), &[]);
+    }
+
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_wrong_error_code() {
+        let e = Error::NoValue { reason: "r" };
+        dual_result(0, [9.0; 2], Detail::zero(), Err(e), &[]);
+    }
+
+    // Given success with wrong output bits, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_wrong_success_bits() {
+        dual_result(0, [-0.0, 0.0], Detail::zero(), Ok([0.0; 2]), &[]);
+    }
+
+    // Given success with stale detail, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_stale_success_detail() {
+        let detail = Detail { set: RM_ALGEBRAS_DETAIL_INDEX, ..Detail::zero() };
+        dual_result(0, [0.0; 2], detail, Ok([0.0; 2]), &[]);
+    }
+
+    // Given the correct error code but missing text, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_wrong_error_detail() {
+        let e = dual::dual_sqrt(&[-1.0, 1.0]).unwrap_err();
+        let fault = fault_of(&e, &[]);
+        let detail = Detail { code: fault.code, ..Detail::zero() };
+        dual_result(fault.code, [9.0; 2], detail, Err(e), &[]);
+    }
+
+    // Given the correct fault but overwritten output, when dual_result checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn dual_result_rejects_overwritten_error_output() {
+        let e = dual::dual_sqrt(&[-1.0, 1.0]).unwrap_err();
+        let fault = fault_of(&e, &[]);
+        dual_result(fault.code, [0.0; 2], fault.detail(), Err(e), &[]);
+    }
+
+    // Given a call that returns the wrong code, when `check_new_error` checks it, then it fails.
+    #[test]
+    #[should_panic(expected = "assertion")]
+    fn check_new_error_rejects_wrong_code() {
+        check_new_error(|_, _| 0, Fault::panic(), 0);
+    }
+
+    // Given a short buffer, when `copy_text` runs, then the text is cut and a 0 byte ends it.
+    #[test]
+    fn copy_text_truncation_and_nul() {
+        let z = c_char::default();
+        let mut d = [z; 4];
+        copy_text(&mut d, "abcdef");
+        assert_eq!(d, [97, 98, 99, 0]);
+        let mut d = [z; 4];
+        copy_text(&mut d, "abc");
+        assert_eq!(d, [97, 98, 99, 0]);
+        let mut d = [z; 4];
+        copy_text(&mut d, "ab");
+        assert_eq!(d, [97, 98, 0, 0]);
+        let mut d = [z; 3];
+        copy_text(&mut d, "aé");
+        assert_eq!(d, [97, 0, 0]);
+        let mut d = [z; 1];
+        copy_text(&mut d, "abc");
+        assert_eq!(d, [0]);
+        copy_text(&mut [], "abc");
+    }
+
+    // Given the generated rows, when `fixture` picks a row, then it takes only rows whose 5th column is `-`.
+    #[test]
+    fn fixture_skips_error_rows() {
+        let (_, args) = fixture("sin").unwrap();
+        assert!(args.iter().flatten().all(|v| v.abs() < 1.0e300));
+    }
+
+    // Given real and non-real generated rows, when fixture selects mul, then it skips the real signature.
+    #[test]
+    fn fixture_skips_real_signature() {
+        let (gammas, args) = fixture("mul").unwrap();
+        assert_ne!(gammas.len(), 0);
+        let sig = Signature::new(&gammas).unwrap();
+        assert_eq!(args.first().unwrap().len(), sig.dim());
+    }
+
+    // Given the detail's exact text capacities, when a fault is copied, then the final bytes are NUL.
+    #[test]
+    fn detail_text_uses_full_capacity_and_preserves_utf8() {
+        let fault = Fault { code: 1, field: "abcdefghijklmnopqrstuvwxyz0123456789", reason: Box::leak("é".repeat(70).into_boxed_str()) };
+        let detail = fault.detail();
+        assert_eq!(text(&detail.field), "abcdefghijklmnopqrstuvwxyz01234");
+        assert_eq!(detail.field.last(), Some(&0));
+        assert_eq!(text(&detail.reason), "é".repeat(63));
+        assert_eq!(detail.reason.get(126..), Some([0, 0].as_slice()));
+        let exact = Fault { code: 1, field: "abcdefghijklmnopqrstuvwxyz01234", reason: Box::leak("x".repeat(127).into_boxed_str()) }.detail();
+        assert_eq!(text(&exact.field).len(), 31);
+        assert_eq!(text(&exact.reason), "x".repeat(127));
+        assert_eq!(exact.reason.last(), Some(&0));
+    }
+
     #[test]
     fn exp_matrix_fixture_bits_and_errors() {
         for (name, f, core) in new_unary_functions() {
