@@ -28,8 +28,6 @@ typedef struct RmEntry {
 
 #include "ricemath_algebras_mex_table.h"
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
-
 static void fail(const char *kind, const char *text)
 {
     char id[64];
@@ -61,11 +59,11 @@ static size_t arg_count(const mxArray *arr, size_t size)
         fail("invalid_input", "every input must be a real full double array");
         return 0;
     }
-    if (size > 1U && ((size_t)mxGetM(arr) != size || (size_t)mxGetNumberOfElements(arr) % size != 0U)) {
+    if (size > 1U && (mxGetM(arr) != size || mxGetNumberOfElements(arr) % size != 0U)) {
         fail("invalid_input", "an input has the wrong first dimension");
         return 0;
     }
-    return (size_t)mxGetNumberOfElements(arr) / size;
+    return mxGetNumberOfElements(arr) / size;
 }
 
 /* Count the elements of every argument; return n, the broadcast count, and the driver index. */
