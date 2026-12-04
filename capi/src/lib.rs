@@ -974,7 +974,7 @@ mod tests {
 
     // Given a call that returns the wrong code, when `check_new_error` checks it, then it fails.
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "assertion")]
     fn check_new_error_rejects_wrong_code() {
         check_new_error(|_, _| 0, Fault::panic(), 0);
     }
