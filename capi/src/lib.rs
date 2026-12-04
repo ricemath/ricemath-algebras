@@ -1012,7 +1012,7 @@ mod tests {
     #[test]
     fn fixture_skips_real_signature() {
         let (gammas, args) = fixture("mul").unwrap();
-        assert!(!gammas.is_empty());
+        assert_ne!(gammas.len(), 0);
         let sig = Signature::new(&gammas).unwrap();
         assert_eq!(args.first().unwrap().len(), sig.dim());
     }
