@@ -1,0 +1,10 @@
+ALGEBRAS-MATLAB-1: MEX gateway generator, gateway, wrappers, lint config and gate steps
+
+Add tools/matlab/gen_mex.py (writes matlab/generated/, --check, --list, --list-skipped),
+matlab/src/mex_core.c, ricemath_algebras_call.m, miss_hit.cfg, run_tests.m and test_part1.m,
+four MATLAB steps in tools/gate.sh and the AGENTS.md item 9.
+
+Part 1 binds 27 fixed-size functions (dual_*, split_*, cross7) plus version. Functions with a
+signature slice or a caller buffer are listed by --list-skipped (part 2). No function changed.
+Octave and the Octave tests were not run on this host (Octave is not installed); the MATLAB
+steps print SKIPPED there. Seconds of the MATLAB steps: not measured (skipped).
