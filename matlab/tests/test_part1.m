@@ -1,29 +1,30 @@
 function test_part1()
     % TEST_PART1 Octave tests of the MEX gateway and the wrappers, part 1.
-    %   Run by run_tests.m through test(). The expected values are exact results (powers of two
-    %   and small integers), so their IEEE bits equal the bits of a Rust run of the crate.
+    %   Run by run_tests.m through test(); Rust supplies the expected result bits.
     %
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
-%! % dual_sqrt, module dual: value 4, seed 1 gives [2, 1 / (2 * 2)].
-%! out = ricemath.algebras.dual_sqrt([4; 1]);
-%! assert(typecast(out(:).', 'uint64'), typecast([2, 0.25], 'uint64'));
-
-%!test
-%! % to_null_basis and from_null_basis, module split_complex: [3, 1] <-> [4, 2].
-%! p = ricemath.algebras.to_null_basis([3; 1]);
-%! assert(typecast(p(:).', 'uint64'), typecast([4, 2], 'uint64'));
-%! z = ricemath.algebras.from_null_basis(p);
-%! assert(typecast(z(:).', 'uint64'), typecast([3, 1], 'uint64'));
-
-%!test
-%! % cross7, the seven-dimensional cross product: u x u is zero.
-%! u = (1:7).';
-%! out = ricemath.algebras.cross7(u, u);
-%! assert(size(out), [7, 1]);
-%! assert(all(abs(out) == 0));
+%! % Expected bits come from one native Rust fixture_results run, supplied by the gate.
+%! rows = strsplit(fileread(getenv('RICEMATH_ALGEBRAS_RESULTS')), "\n");
+%! names = {'dual_sqrt', 'to_null_basis', 'split_quaternion_to_matrix'};
+%! for k = 1:numel(names)
+%!   found = false;
+%!   for r = 1:numel(rows)
+%!     fields = strsplit(rows{r}, "\t");
+%!     if numel(fields) == 9 && strcmp(fields{4}, names{k}) && strcmp(fields{8}, '0')
+%!       input = hex2num(char(strsplit(fields{6}, ',')));
+%!       expected = hex2num(char(strsplit(fields{7}, ',')));
+%!       fun = str2func(['ricemath.algebras.', names{k}]);
+%!       out = fun(input);
+%!       assert(typecast(out(:), 'uint64'), typecast(expected(:), 'uint64'));
+%!       found = true;
+%!       break;
+%!     end
+%!   end
+%!   assert(found);
+%! end
 
 %!test
 %! % Broadcast keeps the shape: 2-by-3 and 2-by-2-by-2 inputs, a scalar against a row.
