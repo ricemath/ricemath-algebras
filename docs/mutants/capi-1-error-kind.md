@@ -20,7 +20,7 @@ The `fixture` mutation is equivalent for the current embedded sources, including
 
 ## Additional boundary coverage
 
-The integration tests check argument lengths zero, one and two; null input/output pointers and null detail; exact packed codes; kind names; all detail fields and numeric set bits; output preservation on failure; core result bits on success; and zero-filled detail storage after success. Unit tests check 31-byte fields, 127-byte reasons, the final NUL at exact capacity, and truncation at a UTF-8 boundary. No fixture values are added.
+The integration tests check argument lengths zero, one, two and three; null input/output pointers and null detail; exact packed codes; kind names; all detail fields and numeric set bits; output preservation on failure; core result bits on success; and zero-filled detail storage after success. `dual_oversized_lengths_preserve_output_and_report_position` checks that excess input and output lengths are rejected, that the input length wins when both are invalid, and that all three output slots remain unchanged. Unit tests check 31-byte fields, 127-byte reasons, the final NUL at exact capacity, and truncation at a UTF-8 boundary. No fixture values are added.
 
 ## TIMEOUT: `copy_text`, line 88, delete `!`
 
