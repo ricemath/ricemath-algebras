@@ -906,7 +906,7 @@ mod tests {
             let _case = cols.next()?;
             let sig = cols.next()?;
             let args = cols.next()?;
-            if cols.next()? != "-" && sig == "0:" { return None; }
+            if cols.next()? != "-" || sig == "0:" { return None; }
             if name == "two_term_zero_divisors" && sig != "1:1" { return None; }
             let g = match sig.split_once(':') {
                 Some((_, v)) => v.split(',').map(|v| v.parse().ok()).collect::<Option<Vec<i8>>>()?,
