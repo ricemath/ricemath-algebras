@@ -68,3 +68,7 @@ end
 %!   assert(exist(fullfile(folder, [names{k}, '.m']), 'file'), 2);
 %! end
 %! assert(ricemath_algebras_mex('functions'), names(2:end));
+
+%!error id=ricemath:algebras:invalid_input ricemath_algebras_mex('version', 1)
+
+%!error id=ricemath:algebras:invalid_input ricemath.algebras.dual_powf([4, 9; 1, 1], [1, 2, 3])
