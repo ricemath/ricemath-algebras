@@ -204,3 +204,33 @@ fn dual_nulls_have_exact_argument_positions() {
     assert_eq!(code, 259);
     assert_eq!(output.map(f64::to_bits), [9.0_f64.to_bits(); 2]);
 }
+
+// Given excess capacity, when a dual length exceeds two, then it is rejected without writing output.
+#[test]
+fn dual_oversized_lengths_preserve_output_and_report_position() {
+    let x = [4.0, 1.0, 0.0];
+    for (x_len, out_len, code, field) in [(3, 2, 257, "x"), (2, 3, 769, "out"), (3, 3, 257, "x")] {
+        let mut output = [9.0; 3];
+        let mut detail = dirty_detail();
+        // SAFETY: both arrays hold three elements; detail is writable and lengths fit the arrays.
+        let actual = unsafe {
+            rm_algebras_dual_sqrt(
+                x.as_ptr(),
+                x_len,
+                output.as_mut_ptr(),
+                out_len,
+                &raw mut detail,
+            )
+        };
+        assert_eq!(actual, code);
+        assert_eq!(rm_algebras_error_kind(actual), 1);
+        assert_eq!(name(actual), "invalid_input");
+        assert_detail(
+            &detail,
+            code,
+            field,
+            "must contain exactly two coefficients",
+        );
+        assert_eq!(output.map(f64::to_bits), [9.0_f64.to_bits(); 3]);
+    }
+}
