@@ -28,4 +28,4 @@ The original loop decrements `n` until it reaches a UTF-8 boundary; zero is alwa
 
 ## Verification
 
-Mutation and gate results are recorded below after completion.
+The first cargo-mutants 27.1.0 pass tested 116 mutants: 104 caught, one missed (`fixture`, `||` to `&&`), ten unviable and one timeout (`copy_text`, delete `!`). The final pass adds the distinguishing real-signature test; its result and the gate result follow after completion.
