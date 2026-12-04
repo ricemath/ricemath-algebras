@@ -18,3 +18,4 @@ Validation continues: initial gate. No further code changes are needed while the
 Validation continues: initial gate. No further code changes are needed while these checks run.
 Validation continues: initial gate. No further code changes are needed while these checks run.
 Both mutation passes finished; running the final gate after mutation validation.
+Validation continues: final gate. No further code changes are needed while these checks run.
