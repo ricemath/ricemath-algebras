@@ -20,6 +20,12 @@ The `fixture` mutation is equivalent for the current embedded sources, including
 
 ## Additional boundary coverage
 
+Four additional `tests::dual_result_rejects_*` tests isolate the checks after the return-code assertion:
+`wrong_success_bits` rejects a changed sign bit on zero, `stale_success_detail` rejects a nonzero
+`set` bit, `wrong_error_detail` rejects missing core error text despite the correct code, and
+`overwritten_error_output` rejects changed output despite the correct fault and detail.
+The error cases obtain their expected fault from the core `dual_sqrt` result.
+
 The integration tests check argument lengths zero, one, two and three; null input/output pointers and null detail; exact packed codes; kind names; all detail fields and numeric set bits; output preservation on failure; core result bits on success; and zero-filled detail storage after success. `dual_oversized_lengths_preserve_output_and_report_position` checks that excess input and output lengths are rejected, that the input length wins when both are invalid, and that all three output slots remain unchanged. Unit tests check 31-byte fields, 127-byte reasons, the final NUL at exact capacity, and truncation at a UTF-8 boundary. No fixture values are added.
 
 ## TIMEOUT: `copy_text`, line 88, delete `!`

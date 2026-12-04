@@ -2,3 +2,6 @@ I will inspect the existing C API mutation tests and report, then add only missi
 I will validate the listed survivors and timeout without changing production code or fixtures.
 I will run focused tests, the workspace tests, and the declared gate, recording any unavailable tooling.
 Existing row tests and report are already present; I am checking their claims against the current source and rerunning mutation validation.
+Mutation runner initially needed target/ created; first full pass is now running. Existing coverage is intact; I will strengthen negative checks for helper output and detail validation.
+Added four negative tests that independently exercise output bits, stale success detail, missing error text, and output preservation in dual_result; focused C API tests run next.
+First mutation pass reproduces the unbounded copy_text mutant timeout at line 88; production code remains unchanged. Four added helper rejection tests are now compiled.
