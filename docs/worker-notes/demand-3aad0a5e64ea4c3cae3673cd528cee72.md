@@ -11,3 +11,4 @@ Additional no-default-features helper tests are running. No production line has 
 The no-default-features probe selects zero tests because the existing C API unit module requires std; default-feature unit and integration coverage already passes. Gate has reached workspace tests.
 First mutation pass finished; running the required second full pass against the final tests.
 Validation continues: initial gate, second mutation pass. No further code changes are needed while these checks run.
+Validation continues: initial gate, second mutation pass. No further code changes are needed while these checks run.
