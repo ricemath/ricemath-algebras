@@ -135,3 +135,61 @@ test('only repository-file skip paths remain', () => {
     'if [ -z "$TS_FILES" ]; then echo "SKIPPED: no wasm JavaScript files for TypeScript checking"',
   ]);
 });
+
+function runReleaseCheck(edit = () => {}) {
+  const temp = mkdtempSync(join(tmpdir(), 'algebras-release-'));
+  try {
+    for (const file of ['CITATION.cff', '.zenodo.json']) {
+      copyFileSync(join(root, file), join(temp, file));
+    }
+    edit(temp);
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+    const start = gate.indexOf(marker);
+    assert.ok(start >= 0, 'release files gate step exists');
+    const end = gate.indexOf('\nstep ', start + marker.length);
+    return spawnSync('/bin/bash', ['-c', `step() { :; }\n${gate.slice(start, end)}`], {
+      cwd: temp, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+test('Given real release files, when checked, then empty owner fields pass', () => {
+  const result = runReleaseCheck();
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const file of ['CITATION.cff', '.zenodo.json']) {
+  test(`Given a filled doi in ${file}, when checked, then release validation fails`, () => {
+    const result = runReleaseCheck((temp) => {
+      const path = join(temp, file);
+      if (file.endsWith('.json')) {
+        const metadata = JSON.parse(readFileSync(path, 'utf8'));
+        metadata.doi = '10.0000/example';
+        writeFileSync(path, JSON.stringify(metadata));
+      } else {
+        writeFileSync(path, `${readFileSync(path, 'utf8')}doi: "10.0000/example"\n`);
+      }
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /doi must be empty/);
+  });
+}
+
+test('Given CI, when read, then pinned steps run setup, prerequisite tests and gate', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
+  assert.equal(actions.length, 3);
+  for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\S+$/);
+  assert.doesNotMatch(workflow, /dtolnay/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
+});
