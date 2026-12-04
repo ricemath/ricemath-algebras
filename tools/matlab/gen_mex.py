@@ -7,6 +7,7 @@ With no option the files under matlab/generated/ are written.
 import difflib
 import re
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,12 +17,28 @@ WRAP = OUT / "+ricemath" / "+algebras"
 PREFIX = "rm_algebras_"
 FIXED = {"error_kind", "error_kind_name", "version"}
 WORDS = {"two": 2, "four": 4, "seven": 7}
-DECL = re.compile(r"^/\* (.*) \*/\n(?:const )?[\w ]+?\s*\*?(rm_algebras_\w+)\((.*)\);$", re.M)
+DECL = re.compile(
+    r"^/\* (.*) \*/\n(?:const )?[\w ]+?\s*\*?(rm_algebras_\w+)\((.*)\);$", re.MULTILINE
+)
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def doc_size(doc, name):
-    """Fixed element size of the argument `name` from its C comment, or None."""
+@dataclass
+class Func:
+    """One C function that the gateway binds."""
+
+    name: str
+    cname: str
+    doc: str
+    args: list[tuple[str, int]] = field(default_factory=list)
+    scalars: set[str] = field(default_factory=set)
+    call: list[tuple[str, str]] = field(default_factory=list)
+    out_type: str = ""
+    out_size: int = 0
+
+
+def doc_size(doc: str) -> int | None:
+    """Return the fixed element size that the C comment states, or None."""
     found = re.search(r"lengths must be (\d+)", doc)
     if found:
         return int(found.group(1))
@@ -31,46 +48,50 @@ def doc_size(doc, name):
     return None
 
 
-def parse(text):
-    """Return (bound, skipped): bound is a list of function dicts, skipped a list of (name, why)."""
+def classify(func: Func, param: str, names: list[str]) -> str | None:
+    """Add one C parameter to `func`; return the reason to skip the function, or None."""
+    tokens = param.replace("*", " * ").split()
+    var = tokens[-1]
+    pointer = tokens[-2:-1] == ["*"]
+    size = doc_size(func.doc)
+    reason = None
+    if "(" in param:
+        reason = "caller buffer " + var
+    elif var.endswith("_len") and var[:-4] in names:
+        func.call.append(("len", var[:-4]))
+    elif pointer and tokens[0] == "const" and tokens[1] == "double":
+        reason = "slice argument " + var if size is None else None
+        func.args.append((var, size or 0))
+        func.call.append(("in", var))
+    elif pointer and tokens[0] == "const":
+        reason = "slice argument " + var
+    elif pointer and var == "out":
+        scalar = tokens[0] in ("int8_t", "int32_t")
+        reason = "caller buffer out" if size is None and not scalar else None
+        func.out_type, func.out_size = tokens[0], 1 if scalar else size or 0
+        func.call.append(("out", var))
+    elif tokens[0] == "double" and not pointer:
+        func.args.append((var, 1))
+        func.scalars.add(var)
+        func.call.append(("in", var))
+    else:
+        reason = "unsupported argument " + var
+    return reason
+
+
+def parse(text: str) -> tuple[list[Func], list[tuple[str, str]]]:
+    """Return the bound functions and the skipped ones with the reason."""
     bound, skipped = [], []
     for doc, cname, params in DECL.findall(text):
-        name = cname[len(PREFIX):]
+        name = cname[len(PREFIX) :]
         if name in FIXED:
             continue
-        func = {"name": name, "cname": cname, "doc": doc, "args": [], "out": None, "call": [], "scalars": {}}
-        why = None
+        func = Func(name, cname, doc)
         plist = [p.strip() for p in params.split(",")]
         names = [p.split()[-1].lstrip("*") for p in plist]
-        for p in plist[:-1]:
-            tokens = p.replace("*", " * ").split()
-            var = tokens[-1]
-            if "(" in p:
-                why = "caller buffer " + var
-            elif var.endswith("_len") and var[:-4] in names:
-                func["call"].append(("len", var[:-4]))
-            elif tokens[-2:-1] == ["*"] and tokens[0] == "const" and tokens[1] == "double":
-                size = doc_size(doc, var)
-                if size is None:
-                    why = "slice argument " + var
-                func["args"].append((var, size))
-                func["call"].append(("in", var))
-            elif tokens[-2:-1] == ["*"] and tokens[0] == "const":
-                why = "slice argument " + var
-            elif tokens[-2:-1] == ["*"] and var == "out":
-                size = doc_size(doc, var)
-                scalar = tokens[0] in ("int8_t", "int32_t")
-                if size is None and not scalar:
-                    why = "caller buffer out"
-                func["out"] = (tokens[0], 1 if scalar else size)
-                func["call"].append(("out", var))
-            elif tokens[0] == "double":
-                func["args"].append((var, 1))
-                func["scalars"][var] = True
-                func["call"].append(("in", var))
-            else:
-                why = "unsupported argument " + var
-        if why is None and func["out"] is None:
+        reasons = [classify(func, p, names) for p in plist[:-1]]
+        why = next((r for r in reasons if r), None)
+        if why is None and not func.out_type:
             why = "no output argument"
         if why:
             skipped.append((name, why))
@@ -79,108 +100,143 @@ def parse(text):
     return bound, skipped
 
 
-def shim(func):
-    """The C shim that maps the flat input array to the arguments of one C function."""
+def shim(func: Func) -> str:
+    """Return the C shim that maps the flat input array to the arguments of one C function."""
     offsets, pos = {}, 0
-    for var, size in func["args"]:
-        offsets[var] = (pos, size)
+    for var, size in func.args:
+        offsets[var] = pos
         pos += size
-    ctype, osize = func["out"]
-    sizes = {v: s for v, s in func["args"]}
-    sizes["out"] = osize
+    sizes = dict(func.args)
+    sizes["out"] = func.out_size
     parts = []
-    for kind, var in func["call"]:
+    for kind, var in func.call:
         if kind == "len":
             parts.append(str(sizes[var]))
         elif kind == "out":
-            parts.append("&tmp" if ctype != "double" else "out")
-        elif var in func["scalars"]:
-            parts.append("in[%d]" % offsets[var][0])
+            parts.append("out" if func.out_type == "double" else "&tmp")
+        elif var in func.scalars:
+            parts.append(f"in[{offsets[var]}]")
         else:
-            parts.append("&in[%d]" % offsets[var][0])
-    call = "%s(%s, detail)" % (func["cname"], ", ".join(parts))
-    head = "static int32_t shim_%s(const double *in, double *out, RmAlgebrasErrorDetail *detail)\n{\n" % func["name"]
-    if not func["args"]:
-        head += "    (void)in;\n"
-    if ctype == "double":
-        return head + "    return %s;\n}\n" % call
-    return head + "    %s tmp = 0;\n    const int32_t code = %s;\n    out[0] = (double)tmp;\n    return code;\n}\n" % (ctype, call)
+            parts.append(f"&in[{offsets[var]}]")
+    call = f"{func.cname}({', '.join(parts)}, detail)"
+    head = (
+        f"static int32_t shim_{func.name}(const double *in, double *out, "
+        "RmAlgebrasErrorDetail *detail)\n{\n"
+    )
+    if func.out_type == "double":
+        return head + f"    return {call};\n}}\n"
+    return head + (
+        f"    {func.out_type} tmp = 0;\n    const int32_t code = {call};\n"
+        "    out[0] = (double)tmp;\n    return code;\n}\n"
+    )
 
 
-def table(bound):
+def table(bound: list[Func]) -> str:
+    """Return the text of the gateway table header."""
     lines = ["/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */", ""]
-    for func in bound:
-        lines.append(shim(func))
+    lines.extend(shim(func) for func in bound)
     lines.append("static const RmEntry rm_table[] = {")
     for func in bound:
-        sizes = [s for _, s in func["args"]]
-        lines.append('    {"%s", %d, {%s}, %d, shim_%s},' % (
-            func["name"], len(sizes), ", ".join(map(str, sizes)), func["out"][1], func["name"]))
-    lines.append("};")
-    lines.append("#define RM_TABLE_LEN %d" % len(bound))
-    lines.append("")
+        sizes = ", ".join(str(s) for _, s in func.args)
+        entry = f'"{func.name}", {len(func.args)}, {{{sizes}}}, {func.out_size}, shim_{func.name}'
+        lines.append(f"    {{{entry}}},")
+    lines += ["};", f"#define RM_TABLE_LEN {len(bound)}", ""]
     return "\n".join(lines)
 
 
-def wrapper(func):
-    args = [v for v, _ in func["args"]]
-    unit = re.search(r"\((\w+)\)", func["doc"])
-    unit = unit.group(1) if unit else "as in the C library comment"
-    first = func["doc"].rstrip(".")
-    lines = ["function out = %s(%s)" % (func["name"], ", ".join(args)),
-             "%%%s %s." % (func["name"].upper(), first[0].upper() + first[1:]),
-             "%%   out = ricemath.algebras.%s(%s)" % (func["name"], ", ".join(args)),
-             "%", "%   Inputs (real arrays, converted to double; broadcast over elements):"]
-    for var, size in func["args"]:
-        shape = "scalar" if size == 1 else "%d-by-N, one element per column" % size
-        lines.append("%%     %s  %s; units: %s." % (var, shape, unit))
-    osize = func["out"][1]
-    lines += ["%", "%   Outputs:",
-              "%%     out  %s; units: %s." % ("scalar per element" if osize == 1 else "%d-by-N" % osize, unit),
-              "%", "%   Errors: ricemath:algebras:<kind name> with the error detail text.", "%",
-              "%   " + COPYRIGHT,
-              "  out = ricemath_algebras_call('%s'%s);" % (func["name"], "".join(", " + a for a in args)),
-              "end", ""]
+def wrapper(func: Func) -> str:
+    """Return the text of the wrapper file of one function."""
+    args = ", ".join(v for v, _ in func.args)
+    unit_found = re.search(r"\((\w+)\)", func.doc)
+    unit = unit_found.group(1) if unit_found else "as in the C library comment"
+    first = func.doc.rstrip(".")
+    lines = [
+        f"function out = {func.name}({args})",
+        f"%{func.name.upper()} {first[0].upper() + first[1:]}.",
+        f"%   out = ricemath.algebras.{func.name}({args})",
+        "%",
+        "%   Inputs (real arrays, converted to double; broadcast over elements):",
+    ]
+    for var, size in func.args:
+        shape = "scalar" if size == 1 else f"{size}-by-N, one element per column"
+        lines.append(f"%     {var}  {shape}; units: {unit}.")
+    shape = "scalar per element" if func.out_size == 1 else f"{func.out_size}-by-N"
+    call_args = "".join(", " + a for a, _ in func.args)
+    lines += [
+        "%",
+        "%   Outputs:",
+        f"%     out  {shape}; units: {unit}.",
+        "%",
+        "%   Errors: ricemath:algebras:<kind name> with the error detail text.",
+        "%",
+        f"%   {COPYRIGHT}",
+        f"  out = ricemath_algebras_call('{func.name}'{call_args});",
+        "end",
+        "",
+    ]
     return "\n".join(lines)
 
 
-def version_wrapper():
-    return "\n".join(["function out = version()",
-                      "%VERSION Version of the ricemath-algebras library as text.",
-                      "%   out = ricemath.algebras.version()",
-                      "%", "%   Inputs: none.", "%   Outputs:", "%     out  char row vector.",
-                      "%   Errors: none.", "%", "%   " + COPYRIGHT,
-                      "  out = ricemath_algebras_call('version');", "end", ""])
+def version_wrapper() -> str:
+    """Return the text of the wrapper of `version`."""
+    return "\n".join(
+        [
+            "function out = version()",
+            "%VERSION Version of the ricemath-algebras library as text.",
+            "%   out = ricemath.algebras.version()",
+            "%",
+            "%   Inputs: none.",
+            "%   Outputs:",
+            "%     out  char row vector.",
+            "%   Errors: none.",
+            "%",
+            f"%   {COPYRIGHT}",
+            "  out = ricemath_algebras_call('version');",
+            "end",
+            "",
+        ]
+    )
 
 
-def build():
-    text = HEADER.read_text(encoding="utf-8")
-    bound, skipped = parse(text)
-    files = {OUT / "ricemath_algebras_mex_table.h": table(bound),
-             OUT / "miss_hit.cfg": "enable: false\n",
-             WRAP / "version.m": version_wrapper()}
+def build() -> tuple[dict[Path, str], list[str], list[tuple[str, str]]]:
+    """Return the generated files, the bound names and the skipped functions."""
+    bound, skipped = parse(HEADER.read_text(encoding="utf-8"))
+    files = {
+        OUT / "ricemath_algebras_mex_table.h": table(bound),
+        OUT / "miss_hit.cfg": "enable: false\n",
+        WRAP / "version.m": version_wrapper(),
+    }
     for func in bound:
-        files[WRAP / (func["name"] + ".m")] = wrapper(func)
-    return files, ["version"] + [f["name"] for f in bound], skipped
+        files[WRAP / (func.name + ".m")] = wrapper(func)
+    return files, ["version"] + [f.name for f in bound], skipped
 
 
-def main(argv):
+def check(files: dict[Path, str]) -> int:
+    """Compare the files in memory with the disk; print a diff and return 1 on a difference."""
+    bad: list[str] = []
+    for path, text in sorted(files.items()):
+        have = path.read_text(encoding="utf-8") if path.exists() else ""
+        if have != text:
+            diff = difflib.unified_diff(
+                have.splitlines(), text.splitlines(), str(path), "generated", lineterm=""
+            )
+            bad.extend(diff)
+    bad.extend(f"stale file: {p}" for p in OUT.rglob("*") if p.is_file() and p not in files)
+    if bad:
+        print("\n".join(bad))
+        return 1
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    """Run the command line."""
     files, names, skipped = build()
     if "--list" in argv:
         print("\n".join(names))
     elif "--list-skipped" in argv:
-        print("\n".join("%s: %s" % s for s in skipped))
+        print("\n".join(f"{n}: {why}" for n, why in skipped))
     elif "--check" in argv:
-        bad = []
-        for path, text in sorted(files.items()):
-            have = path.read_text(encoding="utf-8") if path.exists() else ""
-            if have != text:
-                bad.extend(difflib.unified_diff(have.splitlines(), text.splitlines(), str(path), "generated", lineterm=""))
-        stale = [p for p in OUT.rglob("*") if p.is_file() and p not in files]
-        bad.extend("stale file: %s" % p for p in stale)
-        if bad:
-            print("\n".join(bad))
-            return 1
+        return check(files)
     else:
         for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
