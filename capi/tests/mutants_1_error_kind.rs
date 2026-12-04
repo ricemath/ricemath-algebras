@@ -56,6 +56,22 @@ fn unknown_kinds_are_named_unknown() {
     assert_eq!(rm_algebras_error_kind(256), 0);
 }
 
+// Given every low byte and signed position bits, when decoded, then only the low byte selects the name.
+#[test]
+fn every_low_byte_ignores_all_high_bits() {
+    for kind in 0..=255 {
+        let expected = KINDS
+            .iter()
+            .find_map(|(number, _, text)| (*number == kind).then_some(*text))
+            .unwrap_or("unknown");
+        for high in [0, 256, 65_536, i32::MIN, i32::MAX & !255] {
+            let code = high | kind;
+            assert_eq!(rm_algebras_error_kind(code), kind);
+            assert_eq!(name(code), expected);
+        }
+    }
+}
+
 fn dirty_detail() -> RmAlgebrasErrorDetail {
     RmAlgebrasErrorDetail {
         code: -1,
