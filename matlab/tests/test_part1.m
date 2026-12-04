@@ -1,9 +1,9 @@
 function test_part1()
-%TEST_PART1 Octave tests of the MEX gateway and the wrappers, part 1.
-%   Run by run_tests.m through test(). The expected values are exact results (powers of two
-%   and small integers), so their IEEE bits equal the bits of a Rust run of the crate.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway and the wrappers, part 1.
+    %   Run by run_tests.m through test(). The expected values are exact results (powers of two
+    %   and small integers), so their IEEE bits equal the bits of a Rust run of the crate.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
@@ -41,6 +41,15 @@ end
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.dual_sqrt([1; 2; 3])
 
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.dual_sqrt([1 + 2i; 1])
+
+%!error id=ricemath:algebras:invalid_input ricemath.algebras.dual_sqrt(sparse([4; 1]))
+
+%!error id=ricemath:algebras:no_value ricemath.algebras.dual_sqrt([-1; 1])
+
+%!test
+%! % Empty inputs retain their shape, and single precision inputs become double.
+%! assert(size(ricemath.algebras.dual_sqrt(zeros(2, 0))), [2, 0]);
+%! assert(ricemath.algebras.dual_sqrt(single([4; 1])), [2; 0.25]);
 
 %!test
 %! % The version equals the version of Cargo.toml.
