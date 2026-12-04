@@ -1008,6 +1008,30 @@ mod tests {
         assert!(args.iter().flatten().all(|v| v.abs() < 1.0e300));
     }
 
+    // Given real and non-real generated rows, when fixture selects mul, then it skips the real signature.
+    #[test]
+    fn fixture_skips_real_signature() {
+        let (gammas, args) = fixture("mul").unwrap();
+        assert!(!gammas.is_empty());
+        let sig = Signature::new(&gammas).unwrap();
+        assert_eq!(args.first().unwrap().len(), sig.dim());
+    }
+
+    // Given the detail's exact text capacities, when a fault is copied, then the final bytes are NUL.
+    #[test]
+    fn detail_text_uses_full_capacity_and_preserves_utf8() {
+        let fault = Fault { code: 1, field: "abcdefghijklmnopqrstuvwxyz0123456789", reason: Box::leak("é".repeat(70).into_boxed_str()) };
+        let detail = fault.detail();
+        assert_eq!(text(&detail.field), "abcdefghijklmnopqrstuvwxyz01234");
+        assert_eq!(detail.field.last(), Some(&0));
+        assert_eq!(text(&detail.reason), "é".repeat(63));
+        assert_eq!(detail.reason.get(126..), Some([0, 0].as_slice()));
+        let exact = Fault { code: 1, field: "abcdefghijklmnopqrstuvwxyz01234", reason: Box::leak("x".repeat(127).into_boxed_str()) }.detail();
+        assert_eq!(text(&exact.field).len(), 31);
+        assert_eq!(text(&exact.reason), "x".repeat(127));
+        assert_eq!(exact.reason.last(), Some(&0));
+    }
+
     #[test]
     fn exp_matrix_fixture_bits_and_errors() {
         for (name, f, core) in new_unary_functions() {
