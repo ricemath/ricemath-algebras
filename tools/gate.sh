@@ -40,7 +40,7 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 uses_pattern='(^|[[:space:]-])uses:'
-pinned_pattern='^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[[:xdigit:]]{40} # [^[:space:]].*$'
+pinned_pattern='^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[-A-Za-z0-9_./]+)?@[[:xdigit:]]{40} # [^[:space:]].*$'
 for workflow in .github/workflows/*.yml; do
   [ -f "$workflow" ] || continue
   while IFS= read -r line || [[ -n "$line" ]]; do

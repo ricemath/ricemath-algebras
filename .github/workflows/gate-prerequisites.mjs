@@ -108,7 +108,7 @@ test('unpinned workflow action fails', () => {
 for (const [name, workflow] of [
   ['no workflow folder', undefined],
   ['pinned workflow action', 'steps:\n  - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n'],
-  ['pinned action subpath', 'steps:\n  - uses: owner/repo/path@0123456789ABCDEF0123456789ABCDEF0123456789 # v1\n'],
+  ['pinned action subpath', 'steps:\n  - uses: owner/repo/path@0123456789ABCDEF0123456789ABCDEF01234567 # v1\n'],
 ]) {
   test(`${name} passes workflow check`, () => {
     const result = runGate({ allowComponents: true, workflow });
