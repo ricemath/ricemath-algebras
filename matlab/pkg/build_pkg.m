@@ -32,7 +32,7 @@ function tarball = build_pkg(out_dir, mex_file)
         error('build_pkg:list', 'gen_mex.py --list failed');
     end
     names = strsplit(strtrim(text), "\n");
-    listing = strjoin(strcat('  ricemath.algebras.', names(2:end)), "\n");
+    listing = strjoin(strcat('  ricemath.algebras.', names), "\n");
     heading = 'ricemath-algebras >> Cayley-Dickson algebras';
     index = sprintf('%s\nAlgebra functions\n%s\n', heading, listing);
     fid = fopen(fullfile(stage, 'INDEX'), 'w');

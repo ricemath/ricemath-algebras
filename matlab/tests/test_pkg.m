@@ -49,4 +49,5 @@ end
 %!            shell_quote(code), ' 2>&1'];
 %! [status, output] = system(command);
 %! assert(status == 0, '%s', output);
-%! assert(exist(fullfile(root, 'prefix', 'ricemath-algebras-0.1.0'), 'dir'), 0);
+%! package = ['ricemath-algebras-', version{1}];
+%! assert(exist(fullfile(root, 'prefix', package), 'dir'), 0);
