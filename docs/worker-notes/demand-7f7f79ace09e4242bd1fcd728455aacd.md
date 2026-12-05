@@ -7,3 +7,4 @@ Package installs and loads in a child Octave process without changing parent pat
 Document tests pass all four cases, including line-numbered mismatch detection. Checking the remaining package-test assertion while the gate passes Rust and proceeds through language checks.
 Initial gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target; corrected package assertion because successful uninstall removes its local list file.
 Both focused test files now pass with default Octave warnings; all miss_hit checks pass. Package INDEX includes version as well as every numeric function; uninstall check derives the version from DESCRIPTION. Gate rerun continues with writable cache.
+Gate passed Rust and Go lint/race tests with the writable cache; cross-builds are running. Final MATLAB files total under 200 lines and all miss_hit checks pass.
