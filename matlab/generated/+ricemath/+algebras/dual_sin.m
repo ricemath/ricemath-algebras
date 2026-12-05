@@ -1,4 +1,4 @@
-function out = dual_sin(x)
+function [out, varargout] = dual_sin(x)
 %DUAL_SIN Dual `sin`: two coefficients of the value and its seeded derivative; lengths must be 2.
 %   out = ricemath.algebras.dual_sin(x)
 %
@@ -8,8 +8,8 @@ function out = dual_sin(x)
 %   Outputs:
 %     out  2-by-N; units: as in the C library comment.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('dual_sin', x);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('dual_sin', x);
 end

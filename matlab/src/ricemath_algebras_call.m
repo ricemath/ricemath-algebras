@@ -1,10 +1,10 @@
-function out = ricemath_algebras_call(name, varargin)
+function [out, err] = ricemath_algebras_call(name, varargin)
     % RICEMATH_ALGEBRAS_CALL Call the MEX gateway of ricemath.algebras.
     %   out = ricemath_algebras_call(name, input1, input2, ...)
     %
     %   Inputs: name is a function name or 'version'; every other input is a real numeric or
     %   logical array and is converted to double (the crate has no single precision forms).
-    %   Outputs: the result of the gateway (see ricemath_algebras_mex).
+    %   Outputs: out is the result; [out, err] returns C errors as a struct (out empty).
     %   Errors: ricemath:algebras:invalid_input for an input that is not real; the gateway
     %   throws ricemath:algebras:<kind name> for a status of the C library.
     %
@@ -16,5 +16,8 @@ function out = ricemath_algebras_call(name, varargin)
         end
         args{k} = double(args{k});
     end
-    out = ricemath_algebras_mex(name, args{:});
+    [out, err] = ricemath_algebras_mex(name, args{:});
+    if nargout < 2 && ~isempty(err)
+        error(['ricemath:algebras:', err.kind_name], '%s', err.message);
+    end
 end

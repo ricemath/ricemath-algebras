@@ -1,4 +1,4 @@
-function out = sinh(sig, x1)
+function [out, varargout] = sinh(sig, x1)
 %SINH Element hyperbolic sine (dimensionless); trailing output slots stay intact.
 %   out = ricemath.algebras.sinh(sig, x1)
 %
@@ -9,8 +9,8 @@ function out = sinh(sig, x1)
 %   Outputs:
 %     out  column vector of 2^numel(sig) coefficients.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('sinh', sig, x1);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('sinh', sig, x1);
 end

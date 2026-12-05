@@ -1,4 +1,4 @@
-function out = ln(sig, x1)
+function [out, varargout] = ln(sig, x1)
 %LN Principal element logarithm (dimensionless); trailing output slots stay intact.
 %   out = ricemath.algebras.ln(sig, x1)
 %
@@ -9,8 +9,8 @@ function out = ln(sig, x1)
 %   Outputs:
 %     out  column vector of 2^numel(sig) coefficients.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('ln', sig, x1);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('ln', sig, x1);
 end

@@ -1,4 +1,4 @@
-function out = split_from_polar(rho, phi)
+function [out, varargout] = split_from_polar(rho, phi)
 %SPLIT_FROM_POLAR Split-complex number (unitless) from polar `rho` and `phi`; out holds exactly two doubles.
 %   out = ricemath.algebras.split_from_polar(rho, phi)
 %
@@ -9,8 +9,8 @@ function out = split_from_polar(rho, phi)
 %   Outputs:
 %     out  2-by-N; units: unitless.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('split_from_polar', rho, phi);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('split_from_polar', rho, phi);
 end
