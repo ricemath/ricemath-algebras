@@ -7,6 +7,9 @@ end
 
 %!test
 %! % Given build_pkg, pkg install -local and pkg load work from a temporary prefix.
+%! old_path = path();
+%! path_cleanup = onCleanup(@() path(old_path));
+%! addpath(fullfile(pwd(), 'matlab', 'pkg'));
 %! mex_file = which('ricemath_algebras_mex');
 %! assert(~isempty(mex_file));
 %! root = tempname();
