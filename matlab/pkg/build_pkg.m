@@ -39,5 +39,4 @@ function tarball = build_pkg(out_dir, mex_file)
     tar(fullfile(out_dir, tar_name), name, out_dir);
     gzip(fullfile(out_dir, tar_name), out_dir);
     delete(fullfile(out_dir, tar_name));
-    [~, ~] = movefile(fullfile(out_dir, [tar_name, '.gz']), tarball);
 end
