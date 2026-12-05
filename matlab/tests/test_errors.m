@@ -45,7 +45,8 @@ end
 %!          @() ricemath.algebras.powf(-1, [1; 0], NaN), ...
 %!          @() ricemath.algebras.dual_powf([1; 0], Inf)};
 %! fields = {'a', 'p', 'p'};
-%! reasons = {'the length must be the dimension of the signature', 'must be finite', 'must be finite'};
+%! reasons = {'the length must be the dimension of the signature', ...
+%!            'must be finite', 'must be finite'};
 %! codes = [769, 1281, 769];
 %! for k = 1:numel(calls)
 %!   [out, err] = calls{k}();
