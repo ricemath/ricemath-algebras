@@ -11,14 +11,13 @@ export function fromBits(text: string): number[] {
 }
 export function toBits(values: number[]): string {
   const view = new DataView(new ArrayBuffer(8));
-  return values.length === 0
-    ? "-"
-    : values
-        .map((value): string => {
-          view.setFloat64(0, value);
-          return view.getBigUint64(0).toString(16).padStart(16, "0");
-        })
-        .join(",");
+  if (values.length === 0) return "-";
+  return values
+    .map((value): string => {
+      view.setFloat64(0, value);
+      return view.getBigUint64(0).toString(16).padStart(16, "0");
+    })
+    .join(",");
 }
 export async function fixtures(kind: string): Promise<string[][]> {
   const folder = ["exact", "values", "values_f32"].includes(kind) ? "fixtures" : "data";
