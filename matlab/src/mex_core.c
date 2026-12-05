@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <math.h>
+
 #include <mex.h>
 
 #include "ricemath_algebras.h"
@@ -25,6 +27,37 @@ typedef struct RmEntry {
     size_t out_size;
     RmShim call;
 } RmEntry;
+
+#define RM_MAX_SIG 6U
+#define RM_MAX_VEC 3U
+#define RM_ZD_START 64U
+#define RM_OUT_ELEM 0
+#define RM_OUT_MAT 1
+#define RM_OUT_ONE 2
+#define RM_OUT_PAIR 3
+#define RM_OUT_ZD 4
+
+/* Slice call: a signature, up to three real vectors and up to two scalars (indices too). */
+typedef struct RmSliceIn {
+    const int8_t *sig;
+    size_t sig_len;
+    const double *v[RM_MAX_VEC];
+    size_t v_len[RM_MAX_VEC];
+    double s[2];
+} RmSliceIn;
+typedef struct RmSliceOut {
+    double *out;
+    int8_t (*zd)[6];
+    size_t cap;
+    size_t count;
+} RmSliceOut;
+typedef int32_t (*RmSliceShim)(const RmSliceIn *in, RmSliceOut *res, RmAlgebrasErrorDetail *detail);
+typedef struct RmSliceEntry {
+    const char *name;
+    const char *kinds;
+    int out_kind;
+    RmSliceShim call;
+} RmSliceEntry;
 
 #include "ricemath_algebras_mex_table.h"
 
@@ -136,11 +169,147 @@ static void run(const RmEntry *ent, const mxArray *const args[], mxArray *plhs[]
     }
 }
 
+static const RmSliceEntry *find_slice(const char *name)
+{
+    for (size_t i = 0; i < RM_SLICE_LEN; ++i) {
+        if (strcmp(rm_slice_table[i].name, name) == 0) {
+            return &rm_slice_table[i];
+        }
+    }
+    return NULL;
+}
+
+/* A slice argument is a real full double vector; an empty one gets a valid pointer. */
+static const double *slice_data(const mxArray *arr, size_t *len)
+{
+    static const double none[1] = {0.0};
+    if (!mxIsDouble(arr) || mxIsComplex(arr) || mxIsSparse(arr) || mxGetNumberOfDimensions(arr) != 2U ||
+        (mxGetM(arr) > 1U && mxGetN(arr) > 1U)) {
+        fail("invalid_input", "a slice input must be a real vector");
+        return none;
+    }
+    *len = mxGetNumberOfElements(arr);
+    return *len == 0U ? none : mxGetPr(arr);
+}
+
+static double scalar_value(const mxArray *arr, char kind)
+{
+    size_t len = 0U;
+    const double *data = slice_data(arr, &len);
+    const double value = len == 1U ? data[0] : -1.0;
+    if (len != 1U || !isfinite(value) || (kind == 'i' && (value < 0.0 || value > 1.0e9 || value != floor(value)))) {
+        fail("invalid_input", "a scalar input must be one finite number (an index: a whole number)");
+    }
+    return value;
+}
+
+static void read_sig(const mxArray *arr, int8_t sig[RM_MAX_SIG], RmSliceIn *in)
+{
+    size_t len = 0U;
+    const double *data = slice_data(arr, &len);
+    if (len > RM_MAX_SIG) {
+        fail("invalid_input", "a signature has at most six gammas");
+        return;
+    }
+    for (size_t k = 0; k < len; ++k) {
+        if (data[k] != -1.0 && data[k] != 0.0 && data[k] != 1.0) {
+            fail("invalid_input", "a gamma must be -1, 0 or 1");
+            return;
+        }
+        sig[k] = (int8_t)data[k];
+    }
+    in->sig = sig;
+    in->sig_len = len;
+}
+
+static void read_slice_args(const RmSliceEntry *ent, const mxArray *const args[], int8_t sig[RM_MAX_SIG],
+                            RmSliceIn *in)
+{
+    size_t nvec = 0U;
+    size_t nsca = 0U;
+    read_sig(args[0], sig, in);
+    for (size_t k = 0; ent->kinds[k] != '\0'; ++k) {
+        if (ent->kinds[k] == 'v') {
+            in->v[nvec] = slice_data(args[k + 1U], &in->v_len[nvec]);
+            nvec += 1U;
+        } else {
+            in->s[nsca] = scalar_value(args[k + 1U], ent->kinds[k]);
+            ++nsca;
+        }
+    }
+}
+
+/* The writable length of a double output buffer, by the length rule of docs/c-api.md. */
+static size_t buffer_len(int kind, size_t sig_len)
+{
+    const size_t dim = (size_t)1U << sig_len;
+    if (kind == RM_OUT_ELEM) {
+        return dim;
+    }
+    if (kind == RM_OUT_MAT) {
+        return dim * dim;
+    }
+    return kind == RM_OUT_PAIR ? 2U : 1U;
+}
+
+/* Two-term zero divisors: a caller buffer that grows once from the count the C library reports. */
+static void run_zero_divisors(const RmSliceEntry *ent, const RmSliceIn *in, mxArray *plhs[])
+{
+    RmAlgebrasErrorDetail detail;
+    RmSliceOut res = {NULL, NULL, RM_ZD_START, 0U};
+    (void)memset(&detail, 0, sizeof detail);
+    res.zd = mxCalloc(res.cap, 6U);
+    int32_t code = ent->call(in, &res, &detail);
+    if (code == 0 && res.count > res.cap) {
+        mxFree(res.zd);
+        res.cap = res.count;
+        res.zd = mxCalloc(res.cap, 6U);
+        code = ent->call(in, &res, &detail);
+    }
+    if (code != 0) {
+        mxFree(res.zd);
+        fail_code(code, &detail);
+        return;
+    }
+    plhs[0] = mxCreateDoubleMatrix((mwSize)(res.count * 6U), 1, mxREAL);
+    double *out = mxGetPr(plhs[0]);
+    for (size_t e = 0; e < res.count; ++e) {
+        for (size_t c = 0; c < 6U; ++c) {
+            out[e * 6U + c] = (double)res.zd[e][c];
+        }
+    }
+    mxFree(res.zd);
+}
+
+static void run_slice(const RmSliceEntry *ent, const mxArray *const args[], mxArray *plhs[])
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    RmSliceIn in;
+    (void)memset(&in, 0, sizeof in);
+    read_slice_args(ent, args, sig, &in);
+    if (ent->out_kind == RM_OUT_ZD) {
+        run_zero_divisors(ent, &in, plhs);
+        return;
+    }
+    RmSliceOut res = {NULL, NULL, buffer_len(ent->out_kind, in.sig_len), 0U};
+    plhs[0] = mxCreateDoubleMatrix((mwSize)(ent->out_kind == RM_OUT_ONE ? 1U : res.cap), 1, mxREAL);
+    res.out = mxGetPr(plhs[0]);
+    RmAlgebrasErrorDetail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t code = ent->call(&in, &res, &detail);
+    if (code != 0) {
+        fail_code(code, &detail);
+    }
+}
+
 static void list_functions(mxArray *plhs[])
 {
-    plhs[0] = mxCreateCellMatrix(1, RM_TABLE_LEN);
+    plhs[0] = mxCreateCellMatrix(1, RM_TABLE_LEN + RM_SLICE_LEN);
     for (size_t i = 0; i < RM_TABLE_LEN; ++i) {
         mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_table[i].name));
+    }
+    for (size_t i = 0; i < RM_SLICE_LEN; ++i) {
+        mxSetCell(plhs[0], (mwIndex)(RM_TABLE_LEN + i), mxCreateString(rm_slice_table[i].name));
     }
 }
 
@@ -161,7 +330,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         list_functions(plhs);
     } else {
         const RmEntry *ent = find_entry(name);
-        if (ent == NULL) {
+        const RmSliceEntry *sl = find_slice(name);
+        if (sl != NULL) {
+            if ((size_t)nrhs != strlen(sl->kinds) + 2U) {
+                fail("invalid_input", "wrong number of inputs");
+            } else {
+                run_slice(sl, &prhs[1], plhs);
+            }
+        } else if (ent == NULL) {
             fail("invalid_input", "unknown function name");
         } else if ((size_t)nrhs - 1U != ent->nargs) {
             fail("invalid_input", "wrong number of inputs");
