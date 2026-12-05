@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
 export function fromBits(text: string): number[] {
   if (text === "-") return [];
   const view = new DataView(new ArrayBuffer(8));
@@ -10,7 +9,6 @@ export function fromBits(text: string): number[] {
     return view.getFloat64(0);
   });
 }
-
 export function toBits(values: number[]): string {
   const view = new DataView(new ArrayBuffer(8));
   return values.length === 0
@@ -22,7 +20,6 @@ export function toBits(values: number[]): string {
         })
         .join(",");
 }
-
 export async function fixtures(kind: string): Promise<string[][]> {
   const folder = ["exact", "values", "values_f32"].includes(kind) ? "fixtures" : "data";
   const text = await readFile(
@@ -36,7 +33,6 @@ export async function fixtures(kind: string): Promise<string[][]> {
     )
     .map((line): string[] => line.split("\t"));
 }
-
 export async function results(path: string): Promise<string[][]> {
   const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
   const end = lines.pop();
