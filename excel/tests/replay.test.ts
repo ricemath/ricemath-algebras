@@ -11,24 +11,25 @@ const required =
   );
 type Argument = number | number[][];
 const bound = functions as Record<string, (...args: Argument[]) => number | number[][]>;
-function argumentsFor(name: string, fixture: string[]): Argument[] {
-  const [, , signature = "", args = ""] = fixture;
-  const parameters: Argument[] =
-    args === "-"
-      ? []
-      : args.split("|").map((arg): Argument => [arg === "-" ? [] : arg.split(";").map(Number)]);
-  if (!name.startsWith("dual_") && signature !== "-") {
-    const gamma = signature.split(":")[1] ?? "";
-    parameters.unshift([gamma === "" ? [] : gamma.split(",").map(Number)]);
+function argumentsFor(name: string, wire: string): Argument[] {
+  const slots = fromBits(wire);
+  if (name.startsWith("dual_")) {
+    return name === "dual_powf" ? [[slots.slice(0, -1)], slots.at(-1) ?? NaN] : [[slots]];
   }
-  if (name === "basis_product" || name === "dual_powf") {
-    for (let i = 1; i < parameters.length; i += 1) {
-      const value = parameters[i];
-      assert.ok(Array.isArray(value));
-      parameters[i] = value.flat()[0] ?? NaN;
-    }
+  const parameters: Argument[] = [[slots.splice(1, slots[0])]];
+  slots.shift();
+  if (name === "basis_product") return [...parameters, ...slots];
+  const count = ["mul", "div_right", "div_left", "commutator"].includes(name)
+    ? 2
+    : ["associator", "moufang_left", "moufang_right", "moufang_middle"].includes(name)
+      ? 3
+      : 1;
+  for (let i = 1; i < count; i += 1) {
+    const length = slots.shift();
+    assert.ok(length !== undefined);
+    parameters.push([slots.splice(0, length)]);
   }
-  return parameters;
+  return [...parameters, [slots]];
 }
 await test("Given part two, when exports are inspected, then all 26 bindings exist", (): void => {
   for (const name of required) assert.equal(typeof bound[name], "function", name);
@@ -44,7 +45,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
   const seen = new Set<string>();
   let replayed = 0;
   for (const row of await results(path)) {
-    const [, kind = "", , name = "", id = "", , want = "", status = ""] = row;
+    const [, kind = "", , name = "", id = "", wire = "", want = "", status = ""] = row;
     if (!sources.has(kind)) sources.set(kind, await fixtures(kind));
     const fixture = sources.get(kind)?.shift();
     assert.ok(fixture, `${kind}: missing fixture`);
@@ -55,7 +56,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
       skipped.set(name, (skipped.get(name) ?? 0) + 1);
       continue;
     }
-    const parameters = argumentsFor(name, fixture);
+    const parameters = argumentsFor(name, wire);
     const expected = fromBits(want);
     const at = `${kind} ${name} ${id}`;
     if (status === "0") {
@@ -67,11 +68,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
           at,
         );
       }
-      assert.equal(
-        toBits(typeof got === "number" ? [got] : got.flat()),
-        toBits(fromBits(want)),
-        at,
-      );
+      assert.equal(toBits(typeof got === "number" ? [got] : got.flat()), toBits(expected), at);
     } else {
       const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
       assert.throws(

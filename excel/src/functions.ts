@@ -75,6 +75,8 @@ export function norm(sig: number[][], a: number[][]): number {
   return call((): number => engine().f64.cdNorm(sig.flat(), a.flat()));
 }
 
+type Range = number[][];
+
 function column(values: readonly number[]): number[][] {
   return values.map((value): number[] => [value]);
 }
@@ -82,7 +84,7 @@ function column(values: readonly number[]): number[][] {
 function dualRow(value: { readonly value: number; readonly derivative: number }): number[][] {
   return [[value.value, value.derivative]];
 }
-/** Compute the two-sided inverse.
+/** Compute the two-sided inverse of an element with nonzero norm.
  * @customfunction INVERSE
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
  * @param a Finite coordinates, exactly dimension entries, read row by row.
@@ -129,12 +131,7 @@ export function commutator(sig: number[][], a: number[][], b: number[][]): numbe
  * @param c Finite coordinates, exactly dimension entries, read row by row.
  * @returns Column of dimension coefficients. Product of input units.
  */
-export function associator(
-  sig: number[][],
-  a: number[][],
-  b: number[][],
-  c: number[][],
-): number[][] {
+export function associator(sig: Range, a: Range, b: Range, c: Range): number[][] {
   return call(() =>
     column(engine().f64.divisionAssociator(sig.flat(), a.flat(), b.flat(), c.flat())),
   );
@@ -147,12 +144,7 @@ export function associator(
  * @param z Finite coordinates, exactly dimension entries, read row by row.
  * @returns Column of dimension coefficients. Input x units times y units times squared z units.
  */
-export function moufang_left(
-  sig: number[][],
-  x: number[][],
-  y: number[][],
-  z: number[][],
-): number[][] {
+export function moufang_left(sig: Range, x: Range, y: Range, z: Range): number[][] {
   return call(() =>
     column(engine().f64.divisionMoufangLeft(sig.flat(), x.flat(), y.flat(), z.flat())),
   );
@@ -165,12 +157,7 @@ export function moufang_left(
  * @param z Finite coordinates, exactly dimension entries, read row by row.
  * @returns Column of dimension coefficients. Input x units times y units times squared z units.
  */
-export function moufang_right(
-  sig: number[][],
-  x: number[][],
-  y: number[][],
-  z: number[][],
-): number[][] {
+export function moufang_right(sig: Range, x: Range, y: Range, z: Range): number[][] {
   return call(() =>
     column(engine().f64.divisionMoufangRight(sig.flat(), x.flat(), y.flat(), z.flat())),
   );
@@ -183,12 +170,7 @@ export function moufang_right(
  * @param z Finite coordinates, exactly dimension entries, read row by row.
  * @returns Column of dimension coefficients. Input x units times y units times squared z units.
  */
-export function moufang_middle(
-  sig: number[][],
-  x: number[][],
-  y: number[][],
-  z: number[][],
-): number[][] {
+export function moufang_middle(sig: Range, x: Range, y: Range, z: Range): number[][] {
   return call(() =>
     column(engine().f64.divisionMoufangMiddle(sig.flat(), x.flat(), y.flat(), z.flat())),
   );
