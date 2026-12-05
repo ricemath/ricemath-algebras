@@ -8,3 +8,4 @@ Document tests pass all four cases, including line-numbered mismatch detection. 
 Initial gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target; corrected package assertion because successful uninstall removes its local list file.
 Both focused test files now pass with default Octave warnings; all miss_hit checks pass. Package INDEX includes version as well as every numeric function; uninstall check derives the version from DESCRIPTION. Gate rerun continues with writable cache.
 Gate passed Rust and Go lint/race tests with the writable cache; cross-builds are running. Final MATLAB files total under 200 lines and all miss_hit checks pass.
+Full Octave suite passed: 6 files, zero failures, 3952 replay rows and 55 functions, 23.42 seconds. Focused timings: docs 4/4 in 0.098 seconds; package 1/1 in 1.027 seconds. README diff against dependency head contains only the MATLAB bullet and its separator.
