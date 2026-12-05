@@ -326,7 +326,7 @@ export function dual_ln_1p(x: number[][]): number[][] {
 /** Compute a principal real power.
  * @customfunction POWF
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row. Domain of ln, including for p = 0.
+ * @param a Finite dimensionless coefficients, exactly dimension entries, read row by row. Domain of ln, including for p = 0.
  * @param p Finite dimensionless exponent.
  * @returns Dimensionless coefficient column.
  */
@@ -336,7 +336,7 @@ export function powf(sig: number[][], a: number[][], p: number): number[][] {
 /** Compute the algebra sin.
  * @customfunction SIN
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row.
+ * @param a Finite dimensionless coefficients, exactly dimension entries, read row by row.
  * @returns Dimensionless coefficient column.
  */
 export function sin(sig: number[][], a: number[][]): number[][] {
@@ -345,7 +345,7 @@ export function sin(sig: number[][], a: number[][]): number[][] {
 /** Compute the algebra cos.
  * @customfunction COS
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row.
+ * @param a Finite dimensionless coefficients, exactly dimension entries, read row by row.
  * @returns Dimensionless coefficient column.
  */
 export function cos(sig: number[][], a: number[][]): number[][] {
@@ -354,7 +354,7 @@ export function cos(sig: number[][], a: number[][]): number[][] {
 /** Compute the algebra sinh.
  * @customfunction SINH
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row.
+ * @param a Finite dimensionless coefficients, exactly dimension entries, read row by row.
  * @returns Dimensionless coefficient column.
  */
 export function sinh(sig: number[][], a: number[][]): number[][] {
@@ -363,7 +363,7 @@ export function sinh(sig: number[][], a: number[][]): number[][] {
 /** Compute the algebra cosh.
  * @customfunction COSH
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row.
+ * @param a Finite dimensionless coefficients, exactly dimension entries, read row by row.
  * @returns Dimensionless coefficient column.
  */
 export function cosh(sig: number[][], a: number[][]): number[][] {
@@ -372,7 +372,7 @@ export function cosh(sig: number[][], a: number[][]): number[][] {
 /** Form the matrix of left multiplication.
  * @customfunction LEFT_MUL_MATRIX
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row.
+ * @param a Finite coefficients in input units, exactly dimension entries, read row by row.
  * @returns Column of row-major matrix entries, in the units of a.
  */
 export function left_mul_matrix(sig: number[][], a: number[][]): number[][] {
@@ -381,7 +381,7 @@ export function left_mul_matrix(sig: number[][], a: number[][]): number[][] {
 /** Form the matrix of right multiplication.
  * @customfunction RIGHT_MUL_MATRIX
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row.
+ * @param a Finite coefficients in input units, exactly dimension entries, read row by row.
  * @returns Column of row-major matrix entries, in the units of a.
  */
 export function right_mul_matrix(sig: number[][], a: number[][]): number[][] {
@@ -389,8 +389,8 @@ export function right_mul_matrix(sig: number[][], a: number[][]): number[][] {
 }
 /** Compute the seven-dimensional cross product.
  * @customfunction CROSS7
- * @param u Seven finite coordinates in octonion basis order, read row by row.
- * @param v Seven finite coordinates in octonion basis order, read row by row.
+ * @param u Seven finite coordinates in input units and octonion basis order, read row by row.
+ * @param v Seven finite coordinates in input units and octonion basis order, read row by row.
  * @returns Coefficient column, in the product of input units.
  */
 export function cross7(u: number[][], v: number[][]): number[][] {
@@ -414,8 +414,8 @@ export function two_term_zero_divisors(sig: number[][], capacity: number): numbe
 /** Test whether nonzero elements multiply to zero.
  * @customfunction IS_ZERO_DIVISOR_PAIR
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
- * @param a Finite coefficients, exactly dimension entries, read row by row.
- * @param b Finite coefficients, exactly dimension entries, read row by row.
+ * @param a Finite coefficients in input units, exactly dimension entries, read row by row.
+ * @param b Finite coefficients in input units, exactly dimension entries, read row by row.
  * @returns Dimensionless TRUE or FALSE.
  */
 export function is_zero_divisor_pair(sig: number[][], a: number[][], b: number[][]): boolean {
