@@ -26,7 +26,7 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-APACHE'), stage);
     gen = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
     quoted_gen = [char(39), strrep(gen, char(39), ...
-                  [char(39), char(34), char(39), char(34), char(39)]), char(39)];
+                                   [char(39), char(34), char(39), char(34), char(39)]), char(39)];
     [status, text] = system(['python3 -I ', quoted_gen, ' --list']);
     if status ~= 0
         error('build_pkg:list', 'gen_mex.py --list failed');
