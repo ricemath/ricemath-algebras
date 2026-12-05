@@ -405,7 +405,8 @@ export function cross7(u: number[][], v: number[][]): number[][] {
 export function two_term_zero_divisors(sig: number[][], capacity: number): number[][] {
   return call(() => {
     const result = engine().f64.twoTermZeroDivisors(
-      sig.flat(), index(capacity, "capacity", 2796203),
+      sig.flat(),
+      index(capacity, "capacity", 2796203),
     );
     return [[result.total, ...result.pairs.flatMap(({ i, j, s, k, l, t }) => [i, j, s, k, l, t])]];
   });
