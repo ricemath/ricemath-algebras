@@ -92,4 +92,31 @@ await test("Given registration map, when inspected, then every metadata id maps 
     assert.equal(fn, functions[id.toLowerCase() as keyof typeof functions]);
   }
   assert.equal(callbacks.length, 1);
+  const associated: string[] = [];
+  const codes: string[] = [];
+  const bytes = readFileSync(
+    process.env.RICEMATH_ALGEBRAS_WASM ?? join(root, "target/wasm/ricemath_algebras_wasm.wasm"),
+  );
+  Object.assign(globalThis, {
+    fetch: (): Promise<Response> => Promise.resolve(new Response(new Uint8Array(bytes).buffer)),
+    CustomFunctions: {
+      associate: (id: string): void => {
+        associated.push(id);
+      },
+      ErrorCode: { invalidNumber: "num", notAvailable: "na", invalidValue: "value" },
+      Error: class extends Error {
+        constructor(code: string, message: string) {
+          super(message);
+          codes.push(code);
+        }
+      },
+    },
+  });
+  await callbacks[0]?.();
+  assert.deepEqual(associated.sort(), Object.keys(registrations).sort());
+  assert.equal(functions.norm([[-1]], [[3, 4]]), 25);
+  assert.throws((): void => {
+    functions.norm([[-1]], [[NaN, 0]]);
+  });
+  assert.deepEqual(codes, ["num"]);
 });
