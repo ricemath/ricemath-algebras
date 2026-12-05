@@ -22,7 +22,7 @@ function compareOutput(text: string, output: string): void {
   const lines = expected.content.split("\n");
   const actual = output.split("\n");
   for (let i = 0; i < Math.max(lines.length, actual.length); i++) {
-    assert.equal(actual[i], lines[i], `docs/excel.md line ${expected.line + i}`);
+    assert.equal(actual[i], lines[i], `docs/excel.md line ${String(expected.line + i)}`);
   }
 }
 
@@ -49,7 +49,7 @@ await test("Given a changed output line, when compared, then the document line i
       (): void => {
         compareOutput(document, changed.join("\n"));
       },
-      new RegExp(`docs/excel\\.md line ${expected.line + i}\\b`),
+      new RegExp(`docs/excel\\.md line ${String(expected.line + i)}\\b`),
     );
   }
   assert.throws((): void => {
