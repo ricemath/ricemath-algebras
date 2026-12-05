@@ -42,14 +42,7 @@ for (const name of "split_polar to_null_basis from_null_basis split_sqrt split_s
   ]);
 }
 cases.push(
-  [
-    "split_from_polar",
-    "splitFromPolar",
-    [
-      [2, 0.5],
-      [0, -0],
-    ],
-  ],
+  ["split_from_polar", "splitFromPolar", [2, 0].map((rho): Argument[] => [rho, -0])],
   [
     "cross7",
     "cross7",
@@ -69,10 +62,7 @@ cases.push(
   [
     "two_term_zero_divisors",
     "twoTermZeroDivisors",
-    [
-      [[[-1, -1, -1, -1]], 0],
-      [[[-1, -1, -1, -1]], 2],
-    ],
+    [0, 2].map((capacity): Argument[] => [[[-1, -1, -1, -1]], capacity]),
   ],
 );
 await test("Given part three, when exports are inspected, then all 25 bindings exist", (): void => {
