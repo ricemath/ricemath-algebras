@@ -237,7 +237,7 @@ def wrapper(func: Func) -> str:
     unit = unit_found.group(1) if unit_found else "as in the C library comment"
     first = func.doc.rstrip(".")
     lines = [
-        f"function out = {func.name}({args})",
+        f"function [out, varargout] = {func.name}({args})",
         f"%{func.name.upper()} {first[0].upper() + first[1:]}.",
         f"%   out = ricemath.algebras.{func.name}({args})",
         "%",
@@ -253,10 +253,10 @@ def wrapper(func: Func) -> str:
         "%   Outputs:",
         f"%     out  {shape}; units: {unit}.",
         "%",
-        "%   Errors: ricemath:algebras:<kind name> with the error detail text.",
+        "%   Errors: one output throws; [out, err] returns C error details or empty err.",
         "%",
         f"%   {COPYRIGHT}",
-        f"  out = ricemath_algebras_call('{func.name}'{call_args});",
+        f"  [out, varargout{{1:nargout - 1}}] = ricemath_algebras_call('{func.name}'{call_args});",
         "end",
         "",
     ]
@@ -269,7 +269,7 @@ def slice_wrapper(func: SliceFunc) -> str:
     args = ", ".join(names)
     first = func.doc.rstrip(".")
     lines = [
-        f"function out = {func.name}({args})",
+        f"function [out, varargout] = {func.name}({args})",
         f"%{func.name.upper()} {first[0].upper() + first[1:]}.",
         f"%   out = ricemath.algebras.{func.name}({args})",
         "%",
@@ -291,10 +291,10 @@ def slice_wrapper(func: SliceFunc) -> str:
         "%   Outputs:",
         f"%     out  {shape}.",
         "%",
-        "%   Errors: ricemath:algebras:<kind name> with the error detail text.",
+        "%   Errors: one output throws; [out, err] returns C error details or empty err.",
         "%",
         f"%   {COPYRIGHT}",
-        f"  out = ricemath_algebras_call('{func.name}', {args});",
+        f"  [out, varargout{{1:nargout - 1}}] = ricemath_algebras_call('{func.name}', {args});",
         "end",
         "",
     ]

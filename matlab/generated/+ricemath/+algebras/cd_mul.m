@@ -1,4 +1,4 @@
-function out = cd_mul(sig, x1, x2)
+function [out, varargout] = cd_mul(sig, x1, x2)
 %CD_MUL The product `a b` (unitless) of two elements.
 %   out = ricemath.algebras.cd_mul(sig, x1, x2)
 %
@@ -10,8 +10,8 @@ function out = cd_mul(sig, x1, x2)
 %   Outputs:
 %     out  column vector of 2^numel(sig) coefficients.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('cd_mul', sig, x1, x2);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('cd_mul', sig, x1, x2);
 end

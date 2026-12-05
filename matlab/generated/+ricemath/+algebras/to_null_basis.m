@@ -1,4 +1,4 @@
-function out = to_null_basis(z)
+function [out, varargout] = to_null_basis(z)
 %TO_NULL_BASIS Null-basis coordinates (unitless) of `z`; `z` and out hold exactly two doubles.
 %   out = ricemath.algebras.to_null_basis(z)
 %
@@ -8,8 +8,8 @@ function out = to_null_basis(z)
 %   Outputs:
 %     out  2-by-N; units: unitless.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('to_null_basis', z);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('to_null_basis', z);
 end
