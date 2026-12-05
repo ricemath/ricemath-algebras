@@ -13,6 +13,27 @@ const required =
 type Argument = number | number[][];
 const bound = functions as Record<string, (...args: Argument[]) => number | number[][]>;
 
+function argumentsFor(name: string, fixture: string[]): Argument[] {
+  const [, , signature = "", args = ""] = fixture;
+  const parameters: Argument[] =
+    args === "-"
+      ? []
+      : args.split("|").map((arg): Argument => [arg === "-" ? [] : arg.split(";").map(Number)]);
+  if (!name.startsWith("dual_") && signature !== "-") {
+    const gamma = signature.split(":")[1] ?? "";
+    parameters.unshift([gamma === "" ? [] : gamma.split(",").map(Number)]);
+  }
+  if (name === "basis_product" || name === "dual_powf") {
+    const first = 1;
+    for (let i = first; i < parameters.length; i += 1) {
+      const value = parameters[i];
+      assert.ok(Array.isArray(value));
+      parameters[i] = value.flat()[0] ?? NaN;
+    }
+  }
+  return parameters;
+}
+
 await test("Given part two, when exports are inspected, then all 26 bindings exist", (): void => {
   for (const name of required) assert.equal(typeof bound[name], "function", name);
 });
@@ -39,31 +60,19 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
       skipped.set(name, (skipped.get(name) ?? 0) + 1);
       continue;
     }
-    const [, , signature = "", args = ""] = fixture;
-    const parameters: Argument[] =
-      args === "-"
-        ? []
-        : args.split("|").map((arg): Argument => [arg === "-" ? [] : arg.split(";").map(Number)]);
-    if (!name.startsWith("dual_") && signature !== "-") {
-      const gamma = signature.split(":")[1] ?? "";
-      parameters.unshift([gamma === "" ? [] : gamma.split(",").map(Number)]);
-    }
-    if (name === "basis_product" || name === "dual_powf") {
-      const first = 1;
-      for (let i = first; i < parameters.length; i += 1) {
-        const value = parameters[i];
-        assert.ok(Array.isArray(value));
-        parameters[i] = value.flat()[0] ?? NaN;
-      }
-    }
+    const parameters = argumentsFor(name, fixture);
     // Decode native inputs too: '-' must remain an empty list, never a hex number.
     assert.ok(fromBits(wire).length > 0);
     const at = `${kind} ${name} ${id}`;
     if (status === "0") {
       const got = fn(...parameters);
-      assert.equal(toBits(typeof got === "number" ? [got] : got.flat()), want, at);
+      assert.equal(
+        toBits(typeof got === "number" ? [got] : got.flat()),
+        toBits(fromBits(want)),
+        at,
+      );
     } else {
-      const code = status === "1" || status === "2" ? "#NUM!" : "#VALUE!";
+      const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
       assert.throws(
         (): unknown => fn(...parameters),
         (error: unknown): boolean => error instanceof Error && error.message.startsWith(`${code}:`),
@@ -76,6 +85,6 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
   for (const rows of sources.values()) assert.equal(rows.length, 0);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `${name}: no replay rows`);
   t.diagnostic(
-    `${replayed} bound rows replayed; unbound: ${JSON.stringify(Object.fromEntries(skipped))}`,
+    `${String(replayed)} bound rows replayed; unbound: ${JSON.stringify(Object.fromEntries(skipped))}`,
   );
 });

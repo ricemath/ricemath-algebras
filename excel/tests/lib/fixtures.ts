@@ -40,7 +40,7 @@ export async function fixtures(kind: string): Promise<string[][]> {
 export async function results(path: string): Promise<string[][]> {
   const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
   const end = lines.pop();
-  assert.equal(end, `END ${lines.length}`);
+  assert.equal(end, `END ${String(lines.length)}`);
   return lines.map((line): string[] => {
     const fields = line.split("\t");
     assert.equal(fields.length, 9);
