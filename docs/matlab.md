@@ -168,5 +168,10 @@ fprintf('error: empty=%d kind=%s status=%d\n', isempty(out), err.kind_name, err.
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-PLACEHOLDER
+quaternion product: -60 12 30 24
+dual sqrt: 2 0.25
+quaternion exp: 0.540302305868 0.841470984808 0 0
+quaternion norm: 30
+octonions commute: 0
+error: empty=1 kind=no_value status=2
 ```
