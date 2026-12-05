@@ -93,6 +93,6 @@ end
 %! assert(ricemath.algebras.left_mul_matrix([], 2), 2);
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_mul([-1], [1, 2, 3], [1, 2])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_conj([-1], [1, 2, 3])
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.division_associator([-1], [1, 2], [1, 2], [1])
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.is_zero_divisor_pair([0], [1, 0], [1, 0, 0])
+%!error id=ricemath:algebras:invalid_input ricemath.algebras.division_associator([-1],[1,2],[1,2],[1])
+%!error id=ricemath:algebras:invalid_input ricemath.algebras.is_zero_divisor_pair([0],[1,0],[1,0,0])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_commutative([2])
