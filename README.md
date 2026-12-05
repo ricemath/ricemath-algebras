@@ -150,6 +150,8 @@ The unpublished `capi/` library provides 55 numeric and property functions plus 
 
 The unpublished `python/ricemath_algebras` package uses standard-library `ctypes` to call the C library. No wheel is published. See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 
+- MATLAB and Octave: the functions `ricemath.algebras.*` call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The records in [spec/](spec/) cite R. D. Schafer, *An Introduction to Nonassociative Algebras*, and J. C. Baez, *The Octonions*, *Bulletin of the AMS* (2002).
