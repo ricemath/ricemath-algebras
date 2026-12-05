@@ -49,6 +49,7 @@ function test_replay()
     assert(isequal(sort(unique(seen)), sort(names)), 'a bound function has no replay row');
     assert(differences == 0, 'Rust fixture replay differs');
 end
+
 function name = wrapper_name(number, name)
     % The fixture names omit the module prefixes on the elementary element calls.
     if any(number == [1, 2, 11])
@@ -57,6 +58,7 @@ function name = wrapper_name(number, name)
         name = ['division_', name];
     end
 end
+
 function values = decode_hex(text)
     % A dash is an absent list, including the result list of an error.
     values = [];
@@ -64,6 +66,7 @@ function values = decode_hex(text)
         values = hex2num(char(strsplit(text, ',')));
     end
 end
+
 function args = wrapper_args(number, slots)
     % Undo the Rust wire lengths, keeping the public wrapper's vector arguments.
     args = {};
@@ -92,6 +95,7 @@ function args = wrapper_args(number, slots)
         args{end + 1} = slots;
     end
 end
+
 function same = matches_row(number, out, err, fields)
     % Compare binary64 encodings, including signed zero and NaN payloads.
     status = 0;
@@ -109,6 +113,7 @@ function same = matches_row(number, out, err, fields)
     same = status == str2double(fields{8}) && strcmp(field, fields{9}) && ...
            isequal(typecast(out(:), 'uint64'), typecast(expected(:), 'uint64'));
 end
+
 %!test
 %! % Given native results, every R line matches and END and function coverage agree.
 %! test_replay();

@@ -3,7 +3,7 @@
 //! Stdout: one `R` line per row (tab separated: `R`, type, function number, function, case,
 //! arguments, results, status, detail field), then `END <count>`. Numbers are 16 hex digits of
 //! `to_bits`, with `,` between them (`-` for none). The Node replay calls the module with the same
-//! arguments and compares the lines. Native f64 outcomes include `BadCall`; typed fixture
+//! arguments and compares the lines. Pass `--c-api` for the separate C-compatible stream. Native f64 outcomes include `BadCall`; typed fixture
 //! error columns are checked by the existing native fixture tests. Invalid rows fail the run.
 use core::fmt::Write as _;
 use std::io::Write as _;
@@ -142,7 +142,7 @@ fn c_result(
     let params: &[&[&str]] = match function {
         0 => &[&["gammas"], &[], &["i"], &["j"]],
         8..=10 => &[&["sig", "gammas"], &[], &["x"], &[], &["y"], &[], &["z"]],
-        12..=27 => &[&["x"], &[], &["out"], &[], &["p"]],
+        12..=27 => &[&["x"], &[], &["p"]],
         30 => &[&["sig", "gammas"], &[], &["a"], &[], &["p"]],
         37 => &[&["u"], &["v"]],
         45..=50 => &[&["z", "p"]],
