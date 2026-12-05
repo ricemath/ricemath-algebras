@@ -78,6 +78,7 @@ function functionsJson(check = false) {
 }
 // Validate the manifest XML subset without a dependency or external entities.
 function xml(text) {
+  if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(text)) fail("Malformed XML entity");
   const stack = [],
     elements = [];
   let end = 0,
@@ -88,9 +89,12 @@ function xml(text) {
     end = token.index + token[0].length;
     const tag = token[0];
     if (tag.startsWith("<!--") || tag.startsWith("<?")) continue;
-    const match = /^<(\/)?([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"<]*")*)\s*(\/?)>$/.exec(tag);
+    const match =
+      /^<(\/)?([A-Za-z_][\w:.-]*)((?:\s+[A-Za-z_][\w:.-]*\s*=\s*"[^"<]*")*)\s*(\/?)>$/.exec(tag);
     if (!match) fail(`Malformed XML: ${tag}`);
     const [, closing, name, attrs, empty] = match;
+    const keys = [...attrs.matchAll(/([\w:.-]+)\s*=/g)].map((m) => m[1]);
+    if (new Set(keys).size !== keys.length) fail("Duplicate XML attribute");
     if (closing) {
       if (attrs.trim() || empty || stack.pop() !== name) fail(`Malformed XML closing ${name}`);
     } else {
@@ -118,11 +122,12 @@ function checkManifest() {
     (e) => e.name === "bt:String" && e.attrs.includes('id="Functions.Namespace"'),
   );
   if (!namespace?.attrs.includes('DefaultValue="ALGEBRAS"')) fail("Invalid ALGEBRAS namespace");
-  const urls = elements.flatMap((e) =>
-    [...e.attrs.matchAll(/(?:DefaultValue|Default|SourceLocation)="(https:[^"]+)"/g)].map(
-      (m) => m[1],
-    ),
-  );
+  const urls = elements
+    .filter(
+      (e) =>
+        e.name === "bt:Url" || (e.name === "SourceLocation" && e.attrs.includes("DefaultValue=")),
+    )
+    .map((e) => /DefaultValue="([^"]+)"/.exec(e.attrs)?.[1] ?? fail("Missing resource URL"));
   for (const url of urls) {
     const parsed = new URL(url),
       path = parsed.pathname.slice(1);
