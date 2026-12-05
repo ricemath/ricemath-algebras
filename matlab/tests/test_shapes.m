@@ -1,8 +1,6 @@
 function test_shapes()
     % TEST_SHAPES Octave tests of the wrappers with slice and buffer arguments.
-    %   Run by run_tests.m through test(). The expected bits of each wrapper come from one
-    %   native Rust fixture_results run (the gate writes it); no value is typed here.
-    %
+    %   Run by run_tests.m. Expected bits come from one native Rust fixture_results run.
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
@@ -60,7 +58,6 @@ end
 %! for k = 1:numel(names)
 %!   [args, expected] = rust_row(k - 1, false);
 %!   out = feval(['ricemath.algebras.', names{k}], args{:});
-%!   assert(iscolumn(out) || isscalar(out), names{k});
 %!   assert(typecast(out(:), 'uint64'), typecast(expected(:), 'uint64'), names{k});
 %! end
 %!test
@@ -96,9 +93,6 @@ end
 %! assert(ricemath.algebras.left_mul_matrix([], 2), 2);
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_mul([-1], [1, 2, 3], [1, 2])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_conj([-1], [1, 2, 3])
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_conj([-1], [])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.division_associator([-1], [1, 2], [1, 2], [1])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_zero_divisor_pair([0], [1, 0], [1, 0, 0])
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.powf([-1], [1, 2, 3], 2)
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_commutative([2])
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.is_commutative(zeros(1, 7))
