@@ -1,4 +1,4 @@
-function out = basis_product(sig, x1, x2)
+function [out, varargout] = basis_product(sig, x1, x2)
 %BASIS_PRODUCT The sign (-1 or 1, unitless) and the index (unitless) of the basis product `e_i e_j` of the signature of `gammas_len` gamma values.
 %   out = ricemath.algebras.basis_product(sig, x1, x2)
 %
@@ -10,8 +10,8 @@ function out = basis_product(sig, x1, x2)
 %   Outputs:
 %     out  column vector [sign; index].
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('basis_product', sig, x1, x2);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('basis_product', sig, x1, x2);
 end

@@ -3,11 +3,13 @@
 //! Stdout: one `R` line per row (tab separated: `R`, type, function number, function, case,
 //! arguments, results, status, detail field), then `END <count>`. Numbers are 16 hex digits of
 //! `to_bits`, with `,` between them (`-` for none). The Node replay calls the module with the same
-//! arguments and compares the lines. Native f64 outcomes include `BadCall`; typed fixture
+//! arguments and compares the lines. Pass `--c-api` for the separate C-compatible stream. Native f64 outcomes include `BadCall`; typed fixture
 //! error columns are checked by the existing native fixture tests. Invalid rows fail the run.
 use core::fmt::Write as _;
 use std::io::Write as _;
 
+use ricemath_algebras::{Error, Signature, cd, division, exp_log, matrix};
+use ricemath_algebras_capi as capi;
 use ricemath_algebras_wasm::{FUNCTION_NAMES, Fault, call};
 
 const FILES: [(&str, &str); 11] = [
@@ -128,8 +130,131 @@ fn hex(values: &[f64]) -> String {
     text
 }
 
+/// C-compatible slice calls bypass the wasm wire validation and use C argument positions.
+/// Fixed-size calls already use the same core functions; only their positions need remapping.
+fn c_result(
+    function: u32,
+    sig: &str,
+    args: &str,
+    slots: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(i32, String), String> {
+    let params: &[&[&str]] = match function {
+        0 => &[&["gammas"], &[], &["i"], &["j"]],
+        8..=10 => &[&["sig", "gammas"], &[], &["x"], &[], &["y"], &[], &["z"]],
+        12..=27 => &[&["x"], &[], &["p"]],
+        30 => &[&["sig", "gammas"], &[], &["a"], &[], &["p"]],
+        37 => &[&["u"], &["v"]],
+        45..=50 => &[&["z", "p"]],
+        51..=52 | 54 => &[&["q", "m"]],
+        53 => &[&["rho"], &["phi"]],
+        _ => &[&["sig", "gammas"], &[], &["a"], &[], &["b"], &[], &["c"]],
+    };
+    let result = if matches!(function, 1..=11 | 28..=36 | 39) {
+        let gammas = sig
+            .split_once(':')
+            .map_or("", |(_, g)| g)
+            .split(',')
+            .filter(|g| !g.is_empty())
+            .map(|g| g.parse::<i8>().map_err(|e| e.to_string()))
+            .collect::<Result<Vec<_>, _>>()?;
+        let values = args
+            .split('|')
+            .map(numbers)
+            .collect::<Result<Vec<_>, _>>()?;
+        c_slice(function, &gammas, &values, out).map_err(|e| capi::fault_of(&e, params))
+    } else {
+        match call(function, slots, out) {
+            Ok(()) => Ok(()),
+            Err(Fault::Core(fault)) => {
+                let d = fault.detail();
+                let field = detail_text(&d.field);
+                let mut code = d.code;
+                if code & 255 == 1 {
+                    code = 1 + params
+                        .iter()
+                        .position(|names| names.contains(&field.as_str()))
+                        .map_or(0, |n| i32::try_from(n + 1).unwrap_or(0) * 256);
+                }
+                return Ok((code, if field.is_empty() { "-".into() } else { field }));
+            }
+            Err(Fault::BadCall(reason)) => return Err(reason.into()),
+        }
+    };
+    match result {
+        Ok(()) => Ok((0, "-".into())),
+        Err(fault) => {
+            out.clear();
+            let d = fault.detail();
+            let field = detail_text(&d.field);
+            Ok((d.code, if field.is_empty() { "-".into() } else { field }))
+        }
+    }
+}
+
+fn detail_text(bytes: &[core::ffi::c_char]) -> String {
+    bytes
+        .iter()
+        .map(|c| char::from(c.to_ne_bytes().first().copied().unwrap_or(0)))
+        .take_while(|&c| c != '\0')
+        .collect()
+}
+
+/// Replay slice inputs through the core without imposing the wire layer's length checks.
+fn c_slice(
+    function: u32,
+    gammas: &[i8],
+    args: &[Vec<f64>],
+    out: &mut Vec<f64>,
+) -> Result<(), Error> {
+    let sig = Signature::new(gammas)?;
+    let a = args.first().map_or(&[][..], Vec::as_slice);
+    let b = args.get(1).map_or(&[][..], Vec::as_slice);
+    let c = args.get(2).map_or(&[][..], Vec::as_slice);
+    out.resize(
+        if matches!(function, 35 | 36) {
+            sig.dim() * sig.dim()
+        } else {
+            sig.dim()
+        },
+        0.0,
+    );
+    match function {
+        1 => cd::mul(&sig, a, b, out),
+        2 => cd::conj(&sig, a, out),
+        3 => division::inverse(&sig, a, out),
+        4 => division::div_right(&sig, a, b, out),
+        5 => division::div_left(&sig, a, b, out),
+        6 => division::commutator(&sig, a, b, out),
+        7 => division::associator(&sig, a, b, c, out),
+        8 => division::moufang_left(&sig, a, b, c, out),
+        9 => division::moufang_right(&sig, a, b, c, out),
+        10 => division::moufang_middle(&sig, a, b, c, out),
+        11 => cd::norm(&sig, a).map(|v| {
+            out.clear();
+            out.push(v);
+        }),
+        28 => exp_log::exp(&sig, a, out),
+        29 => exp_log::ln(&sig, a, out),
+        30 => exp_log::powf(&sig, a, b.first().copied().unwrap_or(f64::NAN), out),
+        31 => exp_log::sin(&sig, a, out),
+        32 => exp_log::cos(&sig, a, out),
+        33 => exp_log::sinh(&sig, a, out),
+        34 => exp_log::cosh(&sig, a, out),
+        35 => matrix::left_mul_matrix(&sig, a, out),
+        36 => matrix::right_mul_matrix(&sig, a, out),
+        39 => matrix::is_zero_divisor_pair(&sig, a, b).map(|v| {
+            out.clear();
+            out.push(f64::from(v));
+        }),
+        _ => Err(Error::NoValue {
+            reason: "unknown slice function",
+        }),
+    }
+}
+
 /// One row: the `R` line, or a failure text.
-fn row(kind: &str, line: &str) -> Result<String, String> {
+fn row(kind: &str, line: &str, c_api: bool) -> Result<String, String> {
     let f: Vec<&str> = line.split('\t').collect();
     let (&name, &case, &sig, &args, &_error) = (
         f.first().ok_or("no function")?,
@@ -142,26 +267,30 @@ fn row(kind: &str, line: &str) -> Result<String, String> {
     let function = function_number(name).ok_or(format!("{at}: unknown function"))?;
     let slots = wire(function, sig, args).map_err(|e| format!("{at}: {e}"))?;
     let mut out = Vec::new();
-    let (status, field) = match call(function, &slots, &mut out) {
-        Ok(()) => (0, "-".to_string()),
-        Err(Fault::BadCall(_)) => (100, "-".to_string()),
-        Err(Fault::Core(fault)) => {
-            let d = fault.detail();
-            let bytes: Vec<u8> = d
-                .field
-                .iter()
-                .map(|c| c.to_ne_bytes().first().copied().unwrap_or(0))
-                .take_while(|&b| b != 0)
-                .collect();
-            let field = String::from_utf8_lossy(&bytes).into_owned();
-            (
-                d.code,
-                if field.is_empty() {
-                    "-".to_string()
-                } else {
-                    field
-                },
-            )
+    let (status, field) = if c_api {
+        c_result(function, sig, args, &slots, &mut out)?
+    } else {
+        match call(function, &slots, &mut out) {
+            Ok(()) => (0, "-".to_string()),
+            Err(Fault::BadCall(_)) => (100, "-".to_string()),
+            Err(Fault::Core(fault)) => {
+                let d = fault.detail();
+                let bytes: Vec<u8> = d
+                    .field
+                    .iter()
+                    .map(|c| c.to_ne_bytes().first().copied().unwrap_or(0))
+                    .take_while(|&b| b != 0)
+                    .collect();
+                let field = String::from_utf8_lossy(&bytes).into_owned();
+                (
+                    d.code,
+                    if field.is_empty() {
+                        "-".to_string()
+                    } else {
+                        field
+                    },
+                )
+            }
         }
     };
     Ok(format!(
@@ -172,6 +301,7 @@ fn row(kind: &str, line: &str) -> Result<String, String> {
 }
 
 fn main() -> std::process::ExitCode {
+    let c_api = std::env::args().any(|arg| arg == "--c-api");
     let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
     let mut count = 0_usize;
     let mut failures = 0_usize;
@@ -180,7 +310,7 @@ fn main() -> std::process::ExitCode {
             .lines()
             .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
         {
-            match row(kind, line) {
+            match row(kind, line, c_api) {
                 Ok(r) => {
                     let _ = writeln!(stdout, "{r}");
                     count += 1;

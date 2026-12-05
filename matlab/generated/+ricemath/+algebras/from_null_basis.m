@@ -1,4 +1,4 @@
-function out = from_null_basis(p)
+function [out, varargout] = from_null_basis(p)
 %FROM_NULL_BASIS Split-complex number (unitless) of null-basis coordinates `p`; `p` and out hold exactly two doubles.
 %   out = ricemath.algebras.from_null_basis(p)
 %
@@ -8,8 +8,8 @@ function out = from_null_basis(p)
 %   Outputs:
 %     out  2-by-N; units: unitless.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('from_null_basis', p);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('from_null_basis', p);
 end

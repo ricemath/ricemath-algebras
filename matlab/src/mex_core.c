@@ -68,12 +68,42 @@ static void fail(const char *kind, const char *text)
     mexErrMsgIdAndTxt(id, "%s", text);
 }
 
-static void fail_code(int32_t code, const RmAlgebrasErrorDetail *detail)
+static void fail_code(int32_t code, const RmAlgebrasErrorDetail *detail,
+                      int nlhs, mxArray *plhs[])
 {
-    char text[200];
-    (void)snprintf(text, sizeof text, "%s%s%s", detail->field, detail->field[0] != '\0' ? ": " : "",
-                   detail->reason);
-    fail(rm_algebras_error_kind_name(code), text);
+    char text[256];
+    const char *kind = rm_algebras_error_kind_name(code);
+    if (rm_algebras_error_kind(code) == RM_ALGEBRAS_INVALID_INPUT) {
+        (void)snprintf(text, sizeof text, "invalid input %s: %s", detail->field, detail->reason);
+    } else {
+        (void)snprintf(text, sizeof text, "%s: %s",
+                       rm_algebras_error_kind(code) == RM_ALGEBRAS_NO_VALUE ? "no value" : kind,
+                       detail->reason);
+    }
+    if (nlhs < 2) {
+        fail(kind, text);
+        return;
+    }
+    const char *fields[] = {"status", "kind_name", "message", "field", "reason", "set"};
+    mxDestroyArray(plhs[0]);
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    mxDestroyArray(plhs[1]);
+    plhs[1] = mxCreateStructMatrix(1, 1, 6, fields);
+    mxSetField(plhs[1], 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(plhs[1], 0, "kind_name", mxCreateString(kind));
+    mxSetField(plhs[1], 0, "message", mxCreateString(text));
+    mxSetField(plhs[1], 0, "field", mxCreateString(detail->field));
+    mxSetField(plhs[1], 0, "reason", mxCreateString(detail->reason));
+    mxSetField(plhs[1], 0, "set", mxCreateDoubleScalar((double)detail->set));
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const double values[] = {(double)detail->expected, (double)detail->found, (double)detail->index,
+                             detail->expected_value, detail->found_value};
+    for (unsigned int k = 0; k < 5U; ++k) {
+        if ((detail->set & (1U << k)) != 0U) {
+            (void)mxAddField(plhs[1], numbers[k]);
+            mxSetField(plhs[1], 0, numbers[k], mxCreateDoubleScalar(values[k]));
+        }
+    }
 }
 
 static const RmEntry *find_entry(const char *name)
@@ -144,7 +174,7 @@ static mxArray *make_output(const mxArray *driver, size_t driver_size, size_t ou
     return mxCreateNumericArray(out_nd, od, mxDOUBLE_CLASS, mxREAL);
 }
 
-static void run(const RmEntry *ent, const mxArray *const args[], mxArray *plhs[])
+static void run(const RmEntry *ent, const mxArray *const args[], int nlhs, mxArray *plhs[])
 {
     size_t counts[RM_MAX_ARGS];
     size_t driver = 0U;
@@ -164,7 +194,8 @@ static void run(const RmEntry *ent, const mxArray *const args[], mxArray *plhs[]
         (void)memset(&detail, 0, sizeof detail);
         const int32_t code = ent->call(in, &out[e * ent->out_size], &detail);
         if (code != 0) {
-            fail_code(code, &detail);
+            fail_code(code, &detail, nlhs, plhs);
+            return;
         }
     }
 }
@@ -197,7 +228,7 @@ static double scalar_value(const mxArray *arr, char kind)
     size_t len = 0U;
     const double *data = slice_data(arr, &len);
     const double value = len == 1U ? data[0] : -1.0;
-    if (len != 1U || !isfinite(value) || (kind == 'i' && (value < 0.0 || value > 1.0e9 || value != floor(value)))) {
+    if (len != 1U || (kind == 'i' && (!isfinite(value) || value < 0.0 || value > 1.0e9 || value != floor(value)))) {
         fail("invalid_input", "a scalar input must be one finite number (an index: a whole number)");
     }
     return value;
@@ -253,7 +284,7 @@ static size_t buffer_len(int kind, size_t sig_len)
 }
 
 /* Two-term zero divisors: a caller buffer that grows once from the count the C library reports. */
-static void run_zero_divisors(const RmSliceEntry *ent, const RmSliceIn *in, mxArray *plhs[])
+static void run_zero_divisors(const RmSliceEntry *ent, const RmSliceIn *in, int nlhs, mxArray *plhs[])
 {
     RmAlgebrasErrorDetail detail;
     RmSliceOut res = {NULL, NULL, RM_ZD_START, 0U};
@@ -268,7 +299,7 @@ static void run_zero_divisors(const RmSliceEntry *ent, const RmSliceIn *in, mxAr
     }
     if (code != 0) {
         mxFree(res.zd);
-        fail_code(code, &detail);
+        fail_code(code, &detail, nlhs, plhs);
         return;
     }
     plhs[0] = mxCreateDoubleMatrix((mwSize)(res.count * 6U), 1, mxREAL);
@@ -281,14 +312,14 @@ static void run_zero_divisors(const RmSliceEntry *ent, const RmSliceIn *in, mxAr
     mxFree(res.zd);
 }
 
-static void run_slice(const RmSliceEntry *ent, const mxArray *const args[], mxArray *plhs[])
+static void run_slice(const RmSliceEntry *ent, const mxArray *const args[], int nlhs, mxArray *plhs[])
 {
     int8_t sig[RM_MAX_SIG] = {0};
     RmSliceIn in;
     (void)memset(&in, 0, sizeof in);
     read_slice_args(ent, args, sig, &in);
     if (ent->out_kind == RM_OUT_ZD) {
-        run_zero_divisors(ent, &in, plhs);
+        run_zero_divisors(ent, &in, nlhs, plhs);
         return;
     }
     RmSliceOut res = {NULL, NULL, buffer_len(ent->out_kind, in.sig_len), 0U};
@@ -298,7 +329,8 @@ static void run_slice(const RmSliceEntry *ent, const mxArray *const args[], mxAr
     (void)memset(&detail, 0, sizeof detail);
     const int32_t code = ent->call(&in, &res, &detail);
     if (code != 0) {
-        fail_code(code, &detail);
+        fail_code(code, &detail, nlhs, plhs);
+        return;
     }
 }
 
@@ -316,9 +348,12 @@ static void list_functions(mxArray *plhs[])
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
-    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
+    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
         fail("invalid_input", "usage: ricemath_algebras_mex(name, inputs...)");
         return;
+    }
+    if (nlhs > 1) {
+        plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     if ((strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) && nrhs != 1) {
         fail("invalid_input", "utility commands take no inputs");
@@ -335,14 +370,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             if ((size_t)nrhs != strlen(sl->kinds) + 2U) {
                 fail("invalid_input", "wrong number of inputs");
             } else {
-                run_slice(sl, &prhs[1], plhs);
+                run_slice(sl, &prhs[1], nlhs, plhs);
             }
         } else if (ent == NULL) {
             fail("invalid_input", "unknown function name");
         } else if ((size_t)nrhs - 1U != ent->nargs) {
             fail("invalid_input", "wrong number of inputs");
         } else {
-            run(ent, &prhs[1], plhs);
+            run(ent, &prhs[1], nlhs, plhs);
         }
     }
 }
