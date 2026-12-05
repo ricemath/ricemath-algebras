@@ -195,7 +195,7 @@ static void run(const RmEntry *ent, const mxArray *const args[], int nlhs, mxArr
         const int32_t code = ent->call(in, &out[e * ent->out_size], &detail);
         if (code != 0) {
             fail_code(code, &detail, nlhs, plhs);
-        return;
+            return;
         }
     }
 }
