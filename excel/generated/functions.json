@@ -1,0 +1,1185 @@
+{
+  "functions": [
+    {
+      "id": "BASIS_PRODUCT",
+      "name": "BASIS_PRODUCT",
+      "description": "Multiply two basis elements.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i",
+          "description": "Dimensionless integer basis index, 0 through dimension minus one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimensionless integer basis index, 0 through dimension minus one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MUL",
+      "name": "MUL",
+      "description": "Multiply two algebra elements.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite algebra coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite algebra coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONJ",
+      "name": "CONJ",
+      "description": "Conjugate an algebra element.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite algebra coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORM",
+      "name": "NORM",
+      "description": "Compute the scalar quadratic norm.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite algebra coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INVERSE",
+      "name": "INVERSE",
+      "description": "Compute the two-sided inverse of an element with nonzero norm.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIV_RIGHT",
+      "name": "DIV_RIGHT",
+      "description": "Compute a times the inverse of b.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIV_LEFT",
+      "name": "DIV_LEFT",
+      "description": "Compute the inverse of b times a.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMMUTATOR",
+      "name": "COMMUTATOR",
+      "description": "Compute a b minus b a.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASSOCIATOR",
+      "name": "ASSOCIATOR",
+      "description": "Compute (a b) c minus a (b c).",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOUFANG_LEFT",
+      "name": "MOUFANG_LEFT",
+      "description": "Compute the left Moufang defect.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOUFANG_RIGHT",
+      "name": "MOUFANG_RIGHT",
+      "description": "Compute the right Moufang defect.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOUFANG_MIDDLE",
+      "name": "MOUFANG_MIDDLE",
+      "description": "Compute the middle Moufang defect.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXP",
+      "name": "EXP",
+      "description": "Compute the algebra exponential.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN",
+      "name": "LN",
+      "description": "Compute the principal algebra logarithm.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_SIN",
+      "name": "DUAL_SIN",
+      "description": "Sine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite [a,b], a in radians, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_COS",
+      "name": "DUAL_COS",
+      "description": "Cosine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite [a,b], a in radians, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_TAN",
+      "name": "DUAL_TAN",
+      "description": "Tangent with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite [a,b], a in radians, away from poles; b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_SINH",
+      "name": "DUAL_SINH",
+      "description": "Hyperbolic sine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_COSH",
+      "name": "DUAL_COSH",
+      "description": "Hyperbolic cosine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_TANH",
+      "name": "DUAL_TANH",
+      "description": "Hyperbolic tangent with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_ATAN",
+      "name": "DUAL_ATAN",
+      "description": "Inverse tangent with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_SQRT",
+      "name": "DUAL_SQRT",
+      "description": "Square root with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite [a,b], a > 0, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_POWF",
+      "name": "DUAL_POWF",
+      "description": "Real power with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite [a,b], a > 0, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Finite dimensionless real exponent.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_ASIN",
+      "name": "DUAL_ASIN",
+      "description": "Inverse sine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], |a| < 1, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_ACOS",
+      "name": "DUAL_ACOS",
+      "description": "Inverse cosine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], |a| < 1, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_ASINH",
+      "name": "DUAL_ASINH",
+      "description": "Inverse hyperbolic sine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_ACOSH",
+      "name": "DUAL_ACOSH",
+      "description": "Inverse hyperbolic cosine with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], a > 1, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_ATANH",
+      "name": "DUAL_ATANH",
+      "description": "Inverse hyperbolic tangent with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], |a| < 1, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_EXP_M1",
+      "name": "DUAL_EXP_M1",
+      "description": "Exponential minus one with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUAL_LN_1P",
+      "name": "DUAL_LN_1P",
+      "description": "Logarithm of one plus input with a forward derivative.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless [a,b], a > -1, b the tangent seed. Two entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWF",
+      "name": "POWF",
+      "description": "Compute a principal real power.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite dimensionless coefficients, exactly dimension entries, read row by row. Domain of ln, including for p = 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Finite dimensionless exponent.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIN",
+      "name": "SIN",
+      "description": "Compute the algebra sin.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite dimensionless coefficients, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COS",
+      "name": "COS",
+      "description": "Compute the algebra cos.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite dimensionless coefficients, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SINH",
+      "name": "SINH",
+      "description": "Compute the algebra sinh.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite dimensionless coefficients, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COSH",
+      "name": "COSH",
+      "description": "Compute the algebra cosh.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite dimensionless coefficients, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEFT_MUL_MATRIX",
+      "name": "LEFT_MUL_MATRIX",
+      "description": "Form the matrix of left multiplication.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coefficients in input units, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RIGHT_MUL_MATRIX",
+      "name": "RIGHT_MUL_MATRIX",
+      "description": "Form the matrix of right multiplication.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coefficients in input units, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSS7",
+      "name": "CROSS7",
+      "description": "Compute the seven-dimensional cross product.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Seven finite coordinates in input units and octonion basis order, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Seven finite coordinates in input units and octonion basis order, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_TERM_ZERO_DIVISORS",
+      "name": "TWO_TERM_ZERO_DIVISORS",
+      "description": "Enumerate two-term zero-divisor pairs.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "capacity",
+          "description": "Dimensionless integer from 0 through 2796202; zero counts only.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_ZERO_DIVISOR_PAIR",
+      "name": "IS_ZERO_DIVISOR_PAIR",
+      "description": "Test whether nonzero elements multiply to zero.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coefficients in input units, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coefficients in input units, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_COMMUTATIVE",
+      "name": "IS_COMMUTATIVE",
+      "description": "Test the commutative algebra identity.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_ASSOCIATIVE",
+      "name": "IS_ASSOCIATIVE",
+      "description": "Test the associative algebra identity.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_ALTERNATIVE",
+      "name": "IS_ALTERNATIVE",
+      "description": "Test the alternative algebra identity.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_FLEXIBLE",
+      "name": "IS_FLEXIBLE",
+      "description": "Test the flexible algebra identity.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_COMPOSITION",
+      "name": "IS_COMPOSITION",
+      "description": "Test the composition algebra identity.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPLIT_POLAR",
+      "name": "SPLIT_POLAR",
+      "description": "Convert to hyperbolic polar coordinates.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Finite [z0,z1], z0 > |z1|, same units. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TO_NULL_BASIS",
+      "name": "TO_NULL_BASIS",
+      "description": "Convert to the null basis.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Two finite coefficients with the same units. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROM_NULL_BASIS",
+      "name": "FROM_NULL_BASIS",
+      "description": "Convert from the null basis.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Two finite null-basis coefficients with the same units. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPLIT_SQRT",
+      "name": "SPLIT_SQRT",
+      "description": "Compute the principal split-complex square root.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Finite [z0,z1], z0 >= |z1|. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPLIT_SIN",
+      "name": "SPLIT_SIN",
+      "description": "Compute the split-complex sine.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Two finite angles in radians. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPLIT_COS",
+      "name": "SPLIT_COS",
+      "description": "Compute the split-complex cosine.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Two finite angles in radians. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPLIT_QUATERNION_TO_MATRIX",
+      "name": "SPLIT_QUATERNION_TO_MATRIX",
+      "description": "Convert a split-quaternion to a matrix.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Four finite coefficients [q0,q1,q2,q3]; no prescribed units. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPLIT_QUATERNION_FROM_MATRIX",
+      "name": "SPLIT_QUATERNION_FROM_MATRIX",
+      "description": "Convert a matrix to a split-quaternion.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Four finite row-major 2 by 2 matrix entries; no prescribed units. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPLIT_QUATERNION_KIND",
+      "name": "SPLIT_QUATERNION_KIND",
+      "description": "Classify the vector part of a split-quaternion.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Four finite coefficients [q0,q1,q2,q3]; no prescribed units. Read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPLIT_FROM_POLAR",
+      "name": "SPLIT_FROM_POLAR",
+      "description": "Reconstruct split-complex coefficients.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Finite radius >= 0, in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Finite dimensionless rapidity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
