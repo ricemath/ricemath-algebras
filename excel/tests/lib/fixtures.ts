@@ -13,18 +13,28 @@ export function fromBits(text: string): number[] {
 
 export function toBits(values: number[]): string {
   const view = new DataView(new ArrayBuffer(8));
-  return values.length === 0 ? "-" : values.map((value): string => {
-    view.setFloat64(0, value);
-    return view.getBigUint64(0).toString(16).padStart(16, "0");
-  }).join(",");
+  return values.length === 0
+    ? "-"
+    : values
+        .map((value): string => {
+          view.setFloat64(0, value);
+          return view.getBigUint64(0).toString(16).padStart(16, "0");
+        })
+        .join(",");
 }
 
 export async function fixtures(kind: string): Promise<string[][]> {
   const folder = ["exact", "values", "values_f32"].includes(kind) ? "fixtures" : "data";
-  const text = await readFile(new URL(`../../../tests/${folder}/${kind}.tsv`, import.meta.url), "utf8");
-  return text.split(/\r?\n/).filter((line): boolean =>
-    line !== "" && !line.startsWith("#") && !line.startsWith("function\t")
-  ).map((line): string[] => line.split("\t"));
+  const text = await readFile(
+    new URL(`../../../tests/${folder}/${kind}.tsv`, import.meta.url),
+    "utf8",
+  );
+  return text
+    .split(/\r?\n/)
+    .filter(
+      (line): boolean => line !== "" && !line.startsWith("#") && !line.startsWith("function\t"),
+    )
+    .map((line): string[] => line.split("\t"));
 }
 
 export async function results(path: string): Promise<string[][]> {

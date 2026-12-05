@@ -6,7 +6,10 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { fixtures, fromBits, results, toBits } from "./lib/fixtures.ts";
 
-const required = "inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1 dual_ln_1p exp ln".split(" ");
+const required =
+  "inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1 dual_ln_1p exp ln".split(
+    " ",
+  );
 type Argument = number | number[][];
 const bound = functions as Record<string, (...args: Argument[]) => number | number[][]>;
 
@@ -32,11 +35,15 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
     assert.equal(fixture[0], name);
     assert.equal(fixture[1], id);
     const fn = bound[name];
-    if (!fn) { skipped.set(name, (skipped.get(name) ?? 0) + 1); continue; }
+    if (!fn) {
+      skipped.set(name, (skipped.get(name) ?? 0) + 1);
+      continue;
+    }
     const [, , signature = "", args = ""] = fixture;
-    const parameters: Argument[] = args === "-" ? [] : args.split("|").map((arg): Argument =>
-      [arg === "-" ? [] : arg.split(";").map(Number)]
-    );
+    const parameters: Argument[] =
+      args === "-"
+        ? []
+        : args.split("|").map((arg): Argument => [arg === "-" ? [] : arg.split(";").map(Number)]);
     if (!name.startsWith("dual_") && signature !== "-") {
       const gamma = signature.split(":")[1] ?? "";
       parameters.unshift([gamma === "" ? [] : gamma.split(",").map(Number)]);
@@ -57,13 +64,18 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
       assert.equal(toBits(typeof got === "number" ? [got] : got.flat()), want, at);
     } else {
       const code = status === "1" || status === "2" ? "#NUM!" : "#VALUE!";
-      assert.throws((): unknown => fn(...parameters), (error: unknown): boolean =>
-        error instanceof Error && error.message.startsWith(`${code}:`), at);
+      assert.throws(
+        (): unknown => fn(...parameters),
+        (error: unknown): boolean => error instanceof Error && error.message.startsWith(`${code}:`),
+        at,
+      );
     }
     replayed += 1;
     seen.add(name);
   }
   for (const rows of sources.values()) assert.equal(rows.length, 0);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `${name}: no replay rows`);
-  t.diagnostic(`${replayed} bound rows replayed; unbound: ${JSON.stringify(Object.fromEntries(skipped))}`);
+  t.diagnostic(
+    `${replayed} bound rows replayed; unbound: ${JSON.stringify(Object.fromEntries(skipped))}`,
+  );
 });
