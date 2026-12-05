@@ -11,6 +11,9 @@ type Argument = number | number[][];
 type Result = number | boolean | number[][];
 const bound = functions as Record<string, (...args: Argument[]) => Result>;
 const cases: [string, string, Argument[][]][] = [];
+function add(name: string, inputs: Argument[][]): void {
+  cases.push([name, name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase()), inputs]);
+}
 for (const name of ["powf", "sin", "cos", "sinh", "cosh", "left_mul_matrix", "right_mul_matrix"]) {
   const args: Argument[][] = [
     [[[-1]], [[2, 0.5]]],
@@ -20,14 +23,10 @@ for (const name of ["powf", "sin", "cos", "sinh", "cosh", "left_mul_matrix", "ri
     args.forEach((a): void => {
       a.push(0.5);
     });
-  cases.push([name, name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase()), args]);
+  add(name, args);
 }
 for (const property of ["commutative", "associative", "alternative", "flexible", "composition"]) {
-  cases.push([
-    `is_${property}`,
-    `is${property.charAt(0).toUpperCase()}${property.slice(1)}`,
-    [[[[-1]]], [[[-1, -1, -1]]]],
-  ]);
+  add(`is_${property}`, [[[[-1]]], [[[-1, -1, -1]]]]);
 }
 for (const name of "split_polar to_null_basis from_null_basis split_sqrt split_sin split_cos split_quaternion_to_matrix split_quaternion_from_matrix split_quaternion_kind".split(
   " ",
@@ -35,11 +34,10 @@ for (const name of "split_polar to_null_basis from_null_basis split_sqrt split_s
   const inputs = name.startsWith("split_quaternion")
     ? [[[2, 1, 0, -0]], [[1, 0, 2, 3]]]
     : [[[2, 0.5]], [[1], [-0]]];
-  cases.push([
+  add(
     name,
-    name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase()),
     inputs.map((a): Argument[] => [a]),
-  ]);
+  );
 }
 for (const name of "split_from_polar cross7 is_zero_divisor_pair two_term_zero_divisors".split(
   " ",
@@ -56,11 +54,7 @@ for (const name of "split_from_polar cross7 is_zero_divisor_pair two_term_zero_d
     ],
     two_term_zero_divisors: [0, 2].map((capacity): Argument[] => [[[-1, -1, -1, -1]], capacity]),
   };
-  cases.push([
-    name,
-    name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase()),
-    inputs[name] ?? [],
-  ]);
+  add(name, inputs[name] ?? []);
 }
 await test("Given part three, when exports are inspected, then all 25 bindings exist", (): void => {
   assert.equal(cases.length, 25);
@@ -99,11 +93,7 @@ await test("Given two valid inputs per function, when dispatched, then wrapper b
             name,
           );
         }
-        assert.equal(
-          toBits(typeof got === "number" ? [got] : (got as number[][]).flat()),
-          toBits(values),
-          name,
-        );
+        assert.equal(toBits(typeof got === "number" ? [got] : got.flat()), toBits(values), name);
       }
     }
 });
