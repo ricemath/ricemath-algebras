@@ -12,6 +12,7 @@ function index(value: number, name: string, dimension: number): number {
   }
   return value;
 }
+
 /**
  * Multiply two basis elements.
  * @customfunction BASIS_PRODUCT
@@ -31,6 +32,7 @@ export function basis_product(sig: number[][], i: number, j: number): number[][]
     return [[result.sign, result.index]];
   });
 }
+
 /**
  * Multiply two algebra elements.
  * @customfunction MUL
@@ -46,6 +48,7 @@ export function mul(sig: number[][], a: number[][], b: number[][]): number[][] {
       .map((x: number): number[] => [x]),
   );
 }
+
 /**
  * Conjugate an algebra element.
  * @customfunction CONJ
@@ -60,6 +63,7 @@ export function conj(sig: number[][], a: number[][]): number[][] {
       .map((x: number): number[] => [x]),
   );
 }
+
 /**
  * Compute the scalar quadratic norm.
  * @customfunction NORM
