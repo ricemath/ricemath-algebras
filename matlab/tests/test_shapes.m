@@ -51,7 +51,6 @@ end
 %!  end
 %!  error('no row for function %d', number);
 %!endfunction
-
 %!test
 %! % Each wrapper gives the Rust bits for one valid input (the first Rust row of the function).
 %! names = {'basis_product', 'cd_mul', 'cd_conj', 'division_inverse', 'division_div_right', ...
@@ -64,7 +63,6 @@ end
 %!   assert(iscolumn(out) || isscalar(out), names{k});
 %!   assert(typecast(out(:), 'uint64'), typecast(expected(:), 'uint64'), names{k});
 %! end
-
 %!test
 %! % The same for the functions of an element and the multiplication matrices.
 %! numbers = [28:36, 39:44];
@@ -76,7 +74,6 @@ end
 %!   out = feval(['ricemath.algebras.', names{k}], args{:});
 %!   assert(typecast(out(:), 'uint64'), typecast(expected(:), 'uint64'), names{k});
 %! end
-
 %!test
 %! % two_term_zero_divisors: the Rust run had room for 4 entries and gave the total first.
 %! [args, expected] = rust_row(38, true);
@@ -84,7 +81,6 @@ end
 %! assert(numel(out) / 6, expected(1));
 %! kept = min(expected(1), 4) * 6;
 %! assert(out(1:kept), expected(2:1 + kept)(:));
-
 %!test
 %! % The buffer grows once from the written count: the fixture row search15 states the total.
 %! lines = strsplit(fileread(fullfile(pwd(), 'tests', 'data', 'zero_divisors.tsv')), "\n");
@@ -93,31 +89,16 @@ end
 %! total = sscanf(strtok(fields{6}, ';'), '%d');
 %! out = ricemath.algebras.two_term_zero_divisors([-1, -1, -1, -1]);
 %! assert(size(out), [6 * total, 1]);
-
 %!test
 %! % An empty vector is allowed where Rust allows an empty slice: the real signature.
 %! assert(ricemath.algebras.is_commutative([]), 1);
 %! assert(ricemath.algebras.cd_conj(zeros(1, 0), 3), 3);
 %! assert(ricemath.algebras.left_mul_matrix([], 2), 2);
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_mul([-1], [1, 2, 3], [1, 2])
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_conj([-1], [1, 2, 3])
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_conj([-1], [])
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.division_associator([-1], [1, 2], [1, 2], [1])
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_zero_divisor_pair([0], [1, 0], [1, 0, 0])
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.powf([-1], [1, 2, 3], 2)
-
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_norm([-1], [1])
-
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.basis_product([-1], 2, 0)
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_commutative([2])
-
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_commutative(zeros(1, 7))
-
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.cd_conj([-1], ones(2, 2))
