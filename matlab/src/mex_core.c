@@ -45,16 +45,13 @@ typedef struct RmSliceIn {
     size_t v_len[RM_MAX_VEC];
     double s[2];
 } RmSliceIn;
-
 typedef struct RmSliceOut {
     double *out;
     int8_t (*zd)[6];
     size_t cap;
     size_t count;
 } RmSliceOut;
-
 typedef int32_t (*RmSliceShim)(const RmSliceIn *in, RmSliceOut *res, RmAlgebrasErrorDetail *detail);
-
 typedef struct RmSliceEntry {
     const char *name;
     const char *kinds;
@@ -234,7 +231,7 @@ static void read_slice_args(const RmSliceEntry *ent, const mxArray *const args[]
     for (size_t k = 0; ent->kinds[k] != '\0'; ++k) {
         if (ent->kinds[k] == 'v') {
             in->v[nvec] = slice_data(args[k + 1U], &in->v_len[nvec]);
-            ++nvec;
+            nvec += 1U;
         } else {
             in->s[nsca] = scalar_value(args[k + 1U], ent->kinds[k]);
             ++nsca;
@@ -246,16 +243,13 @@ static void read_slice_args(const RmSliceEntry *ent, const mxArray *const args[]
 static size_t buffer_len(int kind, size_t sig_len)
 {
     const size_t dim = (size_t)1U << sig_len;
-    switch (kind) {
-    case RM_OUT_ELEM:
+    if (kind == RM_OUT_ELEM) {
         return dim;
-    case RM_OUT_MAT:
-        return dim * dim;
-    case RM_OUT_PAIR:
-        return 2U;
-    default:
-        return 1U;
     }
+    if (kind == RM_OUT_MAT) {
+        return dim * dim;
+    }
+    return kind == RM_OUT_PAIR ? 2U : 1U;
 }
 
 /* Two-term zero divisors: a caller buffer that grows once from the count the C library reports. */
