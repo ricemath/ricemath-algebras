@@ -1,4 +1,4 @@
-function out = division_commutator(sig, x1, x2)
+function [out, varargout] = division_commutator(sig, x1, x2)
 %DIVISION_COMMUTATOR The commutator `a b - b a` (unitless).
 %   out = ricemath.algebras.division_commutator(sig, x1, x2)
 %
@@ -10,8 +10,8 @@ function out = division_commutator(sig, x1, x2)
 %   Outputs:
 %     out  column vector of 2^numel(sig) coefficients.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('division_commutator', sig, x1, x2);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('division_commutator', sig, x1, x2);
 end

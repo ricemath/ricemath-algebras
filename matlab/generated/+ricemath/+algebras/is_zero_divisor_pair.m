@@ -1,4 +1,4 @@
-function out = is_zero_divisor_pair(sig, x1, x2)
+function [out, varargout] = is_zero_divisor_pair(sig, x1, x2)
 %IS_ZERO_DIVISOR_PAIR Tests a nonzero ordered zero-divisor pair exactly; out receives `int32_t` 0 or 1 (dimensionless).
 %   out = ricemath.algebras.is_zero_divisor_pair(sig, x1, x2)
 %
@@ -10,8 +10,8 @@ function out = is_zero_divisor_pair(sig, x1, x2)
 %   Outputs:
 %     out  scalar.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('is_zero_divisor_pair', sig, x1, x2);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('is_zero_divisor_pair', sig, x1, x2);
 end

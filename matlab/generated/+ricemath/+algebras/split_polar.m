@@ -1,4 +1,4 @@
-function out = split_polar(z)
+function [out, varargout] = split_polar(z)
 %SPLIT_POLAR Hyperbolic polar form `[rho, phi]` (unitless) of `z`; `z` and out hold exactly two doubles.
 %   out = ricemath.algebras.split_polar(z)
 %
@@ -8,8 +8,8 @@ function out = split_polar(z)
 %   Outputs:
 %     out  2-by-N; units: unitless.
 %
-%   Errors: ricemath:algebras:<kind name> with the error detail text.
+%   Errors: one output throws; [out, err] returns C error details or empty err.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_algebras_call('split_polar', z);
+  [out, varargout{1:nargout - 1}] = ricemath_algebras_call('split_polar', z);
 end
