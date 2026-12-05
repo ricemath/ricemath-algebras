@@ -45,7 +45,8 @@ end
 %! code = ['addpath(', quote(tests), '); test_pkg(', quote(tarball), ',', quote(root), ');'];
 %! shell_quote = @(s) [char(39), strrep(s, char(39), ...
 %!                   [char(39), char(34), char(39), char(34), char(39)]), char(39)];
-%! command = ['octave --no-gui --no-window-system --norc --quiet --eval ', shell_quote(code), ' 2>&1'];
+%! command = ['octave --no-gui --no-window-system --norc --quiet --eval ', ...
+%!            shell_quote(code), ' 2>&1'];
 %! [status, output] = system(command);
 %! assert(status == 0, '%s', output);
 %! assert(exist(fullfile(root, 'prefix', 'ricemath-algebras-0.1.0'), 'dir'), 0);
