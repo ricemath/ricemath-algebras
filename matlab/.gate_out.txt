@@ -1,0 +1,596 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before cargo
+ok 1 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 15.269239
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 2 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 8.396646
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 3 - missing tool cc fails before cargo
+  ---
+  duration_ms: 7.588121
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 4 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 7.765708
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 5 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 6.437928
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 6 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 9.471908
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 7 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 8.094105
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 8 - missing tool go fails before cargo
+  ---
+  duration_ms: 9.490598
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 9 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 7.381579
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 10 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 16.967658
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 11 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 8.854503
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 12 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 7.704043
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 13 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 9.365102
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 14 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 7.170447
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 15 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 8.875848
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before cargo
+ok 16 - missing tool nm fails before cargo
+  ---
+  duration_ms: 9.153581
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 17 - missing tool node fails before cargo
+  ---
+  duration_ms: 8.504662
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 18 - missing tool octave fails before cargo
+  ---
+  duration_ms: 14.527558
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 19 - missing tool perl fails before cargo
+  ---
+  duration_ms: 9.618407
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 20 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 11.789648
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 21 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 7.806004
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 22 - missing tool prove fails before cargo
+  ---
+  duration_ms: 7.889279
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 23 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 8.698684
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 24 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 9.008713
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 25 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 9.694868
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 26 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 9.151188
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 27 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 7.736665
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 28 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 14.13971
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before cargo
+ok 29 - missing target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 14.961527
+  type: 'test'
+  ...
+# Subtest: rustup listing failure is explicit
+ok 30 - rustup listing failure is explicit
+  ---
+  duration_ms: 17.492352
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0 fails before cargo
+ok 31 - missing module Test2::V0 fails before cargo
+  ---
+  duration_ms: 24.175295
+  type: 'test'
+  ...
+# Subtest: missing module pytest fails before cargo
+ok 32 - missing module pytest fails before cargo
+  ---
+  duration_ms: 18.99849
+  type: 'test'
+  ...
+# Subtest: missing fmt component fails explicitly
+ok 33 - missing fmt component fails explicitly
+  ---
+  duration_ms: 26.338538
+  type: 'test'
+  ...
+# Subtest: missing clippy component fails explicitly
+ok 34 - missing clippy component fails explicitly
+  ---
+  duration_ms: 40.426347
+  type: 'test'
+  ...
+# Subtest: unpinned workflow action fails
+ok 35 - unpinned workflow action fails
+  ---
+  duration_ms: 33.484694
+  type: 'test'
+  ...
+# Subtest: no workflow folder passes workflow check
+ok 36 - no workflow folder passes workflow check
+  ---
+  duration_ms: 57.621434
+  type: 'test'
+  ...
+# Subtest: pinned workflow action passes workflow check
+ok 37 - pinned workflow action passes workflow check
+  ---
+  duration_ms: 54.941408
+  type: 'test'
+  ...
+# Subtest: pinned action subpath passes workflow check
+ok 38 - pinned action subpath passes workflow check
+  ---
+  duration_ms: 41.845734
+  type: 'test'
+  ...
+# Subtest: the complete gate parses as Bash
+ok 39 - the complete gate parses as Bash
+  ---
+  duration_ms: 15.76891
+  type: 'test'
+  ...
+# Subtest: only repository-file skip paths remain
+ok 40 - only repository-file skip paths remain
+  ---
+  duration_ms: 1.526871
+  type: 'test'
+  ...
+# Subtest: Given real release files, when checked, then empty owner fields pass
+ok 41 - Given real release files, when checked, then empty owner fields pass
+  ---
+  duration_ms: 44.310451
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in CITATION.cff, when checked, then release validation fails
+ok 42 - Given a filled doi in CITATION.cff, when checked, then release validation fails
+  ---
+  duration_ms: 47.286046
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in .zenodo.json, when checked, then release validation fails
+ok 43 - Given a filled doi in .zenodo.json, when checked, then release validation fails
+  ---
+  duration_ms: 47.422814
+  type: 'test'
+  ...
+# Subtest: Given CI, when read, then pinned steps run setup, prerequisite tests and gate
+ok 44 - Given CI, when read, then pinned steps run setup, prerequisite tests and gate
+  ---
+  duration_ms: 1.030367
+  type: 'test'
+  ...
+# Subtest: Given title mismatch, when checked, then Zenodo validation fails
+ok 45 - Given title mismatch, when checked, then Zenodo validation fails
+  ---
+  duration_ms: 75.225641
+  type: 'test'
+  ...
+# Subtest: Given license mismatch, when checked, then Zenodo validation fails
+ok 46 - Given license mismatch, when checked, then Zenodo validation fails
+  ---
+  duration_ms: 44.311191
+  type: 'test'
+  ...
+# Subtest: Given publication date, when checked, then Zenodo validation fails
+ok 47 - Given publication date, when checked, then Zenodo validation fails
+  ---
+  duration_ms: 48.010204
+  type: 'test'
+  ...
+# Subtest: Given creator orcid, when checked, then Zenodo validation fails
+ok 48 - Given creator orcid, when checked, then Zenodo validation fails
+  ---
+  duration_ms: 45.351038
+  type: 'test'
+  ...
+# Subtest: Given second creator orcid, when checked, then Zenodo validation fails
+ok 49 - Given second creator orcid, when checked, then Zenodo validation fails
+  ---
+  duration_ms: 69.66789
+  type: 'test'
+  ...
+# Subtest: Given missing doi, when checked, then Zenodo validation fails
+ok 50 - Given missing doi, when checked, then Zenodo validation fails
+  ---
+  duration_ms: 55.561663
+  type: 'test'
+  ...
+# Subtest: Given invalid creators, when checked, then Zenodo validation fails
+ok 51 - Given invalid creators, when checked, then Zenodo validation fails
+  ---
+  duration_ms: 51.885339
+  type: 'test'
+  ...
+# Subtest: Given invalid CFF version, when checked, then release validation fails
+ok 52 - Given invalid CFF version, when checked, then release validation fails
+  ---
+  duration_ms: 50.830702
+  type: 'test'
+  ...
+# Subtest: Given invalid CFF title, when checked, then release validation fails
+ok 53 - Given invalid CFF title, when checked, then release validation fails
+  ---
+  duration_ms: 57.896042
+  type: 'test'
+  ...
+# Subtest: Given invalid CFF license, when checked, then release validation fails
+ok 54 - Given invalid CFF license, when checked, then release validation fails
+  ---
+  duration_ms: 42.672246
+  type: 'test'
+  ...
+# Subtest: Given invalid CFF orcid, when checked, then release validation fails
+ok 55 - Given invalid CFF orcid, when checked, then release validation fails
+  ---
+  duration_ms: 58.818454
+  type: 'test'
+  ...
+# Subtest: Given invalid CFF date-released, when checked, then release validation fails
+ok 56 - Given invalid CFF date-released, when checked, then release validation fails
+  ---
+  duration_ms: 46.711425
+  type: 'test'
+  ...
+# Subtest: Given explicit empty CFF owner fields, when checked, then release validation passes
+ok 57 - Given explicit empty CFF owner fields, when checked, then release validation passes
+  ---
+  duration_ms: 43.88147
+  type: 'test'
+  ...
+# Subtest: Given runner setup, when read, then it covers gate tools and extra Cargo manifests
+ok 58 - Given runner setup, when read, then it covers gate tools and extra Cargo manifests
+  ---
+  duration_ms: 5.56336
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1593.893857
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 13 specs, 55 functions, 55 implemented, all consistent
+
+== every public function has Usage, Examples, See also (and Errors) sections
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== lint standard v1
+lint standard v1: ok, 6 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.08s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/capi/examples/example.c.
+1653 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/capi/tests/smoke.c.
+3924 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/ricemath-algebras/8388a97d7a17b7fd/out/ricemath_algebras-8388a97d7a17b7fd)
+
+running 15 tests
+test cd::tests::errors ... ok
+test cd::tests::products_conjugates_norms ... ok
+test cd::tests::octonion_units_square_to_minus_one_and_anticommute ... ok
+test cd::tests::quaternion_units ... ok
+test dual::tests::pair_rejects_either_nonfinite_component ... ok
+test dual::tests::positive_rejects_signed_zero_at_domain_boundary ... ok
+test error::tests::errors_display ... ok
+test scalar::tests::checked_operations ... ok
+test error::tests::checks ... ok
+test scalar::tests::conversions_and_constants ... ok
+test scalar::tests::libm_functions_are_used ... ok
+test signature::tests::named_signatures ... ok
+test signature::tests::weights_and_gammas ... ok
+test signature::tests::bad_signatures ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cd.rs (target/debug/build/ricemath-algebras/cad372d6458a98fc/out/cd-cad372d6458a98fc)
+
+running 9 tests
+test common::common_helpers_are_used ... ok
+test element_times_conjugate_is_the_norm ... ok
+test common::common_call_helpers_are_used ... ok
+test exact_rows_replay ... ok
+test f32_rows_replay ... ok
+test f64_rows_replay ... ok
+test product_is_bilinear_for_floats ... ok
+test units_and_special_elements ... ok
+test norm_is_multiplicative_up_to_the_octonions ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests/division.rs (target/debug/build/ricemath-algebras/75bb05e5e484c19c/out/division-75bb05e5e484c19c)
+
+running 9 tests
+test bracket_identities ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test exact_rows_replay ... ok
+test f64_rows_replay ... ok
+test inverse_and_quotient_identities ... ok
+test large_inverse_and_null_element ... ok
+test real_associator_accepts_valid_lengths_and_checks_arguments_in_order ... ok
+test f32_rows_replay ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-algebras/d4af975224eb26bb/out/doc_examples-d4af975224eb26bb)
+
+running 16 tests
+test algebra_inverses_and_quotients_block_1 ... ok
+test cayley_dickson_products_and_norms_block_1 ... ok
+test algebra_exponentials_logarithms_and_powers_block_1 ... ok
+test check_algebra_properties_block_1 ... ok
+test common::common_helpers_are_used ... ok
+test dual_number_derivatives_block_1 ... ok
+test guide_index_covers_readme_tasks ... ok
+test guide_pages_have_sections_and_runnable_blocks ... ok
+test multiplication_matrices_and_seven_dimensional_cross_product_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test common::common_call_helpers_are_used ... ok
+test readme_block_1 ... ok
+test readme_rust_blocks_have_runnable_copies ... ok
+test readme_indexes_every_root_function ... ok
+test split_complex_polar_and_null_coordinates_block_1 ... ok
+test split_quaternion_matrix_form_block_1 ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/dual.rs (target/debug/build/ricemath-algebras/fba3d3d25c463e12/out/dual-fba3d3d25c463e12)
+
+running 9 tests
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test f64_rows_replay ... ok
+test powf_two_equals_the_product ... ok
+test sin_squared_plus_cos_squared_is_one ... ok
+test f32_rows_replay ... ok
+test sqrt_of_zero_is_no_value ... ok
+test sqrt_squared_is_the_input ... ok
+test tanh_equals_sinh_over_cosh ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/dual_inverse.rs (target/debug/build/ricemath-algebras/8da08be1a309c297/out/dual_inverse-8da08be1a309c297)
+
+running 4 tests
+test common::common_helpers_are_used ... ok
+test forward_properties_both_types ... ok
+test rows_replay_both_types ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/element_trig.rs (target/debug/build/ricemath-algebras/3178bf73a4333911/out/element_trig-3178bf73a4333911)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test fixture_rows_and_route_p ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/exp_log.rs (target/debug/build/ricemath-algebras/655049ed9fcfb1f6/out/exp_log-655049ed9fcfb1f6)
+
+running 8 tests
+test argument_order_and_output_tail ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test fixtures_f32 ... ok
+test hyperbolic_null_boundary ... ok
+test identities_f32 ... ok
+test identities_f64 ... ok
+test fixtures_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-algebras/d15f94d22d28ab99/out/fixtures-d15f94d22d28ab99)
+
+running 5 tests
+test common::common_helpers_are_used ... ok
+test exact_file_has_every_function_and_well_formed_rows ... ok
+test f32_file_is_well_formed ... ok
+test common::common_call_helpers_are_used ... ok
+test f64_file_is_well_formed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/matrix.rs (target/debug/build/ricemath-algebras/53dedc7dd690da13/out/matrix-53dedc7dd690da13)
+
+running 12 tests
+test common::common_helpers_are_used ... ok
+test commutative_matrices_agree ... ok
+test cross_exact_rows_replay ... ok
+test cross_is_alternating_orthogonal_and_has_lagrange_norm ... ok
+test float_inputs_and_overflow ... ok
+test left_exact_rows_replay ... ok
+test common::common_call_helpers_are_used ... ok
+test matrix_output_size_and_validation_order ... ok
+test minimum_integer_requires_overflow_only_when_negated ... ok
+test quaternion_left_matrices_preserve_products ... ok
+test right_exact_rows_replay ... ok
+test matrices_act_as_left_and_right_products ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/moufang.rs (target/debug/build/ricemath-algebras/ec2588eeb8bc8a63/out/moufang-ec2588eeb8bc8a63)
+
+running 7 tests
+test bad_arguments ... ok
+test common::common_call_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test exact_rows_replay ... ok
+test f32_octonion_within_bound ... ok
+test f64_of_integers_equals_i64 ... ok
+test alternative_signatures_give_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/mutants_1_properties_signature.rs (target/debug/build/ricemath-algebras/e652d9946b66955b/out/mutants_1_properties_signature-e652d9946b66955b)
+
+running 7 tests
+test common::common_helpers_are_used ... ok
+test dual_inverse_hyperbolics_accept_maximum_finite_inputs_with_zero_seed ... ok
+test dual_inverse_hyperbolics_use_small_branch_at_exact_threshold ... ok
+test float_exp_m1_preserves_nonzero_tiny_inputs ... ok
+test float_hypot_has_exact_pythagorean_result ... ok
+test sedenion_constant_has_four_negative_gammas ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_2_properties_exp_log.rs (target/debug/build/ricemath-algebras/905c58e9daf74835/out/mutants_2_properties_exp_log-905c58e9daf74835)
+
+running 2 tests
+test exp_of_pure_real_element_is_exact_in_every_plane ... ok
+test exp_of_pure_real_f32_element_is_exact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/properties.rs (target/debug/build/ricemath-algebras/0d1b9d33dfc1ce0b/out/properties-0d1b9d33dfc1ce0b)
+
+running 12 tests
+test common::common_call_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test composition_for_named_algebras ... ok
+test every_small_signature_is_flexible ... ok
+test associative_implies_alternative_implies_flexible ... ok
+test is_associative_rows_replay ... ok
+test is_commutative_rows_replay ... ok
+test is_alternative_rows_replay ... ok
+test is_composition_rows_replay ... ok
+test maximum_standard_algebra_is_flexible_but_not_alternative ... ok
+test two_or_more_levels_are_not_commutative ... ok
