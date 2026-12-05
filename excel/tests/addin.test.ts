@@ -120,3 +120,24 @@ await test("Given registration map, when inspected, then every metadata id maps 
   });
   assert.deepEqual(codes, ["num"]);
 });
+await test("Given built wasm, when the add-in builds, then all manifest resources exist", (): void => {
+  const out = mkdtempSync(join(tmpdir(), "algebras-dist-"));
+  const result = spawnSync(process.execPath, ["excel/tools/addin.mjs", "build", out], {
+    cwd: root,
+    encoding: "utf8",
+    timeout: 10000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const file of [
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "excel/src/register.js",
+    "wasm/js/algebras.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ])
+    assert.ok(readFileSync(join(out, file)).length, file);
+  assert.ok(WebAssembly.validate(readFileSync(join(out, "excel/src/ricemath_algebras_wasm.wasm"))));
+});

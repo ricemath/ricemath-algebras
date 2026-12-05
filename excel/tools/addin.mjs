@@ -69,7 +69,9 @@ function functionsJson(check = false) {
           .slice(0, index + 1)
           .reverse()
           .find((s) => s.includes('"id":')) ?? "functions";
-      fail(`${id.trim()}: differs at line ${index + 1}`);
+      fail(
+        `${id.trim()} line ${index + 1}: expected ${lines[index] ?? "<EOF>"}; found ${old[index] ?? "<EOF>"}`,
+      );
     }
   } else {
     mkdirSync(join(root, "excel/generated"), { recursive: true });
