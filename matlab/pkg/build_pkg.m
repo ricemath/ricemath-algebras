@@ -25,13 +25,16 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(stage, 'COPYING'));
     copyfile(fullfile(root, 'LICENSE-APACHE'), stage);
     gen = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
-    [status, text] = system(['python3 -I ', gen, ' --list']);
+    quoted_gen = [char(39), strrep(gen, char(39), ...
+                  [char(39), char(34), char(39), char(34), char(39)]), char(39)];
+    [status, text] = system(['python3 -I ', quoted_gen, ' --list']);
     if status ~= 0
         error('build_pkg:list', 'gen_mex.py --list failed');
     end
     names = strsplit(strtrim(text), "\n");
     listing = strjoin(strcat('  ricemath.algebras.', names(2:end)), "\n");
-    index = sprintf('ricemath-algebras >> Cayley-Dickson algebras\nAlgebra functions\n%s\n', listing);
+    heading = 'ricemath-algebras >> Cayley-Dickson algebras';
+    index = sprintf('%s\nAlgebra functions\n%s\n', heading, listing);
     fid = fopen(fullfile(stage, 'INDEX'), 'w');
     fputs(fid, index);
     fclose(fid);

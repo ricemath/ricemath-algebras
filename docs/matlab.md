@@ -12,7 +12,7 @@ hand. Octave 8.0 or later is the tested host. The package is not uploaded to Fil
 From the repository root (these are the commands of `tools/gate.sh`):
 
 ```sh
-cargo build --offline --locked --release -p ricemath-algebras-capi
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-algebras-capi
 mkdir -p target/matlab
 mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c \
   target/release/libricemath_algebras_capi.a -ldl -lpthread -lm \
@@ -36,7 +36,7 @@ pkg load ricemath-algebras
 ```
 
 `build_pkg(out_dir, mex_file)` copies `matlab/src`, `matlab/generated/+ricemath`, the MEX file,
-`DESCRIPTION`, an `INDEX` written from `gen_mex.py --list`, and both licence files into a staging
+`DESCRIPTION`, an `INDEX` written from `gen_mex.py --list`, both licence files and an MIT `COPYING` file into a staging
 folder in `out_dir`, and writes `ricemath-algebras-<version>.tar.gz` there. It never writes into the
 tree. The version is the version of `Cargo.toml`.
 
@@ -44,10 +44,13 @@ tree. The version is the version of `Cargo.toml`.
 
 ```sh
 mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c ...
+  target/release/libricemath_algebras_capi.a -ldl -lpthread -lm ...
+  -outdir target/matlab -output ricemath_algebras_mex
 ```
 
-Give the library file of the C library as the further argument and the MEX file name
-`ricemath_algebras_mex`. The gate does not run this step: it has no MATLAB licence. `checkcode` is an
+Build the C library first with the cargo command above. The command uses a Unix static library;
+adapt library names and system libraries for the MATLAB host. The gate does not run this step: it
+has no MATLAB licence. `checkcode` is an
 owner step (decision D54).
 
 ## API
