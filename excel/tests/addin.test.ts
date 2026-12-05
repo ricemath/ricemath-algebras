@@ -45,7 +45,7 @@ for (const [from, to] of [
   ["Multiply two basis elements.", ""],
   ["@param i Dimensionless integer basis index, 0 through dimension minus one.", "@param i"],
 ] as const) {
-  await test(`Given missing documentation ${String(from)}, when generated, then the function is named`, (): void => {
+  await test(`Given missing documentation ${from}, when generated, then the function is named`, (): void => {
     assert.match(
       run("functions-json", (dir): void => {
         change(dir, "src/functions.ts", from, to);
@@ -63,7 +63,7 @@ for (const [from, to] of [
   ["0.1.0.0", "0.2.0.0"],
   ["</OfficeApp>", "</Broken>"],
 ] as const) {
-  await test(`Given invalid manifest ${String(to)}, when checked, then validation fails`, (): void => {
+  await test(`Given invalid manifest ${to}, when checked, then validation fails`, (): void => {
     run("check-manifest", (dir): void => {
       change(dir, "manifest.xml", from, to);
     });

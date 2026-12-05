@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
-  <Id>80740740-9232-4b82-a339-c552adfdfc76</Id>
-  <Version>0.1.0.0</Version>
-  <ProviderName>ricemath</ProviderName>
-  <DefaultLocale>en-US</DefaultLocale>
+  <Id>80740740-9232-4b82-a339-c552adfdfc76</Id><Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName><DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ricemath Algebras" />
   <Description DefaultValue="Algebra functions for Excel." />
   <Hosts><Host Name="Workbook" /></Hosts>
