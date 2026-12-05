@@ -331,7 +331,8 @@ if command -v node >/dev/null && [ -f excel/manifest.xml ] && [ -f excel/tools/a
 else echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"; fi
 
 step "Excel: custom functions under Node over the wasm module"
-if command -v node >/dev/null && rustup target list --installed | grep -qx wasm32-unknown-unknown; then
+E_TARGETS=$(rustup target list --installed)
+if command -v node >/dev/null && grep -qx wasm32-unknown-unknown <<< "$E_TARGETS"; then
   RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" \
     RICEMATH_ALGEBRAS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
     node --experimental-strip-types --test excel/tests/*.test.ts
