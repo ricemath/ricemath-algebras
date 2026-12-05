@@ -195,7 +195,7 @@ static void run(const RmEntry *ent, const mxArray *const args[], int nlhs, mxArr
         const int32_t code = ent->call(in, &out[e * ent->out_size], &detail);
         if (code != 0) {
             fail_code(code, &detail, nlhs, plhs);
-            return;
+        return;
         }
     }
 }
@@ -228,7 +228,7 @@ static double scalar_value(const mxArray *arr, char kind)
     size_t len = 0U;
     const double *data = slice_data(arr, &len);
     const double value = len == 1U ? data[0] : -1.0;
-    if (len != 1U || !isfinite(value) || (kind == 'i' && (value < 0.0 || value > 1.0e9 || value != floor(value)))) {
+    if (len != 1U || (kind == 'i' && (!isfinite(value) || value < 0.0 || value > 1.0e9 || value != floor(value)))) {
         fail("invalid_input", "a scalar input must be one finite number (an index: a whole number)");
     }
     return value;
@@ -300,7 +300,6 @@ static void run_zero_divisors(const RmSliceEntry *ent, const RmSliceIn *in, int 
     if (code != 0) {
         mxFree(res.zd);
         fail_code(code, &detail, nlhs, plhs);
-            return;
         return;
     }
     plhs[0] = mxCreateDoubleMatrix((mwSize)(res.count * 6U), 1, mxREAL);
@@ -331,7 +330,7 @@ static void run_slice(const RmSliceEntry *ent, const mxArray *const args[], int 
     const int32_t code = ent->call(&in, &res, &detail);
     if (code != 0) {
         fail_code(code, &detail, nlhs, plhs);
-            return;
+        return;
     }
 }
 

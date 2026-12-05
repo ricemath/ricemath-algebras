@@ -32,7 +32,9 @@ function test_replay()
             same = matches_row(number, out, err, fields);
         catch ex
             same = false;
-            printf('line %d %s raised %s\n', line, name, ex.message);
+            if differences < 10
+                printf('line %d %s raised %s\n', line, name, ex.message);
+            end
         end
         if ~same
             differences = differences + 1;
@@ -43,9 +45,9 @@ function test_replay()
     end
     printf('MATLAB replay: %d rows, %d functions, %d differences\n', ...
            rows, numel(unique(seen)), differences);
-    assert(rows, count, 'row count differs from END');
-    assert(sort(unique(seen)), sort(names), 'a bound function has no replay row');
-    assert(differences, 0, 'Rust fixture replay differs');
+    assert(rows == count, 'row count differs from END');
+    assert(isequal(sort(unique(seen)), sort(names)), 'a bound function has no replay row');
+    assert(differences == 0, 'Rust fixture replay differs');
 end
 
 function name = wrapper_name(number, name)
