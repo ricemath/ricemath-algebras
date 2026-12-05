@@ -41,30 +41,27 @@ for (const name of "split_polar to_null_basis from_null_basis split_sqrt split_s
     inputs.map((a): Argument[] => [a]),
   ]);
 }
-cases.push(
-  ["split_from_polar", "splitFromPolar", [2, 0].map((rho): Argument[] => [rho, -0])],
-  [
-    "cross7",
-    "cross7",
-    [
-      [[[1, 2, 3, 4, 5, 6, 7]], [[7, 6, 5, 4, 3, 2, 1]]],
-      [[[0, 0, 0, 0, 0, 0, 0]], [[-0, 1, 0, 0, 0, 0, 0]]],
-    ],
-  ],
-  [
-    "is_zero_divisor_pair",
-    "isZeroDivisorPair",
-    [
+for (const name of "split_from_polar cross7 is_zero_divisor_pair two_term_zero_divisors".split(
+  " ",
+)) {
+  const inputs: Record<string, Argument[][]> = {
+    split_from_polar: [2, 0].map((rho): Argument[] => [rho, -0]),
+    cross7: [0, 1].map((offset): Argument[] => [
+      [Array.from({ length: 7 }, (_, i): number => i + offset)],
+      [[1, 0, 0, 0, 0, 0, 0]],
+    ]),
+    is_zero_divisor_pair: [
       [[[-1]], [[1, 0]], [[0, 1]]],
       [[[1]], [[1, 1]], [[1, -1]]],
     ],
-  ],
-  [
-    "two_term_zero_divisors",
-    "twoTermZeroDivisors",
-    [0, 2].map((capacity): Argument[] => [[[-1, -1, -1, -1]], capacity]),
-  ],
-);
+    two_term_zero_divisors: [0, 2].map((capacity): Argument[] => [[[-1, -1, -1, -1]], capacity]),
+  };
+  cases.push([
+    name,
+    name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase()),
+    inputs[name] ?? [],
+  ]);
+}
 await test("Given part three, when exports are inspected, then all 25 bindings exist", (): void => {
   assert.equal(cases.length, 25);
   for (const [name] of cases) assert.equal(typeof bound[name], "function", name);
