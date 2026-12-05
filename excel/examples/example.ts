@@ -9,7 +9,9 @@ setEngine(await load(await readFile(modulePath)));
 
 function format(value: number | number[][]): string {
   if (typeof value === "number") return value.toPrecision(12);
-  return value.map((row): string => row.map((cell): string => cell.toPrecision(12)).join(", ")).join("; ");
+  return value
+    .map((row): string => row.map((cell): string => cell.toPrecision(12)).join(", "))
+    .join("; ");
 }
 
 const examples: readonly [string, () => number | number[][]][] = [

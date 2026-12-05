@@ -45,9 +45,12 @@ await test("Given a changed output line, when compared, then the document line i
   for (let i = 0; i < lines.length - 1; i++) {
     const changed = [...lines];
     changed[i] = "changed output";
-    assert.throws((): void => {
-      compareOutput(document, changed.join("\n"));
-    }, new RegExp(`docs/excel\\.md line ${expected.line + i}\\b`));
+    assert.throws(
+      (): void => {
+        compareOutput(document, changed.join("\n"));
+      },
+      new RegExp(`docs/excel\\.md line ${expected.line + i}\\b`),
+    );
   }
   assert.throws((): void => {
     compareOutput(document, expected.content + "extra\n");
