@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { load } from "../../wasm/js/algebras.js";
 import { setEngine } from "../src/engine.ts";
-import { dual_sin, exp, inverse, norm, split_polar, norm as invalidRange } from "../src/functions.ts";
+import { dual_sin, exp, inverse, norm, split_polar } from "../src/functions.ts";
 
 const modulePath = process.argv[2];
 if (!modulePath) throw new Error("Usage: node --experimental-strip-types example.ts <module.wasm>");
@@ -19,7 +19,7 @@ const examples: readonly [string, () => number | number[][]][] = [
   ["=ALGEBRAS.DUAL_SIN({0.5,1})", (): number[][] => dual_sin([[0.5, 1]])],
   ["=ALGEBRAS.SPLIT_POLAR({2,1})", (): number[][] => split_polar([[2, 1]])],
   ["=ALGEBRAS.INVERSE({-1},{0,0})", (): number[][] => inverse([[-1]], [[0, 0]])],
-  ["=ALGEBRAS.NORM({-1},{3})", (): number => invalidRange([[-1]], [[3]])],
+  ["=ALGEBRAS.NORM({-1},{3})", (): number => norm([[-1]], [[3]])],
 ];
 
 console.log("Formula | Result (columns separated by commas; rows by semicolons)");
