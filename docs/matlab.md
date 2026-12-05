@@ -88,17 +88,17 @@ real part first. In a column of the table, `2xN` is the dual form (value, seeded
 | `dual_exp_m1` | `ricemath.algebras.dual_exp_m1(x)` | `x` 2-by-N | 2-by-N |
 | `dual_ln_1p` | `ricemath.algebras.dual_ln_1p(x)` | `x` 2-by-N | 2-by-N |
 | `cross7` | `ricemath.algebras.cross7(u, v)` | `u`, `v` 7-by-N | 7-by-N |
-| `split_polar` | `ricemath.algebras.split_polar(z)` | `z` 2-by-N | polar fields as the C library |
+| `split_polar` | `ricemath.algebras.split_polar(z)` | `z` 2-by-N | 2-by-N |
 | `to_null_basis` | `ricemath.algebras.to_null_basis(z)` | `z` 2-by-N | 2-by-N |
 | `from_null_basis` | `ricemath.algebras.from_null_basis(p)` | `p` 2-by-N | 2-by-N |
 | `split_sqrt` | `ricemath.algebras.split_sqrt(z)` | `z` 2-by-N | 2-by-N |
 | `split_sin` | `ricemath.algebras.split_sin(z)` | `z` 2-by-N | 2-by-N |
 | `split_cos` | `ricemath.algebras.split_cos(z)` | `z` 2-by-N | 2-by-N |
 | `split_quaternion_to_matrix` | `ricemath.algebras.split_quaternion_to_matrix(q)` | `q` 4-by-N | matrix entries, 4-by-N |
-| `split_quaternion_from_matrix` | `ricemath.algebras.split_quaternion_from_matrix(m)` | `m` 4-by-N | 4-by-N |
-| `split_from_polar` | `ricemath.algebras.split_from_polar(rho, phi)` | `rho`, `phi` | 2-by-N |
-| `split_quaternion_kind` | `ricemath.algebras.split_quaternion_kind(q)` | `q` 4-by-N | kind code |
-| `basis_product` | `ricemath.algebras.basis_product(sig, x1, x2)` | `sig`, two indices | scalar |
+| `split_quaternion_from_matrix` | `ricemath.algebras.split_quaternion_from_matrix(m)` | `m` 4-by-N, one matrix per column | 4-by-N |
+| `split_from_polar` | `ricemath.algebras.split_from_polar(rho, phi)` | `rho`, `phi` scalars | 2-by-N |
+| `split_quaternion_kind` | `ricemath.algebras.split_quaternion_kind(q)` | `q` 4-by-N | scalar per element |
+| `basis_product` | `ricemath.algebras.basis_product(sig, x1, x2)` | `sig`, scalars `x1`, `x2` | column `[sign; index]` |
 | `cd_mul` | `ricemath.algebras.cd_mul(sig, x1, x2)` | `sig`, `x1`, `x2` | column of `2^numel(sig)` |
 | `cd_conj` | `ricemath.algebras.cd_conj(sig, x1)` | `sig`, `x1` | column of `2^numel(sig)` |
 | `division_inverse` | `ricemath.algebras.division_inverse(sig, x1)` | `sig`, `x1` | column of `2^numel(sig)` |
@@ -117,9 +117,9 @@ real part first. In a column of the table, `2xN` is the dual form (value, seeded
 | `cos` | `ricemath.algebras.cos(sig, x1)` | `sig`, `x1` | column of `2^numel(sig)` |
 | `sinh` | `ricemath.algebras.sinh(sig, x1)` | `sig`, `x1` | column of `2^numel(sig)` |
 | `cosh` | `ricemath.algebras.cosh(sig, x1)` | `sig`, `x1` | column of `2^numel(sig)` |
-| `left_mul_matrix` | `ricemath.algebras.left_mul_matrix(sig, x1)` | `sig`, `x1` | matrix of the left product |
-| `right_mul_matrix` | `ricemath.algebras.right_mul_matrix(sig, x1)` | `sig`, `x1` | matrix of the right product |
-| `two_term_zero_divisors` | `ricemath.algebras.two_term_zero_divisors(sig)` | `sig` | zero-divisor pairs |
+| `left_mul_matrix` | `ricemath.algebras.left_mul_matrix(sig, x1)` | `sig`, `x1` | column, matrix row-major, `(2^numel(sig))^2` values |
+| `right_mul_matrix` | `ricemath.algebras.right_mul_matrix(sig, x1)` | `sig`, `x1` | column, matrix row-major, `(2^numel(sig))^2` values |
+| `two_term_zero_divisors` | `ricemath.algebras.two_term_zero_divisors(sig)` | `sig` | column of entries `[i,j,s,k,l,t]` |
 | `is_zero_divisor_pair` | `ricemath.algebras.is_zero_divisor_pair(sig, x1, x2)` | `sig`, `x1`, `x2` | scalar 0 or 1 |
 | `is_commutative` | `ricemath.algebras.is_commutative(sig)` | `sig` | scalar 0 or 1 |
 | `is_associative` | `ricemath.algebras.is_associative(sig)` | `sig` | scalar 0 or 1 |
@@ -148,7 +148,22 @@ The Octave replay test compares the bits of every fixture row with `typecast` to
 `matlab/examples/example.m`:
 
 ```matlab
-PLACEHOLDER
+% EXAMPLE Typical calls of ricemath.algebras and one error in the two-output form.
+%   Run after addpath of matlab/src, matlab/generated and the MEX file folder.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+q = ricemath.algebras.cd_mul([-1, -1], [1, 2, 3, 4], [5, 6, 7, 8]);
+fprintf('quaternion product: %s\n', sprintf('%.12g ', q));
+d = ricemath.algebras.dual_sqrt([4; 1]);
+fprintf('dual sqrt: %s\n', sprintf('%.12g ', d));
+e = ricemath.algebras.exp([-1, -1], [0, 1, 0, 0]);
+fprintf('quaternion exp: %s\n', sprintf('%.12g ', e));
+n = ricemath.algebras.cd_norm([-1, -1], [1, 2, 3, 4]);
+fprintf('quaternion norm: %s\n', sprintf('%.12g ', n));
+c = ricemath.algebras.is_commutative([-1, -1, -1]);
+fprintf('octonions commute: %s\n', sprintf('%.12g ', c));
+[out, err] = ricemath.algebras.dual_sqrt([-1; 1]);
+fprintf('error: empty=%d kind=%s status=%d\n', isempty(out), err.kind_name, err.status);
 ```
 
 <!-- expected output of matlab/examples/example.m -->
