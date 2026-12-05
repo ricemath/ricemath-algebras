@@ -20,11 +20,26 @@ await test("Given ranges, when dispatched, then all four results match wrapper b
     const range = a.map((x: number): number[] => [x]);
     const basis = wasm.f64.basisProduct(sig, 0, 0);
     assert.deepEqual(basis_product([sig], 0, 0), [[basis.sign, basis.index]]);
-    assert.deepEqual(mul([sig], range, [b]), wasm.f64.cdMul(sig, a, b).map((x: number): number[] => [x]));
-    assert.deepEqual(conj([sig], range), wasm.f64.cdConj(sig, a).map((x: number): number[] => [x]));
+    assert.deepEqual(
+      mul([sig], range, [b]),
+      wasm.f64.cdMul(sig, a, b).map((x: number): number[] => [x]),
+    );
+    assert.deepEqual(
+      conj([sig], range),
+      wasm.f64.cdConj(sig, a).map((x: number): number[] => [x]),
+    );
     assert.deepEqual(norm([sig], range), wasm.f64.cdNorm(sig, a));
   }
-  assert.deepEqual(conj([[-1, -1]], [[1, 2], [3, 4]]), [[1], [-2], [-3], [-4]]);
+  assert.deepEqual(
+    conj(
+      [[-1, -1]],
+      [
+        [1, 2],
+        [3, 4],
+      ],
+    ),
+    [[1], [-2], [-3], [-4]],
+  );
   assert.deepEqual(conj([[-1]], [[-0, 0]]), [[-0], [-0]]);
 });
 
@@ -43,10 +58,20 @@ await test("Given error kinds, when mapped, then codes and unrelated errors surv
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.PANIC]) {
     const code = status === STATUS.PANIC ? "#VALUE!" : "#NUM!";
-    assert.throws((): unknown => call((): never => {
-      throw new AlgebrasError(status, "kind", "a", "reason");
-    }), (error: unknown): boolean => error instanceof Error && error.message === `${code}: a: reason`);
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new AlgebrasError(status, "kind", "a", "reason");
+        }),
+      (error: unknown): boolean => error instanceof Error && error.message === `${code}: a: reason`,
+    );
   }
   const original = new Error("original");
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
 });
