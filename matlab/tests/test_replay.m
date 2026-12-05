@@ -78,15 +78,13 @@ function args = wrapper_args(number, slots)
     elseif number == 38 || any(number == 40:44)
         return
     elseif any(number == [1, 4:10, 30, 39])
-        while ~isempty(slots)
+        prefixes = 1 + any(number == 7:10);
+        for k = 1:prefixes
             n = slots(1);
             args{end + 1} = slots(2:1 + n);
             slots = slots(2 + n:end);
-            if number == 30 || numel(args) == 3 || any(number == 7:10) && numel(args) == 3
-                args{end + 1} = slots;
-                break
-            end
         end
+        args{end + 1} = slots;
     elseif number == 20
         args = {slots(1:2), slots(3)};
     elseif number == 37
