@@ -186,6 +186,7 @@ test('Given CI, when read, then pinned steps run setup, prerequisite tests and g
   assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
   const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
   assert.equal(actions.length, 3);
   for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\S+$/);
