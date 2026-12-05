@@ -49,8 +49,8 @@ await test("Given invalid inputs, when called, then NUM names the argument", ():
   }
   assert.throws((): unknown => basis_product([[-1]], 0, 0.5), /#NUM!.*j/);
   assert.throws((): unknown => norm([[-1]], [[NaN, 0]]), /#NUM!.*a/);
-  assert.throws((): unknown => norm([[2]], [[1, 0]]), /#NUM!.*sig/);
-  assert.throws((): unknown => norm([[-1]], [[1]]), /#NUM!.*a/);
+  assert.throws((): unknown => norm([[2]], [[1, 0]]), /#NUM!.*gammas/);
+  assert.throws((): unknown => norm([[-1]], [[1]]), /#VALUE!/);
   assert.throws((): unknown => norm([[-1]], [[Number.MAX_VALUE, 0]]), /#NUM!/);
 });
 

@@ -25,6 +25,7 @@ export function call<T>(fn: () => T): T {
   } catch (error: unknown) {
     if (!(error instanceof AlgebrasError)) throw error;
     const code =
+      error.code === "invalid_input" || error.code === "no_value" ||
       error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
         ? "#NUM!"
         : "#VALUE!";
