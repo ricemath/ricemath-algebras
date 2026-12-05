@@ -24,7 +24,7 @@ end
 %! expected = fenced_block(doc, 'text', marker);
 %! assert(~isempty(expected));
 %! script_path = fullfile(pwd(), 'matlab', 'examples', 'example.m');
-%! actual = strsplit(strtrim(evalc('run(script_path)')), "\n");
+%! actual = strsplit(strtrim(evalc('eval(fileread(script_path))')), "\n");
 %! assert(numel(actual), numel(expected));
 %! for k = 1:numel(actual)
 %!   assert(actual{k}, expected{k}, sprintf('output line %d of the example differs', k));
