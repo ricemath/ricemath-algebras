@@ -22,10 +22,8 @@ export function toBits(values: number[]): string {
 }
 export async function fixtures(kind: string): Promise<string[][]> {
   const folder = ["exact", "values", "values_f32"].includes(kind) ? "fixtures" : "data";
-  const text = await readFile(
-    new URL(`../../../tests/${folder}/${kind}.tsv`, import.meta.url),
-    "utf8",
-  );
+  const url = new URL(`../../../tests/${folder}/${kind}.tsv`, import.meta.url);
+  const text = await readFile(url, "utf8");
   return text
     .split(/\r?\n/)
     .filter(
