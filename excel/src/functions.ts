@@ -3,7 +3,12 @@ import { call, engine } from "./engine.ts";
 
 function index(value: number, name: string, dimension: number): number {
   if (!Number.isSafeInteger(value) || value < 0 || value >= dimension) {
-    throw new AlgebrasError(STATUS.INVALID_INPUT, "invalid_input", name, "must be an integer in 0..dimension");
+    throw new AlgebrasError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      name,
+      "must be an integer in 0..dimension",
+    );
   }
   return value;
 }
@@ -19,8 +24,11 @@ function index(value: number, name: string, dimension: number): number {
 export function basis_product(sig: number[][], i: number, j: number): number[][] {
   return call((): number[][] => {
     const gammas = sig.flat();
-    const result = engine().f64.basisProduct(gammas,
-      index(i, "i", 2 ** gammas.length), index(j, "j", 2 ** gammas.length));
+    const result = engine().f64.basisProduct(
+      gammas,
+      index(i, "i", 2 ** gammas.length),
+      index(j, "j", 2 ** gammas.length),
+    );
     return [[result.sign, result.index]];
   });
 }
@@ -34,7 +42,11 @@ export function basis_product(sig: number[][], i: number, j: number): number[][]
  * @returns Column of dimension coefficients, in the product of the input units.
  */
 export function mul(sig: number[][], a: number[][], b: number[][]): number[][] {
-  return call((): number[][] => engine().f64.cdMul(sig.flat(), a.flat(), b.flat()).map((x: number): number[] => [x]));
+  return call((): number[][] =>
+    engine()
+      .f64.cdMul(sig.flat(), a.flat(), b.flat())
+      .map((x: number): number[] => [x]),
+  );
 }
 
 /**
@@ -45,7 +57,11 @@ export function mul(sig: number[][], a: number[][], b: number[][]): number[][] {
  * @returns Column of dimension coefficients, in the input coefficient units.
  */
 export function conj(sig: number[][], a: number[][]): number[][] {
-  return call((): number[][] => engine().f64.cdConj(sig.flat(), a.flat()).map((x: number): number[] => [x]));
+  return call((): number[][] =>
+    engine()
+      .f64.cdConj(sig.flat(), a.flat())
+      .map((x: number): number[] => [x]),
+  );
 }
 
 /**
