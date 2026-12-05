@@ -2,16 +2,14 @@
 
 ## Status
 
-The Office.js add-in is implemented locally. Nothing is published to AppSource or npm.
-The XLL chain follows this Office.js chain; it is not part of this add-in.
-This guide describes the checked source and Node tests; an owner must check the add-in in Excel.
+The Office.js add-in is implemented locally; nothing is published to AppSource or npm.
+The XLL chain follows. The owner must check this add-in in Excel.
 
 ## Functions
 
 Use the namespace `ALGEBRAS`: enter `=ALGEBRAS.<ID>(...)` in a cell.
 All numeric calculations use double precision (`f64`) only; there is no integer or `f32` mode.
-Arguments shown as ranges accept rectangular numeric ranges or Excel array constants.
-Ranges flatten row by row, beginning with the real coefficient, in the Rust basis order.
+Ranges accept rectangular numeric ranges or Excel array constants, flattened row by row in Rust basis order, real coefficient first.
 The examples use English Excel notation: commas separate arguments and array columns;
 semicolons separate array rows. Other locales may require different separators.
 
@@ -19,9 +17,7 @@ semicolons separate array rows. Other locales may require different separators.
 `n = 2^(number of gammas)` is at most 64. For example, `{-1}` selects complex numbers,
 `{-1,-1}` quaternions, `{1}` split-complex numbers and `{0}` dual numbers.
 Each algebra element has exactly `n` finite coefficients. All numeric inputs must be finite.
-Coefficient units are supplied by the caller; no unit conversion is done.
-Dimensionless quantities have unit `1`, and trigonometric angles use radians (`rad`).
-The table states the units and ranges of each argument and names its Rust implementation.
+Callers supply coefficient units; no conversion is done. Dimensionless quantities have unit `1`; angles use radians (`rad`).
 
 Most vector results spill down one column. `BASIS_PRODUCT` returns a row `[sign,index]`;
 dual functions return a row `[f(a),b f'(a)]` (use `b=1` for the derivative itself).
@@ -124,19 +120,15 @@ rearranged expression would fit; a norm can legitimately be negative or zero.
 ## How it works
 
 `excel/src/functions.html` loads Office.js and the shared runtime entry `register.js`.
-On `Office.onReady`, registration fetches `ricemath_algebras_wasm.wasm` beside that script,
-loads it through `wasm/js/algebras.js`, calls `setEngine`, installs the Excel error factory,
-and associates all 55 IDs with the exports of `excel/src/functions.ts`.
-The manifest selects a long-lived shared runtime and the namespace `ALGEBRAS`.
+On `Office.onReady`, registration loads the adjacent `ricemath_algebras_wasm.wasm` through `wasm/js/algebras.js`, calls `setEngine`, installs the Excel error factory and associates all 55 IDs with `excel/src/functions.ts` exports.
+The manifest selects a long-lived shared runtime and namespace `ALGEBRAS`.
 
 `excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
 from the functions' JSDoc. Its `--check` mode rejects stale metadata; do not edit the JSON by hand.
-The build emits JavaScript from erasable TypeScript and copies the page, metadata, manifest,
-JavaScript wasm wrapper and module into the output tree. There is no JavaScript algebra implementation
-and no runtime npm dependency. Calculations call the Rust core through the wasm numeric ABI.
-The gate replays native fixture results through the Excel functions and compares double-precision
-bits (and error kinds), including every exported function. See [the wasm guide](wasm.md)
-for the ABI, result lifetime and native bit comparison.
+The build emits JavaScript from erasable TypeScript and copies the page, metadata, manifest, wasm wrapper and module into the output tree.
+Calculations call Rust through the wasm numeric ABI; there is no runtime npm dependency.
+The gate compares every exported function with native fixture results by double-precision bits and error kinds.
+See [the wasm guide](wasm.md) for the ABI, result lifetime and native bit comparison.
 
 ## Build and sideload
 
@@ -159,9 +151,8 @@ node excel/tools/addin.mjs build target/excel/dist
    **Insert > Add-ins > Upload My Add-in** and choose `target/excel/dist/excel/manifest.xml`.
 4. Enter a formula from the example and leave space for spilled results. Inspect the error hover text.
 
-The URLs in `excel/manifest.xml` are localhost placeholders, not a published service.
-For an owner deployment, replace them in the owner's deployment copy and validate there.
-The repository manifest checker deliberately requires the localhost resources.
+The URLs in `excel/manifest.xml` are localhost placeholders required by the repository checker.
+For deployment, the owner replaces them in a deployment copy and validates there.
 The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` command
 is an owner check requiring that separately installed tool and network access; the gate does not run it.
 No AppSource or npm publication is part of these steps.
@@ -189,10 +180,8 @@ Its Excel steps are:
 | Excel: custom functions under Node over the wasm module | Every `excel/tests/*.test.ts` with `node:test`, no Excel host |
 | Excel: add-in build | `node excel/tools/addin.mjs build target/excel/dist` |
 
-The prerequisite checks require the gate's declared host tools and Rust targets.
-Optional ESLint or Prettier checks print `SKIPPED:` if their host tools are unavailable.
-A lint exception must use exactly `// eslint-disable-next-line <rule> -- <reason>`
-on the immediately preceding line. No exception is needed by this example.
+Prerequisite checks require the declared host tools and Rust targets; unavailable optional ESLint or Prettier checks print `SKIPPED:`.
+Lint exceptions use `// eslint-disable-next-line <rule> -- <reason>` on the preceding line.
 
 For focused documentation checks after building the wasm module:
 
@@ -201,11 +190,8 @@ RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" \
   node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-The full Excel suite also needs `RICEMATH_ALGEBRAS_RESULTS`, the native fixture-result file
-prepared by the gate's WebAssembly step. The documentation tests run the example, compare each
-output line with the block below (naming the document line on a mismatch), compare the embedded
-TypeScript with its source, and check coverage of every metadata ID and the required guide sections.
-A mutation test proves that changed, missing and extra output lines are rejected.
+The full Excel suite also needs `RICEMATH_ALGEBRAS_RESULTS`, the native fixture-result file prepared by the gate's WebAssembly step.
+Documentation tests compare example output and embedded source, check every metadata ID and required section, and reject changed, missing or extra output lines with the document line number.
 
 ## Example
 
