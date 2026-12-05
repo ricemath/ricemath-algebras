@@ -12,7 +12,6 @@ function index(value: number, name: string, dimension: number): number {
   }
   return value;
 }
-
 /**
  * Multiply two basis elements.
  * @customfunction BASIS_PRODUCT
@@ -32,7 +31,6 @@ export function basis_product(sig: number[][], i: number, j: number): number[][]
     return [[result.sign, result.index]];
   });
 }
-
 /**
  * Multiply two algebra elements.
  * @customfunction MUL
@@ -48,7 +46,6 @@ export function mul(sig: number[][], a: number[][], b: number[][]): number[][] {
       .map((x: number): number[] => [x]),
   );
 }
-
 /**
  * Conjugate an algebra element.
  * @customfunction CONJ
@@ -63,7 +60,6 @@ export function conj(sig: number[][], a: number[][]): number[][] {
       .map((x: number): number[] => [x]),
   );
 }
-
 /**
  * Compute the scalar quadratic norm.
  * @customfunction NORM
@@ -82,7 +78,6 @@ function column(values: readonly number[]): number[][] {
 function dualRow(value: { readonly value: number; readonly derivative: number }): number[][] {
   return [[value.value, value.derivative]];
 }
-
 /** Compute the two-sided inverse.
  * @customfunction INVERSE
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -92,7 +87,6 @@ function dualRow(value: { readonly value: number; readonly derivative: number })
 export function inverse(sig: number[][], a: number[][]): number[][] {
   return call(() => column(engine().f64.divisionInverse(sig.flat(), a.flat())));
 }
-
 /** Compute a times the inverse of b.
  * @customfunction DIV_RIGHT
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -103,7 +97,6 @@ export function inverse(sig: number[][], a: number[][]): number[][] {
 export function div_right(sig: number[][], a: number[][], b: number[][]): number[][] {
   return call(() => column(engine().f64.divisionDivRight(sig.flat(), a.flat(), b.flat())));
 }
-
 /** Compute the inverse of b times a.
  * @customfunction DIV_LEFT
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -114,7 +107,6 @@ export function div_right(sig: number[][], a: number[][], b: number[][]): number
 export function div_left(sig: number[][], a: number[][], b: number[][]): number[][] {
   return call(() => column(engine().f64.divisionDivLeft(sig.flat(), a.flat(), b.flat())));
 }
-
 /** Compute a b minus b a.
  * @customfunction COMMUTATOR
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -125,7 +117,6 @@ export function div_left(sig: number[][], a: number[][], b: number[][]): number[
 export function commutator(sig: number[][], a: number[][], b: number[][]): number[][] {
   return call(() => column(engine().f64.divisionCommutator(sig.flat(), a.flat(), b.flat())));
 }
-
 /** Compute (a b) c minus a (b c).
  * @customfunction ASSOCIATOR
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -144,7 +135,6 @@ export function associator(
     column(engine().f64.divisionAssociator(sig.flat(), a.flat(), b.flat(), c.flat())),
   );
 }
-
 /** Compute the left Moufang defect.
  * @customfunction MOUFANG_LEFT
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -163,7 +153,6 @@ export function moufang_left(
     column(engine().f64.divisionMoufangLeft(sig.flat(), x.flat(), y.flat(), z.flat())),
   );
 }
-
 /** Compute the right Moufang defect.
  * @customfunction MOUFANG_RIGHT
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -182,7 +171,6 @@ export function moufang_right(
     column(engine().f64.divisionMoufangRight(sig.flat(), x.flat(), y.flat(), z.flat())),
   );
 }
-
 /** Compute the middle Moufang defect.
  * @customfunction MOUFANG_MIDDLE
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -201,7 +189,6 @@ export function moufang_middle(
     column(engine().f64.divisionMoufangMiddle(sig.flat(), x.flat(), y.flat(), z.flat())),
   );
 }
-
 /** Compute the algebra exponential.
  * @customfunction EXP
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -211,7 +198,6 @@ export function moufang_middle(
 export function exp(sig: number[][], a: number[][]): number[][] {
   return call(() => column(engine().f64.exp(sig.flat(), a.flat())));
 }
-
 /** Compute the principal algebra logarithm.
  * @customfunction LN
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
@@ -221,7 +207,6 @@ export function exp(sig: number[][], a: number[][]): number[][] {
 export function ln(sig: number[][], a: number[][]): number[][] {
   return call(() => column(engine().f64.ln(sig.flat(), a.flat())));
 }
-
 /** Sine with a forward derivative.
  * @customfunction DUAL_SIN
  * @param x Finite [a,b], a in radians, b the tangent seed. Two entries, read row by row.
@@ -230,7 +215,6 @@ export function ln(sig: number[][], a: number[][]): number[][] {
 export function dual_sin(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualSin(x.flat())));
 }
-
 /** Cosine with a forward derivative.
  * @customfunction DUAL_COS
  * @param x Finite [a,b], a in radians, b the tangent seed. Two entries, read row by row.
@@ -239,7 +223,6 @@ export function dual_sin(x: number[][]): number[][] {
 export function dual_cos(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualCos(x.flat())));
 }
-
 /** Tangent with a forward derivative.
  * @customfunction DUAL_TAN
  * @param x Finite [a,b], a in radians, away from poles; b the tangent seed. Two entries, read row by row.
@@ -248,7 +231,6 @@ export function dual_cos(x: number[][]): number[][] {
 export function dual_tan(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualTan(x.flat())));
 }
-
 /** Hyperbolic sine with a forward derivative.
  * @customfunction DUAL_SINH
  * @param x Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.
@@ -257,7 +239,6 @@ export function dual_tan(x: number[][]): number[][] {
 export function dual_sinh(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualSinh(x.flat())));
 }
-
 /** Hyperbolic cosine with a forward derivative.
  * @customfunction DUAL_COSH
  * @param x Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.
@@ -266,7 +247,6 @@ export function dual_sinh(x: number[][]): number[][] {
 export function dual_cosh(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualCosh(x.flat())));
 }
-
 /** Hyperbolic tangent with a forward derivative.
  * @customfunction DUAL_TANH
  * @param x Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.
@@ -275,7 +255,6 @@ export function dual_cosh(x: number[][]): number[][] {
 export function dual_tanh(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualTanh(x.flat())));
 }
-
 /** Inverse tangent with a forward derivative.
  * @customfunction DUAL_ATAN
  * @param x Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.
@@ -284,7 +263,6 @@ export function dual_tanh(x: number[][]): number[][] {
 export function dual_atan(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualAtan(x.flat())));
 }
-
 /** Square root with a forward derivative.
  * @customfunction DUAL_SQRT
  * @param x Finite [a,b], a > 0, b the tangent seed. Two entries, read row by row.
@@ -293,7 +271,6 @@ export function dual_atan(x: number[][]): number[][] {
 export function dual_sqrt(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualSqrt(x.flat())));
 }
-
 /** Real power with a forward derivative.
  * @customfunction DUAL_POWF
  * @param x Finite [a,b], a > 0, b the tangent seed. Two entries, read row by row.
@@ -303,7 +280,6 @@ export function dual_sqrt(x: number[][]): number[][] {
 export function dual_powf(x: number[][], p: number): number[][] {
   return call(() => dualRow(engine().f64.dualPowf(x.flat(), p)));
 }
-
 /** Inverse sine with a forward derivative.
  * @customfunction DUAL_ASIN
  * @param x Finite dimensionless [a,b], |a| < 1, b the tangent seed. Two entries, read row by row.
@@ -312,7 +288,6 @@ export function dual_powf(x: number[][], p: number): number[][] {
 export function dual_asin(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualAsin(x.flat())));
 }
-
 /** Inverse cosine with a forward derivative.
  * @customfunction DUAL_ACOS
  * @param x Finite dimensionless [a,b], |a| < 1, b the tangent seed. Two entries, read row by row.
@@ -321,7 +296,6 @@ export function dual_asin(x: number[][]): number[][] {
 export function dual_acos(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualAcos(x.flat())));
 }
-
 /** Inverse hyperbolic sine with a forward derivative.
  * @customfunction DUAL_ASINH
  * @param x Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.
@@ -330,7 +304,6 @@ export function dual_acos(x: number[][]): number[][] {
 export function dual_asinh(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualAsinh(x.flat())));
 }
-
 /** Inverse hyperbolic cosine with a forward derivative.
  * @customfunction DUAL_ACOSH
  * @param x Finite dimensionless [a,b], a > 1, b the tangent seed. Two entries, read row by row.
@@ -339,7 +312,6 @@ export function dual_asinh(x: number[][]): number[][] {
 export function dual_acosh(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualAcosh(x.flat())));
 }
-
 /** Inverse hyperbolic tangent with a forward derivative.
  * @customfunction DUAL_ATANH
  * @param x Finite dimensionless [a,b], |a| < 1, b the tangent seed. Two entries, read row by row.
@@ -348,7 +320,6 @@ export function dual_acosh(x: number[][]): number[][] {
 export function dual_atanh(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualAtanh(x.flat())));
 }
-
 /** Exponential minus one with a forward derivative.
  * @customfunction DUAL_EXP_M1
  * @param x Finite dimensionless [a,b], b the tangent seed. Two entries, read row by row.
@@ -357,7 +328,6 @@ export function dual_atanh(x: number[][]): number[][] {
 export function dual_exp_m1(x: number[][]): number[][] {
   return call(() => dualRow(engine().f64.dualExpM1(x.flat())));
 }
-
 /** Logarithm of one plus input with a forward derivative.
  * @customfunction DUAL_LN_1P
  * @param x Finite dimensionless [a,b], a > -1, b the tangent seed. Two entries, read row by row.
