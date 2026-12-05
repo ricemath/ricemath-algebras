@@ -51,6 +51,53 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY_RELEASE'
+import json
+import pathlib
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("gate: ERROR: release files: " + message)
+
+
+citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+
+
+def field(name):
+    values = re.findall(r"^" + re.escape(name) + r":[ \t]*(.*)$", citation, re.M)
+    require(len(values) == 1, "CITATION.cff requires exactly one " + name)
+    value = values[0].strip()
+    if value.startswith('"'):
+        return json.loads(value)
+    if value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")
+    return value
+
+
+require(field("cff-version") == "1.2.0", "cff-version must be 1.2.0")
+title = field("title")
+require(isinstance(title, str) and bool(title), "title must not be empty")
+require(field("license") == "MIT OR Apache-2.0", "CITATION.cff license mismatch")
+for name, value in re.findall(
+    r'^\s*(?:-\s+)?(orcid|doi|date-released):[ \t]*(.*)$', citation, re.M
+):
+    require(value.strip() == '""', "CITATION.cff " + name + " must be empty")
+require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+require(zenodo.get("title") == title, ".zenodo.json title mismatch")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license mismatch")
+for name in ("doi", "publication_date"):
+    require(zenodo.get(name) == "", ".zenodo.json " + name + " must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), "creators must be a nonempty list")
+for creator in creators:
+    require(isinstance(creator, dict), "creator must be an object")
+    require(creator.get("orcid") == "", "creator orcid must be empty")
+PY_RELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
