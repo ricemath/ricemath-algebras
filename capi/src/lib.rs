@@ -898,6 +898,18 @@ mod tests {
         assert_eq!(bits(&out), bits(&[9.0; 2]));
     }
     // Given generated inputs, when each new export runs, then it matches the core bit for bit.
+    // A row is skipped when it expects an error or has the real signature `0:`.
+    fn skip_row(error: &str, sig: &str) -> bool { error != "-" || sig == "0:" }
+
+    // Given each pair of error column and signature, when a row is judged, then it is skipped unless both are usable.
+    #[test]
+    fn skip_row_truth_table() {
+        assert!(!skip_row("-", "1:1"));
+        assert!(skip_row("NoValue", "1:1"));
+        assert!(skip_row("-", "0:"));
+        assert!(skip_row("InvalidInput:a", "0:"));
+    }
+
     fn fixture(name: &str) -> Option<(Vec<i8>, Vec<Vec<f64>>)> {
         let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv"), include_str!("../../tests/data/split_functions.tsv")];
         sources.iter().flat_map(|s| s.lines()).find_map(|line| {
@@ -906,7 +918,7 @@ mod tests {
             let _case = cols.next()?;
             let sig = cols.next()?;
             let args = cols.next()?;
-            if cols.next()? != "-" || sig == "0:" { return None; }
+            if skip_row(cols.next()?, sig) { return None; }
             if name == "two_term_zero_divisors" && sig != "1:1" { return None; }
             let g = match sig.split_once(':') {
                 Some((_, v)) => v.split(',').map(|v| v.parse().ok()).collect::<Option<Vec<i8>>>()?,
@@ -1040,6 +1052,27 @@ mod tests {
     fn fixture_skips_error_rows() {
         let (_, args) = fixture("sin").unwrap();
         assert!(args.iter().flatten().all(|v| v.abs() < 1.0e300));
+    }
+
+    // Given every function name of the generated rows, when `fixture` picks a row, then the row has error `-`.
+    #[test]
+    fn fixture_never_picks_error_row() {
+        let sources = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/exact.tsv"), include_str!("../../tests/data/element_trig.tsv"), include_str!("../../tests/data/zero_divisors.tsv"), include_str!("../../tests/data/split_functions.tsv")];
+        let mut seen = 0;
+        for line in sources.iter().flat_map(|s| s.lines()).filter(|l| !l.starts_with('#')) {
+            let cols: Vec<&str> = line.split('\t').collect();
+            if cols.len() < 5 || cols[4] == "-" || cols[0] == "function" || cols[2] == "0:" {
+                continue;
+            }
+            let Some(args) = (if cols[3] == "-" { Some(Vec::new()) } else { cols[3].split('|').map(|v| v.split(';').map(|x| x.parse().ok()).collect()).collect::<Option<Vec<Vec<f64>>>>() }) else {
+                continue;
+            };
+            seen += 1;
+            if let Some((_, got)) = fixture(cols[0]) {
+                assert_ne!(bits(&got.concat()), bits(&args.concat()), "{line}");
+            }
+        }
+        assert!(seen > 0);
     }
 
     // Given real and non-real generated rows, when fixture selects mul, then it skips the real signature.
