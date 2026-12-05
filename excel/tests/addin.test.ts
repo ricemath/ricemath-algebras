@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+function run(command: string, edit?: (dir: string) => void): string {
+  const dir = mkdtempSync(join(tmpdir(), "algebras-addin-"));
+  cpSync(join(root, "excel"), join(dir, "excel"), { recursive: true });
+  edit?.(dir);
+  const result = spawnSync(process.execPath, ["excel/tools/addin.mjs", ...command.split(" ")], {
+    cwd: dir, encoding: "utf8", timeout: 10000,
+  });
+  assert.ifError(result.error);
+  if (edit) assert.notEqual(result.status, 0);
+  else assert.equal(result.status, 0, result.stderr);
+  return result.stdout + result.stderr;
+}
+function change(dir: string, file: string, from: string, to: string): void {
+  const path = join(dir, "excel", file);
+  const source = readFileSync(path, "utf8");
+  assert.ok(source.includes(from));
+  writeFileSync(path, source.replace(from, to));
+}
+test("Given source metadata, when checked, then all 55 functions match", (): void => {
+  run("functions-json --check");
+  const data = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
+    functions: { id: string }[];
+  };
+  assert.equal(data.functions.length, 55);
+});
+test("Given changed param text, when checked, then the function and first line are named", (): void => {
+  assert.match(run("functions-json --check", (dir): void => {
+    change(dir, "src/functions.ts", "@param i Dimensionless", "@param i Changed dimensionless");
+  }), /BASIS_PRODUCT.*line/);
+});
+for (const [from, to] of [["Multiply two basis elements.", ""], ["@param i Dimensionless integer basis index, 0 through dimension minus one.", "@param i"]]) {
+  test(`Given missing documentation ${from}, when generated, then the function is named`, (): void => {
+    assert.match(run("functions-json", (dir): void => {
+      change(dir, "src/functions.ts", from, to);
+    }), /BASIS_PRODUCT/);
+  });
+}
+test("Given valid manifest, when checked, then resources and version pass", (): void => {
+  run("check-manifest");
+});
+for (const [from, to] of [["ALGEBRAS", "WRONG"], ["excel/src/functions.html", "missing.html"], ["0.1.0.0", "0.2.0.0"], ["</OfficeApp>", "</Broken>"]]) {
+  test(`Given invalid manifest ${to}, when checked, then validation fails`, (): void => {
+    run("check-manifest", (dir): void => { change(dir, "manifest.xml", from, to); });
+  });
+}
+test("Given registration map, when inspected, then every metadata id maps to its export", async (): Promise<void> => {
+  const callbacks: (() => Promise<void>)[] = [];
+  Object.assign(globalThis, { Office: { onReady: (fn: () => Promise<void>): void => { callbacks.push(fn); } } });
+  const { registrations } = await import("../src/register.ts");
+  const functions = await import("../src/functions.ts");
+  const data = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as { functions: { id: string }[] };
+  assert.deepEqual(Object.keys(registrations).sort(), data.functions.map((fn): string => fn.id).sort());
+  for (const [id, fn] of Object.entries(registrations)) {
+    assert.equal(fn, functions[id.toLowerCase() as keyof typeof functions]);
+  }
+  assert.equal(callbacks.length, 1);
+});
