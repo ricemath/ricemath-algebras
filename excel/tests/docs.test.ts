@@ -47,7 +47,7 @@ await test("Given a changed output line, when compared, then the document line i
     changed[i] = "changed output";
     assert.throws(
       (): void => {
-        compareOutput(document, changed.join("\n"));
+        compareOutput(document.replace(expected.content, changed.join("\n")), expected.content);
       },
       new RegExp(`docs/excel\\.md line ${String(expected.line + i)}\\b`),
     );
