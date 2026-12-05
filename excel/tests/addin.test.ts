@@ -27,14 +27,14 @@ function change(dir: string, file: string, from: string, to: string): void {
   assert.ok(source.includes(from));
   writeFileSync(path, source.replace(from, to));
 }
-test("Given source metadata, when checked, then all 55 functions match", (): void => {
+await test("Given source metadata, when checked, then all 55 functions match", (): void => {
   run("functions-json --check");
   const data = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };
   assert.equal(data.functions.length, 55);
 });
-test("Given changed param text, when checked, then the function and first line are named", (): void => {
+await test("Given changed param text, when checked, then the function and first line are named", (): void => {
   assert.match(
     run("functions-json --check", (dir): void => {
       change(dir, "src/functions.ts", "@param i Dimensionless", "@param i Changed dimensionless");
@@ -46,7 +46,7 @@ for (const [from, to] of [
   ["Multiply two basis elements.", ""],
   ["@param i Dimensionless integer basis index, 0 through dimension minus one.", "@param i"],
 ]) {
-  test(`Given missing documentation ${from}, when generated, then the function is named`, (): void => {
+  await test(`Given missing documentation ${String(from)}, when generated, then the function is named`, (): void => {
     assert.match(
       run("functions-json", (dir): void => {
         change(dir, "src/functions.ts", from, to);
@@ -55,7 +55,7 @@ for (const [from, to] of [
     );
   });
 }
-test("Given valid manifest, when checked, then resources and version pass", (): void => {
+await test("Given valid manifest, when checked, then resources and version pass", (): void => {
   run("check-manifest");
 });
 for (const [from, to] of [
@@ -64,13 +64,13 @@ for (const [from, to] of [
   ["0.1.0.0", "0.2.0.0"],
   ["</OfficeApp>", "</Broken>"],
 ]) {
-  test(`Given invalid manifest ${to}, when checked, then validation fails`, (): void => {
+  await test(`Given invalid manifest ${String(to)}, when checked, then validation fails`, (): void => {
     run("check-manifest", (dir): void => {
       change(dir, "manifest.xml", from, to);
     });
   });
 }
-test("Given registration map, when inspected, then every metadata id maps to its export", async (): Promise<void> => {
+await test("Given registration map, when inspected, then every metadata id maps to its export", async (): Promise<void> => {
   const callbacks: (() => Promise<void>)[] = [];
   Object.assign(globalThis, {
     Office: {
