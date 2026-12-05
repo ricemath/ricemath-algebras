@@ -86,13 +86,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
           at,
         );
       }
-      assert.equal(
-        toBits(
-          typeof got === "boolean" ? [Number(got)] : typeof got === "number" ? [got] : got.flat(),
-        ),
-        toBits(expected),
-        at,
-      );
+      assert.equal(toBits(Array.isArray(got) ? got.flat() : [Number(got)]), toBits(expected), at);
     } else {
       const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
       assert.throws(
@@ -113,5 +107,7 @@ function requireBinding(member: string, name: string, available: typeof bound): 
   assert.equal(typeof available[name], "function", `${member}: missing custom function ${name}`);
 }
 await test("Given a missing custom function, when coverage runs, then the member is named", (): void => {
-  assert.throws((): void => requireBinding("cdMul", "mul", {}), /cdMul: missing custom function/);
+  assert.throws((): void => {
+    requireBinding("cdMul", "mul", {});
+  }, /cdMul: missing custom function/);
 });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import type { ZeroDivisors } from "../../wasm/js/algebras.js";
 import { load } from "../../wasm/js/algebras.js";
 import * as functions from "../src/functions.ts";
 import { setEngine } from "../src/engine.ts";
@@ -24,29 +25,15 @@ for (const name of ["powf", "sin", "cos", "sinh", "cosh", "left_mul_matrix", "ri
 for (const property of ["commutative", "associative", "alternative", "flexible", "composition"]) {
   cases.push([
     `is_${property}`,
-    `is${property[0]?.toUpperCase()}${property.slice(1)}`,
+    `is${property.charAt(0).toUpperCase()}${property.slice(1)}`,
     [[[[-1]]], [[[-1, -1, -1]]]],
   ]);
 }
-for (const name of [
-  "split_polar",
-  "to_null_basis",
-  "from_null_basis",
-  "split_sqrt",
-  "split_sin",
-  "split_cos",
-  "split_quaternion_to_matrix",
-  "split_quaternion_from_matrix",
-  "split_quaternion_kind",
-]) {
+for (const name of "split_polar to_null_basis from_null_basis split_sqrt split_sin split_cos split_quaternion_to_matrix split_quaternion_from_matrix split_quaternion_kind".split(
+  " ",
+)) {
   const inputs = name.startsWith("split_quaternion")
-    ? [
-        [
-          [2, 1],
-          [0, -0],
-        ],
-        [[1], [0], [2], [3]],
-      ]
+    ? [[[2, 1, 0, -0]], [[1, 0, 2, 3]]]
     : [[[2, 0.5]], [[1], [-0]]];
   cases.push([
     name,
@@ -111,10 +98,10 @@ await test("Given two valid inputs per function, when dispatched, then wrapper b
       else {
         let values: number[];
         if (name === "two_term_zero_divisors") {
-          const result = expected as { total: number; pairs: Record<string, number>[] };
+          const result = expected as ZeroDivisors;
           values = [
             result.total,
-            ...result.pairs.flatMap((p): number[] => [p.i!, p.j!, p.s!, p.k!, p.l!, p.t!]),
+            ...result.pairs.flatMap(({ i, j, s, k, l, t }): number[] => [i, j, s, k, l, t]),
           ];
           assert.deepEqual(got, [values], name);
         } else {
