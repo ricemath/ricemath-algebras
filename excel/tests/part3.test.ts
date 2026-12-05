@@ -96,7 +96,11 @@ await test("Given two valid inputs per function, when dispatched, then wrapper b
           assert.deepEqual(got, [values], name);
         } else {
           values = typeof expected === "number" ? [expected] : Array.from(expected as number[]);
-          assert.equal(Array.isArray(got) ? got.length : 1, values.length, name);
+          assert.deepEqual(
+            got,
+            typeof expected === "number" ? expected : values.map((v): number[] => [v]),
+            name,
+          );
         }
         assert.equal(
           toBits(typeof got === "number" ? [got] : (got as number[][]).flat()),
