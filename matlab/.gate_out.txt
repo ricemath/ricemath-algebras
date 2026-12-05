@@ -1232,3 +1232,79 @@ All checks passed!
 11 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+.......................................................................  [100%]
+3311 passed in 6.45s
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 4 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Lint Summary: 4 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Metric Summary: 4 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2576 warnings generated.
+nofile:0:0: information: Too many #ifdef configurations - cppcheck only checks 12 configurations. Use --force to check all configurations. For more details, use --enable=information. [toomanyconfigs]
+
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.00s
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/cosh.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/sin.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/sinh.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/exp.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/cos.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/cosh.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/sin.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/sinh.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/exp.m shadows a built-in function
+warning: function /home/kevin/.cache/skybuild-keeper-runs/run-83387-26823979a6d64cca9a0e9f5be3ec2206/demand-429b3a89b1d24daaab607117016d98bd-20261204-182914/work/matlab/generated/+ricemath/+algebras/cos.m shadows a built-in function
+run_tests: 0 failure(s) in 2 file(s)
+MATLAB steps: 21 s
+
+GATE GREEN
