@@ -4,3 +4,5 @@ Run focused Octave tests, then the declared project gate; record results here.
 Found run(script_path) changing directories with relative gate paths, a missing builder path, and placeholder example output; fixed test execution paths, building MEX next.
 Focused tests exposed package COPYING requirement and pkg install also dropping relative paths. Added COPYING from MIT licence, canonical test paths, and installed-wrapper assertions; capturing real example output.
 Package installs and loads in a child Octave process without changing parent paths or package settings; fixture replay reports 3952 rows, 55 functions, zero differences. Full gate running; corrected one lint line and added output-line mismatch coverage.
+Document tests pass all four cases, including line-numbered mismatch detection. Checking the remaining package-test assertion while the gate passes Rust and proceeds through language checks.
+Initial gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target; corrected package assertion because successful uninstall removes its local list file.
