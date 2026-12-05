@@ -10,7 +10,7 @@ end
 %!          @() ricemath.algebras.dual_sqrt([-1; 1])};
 %! kinds = {'invalid_input', 'no_value'};
 %! messages = {'invalid input a: a coefficient is NaN or infinite', ...
-%!             'no value: square root needs a nonnegative real part'};
+%!             'no value: the derivative does not exist or the power is not real'};
 %! fields = {'a', ''};
 %! codes = [769, 2];
 %! for k = 1:numel(calls)
