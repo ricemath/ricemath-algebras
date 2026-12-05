@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-
 const root = fileURLToPath(new URL("../../", import.meta.url));
 function run(command: string, edit?: (dir: string) => void): string {
   const dir = mkdtempSync(join(tmpdir(), "algebras-addin-"));
@@ -45,7 +44,7 @@ await test("Given changed param text, when checked, then the function and first 
 for (const [from, to] of [
   ["Multiply two basis elements.", ""],
   ["@param i Dimensionless integer basis index, 0 through dimension minus one.", "@param i"],
-]) {
+] as const) {
   await test(`Given missing documentation ${String(from)}, when generated, then the function is named`, (): void => {
     assert.match(
       run("functions-json", (dir): void => {
@@ -63,7 +62,7 @@ for (const [from, to] of [
   ["excel/src/functions.html", "missing.html"],
   ["0.1.0.0", "0.2.0.0"],
   ["</OfficeApp>", "</Broken>"],
-]) {
+] as const) {
   await test(`Given invalid manifest ${String(to)}, when checked, then validation fails`, (): void => {
     run("check-manifest", (dir): void => {
       change(dir, "manifest.xml", from, to);
