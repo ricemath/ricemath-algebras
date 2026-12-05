@@ -276,7 +276,7 @@ def slice_wrapper(func: SliceFunc) -> str:
         "%   Inputs (real vectors, converted to double; an empty vector is allowed):",
         "%     sig  signature gammas, each -1, 0 or 1, at most six; units: unitless.",
     ]
-    for name, kind in zip(names[1:], func.kinds):
+    for name, kind in zip(names[1:], func.kinds, strict=True):
         what = "element coefficients, real part first" if kind == "v" else "scalar"
         lines.append(f"%     {name}  {what}; units: as in the C library comment.")
     shape = {
