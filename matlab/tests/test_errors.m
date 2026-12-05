@@ -42,10 +42,11 @@ end
 %!test
 %! % Given length and power failures, both forms keep the argument and full Rust text.
 %! calls = {@() ricemath.algebras.cd_conj(-1, 1), ...
-%!          @() ricemath.algebras.powf(-1, [1; 0], NaN)};
-%! fields = {'a', 'p'};
-%! reasons = {'the length must be the dimension of the signature', 'must be finite'};
-%! codes = [769, 1281];
+%!          @() ricemath.algebras.powf(-1, [1; 0], NaN), ...
+%!          @() ricemath.algebras.dual_powf([1; 0], Inf)};
+%! fields = {'a', 'p', 'p'};
+%! reasons = {'the length must be the dimension of the signature', 'must be finite', 'must be finite'};
+%! codes = [769, 1281, 769];
 %! for k = 1:numel(calls)
 %!   [out, err] = calls{k}();
 %!   assert(isempty(out));
@@ -61,3 +62,12 @@ end
 %!     assert(ex.message, err.message);
 %!   end
 %! end
+
+%!test
+%! % Given a later broadcast failure, two outputs discard the earlier successful result.
+%! [out, err] = ricemath.algebras.dual_sqrt([4, -1; 1, 1]);
+%! assert(isempty(out));
+%! assert(err.status, 2);
+%! assert(err.kind_name, 'no_value');
+%! assert(isempty(err.field));
+%! assert(err.set, 0);

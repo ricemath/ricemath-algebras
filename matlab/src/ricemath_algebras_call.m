@@ -6,7 +6,7 @@ function [out, err] = ricemath_algebras_call(name, varargin)
     %   logical array and is converted to double (the crate has no single precision forms).
     %   Outputs: out is the result; [out, err] returns C errors as a struct (out empty).
     %   Errors: ricemath:algebras:invalid_input for an input that is not real; the gateway
-    %   throws ricemath:algebras:<kind name> for a status of the C library.
+    %   returns a C status in err; one output throws ricemath:algebras:<kind name>.
     %
     %   Copyright (c) 2026 Kevin J. Rice
     args = varargin;
