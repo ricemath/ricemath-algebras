@@ -126,7 +126,7 @@ test('the complete gate parses as Bash', () => {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
 });
-test('only repository-file skip paths remain', () => {
+test('only repository-file and required Excel skip paths remain', () => {
   const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|command -v cc|rustup target list.*grep/);
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
@@ -134,6 +134,14 @@ test('only repository-file skip paths remain', () => {
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     'if [ -z "$TS_FILES" ]; then echo "SKIPPED: no wasm JavaScript files for TypeScript checking"',
+    'else echo "SKIPPED: node or excel/tools/addin.mjs missing"; fi',
+    '  else echo "SKIPPED: @types/node missing (Excel test types)"; fi',
+    'else echo "SKIPPED: tsc missing"; fi',
+    'else echo "SKIPPED: eslint or typescript-eslint missing"; fi',
+    'else echo "SKIPPED: prettier missing"; fi',
+    'else echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"; fi',
+    'else echo "SKIPPED: node or wasm32-unknown-unknown target missing"; fi',
+    'else echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"; fi',
   ]);
 });
 
