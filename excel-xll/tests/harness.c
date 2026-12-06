@@ -1,5 +1,5 @@
 /* Registration and bit-preserving UDF checks on 64-bit Windows. */
-#include "xll_abi.h"
+#include "replay.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
@@ -64,7 +64,6 @@ static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *i
     const XLOPER12 *out = udf(input); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     input->val.array.columns = 2;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -78,8 +77,8 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1); }
     check(registrations == 44);
     for (size_t i = 0; i < 44; ++i) { check(seen[i] == 1); }
-    samples(dll);
-    check(replay(dll, argv[2]));
+    check(xll_samples(dll));
+    check(xll_replay(dll, argv[2]));
     XLOPER12 cells[2] = {{.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     dual_check(dll, "xll_dual_sin", rm_algebras_dual_sin, &input);

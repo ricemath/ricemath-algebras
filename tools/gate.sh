@@ -366,15 +366,15 @@ if xll_ready; then
   XLL_LIB="target/$XLL_TARGET/release/libricemath_algebras_capi.a"
   # C11 thread-local storage needs libgcc; ship it inside the XLL, not as a DLL.
   $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_algebras.xll
-  $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+  $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
 fi
 step "XLL: clang-tidy and cppcheck"
 if xll_ready; then
   if command -v clang-tidy >/dev/null; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -Icapi/include -Iexcel-xll/src -isystem "$($XLL_CC -print-sysroot)/usr/x86_64-w64-mingw32/include"
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c -- -std=c11 --target=x86_64-w64-mingw32 -Icapi/include -Iexcel-xll/src -isystem "$($XLL_CC -print-sysroot)/usr/x86_64-w64-mingw32/include"
   else echo "SKIPPED: XLL clang-tidy missing"; fi
   if command -v "cppcheck" >/dev/null; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c
   else echo "SKIPPED: XLL cppcheck missing"; fi
 fi
 step "XLL: UDF harness under wine"
