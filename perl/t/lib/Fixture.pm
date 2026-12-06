@@ -1,17 +1,13 @@
 package Fixture;
-
 use 5.020;
 use strict;
 use warnings;
-
 use Carp           qw(croak);
 use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(read_table rows_of num within_bound close_to eps);
-
 my @DIR = ( dirname(__FILE__), (q{..}) x 3, 'tests', 'fixtures' );
 
 sub read_table {
@@ -55,7 +51,6 @@ sub within_bound {
     my ( $err, $bound ) = @_;
     return $err <= $bound ? 1 : 0;
 }
-
 sub eps { my ($kind) = @_; return $kind eq 'f32' ? 2**-23 : 2**-52 }
 
 # |a - b| <= k * eps * max(1, |b|), as in tests/common/mod.rs.
@@ -64,19 +59,17 @@ sub close_to {
     my $mag = abs $y;
     return within_bound( abs( $x - $y ), $k * eps($kind) * ( $mag > 1 ? $mag : 1 ) );
 }
-
 1;
-
 __END__
 
 =head1 NAME
 
-Fixture - the fixture reader and the tolerance checks of the Perl tests
+Fixture - fixture reader and Rust tolerance checks
 
-=head1 FUNCTIONS
+=head1 DESCRIPTION
 
-=head2 read_table, rows_of, num, within_bound, close_to, eps
-
-Read a fixture file as hash refs, and the tolerance checks of F<tests/common/mod.rs>.
+C<read_table> returns rows as hash refs; C<rows_of> filters by function.
+C<num> parses numbers or a dash. C<within_bound>, C<close_to> and C<eps>
+implement the tolerance checks of F<tests/common/mod.rs>.
 
 =cut

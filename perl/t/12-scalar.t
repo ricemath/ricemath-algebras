@@ -1,17 +1,13 @@
 package main;
-
 use 5.020;
 use strict;
 use warnings;
-
 use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
-
 use Fixture                  qw(read_table rows_of num within_bound close_to eps);
 use Math::RiceMath::Algebras qw(invalid no_value fit scalar_type);
-
 my ( $max, $min ) = ( '9223372036854775807', '-9223372036854775808' );
 my ( $int, $f32, $f64 ) = map { scalar_type($_) } qw(i64 f32 f64);
 my $inf = 9**9**9;
@@ -120,7 +116,5 @@ is( scalar num('-'),            undef,         'a dash is none' );
 is( [ num('inf'), num('1.5') ], [ $inf, 1.5 ], 'inf and a number' );
 ok( within_bound( 1, 2 )    && !within_bound( 'nan', 1 ),        'within_bound' );
 ok( eps('f32') > eps('f64') && close_to( 1.0, 1.0, 0.0, 'f64' ), 'eps and close_to' );
-
 done_testing;
-
 1;
