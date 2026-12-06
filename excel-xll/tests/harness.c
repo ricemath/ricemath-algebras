@@ -82,6 +82,7 @@ int main(int argc, char **argv) {
     check(xll_samples(dll));
     check(xll_replay(dll, argv[2]));
     check(xll_docs(dll));
+
     XLOPER12 cells[2] = {{.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     dual_check(dll, "xll_dual_sin", rm_algebras_dual_sin, &input);
