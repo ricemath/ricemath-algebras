@@ -1,5 +1,6 @@
 /* Replay native f64 wire rows through loaded UDFs. */
 #include "replay.h"
+#include "xll_abi.h"
 #include "ricemath_algebras.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -7,14 +8,14 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-typedef XLOPER12 * (WINAPI *Dual)(XLOPER12 *);
-typedef XLOPER12 * (WINAPI *Basis)(XLOPER12 *, double, double);
-static unsigned failures;
-static void check(int ok) { if (!ok) { ++failures; } }
 #include <stdlib.h>
 #include <errno.h>
 #include <math.h>
 #include <float.h>
+typedef XLOPER12 * (WINAPI *Dual)(XLOPER12 *);
+typedef XLOPER12 * (WINAPI *Basis)(XLOPER12 *, double, double);
+static unsigned failures;
+static void check(int ok) { if (!ok) { ++failures; } }
 static const char *const required[] = {
     "basis_product", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     "dual_sin", "dual_cos", "dual_tan", "dual_sinh", "dual_cosh", "dual_tanh", "dual_atan", "dual_sqrt", "dual_powf", "dual_asin", "dual_acos", "dual_asinh", "dual_acosh", "dual_atanh", "dual_exp_m1", "dual_ln_1p",
