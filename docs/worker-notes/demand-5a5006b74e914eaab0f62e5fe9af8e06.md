@@ -8,3 +8,4 @@ The Office.js IDs match all four XLL registrations, and XLL help includes their 
 The gate passed no_std host tests, rustdoc and the microcontroller build. I will run the XLL block directly now to expose Windows-specific failures and measure a fresh Wine prefix before the full gate reaches its retained-prefix run.
 The full gate stopped at Go staticcheck because its default home cache is read-only in this sandbox; rerunning with XDG_CACHE_HOME under target/, without altering gate steps. The focused XLL cross build is running.
 The focused XLL build passed GCC -Werror, clang-tidy and cppcheck. Wine could not create its server socket under read-only /run/user/1000; retrying with XDG_RUNTIME_DIR under target/xll/runtime and a fresh test prefix.
+Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR. Checking an isolated user/mount namespace as an environment-only workaround; no XLL build or lint errors were reported.
