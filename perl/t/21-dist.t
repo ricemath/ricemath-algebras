@@ -1,0 +1,53 @@
+package main;
+
+use 5.020;
+use strict;
+use warnings;
+
+use Test2::V0;
+use Carp qw(croak);
+use Config;
+use Cwd qw(abs_path getcwd);
+use File::Basename qw(dirname);
+use File::Copy qw(copy);
+use File::Find qw(find);
+use File::Spec;
+use File::Temp qw(tempdir);
+use Text::ParseWords qw(shellwords);
+
+my @make = shellwords( $Config{make} // 'make' );
+my $available = scalar grep { -x File::Spec->catfile( $_, $make[0] ) }
+    File::Spec->path;
+plan skip_all => 'make is not available' if !$available;
+
+my $source = abs_path( File::Spec->catdir( dirname(__FILE__), '..' ) );
+my $temporary = tempdir( TMPDIR => 1, CLEANUP => 1 );
+find(
+    {   no_chdir => 1,
+        wanted => sub {
+            my $relative = File::Spec->abs2rel( $File::Find::name, $source );
+            return if $relative eq File::Spec->curdir;
+            my $target = File::Spec->catfile( $temporary, $relative );
+            if ( -d $File::Find::name ) {
+                mkdir $target or croak "Cannot create $target: $!";
+            }
+            else {
+                copy( $File::Find::name, $target ) or croak "Cannot copy $relative: $!";
+            }
+        },
+    },
+    $source
+);
+my $original = getcwd;
+chdir $temporary or croak "Cannot enter temporary distribution: $!";
+is( system( $^X, 'Makefile.PL' ), 0, 'temporary distribution configures' );
+is( system( @make, 'distcheck' ), 0, 'temporary distribution passes distcheck' );
+is( system( @make, 'dist' ), 0, 'temporary distribution builds a tarball' );
+my @archives = glob '*.tar.gz';
+is( scalar @archives, 1, 'one distribution tarball was created' );
+ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
+chdir $original or croak "Cannot return to test directory: $!";
+
+done_testing;
+
+1;
