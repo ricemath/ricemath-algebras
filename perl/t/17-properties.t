@@ -21,7 +21,7 @@ sub evaluate {
     my ( $f, $sig, $args, $type ) = @_;
     my $call = Math::RiceMath::Algebras->can($f);
     return $call->($sig) if $f =~ /\Ais_/xms;
-    return $call->( map { $_->[0] } @{$args}, $type ) if $f eq 'split_from_polar';
+    return $call->( ( map { $_->[0] } @{$args} ), $type ) if $f eq 'split_from_polar';
     return $call->( $args->[0], $type );
 }
 
@@ -78,7 +78,7 @@ sub replay {
 my @files = qw(exact.tsv values.tsv values_f32.tsv ../data/split_functions.tsv
     ../data/split_functions_f32.tsv);
 replay($_) for @files;
-is( [ map { $counts{$_} } @files ], [ 0, 0, 0, 0, 0 ], 'all fixture rows' );
+is( [ map { $counts{$_} } @files ], [ 672, 57, 57, 28, 28 ], 'all 842 fixture rows' );
 
 # Given Rust edge inputs, each function keeps its contract.
 my $f64  = scalar_type('f64');
