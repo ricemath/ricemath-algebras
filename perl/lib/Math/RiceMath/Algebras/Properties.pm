@@ -91,8 +91,8 @@ sub _weights_ok {
 
 sub is_composition {
     my ($sig) = @_;
-    my $s = _table($sig);
-    my $n = $sig->dim;
+    my $s     = _table($sig);
+    my $n     = $sig->dim;
     return 0 if !_weights_ok( $sig, $s );
     for my $i ( 0 .. $n - 1 ) {
         for my $i2 ( $i + 1 .. $n - 1 ) {
