@@ -45,7 +45,9 @@ my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo version found' );
 is( $Math::RiceMath::Algebras::VERSION, $version, 'module version matches Cargo.toml' );
 is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
-    [   qw(Signature associator basis_product commutator conj div_left div_right fit
+    [   qw(Signature associator basis_product commutator conj div_left div_right dual_acos
+            dual_acosh dual_asin dual_asinh dual_atan dual_atanh dual_cos dual_cosh dual_exp_m1
+            dual_ln_1p dual_powf dual_sin dual_sinh dual_sqrt dual_tan dual_tanh fit
             invalid inverse moufang_left moufang_middle moufang_right mul no_value norm scalar_type)
     ],
     'export list holds exactly the public names'
