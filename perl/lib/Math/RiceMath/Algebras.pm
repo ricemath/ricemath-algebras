@@ -62,10 +62,10 @@ C<dual_atan>, C<dual_sqrt>, C<dual_powf>, C<dual_asin>, C<dual_acos>, C<dual_asi
 C<dual_acosh>, C<dual_atanh>, C<dual_exp_m1> and C<dual_ln_1p> are exported on request;
 see L<Math::RiceMath::Algebras::Dual>.
 
-C<exp>, C<ln>, C<powf>, C<sin>, C<cos>, C<sinh> and C<cosh> are exported on request;
+Element functions C<exp>, C<ln>, C<powf>, C<sin>, C<cos>, C<sinh>, C<cosh>:
 see L<Math::RiceMath::Algebras::ExpLog>. C<left_mul_matrix>, C<right_mul_matrix>,
-C<cross7>, C<two_term_zero_divisors> and C<is_zero_divisor_pair> are exported on
-request; see L<Math::RiceMath::Algebras::Matrix>.
+C<cross7>, C<two_term_zero_divisors>, C<is_zero_divisor_pair>:
+see L<Math::RiceMath::Algebras::Matrix>.
 
 =head1 LICENSE
 
