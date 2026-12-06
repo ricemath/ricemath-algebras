@@ -1,0 +1,39 @@
+# Draft only; fixture and test paths below are future targets.
+name: mul_batch
+module: cd
+status: proposed
+row: PROPOSED-MUL-BATCH
+functions: [mul_batch]
+signatures: |
+  pub fn mul_batch<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+summary: "pairwise products of equally sized packed coefficient batches"
+fixture: "exact.tsv mul_batch; values.tsv mul_batch; values_f32.tsv mul_batch (proposed generator output)"
+formula: >
+  Let n=sig.dim(), count=a.len()/n; product k is a[k*n..(k+1)*n]
+  times b[k*n..(k+1)*n], with the scalar product order of spec/cd.yaml.
+  Validate a shape and coefficients, then b shape/equal length and coefficients,
+  then output capacity, before arithmetic. Use checked lengths and iterator chunks.
+range_note: >
+  Input lengths equal and divisible by n; out.len()>=a.len(); empty inputs accepted.
+  Output suffix untouched. Structural/nonfinite-input errors cause no output writes.
+  Products commit in order: on arithmetic NoValue, preceding products remain committed,
+  failing product and suffix untouched, using one fixed-size scratch element.
+  No broadcasting, in-place aliasing, allocation, new dependencies or SIMD requirement.
+citations:
+  - source: "Repository spec/cd.yaml and PLAN.md"
+    locator: "cd formula/range_note; design points C4 and C5"
+    read: direct
+validation:
+  - route: O
+    what: "Independent fraction doubling for each packed pair; exact integer equality and float per-component sums of absolute terms with existing mul k rule. Include cancellation and maximum dimension, no crate calls in expected results."
+    test: tests/mul_batch.rs
+  - route: X
+    what: "sympy 1.14.0 symbolic quaternion products; no general algebra implementation, so S plus P covers the rest. BSD-3-Clause per provenance; values only."
+    test: tests/mul_batch.rs
+  - route: S
+    what: "Independent top-down basis sign sum, shared with neither O nor Rust; fixture emission requires agreement."
+    test: tests/mul_batch.rs
+  - route: P
+    what: "Given zero/one/many pairs at REAL through dimension 64, when a batch is split at a pair boundary, then results match concatenated batches and individual products; check bilinearity independently on small integers, all scalar types, malformed lengths, NaN/infinities late in batches, output capacity/suffix and arithmetic failure at first/middle/last pair. Each test under one minute."
+    test: tests/mul_batch.rs
+types: [i64, f32, f64]
