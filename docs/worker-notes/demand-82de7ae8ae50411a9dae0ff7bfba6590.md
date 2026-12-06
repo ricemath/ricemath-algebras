@@ -13,3 +13,4 @@ Final change is limited to static libgcc linkage and its regression check (plus 
 Full rerun passed Rust checks and is rebuilding Go checks with writable caches. No further source changes are needed; Wine runtime permissions prevent fresh/kept-prefix harness timing in this sandbox.
 - 2026-12-06T16:40:10Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-82de7ae8ae50411a9dae0ff7bfba6590.md, tools/gate.sh.
 The full gate remains active; waiting for the remaining language checks. Source changes remain limited to the XLL static runtime link and regression test.
+The full gate remains active; waiting for the remaining language checks. Source changes remain limited to the XLL static runtime link and regression test.
