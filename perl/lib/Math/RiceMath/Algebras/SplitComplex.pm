@@ -26,10 +26,10 @@ sub split_polar {
     $type //= scalar_type('f64');
     my ( $real, $hyp ) = _pair( 'z', $z, $type );
     no_value('z must lie in the right sector')->throw if $real <= abs $hyp;
-    my $diff = $type->sub_( $real, $hyp );
-    my $sum  = $type->add( $real, $hyp );
-    my $rho  = $type->mul( $type->elementary( 'sqrt', $diff ), $type->elementary( 'sqrt', $sum ) );
-    my $num  = $type->mul( $type->constant('two'), $hyp );
+    my $diff  = $type->sub_( $real, $hyp );
+    my $sum   = $type->add( $real, $hyp );
+    my $rho   = $type->mul( $type->elementary( 'sqrt', $diff ), $type->elementary( 'sqrt', $sum ) );
+    my $num   = $type->mul( $type->constant('two'),             $hyp );
     my $ratio = $type->from_f64( $num / $diff );
     _overflow() if !$type->is_finite($ratio);
     my $phi = $type->mul( $type->constant('half'), $type->elementary( 'ln_1p', $ratio ) );

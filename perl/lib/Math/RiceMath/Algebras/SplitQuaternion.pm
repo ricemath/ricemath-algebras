@@ -22,12 +22,12 @@ sub split_quaternion_to_matrix {
     my ( $q, $type ) = @_;
     $type //= scalar_type('f64');
     my ( $real, $elliptic, $hyperbolic, $mixed ) = _quad( 'q', $q, $type );
-    return [
-        $type->add( $real,       $mixed ),
-        $type->add( $elliptic,   $hyperbolic ),
-        $type->sub_( $hyperbolic, $elliptic ),
-        $type->sub_( $real,       $mixed ),
-    ];
+    my @out;
+    push @out, $type->add( $real, $mixed );
+    push @out, $type->add( $elliptic, $hyperbolic );
+    push @out, $type->sub_( $hyperbolic, $elliptic );
+    push @out, $type->sub_( $real, $mixed );
+    return \@out;
 }
 
 sub split_quaternion_from_matrix {
@@ -35,12 +35,12 @@ sub split_quaternion_from_matrix {
     $type //= scalar_type('f64');
     my ( $a, $b, $c, $d ) = _quad( 'm', $m, $type );
     my $half = $type->constant('half');
-    return [
-        $type->mul( $type->add( $a, $d ),  $half ),
-        $type->mul( $type->sub_( $b, $c ), $half ),
-        $type->mul( $type->add( $b, $c ),  $half ),
-        $type->mul( $type->sub_( $a, $d ), $half ),
-    ];
+    my @out;
+    push @out, $type->mul( $type->add( $a, $d ), $half );
+    push @out, $type->mul( $type->sub_( $b, $c ), $half );
+    push @out, $type->mul( $type->add( $b, $c ), $half );
+    push @out, $type->mul( $type->sub_( $a, $d ), $half );
+    return \@out;
 }
 
 sub split_quaternion_kind {
