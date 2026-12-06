@@ -87,6 +87,7 @@ sub replay {
             }
         }
     }
+    return;
 }
 replay($_) for qw(exact.tsv values.tsv values_f32.tsv ../data/element_trig.tsv
     ../data/element_trig_f32.tsv ../data/zero_divisors.tsv);
