@@ -15,24 +15,16 @@ my $nv  = 'Math::RiceMath::Algebras::Error::NoValue';
 my $ii  = 'Math::RiceMath::Algebras::Error::InvalidInput';
 
 # The edge inputs of the Rust unit tests of src/scalar.rs.
-is( [   $int->checked_add( $max, 1 ),
-        $int->checked_sub( $min, 1 ),
-        $int->checked_mul( 2**40, 2**30 ),
-        $int->checked_neg($min)
-    ],
-    [ (undef) x 4 ],
-    'i64 overflow gives none'
-);
+is( $int->checked_add( $max, 1 ),      undef, 'i64 add overflow' );
+is( $int->checked_sub( $min, 1 ),      undef, 'i64 sub overflow' );
+is( $int->checked_mul( 2**40, 2**30 ), undef, 'i64 mul overflow' );
+is( $int->checked_neg($min),           undef, 'i64 neg overflow' );
 is( [ $int->checked_mul( 6, 7 ), $int->checked_add( $max, 0 ), $int->checked_sub( -1, $max ) ],
     [ 42,                        $max,                         $min ],
     'exact digits'
 );
-is( [   $f64->checked_mul( $f64->constant('max'), 2.0 ),
-        $f32->checked_add( $f32->constant('max'), $f32->constant('max') )
-    ],
-    [ (undef) x 2 ],
-    'float overflow gives none'
-);
+is( $f64->checked_mul( $f64->constant('max'), 2.0 ),                   undef, 'f64 overflow' );
+is( $f32->checked_add( $f32->constant('max'), $f32->constant('max') ), undef, 'f32 overflow' );
 is( [ $f64->checked_sub( 1.5, 0.5 ), $f32->checked_neg(2.0) ], [ 1.0, -2.0 ], 'f64 sub, f32 neg' );
 ok( $int->is_valid($min)           && $f64->is_valid(1.0),   'valid values' );
 ok( !$f64->is_valid( $inf - $inf ) && !$f32->is_valid($inf), 'NaN and infinity are not valid' );
@@ -59,20 +51,12 @@ isa_ok( $_,                                   [$ii], 'InvalidInput' )
     dies { $int->constant('pi') };
 
 # libm_functions_are_used.
-is( [   $f64->elementary( sqrt => 4.0 ),
-        $f32->elementary( sqrt => 9.0 ),
-        $f64->elementary( exp  => 0.0 )
-    ],
-    [ 2, 3, 1 ],
-    'sqrt, exp'
-);
-is( [   $f64->elementary( hypot  => 3.0, 4.0 ),
-        $f64->elementary( scale2 => 1.5, 3 ),
-        $f32->exponent(12.0)
-    ],
-    [ 5, 12, 3 ],
-    'hypot, scale2, exponent'
-);
+is( $f64->elementary( sqrt => 4.0 ),       2,  'f64 sqrt' );
+is( $f32->elementary( sqrt => 9.0 ),       3,  'f32 sqrt' );
+is( $f64->elementary( exp => 0.0 ),        1,  'exp' );
+is( $f64->elementary( hypot => 3.0, 4.0 ), 5,  'hypot' );
+is( $f64->elementary( scale2 => 1.5, 3 ),  12, 'scale2' );
+is( $f32->exponent(12.0),                  3,  'exponent' );
 is( [ $f64->elementary( powf => 2.0, 10.0 ), $f32->elementary( abs => -2.5 ) ],
     [ 1024,                                  2.5 ],
     'powf, abs'
