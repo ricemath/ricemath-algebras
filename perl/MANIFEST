@@ -3,4 +3,8 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Algebras.pm
+lib/Math/RiceMath/Algebras/Error.pm
+lib/Math/RiceMath/Algebras/Scalar.pm
 t/00-dist.t
+t/12-scalar.t
+t/lib/Fixture.pm
