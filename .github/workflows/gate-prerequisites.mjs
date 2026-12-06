@@ -285,7 +285,7 @@ for (const missing of ['compiler', 'target', 'wine']) {
       const mocks = {
         rustup: missing === 'target' ? 'exit 0' : "echo x86_64-pc-windows-gnu",
         cargo: missing === 'wine' ? 'echo native-static-libs: -lkernel32' : 'exit 73',
-        'x86_64-w64-mingw32-gcc': 'exit 0',
+        'x86_64-w64-mingw32-gcc': 'case " $* " in *" -static-libgcc "*) exit 0;; *) echo "XLL must link libgcc statically" >&2; exit 74;; esac',
         'clang-tidy': 'exit 0',
         cppcheck: 'exit 0',
       };
