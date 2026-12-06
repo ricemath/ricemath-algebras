@@ -142,6 +142,17 @@ Route S uses independent basis rules, identities and 90-digit methods; route P t
 Float components must satisfy `abs(result - O) <= k * epsilon * scale`; per-row scales and factors come from the fixtures and [PLAN.md](PLAN.md). Reported worst errors are 1.279 (f32) and 1.898 (f64) in units of `epsilon * scale`, not fractions of the allowed bound or universal relative-error guarantees.
 These are fixture measurements. See [examples/validation_report.rs](examples/validation_report.rs) for replay details, including the documented minimum-integer matrix fixture exception. [tools/gate.sh](tools/gate.sh) checks the report, tests both feature modes, and builds rustdoc.
 
+## C library
+
+The unpublished `capi/` library provides 55 numeric and property functions plus three utility functions through a C99 header, with static and shared builds. See [docs/c-api.md](docs/c-api.md) for build and link commands, error details and a gate-checked example.
+
+## Python
+
+The unpublished `python/ricemath_algebras` package uses standard-library `ctypes` to call the C library. No wheel is published. See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+
+- [Excel add-in](docs/excel.md)
+- MATLAB and Octave: the functions `ricemath.algebras.*` call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The records in [spec/](spec/) cite R. D. Schafer, *An Introduction to Nonassociative Algebras*, and J. C. Baez, *The Octonions*, *Bulletin of the AMS* (2002).
