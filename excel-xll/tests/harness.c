@@ -1,9 +1,9 @@
 /* Registration and bit-preserving UDF checks on 64-bit Windows. */
 #include "xll_abi.h"
 #include <minwindef.h>
-#include <windef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
+#include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -60,7 +60,7 @@ static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *i
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    WCHAR path[1024];
+    wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 1; }
