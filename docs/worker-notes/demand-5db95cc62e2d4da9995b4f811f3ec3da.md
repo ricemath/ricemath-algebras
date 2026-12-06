@@ -8,3 +8,4 @@ The full gate stopped at staticcheck because its default cache directory is read
 With the writable cache, staticcheck and golangci-lint now pass with 0 issues. The full gate is running the Go race-detector tests before its Perl and remaining wrapper checks.
 The gate reached Perl: all syntax, POD and perlcritic checks passed, then perltidy found pre-existing formatting drift in the authorized 00-dist.t export assertion. Formatted that file; all 55 Perl assertions still pass. Restarting the full gate with the writable cache.
 All Perl gate stages now pass: syntax, POD, perlcritic, perltidy and 55 prove assertions. C smoke tests and WebAssembly replay also passed; the gate continues through the remaining wrappers.
+Completed: the full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME=/tmp/algebras-perl2-cache. Retained Perl lint findings and distribution-test formatting are fixed; 55 Perl assertions pass. No fixtures or gate configuration changed.
