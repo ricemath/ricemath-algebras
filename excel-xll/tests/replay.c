@@ -1,4 +1,16 @@
-/* Included by harness.c: replay native f64 wire rows through loaded UDFs. */
+/* Replay native f64 wire rows through loaded UDFs. */
+#include "replay.h"
+#include "ricemath_algebras.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+typedef XLOPER12 * (WINAPI *Dual)(XLOPER12 *);
+typedef XLOPER12 * (WINAPI *Basis)(XLOPER12 *, double, double);
+static unsigned failures;
+static void check(int ok) { if (!ok) { ++failures; } }
 #include <stdlib.h>
 #include <errno.h>
 #include <math.h>
@@ -84,7 +96,8 @@ static void sample(HMODULE dll, const char *name, double *slots, size_t n, const
     }
     check(0);
 }
-static void samples(HMODULE dll) {
+int xll_samples(HMODULE dll) {
+    failures = 0;
     const int8_t sig[] = {-1}; double out[4096] = {0}; int32_t code = 0; int32_t flag = 0; int8_t tag = 0;
     double a[] = {2, 0.25, 0.5, 0.75, 1, 2, 3}; double d[] = {0.5, 0.25, 1.5}; double e[] = {1, -1, 2, 0.25};
     double p[] = {1, -1, 2, 2, 0.25, 1.5}; double pair[] = {1, -1, 2, 2, 0.25, 2, 0.25}; double cross_args[14];
@@ -106,6 +119,7 @@ static void samples(HMODULE dll) {
 #define UDF(c, id, shape, help) SAMPLE_##shape(c)
 #include "udf_list.h"
 #undef UDF
+    return failures == 0;
 }
 static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *skipped) {
     char *fields[9]; char *context = NULL;
@@ -122,7 +136,7 @@ static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *
     const int ok = same_result(invoke(address, function, slots, n), expected, count, status);
     if (ok && status == 0) { ++success[function]; } return ok;
 }
-static int replay(HMODULE dll, const char *path) {
+int xll_replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); return 0; }
     char line[131072]; unsigned rows = 0; unsigned differences = 0; unsigned skipped = 0; unsigned success[55] = {0}; unsigned end = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
