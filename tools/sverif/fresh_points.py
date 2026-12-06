@@ -5,7 +5,6 @@ import importlib.util
 import pathlib
 import sys
 from collections import Counter
-from itertools import combinations, product
 from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -29,22 +28,9 @@ def key(row: list[str], cast: type) -> tuple:
     return row[0], row[2], args
 
 
-def count_pairs(zd: ModuleType, g: list[int]) -> int:
-    """Count zero products by independent sign-table cancellation."""
-    count = 0
-    pairs = list(combinations(range(1 << len(g)), 2))
-    for (i, j), (k, last), s, t in product(pairs, pairs, (-1, 1), (-1, 1)):
-        terms = [(i ^ k, zd.basis_sign(tuple(g), i, k)),
-                 (i ^ last, t * zd.basis_sign(tuple(g), i, last)),
-                 (j ^ k, s * zd.basis_sign(tuple(g), j, k)),
-                 (j ^ last, s*t*zd.basis_sign(tuple(g), j, last))]
-        count += all(sum(v for r, v in terms if r == q) == 0 for q, _ in terms)
-    return count
-
-
 def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
     """Draw new inputs for the modules added after the original oracle."""
-    di, et, sf, mf, zd = (load(n) for n in ("gen_dual_inverse", "gen_element_trig",
+    di, et, sf, mf, zd = (gf._load(n) for n in ("gen_dual_inverse", "gen_element_trig",
                                           "gen_split_functions", "gen_moufang",
                                           "gen_zero_divisors"))
     vf = gf.Values(dtype)
@@ -87,7 +73,11 @@ def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
         product = zd.vector_product(tuple(g), a0, b0)
         vf.value(gf.Row("is_zero_divisor_pair", str(index), gf.sig_field(g), [a0, b0]),
                  o=[int(any(a0) and any(b0) and not any(product))], scale=[1], k=16)
-        count = count_pairs(zd, g)
+        n = 1 << len(g)
+        units = [[int(i == j) for i in range(n)] for j in range(n)]
+        table_o = [[zd.vector_product(tuple(g), a, b) for b in units] for a in units]
+        table_x = [[zd.basis_sign(tuple(g), i, j) for j in range(n)] for i in range(n)]
+        count = len(zd.search(tuple(g), table_o, table_x))
         vf.value(gf.Row("two_term_zero_divisors", str(index), gf.sig_field(g), []),
                  o=[count], scale=[max(1, count)], k=16)
     return vf.rows
