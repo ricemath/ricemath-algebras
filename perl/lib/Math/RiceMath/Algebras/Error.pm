@@ -12,7 +12,7 @@ use overload
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(invalid no_value fit);
 
-sub new { return bless { @_[ 1 .. $#_ ] }, $_[0] }
+sub new { my ( $class, %fields ) = @_; return bless {%fields}, $class }
 
 sub throw {
     my ( $class, %fields ) = @_;
@@ -21,12 +21,17 @@ sub throw {
 }
 
 sub kind    { return 'Error' }
-sub message { return $_[0]->kind }
+sub message { my ($self) = @_; return $self->kind }
 
 sub invalid {
-    return Math::RiceMath::Algebras::Error::InvalidInput->new( name => $_[0], reason => $_[1] );
+    my ( $name, $reason ) = @_;
+    return Math::RiceMath::Algebras::Error::InvalidInput->new( name => $name, reason => $reason );
 }
-sub no_value { return Math::RiceMath::Algebras::Error::NoValue->new( reason => $_[0] ) }
+
+sub no_value {
+    my ($reason) = @_;
+    return Math::RiceMath::Algebras::Error::NoValue->new( reason => $reason );
+}
 
 sub fit {
     my ($value) = @_;
@@ -37,19 +42,19 @@ sub fit {
 ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the error classes
 package Math::RiceMath::Algebras::Error::InvalidInput;
 
-our @ISA = ('Math::RiceMath::Algebras::Error');
+use parent -norequire, 'Math::RiceMath::Algebras::Error';
 
 sub kind    { return 'InvalidInput' }
-sub name    { return $_[0]->{name} }
-sub message { return "invalid input $_[0]->{name}: $_[0]->{reason}" }
+sub name    { my ($self) = @_; return $self->{name} }
+sub message { my ($self) = @_; return "invalid input $self->{name}: $self->{reason}" }
 
 ## no critic (Modules::ProhibitMultiplePackages) -- one file holds the error classes
 package Math::RiceMath::Algebras::Error::NoValue;
 
-our @ISA = ('Math::RiceMath::Algebras::Error');
+use parent -norequire, 'Math::RiceMath::Algebras::Error';
 
 sub kind    { return 'NoValue' }
-sub message { return "no value: $_[0]->{reason}" }
+sub message { my ($self) = @_; return "no value: $self->{reason}" }
 
 1;
 
