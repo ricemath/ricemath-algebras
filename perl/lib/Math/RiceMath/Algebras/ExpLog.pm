@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter                         qw(import);
+use List::Util                       qw(max);
 use Math::RiceMath::Algebras::Error  qw(invalid no_value fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
 use Math::RiceMath::Algebras::Cd     ();
@@ -17,13 +18,6 @@ sub _real {
 }
 sub _fun { my ( $t, $f, @a ) = @_; return _real( $t, $t->elementary( $f, @a ) ) }
 sub _quot { my ( $t, $a, $b ) = @_; return fit(undef) if $b == 0; return _real( $t, $a / $b ) }
-
-sub _max {
-    my (@a) = @_;
-    my $m = 0;
-    for (@a) { $m = abs $_ if abs $_ > $m }
-    return $m;
-}
 
 sub _check {
     my ( $sig, $a, $out, $t ) = @_;
@@ -48,7 +42,7 @@ sub _norms {
 
 sub _factors {
     my ( $sig, $a, $t, $hyper ) = @_;
-    my $m = _max( @{$a}[ 1 .. $#{$a} ] );
+    my $m = max( 0, map { abs $_ } @{$a}[ 1 .. $#{$a} ] );
     return ( 1, 1 ) if !$m;
     my $e = $t->exponent($m);
     my $q = _norms( $sig, $a, $e, $t, 0 );
@@ -94,7 +88,7 @@ sub ln {
     my ( $sig, $a, $out, $t ) = @_;
     $t //= scalar_type('f64');
     _check( $sig, $a, $out, $t );
-    my $m = _max( @{$a} );
+    my $m = max( 0, map { abs $_ } @{$a} );
     no_value('zero has no logarithm')->throw if !$m;
     my $e     = $t->exponent($m);
     my $r     = _fun( $t, 'scale2', $a->[0], -$e );
