@@ -1,22 +1,16 @@
 package Math::RiceMath::Algebras::Scalar;
-
 use 5.020;
 use strict;
 use warnings;
-
 use Exporter qw(import);
 use Math::BigInt;
-use POSIX ();
-
+use POSIX                           ();
 use Math::RiceMath::Algebras::Error qw(invalid fit);
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(scalar_type);
-
-my $I64_MIN = Math::BigInt->new('-9223372036854775808');
-my $I64_MAX = Math::BigInt->new('9223372036854775807');
-my $PI      = 4 * atan2 1, 1;
-
+my $I64_MIN  = Math::BigInt->new('-9223372036854775808');
+my $I64_MAX  = Math::BigInt->new('9223372036854775807');
+my $PI       = 4 * atan2 1, 1;
 my %CONSTANT = (
     i64 => { mantissa_digits => 63 },
     f32 => {
@@ -38,7 +32,6 @@ my %CONSTANT = (
         pi              => $PI,
     },
 );
-
 my %ELEMENTARY = (
     abs   => sub { return abs $_[0] },
     sqrt  => sub { return sqrt $_[0] },
@@ -54,14 +47,12 @@ my %ELEMENTARY = (
     ln_1p  => sub { return POSIX::log1p( $_[0] ) },
     scale2 => sub { return POSIX::ldexp( $_[0], $_[1] ) },
 );
-
 my %BIG   = ( add => 'badd', sub => 'bsub', mul => 'bmul' );
 my %FLOAT = (
     add => sub { return $_[0] + $_[1] },
     sub => sub { return $_[0] - $_[1] },
     mul => sub { return $_[0] * $_[1] },
 );
-
 sub scalar_type { my ($kind) = @_; return __PACKAGE__->new( kind => $kind ) }
 
 sub new {
@@ -72,7 +63,6 @@ sub new {
     my $int = $kind eq 'i64';
     return bless { kind => $kind, zero => $int ? 0 : 0.0, one => $int ? 1 : 1.0 }, $class;
 }
-
 sub kind { my ($self) = @_; return $self->{kind} }
 sub zero { my ($self) = @_; return $self->{zero} }
 sub one  { my ($self) = @_; return $self->{one} }
@@ -87,11 +77,10 @@ sub from_f64 {
     my ( $self, $v ) = @_;
     return $self->{kind} eq 'f32' ? unpack( 'f', pack 'f', $v ) : 0.0 + $v;
 }
-sub to_f64    { my ( $self, $v ) = @_; return 0.0 + $v }
-sub is_finite { my ( $self, $v ) = @_; return ( $v - $v ) == 0       ? 1  : 0 }
-sub is_valid  { my ( $self, $v ) = @_; return $self->{kind} eq 'i64' ? 1  : $self->is_finite($v) }
-sub from_sign { my ( $self, $v ) = @_; return $self->{kind} eq 'i64' ? $v : 0.0 + $v }
-
+sub to_f64      { my ( $self, $v ) = @_; return 0.0 + $v }
+sub is_finite   { my ( $self, $v ) = @_; return ( $v - $v ) == 0       ? 1  : 0 }
+sub is_valid    { my ( $self, $v ) = @_; return $self->{kind} eq 'i64' ? 1  : $self->is_finite($v) }
+sub from_sign   { my ( $self, $v ) = @_; return $self->{kind} eq 'i64' ? $v : 0.0 + $v }
 sub _int_result { my ($v) = @_; return ( $v < $I64_MIN || $v > $I64_MAX ) ? undef : 0 + $v->bstr }
 
 sub _checked {
@@ -102,7 +91,6 @@ sub _checked {
     my $r = $self->from_f64( $FLOAT{$op}->( $a, $b ) );
     return $self->is_finite($r) ? $r : undef;
 }
-
 sub checked_add { my ( $self, $a, $o ) = @_; return $self->_checked( 'add', $a, $o ) }
 sub checked_sub { my ( $self, $a, $o ) = @_; return $self->_checked( 'sub', $a, $o ) }
 sub checked_mul { my ( $self, $a, $o ) = @_; return $self->_checked( 'mul', $a, $o ) }
@@ -111,11 +99,9 @@ sub checked_neg {
     my ( $self, $v ) = @_;
     return $self->{kind} eq 'i64' ? _int_result( Math::BigInt->new("$v")->bneg ) : -$v;
 }
-
-sub add  { my ( $self, $a, $o ) = @_; return fit( $self->checked_add( $a, $o ) ) }
-sub sub_ { my ( $self, $a, $o ) = @_; return fit( $self->checked_sub( $a, $o ) ) }
-sub mul  { my ( $self, $a, $o ) = @_; return fit( $self->checked_mul( $a, $o ) ) }
-
+sub add      { my ( $self, $a, $o ) = @_; return fit( $self->checked_add( $a, $o ) ) }
+sub sub_     { my ( $self, $a, $o ) = @_; return fit( $self->checked_sub( $a, $o ) ) }
+sub mul      { my ( $self, $a, $o ) = @_; return fit( $self->checked_mul( $a, $o ) ) }
 sub exponent { my ( $self, $v ) = @_; return ( POSIX::frexp($v) )[1] - 1 }
 
 sub elementary {
@@ -124,9 +110,7 @@ sub elementary {
         // invalid( 'name', 'there is no such elementary function' )->throw;
     return $self->from_f64( $code->(@args) );
 }
-
 1;
-
 __END__
 
 =head1 NAME
@@ -135,22 +119,11 @@ Math::RiceMath::Algebras::Scalar - the coefficient types i64, f32 and f64
 
 =head1 DESCRIPTION
 
-The port of the Rust traits C<Scalar> and C<Float> for the kinds C<i64>, C<f32>
-and C<f64>. A checked operation gives the value, or C<undef> on overflow;
-C<add>, C<sub_> and C<mul> throw C<NoValue> instead.
-
-=head1 FUNCTIONS
-
-=head2 scalar_type, new, kind, zero, one, constant
-
-Make the object (another kind throws C<InvalidInput>) and read its fields.
-
-=head2 from_f64, to_f64, from_sign, is_finite, is_valid, exponent, elementary
-
-Conversions, tests and the elementary functions of the trait C<Float>.
-
-=head2 checked_add, checked_sub, checked_mul, checked_neg, add, sub_, mul
-
-The checked operations, and the forms that throw.
+C<scalar_type> and C<new> construct a hash-based scalar type; C<kind>, C<zero>,
+C<one> and C<constant> read its properties. Invalid kinds throw C<InvalidInput>.
+C<from_f64>, C<to_f64>, C<from_sign>, C<is_finite>, C<is_valid>, C<exponent> and
+C<elementary> provide the conversions and floating operations of Rust's traits.
+C<checked_add>, C<checked_sub>, C<checked_mul> and C<checked_neg> return a value
+or C<undef> on overflow. C<add>, C<sub_> and C<mul> throw C<NoValue> instead.
 
 =cut
