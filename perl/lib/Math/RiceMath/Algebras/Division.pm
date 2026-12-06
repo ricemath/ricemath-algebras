@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter                         qw(import);
-use Math::RiceMath::Algebras::Error  qw(no_value fit);
+use Math::RiceMath::Algebras::Error  qw(invalid no_value fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
 use Math::RiceMath::Algebras::Cd     qw(mul norm);
 our $VERSION   = '0.1.0';
@@ -13,9 +13,16 @@ our @EXPORT_OK = qw(inverse div_right div_left commutator associator
 sub _check {
     my ( $sig, $args, $names, $out, $type ) = @_;
     for my $i ( 0 .. $#{$args} ) {
-        Math::RiceMath::Algebras::Cd::_element( $sig, $names->[$i], $args->[$i], $type );
+        my $a = $args->[$i];
+        invalid( $names->[$i], 'the length must be the dimension of the signature' )->throw
+            if ref $a ne 'ARRAY' || @{$a} != $sig->dim;
+        for my $v ( @{$a} ) {
+            invalid( $names->[$i], 'a coefficient is NaN or infinite' )->throw
+                if !$type->is_valid($v);
+        }
     }
-    Math::RiceMath::Algebras::Cd::_out( $sig, $out );
+    invalid( 'out', 'the output length must be at least the dimension of the signature' )->throw
+        if ref $out ne 'ARRAY' || @{$out} < $sig->dim;
     return;
 }
 
@@ -46,28 +53,30 @@ sub _finite {
 
 sub div_right {
     my ( $sig, $a, $b, $out, $type ) = @_;
-    return _quotient( $sig, $a, $b, $out, $type, 0 );
+    return _quotient( $sig, [ $a, $b ], $out, $type, 0 );
 }
 
 sub div_left {
     my ( $sig, $a, $b, $out, $type ) = @_;
-    return _quotient( $sig, $a, $b, $out, $type, 1 );
+    return _quotient( $sig, [ $a, $b ], $out, $type, 1 );
 }
 
 sub _quotient {
-    my ( $sig, $a, $b, $out, $type, $left ) = @_;
+    my ( $sig, $args, $out, $type, $is_left ) = @_;
+    my ( $a, $b ) = @{$args};
     $type //= scalar_type('f64');
     _check( $sig, [ $a, $b ], [ 'a', 'b' ], $out, $type );
     my @inv = ( $type->zero ) x $sig->dim;
     inverse( $sig, $b, \@inv, $type );
-    return $left ? mul( $sig, \@inv, $a, $out, $type ) : mul( $sig, $a, \@inv, $out, $type );
+    return $is_left ? mul( $sig, \@inv, $a, $out, $type ) : mul( $sig, $a, \@inv, $out, $type );
 }
 
 # Product indices refer to the inputs followed by products in Rust evaluation order.
 sub _defect {
-    my ( $sig, $args, $names, $out, $type, $left, @pairs ) = @_;
+    my ( $sig, $args, $out, $type, $formula ) = @_;
+    my ( $names, $product_index, @pairs ) = @{$formula};
     $type //= scalar_type('f64');
-    _check( $sig, $args, $names, $out, $type );
+    _check( $sig, $args, [ split /\s+/xms, $names ], $out, $type );
     my @operands = @{$args};
     my @products;
     for my $pair (@pairs) {
@@ -77,76 +86,42 @@ sub _defect {
         push @operands, \@p;
     }
     for my $i ( 0 .. $sig->dim - 1 ) {
-        $out->[$i] = fit( $type->checked_sub( $products[$left][$i], $products[-1][$i] ) );
+        $out->[$i] = fit( $type->checked_sub( $products[$product_index][$i], $products[-1][$i] ) );
     }
     return;
 }
 
 sub commutator {
     my ( $sig, $a, $b, $out, $type ) = @_;
-    return _defect( $sig, [ $a, $b ], [ 'a', 'b' ], $out, $type, 0, [ 0, 1 ], [ 1, 0 ] );
+    return _defect( $sig, [ $a, $b ], $out, $type, [ 'a b', 0, [ 0, 1 ], [ 1, 0 ] ] );
 }
 
+## no critic (Subroutines::ProhibitManyArgs) -- retains Rust argument order and optional scalar type
 sub associator {
     my ( $sig, $a, $b, $c, $out, $type ) = @_;
-    return _defect(
-        $sig,
-        [ $a,  $b,  $c ],
-        [ 'a', 'b', 'c' ],
-        $out, $type, 1,
-        [ 0, 1 ],
-        [ 3, 2 ],
-        [ 1, 2 ],
-        [ 0, 5 ]
-    );
+    return _defect( $sig, [ $a, $b, $c ],
+        $out, $type, [ 'a b c', 1, [ 0, 1 ], [ 3, 2 ], [ 1, 2 ], [ 0, 5 ] ] );
 }
 
+## no critic (Subroutines::ProhibitManyArgs) -- retains Rust argument order and optional scalar type
 sub moufang_left {
     my ( $sig, $x, $y, $z, $out, $type ) = @_;
-    return _defect(
-        $sig,
-        [ $x,  $y,  $z ],
-        [ 'x', 'y', 'z' ],
-        $out, $type, 2,
-        [ 2, 1 ],
-        [ 0, 3 ],
-        [ 2, 4 ],
-        [ 2, 0 ],
-        [ 6, 2 ],
-        [ 7, 1 ]
-    );
+    return _defect( $sig, [ $x, $y, $z ],
+        $out, $type, [ 'x y z', 2, [ 2, 1 ], [ 0, 3 ], [ 2, 4 ], [ 2, 0 ], [ 6, 2 ], [ 7, 1 ] ] );
 }
 
+## no critic (Subroutines::ProhibitManyArgs) -- retains Rust argument order and optional scalar type
 sub moufang_right {
     my ( $sig, $x, $y, $z, $out, $type ) = @_;
-    return _defect(
-        $sig,
-        [ $x,  $y,  $z ],
-        [ 'x', 'y', 'z' ],
-        $out, $type, 2,
-        [ 1, 2 ],
-        [ 2, 3 ],
-        [ 0, 4 ],
-        [ 0, 2 ],
-        [ 6, 1 ],
-        [ 7, 2 ]
-    );
+    return _defect( $sig, [ $x, $y, $z ],
+        $out, $type, [ 'x y z', 2, [ 1, 2 ], [ 2, 3 ], [ 0, 4 ], [ 0, 2 ], [ 6, 1 ], [ 7, 2 ] ] );
 }
 
+## no critic (Subroutines::ProhibitManyArgs) -- retains Rust argument order and optional scalar type
 sub moufang_middle {
     my ( $sig, $x, $y, $z, $out, $type ) = @_;
-    return _defect(
-        $sig,
-        [ $x,  $y,  $z ],
-        [ 'x', 'y', 'z' ],
-        $out, $type, 2,
-        [ 2, 0 ],
-        [ 1, 2 ],
-        [ 3, 4 ],
-        [ 0, 1 ],
-        [ 2, 6 ],
-        [ 7, 2 ]
-    );
+    return _defect( $sig, [ $x, $y, $z ],
+        $out, $type, [ 'x y z', 2, [ 2, 0 ], [ 1, 2 ], [ 3, 4 ], [ 0, 1 ], [ 2, 6 ], [ 7, 2 ] ] );
 }
 1;
 __END__
