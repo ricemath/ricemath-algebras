@@ -349,7 +349,9 @@ XLL_TARGET=x86_64-pc-windows-gnu
 XLL_START=$SECONDS
 xll_ready() {
   if ! command -v "$XLL_CC" >/dev/null; then echo "SKIPPED: XLL compiler $XLL_CC missing"; return 1; fi
-  if ! rustup target list --installed | grep -qx "$XLL_TARGET"; then echo "SKIPPED: XLL Rust target $XLL_TARGET missing"; return 1; fi
+  local installed
+  installed=$(rustup target list --installed)
+  if ! grep -qx "$XLL_TARGET" <<< "$installed"; then echo "SKIPPED: XLL Rust target $XLL_TARGET missing"; return 1; fi
 }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
@@ -370,7 +372,7 @@ if xll_ready; then
   if command -v clang-tidy >/dev/null; then
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -Icapi/include -Iexcel-xll/src -isystem "$($XLL_CC -print-sysroot)/usr/x86_64-w64-mingw32/include"
   else echo "SKIPPED: XLL clang-tidy missing"; fi
-  if command -v cppcheck >/dev/null; then
+  if command -v "cppcheck" >/dev/null; then
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
   else echo "SKIPPED: XLL cppcheck missing"; fi
 fi
