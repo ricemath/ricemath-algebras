@@ -2,3 +2,6 @@ This attempt addresses the two Pyright attribute errors in the SVERIF generator.
 Read the repository plan and rules before editing; preserve the existing verification scope.
 Use precise module typing, then run focused checks and the configured project gate.
 Replaced the untyped Values parameter with the numeric cast that select actually needs; checking Pyright, Ruff, audit tests and the full gate.
+Pyright reports zero errors; Ruff and all seven focused Rust audit tests pass.
+Full regeneration is blocked by the cached oracle environment: default Python lacks packages and Python 3.14 cannot load the cached NumPy extension. The generated TSV remains unchanged; the full gate is still running.
+Direct helper checks reproduce the existing selected rows for both dtype groups. Gate passed Rust workspace/no_std/docs and lint checks and is checking bindings.
