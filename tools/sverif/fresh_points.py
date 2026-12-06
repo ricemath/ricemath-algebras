@@ -102,14 +102,15 @@ def main() -> None:
                           gf.float_split, gf.float_split_quaternion, gf.float_dual):
                 build(vf, rnd)
             extra = supplements(gf, dtype)
-        ex = gf.Exact()
-        gf.exact_properties(ex)
-        candidates = vf.rows + extra + [r + ['16', '-'] for r in []]
+        candidates = vf.rows + extra
+        for i, j in ((1, 2), (2, 3), (3, 1)):
+            sign, index = gf.fo.basis_product_o([-1, 0, 1], i, j)
+            candidates.append(['basis_product', 'new', '3:-1,0,1', f'{i}|{j}', '-',
+                               f'{sign};{index}', '1;1', '16', '-'])
         # Property inputs differ by signature only; retain signatures absent from fixtures below.
         for g in ([0, 1, -1, 0, 1], [1, 0, 1, -1, 0], [0, -1, 0, 1, -1]):
             props = gf.fo.props_o(g)
-            for fn, value in zip(('is_commutative', 'is_associative', 'is_alternative',
-                                  'is_flexible', 'is_composition'), props, strict=True):
+            for fn, value in props.items():
                 candidates.append([fn, 'new_signature', gf.sig_field(g), '-', '-',
                                    str(int(value)), '1', '16', '-'])
         seen = set()
