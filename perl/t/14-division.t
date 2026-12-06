@@ -71,12 +71,11 @@ sub call_row {
 my @files = qw(exact.tsv values.tsv values_f32.tsv ../data/moufang.tsv);
 my @kinds = qw(i64 f64 f32 i64);
 my @counts;
+my %functions = map { ( $_ => 1 ) } qw(inverse div_right div_left commutator associator
+    moufang_left moufang_right moufang_middle);
 for my $index ( 0 .. 3 ) {
     my $type = scalar_type( $kinds[$index] );
-    my @rows = grep {
-        $_->{function}
-            =~ /\A(?:inverse|div_right|div_left|commutator|associator|moufang_left|moufang_right|moufang_middle)\z/xms
-    } @{ read_table( $files[$index] ) };
+    my @rows = grep { $functions{ $_->{function} } } @{ read_table( $files[$index] ) };
     push @counts, scalar @rows;
     for my $row (@rows) {
         my $label = "$files[$index] $row->{function} $row->{case} $row->{sig}";
