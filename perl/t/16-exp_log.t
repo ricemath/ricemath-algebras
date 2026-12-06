@@ -13,13 +13,36 @@ my %wanted = map { ( $_ => 1 ) } qw(exp ln powf sin cos sinh cosh left_mul_matri
     right_mul_matrix cross7 two_term_zero_divisors is_zero_divisor_pair);
 my %counts;
 
-for my $file (
-    qw(exact.tsv values.tsv values_f32.tsv ../data/element_trig.tsv
-    ../data/element_trig_f32.tsv ../data/zero_divisors.tsv)
-    )
-{
-    my $kind = $file =~ /f32/xms ? 'f32' : $file =~ /exact|zero_divisors/xms ? 'i64' : 'f64';
-    my $type = scalar_type($kind);
+sub evaluate {
+    my ( $r, $sig, $args, $type ) = @_;
+    my $f    = $r->{function};
+    my @args = @{$args};
+    my @out  = (9) x ( $f =~ /matrix/xms ? $sig->dim**2 : $sig->dim );
+    @out = (9) if $r->{case} eq 'out';
+    my $got;
+
+    my $call = Math::RiceMath::Algebras->can($f);
+    if    ( $f eq 'cross7' )               { $got = $call->( @args, $type ) }
+    elsif ( $f eq 'is_zero_divisor_pair' ) { $got = [ $call->( $sig, @args, $type ) ] }
+    elsif ( $f eq 'two_term_zero_divisors' ) {
+        my @pairs = map { [ (0) x 6 ] } 1 .. 4;
+        my $count = $call->( $sig, \@pairs );
+        $got = [ $count, map { @{$_} } @pairs[ 0 .. ( $count < 4 ? $count : 4 ) - 1 ] ];
+    }
+    else {
+        my @params = ( $sig, $args[0] );
+        push @params, $args[1][0] if $f eq 'powf';
+        $call->( @params, \@out, $type );
+        $got = [ @out[ 0 .. ( $f =~ /matrix/xms ? $sig->dim**2 : $sig->dim ) - 1 ] ];
+    }
+
+    return $got;
+}
+
+sub replay {
+    my ($file) = @_;
+    my $kind   = $file =~ /f32/xms ? 'f32' : $file =~ /exact|zero_divisors/xms ? 'i64' : 'f64';
+    my $type   = scalar_type($kind);
     for my $r ( grep { $wanted{ $_->{function} } } @{ read_table($file) } ) {
         $counts{$file}++;
         my $f     = $r->{function};
@@ -31,25 +54,8 @@ for my $file (
                     split /;/xms
             ]
         } split /\|/xms, $r->{args};
-        my @out = (9) x ( $f =~ /matrix/xms ? $sig->dim**2 : $sig->dim );
-        @out = (9) if $r->{case} eq 'out';
         my $got;
-        my $error = dies {
-            my $call = Math::RiceMath::Algebras->can($f);
-            if    ( $f eq 'cross7' )               { $got = $call->( @args, $type ) }
-            elsif ( $f eq 'is_zero_divisor_pair' ) { $got = [ $call->( $sig, @args, $type ) ] }
-            elsif ( $f eq 'two_term_zero_divisors' ) {
-                my @pairs = map { [ (0) x 6 ] } 1 .. 4;
-                my $count = $call->( $sig, \@pairs );
-                $got = [ $count, map { @{$_} } @pairs[ 0 .. ( $count < 4 ? $count : 4 ) - 1 ] ];
-            }
-            else {
-                my @params = ( $sig, $args[0] );
-                push @params, $args[1][0] if $f eq 'powf';
-                $call->( @params, \@out, $type );
-                $got = [ @out[ 0 .. ( $f =~ /matrix/xms ? $sig->dim**2 : $sig->dim ) - 1 ] ];
-            }
-        };
+        my $error = dies { $got = evaluate( $r, $sig, \@args, $type ) };
 
         # Rust also checks these representable minima instead of the erroneous fixture error.
         if ( $f eq 'left_mul_matrix' && $r->{case} =~ /\A(?:dual|split_complex)_min\z/xms ) {
@@ -82,6 +88,8 @@ for my $file (
         }
     }
 }
+replay($_) for qw(exact.tsv values.tsv values_f32.tsv ../data/element_trig.tsv
+    ../data/element_trig_f32.tsv ../data/zero_divisors.tsv);
 note join q{, }, map {"$_=$counts{$_}"} sort keys %counts;
 
 # Given Rust edge inputs, each public function retains its domain and output contract.
