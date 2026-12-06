@@ -4,3 +4,4 @@ Read provenance and repository rules first; use existing permitted oracle source
 Run focused Rust tests and the declared gate, then record findings and follow-up rows.
 Initial audit found 55 module functions, 36 root exports, and incomplete precision documentation; default Python lacks mpmath, so checking local package caches without network.
 - 2026-12-06T23:23:06Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-340fdaefdf7a4ddc9d681677c016fffa.md.
+Local cached oracle packages are available; Python ABI mismatch resolved by using the installed 3.13 interpreter. Writing generator and generic replay for all 55 functions; upstream source reading stays within provenance permissions.
