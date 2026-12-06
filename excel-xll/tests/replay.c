@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <math.h>
+#include <float.h>
 static const char *const required[] = {
     "basis_product", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     "dual_sin", "dual_cos", "dual_tan", "dual_sinh", "dual_cosh", "dual_tanh", "dual_atan", "dual_sqrt", "dual_powf", "dual_asin", "dual_acos", "dual_asinh", "dual_acosh", "dual_atanh", "dual_exp_m1", "dual_ln_1p",
@@ -37,7 +38,7 @@ static const XLOPER12 *invoke_signature(FARPROC address, size_t function, XLOPER
     XLOPER12 storage[2][256]; XLOPER12 x = range(a, n, storage[0]);
     if (function == 0 && n == 2) { return ((Basis)(void (*)(void))address)(sig, a[0], a[1]); }
     if (function == 30 || function == 39) {
-        if (n == 0 || !isfinite(a[0]) || a[0] < 0 || a[0] > (double)(n - 1) || floor(a[0]) != a[0]) { return NULL; }
+        if (n == 0 || !(a[0] >= -DBL_MAX && a[0] <= DBL_MAX) || a[0] < 0 || a[0] > (double)(n - 1) || floor(a[0]) != a[0]) { return NULL; }
         const size_t len = (size_t)a[0]; x = range(a + 1, len, storage[0]);
         if (function == 30) { if (len + 2 != n) { return NULL; } return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *, double))(void (*)(void))address)(sig, &x, a[n - 1]); }
         XLOPER12 y = range(a + 1 + len, n - 1 - len, storage[1]);
@@ -51,7 +52,7 @@ static int has_signature(size_t function) { return function == 0 || (function >=
 static const XLOPER12 *invoke(FARPROC address, size_t function, double *slots, size_t count) {
     XLOPER12 storage[2][256];
     if (has_signature(function)) {
-        if (count == 0 || !isfinite(slots[0]) || slots[0] < 0 || slots[0] > 6 || floor(slots[0]) != slots[0] || (size_t)slots[0] + 1 > count) { return NULL; }
+        if (count == 0 || !(slots[0] >= -DBL_MAX && slots[0] <= DBL_MAX) || slots[0] < 0 || slots[0] > 6 || floor(slots[0]) != slots[0] || (size_t)slots[0] + 1 > count) { return NULL; }
         const size_t offset = (size_t)slots[0] + 1; XLOPER12 sig = range(slots + 1, offset - 1, storage[0]);
         return invoke_signature(address, function, &sig, slots + offset, count - offset);
     }
@@ -66,7 +67,8 @@ static int equal_bits(double a, double b) {
 }
 static int same_result(const XLOPER12 *out, const double *expected, size_t count, long status) {
     if (out == NULL) { return 0; }
-    if (status != 0) { const long kind = status & 255; return out->xltype == xltypeErr && out->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue); }
+    /* Native wire status 100 is BadCall (invalid argument shape), not a C error kind. */
+    if (status != 0) { const long kind = status == 100 ? RM_ALGEBRAS_INVALID_INPUT : status & 255; return out->xltype == xltypeErr && out->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue); }
     if (out->xltype == xltypeNum) { return count == 1 && equal_bits(out->val.num, expected[0]); }
     if (out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)count || out->val.array.lparray == NULL) { return 0; }
     for (size_t i = 0; i < count; ++i) { const XLOPER12 *cell = &out->val.array.lparray[i]; if (cell->xltype != xltypeNum || !equal_bits(cell->val.num, expected[i])) { return 0; } }
