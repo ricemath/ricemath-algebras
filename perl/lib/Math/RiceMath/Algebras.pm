@@ -16,13 +16,17 @@ use Math::RiceMath::Algebras::Division  qw(inverse div_right div_left commutator
 use Math::RiceMath::Algebras::Dual qw(dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh
     dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1
     dual_ln_1p);
+use Math::RiceMath::Algebras::ExpLog qw(exp ln powf sin cos sinh cosh);
+use Math::RiceMath::Algebras::Matrix qw(left_mul_matrix right_mul_matrix cross7
+    two_term_zero_divisors is_zero_divisor_pair);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul conj norm
     inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh
     dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1
-    dual_ln_1p);
+    dual_ln_1p exp ln powf sin cos sinh cosh left_mul_matrix right_mul_matrix cross7
+    two_term_zero_divisors is_zero_divisor_pair);
 
 1;
 
@@ -57,6 +61,11 @@ C<dual_sin>, C<dual_cos>, C<dual_tan>, C<dual_sinh>, C<dual_cosh>, C<dual_tanh>,
 C<dual_atan>, C<dual_sqrt>, C<dual_powf>, C<dual_asin>, C<dual_acos>, C<dual_asinh>,
 C<dual_acosh>, C<dual_atanh>, C<dual_exp_m1> and C<dual_ln_1p> are exported on request;
 see L<Math::RiceMath::Algebras::Dual>.
+
+C<exp>, C<ln>, C<powf>, C<sin>, C<cos>, C<sinh> and C<cosh> are exported on request;
+see L<Math::RiceMath::Algebras::ExpLog>. C<left_mul_matrix>, C<right_mul_matrix>,
+C<cross7>, C<two_term_zero_divisors> and C<is_zero_divisor_pair> are exported on
+request; see L<Math::RiceMath::Algebras::Matrix>.
 
 =head1 LICENSE
 
