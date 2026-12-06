@@ -13,11 +13,16 @@ use Math::RiceMath::Algebras::Signature ();
 use Math::RiceMath::Algebras::Cd        qw(basis_product mul conj norm);
 use Math::RiceMath::Algebras::Division  qw(inverse div_right div_left commutator associator
     moufang_left moufang_right moufang_middle);
+use Math::RiceMath::Algebras::Dual qw(dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh
+    dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1
+    dual_ln_1p);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul conj norm
-    inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle);
+    inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh
+    dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1
+    dual_ln_1p);
 
 1;
 
@@ -47,6 +52,11 @@ for their arguments, coefficient types and error rules.
 C<inverse>, C<div_right>, C<div_left>, C<commutator>, C<associator>,
 C<moufang_left>, C<moufang_right> and C<moufang_middle> are exported on request;
 see L<Math::RiceMath::Algebras::Division> for arguments, formulas and errors.
+
+C<dual_sin>, C<dual_cos>, C<dual_tan>, C<dual_sinh>, C<dual_cosh>, C<dual_tanh>,
+C<dual_atan>, C<dual_sqrt>, C<dual_powf>, C<dual_asin>, C<dual_acos>, C<dual_asinh>,
+C<dual_acosh>, C<dual_atanh>, C<dual_exp_m1> and C<dual_ln_1p> are exported on request;
+see L<Math::RiceMath::Algebras::Dual>.
 
 =head1 LICENSE
 
