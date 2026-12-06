@@ -3,9 +3,9 @@
 import argparse
 import importlib.util
 import pathlib
-import random
 import sys
 from collections import Counter
+from itertools import combinations, product
 from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -29,13 +29,27 @@ def key(row: list[str], cast: type) -> tuple:
     return row[0], row[2], args
 
 
+def count_pairs(zd: ModuleType, g: list[int]) -> int:
+    """Count zero products by independent sign-table cancellation."""
+    count = 0
+    pairs = list(combinations(range(1 << len(g)), 2))
+    for (i, j), (k, last), s, t in product(pairs, pairs, (-1, 1), (-1, 1)):
+        terms = [(i ^ k, zd.basis_sign(tuple(g), i, k)),
+                 (i ^ last, t * zd.basis_sign(tuple(g), i, last)),
+                 (j ^ k, s * zd.basis_sign(tuple(g), j, k)),
+                 (j ^ last, s*t*zd.basis_sign(tuple(g), j, last))]
+        count += all(sum(v for r, v in terms if r == q) == 0 for q, _ in terms)
+    return count
+
+
 def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
     """Draw new inputs for the modules added after the original oracle."""
     di, et, sf, mf, zd = (load(n) for n in ("gen_dual_inverse", "gen_element_trig",
-                                          "gen_split_functions", "gen_moufang", "gen_zero_divisors"))
+                                          "gen_split_functions", "gen_moufang",
+                                          "gen_zero_divisors"))
     vf = gf.Values(dtype)
-    mp, _np = gf.mpmath, gf.np
-    rnd = random.Random(927413)
+    mp = gf.mpmath
+    rnd = gf.FixtureRandom(927413)
     for index in range(6):
         a, b = vf.ft(rnd.uniform(0.1, 0.8)), vf.ft(rnd.uniform(-2, 2))
         for fn in ("asin", "acos", "asinh", "acosh", "atanh", "expm1", "log1p"):
@@ -73,23 +87,31 @@ def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
         product = zd.vector_product(tuple(g), a0, b0)
         vf.value(gf.Row("is_zero_divisor_pair", str(index), gf.sig_field(g), [a0, b0]),
                  o=[int(any(a0) and any(b0) and not any(product))], scale=[1], k=16)
-        # Count by independent sign-table cancellation, without the crate's search routine.
-        n, count = 1 << len(g), 0
-        for i in range(n):
-            for j in range(i + 1, n):
-                for k in range(n):
-                    for last in range(k + 1, n):
-                        for s in (-1, 1):
-                            for t in (-1, 1):
-                                terms = [(i ^ k, zd.basis_sign(tuple(g), i, k)),
-                                         (i ^ last, t * zd.basis_sign(tuple(g), i, last)),
-                                         (j ^ k, s * zd.basis_sign(tuple(g), j, k)),
-                                         (j ^ last, s*t*zd.basis_sign(tuple(g), j, last))]
-                                count += all(sum(v for r, v in terms if r == q) == 0
-                                             for q, _ in terms)
+        count = count_pairs(zd, g)
         vf.value(gf.Row("two_term_zero_divisors", str(index), gf.sig_field(g), []),
                  o=[count], scale=[max(1, count)], k=16)
     return vf.rows
+
+
+def select(vf: object, candidates: list, dtype: str) -> list[str]:
+    """Reject existing rounded inputs and retain three to six rows per function."""
+    lines = []
+    seen = set()
+    for path in (ROOT / "tests/fixtures").glob("*.tsv"):
+        for line in path.read_text().splitlines():
+            if not line.startswith(("#", "function")):
+                seen.add(key(line.split("\t"), vf.ft))
+    counts = Counter()
+    for row in candidates:
+        identity = key(row, vf.ft)
+        if row[4] != "-" or identity in seen or counts[row[0]] >= 6:
+            continue
+        seen.add(identity)
+        counts[row[0]] += 1
+        lines.append("\t".join([dtype, *row]))
+    assert len(counts) == 55, sorted(counts)
+    assert min(counts.values()) >= 3, counts
+    return lines
 
 
 def main() -> None:
@@ -105,7 +127,7 @@ def main() -> None:
              f"mpmath {gf.mpmath.__version__} upstream sympy {gf.sympy.__version__}"),
              "type\tfunction\tcase\tsig\targs\terror\to\tscale\tk\tx"]
     for dtype in ("f64", "f32"):
-        vf, rnd = gf.Values(dtype), random.Random(927413)
+        vf, rnd = gf.Values(dtype), gf.FixtureRandom(927413)
         with gf.mpmath.workdps(90):
             for build in (gf.float_core, gf.float_division, gf.float_exp_log,
                           gf.float_split, gf.float_split_quaternion, gf.float_dual):
@@ -122,21 +144,7 @@ def main() -> None:
             for fn, value in props.items():
                 candidates.append([fn, "new_signature", gf.sig_field(g), "-", "-",
                                    str(int(value)), "1", "16", "-"])
-        seen = set()
-        for path in (ROOT / "tests/fixtures").glob("*.tsv"):
-            for line in path.read_text().splitlines():
-                if not line.startswith(("#", "function")):
-                    seen.add(key(line.split("\t"), vf.ft))
-        counts = Counter()
-        for row in candidates:
-            identity = key(row, vf.ft)
-            if row[4] != "-" or identity in seen or counts[row[0]] >= 6:
-                continue
-            seen.add(identity)
-            counts[row[0]] += 1
-            lines.append("\t".join([dtype, *row]))
-        assert len(counts) == 55, sorted(counts)
-        assert min(counts.values()) >= 3, counts
+        lines.extend(select(vf, candidates, dtype))
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     destination.write_text("\n".join(lines) + "\n")
 
