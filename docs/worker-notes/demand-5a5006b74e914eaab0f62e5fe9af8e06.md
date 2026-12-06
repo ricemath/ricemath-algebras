@@ -12,3 +12,4 @@ Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR. Checking an isolated 
 User and mount namespaces are unavailable, so Wine cannot be redirected safely in this sandbox. The full gate continues with the writable cache; Windows compilation and lint already passed, and runtime harness timing remains blocked by the host socket directory.
 The cache-adjusted gate has passed Go lint, race tests and benchmarks and is running the Go cross builds. The final diff is limited to the authorized prerequisite test file and required worker notes; all 61 Node tests pass.
 The full gate passed Go cross builds, Perl checks, C smoke and examples, and WebAssembly build/type checks. No repository defect beyond the fixed XLL skip regression has appeared.
+- 2026-12-06T15:56:39Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-5a5006b74e914eaab0f62e5fe9af8e06.md.
