@@ -69,25 +69,25 @@ static XLOPER12 *number(int32_t code, double value) {
     if (code != 0) { return failure(code); } result.xltype = xltypeNum; result.val.num = value; return &result;
 }
 static XLOPER12 *dual_power(XLOPER12 *input, double p) {
-    double x[2], out[2] = {0}; size_t n = 0;
+    double x[2]; double out[2] = {0}; size_t n = 0;
     if (!slice(input, x, 2, &n)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const int32_t code = rm_algebras_dual_powf(x, n, p, out, 2, NULL); return row(code, out, 2);
 }
 typedef int32_t (*ElementCore)(const int8_t *, size_t, const double *, size_t, double *, size_t, RmAlgebrasErrorDetail *);
 static XLOPER12 *element(ElementCore core, XLOPER12 *s, XLOPER12 *input, int matrix) {
-    int8_t sig[6]; size_t levels = 0, n = 0; double a[64], out[4096] = {0};
+    int8_t sig[6]; size_t levels = 0; size_t n = 0; double a[64]; double out[4096] = {0};
     if (!signature(s, sig, &levels) || !slice(input, a, 64, &n)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const size_t dim = (size_t)1 << levels; const size_t count = matrix != 0 ? dim * dim : dim;
     const int32_t code = core(sig, levels, a, n, out, count, NULL); return row(code, out, count);
 }
 static XLOPER12 *power(XLOPER12 *s, XLOPER12 *input, double p) {
-    int8_t sig[6]; size_t levels = 0, n = 0; double a[64], out[64] = {0};
+    int8_t sig[6]; size_t levels = 0; size_t n = 0; double a[64]; double out[64] = {0};
     if (!signature(s, sig, &levels) || !slice(input, a, 64, &n)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const size_t dim = (size_t)1 << levels; const int32_t code = rm_algebras_powf(sig, levels, a, n, p, out, dim, NULL); return row(code, out, dim);
 }
 typedef int32_t (*FixedCore)(const double *, double *, RmAlgebrasErrorDetail *);
 static XLOPER12 *fixed(FixedCore core, XLOPER12 *input, size_t count) {
-    double a[4], out[4] = {0}; size_t n = 0;
+    double a[4]; double out[4] = {0}; size_t n = 0;
     if (!slice(input, a, count, &n) || n != count) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const int32_t code = core(a, out, NULL); return row(code, out, count);
 }
@@ -103,17 +103,17 @@ static XLOPER12 *property(PropertyCore core, XLOPER12 *input) {
     const int32_t code = core(sig, n, &out, NULL); return number(code, out);
 }
 static XLOPER12 *cross(XLOPER12 *u, XLOPER12 *v) {
-    double a[7], b[7], out[7] = {0}; size_t n = 0, m = 0;
+    double a[7]; double b[7]; double out[7] = {0}; size_t n = 0; size_t m = 0;
     if (!slice(u, a, 7, &n) || n != 7 || !slice(v, b, 7, &m) || m != 7) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const int32_t code = rm_algebras_cross7(a, b, out, NULL); return row(code, out, 7);
 }
 static XLOPER12 *predicate(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y) {
-    int8_t sig[6]; size_t levels = 0, n = 0, m = 0; double a[64], b[64]; int32_t out = 0;
+    int8_t sig[6]; size_t levels = 0; size_t n = 0; size_t m = 0; double a[64]; double b[64]; int32_t out = 0;
     if (!signature(s, sig, &levels) || !slice(x, a, 64, &n) || !slice(y, b, 64, &m)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const int32_t code = rm_algebras_is_zero_divisor_pair(sig, levels, a, n, b, m, &out, NULL); return number(code, out);
 }
 static XLOPER12 *pairs(XLOPER12 *s, double capacity) {
-    int8_t sig[6], out[682][6] = {{0}}; size_t levels = 0, total = 0; double values[4093] = {0};
+    int8_t sig[6]; int8_t out[682][6] = {{0}}; size_t levels = 0; size_t total = 0; double values[4093] = {0};
     if (!signature(s, sig, &levels) || !finite(capacity) || capacity < 0 || capacity > 682 || floor(capacity) != capacity) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const size_t limit = (size_t)capacity;
     const int32_t code = rm_algebras_two_term_zero_divisors(sig, levels, out, limit, &total, NULL);
@@ -179,7 +179,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(c, id, shape, help) ok = registration(&module, "xll_" #c, TYPE_##shape, "ALGEBRAS." #id, help) && ok;
+#define UDF(c, id, shape, help) ok = registration(&module, "xll_" #c, TYPE_##shape, "ALGEBRAS." #id, help) & ok;
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module}; (void)callback(xlFree, 1, args, NULL); return ok;

@@ -9,7 +9,6 @@
 #include <stdint.h>
 #include "ricemath_algebras.h"
 #include <stdio.h>
-#include <math.h>
 #include <wchar.h>
 #include <string.h>
 static unsigned failures, registrations, frees;
@@ -65,7 +64,7 @@ static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *i
     const XLOPER12 *out = udf(input); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     input->val.array.columns = 2;
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
