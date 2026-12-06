@@ -75,15 +75,12 @@ sub replay {
                 if ( $kind eq 'i64' ) { is( $got, \@want, "$label $column" ); next }
                 my @scale = map { num($_) } split /;/xms, $r->{scale};
                 is( scalar @{$got}, scalar @want, "$label length" );
-                ok( !(  grep {
-                            !within_bound(
-                                abs( $got->[$_] - $want[$_] ),
-                                $r->{k} * eps($kind) * $scale[$_]
-                            )
-                        } 0 .. $#want
-                    ),
-                    "$label $column bound"
-                );
+                my $ok = 1;
+                for my $i ( 0 .. $#want ) {
+                    $ok &&= within_bound( abs( $got->[$i] - $want[$i] ),
+                        $r->{k} * eps($kind) * $scale[$i] );
+                }
+                ok( $ok, "$label $column bound" );
             }
         }
     }
@@ -91,22 +88,18 @@ sub replay {
 }
 replay($_) for qw(exact.tsv values.tsv values_f32.tsv ../data/element_trig.tsv
     ../data/element_trig_f32.tsv ../data/zero_divisors.tsv);
-note join q{, }, map {"$_=$counts{$_}"} sort keys %counts;
+is( [ map { $counts{$_} } sort keys %counts ],
+    [ 37, 37, 30, 58, 256, 253 ],
+    'all 671 fixture rows'
+);
 
 # Given Rust edge inputs, each public function retains its domain and output contract.
 my $dual = Signature->new( [0] );
-for my $case (
-    [ exp  => [ 0, 2 ], [ 1, 2 ] ],
-    [ ln   => [ 1, 2 ], [ 0, 2 ] ],
-    [ sin  => [ 0, 2 ], [ 0, 2 ] ],
-    [ cos  => [ 0, 2 ], [ 1, 0 ] ],
-    [ sinh => [ 0, 2 ], [ 0, 2 ] ],
-    [ cosh => [ 0, 2 ], [ 1, 0 ] ]
-    )
-{
+for my $f (qw(exp ln sin cos sinh cosh)) {
     my @out = ( 0, 0, 7 );
-    Math::RiceMath::Algebras->can( $case->[0] )->( $dual, $case->[1], \@out );
-    is( \@out, [ @{ $case->[2] }, 7 ], "$case->[0] null vector and tail" );
+    Math::RiceMath::Algebras->can($f)->( $dual, [ $f eq 'ln' ? 1 : 0, 2 ], \@out );
+    my $even = $f eq 'cos' || $f eq 'cosh';
+    is( \@out, [ $even || $f eq 'exp' ? 1 : 0, $even ? 0 : 2, 7 ], "$f null vector and tail" );
 }
 isa_ok(
     dies { powf( $dual, [ -1, 0 ], 0, [ 0, 0 ] ) },
