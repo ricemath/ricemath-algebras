@@ -3,3 +3,4 @@ I will preserve the existing branch and shared APIs, and use the harness to veri
 I will run focused XLL checks followed by tools/gate.sh and record tool availability and results here.
 The existing prerequisite suite failed on the XLL skip allowlist; added executable missing-compiler, missing-target and missing-Wine regression cases before rerunning it.
 All 61 prerequisite regressions pass, including three executable XLL skip cases. The full offline gate is running; existing XLL ABI, registration, four UDFs and harness are already present.
+The full gate has passed prerequisite, fixture, spec and lint checks and is building the Rust tests. I am checking the existing XLL metadata against the Office.js names and help before final XLL validation.
