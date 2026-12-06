@@ -31,13 +31,17 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     }
     if (fn != xlfRegister || count != 10 || args == NULL || out == NULL) { ++failures; return 32; }
     ++registrations;
-    unsigned row = 0;
-#define UDF(c, id, shape, help) \
-    if (text_is(args[1], "xll_" #c)) { ++seen[row]; check(text_is(args[2], TYPE_##shape)); check(text_is(args[3], "ALGEBRAS." #id)); check(text_is(args[9], help)); } \
-    ++row;
+    static const struct { const char *procedure, *type, *name, *help; } expected[] = {
+#define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "ALGEBRAS." #id, help},
 #include "udf_list.h"
 #undef UDF
-    check(row == 4);
+    };
+    for (size_t row = 0; row < sizeof(expected) / sizeof(expected[0]); ++row) {
+        if (text_is(args[1], expected[row].procedure)) {
+            ++seen[row]; check(text_is(args[2], expected[row].type));
+            check(text_is(args[3], expected[row].name)); check(text_is(args[9], expected[row].help));
+        }
+    }
     check(text_is(args[6], "ricemath algebras"));
     out->xltype = xltypeNum; out->val.num = registrations; return 0;
 }
