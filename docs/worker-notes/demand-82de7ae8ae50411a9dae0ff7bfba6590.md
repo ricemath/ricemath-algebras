@@ -4,3 +4,4 @@ Keep existing acceptance criteria and limit changes to authorized task files and
 Run focused XLL checks and the full project gate; record evidence and remaining limits here.
 The retained gate includes all four XLL steps and skip-path tests; the Windows toolchain and Wine are installed here. Building the existing DLL to reproduce the load failure and inspect its imported libraries.
 The focused Windows build succeeds; the full gate is running. The fallback link flags omit libraries required by this Rust version, so reproduction uses the gate's native-static-libs discovery rather than the fallback.
+Confirmed the XLL imports libgcc_s_seh-1.dll while the harness does not. Added a failing regression to the existing mocked compiler check, then changed both XLL link commands to -static-libgcc so the C11 TLS runtime ships inside the binaries.
