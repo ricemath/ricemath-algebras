@@ -5,45 +5,52 @@ use warnings;
 use Math::RiceMath::Algebras::Error qw(invalid);
 our $VERSION = '0.1.0';
 use constant MAX_LEVELS => 6;
-use constant MAX_DIM => 64;
+use constant MAX_DIM    => 64;
+
 sub new {
-    my ($class,$gammas) = @_;
-    invalid('gammas','at most MAX_LEVELS (6) values')->throw
+    my ( $class, $gammas ) = @_;
+    invalid( 'gammas', 'at most MAX_LEVELS (6) values' )->throw
         if ref $gammas ne 'ARRAY' || @{$gammas} > MAX_LEVELS;
-    for my $g (@{$gammas}) {
-        invalid('gammas','each value must be -1, 0 or 1')->throw
+    for my $g ( @{$gammas} ) {
+        invalid( 'gammas', 'each value must be -1, 0 or 1' )->throw
             if !defined $g || $g !~ /\A(?:-1|0|1)\z/xms;
     }
-    return bless {gammas => [@{$gammas},(0) x (MAX_LEVELS-@{$gammas})], levels => scalar @{$gammas}}, $class;
+    return bless {
+        gammas => [ @{$gammas}, (0) x ( MAX_LEVELS - @{$gammas} ) ],
+        levels => scalar @{$gammas}
+    }, $class;
 }
+
 sub standard {
-    my ($class,$levels) = @_;
-    invalid('levels','at most MAX_LEVELS (6)')->throw
+    my ( $class, $levels ) = @_;
+    invalid( 'levels', 'at most MAX_LEVELS (6)' )->throw
         if !defined $levels || $levels !~ /\A[0-6]\z/xms;
-    return $class->new([(-1) x $levels]);
+    return $class->new( [ (-1) x $levels ] );
 }
-sub gammas { my ($self)=@_; return [@{$self->{gammas}}[0..$self->{levels}-1]] }
-sub levels { my ($self)=@_; return $self->{levels} }
-sub dim { my ($self)=@_; return 1 << $self->{levels} }
+sub gammas { my ($self) = @_; return [ @{ $self->{gammas} }[ 0 .. $self->{levels} - 1 ] ] }
+sub levels { my ($self) = @_; return $self->{levels} }
+sub dim    { my ($self) = @_; return 1 << $self->{levels} }
+
 sub gamma {
-    my ($self,$k)=@_;
-    return $k >= 1 && $k <= $self->{levels} ? $self->{gammas}[$k-1] : 0;
+    my ( $self, $k ) = @_;
+    return $k >= 1 && $k <= $self->{levels} ? $self->{gammas}[ $k - 1 ] : 0;
 }
+
 sub weight {
-    my ($self,$i)=@_;
-    my $w=1;
-    for my $k (1..$self->{levels}) { $w *= -$self->gamma($k) if $i & (1 << ($k-1)) }
+    my ( $self, $i ) = @_;
+    my $w = 1;
+    for my $k ( 1 .. $self->{levels} ) { $w *= -$self->gamma($k) if $i & ( 1 << ( $k - 1 ) ) }
     return $w;
 }
-sub REAL { return __PACKAGE__->standard(0) }
-sub COMPLEX { return __PACKAGE__->standard(1) }
-sub QUATERNION { return __PACKAGE__->standard(2) }
-sub OCTONION { return __PACKAGE__->standard(3) }
-sub SEDENION { return __PACKAGE__->standard(4) }
-sub SPLIT_COMPLEX { return __PACKAGE__->new([1]) }
-sub DUAL { return __PACKAGE__->new([0]) }
-sub SPLIT_QUATERNION { return __PACKAGE__->new([-1,1]) }
-sub SPLIT_OCTONION { return __PACKAGE__->new([-1,-1,1]) }
+sub REAL             { return __PACKAGE__->standard(0) }
+sub COMPLEX          { return __PACKAGE__->standard(1) }
+sub QUATERNION       { return __PACKAGE__->standard(2) }
+sub OCTONION         { return __PACKAGE__->standard(3) }
+sub SEDENION         { return __PACKAGE__->standard(4) }
+sub SPLIT_COMPLEX    { return __PACKAGE__->new( [1] ) }
+sub DUAL             { return __PACKAGE__->new( [0] ) }
+sub SPLIT_QUATERNION { return __PACKAGE__->new( [ -1, 1 ] ) }
+sub SPLIT_OCTONION   { return __PACKAGE__->new( [ -1, -1, 1 ] ) }
 1;
 __END__
 

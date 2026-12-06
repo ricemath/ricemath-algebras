@@ -10,7 +10,7 @@ use Math::RiceMath::Algebras::Error  qw(invalid no_value fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
 
 use Math::RiceMath::Algebras::Signature ();
-use Math::RiceMath::Algebras::Cd qw(basis_product mul conj norm);
+use Math::RiceMath::Algebras::Cd        qw(basis_product mul conj norm);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = '0.1.0';
