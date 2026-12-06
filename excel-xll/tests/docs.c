@@ -73,6 +73,7 @@ static int xll_docs(HMODULE dll) {
         }
         cursor = end == NULL ? cursor + n : end + 1;
     }
+    if (getenv("XLL_DOCS_DUMP") != NULL) { for (int i = 0; i < DOC_LINES; ++i) { (void)puts(lines[i]); } }
     if (ok && strncmp(cursor, "```", 3) != 0) { (void)fprintf(stderr, "docs: extra lines in block\n"); ok = 0; }
     return ok;
 }
