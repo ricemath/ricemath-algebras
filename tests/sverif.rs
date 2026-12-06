@@ -59,7 +59,7 @@ fn call<T: Float>(name: &str, s: &Signature, a: &[Vec<T>]) -> Result<Vec<T>, Err
         "cross7" => matrix::cross7(&common::arr(&a[0]), &common::arr(&a[1])).map(|v| v.to_vec()),
         "is_zero_divisor_pair" => matrix::is_zero_divisor_pair(s, &a[0], &a[1]) .map(|v| vec![T::from_f64(f64::from(u8::from(v)))]),
         "two_term_zero_divisors" => Ok(vec![T::from_f64(f64::from( u32::try_from(matrix::two_term_zero_divisors(s, &mut [])).unwrap(), ))]),
-        "basis_product" => { let (sign, i) = cd::basis_product( s, a[0][0].to_f64().to_string().parse().unwrap(), a[1][0].to_f64().to_string().parse().unwrap(), )?; Ok(vec![ T::from_f64(f64::from(sign)), T::from_f64(f64::from(u32::try_from(i).unwrap())), ]) } _ => panic!("unknown function {name}"),
+        "basis_product" => { let (sign, i) = cd::basis_product( s, a[0][0].to_f64().to_string().parse().unwrap(), a[1][0].to_f64().to_string().parse().unwrap(), )?; Ok(vec![ T::from_f64(f64::from(sign)), T::from_f64(f64::from(u32::try_from(i).unwrap())), ]) },
     }
 }
 fn fresh<T: Float>(kind: &str) {
@@ -103,7 +103,7 @@ fn manifest_covers_every_statement() {
     let report = include_str!("../docs/sverif/report.md");
     for line in dod.lines().filter(|l| l.starts_with("| D")) {
         let id = line.split('|').nth(1).unwrap().trim();
-        assert!(report.contains(&format!("| {id} |")), "missing {id}");
+        assert!(report.contains(&format!("`{id}`")), "missing {id}");
     }
 }
 // Given finite seeds, when monotone functions run, then their values increase (D4.11).

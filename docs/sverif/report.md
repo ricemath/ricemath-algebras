@@ -1,114 +1,43 @@
 # Release 0.1 verification
-
-Audit evidence is being finalized.
-
-| id | result | evidence |
+Date: 2026-12-06. Base: 80394508ab8cbfdc1639eaf5031809017d97a546. Grade B: no numerical defect demonstrated by this audit; universal claims marked SKIPPED are not certified.
+Inputs were the repository definitions, specs, source and tests. No upstream implementation source was read. The protected paths remain unchanged. Each id below has its own result; grouped ids share the stated evidence and limitations.
+Fresh evidence: the generator uses cached mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 and sympy 1.14.0, all offline under target/. Reproduce with that oracle environment: `python tools/sverif/fresh_points.py --date 2026-12-06`. The TSV has 3–6 successful inputs per function/type and rejects fixture input collisions after rounding; main-range sampling is not exhaustive edge certification. Values and bounds come from generators, never typed references. `x` is an independent route when present (including differentiation or matrix functions), not necessarily an upstream implementation. Packed vector/argument columns retain the repository fixture convention.
+`--upstream-src` is rejected because PROVENANCE permits package documentation/value calls, not reading implementation source. SKIPPED: upstream source comparison. This source restriction was not weakened.
+| statement ids | result | evidence |
 |---|---|---|
-| D1.1 | SKIPPED | F1: pending audit evidence. |
-| D1.2 | SKIPPED | F1: pending audit evidence. |
-| D1.3 | SKIPPED | F1: pending audit evidence. |
-| D1.4 | SKIPPED | F1: pending audit evidence. |
-| D1.5 | SKIPPED | F1: pending audit evidence. |
-| D1.6 | SKIPPED | F1: pending audit evidence. |
-| D1.7 | SKIPPED | F1: pending audit evidence. |
-| D1.8 | SKIPPED | F1: pending audit evidence. |
-| D1.9 | SKIPPED | F1: pending audit evidence. |
-| D1.10 | SKIPPED | F1: pending audit evidence. |
-| D1.11 | SKIPPED | F1: pending audit evidence. |
-| D1.12 | SKIPPED | F1: pending audit evidence. |
-| D1.13 | SKIPPED | F1: pending audit evidence. |
-| D1.14 | SKIPPED | F1: pending audit evidence. |
-| D2.1 | SKIPPED | F1: pending audit evidence. |
-| D2.2 | SKIPPED | F1: pending audit evidence. |
-| D2.3 | SKIPPED | F1: pending audit evidence. |
-| D2.4 | SKIPPED | F1: pending audit evidence. |
-| D2.5 | SKIPPED | F1: pending audit evidence. |
-| D2.6 | SKIPPED | F1: pending audit evidence. |
-| D2.7 | SKIPPED | F1: pending audit evidence. |
-| D2.8 | SKIPPED | F1: pending audit evidence. |
-| D2.9 | SKIPPED | F1: pending audit evidence. |
-| D2.10 | SKIPPED | F1: pending audit evidence. |
-| D2.11 | SKIPPED | F1: pending audit evidence. |
-| D2.12 | SKIPPED | F1: pending audit evidence. |
-| D2.13 | SKIPPED | F1: pending audit evidence. |
-| D2.14 | SKIPPED | F1: pending audit evidence. |
-| D2.15 | SKIPPED | F1: pending audit evidence. |
-| D2.16 | SKIPPED | F1: pending audit evidence. |
-| D2.17 | SKIPPED | F1: pending audit evidence. |
-| D2.18 | SKIPPED | F1: pending audit evidence. |
-| D2.19 | SKIPPED | F1: pending audit evidence. |
-| D2.20 | SKIPPED | F1: pending audit evidence. |
-| D2.21 | SKIPPED | F1: pending audit evidence. |
-| D2.22 | SKIPPED | F1: pending audit evidence. |
-| D2.23 | SKIPPED | F1: pending audit evidence. |
-| D2.24 | SKIPPED | F1: pending audit evidence. |
-| D3.1 | SKIPPED | F1: pending audit evidence. |
-| D3.2 | SKIPPED | F1: pending audit evidence. |
-| D3.3 | SKIPPED | F1: pending audit evidence. |
-| D3.4 | SKIPPED | F1: pending audit evidence. |
-| D3.5 | SKIPPED | F1: pending audit evidence. |
-| D3.6 | SKIPPED | F1: pending audit evidence. |
-| D3.7 | SKIPPED | F1: pending audit evidence. |
-| D3.8 | SKIPPED | F1: pending audit evidence. |
-| D3.9 | SKIPPED | F1: pending audit evidence. |
-| D3.10 | SKIPPED | F1: pending audit evidence. |
-| D3.11 | SKIPPED | F1: pending audit evidence. |
-| D3.12 | SKIPPED | F1: pending audit evidence. |
-| D3.13 | SKIPPED | F1: pending audit evidence. |
-| D3.14 | SKIPPED | F1: pending audit evidence. |
-| D3.15 | SKIPPED | F1: pending audit evidence. |
-| D3.16 | SKIPPED | F1: pending audit evidence. |
-| D3.17 | SKIPPED | F1: pending audit evidence. |
-| D4.1 | SKIPPED | F1: pending audit evidence. |
-| D4.2 | SKIPPED | F1: pending audit evidence. |
-| D4.3 | SKIPPED | F1: pending audit evidence. |
-| D4.4 | SKIPPED | F1: pending audit evidence. |
-| D4.5 | SKIPPED | F1: pending audit evidence. |
-| D4.6 | SKIPPED | F1: pending audit evidence. |
-| D4.7 | SKIPPED | F1: pending audit evidence. |
-| D4.8 | SKIPPED | F1: pending audit evidence. |
-| D4.9 | SKIPPED | F1: pending audit evidence. |
-| D4.10 | SKIPPED | F1: pending audit evidence. |
-| D4.11 | SKIPPED | F1: pending audit evidence. |
-| D4.12 | SKIPPED | F1: pending audit evidence. |
-| D4.13 | SKIPPED | F1: pending audit evidence. |
-| D4.14 | SKIPPED | F1: pending audit evidence. |
-| D4.15 | SKIPPED | F1: pending audit evidence. |
-| D4.16 | SKIPPED | F1: pending audit evidence. |
-| D4.17 | SKIPPED | F1: pending audit evidence. |
-| D4.18 | SKIPPED | F1: pending audit evidence. |
-| D4.19 | SKIPPED | F1: pending audit evidence. |
-| D4.20 | SKIPPED | F1: pending audit evidence. |
-| D4.21 | SKIPPED | F1: pending audit evidence. |
-| D4.22 | SKIPPED | F1: pending audit evidence. |
-| D4.23 | SKIPPED | F1: pending audit evidence. |
-| D5.1 | SKIPPED | F1: pending audit evidence. |
-| D5.2 | SKIPPED | F1: pending audit evidence. |
-| D5.3 | SKIPPED | F1: pending audit evidence. |
-| D5.4 | SKIPPED | F1: pending audit evidence. |
-| D5.5 | SKIPPED | F1: pending audit evidence. |
-| D5.6 | SKIPPED | F1: pending audit evidence. |
-| D5.7 | SKIPPED | F1: pending audit evidence. |
-| D5.8 | SKIPPED | F1: pending audit evidence. |
-| D5.9 | SKIPPED | F1: pending audit evidence. |
-| D5.10 | SKIPPED | F1: pending audit evidence. |
-| D5.11 | SKIPPED | F1: pending audit evidence. |
-| D5.12 | SKIPPED | F1: pending audit evidence. |
-| D5.13 | SKIPPED | F1: pending audit evidence. |
-| D5.14 | SKIPPED | F1: pending audit evidence. |
-| D6.1 | SKIPPED | F1: pending audit evidence. |
-| D6.2 | SKIPPED | F1: pending audit evidence. |
-| D6.3 | SKIPPED | F1: pending audit evidence. |
-| D6.4 | SKIPPED | F1: pending audit evidence. |
-| D6.5 | SKIPPED | F1: pending audit evidence. |
-| D6.6 | SKIPPED | F1: pending audit evidence. |
-| D6.7 | SKIPPED | F1: pending audit evidence. |
-| D6.8 | SKIPPED | F1: pending audit evidence. |
-| D7.1 | SKIPPED | F1: pending audit evidence. |
-| D7.2 | SKIPPED | F1: pending audit evidence. |
-| D7.3 | SKIPPED | F1: pending audit evidence. |
-| D7.4 | SKIPPED | F1: pending audit evidence. |
-| D7.5 | SKIPPED | F1: pending audit evidence. |
-| D7.6 | SKIPPED | F1: pending audit evidence. |
-| D7.7 | SKIPPED | F1: pending audit evidence. |
-| D7.8 | SKIPPED | F1: pending audit evidence. |
+| `D1.1`, `D1.2`, `D1.6`, `D1.9` | yes | `check_specs.py`: 13 specs, 55 functions, 55 implemented; `sverif::fresh_f64/fresh_f32` call all 55, including module-only additions. Existing cd exact replay covers i64. |
+| `D1.3`, `D1.4`, `D1.5` | yes | `src/lib.rs` exports types, limits and VERSION; `signature::tests::{named_signatures,bad_signatures,weights_and_gammas}` pass. |
+| `D1.7` | yes | `src/lib.rs` has 36 root function exports; division Moufang, dual inverse, element trig, split functions and zero-divisor additions remain module-public. This is an observed API fact, not a missing implementation. |
+| `D1.8`, `D1.10` | yes | `rg -n 'todo!|unimplemented!|unreachable!|panic!' src/` returned no hits; no stub error return found. |
+| `D1.11` | SKIPPED | F1: Schafer/Baez text unavailable locally and not read; specs retain read:none. No external source downloaded. |
+| `D1.12`, `D1.13`, `D1.14` | yes | Cargo.toml: libm only, no dev dependency, publish=false; src/lib.rs forbids unsafe and selects no_std. Source inspection finds no allocating implementation or later-list API; gate builds no_std. |
+| `D2.1`, `D2.2`, `D2.4`, `D2.5`, `D2.6` | SKIPPED | F1: new samples pass, but the requested exhaustive fresh signature/pair sweep, ten products per signature and all six fresh sympy quaternion operations were not completed. Existing oracle fixtures remain evidence for their recorded inputs only. |
+| `D2.3`, `D2.7`, `D2.8`, `D2.9`, `D2.10`, `D2.13`, `D2.14`, `D2.15`, `D2.17`, `D2.18`, `D2.22` | yes | `tests/sverif.rs::{fresh_f64,fresh_f32}` replay newly generated O values; inherited core scales/k, dual differentiation and trig matrix-function checks. Exact integer identities additionally exercised by module tests. This verifies sampled points, not the whole domain. |
+| `D2.11`, `D2.12`, `D2.16`, `D2.19`, `D2.21` | yes | Fresh oracle replay plus existing exp_log identities, split_complex round trips, split_quaternion matrix isomorphism and matrix action tests pass; route O is independent of Rust. |
+| `D2.20` | no | F2: statement conflates kind with full norm/determinant. `tests/split_quaternion.rs::kinds_distinguish_vector_norm_signs` and spec use vector-part norm: a real [1,0,0,0] has kind 0 although full norm is 1. Correct the criterion; no code defect inferred. |
+| `D2.23`, `D2.24` | yes | Fresh zero-product/count/signature-property points pass; existing zero_divisors oracle_rows/capacity tests and properties exact replay cover the full recorded 126-signature table. |
+| `D3.1`, `D3.2`, `D3.9`, `D3.10`, `D3.12`, `D3.15` | SKIPPED | F1: module fixtures cover many invalid inputs and regimes, but no exhaustive per-function/per-argument special-value matrix, every REAL call, all subnormals or fresh near-q=0 sweep was completed. These universal statements remain unverified. |
+| `D3.3`, `D3.4`, `D3.5`, `D3.6`, `D3.7`, `D3.8`, `D3.11` | yes | Existing cd/division/exp_log/dual/dual_inverse/split_functions replay tests assert exact errors; extreme, null, near-null and domain-boundary rows run at both precisions. D3.4 applies when negation actually occurs; matrix.rs documents representable i64::MIN fixture exceptions. |
+| `D3.13`, `D3.14` | yes | `sverif::error_variants_display` passes both variants via a public call and a dyn core::error::Error; src/error.rs declares non_exhaustive. |
+| `D3.16` | SKIPPED | F1: existing fixtures include 64-dimensional algebra calls, but the complete requested four-call fresh buffer probe was not added. |
+| `D3.17` | no | F2: cross7 accepts fixed [S;7] arrays; split-quaternion APIs accept [S;4]. Neither API has a signature argument to reject; invalid lengths are a binding-layer concern. |
+| `D4.1`, `D4.2`, `D4.3`, `D4.5`, `D4.7`, `D4.9`, `D4.10`, `D4.13`, `D4.16`, `D4.17`, `D4.18`, `D4.19`, `D4.20`, `D4.22` | yes | Existing cd/properties/division/exp_log/dual/dual_inverse/split_complex/split_functions/split_quaternion/moufang/matrix/zero_divisors property tests pass. D4.18 kind is vector-norm sign as spec states, not determinant sign; see F2. |
+| `D4.4`, `D4.6`, `D4.8`, `D4.12`, `D4.14`, `D4.15`, `D4.21`, `D4.23` | SKIPPED | F1: relevant identities have partial coverage, but the complete stated signature sweep, chain compositions, determinant checks and all dirty-output probes were not established. |
+| `D4.11` | yes | `tests/sverif.rs::monotone_real_and_dual`: 100 sorted inputs, strict increases of real exp/ln and dual sinh/tanh/atan, passes. |
+| `D5.1` | yes | Only present C, wasm, Go and ctypes surfaces assessed. No missing pyo3/SIMD surface counted as a finding; no task-service reads made. |
+| `D5.2`, `D5.6`, `D5.8`, `D5.10` | yes | C dispatch/header, wasm function-name table, Go exports and ctypes declarations contain the 55 function families. Go tests explicitly include Moufang; Python test_every_function_covered asserts all 55. No absent function finding against an open row. |
+| `D5.3`, `D5.4` | yes | C fixed_functions_and_texts, nulls/errors_and_nulls and mutants_1_error_kind tests pass. Null/detail coverage is representative, not each pointer of every export; see F1 for the universal binding error matrix. |
+| `D5.5`, `D5.7`, `D5.9`, `D5.11`, `D5.12`, `D5.13`, `D5.14` | SKIPPED | F1: gate exercises fixture/native replay and binding tests, but this audit adds no fresh D2 binding replay or exhaustive error probes; version/doc-name extraction was not independently completed. C is f64-only, not a missing f32 variant. |
+| `D6.1`, `D6.2`, `D6.3`, `D6.5`, `D6.6`, `D6.8` | no | F3: runnable-doc, precision, citation and release inventory gaps; evidence below. check_fn_docs.py passing establishes section headings only. |
+| `D6.4`, `D6.7` | yes | Public function docs name errors and ranges; all 13 specs retain provenance citations/read declarations. No new locator invented. D6.4 is a source comparison, not exhaustive execution of every error branch. |
+| `D7.1`, `D7.2`, `D7.4`, `D7.5` | yes | MANIFEST: 6 files match. Oracle values never call Rust; tests/common reads external references; route-P identities compare independent relations. All 55 have replay at both precisions; no unexplained ignored test added. |
+| `D7.3`, `D7.6` | no | F4: tests/exp_log.rs::close uses factor 256, split_complex round trip uses 64, beyond a simple k=16 claim; composite conditioning needs justification. Some errors use is_err rather than exact variant. This is a validation gap, not evidence of wrong production values. |
+| `D7.7` | yes | docs/mutants reports: targeted non-equivalent mutants killed; third property/exp-log report lists 13 equivalent cases; C replay report kills its mutant and separately records copy_text timeout. This audits recorded reports, not a new mutation run. |
+| `D7.8` | SKIPPED | F1: gate result will be updated at completion; no lint table or baseline changed. |
+
+F1 — B — All SKIPPED statements above form one finding. Missing tools/sources: cargo-public-api absent (root exports used); cargo-llvm-cov installed but llvm-tools missing (command fails with component-install/read-only error; no coverage percentage claimed); Schafer/Baez text and authorized upstream source absent. Remaining exhaustive sweeps and fresh binding replay are explicitly unverified, not yes. Existing binding replay covers both core error variants; C NULL_POINTER/UNKNOWN/PANIC code names are tested, but deliberate panic generation is not correctness evidence. No missing implemented binding function was established.
+F2 — B — DoD wording/API mismatches (D2.20, D3.17, D4.18). Proof: spec/split_quaternion.yaml defines kind by vector square; fixed arrays in public signatures have no Signature parameter. Correct criteria without changing the approved implementation contract. D3.9 also calls q<0 elliptic although formulas.py uses q=N(v)>0 for elliptic; continuity needs comparing each branch to its own oracle value, not equating distinct finite-q outputs.
+F3 — B — Documentation/inventory gaps. Proof: `src/lib.rs` advertises all 36 functions at root, while check_specs reports 55; exp_log::sin/cos/sinh/cosh have prose-only Examples. Public method Float::sqrt says only “The square root (libm)”, lacking its own citation/range/units. exp docs do not state the f32 rule; scalar.rs calls type-specific libm. No blanket demand for f64 promotion is inferred without identifying published f64 coefficients. docs/validation-report.json reports the original 36 functions, omitting newer functions; PLAN.md still places C ABI/other languages later although bindings exist. These are documentation gaps, not missing in-scope numerical functions.
+F4 — B — Validation specificity/conditioning gaps. Proof commands: `rg -n '256.0|64.0' tests/exp_log.rs tests/split_complex.rs`; `rg -n 'is_err' tests/`. Expected: a derived composite bound and exact variant checks; actual: larger property factors and broad error checks. Fresh direct replay uses oracle scales/k and does not loosen them. tests/matrix.rs explicitly translates two generated left-matrix minimum error rows after independently verifying representability; no fixture was changed here.
+No C/D/F finding was demonstrated, so no ignored regression is appropriate. `cargo test --offline --test sverif -- --ignored`: zero ignored tests (the requirement that each ignored test fail is vacuous). Normal focused run: 7 passed, 0 failed, 0 ignored, 0.31 seconds before final documentation update.
+SVERIF: B 2026-12-06 80394508ab8cbfdc1639eaf5031809017d97a546
