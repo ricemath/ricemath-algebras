@@ -3,12 +3,101 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+}
+require_target() {
+  local installed target
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  while IFS= read -r target; do
+    if [[ "$target" == "$1" ]]; then return; fi
+  done <<< "$installed"
+  fail "required Rust target $1 is not installed (rustup target add $1)"
+}
+
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+  golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic \
+  perltidy prove python3 ruff rustup staticcheck tsc; do
+  require_tool "$tool"
+done
+require_target thumbv7em-none-eabihf
+require_target wasm32-unknown-unknown
+perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
+cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+uses_pattern='(^|[[:space:]-])uses:'
+pinned_pattern='^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[-A-Za-z0-9_./]+)?@[[:xdigit:]]{40} # [^[:space:]].*$'
+for workflow in .github/workflows/*.yml; do
+  [ -f "$workflow" ] || continue
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ "$line" =~ ^[[:space:]]*# ]] && continue
+    if [[ "$line" =~ $uses_pattern && ! "$line" =~ $pinned_pattern ]]; then
+      fail "workflow action must use a full commit hash and tag: $workflow: $line"
+    fi
+  done < "$workflow"
+done
+
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY_RELEASE'
+import json
+import pathlib
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("gate: ERROR: release files: " + message)
+
+
+citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+
+
+def field(name):
+    values = re.findall(r"^" + re.escape(name) + r":[ \t]*(.*)$", citation, re.M)
+    require(len(values) == 1, "CITATION.cff requires exactly one " + name)
+    value = values[0].strip()
+    if value.startswith('"'):
+        return json.loads(value)
+    if value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")
+    return value
+
+
+require(field("cff-version") == "1.2.0", "cff-version must be 1.2.0")
+title = field("title")
+require(isinstance(title, str) and bool(title), "title must not be empty")
+require(field("license") == "MIT OR Apache-2.0", "CITATION.cff license mismatch")
+for name, value in re.findall(
+    r'^\s*(?:-\s+)?(orcid|doi|date-released):[ \t]*(.*)$', citation, re.M
+):
+    require(value.strip() == '""', "CITATION.cff " + name + " must be empty")
+require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+require(zenodo.get("title") == title, ".zenodo.json title mismatch")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license mismatch")
+for name in ("doi", "publication_date"):
+    require(zenodo.get(name) == "", ".zenodo.json " + name + " must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), "creators must be a nonempty list")
+for creator in creators:
+    require(isinstance(creator, dict), "creator must be an object")
+    require(creator.get("orcid") == "", "creator orcid must be empty")
+PY_RELEASE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -25,33 +114,32 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-elif have gcc; then
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-elif have node; then
+else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 TS_FILES=$(find wasm/js -name '*.js' 2>/dev/null || true)
 if [ -z "$TS_FILES" ]; then echo "SKIPPED: no wasm JavaScript files for TypeScript checking"
-elif have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+else tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -68,57 +156,30 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() {
-  command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $*"; return 1; }
-}
 step "Go: build, vet, standard library only (go/)"
-if have_go "build, vet, standard library only (go/)"; then
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod
-  (cd go && go build ./... && go vet ./...)
-fi
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod
+(cd go && go build ./... && go vet ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
-if have_go "gofumpt and goimports"; then
-  for tool in gofumpt goimports; do
-    if have "$tool"; then
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-    fi
-  done
-fi
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 step "Go: staticcheck and golangci-lint"
-if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  # Wait for another runner's lock rather than failing a concurrent gate.
-  if have golangci-lint; then (cd go && golangci-lint run --allow-serial-runners ./...); fi
-fi
+(cd go && staticcheck ./...)
+# Wait for another runner's lock rather than failing a concurrent gate.
+(cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
-if have_go "tests with the race detector, benchmarks once"; then
-  if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-if have_go "cross builds"; then
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
-PATH="$PATH:$HOME/perl5/bin"
-export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
   find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0
@@ -134,7 +195,7 @@ for f in "${PERL_FILES[@]}"; do
   fi
 done
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# Check exception syntax even when perlcritic is unavailable.
+# Check exception syntax before running perlcritic.
 perl -e '
   while (<>) {
     next unless /##\s*no\s+critic\b/;
@@ -142,20 +203,145 @@ perl -e '
       or die "Invalid Perl lint exception at $ARGV:$.: $_";
   } continue { close ARGV if eof; }
 ' "${PERL_FILES[@]}"
-if have perlcritic; then
-  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
-fi
+perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
 step "Perl: perltidy -st shows no change"
-if have perltidy; then
-  for f in "${PERL_FILES[@]}"; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
-fi
+for f in "${PERL_FILES[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 step "Perl: tests under prove"
-if perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  prove -I perl/lib -r perl/t
-else
-  echo "SKIPPED: Test2::V0 is not installed"
-fi
+prove -I perl/lib -r perl/t
+
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-algebras-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+nm -D --defined-only target/release/libricemath_algebras_capi.so | awk '{print $3}' | grep '^rm_algebras_' | sort > target/capi/exported.txt
+grep -v '^/\*' capi/include/ricemath_algebras.h | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
+
+step "C library: header is valid C99 and C++11"
+echo '#include "ricemath_algebras.h"' > target/capi/header_check.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c
+
+step "C library: C99 smoke test"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_algebras_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
+  marked && $0 == "```text" { copying = 1; next }
+  copying && $0 == "```" { exit }
+  copying { print }
+' docs/c-api.md > target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static > target/capi/example-static.txt
+target/capi/example-shared > target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-algebras-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
+
+step "Python: ruff check and ruff format --check (python/)"
+ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+step "Python: package tests under pytest (ctypes over the C library)"
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "MATLAB: generated files match the C header"
+M_START=$SECONDS
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+M_BAD=$({ grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]' || true; grep -rn 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_[a-z]+, "[^"]+", "[^" ]' || true; })
+if [ -n "$M_BAD" ]; then printf '%s\n' "$M_BAD"; echo "a lint exception needs a reason"; exit 1; fi
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+
+step "MATLAB: MEX gateway C lint"
+M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
+M_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_FLAGS -isystem "$M_OCT" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS -isystem "$M_OCT"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_FLAGS -I "$M_OCT" --suppress="*:$M_OCT/*" matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+cargo build --offline --locked $J --release -p ricemath-algebras-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_algebras_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --c-api > target/matlab/fixture_results.tsv
+RICEMATH_ALGEBRAS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+echo "MATLAB steps: $((SECONDS - M_START)) s"
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+E_START=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+if command -v node >/dev/null && [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else echo "SKIPPED: node or excel/tools/addin.mjs missing"; fi
+
+step "Excel: tsc --strict --noEmit"
+if command -v tsc >/dev/null; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: @types/node missing (Excel test types)"; fi
+else echo "SKIPPED: tsc missing"; fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'EXCEL_LINT'
+import pathlib
+import re
+for path in sorted(pathlib.Path('excel').rglob('*')):
+    if path.suffix not in {'.ts', '.js', '.mjs', '.cjs'}:
+        continue
+    for line, text in enumerate(path.read_text().splitlines(), 1):
+        if re.search(r'\beslint-disable', text) and not re.fullmatch(
+            r'\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*', text
+        ):
+            raise SystemExit(f'{path}:{line}: lint exception needs a rule and -- reason')
+EXCEL_LINT
+if command -v eslint >/dev/null && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: eslint or typescript-eslint missing"; fi
+if command -v prettier >/dev/null; then
+  prettier --config excel/package.json --check excel
+else echo "SKIPPED: prettier missing"; fi
+
+step "Excel: manifest check"
+if command -v node >/dev/null && [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs check-manifest
+else echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+E_TARGETS=$(rustup target list --installed)
+if command -v node >/dev/null && grep -qx wasm32-unknown-unknown <<< "$E_TARGETS"; then
+  RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" \
+    RICEMATH_ALGEBRAS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    node --experimental-strip-types --test excel/tests/*.test.ts
+else echo "SKIPPED: node or wasm32-unknown-unknown target missing"; fi
+
+step "Excel: add-in build"
+if command -v node >/dev/null && command -v tsc >/dev/null && [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs build target/excel/dist
+else echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"; fi
+echo "Excel steps: $((SECONDS - E_START)) s"
 
 printf '\nGATE GREEN\n'

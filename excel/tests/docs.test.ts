@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = new URL("../../", import.meta.url);
+const document = readFileSync(new URL("docs/excel.md", root), "utf8");
+const marker = "<!-- expected output of excel/examples/example.ts -->";
+
+function block(text: string, language: string): { content: string; line: number } {
+  const start = text.indexOf(marker);
+  assert.ok(start >= 0, "Missing example output marker");
+  const match = new RegExp("```" + language + "\\n([\\s\\S]*?)```").exec(text.slice(start));
+  assert.ok(match, `Missing ${language} block after example marker`);
+  const offset = start + match.index + language.length + 4;
+  return { content: match[1] ?? "", line: text.slice(0, offset).split("\n").length };
+}
+
+function compareOutput(text: string, output: string): void {
+  const expected = block(text, "text");
+  const lines = expected.content.split("\n");
+  const actual = output.split("\n");
+  for (let i = 0; i < Math.max(lines.length, actual.length); i++) {
+    assert.equal(actual[i], lines[i], `docs/excel.md line ${String(expected.line + i)}`);
+  }
+}
+
+await test("Given the Excel guide, when the example runs, then every output line matches", (): void => {
+  const wasm = process.env.RICEMATH_ALGEBRAS_WASM;
+  assert.ok(wasm, "RICEMATH_ALGEBRAS_WASM must name the wasm module");
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", fileURLToPath(new URL("excel/examples/example.ts", root)), wasm],
+    { encoding: "utf8", timeout: 10000 },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  compareOutput(document, result.stdout);
+});
+
+await test("Given a changed output line, when compared, then the document line is named", (): void => {
+  const expected = block(document, "text");
+  const lines = expected.content.split("\n");
+  for (let i = 0; i < lines.length - 1; i++) {
+    const changed = [...lines];
+    changed[i] = "changed output";
+    assert.throws(
+      (): void => {
+        compareOutput(document.replace(expected.content, changed.join("\n")), expected.content);
+      },
+      new RegExp(`docs/excel\\.md line ${String(expected.line + i)}\\b`),
+    );
+  }
+  assert.throws((): void => {
+    compareOutput(document, expected.content + "extra\n");
+  }, /docs\/excel\.md line/);
+  assert.throws((): void => {
+    compareOutput(document, lines.slice(0, -2).join("\n") + "\n");
+  }, /docs\/excel\.md line/);
+});
+
+await test("Given the documented TypeScript, when read, then it equals the example source", (): void => {
+  const source = readFileSync(new URL("excel/examples/example.ts", root), "utf8");
+  assert.equal(block(document, "ts").content, source);
+});
+
+await test("Given the guide, when inspected, then every function and required section exists", (): void => {
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as { functions: { id: string }[] };
+  const ids = [...document.matchAll(/^\| `ALGEBRAS\.(\w+)\(/gm)].map(
+    (match): string => match[1] ?? "",
+  );
+  assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
+    assert.ok(document.includes(`\n## ${section}\n`), `Missing section: ${section}`);
+  }
+  assert.match(document, /Owner steps[^\n]*not run by the gate/);
+  assert.doesNotMatch(document, /\bTODO\b/);
+});
