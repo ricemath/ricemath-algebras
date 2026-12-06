@@ -9,10 +9,11 @@
 #include <stdint.h>
 #include "ricemath_algebras.h"
 #include <stdio.h>
+#include <math.h>
 #include <wchar.h>
 #include <string.h>
 static unsigned failures, registrations, frees;
-static unsigned seen[4];
+static unsigned seen[64];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *x, const char *s) {
     const size_t n = strlen(s);
@@ -64,8 +65,9 @@ static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *i
     const XLOPER12 *out = udf(input); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     input->val.array.columns = 2;
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
@@ -75,8 +77,9 @@ int main(int argc, char **argv) {
     Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     check(open != NULL && close != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 4);
-    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    check(registrations == 44);
+    for (size_t i = 0; i < 44; ++i) { check(seen[i] == 1); }
+    check(replay(dll, argv[2]));
     XLOPER12 cells[2] = {{.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     dual_check(dll, "xll_dual_sin", rm_algebras_dual_sin, &input);
