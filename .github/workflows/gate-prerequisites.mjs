@@ -126,7 +126,7 @@ test('the complete gate parses as Bash', () => {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
 });
-test('only repository-file and required Excel skip paths remain', () => {
+test('only repository-file and required Excel and XLL skip paths remain', () => {
   const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|command -v cc|rustup target list.*grep/);
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
@@ -142,6 +142,11 @@ test('only repository-file and required Excel skip paths remain', () => {
     'else echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"; fi',
     'else echo "SKIPPED: node or wasm32-unknown-unknown target missing"; fi',
     'else echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"; fi',
+    '  if ! command -v "$XLL_CC" >/dev/null; then echo "SKIPPED: XLL compiler $XLL_CC missing"; return 1; fi',
+    '  if ! grep -qx "$XLL_TARGET" <<< "$installed"; then echo "SKIPPED: XLL Rust target $XLL_TARGET missing"; return 1; fi',
+    '  else echo "SKIPPED: XLL clang-tidy missing"; fi',
+    '  else echo "SKIPPED: XLL cppcheck missing"; fi',
+    '  else echo "SKIPPED: XLL wine missing"; fi',
   ]);
 });
 
@@ -268,3 +273,43 @@ test('Given runner setup, when read, then it covers gate tools and extra Cargo m
     assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
   }
 });
+
+// Exercise the actual XLL gate block without installing optional Windows tools.
+for (const missing of ['compiler', 'target', 'wine']) {
+  test(`Given no XLL ${missing}, when the gate block runs, then it skips and ends green`, () => {
+    const temp = mkdtempSync(join(tmpdir(), 'algebras-xll-'));
+    try {
+      const bin = join(temp, 'bin');
+      mkdirSync(bin);
+      for (const tool of ['grep', 'sed', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
+      const mocks = {
+        rustup: missing === 'target' ? 'exit 0' : "echo x86_64-pc-windows-gnu",
+        cargo: missing === 'wine' ? 'echo native-static-libs: -lkernel32' : 'exit 73',
+        'x86_64-w64-mingw32-gcc': 'exit 0',
+        'clang-tidy': 'exit 0',
+        cppcheck: 'exit 0',
+      };
+      if (missing === 'compiler') delete mocks['x86_64-w64-mingw32-gcc'];
+      for (const [tool, body] of Object.entries(mocks)) {
+        writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+      }
+      const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+      const start = gate.indexOf('\nXLL_CC=');
+      assert.ok(start >= 0, 'XLL gate block exists');
+      const result = spawnSync('/bin/bash', ['-c',
+        `set -euo pipefail\nJ="-j 2"\nstep() { printf '\n== %s\n' "$*"; }\n${gate.slice(start)}`], {
+        cwd: temp, env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      const reason = { compiler: 'compiler x86_64-w64-mingw32-gcc',
+        target: 'Rust target x86_64-pc-windows-gnu', wine: 'wine' }[missing];
+      assert.equal(result.stdout.split(`SKIPPED: XLL ${reason} missing`).length - 1,
+        missing === 'wine' ? 1 : 4, result.stdout);
+      assert.equal((result.stdout.match(/== XLL:/g) ?? []).length, 4);
+      assert.ok(result.stdout.endsWith('GATE GREEN\n'), result.stdout);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+}
