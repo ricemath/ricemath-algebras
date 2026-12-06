@@ -12,3 +12,13 @@ fn asinh_at_the_switch_point_uses_the_log_form() {
     assert_eq!(out[0].to_bits(), expected.to_bits());
     assert!((out[1] * libm::hypot(1.0, a) - 1.0).abs() < 1e-15);
 }
+
+#[test]
+fn asinh_of_negative_zero_keeps_the_sign() {
+    // Given a = -0.0, when dual_asinh runs, then the value is -0.0 in the sign bit (asinh is odd).
+    let out = dual_asinh(&[-0.0_f64, 1.0]).unwrap();
+    assert_eq!(out[0].to_bits(), (-0.0_f64).to_bits());
+    assert_eq!(out[1].to_bits(), 1.0_f64.to_bits());
+    let out = dual_asinh(&[0.0_f64, 1.0]).unwrap();
+    assert_eq!(out[0].to_bits(), 0.0_f64.to_bits());
+}
