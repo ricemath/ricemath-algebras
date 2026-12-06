@@ -1,3 +1,4 @@
+//! probe
 use ricemath_algebras::*;
 #[test]
 fn probe() {
