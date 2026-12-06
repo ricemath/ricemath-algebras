@@ -11,3 +11,4 @@ The focused XLL build passed GCC -Werror, clang-tidy and cppcheck. Wine could no
 Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR. Checking an isolated user/mount namespace as an environment-only workaround; no XLL build or lint errors were reported.
 User and mount namespaces are unavailable, so Wine cannot be redirected safely in this sandbox. The full gate continues with the writable cache; Windows compilation and lint already passed, and runtime harness timing remains blocked by the host socket directory.
 The cache-adjusted gate has passed Go lint, race tests and benchmarks and is running the Go cross builds. The final diff is limited to the authorized prerequisite test file and required worker notes; all 61 Node tests pass.
+The full gate passed Go cross builds, Perl checks, C smoke and examples, and WebAssembly build/type checks. No repository defect beyond the fixed XLL skip regression has appeared.
