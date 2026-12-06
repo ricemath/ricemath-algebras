@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include "ricemath_algebras.h"
 #include <stdio.h>
+#include <wchar.h>
 #include <string.h>
 static unsigned failures, registrations, frees;
 static unsigned seen[4];
@@ -36,6 +37,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     ++row;
 #include "udf_list.h"
 #undef UDF
+    check(row == 4);
     check(text_is(args[6], "ricemath algebras"));
     out->xltype = xltypeNum; out->val.num = registrations; return 0;
 }
@@ -55,7 +57,7 @@ static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *i
     double expected[2]; const double values[] = {0.5, 2.0};
     check(core(values, 2, expected, 2, NULL) == 0); row_bits(udf(input), expected);
     input->val.array.columns = 1;
-    XLOPER12 *out = udf(input); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+    const XLOPER12 *out = udf(input); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     input->val.array.columns = 2;
 }
 int main(int argc, char **argv) {
@@ -83,9 +85,11 @@ int main(int argc, char **argv) {
         const int8_t sig[] = {-1}; int8_t sign = 0; size_t index = 0;
         check(rm_algebras_basis_product(sig, 1, 1, 1, &sign, &index, NULL) == 0);
         const double expected[] = {(double)sign, (double)index}; row_bits(basis(&input, 1, 1), expected);
-        XLOPER12 *out = basis(&input, -1, 1); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+        const XLOPER12 *out = basis(&input, -1, 1); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
         out = basis(&input, 0.5, 1); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
-        cells[0].val.num = 2; out = basis(&input, 0, 0); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+        XLOPER12 bad_cell = {.val.num = 2, .xltype = xltypeNum};
+        XLOPER12 bad_sig = {.val.array = {&bad_cell, 1, 1}, .xltype = xltypeMulti};
+        out = basis(&bad_sig, 0, 0); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     }
     if (close != NULL) { check(close() == 1); }
     check(frees >= 8);
