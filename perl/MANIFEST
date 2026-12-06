@@ -18,3 +18,7 @@ t/15-dual.t
 lib/Math/RiceMath/Algebras/ExpLog.pm
 lib/Math/RiceMath/Algebras/Matrix.pm
 t/16-exp_log.t
+lib/Math/RiceMath/Algebras/Properties.pm
+lib/Math/RiceMath/Algebras/SplitComplex.pm
+lib/Math/RiceMath/Algebras/SplitQuaternion.pm
+t/17-properties.t

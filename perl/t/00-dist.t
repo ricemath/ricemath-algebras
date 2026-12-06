@@ -48,9 +48,12 @@ is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
     [   qw(Signature associator basis_product commutator conj cos cosh cross7 div_left div_right
             dual_acos dual_acosh dual_asin dual_asinh dual_atan dual_atanh dual_cos dual_cosh
             dual_exp_m1 dual_ln_1p dual_powf dual_sin dual_sinh dual_sqrt dual_tan dual_tanh
-            exp fit invalid inverse is_zero_divisor_pair left_mul_matrix ln moufang_left
-            moufang_middle moufang_right mul no_value norm powf right_mul_matrix scalar_type
-            sin sinh two_term_zero_divisors)
+            exp fit from_null_basis invalid inverse is_alternative is_associative
+            is_commutative is_composition is_flexible is_zero_divisor_pair left_mul_matrix ln
+            moufang_left moufang_middle moufang_right mul no_value norm powf right_mul_matrix
+            scalar_type sin sinh split_cos split_from_polar split_polar split_quaternion_from_matrix
+            split_quaternion_kind split_quaternion_to_matrix split_sin split_sqrt
+            to_null_basis two_term_zero_divisors)
     ],
     'export list holds exactly the public names'
 );
