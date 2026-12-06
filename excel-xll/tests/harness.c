@@ -1,5 +1,8 @@
 /* Registration and bit-preserving UDF checks on 64-bit Windows. */
 #include "xll_abi.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "ricemath_algebras.h"
 #include <stdio.h>
 #include <string.h>
@@ -40,10 +43,10 @@ static void row_bits(const XLOPER12 *out, const double expected[2]) {
     if (out == NULL || out->xltype != xltypeMulti) { ++failures; return; }
     check(out->val.array.rows == 1 && out->val.array.columns == 2 && out->val.array.lparray != NULL);
     if (out->val.array.lparray == NULL) { return; }
-    for (size_t i = 0; i < 2; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum); check(memcmp(&out->val.array.lparray[i].val.num, &expected[i], sizeof(double)) == 0); }
+    for (size_t i = 0; i < 2; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum); uint64_t actual_bits = 0; uint64_t expected_bits = 0; memcpy(&actual_bits, &out->val.array.lparray[i].val.num, sizeof(actual_bits)); memcpy(&expected_bits, &expected[i], sizeof(expected_bits)); check(actual_bits == expected_bits); }
 }
 static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *input) {
-    const Dual udf = (Dual)(void (*)(void))GetProcAddress(dll, name);
+    Dual const udf = (Dual)(void (*)(void))GetProcAddress(dll, name);
     check(udf != NULL); if (udf == NULL) { return; }
     double expected[2]; const double values[] = {0.5, 2.0};
     check(core(values, 2, expected, 2, NULL) == 0); row_bits(udf(input), expected);
@@ -58,8 +61,8 @@ int main(int argc, char **argv) {
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Auto)(void);
-    const Auto open = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoOpen");
-    const Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
+    Auto const open = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoOpen");
+    Auto const close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     check(open != NULL && close != NULL);
     if (open != NULL) { check(open() == 1); }
     check(registrations == 4);
@@ -69,7 +72,7 @@ int main(int argc, char **argv) {
     dual_check(dll, "xll_dual_sin", rm_algebras_dual_sin, &input);
     dual_check(dll, "xll_dual_cos", rm_algebras_dual_cos, &input);
     dual_check(dll, "xll_dual_tan", rm_algebras_dual_tan, &input);
-    const Basis basis = (Basis)(void (*)(void))GetProcAddress(dll, "xll_basis_product");
+    Basis const basis = (Basis)(void (*)(void))GetProcAddress(dll, "xll_basis_product");
     check(basis != NULL);
     if (basis != NULL) {
         cells[0].val.num = -1; input.val.array.columns = 1;
