@@ -3,7 +3,7 @@ TITLE: Reconcile release documentation and precision contracts
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F2 and F3 in docs/sverif/dod.md, docs/sverif/report.md, PLAN.md, README.md, docs/guide/, docs/validation-report.json documentation comments in src/ and tests/sverif.rs. Preserve function signatures and numerical behavior. Distinguish vector-kind classification from full norm. Document each function's actual caller-type algorithm; require f64 promotion only for identified published f64 coefficients. Add runnable examples and truthful function inventories. No ignored tests to turn on.
+Resolve F2 and F3 in docs/sverif/dod.md, docs/sverif/report.md, PLAN.md, README.md, docs/guide/, docs/validation-report.json, documentation comments in src/, and tests/sverif.rs. Preserve function signatures and numerical behavior. Distinguish vector-kind classification from full norm. Document each function's actual caller-type algorithm; require f64 promotion only for identified published f64 coefficients. Add runnable examples and truthful function inventories. No ignored tests to turn on.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the 55 implemented functions, when documentation and validation inventories are checked, then each is represented and no obsolete 36-function completeness claim remains (new tests/sverif.rs::release_inventory_matches_public_functions).
