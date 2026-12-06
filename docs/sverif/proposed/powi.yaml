@@ -1,0 +1,42 @@
+# Draft only; fixture and test paths below are future targets.
+name: powi
+module: exp_log
+status: proposed
+row: PROPOSED-POWI
+functions: [powi]
+signatures: |
+  pub fn powi<S: Scalar>(sig: &Signature, a: &[S], p: u32, out: &mut [S]) -> Result<(), Error>
+summary: "nonnegative integer powers without the principal logarithm domain restriction"
+fixture: "exact.tsv powi; values.tsv powi; values_f32.tsv powi (proposed generator output)"
+formula: >
+  Validate a then out even when p=0. Initialize result=1, base=a, exponent=p.
+  While exponent>0, if odd set result=mul(result,base); halve exponent;
+  if exponent>0 set base=mul(base,base). Copy the result's n coefficients to out.
+  This order defines checked-intermediate behavior; do not square after the last bit.
+  Justify power associativity independently from a^2-2 real(a) a+N(a)=0.
+range_note: >
+  All existing signatures, i64/f32/f64. Exact input length n, output length at least n;
+  output suffix untouched. InvalidInput for bad lengths or nonfinite a in argument order.
+  p=0 returns the unit, including a=0. No inverse or negative powers. NoValue on any
+  checked intermediate overflow/nonfinite result. No output write before success.
+citations:
+  - source: "Repository spec/cd.yaml and spec/exp_log.yaml; mathematical definitions"
+    locator: "formula and range_note fields"
+    read: direct
+  - source: "Schafer, An Introduction to Nonassociative Algebras (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Exact fraction left-associated products independently of the squaring algorithm; float inputs promoted exactly; mirror also records expected intermediate errors. Derive component scales and k with numpy 2.3.5, never widen bounds in tests."
+    test: tests/powi.rs
+  - route: X
+    what: "sympy 1.14.0 symbolic quaternion powers on small inputs; none for other signatures, replaced by S quadratic recurrence plus P. Values only, BSD-3-Clause per provenance."
+    test: tests/powi.rs
+  - route: S
+    what: "Independent rational scalar recurrence from the quadratic identity; generated fixtures must agree with O before use."
+    test: tests/powi.rs
+  - route: P
+    what: "Given every named signature and mixed dimension 64, when powers 0/1/2 and small sums are computed, then unit/input/product and exponent-addition identities hold within generated bounds; cover null/negative-real inputs, u32::MAX on units, i64 overflow, f32/f64 overflow, bad lengths, NaN/infinities and untouched output suffix. Each test under one minute."
+    test: tests/powi.rs
+types: [i64, f32, f64]
