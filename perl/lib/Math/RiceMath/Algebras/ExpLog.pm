@@ -158,13 +158,11 @@ Math::RiceMath::Algebras::ExpLog - checked element elementary functions
 
 C<exp(sig,a,out)>, C<ln(sig,a,out)>, C<powf(sig,a,p,out)>, C<sin(sig,a,out)>,
 C<cos(sig,a,out)>, C<sinh(sig,a,out)> and C<cosh(sig,a,out)> write dimensionless
-coefficients using the Rust scaled quadratic formulas. Angles are radians.
-Each accepts an optional final scalar type (f64 by default; f32 rounds each step).
-Inputs have exactly the signature dimension; outputs need at least that many
-slots, and tails stay intact. InvalidInput names a, then p (for powf), then out.
-Nonfinite arithmetic throws NoValue. ln requires a nonzero element, a positive
-real part for null vectors, and the positive cone for hyperbolic vectors;
-negative real elements have no chosen logarithm. powf retains this domain even
-at p=0. Null vectors use C=factor=1 without division by their norm.
+coefficients with Rust's scaled quadratic formulas (angles in radians).
+An optional final scalar type defaults to f64; f32 rounds each operation.
+Inputs need dim coefficients, outputs at least dim slots; tails stay intact.
+InvalidInput names a, then p (powf), then out. Nonfinite arithmetic is NoValue.
+ln rejects zero, negative reals and points outside the positive hyperbolic cone;
+null vectors need a positive real part. powf keeps this domain even at p=0.
 
 =cut
