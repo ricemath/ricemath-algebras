@@ -2,3 +2,4 @@ I will inspect the repository plan, provenance, and existing XLL implementation 
 I will preserve the existing branch and shared APIs, and use the harness to verify registration and error mapping.
 I will run focused XLL checks followed by tools/gate.sh and record tool availability and results here.
 The existing prerequisite suite failed on the XLL skip allowlist; added executable missing-compiler, missing-target and missing-Wine regression cases before rerunning it.
+All 61 prerequisite regressions pass, including three executable XLL skip cases. The full offline gate is running; existing XLL ABI, registration, four UDFs and harness are already present.
