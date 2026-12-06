@@ -11,7 +11,7 @@ use Math::RiceMath::Algebras::Scalar qw(scalar_type);
 
 use Math::RiceMath::Algebras::Signature ();
 use Math::RiceMath::Algebras::Cd        qw(basis_product mul conj norm);
-use Math::RiceMath::Algebras::Division qw(inverse div_right div_left commutator associator
+use Math::RiceMath::Algebras::Division  qw(inverse div_right div_left commutator associator
     moufang_left moufang_right moufang_middle);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 

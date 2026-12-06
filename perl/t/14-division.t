@@ -6,38 +6,50 @@ use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
-use Fixture                  qw(read_table num within_bound eps);
-use Math::RiceMath::Algebras qw(Signature scalar_type inverse div_right div_left commutator associator
+use Fixture qw(read_table num within_bound eps);
+use Math::RiceMath::Algebras
+    qw(Signature scalar_type inverse div_right div_left commutator associator
     moufang_left moufang_right moufang_middle);
-my $nv = 'Math::RiceMath::Algebras::Error::NoValue';
-my $int = scalar_type('i64');
+my $nv   = 'Math::RiceMath::Algebras::Error::NoValue';
+my $int  = scalar_type('i64');
 my $real = Signature->REAL;
-my @out = ( 0, 9 );
+my @out  = ( 0, 9 );
+
 # Given Rust's large and null inverse edges, scaling succeeds and a null norm throws NoValue.
 inverse( Signature->COMPLEX, [ 1e300, 1e300 ], \@out );
 ok( $out[0] > 0 && $out[1] < 0, 'large inverse stays finite' );
 isa_ok( dies { inverse( Signature->SPLIT_COMPLEX, [ 1, 1 ], \@out ) }, [$nv], 'null inverse' );
+
 # Given quotient argument edges, validation precedes inversion and preserves argument names.
 for my $f ( \&div_right, \&div_left ) {
-    is( ( dies { $f->( $real, [], [num('nan')], [] ) } )->name, 'a', 'first quotient argument' );
-    is( ( dies { $f->( $real, [1], [num('nan')], [] ) } )->name, 'b', 'second quotient argument' );
+    is( ( dies { $f->( $real, [],  [ num('nan') ], [] ) } )->name, 'a', 'first quotient argument' );
+    is( ( dies { $f->( $real, [1], [ num('nan') ], [] ) } )->name, 'b',
+        'second quotient argument' );
     is( ( dies { $f->( $real, [1], [0], [] ) } )->name, 'out', 'output checked before inverse' );
 }
+
 # Given Rust's bracket edges, exact arithmetic preserves the output tail and rejects overflow.
+@out = ( 0, 9 );
 commutator( $real, [1], [1], \@out, $int );
-is( \@out, [ 0, $out[1] ], 'real commutator' );
+is( \@out, [ 0, 9 ], 'real commutator' );
 @out = ( 0, 9 );
 associator( $real, [1], [1], [1], \@out, $int );
 is( \@out, [ 0, 9 ], 'real associator retains tail' );
 for my $pair ( [ [], [], [], 'a' ], [ [1], [], [], 'b' ], [ [1], [1], [], 'c' ] ) {
-    is( ( dies { associator( $real, @{$pair}[0..2], [] ) } )->name, $pair->[3], 'associator order' );
+    is( ( dies { associator( $real, @{$pair}[ 0 .. 2 ], [] ) } )->name,
+        $pair->[3], 'associator order' );
 }
+
 # Given the Rust Moufang short-input edges, each function checks x before out.
 for my $f ( \&moufang_left, \&moufang_right, \&moufang_middle ) {
     is( ( dies { $f->( Signature->QUATERNION, [ (1) x 3 ], [ (1) x 4 ], [ (1) x 4 ], [] ) } )->name,
-        'x', 'Moufang short element' );
+        'x',
+        'Moufang short element'
+    );
     is( ( dies { $f->( Signature->QUATERNION, [ (1) x 4 ], [ (1) x 4 ], [ (1) x 4 ], [] ) } )->name,
-        'out', 'Moufang short output' );
+        'out',
+        'Moufang short output'
+    );
 }
 
 sub call_row {
@@ -61,8 +73,10 @@ my @kinds = qw(i64 f64 f32 i64);
 my @counts;
 for my $index ( 0 .. 3 ) {
     my $type = scalar_type( $kinds[$index] );
-    my @rows = grep { $_->{function} =~ /\A(?:inverse|div_right|div_left|commutator|associator|moufang_left|moufang_right|moufang_middle)\z/xms }
-        @{ read_table( $files[$index] ) };
+    my @rows = grep {
+        $_->{function}
+            =~ /\A(?:inverse|div_right|div_left|commutator|associator|moufang_left|moufang_right|moufang_middle)\z/xms
+    } @{ read_table( $files[$index] ) };
     push @counts, scalar @rows;
     for my $row (@rows) {
         my $label = "$files[$index] $row->{function} $row->{case} $row->{sig}";

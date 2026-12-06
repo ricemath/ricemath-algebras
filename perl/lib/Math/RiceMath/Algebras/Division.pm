@@ -2,11 +2,11 @@ package Math::RiceMath::Algebras::Division;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
-use Math::RiceMath::Algebras::Error qw(no_value fit);
+use Exporter                         qw(import);
+use Math::RiceMath::Algebras::Error  qw(no_value fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
-use Math::RiceMath::Algebras::Cd qw(mul norm);
-our $VERSION = '0.1.0';
+use Math::RiceMath::Algebras::Cd     qw(mul norm);
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(inverse div_right div_left commutator associator
     moufang_left moufang_right moufang_middle);
 
@@ -30,6 +30,7 @@ sub inverse {
     my @y = map { $type->elementary( 'scale2', $_, $e ) } @{$a};
     my $n = norm( $sig, \@y, $type );
     no_value('the norm is 0')->throw if !$n;
+
     for my $i ( 0 .. $#y ) {
         my $v = $i == 0 ? $y[$i] : fit( $type->checked_neg( $y[$i] ) );
         my $q = _finite( $type, $type->from_f64( $v / $n ) );
@@ -83,31 +84,69 @@ sub _defect {
 
 sub commutator {
     my ( $sig, $a, $b, $out, $type ) = @_;
-    return _defect( $sig, [ $a, $b ], [ 'a', 'b' ], $out, $type, 0, [0,1], [1,0] );
+    return _defect( $sig, [ $a, $b ], [ 'a', 'b' ], $out, $type, 0, [ 0, 1 ], [ 1, 0 ] );
 }
 
 sub associator {
     my ( $sig, $a, $b, $c, $out, $type ) = @_;
-    return _defect( $sig, [ $a, $b, $c ], [ 'a', 'b', 'c' ], $out, $type, 1,
-        [0,1], [3,2], [1,2], [0,5] );
+    return _defect(
+        $sig,
+        [ $a,  $b,  $c ],
+        [ 'a', 'b', 'c' ],
+        $out, $type, 1,
+        [ 0, 1 ],
+        [ 3, 2 ],
+        [ 1, 2 ],
+        [ 0, 5 ]
+    );
 }
 
 sub moufang_left {
     my ( $sig, $x, $y, $z, $out, $type ) = @_;
-    return _defect( $sig, [ $x, $y, $z ], [ 'x', 'y', 'z' ], $out, $type, 2,
-        [2,1], [0,3], [2,4], [2,0], [6,2], [7,1] );
+    return _defect(
+        $sig,
+        [ $x,  $y,  $z ],
+        [ 'x', 'y', 'z' ],
+        $out, $type, 2,
+        [ 2, 1 ],
+        [ 0, 3 ],
+        [ 2, 4 ],
+        [ 2, 0 ],
+        [ 6, 2 ],
+        [ 7, 1 ]
+    );
 }
 
 sub moufang_right {
     my ( $sig, $x, $y, $z, $out, $type ) = @_;
-    return _defect( $sig, [ $x, $y, $z ], [ 'x', 'y', 'z' ], $out, $type, 2,
-        [1,2], [2,3], [0,4], [0,2], [6,1], [7,2] );
+    return _defect(
+        $sig,
+        [ $x,  $y,  $z ],
+        [ 'x', 'y', 'z' ],
+        $out, $type, 2,
+        [ 1, 2 ],
+        [ 2, 3 ],
+        [ 0, 4 ],
+        [ 0, 2 ],
+        [ 6, 1 ],
+        [ 7, 2 ]
+    );
 }
 
 sub moufang_middle {
     my ( $sig, $x, $y, $z, $out, $type ) = @_;
-    return _defect( $sig, [ $x, $y, $z ], [ 'x', 'y', 'z' ], $out, $type, 2,
-        [2,0], [1,2], [3,4], [0,1], [2,6], [7,2] );
+    return _defect(
+        $sig,
+        [ $x,  $y,  $z ],
+        [ 'x', 'y', 'z' ],
+        $out, $type, 2,
+        [ 2, 0 ],
+        [ 1, 2 ],
+        [ 3, 4 ],
+        [ 0, 1 ],
+        [ 2, 6 ],
+        [ 7, 2 ]
+    );
 }
 1;
 __END__
