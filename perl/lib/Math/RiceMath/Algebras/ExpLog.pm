@@ -6,6 +6,7 @@ use Exporter                         qw(import);
 use Math::RiceMath::Algebras::Error  qw(invalid no_value fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
 use Math::RiceMath::Algebras::Cd     ();
+## no critic (Subroutines::ProtectPrivateSubs) -- Reuse the port's checked input validation.
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(exp ln powf sin cos sinh cosh);
 
@@ -57,7 +58,7 @@ sub _factors {
     return ( _fun( $t, $c, $v ), _quot( $t, _fun( $t, $s, $v ), $v ) );
 }
 
-sub exp {
+sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Preserve the Rust API name.
     my ( $sig, $a, $out, $t ) = @_;
     $t //= scalar_type('f64');
     _check( $sig, $a, $out, $t );
@@ -69,7 +70,8 @@ sub exp {
 }
 
 sub _parts {
-    my ( $sig, $a, $t, $e, $r, $q ) = @_;
+    my ( $sig, $a, $t, $parts ) = @_;
+    my ( $e, $r, $q ) = @{$parts};
     if ( $q > 0 ) {
         my $v = _fun( $t, 'sqrt', $q );
         return ( $t->mul( 0.5, _fun( $t, 'ln', $t->add( $t->mul( $r, $r ), $q ) ) ),
@@ -98,7 +100,7 @@ sub ln {
     my $r     = _fun( $t, 'scale2', $a->[0], -$e );
     my $q     = _norms( $sig, $a, $e, $t, 0 );
     my $shift = $t->mul( $t->from_f64($e), $t->from_f64( CORE::log(2) ) );
-    my ( $real, $factor ) = _parts( $sig, $a, $t, $e, $r, $q );
+    my ( $real, $factor ) = _parts( $sig, $a, $t, [ $e, $r, $q ] );
     $out->[0] = $t->add( $real, $shift );
 
     for my $i ( 1 .. $#{$a} ) {
@@ -120,7 +122,8 @@ sub powf {
 }
 
 sub _trig {
-    my ( $hyper, $odd, $sig, $a, $out, $t ) = @_;
+    my ( $flags, $sig, $a, $out, $t ) = @_;
+    my ( $hyper, $odd ) = @{$flags};
     $t //= scalar_type('f64');
     _check( $sig, $a, $out, $t );
     my $sr = _fun( $t, $hyper ? 'sinh' : 'sin', $a->[0] );
@@ -132,10 +135,18 @@ sub _trig {
     for my $i ( 1 .. $#{$a} ) { $out->[$i] = $t->mul( $derivative, $t->mul( $s, $a->[$i] ) ) }
     return;
 }
-sub sin  { return _trig( 0, 1, @_ ) }
-sub cos  { return _trig( 0, 0, @_ ) }
-sub sinh { return _trig( 1, 1, @_ ) }
-sub cosh { return _trig( 1, 0, @_ ) }
+
+sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Preserve the Rust API name.
+    my (@args) = @_;
+    return _trig( [ 0, 1 ], @args );
+}
+
+sub cos {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Preserve the Rust API name.
+    my (@args) = @_;
+    return _trig( [ 0, 0 ], @args );
+}
+sub sinh { my (@args) = @_; return _trig( [ 1, 1 ], @args ) }
+sub cosh { my (@args) = @_; return _trig( [ 1, 0 ], @args ) }
 1;
 __END__
 
