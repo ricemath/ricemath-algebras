@@ -364,8 +364,9 @@ if xll_ready; then
   XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-algebras-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
   XLL_NATIVE=${XLL_NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
   XLL_LIB="target/$XLL_TARGET/release/libricemath_algebras_capi.a"
-  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_algebras.xll
-  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+  # C11 thread-local storage needs libgcc; ship it inside the XLL, not as a DLL.
+  $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_algebras.xll
+  $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
 fi
 step "XLL: clang-tidy and cppcheck"
 if xll_ready; then
