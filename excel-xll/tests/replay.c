@@ -36,7 +36,7 @@ static XLOPER12 range(const double *values, size_t count, XLOPER12 *storage) {
 }
 static const XLOPER12 *invoke_signature(FARPROC address, size_t function, XLOPER12 *sig, double *a, size_t n) {
     XLOPER12 storage[2][256]; XLOPER12 x = range(a, n, storage[0]);
-    if (function == 0 && n == 2) { return ((Basis)(void (*)(void))address)(sig, a[0], a[1]); }
+    if (function == 0) { if (n != 2) { return NULL; } return ((Basis)(void (*)(void))address)(sig, a[0], a[1]); }
     if (function == 30 || function == 39) {
         if (n == 0 || !(a[0] >= -DBL_MAX && a[0] <= DBL_MAX) || a[0] < 0 || a[0] > (double)(n - 1) || floor(a[0]) != a[0]) { return NULL; }
         const size_t len = (size_t)a[0]; x = range(a + 1, len, storage[0]);
@@ -44,7 +44,7 @@ static const XLOPER12 *invoke_signature(FARPROC address, size_t function, XLOPER
         XLOPER12 y = range(a + 1 + len, n - 1 - len, storage[1]);
         return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *, XLOPER12 *))(void (*)(void))address)(sig, &x, &y);
     }
-    if (function == 38 && n == 1) { return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(sig, a[0]); }
+    if (function == 38) { if (n != 1) { return NULL; } return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(sig, a[0]); }
     if (function >= 40 && function <= 44) { return ((Dual)(void (*)(void))address)(sig); }
     return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(sig, &x);
 }
@@ -57,9 +57,9 @@ static const XLOPER12 *invoke(FARPROC address, size_t function, double *slots, s
         return invoke_signature(address, function, &sig, slots + offset, count - offset);
     }
     XLOPER12 x = range(slots, count, storage[0]);
-    if (function == 20 && count > 0) { x = range(slots, count - 1, storage[0]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(&x, slots[count - 1]); }
-    if (function == 37 && count == 14) { x = range(slots, 7, storage[0]); XLOPER12 y = range(slots + 7, 7, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(&x, &y); }
-    if (function == 53 && count == 2) { return ((XLOPER12 *(WINAPI *)(double, double))(void (*)(void))address)(slots[0], slots[1]); }
+    if (function == 20) { if (count == 0) { return NULL; } x = range(slots, count - 1, storage[0]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(&x, slots[count - 1]); }
+    if (function == 37) { if (count != 14) { return NULL; } x = range(slots, 7, storage[0]); XLOPER12 y = range(slots + 7, 7, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(&x, &y); }
+    if (function == 53) { if (count != 2) { return NULL; } return ((XLOPER12 *(WINAPI *)(double, double))(void (*)(void))address)(slots[0], slots[1]); }
     return ((Dual)(void (*)(void))address)(&x);
 }
 static int equal_bits(double a, double b) {
