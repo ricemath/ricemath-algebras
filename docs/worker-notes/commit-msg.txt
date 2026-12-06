@@ -1,3 +1,3 @@
-Perl part 7: properties, split_complex, split_quaternion (WIP, row counts pending)
+Perl part 7: properties, split_complex, split_quaternion; 842 fixture rows replayed; gate green
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
