@@ -48,33 +48,46 @@ sub _positive {
     return no_value('the derivative does not exist or the power is not real')->throw;
 }
 
-sub dual_sin { my ( $a, $b ) = _coef( $_[0] ); return _pair( sin $a, _real( $b * cos $a ) ) }
-sub dual_cos { my ( $a, $b ) = _coef( $_[0] ); return _pair( cos $a, -_real( $b * sin $a ) ) }
+sub dual_sin {
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
+    return _pair( sin $a, _real( $b * cos $a ) );
+}
+sub dual_cos {
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
+    return _pair( cos $a, -_real( $b * sin $a ) );
+}
 
 sub dual_tan {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $t = _real( POSIX::tan($a) );
     return _pair( $t, _real( $b * _real( 1 + _real( $t * $t ) ) ) );
 }
 
 sub dual_sinh {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     return _pair( _real( POSIX::sinh($a) ), _real( $b * _real( POSIX::cosh($a) ) ) );
 }
 
 sub dual_cosh {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     return _pair( _real( POSIX::cosh($a) ), _real( $b * _real( POSIX::sinh($a) ) ) );
 }
 
 sub dual_tanh {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $h = _quot( 1, POSIX::cosh($a) );
     return _pair( _real( POSIX::tanh($a) ), _real( $b * _real( $h * $h ) ) );
 }
 
 sub dual_atan {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $d;
     if ( abs $a <= 1 ) {
         $d = _quot( 1, _real( 1 + _real( $a * $a ) ) );
@@ -87,7 +100,8 @@ sub dual_atan {
 }
 
 sub dual_sqrt {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     _positive($a);
     my $s = _real( sqrt $a );
     return _pair( $s, _quot( $b, 2 * $s ) );
@@ -109,19 +123,22 @@ sub _root {
 }
 
 sub dual_asin {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $r = _root($a);
     return _pair( _real( atan2 $a, $r ), _quot( $b, $r ) );
 }
 
 sub dual_acos {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $r = _root($a);
     return _pair( _real( atan2 $r, $a ), -_quot( $b, $r ) );
 }
 
 sub dual_asinh {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $t = abs $a;
     my $h = _real( POSIX::hypot( 1, $t ) );
     my $v =
@@ -133,7 +150,8 @@ sub dual_asinh {
 }
 
 sub dual_acosh {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     _positive( _real( $a - 1 ) );
     my ( $v, $d );
     if ( $a > $BIG ) {
@@ -149,7 +167,8 @@ sub dual_acosh {
 }
 
 sub dual_atanh {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $t = abs $a;
     _positive( _real( 1 - $t ) );
     my $d = _quot( _quot( $b, _real( 1 + $t ) ), 1 - $t );
@@ -157,12 +176,14 @@ sub dual_atanh {
 }
 
 sub dual_exp_m1 {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     return _pair( _real( POSIX::expm1($a) ), _real( $b * _real( exp $a ) ) );
 }
 
 sub dual_ln_1p {
-    my ( $a, $b ) = _coef( $_[0] );
+    my ($x) = @_;
+    my ( $a, $b ) = _coef($x);
     my $d = _positive( _real( 1 + $a ) );
     return _pair( _real( POSIX::log1p($a) ), _quot( $b, $d ) );
 }
