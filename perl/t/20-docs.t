@@ -26,8 +26,9 @@ my $doc    = read_file( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($code) = $doc =~ /^```perl\n(.*?)^```/xms;
 is( $code, read_file($script), 'document Perl block equals the example script' );
-my ($expected) = $doc =~ /<!--\ expected\ output\ of\ perl\/examples\/example\.pl\ -->
-    \n\s*```text\n(.*?)^```/xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ( undef, $after_marker ) = split /\Q$marker\E/xms, $doc, 2;
+my ($expected) = ( $after_marker // q{} ) =~ /\A\s*```text\n(.*?)^```/xms;
 ok( defined $expected, 'document has the marked expected output block' );
 
 open my $child, '-|', $^X, '-I', File::Spec->catdir( $root, 'perl', 'lib' ), $script
