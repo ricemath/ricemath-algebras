@@ -1,6 +1,8 @@
 /* Thin, allocation-free Excel binding; numerical work belongs to capi. */
 #include "xll_abi.h"
-#include <windows.h>
+#include <minwindef.h>
+#include <windef.h>
+#include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "ricemath_algebras.h"
