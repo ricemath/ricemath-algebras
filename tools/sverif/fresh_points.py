@@ -83,17 +83,17 @@ def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
     return vf.rows
 
 
-def select(vf: object, candidates: list, dtype: str) -> list[str]:
+def select(cast: type, candidates: list, dtype: str) -> list[str]:
     """Reject existing rounded inputs and retain three to six rows per function."""
     lines = []
     seen = set()
     for path in (ROOT / "tests/fixtures").glob("*.tsv"):
         for line in path.read_text().splitlines():
             if not line.startswith(("#", "function")):
-                seen.add(key(line.split("\t"), vf.ft))
+                seen.add(key(line.split("\t"), cast))
     counts = Counter()
     for row in candidates:
-        identity = key(row, vf.ft)
+        identity = key(row, cast)
         if row[4] != "-" or identity in seen or counts[row[0]] >= 6:
             continue
         seen.add(identity)
@@ -134,7 +134,7 @@ def main() -> None:
             for fn, value in props.items():
                 candidates.append([fn, "new_signature", gf.sig_field(g), "-", "-",
                                    str(int(value)), "1", "16", "-"])
-        lines.extend(select(vf, candidates, dtype))
+        lines.extend(select(vf.ft, candidates, dtype))
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     destination.write_text("\n".join(lines) + "\n")
 
