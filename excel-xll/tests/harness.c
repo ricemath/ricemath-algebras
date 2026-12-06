@@ -56,7 +56,8 @@ static void row_bits(const XLOPER12 *out, const double expected[2]) {
     if (out->val.array.lparray == NULL) { return; }
     for (size_t i = 0; i < 2; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum); uint64_t actual_bits = 0; uint64_t expected_bits = 0; memcpy(&actual_bits, &out->val.array.lparray[i].val.num, sizeof(actual_bits)); memcpy(&expected_bits, &expected[i], sizeof(expected_bits)); check(actual_bits == expected_bits); }
 }
-#include "docs.c"
+#define DOCS_UNIT "docs.c"
+#include DOCS_UNIT
 static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *input) {
     Dual udf = (Dual)(void (*)(void))GetProcAddress(dll, name);
     check(udf != NULL); if (udf == NULL) { return; }
