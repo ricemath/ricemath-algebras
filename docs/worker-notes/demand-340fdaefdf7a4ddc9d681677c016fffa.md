@@ -6,3 +6,4 @@ Initial audit found 55 module functions, 36 root exports, and incomplete precisi
 - 2026-12-06T23:23:06Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-340fdaefdf7a4ddc9d681677c016fffa.md.
 Local cached oracle packages are available; Python ABI mismatch resolved by using the installed 3.13 interpreter. Writing generator and generic replay for all 55 functions; upstream source reading stays within provenance permissions.
 Fresh replay now passes all 55 functions at both precisions (7 tests total, 0.31 seconds); generator checks rounded input novelty. Coverage tool exists but llvm-tools is missing and cannot install; report will mark coverage SKIPPED.
+- 2026-12-06T23:28:39Z launcher: no commit for 60 s; 906 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-340fdaefdf7a4ddc9d681677c016fffa.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
