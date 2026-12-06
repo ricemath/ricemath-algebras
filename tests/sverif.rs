@@ -6,70 +6,46 @@ use ricemath_algebras::{
     split_quaternion,
 };
 fn call<T: Float>(name: &str, s: &Signature, a: &[Vec<T>]) -> Result<Vec<T>, Error> {
+    macro_rules! arrays {
+        ($module:ident; $($f:ident),*) => {$(if name == stringify!($f) {
+            return $module::$f(&common::arr(&a[0])).map(|v| v.to_vec());
+        })*};
+    }
+    macro_rules! unary {
+        ($module:ident; $($f:ident),*) => {$(if name == stringify!($f) {
+            return common::unary(s, &a[0], s.dim(), $module::$f::<T>);
+        })*};
+    }
+    arrays!(dual; dual_sin, dual_cos, dual_tan, dual_sinh, dual_cosh, dual_tanh, dual_atan, dual_sqrt, dual_asin, dual_acos, dual_asinh, dual_acosh, dual_atanh, dual_exp_m1, dual_ln_1p);
+    arrays!(split_complex; split_polar, to_null_basis, from_null_basis, split_sqrt, split_sin, split_cos);
+    arrays!(split_quaternion; split_quaternion_to_matrix, split_quaternion_from_matrix);
+    unary!(cd; conj);
+    unary!(division; inverse);
+    unary!(exp_log; exp, ln, sin, cos, sinh, cosh);
+    macro_rules! properties {
+        ($($f:ident),*) => {$(if name == stringify!($f) {
+            return Ok(vec![T::from_f64(f64::from(u8::from(properties::$f(s))))]);
+        })*};
+    }
+    properties!(
+        is_commutative,
+        is_associative,
+        is_alternative,
+        is_flexible,
+        is_composition
+    );
     let n = s.dim();
     match name {
         "mul" => common::binary(s, &a[0], &a[1], cd::mul::<T>),
         "div_right" => common::binary(s, &a[0], &a[1], division::div_right::<T>),
         "div_left" => common::binary(s, &a[0], &a[1], division::div_left::<T>),
         "commutator" => common::binary(s, &a[0], &a[1], division::commutator::<T>),
-        "conj" => common::unary(s, &a[0], n, cd::conj::<T>),
-        "inverse" => common::unary(s, &a[0], n, division::inverse::<T>),
-        "exp" => common::unary(s, &a[0], n, exp_log::exp::<T>),
-        "ln" => common::unary(s, &a[0], n, exp_log::ln::<T>),
-        "sin" => common::unary(s, &a[0], n, exp_log::sin::<T>),
-        "cos" => common::unary(s, &a[0], n, exp_log::cos::<T>),
-        "sinh" => common::unary(s, &a[0], n, exp_log::sinh::<T>),
-        "cosh" => common::unary(s, &a[0], n, exp_log::cosh::<T>),
         "associator" => common::ternary(s, &a[0], &a[1], &a[2], division::associator::<T>),
         "moufang_left" => common::ternary(s, &a[0], &a[1], &a[2], division::moufang_left::<T>),
         "moufang_middle" => common::ternary(s, &a[0], &a[1], &a[2], division::moufang_middle::<T>),
         "moufang_right" => common::ternary(s, &a[0], &a[1], &a[2], division::moufang_right::<T>),
-        "dual_sin" => dual::dual_sin(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_cos" => dual::dual_cos(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_tan" => dual::dual_tan(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_sinh" => dual::dual_sinh(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_cosh" => dual::dual_cosh(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_tanh" => dual::dual_tanh(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_atan" => dual::dual_atan(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_sqrt" => dual::dual_sqrt(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_asin" => dual::dual_asin(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_acos" => dual::dual_acos(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_asinh" => dual::dual_asinh(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_acosh" => dual::dual_acosh(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_atanh" => dual::dual_atanh(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_exp_m1" => dual::dual_exp_m1(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "dual_ln_1p" => dual::dual_ln_1p(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "split_polar" => split_complex::split_polar(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "to_null_basis" => split_complex::to_null_basis(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "from_null_basis" => {
-            split_complex::from_null_basis(&common::arr(&a[0])).map(|v| v.to_vec())
-        }
-        "split_sqrt" => split_complex::split_sqrt(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "split_sin" => split_complex::split_sin(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "split_cos" => split_complex::split_cos(&common::arr(&a[0])).map(|v| v.to_vec()),
-        "split_quaternion_to_matrix" => {
-            split_quaternion::split_quaternion_to_matrix(&common::arr(&a[0])).map(|v| v.to_vec())
-        }
-        "split_quaternion_from_matrix" => {
-            split_quaternion::split_quaternion_from_matrix(&common::arr(&a[0])).map(|v| v.to_vec())
-        }
         "left_mul_matrix" => common::unary(s, &a[0], n * n, matrix::left_mul_matrix::<T>),
         "right_mul_matrix" => common::unary(s, &a[0], n * n, matrix::right_mul_matrix::<T>),
-        "is_commutative" => Ok(vec![T::from_f64(f64::from(u8::from(
-            properties::is_commutative(s),
-        )))]),
-        "is_associative" => Ok(vec![T::from_f64(f64::from(u8::from(
-            properties::is_associative(s),
-        )))]),
-        "is_alternative" => Ok(vec![T::from_f64(f64::from(u8::from(
-            properties::is_alternative(s),
-        )))]),
-        "is_flexible" => Ok(vec![T::from_f64(f64::from(u8::from(
-            properties::is_flexible(s),
-        )))]),
-        "is_composition" => Ok(vec![T::from_f64(f64::from(u8::from(
-            properties::is_composition(s),
-        )))]),
         "norm" => cd::norm(s, &a[0]).map(|v| vec![v]),
         "powf" => {
             let mut out = vec![T::ZERO; n];
@@ -174,6 +150,6 @@ fn error_variants_display() {
         cd::norm(&Signature::REAL, &[f64::MAX]).unwrap_err(),
     ] {
         let as_error: &dyn core::error::Error = &error;
-        assert!(!as_error.to_string().is_empty());
+        assert_ne!(as_error.to_string(), "");
     }
 }
