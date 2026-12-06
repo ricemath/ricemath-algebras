@@ -2,8 +2,8 @@ package Math::RiceMath::Algebras::Dual;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
-use POSIX ();
+use Exporter                        qw(import);
+use POSIX                           ();
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh dual_atan
@@ -38,7 +38,8 @@ sub _pair {
 sub _coef {
     my ($x) = @_;
     invalid( 'x', 'the length must be 2' )->throw if ref $x ne 'ARRAY' || @{$x} != 2;
-    invalid( 'x', 'a coefficient is NaN or infinite' )->throw if !_fin( $x->[0] ) || !_fin( $x->[1] );
+    invalid( 'x', 'a coefficient is NaN or infinite' )->throw
+        if !_fin( $x->[0] ) || !_fin( $x->[1] );
     return @{$x};
 }
 
@@ -53,6 +54,7 @@ sub dual_sin {
     my ( $a, $b ) = _coef($x);
     return _pair( sin $a, _real( $b * cos $a ) );
 }
+
 sub dual_cos {
     my ($x) = @_;
     my ( $a, $b ) = _coef($x);
@@ -141,8 +143,8 @@ sub dual_asinh {
     my ( $a, $b ) = _coef($x);
     my $t = abs $a;
     my $h = _real( POSIX::hypot( 1, $t ) );
-    my $v =
-        $t > $BIG
+    my $v
+        = $t > $BIG
         ? _real( _real( log $t ) + $LN2 )
         : _real( POSIX::log1p( _real( $t + _real( $t * _quot( $t, _real( 1 + $h ) ) ) ) ) );
     $v = $t <= 0 ? $a : $a < 0 ? -$v : $v;
