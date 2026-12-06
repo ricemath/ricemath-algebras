@@ -71,6 +71,19 @@ sub call_row {
     return \@o;
 }
 
+# Given named algebras, multiplication by the conjugate agrees with the independent norm identity.
+for my $name (@named) {
+    my $sig = Signature->$name();
+    my @a   = map { ( $_ % 7 ) - 3 } 0 .. $sig->dim - 1;
+    my @c   = (0) x $sig->dim;
+    my @p   = @c;
+    conj( $sig, \@a, \@c, $int );
+    mul( $sig, \@a, \@c, \@p, $int );
+    is( \@p, [ norm( $sig, \@a, $int ), (0) x ( $sig->dim - 1 ) ], "$name conjugate identity" );
+}
+is( [ map { Signature->SPLIT_QUATERNION->weight($_) } 0 .. 3 ], [ 1, 1, -1, -1 ], 'norm weights' );
+is( [ map { $q->gamma($_) } 0 .. 3 ], [ 0, -1, -1, 0 ], 'one-based gamma' );
+
 # Given generated rows, replay every CD row with its exact or per-component Rust bound.
 my @files = qw(exact.tsv values.tsv values_f32.tsv);
 my @kinds = qw(i64 f64 f32);
