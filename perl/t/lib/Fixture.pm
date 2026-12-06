@@ -12,14 +12,16 @@ use File::Spec;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(read_table rows_of num within_bound close_to eps);
 
-my @DIR = ( dirname(__FILE__), ( q{..} ) x 3, 'tests', 'fixtures' );
+my @DIR = ( dirname(__FILE__), (q{..}) x 3, 'tests', 'fixtures' );
 
 sub read_table {
     my ($name) = @_;
     my $path = File::Spec->catfile( @DIR, $name );
     open my $handle, '<', $path or croak "Cannot read $path: $!";
+    my @lines = <$handle>;
+    close $handle or croak "Cannot close $path: $!";
     my ( @columns, @rows );
-    while ( my $line = <$handle> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /\A\#/xms;
         my @fields = split /\t/xms, $line, -1;
@@ -31,7 +33,6 @@ sub read_table {
         @row{@columns} = @fields;
         push @rows, \%row;
     }
-    close $handle or croak "Cannot close $path: $!";
     return \@rows;
 }
 
@@ -42,10 +43,10 @@ sub rows_of {
 
 sub num {
     my ($field) = @_;
-    return if $field eq q{-};
-    return 9**9**9 if $field =~ /\A\+?inf\z/xms;
-    return -9**9**9 if $field =~ /\A-inf\z/xms;
-    return 9**9**9 / 9**9**9 if $field eq 'nan';
+    return                    if $field eq q{-};
+    return 9**9**9            if $field =~ /\A\+?inf\z/xms;
+    return -9**9**9           if $field =~ /\A-inf\z/xms;
+    return 9**9**9 / 9**9**9  if $field eq 'nan';
     croak "bad number $field" if $field !~ /\A[-+]?[0-9.]+(?:[eE][-+]?[0-9]+)?\z/xms;
     return 0 + $field;
 }
@@ -55,7 +56,7 @@ sub within_bound {
     return $err <= $bound ? 1 : 0;
 }
 
-sub eps { return $_[0] eq 'f32' ? 2**-23 : 2**-52 }
+sub eps { my ($kind) = @_; return $kind eq 'f32' ? 2**-23 : 2**-52 }
 
 # |a - b| <= k * eps * max(1, |b|), as in tests/common/mod.rs.
 sub close_to {
