@@ -1,0 +1,42 @@
+# Draft only; fixture and test paths below are future targets.
+name: dual_exp_log
+module: dual
+status: proposed
+row: PROPOSED-DUAL-EXP-LOG
+functions: [dual_exp, dual_ln]
+signatures: |
+  pub fn dual_exp<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn dual_ln<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
+summary: "fixed-array exponential and logarithm for forward-mode dual values"
+fixture: "values.tsv dual_exp/dual_ln; values_f32.tsv dual_exp/dual_ln (proposed generator output)"
+formula: >
+  For x=[a,b], exp(x)=[exp(a),b exp(a)] and ln(x)=[ln(a),b/a].
+  Use direct Float scalar kernels and checked operations; never reconstruct exp
+  by adding one to exp_m1 or ln through ln_1p(a-1). Validate both inputs first.
+  Use scaled derivative evaluation where the final component fits despite an unscaled product.
+range_note: >
+  Finite coefficients required, checked in array order under argument x.
+  dual_ln needs a>0 even with b=0; otherwise NoValue. Nonfinite output gives NoValue.
+  Zero seed has zero derivative. Underflow may round to zero; preserve small positive
+  a in ln and cover subnormals. No additional dependency or shared trait changes.
+citations:
+  - source: "Repository spec/dual.yaml, spec/dual_inverse.yaml and spec/exp_log.yaml"
+    locator: "formula and range_note fields"
+    read: direct
+  - source: "mpmath 1.3.0 (BSD-3-Clause per PROVENANCE.md); planned value source only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.3.0 at 60 digits, direct scalar functions and closed derivatives; derive relative component bounds with numpy 2.3.5 mirror and PLAN minimum scale/k; generator owns all values and bounds."
+    test: tests/dual_exp_log.rs
+  - route: X
+    what: "none for dual numbers; independent S differentiation and P take its place."
+    test: tests/dual_exp_log.rs
+  - route: S
+    what: "mpmath numerical diff at 90 digits of scalar value functions; agrees independently with closed derivative O before fixture emission."
+    test: tests/dual_exp_log.rs
+  - route: P
+    what: "Given positive-domain inputs, when ln and exp are composed, then both value and derivative round trip within generated bounds; test generic DUAL agreement as supplemental P only, zero seeds, nonzero seeds, small positive/subnormal a, finite extremes, domain boundaries, NaN/infinities and both types. Each test under one minute."
+    test: tests/dual_exp_log.rs
+types: [f32, f64]

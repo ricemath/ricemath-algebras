@@ -1,0 +1,42 @@
+# Draft only; fixture and test paths below are future targets.
+name: split_hyperbolic
+module: split_complex
+status: proposed
+row: PROPOSED-SPLIT-HYPERBOLIC
+functions: [split_sinh, split_cosh]
+signatures: |
+  pub fn split_sinh<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
+  pub fn split_cosh<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
+summary: "fixed-array hyperbolic sine and cosine in the split-complex algebra"
+fixture: "values.tsv split_sinh/split_cosh; values_f32.tsv split_sinh/split_cosh (proposed generator output)"
+formula: >
+  sinh(a+j b)=[sinh(a)cosh(b),cosh(a)sinh(b)];
+  cosh(a+j b)=[cosh(a)cosh(b),sinh(a)sinh(b)].
+  Evaluate Float kernels and checked products; finite-input validation first.
+  Addition formulas avoid cancellation from subtracting nearly equal null-coordinate values.
+range_note: >
+  All finite coefficients, no sector restriction. InvalidInput names z;
+  NoValue for nonfinite intermediate or result, following existing element-trig policy.
+  Handle zero factors without 0*infinity by rejecting overflowing scalar kernels.
+  Signed-zero guarantees must be fixed before implementation; no allocation/dependency changes.
+citations:
+  - source: "Repository spec/split_functions.yaml, spec/element_trig.yaml and spec/split_complex.yaml"
+    locator: "formula and range_note fields"
+    read: direct
+  - source: "Schafer, An Introduction to Nonassociative Algebras (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.3.0 at 60 digits of addition formulas; target-type numpy 2.3.5 mirror derives k and component scales, retaining PLAN minimum scale/k and accounting for cancellation. Values only, BSD-3-Clause per provenance."
+    test: tests/split_hyperbolic.rs
+  - route: X
+    what: "none for split-complex numbers; independent S plus P replaces it."
+    test: tests/split_hyperbolic.rs
+  - route: S
+    what: "At 90 digits evaluate real hyperbolic functions in null coordinates a+b,a-b and transform back; require independent agreement with O before fixture generation."
+    test: tests/split_hyperbolic.rs
+  - route: P
+    what: "Given moderate finite split inputs, when sinh/cosh are evaluated, then cosh(z)^2-sinh(z)^2 is the unit within generated bounds; test odd/even symmetry, real axis, null rays, near-zero component cancellation, overflow, NaN/infinities and both types; generic element agreement is supplemental P. Each test under one minute."
+    test: tests/split_hyperbolic.rs
+types: [f32, f64]
