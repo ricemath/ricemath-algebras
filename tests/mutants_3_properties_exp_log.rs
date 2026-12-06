@@ -1,4 +1,4 @@
-//! Boundary regression for the dual inverse hyperbolic sine switch point.
+//! Regressions for the dual inverse hyperbolic sine at its switch point and at zero.
 use ricemath_algebras::dual::dual_asinh;
 
 #[test]

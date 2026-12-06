@@ -1,4 +1,4 @@
-Mutants not caught before this row: 13; killed by this row: 1; listed as equivalent: 12.
+Mutants not caught before this row: 13; killed by this row: 0; listed as equivalent: 13.
 
 | Location | Mutation | Why no test can tell it from the real code |
 |---|---|---|
@@ -14,4 +14,4 @@ Mutants not caught before this row: 13; killed by this row: 1; listed as equival
 | src/properties.rs:227 (is_composition) | col 22 `+` to `*` | The mutant gives `i2` from `i` instead of `i+1`; `i2 == i` gives `j2 == j`, which the `j < j2` test skips, so no check is added. |
 | src/properties.rs:231 (is_composition) | col 22 `<` to `<=` | `j == j2` needs `i == i2`, but `i2 > i` in the loop, so the case never occurs. |
 | src/properties.rs:231 (is_composition) | col 22 `<` to `>` | The tested sum is symmetric when `j` and `j2` swap, so visiting the other member of each pair gives the same result. |
-| src/dual.rs:492 (dual_asinh) | col 17 `<` to `<=` | Not equivalent: killed by `asinh_of_negative_zero_keeps_the_sign`; at `t == 0` the mutant returns `a` instead of `v`, which differs for `a = -0.0` in the sign bit. |
+| src/dual.rs:492 (dual_asinh) | col 17 `<` to `<=` | The branch `t <= 0` runs first, so `a == 0` never reaches `a < 0`; for `t > 0` the tests `a < 0` and `a <= 0` give the same answer. |
