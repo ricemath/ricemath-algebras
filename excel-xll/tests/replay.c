@@ -74,6 +74,39 @@ static int same_result(const XLOPER12 *out, const double *expected, size_t count
     for (size_t i = 0; i < count; ++i) { const XLOPER12 *cell = &out->val.array.lparray[i]; if (cell->xltype != xltypeNum || !equal_bits(cell->val.num, expected[i])) { return 0; } }
     return 1;
 }
+static void sample(HMODULE dll, const char *name, double *slots, size_t n, const double *out, size_t count, int32_t code) {
+    for (size_t i = 0; i < 55; ++i) {
+        if (required[i] != NULL && strcmp(required[i], name) == 0) {
+            char procedure[96]; (void)snprintf(procedure, sizeof(procedure), "xll_%s", name);
+            FARPROC address = GetProcAddress(dll, procedure); check(code == 0 && address != NULL);
+            if (address != NULL) { check(same_result(invoke(address, i, slots, n), out, count, 0)); } return;
+        }
+    }
+    check(0);
+}
+static void samples(HMODULE dll) {
+    const int8_t sig[] = {-1}; double out[4096] = {0}; int32_t code = 0; int32_t flag = 0; int8_t tag = 0;
+    double a[] = {2, 0.25, 0.5, 0.75, 1, 2, 3}; double d[] = {0.5, 0.25, 1.5}; double e[] = {1, -1, 2, 0.25};
+    double p[] = {1, -1, 2, 2, 0.25, 1.5}; double pair[] = {1, -1, 2, 2, 0.25, 2, 0.25}; double cross_args[14];
+    for (size_t i = 0; i < 7; ++i) { cross_args[i] = a[i]; cross_args[i + 7] = a[i]; }
+#define SAMPLE_dual(c) d[0] = strcmp(#c, "dual_acosh") == 0 ? 2 : 0.5; code = rm_algebras_##c(d, 2, out, 2, NULL); sample(dll, #c, d, 2, out, 2, code);
+#define SAMPLE_dualpow(c) code = rm_algebras_##c(d, 2, d[2], out, 2, NULL); sample(dll, #c, d, 3, out, 2, code);
+#define SAMPLE_element(c) code = rm_algebras_##c(sig, 1, a, 2, out, 2, NULL); sample(dll, #c, e, 4, out, 2, code);
+#define SAMPLE_matrix(c) code = rm_algebras_##c(sig, 1, a, 2, out, 4, NULL); sample(dll, #c, e, 4, out, 4, code);
+#define SAMPLE_power(c) code = rm_algebras_##c(sig, 1, a, 2, p[5], out, 2, NULL); sample(dll, #c, p, 6, out, 2, code);
+#define SAMPLE_fixed2(c) code = rm_algebras_##c(a, out, NULL); sample(dll, #c, a, 2, out, 2, code);
+#define SAMPLE_fixed4(c) code = rm_algebras_##c(a, out, NULL); sample(dll, #c, a, 4, out, 4, code);
+#define SAMPLE_kind(c) code = rm_algebras_##c(a, &tag, NULL); out[0] = tag; sample(dll, #c, a, 4, out, 1, code);
+#define SAMPLE_property(c) code = rm_algebras_##c(sig, 1, &flag, NULL); out[0] = flag; sample(dll, #c, e, 2, out, 1, code);
+#define SAMPLE_predicate(c) code = rm_algebras_##c(sig, 1, a, 2, a, 2, &flag, NULL); out[0] = flag; sample(dll, #c, pair, 7, out, 1, code);
+#define SAMPLE_cross(c) code = rm_algebras_##c(a, a, out, NULL); sample(dll, #c, cross_args, 14, out, 7, code);
+#define SAMPLE_polar(c) code = rm_algebras_##c(a[0], a[1], out, NULL); sample(dll, #c, a, 2, out, 2, code);
+#define SAMPLE_pairs(c) { int8_t entries[1][6] = {{0}}; size_t total = 0; double wire[] = {1, -1, 0}; code = rm_algebras_##c(sig, 1, entries, 0, &total, NULL); out[0] = (double)total; sample(dll, #c, wire, 3, out, 1, code); }
+#define SAMPLE_basis(c) { size_t index = 0; double wire[] = {1, -1, 1, 1}; code = rm_algebras_##c(sig, 1, 1, 1, &tag, &index, NULL); out[0] = tag; out[1] = (double)index; sample(dll, #c, wire, 4, out, 2, code); }
+#define UDF(c, id, shape, help) SAMPLE_##shape(c)
+#include "udf_list.h"
+#undef UDF
+}
 static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *skipped) {
     char *fields[9]; char *context = NULL;
     for (size_t i = 0; i < 9; ++i) { fields[i] = strtok_s(i == 0 ? line : NULL, "\t\r\n", &context); if (fields[i] == NULL) { return 0; } }
