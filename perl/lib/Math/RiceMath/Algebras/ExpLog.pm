@@ -136,15 +136,11 @@ sub _trig {
     return;
 }
 
-sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Preserve the Rust API name.
-    my (@args) = @_;
-    return _trig( [ 0, 1 ], @args );
-}
+## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Preserve the Rust API names.
+sub sin { my (@args) = @_; return _trig( [ 0, 1 ], @args ) }
 
-sub cos {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Preserve the Rust API name.
-    my (@args) = @_;
-    return _trig( [ 0, 0 ], @args );
-}
+sub cos { my (@args) = @_; return _trig( [ 0, 0 ], @args ) }
+## use critic (Subroutines::ProhibitBuiltinHomonyms)
 sub sinh { my (@args) = @_; return _trig( [ 1, 1 ], @args ) }
 sub cosh { my (@args) = @_; return _trig( [ 1, 0 ], @args ) }
 1;
