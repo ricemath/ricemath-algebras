@@ -47,9 +47,9 @@ sub split_quaternion_kind {
     my ( $q, $type ) = @_;
     $type //= scalar_type('f64');
     my ( undef, $elliptic, $hyperbolic, $mixed ) = _quad( 'q', $q, $type );
-    my $positive = $type->mul( $elliptic,   $elliptic );
+    my $positive = $type->mul( $elliptic, $elliptic );
     my $negative = $type->mul( $hyperbolic, $hyperbolic );
-    my $square   = $type->mul( $mixed,      $mixed );
+    my $square   = $type->mul( $mixed, $mixed );
     my $norm     = $type->sub_( $type->sub_( $positive, $negative ), $square );
     return $norm > 0 ? 1 : $norm < 0 ? -1 : 0;
 }
