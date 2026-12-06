@@ -6,8 +6,11 @@ use warnings;
 
 use Exporter qw(import);
 
+use Math::RiceMath::Algebras::Error  qw(invalid no_value fit);
+use Math::RiceMath::Algebras::Scalar qw(scalar_type);
+
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = ();
+our @EXPORT_OK = qw(invalid no_value fit scalar_type);
 
 1;
 
@@ -25,7 +28,9 @@ Math::RiceMath::Algebras - Pure-Perl Cayley-Dickson algebras
 
 This distribution provides the foundation for a pure-Perl port of
 ricemath-algebras. It requires no compiler and no runtime dependencies outside
-the Perl core. The initial distribution exports no functions.
+the Perl core. It exports on request C<invalid>, C<no_value> and
+C<fit> (see L<Math::RiceMath::Algebras::Error>) and C<scalar_type> (see
+L<Math::RiceMath::Algebras::Scalar>).
 
 =head1 LICENSE
 
