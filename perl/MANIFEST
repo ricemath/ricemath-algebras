@@ -13,3 +13,5 @@ lib/Math/RiceMath/Algebras/Cd.pm
 t/13-signature.t
 lib/Math/RiceMath/Algebras/Division.pm
 t/14-division.t
+lib/Math/RiceMath/Algebras/Dual.pm
+t/15-dual.t
