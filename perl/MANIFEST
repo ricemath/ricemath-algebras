@@ -15,3 +15,6 @@ lib/Math/RiceMath/Algebras/Division.pm
 t/14-division.t
 lib/Math/RiceMath/Algebras/Dual.pm
 t/15-dual.t
+lib/Math/RiceMath/Algebras/ExpLog.pm
+lib/Math/RiceMath/Algebras/Matrix.pm
+t/16-exp_log.t
