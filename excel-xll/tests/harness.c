@@ -64,8 +64,7 @@ static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *i
     const XLOPER12 *out = udf(input); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     input->val.array.columns = 2;
 }
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
