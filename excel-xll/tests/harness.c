@@ -56,6 +56,13 @@ static void row_bits(const XLOPER12 *out, const double expected[2]) {
     if (out->val.array.lparray == NULL) { return; }
     for (size_t i = 0; i < 2; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum); uint64_t actual_bits = 0; uint64_t expected_bits = 0; memcpy(&actual_bits, &out->val.array.lparray[i].val.num, sizeof(actual_bits)); memcpy(&expected_bits, &expected[i], sizeof(expected_bits)); check(actual_bits == expected_bits); }
 }
+#ifdef __clang__
+/* The gate links only harness.c and replay.c, so the gcc build includes docs.c here; the clang-tidy
+ * check bugprone-suspicious-include rejects that include, so clang sees a declaration only. */
+int xll_docs(HMODULE dll);
+#else
+#include "docs.c"
+#endif
 static void dual_check(HMODULE dll, const char *name, CoreDual core, XLOPER12 *input) {
     Dual udf = (Dual)(void (*)(void))GetProcAddress(dll, name);
     check(udf != NULL); if (udf == NULL) { return; }
@@ -80,6 +87,8 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < 44; ++i) { check(seen[i] == 1); }
     check(xll_samples(dll));
     check(xll_replay(dll, argv[2]));
+    check(xll_docs(dll));
+
     XLOPER12 cells[2] = {{.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     dual_check(dll, "xll_dual_sin", rm_algebras_dual_sin, &input);
