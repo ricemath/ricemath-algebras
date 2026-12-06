@@ -1,6 +1,7 @@
 /* Included by harness.c: replay native f64 wire rows through loaded UDFs. */
 #include <stdlib.h>
 #include <errno.h>
+#include <math.h>
 static const char *const required[] = {
     "basis_product", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     "dual_sin", "dual_cos", "dual_tan", "dual_sinh", "dual_cosh", "dual_tanh", "dual_atan", "dual_sqrt", "dual_powf", "dual_asin", "dual_acos", "dual_asinh", "dual_acosh", "dual_atanh", "dual_exp_m1", "dual_ln_1p",
@@ -20,7 +21,7 @@ static int decode(char *field, double *out, size_t capacity, size_t *count) {
     *count = 0;
     if (strcmp(field, "-") == 0) { return 1; }
     char *context = NULL;
-    for (char *token = strtok_s(field, ",", &context); token != NULL; token = strtok_s(NULL, ",", &context)) {
+    for (const char *token = strtok_s(field, ",", &context); token != NULL; token = strtok_s(NULL, ",", &context)) {
         char *end = NULL; errno = 0;
         const uint64_t bits = strtoull(token, &end, 16);
         if (strlen(token) != 16 || end == NULL || *end != '\0' || errno != 0 || *count == capacity) { return 0; }
@@ -28,42 +29,47 @@ static int decode(char *field, double *out, size_t capacity, size_t *count) {
     }
     return *count != 0;
 }
-static XLOPER12 range(double *values, size_t count, XLOPER12 *storage) {
+static XLOPER12 range(const double *values, size_t count, XLOPER12 *storage) {
     for (size_t i = 0; i < count; ++i) { storage[i].xltype = xltypeNum; storage[i].val.num = values[i]; }
     const XLOPER12 out = {.val.array = {storage, 1, (int32_t)count}, .xltype = xltypeMulti}; return out;
 }
+static const XLOPER12 *invoke_signature(FARPROC address, size_t function, XLOPER12 *sig, double *a, size_t n) {
+    XLOPER12 storage[2][256]; XLOPER12 x = range(a, n, storage[0]);
+    if (function == 0 && n == 2) { return ((Basis)(void (*)(void))address)(sig, a[0], a[1]); }
+    if (function == 30 || function == 39) {
+        if (n == 0 || !isfinite(a[0]) || a[0] < 0 || a[0] > (double)(n - 1) || floor(a[0]) != a[0]) { return NULL; }
+        const size_t len = (size_t)a[0]; x = range(a + 1, len, storage[0]);
+        if (function == 30) { if (len + 2 != n) { return NULL; } return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *, double))(void (*)(void))address)(sig, &x, a[n - 1]); }
+        XLOPER12 y = range(a + 1 + len, n - 1 - len, storage[1]);
+        return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *, XLOPER12 *))(void (*)(void))address)(sig, &x, &y);
+    }
+    if (function == 38 && n == 1) { return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(sig, a[0]); }
+    if (function >= 40 && function <= 44) { return ((Dual)(void (*)(void))address)(sig); }
+    return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(sig, &x);
+}
+static int has_signature(size_t function) { return function == 0 || (function >= 28 && function <= 36) || (function >= 38 && function <= 44); }
 static const XLOPER12 *invoke(FARPROC address, size_t function, double *slots, size_t count) {
-    XLOPER12 storage[3][256]; size_t offset = 0;
-    XLOPER12 sig = {0};
-    if (function == 0 || (function >= 28 && function <= 36) || (function >= 38 && function <= 44)) {
-        if (count == 0 || slots[0] < 0 || slots[0] > 6 || floor(slots[0]) != slots[0] || (size_t)slots[0] + 1 > count) { return NULL; }
-        offset = (size_t)slots[0] + 1; sig = range(slots + 1, offset - 1, storage[0]);
+    XLOPER12 storage[2][256];
+    if (has_signature(function)) {
+        if (count == 0 || !isfinite(slots[0]) || slots[0] < 0 || slots[0] > 6 || floor(slots[0]) != slots[0] || (size_t)slots[0] + 1 > count) { return NULL; }
+        const size_t offset = (size_t)slots[0] + 1; XLOPER12 sig = range(slots + 1, offset - 1, storage[0]);
+        return invoke_signature(address, function, &sig, slots + offset, count - offset);
     }
-    double *a = slots + offset; const size_t n = count - offset;
-    XLOPER12 x = range(a, n, storage[1]);
-    if (function == 0 && n == 2) { return ((Basis)(void (*)(void))address)(&sig, a[0], a[1]); }
-    if (function == 20 && n > 0) { x = range(a, n - 1, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(&x, a[n - 1]); }
-    if (function == 30 && n > 0 && a[0] >= 0 && a[0] <= (double)(n - 1)) {
-        const size_t len = (size_t)a[0]; if (len + 2 != n) { return NULL; }
-        x = range(a + 1, len, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *, double))(void (*)(void))address)(&sig, &x, a[n - 1]);
-    }
-    if (function == 38 && n == 1) { return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(&sig, a[0]); }
-    if (function == 39 && n > 0 && a[0] >= 0 && a[0] <= (double)(n - 1)) {
-        const size_t len = (size_t)a[0]; x = range(a + 1, len, storage[1]); XLOPER12 y = range(a + 1 + len, n - 1 - len, storage[2]);
-        return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *, XLOPER12 *))(void (*)(void))address)(&sig, &x, &y);
-    }
-    if (function >= 40 && function <= 44) { return ((Dual)(void (*)(void))address)(&sig); }
-    if (function >= 28 && function <= 36) { return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(&sig, &x); }
-    if (function == 37 && n == 14) { x = range(a, 7, storage[1]); XLOPER12 y = range(a + 7, 7, storage[2]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(&x, &y); }
-    if (function == 53 && n == 2) { return ((XLOPER12 *(WINAPI *)(double, double))(void (*)(void))address)(a[0], a[1]); }
+    XLOPER12 x = range(slots, count, storage[0]);
+    if (function == 20 && count > 0) { x = range(slots, count - 1, storage[0]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, double))(void (*)(void))address)(&x, slots[count - 1]); }
+    if (function == 37 && count == 14) { x = range(slots, 7, storage[0]); XLOPER12 y = range(slots + 7, 7, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(&x, &y); }
+    if (function == 53 && count == 2) { return ((XLOPER12 *(WINAPI *)(double, double))(void (*)(void))address)(slots[0], slots[1]); }
     return ((Dual)(void (*)(void))address)(&x);
+}
+static int equal_bits(double a, double b) {
+    uint64_t left = 0; uint64_t right = 0; memcpy(&left, &a, sizeof(left)); memcpy(&right, &b, sizeof(right)); return left == right;
 }
 static int same_result(const XLOPER12 *out, const double *expected, size_t count, long status) {
     if (out == NULL) { return 0; }
     if (status != 0) { const long kind = status & 255; return out->xltype == xltypeErr && out->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue); }
-    if (out->xltype == xltypeNum) { return count == 1 && memcmp(&out->val.num, expected, sizeof(double)) == 0; }
+    if (out->xltype == xltypeNum) { return count == 1 && equal_bits(out->val.num, expected[0]); }
     if (out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)count || out->val.array.lparray == NULL) { return 0; }
-    for (size_t i = 0; i < count; ++i) { const XLOPER12 *cell = &out->val.array.lparray[i]; if (cell->xltype != xltypeNum || memcmp(&cell->val.num, &expected[i], sizeof(double)) != 0) { return 0; } }
+    for (size_t i = 0; i < count; ++i) { const XLOPER12 *cell = &out->val.array.lparray[i]; if (cell->xltype != xltypeNum || !equal_bits(cell->val.num, expected[i])) { return 0; } }
     return 1;
 }
 static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *skipped) {
@@ -75,7 +81,7 @@ static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *
     char procedure[96]; (void)snprintf(procedure, sizeof(procedure), "xll_%s", required[function]);
     FARPROC address = GetProcAddress(dll, procedure);
     if (!listed(required[function]) || address == NULL || strcmp(fields[3], required[function]) != 0) { return 0; }
-    double slots[256], expected[4096]; size_t n = 0, count = 0;
+    double slots[256]; double expected[4096]; size_t n = 0; size_t count = 0;
     if (!decode(fields[5], slots, 256, &n) || !decode(fields[6], expected, 4096, &count)) { return 0; }
     const long status = strtol(fields[7], &end, 10); if (end == NULL || *end != '\0') { return 0; }
     const int ok = same_result(invoke(address, function, slots, n), expected, count, status);
@@ -83,7 +89,7 @@ static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *
 }
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); return 0; }
-    char line[131072]; unsigned rows = 0, differences = 0, skipped = 0, success[55] = {0}, end = 0;
+    char line[131072]; unsigned rows = 0; unsigned differences = 0; unsigned skipped = 0; unsigned success[55] = {0}; unsigned end = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { end = (unsigned)strtoul(line + 4, NULL, 10); continue; }
         ++rows; char label[160]; (void)snprintf(label, sizeof(label), "%.150s", line);
