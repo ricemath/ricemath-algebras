@@ -23,6 +23,8 @@ static void doc_lines(HMODULE dll, char lines[DOC_LINES][DOC_WIDTH]) {
     XLOPER12 in_one = {.val.array = {one, 1, 2}, .xltype = xltypeMulti};
     XLOPER12 neg[2] = {{.val.num = -1, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
     XLOPER12 in_neg = {.val.array = {neg, 1, 2}, .xltype = xltypeMulti};
+    XLOPER12 sp[2] = {{.val.num = 2, .xltype = xltypeNum}, {.val.num = 0.5, .xltype = xltypeNum}};
+    XLOPER12 in_sp = {.val.array = {sp, 1, 2}, .xltype = xltypeMulti};
     XLOPER12 gamma = {.val.num = -1, .xltype = xltypeNum};
     XLOPER12 in_gamma = {.val.array = {&gamma, 1, 1}, .xltype = xltypeMulti};
     XLOPER12 elem[2] = {{.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
@@ -35,7 +37,7 @@ static void doc_lines(HMODULE dll, char lines[DOC_LINES][DOC_WIDTH]) {
     if (dual_sin == NULL || split_polar == NULL || dual_sqrt == NULL || exp_udf == NULL) { return; }
     doc_format(lines[0], dual_sin(&in_one), "=ALGEBRAS.DUAL_SIN({0.5, 2})");
     doc_format(lines[1], exp_udf(&in_gamma, &in_elem), "=ALGEBRAS.EXP({-1}, {0.5, 1})");
-    doc_format(lines[2], split_polar(&in_one), "=ALGEBRAS.SPLIT_POLAR({0.5, 2})");
+    doc_format(lines[2], split_polar(&in_sp), "=ALGEBRAS.SPLIT_POLAR({2, 0.5})");
     doc_format(lines[3], dual_sqrt(&in_neg), "=ALGEBRAS.DUAL_SQRT({-1, 1})");
 }
 static int doc_ids(const char *text) {
@@ -73,7 +75,6 @@ static int xll_docs(HMODULE dll) {
         }
         cursor = end == NULL ? cursor + n : end + 1;
     }
-    if (getenv("XLL_DOCS_DUMP") != NULL) { for (int i = 0; i < DOC_LINES; ++i) { (void)puts(lines[i]); } }
     if (ok && strncmp(cursor, "```", 3) != 0) { (void)fprintf(stderr, "docs: extra lines in block\n"); ok = 0; }
     return ok;
 }
