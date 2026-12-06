@@ -30,7 +30,7 @@ def key(row: list[str], cast: type) -> tuple:
 
 def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
     """Draw new inputs for the modules added after the original oracle."""
-    di, et, sf, mf, zd = (gf._load(n) for n in ("gen_dual_inverse", "gen_element_trig",
+    di, et, sf, mf, zd = (load(n) for n in ("gen_dual_inverse", "gen_element_trig",
                                           "gen_split_functions", "gen_moufang",
                                           "gen_zero_divisors"))
     vf = gf.Values(dtype)

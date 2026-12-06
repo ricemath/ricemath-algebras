@@ -35,7 +35,12 @@ fn call<T: Float>(name: &str, s: &Signature, a: &[Vec<T>]) -> Result<Vec<T>, Err
         is_composition
     );
     let n = s.dim();
-    match name {
+    macro_rules! dispatch {
+        ($($key:literal => $value:expr),* $(,)?) => {
+            match name { $($key => $value,)* _ => panic!("unknown function {name}") }
+        };
+    }
+    dispatch! {
         "mul" => common::binary(s, &a[0], &a[1], cd::mul::<T>),
         "div_right" => common::binary(s, &a[0], &a[1], division::div_right::<T>),
         "div_left" => common::binary(s, &a[0], &a[1], division::div_left::<T>),
@@ -47,32 +52,14 @@ fn call<T: Float>(name: &str, s: &Signature, a: &[Vec<T>]) -> Result<Vec<T>, Err
         "left_mul_matrix" => common::unary(s, &a[0], n * n, matrix::left_mul_matrix::<T>),
         "right_mul_matrix" => common::unary(s, &a[0], n * n, matrix::right_mul_matrix::<T>),
         "norm" => cd::norm(s, &a[0]).map(|v| vec![v]),
-        "powf" => {
-            let mut out = vec![T::ZERO; n];
-            exp_log::powf(s, &a[0], a[1][0], &mut out).map(|()| out)
-        }
+        "powf" => { let mut out = vec![T::ZERO; n]; exp_log::powf(s, &a[0], a[1][0], &mut out).map(|()| out) },
         "dual_powf" => dual::dual_powf(&common::arr(&a[0]), a[1][0]).map(|v| v.to_vec()),
         "split_from_polar" => split_complex::split_from_polar(a[0][0], a[1][0]).map(|v| v.to_vec()),
-        "split_quaternion_kind" => split_quaternion::split_quaternion_kind(&common::arr(&a[0]))
-            .map(|v| vec![T::from_f64(f64::from(v))]),
+        "split_quaternion_kind" => split_quaternion::split_quaternion_kind(&common::arr(&a[0])) .map(|v| vec![T::from_f64(f64::from(v))]),
         "cross7" => matrix::cross7(&common::arr(&a[0]), &common::arr(&a[1])).map(|v| v.to_vec()),
-        "is_zero_divisor_pair" => matrix::is_zero_divisor_pair(s, &a[0], &a[1])
-            .map(|v| vec![T::from_f64(f64::from(u8::from(v)))]),
-        "two_term_zero_divisors" => Ok(vec![T::from_f64(f64::from(
-            u32::try_from(matrix::two_term_zero_divisors(s, &mut [])).unwrap(),
-        ))]),
-        "basis_product" => {
-            let (sign, i) = cd::basis_product(
-                s,
-                a[0][0].to_f64().to_string().parse().unwrap(),
-                a[1][0].to_f64().to_string().parse().unwrap(),
-            )?;
-            Ok(vec![
-                T::from_f64(f64::from(sign)),
-                T::from_f64(f64::from(u32::try_from(i).unwrap())),
-            ])
-        }
-        _ => panic!("unknown function {name}"),
+        "is_zero_divisor_pair" => matrix::is_zero_divisor_pair(s, &a[0], &a[1]) .map(|v| vec![T::from_f64(f64::from(u8::from(v)))]),
+        "two_term_zero_divisors" => Ok(vec![T::from_f64(f64::from( u32::try_from(matrix::two_term_zero_divisors(s, &mut [])).unwrap(), ))]),
+        "basis_product" => { let (sign, i) = cd::basis_product( s, a[0][0].to_f64().to_string().parse().unwrap(), a[1][0].to_f64().to_string().parse().unwrap(), )?; Ok(vec![ T::from_f64(f64::from(sign)), T::from_f64(f64::from(u32::try_from(i).unwrap())), ]) } _ => panic!("unknown function {name}"),
     }
 }
 fn fresh<T: Float>(kind: &str) {
