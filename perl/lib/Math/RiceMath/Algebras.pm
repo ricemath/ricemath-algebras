@@ -11,10 +11,13 @@ use Math::RiceMath::Algebras::Scalar qw(scalar_type);
 
 use Math::RiceMath::Algebras::Signature ();
 use Math::RiceMath::Algebras::Cd        qw(basis_product mul conj norm);
+use Math::RiceMath::Algebras::Division  qw(inverse div_right div_left commutator associator
+    moufang_left moufang_right moufang_middle);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul conj norm);
+our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul conj norm
+    inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle);
 
 1;
 
@@ -40,6 +43,10 @@ C<Signature> returns the signature class name for C<Signature-E<gt>new(\@gammas)
 see L<Math::RiceMath::Algebras::Signature>. C<basis_product>, C<mul>, C<conj>
 and C<norm> are exported on request; see L<Math::RiceMath::Algebras::Cd>
 for their arguments, coefficient types and error rules.
+
+C<inverse>, C<div_right>, C<div_left>, C<commutator>, C<associator>,
+C<moufang_left>, C<moufang_right> and C<moufang_middle> are exported on request;
+see L<Math::RiceMath::Algebras::Division> for arguments, formulas and errors.
 
 =head1 LICENSE
 
