@@ -4,19 +4,19 @@ use strict;
 use warnings;
 use Math::RiceMath::Algebras::Error qw(invalid);
 our $VERSION = '0.1.0';
-use constant MAX_LEVELS => 6;
-use constant MAX_DIM    => 64;
+sub MAX_LEVELS { return 6 }
+sub MAX_DIM    { return 64 }
 
 sub new {
     my ( $class, $gammas ) = @_;
     invalid( 'gammas', 'at most MAX_LEVELS (6) values' )->throw
-        if ref $gammas ne 'ARRAY' || @{$gammas} > MAX_LEVELS;
+        if ref $gammas ne 'ARRAY' || @{$gammas} > MAX_LEVELS();
     for my $g ( @{$gammas} ) {
         invalid( 'gammas', 'each value must be -1, 0 or 1' )->throw
             if !defined $g || $g !~ /\A(?:-1|0|1)\z/xms;
     }
     return bless {
-        gammas => [ @{$gammas}, (0) x ( MAX_LEVELS - @{$gammas} ) ],
+        gammas => [ @{$gammas}, (0) x ( MAX_LEVELS() - @{$gammas} ) ],
         levels => scalar @{$gammas}
     }, $class;
 }
