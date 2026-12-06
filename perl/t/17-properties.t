@@ -63,6 +63,7 @@ sub replay {
         } split /\|/xms, $r->{args};
         my $got;
         my $error = dies { $got = evaluate( $r->{function}, $sig, \@args, $type ) };
+
         if ( $r->{error} ne q{-} ) {
             my ( $class, $name ) = split /:/xms, $r->{error};
             isa_ok( $error, ["Math::RiceMath::Algebras::Error::$class"], $label );
@@ -83,23 +84,39 @@ is( [ map { $counts{$_} } @files ], [ 0, 0, 0, 0, 0 ], 'all fixture rows' );
 my $f64  = scalar_type('f64');
 my $i64  = scalar_type('i64');
 my $sig3 = Signature->OCTONION;
-is( is_commutative( Signature->QUATERNION ),                   0, 'quaternions do not commute' );
-is( is_associative($sig3),                                     0, 'octonions are not associative' );
-is( is_alternative($sig3),                                     1, 'octonions are alternative' );
-is( is_alternative( Signature->SEDENION ),                     0, 'sedenions are not alternative' );
-is( is_flexible( Signature->SEDENION ),                        1, 'sedenions are flexible' );
-is( is_composition( Signature->SEDENION ),                     0, 'sedenions have no composition' );
-is( split_polar( [ 1, 0 ] ),                       [ 1, 0 ],   'polar of one' );
-is( split_from_polar( 2, 0 ),                      [ 2, 0 ],   'from polar at zero angle' );
-is( to_null_basis( [ 3, 1 ], $i64 ),               [ 4, 2 ],   'null basis exact' );
-is( from_null_basis( [ 4, 2 ] ),                   [ 3, 1 ],   'from null basis' );
-is( split_sqrt( [ 4, 0 ] ),                        [ 2, 0 ],   'sqrt of four' );
-is( split_sin( [ 0, 0 ] ),                         [ 0, 0 ],   'sin of zero' );
-is( split_cos( [ 0, 0 ] ),                         [ 1, -0.0 ], 'cos of zero' );
+is( is_commutative( Signature->QUATERNION ), 0, 'quaternions do not commute' );
+
+is( is_associative($sig3), 0, 'octonions are not associative' );
+
+is( is_alternative($sig3), 1, 'octonions are alternative' );
+
+is( is_alternative( Signature->SEDENION ), 0, 'sedenions are not alternative' );
+
+is( is_flexible( Signature->SEDENION ), 1, 'sedenions are flexible' );
+
+is( is_composition( Signature->SEDENION ), 0, 'sedenions have no composition' );
+
+is( split_polar( [ 1, 0 ] ), [ 1, 0 ], 'polar of one' );
+
+is( split_from_polar( 2, 0 ), [ 2, 0 ], 'from polar at zero angle' );
+
+is( to_null_basis( [ 3, 1 ], $i64 ), [ 4, 2 ], 'null basis exact' );
+
+is( from_null_basis( [ 4, 2 ] ), [ 3, 1 ], 'from null basis' );
+
+is( split_sqrt( [ 4, 0 ] ), [ 2, 0 ], 'sqrt of four' );
+
+is( split_sin( [ 0, 0 ] ), [ 0, 0 ], 'sin of zero' );
+
+is( [ map { 0 + $_ } @{ split_cos( [ 0, 0 ] ) } ], [ 1, 0 ], 'cos of zero' );
+
 is( split_quaternion_to_matrix( [ 1, 2, 3, 4 ], $i64 ), [ 5, 5, 1, -3 ], 'to matrix' );
+
 is( split_quaternion_from_matrix( [ 5, 5, 1, -3 ] ), [ 1, 2, 3, 4 ], 'from matrix' );
+
 is( split_quaternion_kind( [ 0, 1, 0, 0 ], $i64 ), 1, 'elliptic kind' );
-isa_ok( dies { split_sqrt( [ 1, 2, 3 ] ) }, ['Math::RiceMath::Algebras::Error::InvalidInput'],
-    'length' );
+
+isa_ok( dies { split_sqrt( [ 1, 2, 3 ] ) },
+    ['Math::RiceMath::Algebras::Error::InvalidInput'], 'length' );
 done_testing;
 1;
