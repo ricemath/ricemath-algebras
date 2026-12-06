@@ -6,3 +6,4 @@ All 61 prerequisite regressions pass, including three executable XLL skip cases.
 The full gate has passed prerequisite, fixture, spec and lint checks and is building the Rust tests. I am checking the existing XLL metadata against the Office.js names and help before final XLL validation.
 The Office.js IDs match all four XLL registrations, and XLL help includes their descriptions and units. The pending Wine run starts with no existing target/xll/wine prefix; all core Rust workspace tests have passed so far.
 The gate passed no_std host tests, rustdoc and the microcontroller build. I will run the XLL block directly now to expose Windows-specific failures and measure a fresh Wine prefix before the full gate reaches its retained-prefix run.
+The full gate stopped at Go staticcheck because its default home cache is read-only in this sandbox; rerunning with XDG_CACHE_HOME under target/, without altering gate steps. The focused XLL cross build is running.
