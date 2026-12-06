@@ -23,10 +23,10 @@ sub split_quaternion_to_matrix {
     $type //= scalar_type('f64');
     my ( $real, $elliptic, $hyperbolic, $mixed ) = _quad( 'q', $q, $type );
     my @out;
-    push @out, $type->add( $real, $mixed );
+    push @out, $type->add( $real,     $mixed );
     push @out, $type->add( $elliptic, $hyperbolic );
     push @out, $type->sub_( $hyperbolic, $elliptic );
-    push @out, $type->sub_( $real, $mixed );
+    push @out, $type->sub_( $real,       $mixed );
     return \@out;
 }
 
@@ -36,9 +36,9 @@ sub split_quaternion_from_matrix {
     my ( $a, $b, $c, $d ) = _quad( 'm', $m, $type );
     my $half = $type->constant('half');
     my @out;
-    push @out, $type->mul( $type->add( $a, $d ), $half );
+    push @out, $type->mul( $type->add( $a, $d ),  $half );
     push @out, $type->mul( $type->sub_( $b, $c ), $half );
-    push @out, $type->mul( $type->add( $b, $c ), $half );
+    push @out, $type->mul( $type->add( $b, $c ),  $half );
     push @out, $type->mul( $type->sub_( $a, $d ), $half );
     return \@out;
 }
@@ -47,9 +47,9 @@ sub split_quaternion_kind {
     my ( $q, $type ) = @_;
     $type //= scalar_type('f64');
     my ( undef, $elliptic, $hyperbolic, $mixed ) = _quad( 'q', $q, $type );
-    my $positive = $type->mul( $elliptic, $elliptic );
+    my $positive = $type->mul( $elliptic,   $elliptic );
     my $negative = $type->mul( $hyperbolic, $hyperbolic );
-    my $square   = $type->mul( $mixed, $mixed );
+    my $square   = $type->mul( $mixed,      $mixed );
     my $norm     = $type->sub_( $type->sub_( $positive, $negative ), $square );
     return $norm > 0 ? 1 : $norm < 0 ? -1 : 0;
 }
