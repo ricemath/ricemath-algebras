@@ -1,5 +1,6 @@
 /* Registration and bit-preserving UDF checks on 64-bit Windows. */
 #include "replay.h"
+#include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
