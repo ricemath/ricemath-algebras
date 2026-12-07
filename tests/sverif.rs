@@ -91,6 +91,7 @@ fn fresh<T: Float>(kind: &str) {
             if let Some(name) = error.strip_prefix("InvalidInput:") {
                 invalid_name(&result, name);
             } else {
+                assert_eq!(error, "NoValue");
                 assert!(
                     matches!(result, Err(Error::NoValue { .. })),
                     "{r:?}: {result:?}"
