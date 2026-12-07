@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-06 Python 3.14.4 mpmath 1.4.1 numpy 2.5.5 scipy 1.18.1 sympy 1.14.0
+# generator: tools/sverif/fresh_points.py 2.0 2026-12-06 Python 3.14.4 mpmath 1.4.1 numpy 2.5.5 scipy 1.18.1 sympy 1.14.0
 # |y-o| <= k eps scale; original PLAN scales and k retained; new rows k=16; X: sympy Quaternion or cmath null coordinates; errors name the exact variant/argument; inputs rounded before oracle
 type	function	case	sig	a	b	c	x	y	z	q	m	u	v	p	rho	phi	i	j	error	o	scale	k	route_x
 f64	mul	real_r0	0:	-0.443735	1.35845	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-0.60279181075	0.60279181075	16	-
