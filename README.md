@@ -197,6 +197,6 @@ The specs also cite mpmath, numpy and sympy as generator value sources, with `re
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
 
-PLAN.md records the original release plan, including the old function count and later-language
-list. The current release inventory is the 55-function inventory above; C, wasm, Go, Perl, Python,
-MATLAB and Excel surfaces now exist. PLAN.md remains unchanged under this packet’s scope.
+[PLAN.md](PLAN.md) records the design and historical seed limitations alongside the current
+55-function inventory and existing bindings. [The verification report](docs/sverif/report.md)
+records the remaining audit coverage limitations.

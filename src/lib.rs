@@ -97,7 +97,7 @@ mod tests {
         );
 
         let readme = include_str!("../README.md");
-        assert_eq!(readme.lines().filter(|s| s.starts_with("| `")).count(), 36);
+        assert_eq!(readme.lines().filter(|s| s.starts_with("| `")).count(), 55);
         let report = include_str!("../docs/validation-report.json");
         for entry in report.lines().filter(|s| s.starts_with("  \"")) {
             let name = entry.split('"').nth(1);
