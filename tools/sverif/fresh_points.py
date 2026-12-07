@@ -338,6 +338,16 @@ def domain_points(gf: ModuleType, vf: ModuleType) -> None:
                 )
 
 
+def existing_keys(vf: ModuleType, candidates: list) -> set:
+    """Retain rounded-input novelty against all original fixtures and candidates."""
+    existing = {key(r, vf.ft) for r in candidates}
+    for path in (ROOT / "tests/fixtures").glob("*.tsv"):
+        for line in path.read_text().splitlines():
+            if not line.startswith(("#", "function")):
+                existing.add(key(line.split("\t"), vf.ft))
+    return existing
+
+
 def main() -> None:
     """Write only fresh rows, with bounds inherited from the original generators."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -353,7 +363,9 @@ def main() -> None:
             f"Python {platform.python_version()} mpmath {gf.mpmath.__version__} "
             f"numpy {gf.np.__version__} scipy {gf.scipy.__version__} sympy {gf.sympy.__version__}"
         ),
-        "\t".join(["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "x"]),
+        "\t".join(
+            ["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "route_x"]
+        ),
     ]
     lines.insert(
         1,
@@ -408,11 +420,7 @@ def main() -> None:
                     ]
                 )
         lines.extend(separate(line) for line in select(vf.ft, candidates, dtype))
-        existing = {key(r, vf.ft) for r in candidates}
-        for path in (ROOT / "tests/fixtures").glob("*.tsv"):
-            for line in path.read_text().splitlines():
-                if not line.startswith(("#", "function")):
-                    existing.add(key(line.split("\t"), vf.ft))
+        existing = existing_keys(vf, candidates)
         with gf.mpmath.workdps(90):
             extra = verification_points(gf, dtype)
         for row in extra:

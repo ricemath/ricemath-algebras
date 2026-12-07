@@ -99,7 +99,7 @@ fn fresh<T: Float>(kind: &str) {
             continue;
         }
         let got = result.unwrap_or_else(|e| panic!("{r:?}: {e}"));
-        for source in [&r[table.col("o")], &r[table.col("x")]] {
+        for source in [&r[table.col("o")], &r[table.col("route_x")]] {
             if source == "-" {
                 continue;
             }
