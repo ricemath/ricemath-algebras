@@ -1,6 +1,8 @@
 """Generate fresh audit points from permitted independent repository oracles."""
 
 import argparse
+import cmath
+import platform
 import importlib.util
 import pathlib
 import sys
@@ -104,6 +106,102 @@ def select(cast: type, candidates: list, dtype: str) -> list[str]:
     return lines
 
 
+INPUTS = "a b c x y z q m u v p rho phi i j".split()
+
+
+def input_names(name: str, count: int) -> list[str]:
+    """Name each API argument in its own column, in call order."""
+    if name.startswith("dual_"):
+        return ["x", "p"][:count]
+    special = {"split_from_polar": ["rho", "phi"], "from_null_basis": ["p"],
+               "cross7": ["u", "v"], "split_quaternion_from_matrix": ["m"],
+               "split_quaternion_to_matrix": ["q"], "split_quaternion_kind": ["q"],
+               "powf": ["a", "p"], "basis_product": ["i", "j"]}
+    if name in special:
+        return special[name]
+    if name.startswith("moufang_"):
+        return ["x", "y", "z"]
+    if name.startswith("split_") or name == "to_null_basis":
+        return ["z"]
+    return ["a", "b", "c"][:count]
+
+
+def separate(line: str) -> str:
+    """Replace the packed argument field by individual named input columns."""
+    dtype, name, case, sig, packed, *outputs = line.split("\t")
+    args = packed.split("|") if packed != "-" else []
+    fields = dict(zip(input_names(name, len(args)), args, strict=True))
+    return "\t".join([dtype, name, case, sig, *[fields.get(n, "-") for n in INPUTS], *outputs])
+
+
+def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
+    """Fresh independent quaternion X, split X, subnormal and q-transition values."""
+    vf, mp = gf.Values(dtype), gf.mpmath
+    sf, et = load("gen_split_functions"), load("gen_element_trig")
+    for seed in range(3):
+        a = [mp.mpf(float(vf.ft(t))) for t in (1.375+seed/8, .1875, -.3125, .4375)]
+        b = [mp.mpf(float(vf.ft(t))) for t in (.625, -.375, .125, .25)]
+        q = gf.sympy.Quaternion(*[gf.sympy.Rational(float(t)) for t in a])
+        qb = gf.sympy.Quaternion(*[gf.sympy.Rational(float(t)) for t in b])
+        log = gf.fo.ln_o([-1, -1], a)
+        inverse = gf.inverse_o([-1, -1], a)
+        for name, o, x, args in (
+            ("mul", gf.fo.mul_o([-1, -1], a, b), q*qb, [a, b]),
+            ("norm", [gf.fo.norm_o([-1, -1], a)], q.norm()**2, [a]),
+            ("inverse", inverse, q.inverse(), [a]),
+            ("exp", gf.fo.exp_o([-1, -1], a), q.exp(), [a]),
+            ("ln", log, q.log(), [a]),
+            ("powf", gf.fo.exp_o([-1, -1], [t/2 for t in log]), q.pow(gf.sympy.Rational(1, 2)), [a, [mp.mpf('.5')]]),
+        ):
+            xs = [float(t.evalf(30)) for t in (x.a, x.b, x.c, x.d)] if name != "norm" else [float(x)]
+            if name == "mul":
+                scale, k = gf.absmul([-1, -1], a, b), 16
+            elif name == "norm":
+                scale, k = [sum(t*t for t in a)], 16
+            elif name == "inverse":
+                scale, k = [2*abs(t) for t in o], 16
+            elif name == "exp":
+                scale, k = gf.exp_scale([-1, -1], a, o), 16
+            elif name == "ln":
+                scale, k = [max(1, abs(o[0])), *[abs(t) for t in o[1:]]], 16
+            else:
+                factor = max(abs(t) for t in o)*(1+mp.mpf('.5')*(1+max(abs(t) for t in log)))
+                scale, k = [max(abs(t), factor) for t in o], 16
+            vf.value(gf.Row(name, f"quaternion_x_{seed}", "2:-1,-1", args), o=o, x=xs, scale=scale, k=k)
+    for name in ("split_sqrt", "split_sin", "split_cos"):
+        for a0, b0 in ((2.375, .34375), (3.125, -.28125), (1.625, .21875)):
+            a, b = mp.mpf(a0), mp.mpf(b0)
+            o = sf.stable(name, a, b, mp, mp.mpf)
+            f = getattr(cmath, name.removeprefix("split_"))
+            plus, minus = f(complex(float(a+b))), f(complex(float(a-b)))
+            x = [(plus.real+minus.real)/2, (plus.real-minus.real)/2]
+            vf.value(gf.Row(name, "null_x", "-", [[a,b]]), o=o, x=x, scale=gf.scales_rel(vf,o), k=16)
+    # Rounded inputs define the oracle, especially for f32 cancellation around q=0.
+    tiny = float(gf.np.nextafter(vf.ft(0), vf.ft(1)))
+    for g in ([-1], [0], [1]):
+        for vector in (tiny, float(vf.minpos), .0001, -.0001):
+            a = [mp.mpf(float(vf.ft(.6875))), mp.mpf(float(vf.ft(vector)))]
+            for name in ("exp", "ln", "powf", "sin", "cos", "sinh", "cosh"):
+                args = [a]
+                if name == "exp":
+                    o = gf.fo.exp_o(g, a)
+                    scale = gf.exp_scale(g,a,o)
+                elif name in {"ln", "powf"}:
+                    log = gf.fo.ln_o(g,a)
+                    o = log if name == "ln" else gf.fo.exp_o(g,[t*mp.mpf('1.375') for t in log])
+                    if name == "powf":
+                        args.append([mp.mpf('1.375')])
+                        factor = max(abs(t) for t in o)*(1+mp.mpf('1.375')*(1+max(abs(t) for t in log)))
+                        scale = [max(abs(t),factor) for t in o]
+                    else:
+                        scale = [max(1,abs(o[0])),abs(o[1])]
+                else:
+                    o = et.closed(name,g,a,mp)
+                    scale = [max(1,abs(t)) for t in o]
+                vf.value(gf.Row(name,"regime_subnormal",gf.sig_field(g),args),o=o,scale=scale,k=16)
+    return vf.rows
+
+
 def main() -> None:
     """Write only fresh rows, with bounds inherited from the original generators."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -114,8 +212,9 @@ def main() -> None:
         parser.error("PROVENANCE.md permits upstream documentation and values, not source code")
     gf = load("gen_fixtures")
     lines = [(f"# generator: tools/sverif/fresh_points.py {args.date} "
-             f"mpmath {gf.mpmath.__version__} upstream sympy {gf.sympy.__version__}"),
-             "type\tfunction\tcase\tsig\targs\terror\to\tscale\tk\tx"]
+             f"Python {platform.python_version()} mpmath {gf.mpmath.__version__} "
+             f"numpy {gf.np.__version__} scipy {gf.scipy.__version__} sympy {gf.sympy.__version__}"),
+             "\t".join(["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "x"])]
     for dtype in ("f64", "f32"):
         vf, rnd = gf.Values(dtype), gf.FixtureRandom(927413)
         with gf.mpmath.workdps(90):
@@ -134,7 +233,15 @@ def main() -> None:
             for fn, value in props.items():
                 candidates.append([fn, "new_signature", gf.sig_field(g), "-", "-",
                                    str(int(value)), "1", "16", "-"])
-        lines.extend(select(vf.ft, candidates, dtype))
+        lines.extend(separate(line) for line in select(vf.ft, candidates, dtype))
+        existing = {key(r, vf.ft) for r in candidates if r[4] == "-"}
+        with gf.mpmath.workdps(90):
+            extra = verification_points(gf, dtype)
+        for row in extra:
+            identity = key(row, vf.ft)
+            if identity not in existing:
+                existing.add(identity)
+                lines.append(separate("\t".join([dtype, *row])))
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     destination.write_text("\n".join(lines) + "\n")
 

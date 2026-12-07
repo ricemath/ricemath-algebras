@@ -62,24 +62,45 @@ fn call<T: Float>(name: &str, s: &Signature, a: &[Vec<T>]) -> Result<Vec<T>, Err
         "basis_product" => { let (sign, i) = cd::basis_product( s, a[0][0].to_f64().to_string().parse().unwrap(), a[1][0].to_f64().to_string().parse().unwrap(), )?; Ok(vec![ T::from_f64(f64::from(sign)), T::from_f64(f64::from(u32::try_from(i).unwrap())), ]) },
     }
 }
+fn row_arguments<T: Float>(table: &common::Table, r: &[String]) -> Vec<Vec<T>> {
+    let count = r[4..19].iter().filter(|v| *v != "-").count();
+    let names = if r[1] == "basis_product" {
+        vec!["i", "j"]
+    } else {
+        input_names(&r[1], count)
+    };
+    names
+        .iter()
+        .map(|name| {
+            common::nums(&r[table.col(name)])
+                .into_iter()
+                .map(T::from_f64)
+                .collect()
+        })
+        .collect()
+}
 fn fresh<T: Float>(kind: &str) {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     let mut names = std::collections::BTreeSet::new();
     for r in table.rows.iter().filter(|r| r[0] == kind) {
         names.insert(&r[1]);
         let s = common::sig(&r[3]);
-        let got = call::<T>(&r[1], &s, &common::float_args(&r[4])).unwrap();
-        for source in [&r[6], &r[9]] {
+        let got = call::<T>(&r[1], &s, &row_arguments(&table, r)).unwrap();
+        for source in [&r[table.col("o")], &r[table.col("x")]] {
             if source == "-" {
                 continue;
             }
             let expected = common::nums(source);
             assert_eq!(got.len(), expected.len());
-            for ((v, o), scale) in got.iter().zip(expected).zip(common::nums(&r[7])) {
+            for ((v, o), scale) in got
+                .iter()
+                .zip(expected)
+                .zip(common::nums(&r[table.col("scale")]))
+            {
                 assert!(
                     common::within(
                         (v.to_f64() - o).abs(),
-                        common::num(&r[8]) * common::eps::<T>() * scale
+                        common::num(&r[table.col("k")]) * common::eps::<T>() * scale
                     ),
                     "{kind}: {r:?}: {} expected {o}",
                     v.to_f64()
@@ -192,6 +213,23 @@ fn signatures() -> Vec<Signature> {
     }
     out
 }
+fn basis_sweep(s: &Signature) {
+    let n = s.dim();
+    let g = s.gammas();
+    for i in 0..n {
+        for j in 0..n {
+            let mut a = vec![0; n];
+            let mut b = a.clone();
+            a[i] = 1;
+            b[j] = 1;
+            let expected = reference(g, &a, &b);
+            let (sign, index) = cd::basis_product(s, i, j).unwrap();
+            let mut got = vec![0; n];
+            got[index] = i64::from(sign);
+            assert_eq!(got, expected, "{g:?} {i} {j}");
+        }
+    }
+}
 // Given all signatures through level four and five larger samples, when basis pairs,
 // ten fresh products and identities replay, then exact independent results agree.
 #[test]
@@ -199,19 +237,7 @@ fn signature_sweep() {
     for s in signatures() {
         let n = s.dim();
         let g = s.gammas();
-        for i in 0..n {
-            for j in 0..n {
-                let mut a = vec![0; n];
-                let mut b = a.clone();
-                a[i] = 1;
-                b[j] = 1;
-                let expected = reference(g, &a, &b);
-                let (sign, index) = cd::basis_product(&s, i, j).unwrap();
-                let mut got = vec![0; n];
-                got[index] = i64::from(sign);
-                assert_eq!(got, expected, "{g:?} {i} {j}");
-            }
-        }
+        basis_sweep(&s);
         for seed in 1..=10 {
             let a: Vec<i64> = (0..n)
                 .map(|i| (i64::try_from(i).unwrap() * 7 + seed * 11) % 13 - 6)
@@ -293,6 +319,9 @@ fn invalid_name<T: core::fmt::Debug>(result: &Result<T, Error>, expected: &str) 
     );
 }
 fn input_names(name: &str, count: usize) -> Vec<&str> {
+    if count == 0 {
+        return vec![];
+    }
     if name.starts_with("dual_") {
         return if count == 2 {
             vec!["x", "p"]
@@ -327,7 +356,7 @@ fn special_values<T: Float>() {
             continue;
         }
         let s = common::sig(&r[3]);
-        let args = common::float_args::<T>(&r[4]);
+        let args = row_arguments::<T>(&table, r);
         let names = input_names(&r[1], args.len());
         for (i, arg) in args.iter().enumerate() {
             for j in 0..arg.len() {
