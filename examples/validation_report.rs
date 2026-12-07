@@ -38,27 +38,15 @@ fn exact_call(name: &str, s: &Signature, a: &[Vec<i64>]) -> Result<Vec<i128>, Er
     let x = arg(a, 0);
     let y = arg(a, 1);
     let v = match name {
-        "moufang_left" => common::ternary(
-            s,
-            x,
-            y,
-            arg(a, 2),
-            ricemath_algebras::division::moufang_left,
-        )?,
-        "moufang_right" => common::ternary(
-            s,
-            x,
-            y,
-            arg(a, 2),
-            ricemath_algebras::division::moufang_right,
-        )?,
-        "moufang_middle" => common::ternary(
-            s,
-            x,
-            y,
-            arg(a, 2),
-            ricemath_algebras::division::moufang_middle,
-        )?,
+        "moufang_left" | "moufang_right" | "moufang_middle" => {
+            use ricemath_algebras::division::{moufang_left, moufang_middle, moufang_right};
+            let f = match name {
+                "moufang_left" => moufang_left,
+                "moufang_right" => moufang_right,
+                _ => moufang_middle,
+            };
+            common::ternary(s, x, y, arg(a, 2), f)?
+        }
         "is_zero_divisor_pair" => {
             return ricemath_algebras::matrix::is_zero_divisor_pair(s, x, y).map(common::flag);
         }
