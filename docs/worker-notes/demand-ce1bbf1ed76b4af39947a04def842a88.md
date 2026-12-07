@@ -13,3 +13,4 @@ Why: the workflow cannot run in the factory, so the gate checks its structure of
 - Not changed: docs/python.md line 29 still says the workflow "publishes nothing" (out of scope).
 - 2026-12-07T22:34:42Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python-release.md, docs/worker-notes/demand-ce1bbf1ed76b4af39947a04def842a88.md, tools/check_wheels_workflow.py, tools/gate.sh.
 - 2026-12-07T22:35:42Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python-release.md, docs/worker-notes/demand-ce1bbf1ed76b4af39947a04def842a88.md, tools/check_wheels_workflow.py, tools/gate.sh.
+- 2026-12-07T22:36:42Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python-release.md, docs/worker-notes/demand-ce1bbf1ed76b4af39947a04def842a88.md, tools/check_wheels_workflow.py, tools/gate.sh.
