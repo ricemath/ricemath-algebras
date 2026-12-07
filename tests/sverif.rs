@@ -518,3 +518,182 @@ fn chain_rules_f64() {
 fn chain_rules_f32() {
     chain_rules::<f32>();
 }
+
+fn slice_call<T: Float>(
+    name: &str,
+    s: &Signature,
+    a: &[Vec<T>],
+    out: &mut [T],
+) -> Result<(), Error> {
+    macro_rules! unary { ($module:ident; $($f:ident),*) => {$(if name == stringify!($f) { return $module::$f(s,&a[0],out); })*}; }
+    macro_rules! binary { ($module:ident; $($f:ident),*) => {$(if name == stringify!($f) { return $module::$f(s,&a[0],&a[1],out); })*}; }
+    macro_rules! ternary { ($module:ident; $($f:ident),*) => {$(if name == stringify!($f) { return $module::$f(s,&a[0],&a[1],&a[2],out); })*}; }
+    unary!(cd; conj);
+    unary!(division; inverse);
+    unary!(exp_log; exp,ln,sin,cos,sinh,cosh);
+    unary!(matrix; left_mul_matrix,right_mul_matrix);
+    binary!(cd; mul);
+    binary!(division; div_right,div_left,commutator);
+    ternary!(division; associator,moufang_left,moufang_middle,moufang_right);
+    assert_eq!(name, "powf");
+    exp_log::powf(s, &a[0], a[1][0], out)
+}
+// Given every slice API at REAL and dimension 64, when inputs/outputs are short,
+// oversized, relocated or dirty, then exact argument errors or identical bits result.
+fn slice_contracts<T: Float>() {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    for name in [
+        "mul",
+        "conj",
+        "norm",
+        "inverse",
+        "div_right",
+        "div_left",
+        "commutator",
+        "associator",
+        "moufang_left",
+        "moufang_middle",
+        "moufang_right",
+        "exp",
+        "ln",
+        "powf",
+        "sin",
+        "cos",
+        "sinh",
+        "cosh",
+        "left_mul_matrix",
+        "right_mul_matrix",
+        "is_zero_divisor_pair",
+    ] {
+        let row = table.rows.iter().find(|r| r[1] == name).unwrap();
+        for s in [Signature::REAL, Signature::standard(6).unwrap()] {
+            let mut args = row_arguments::<T>(&table, row);
+            for a in &mut args {
+                *a = vec![T::ZERO; s.dim()];
+                a[0] = T::from_f64(1.375);
+            }
+            if name == "powf" {
+                args[1] = vec![T::from_f64(1.25)];
+            }
+            let expected = call(name, &s, &args).unwrap();
+            for i in 0..args.len() {
+                if name == "powf" && i == 1 {
+                    continue;
+                }
+                for length in [s.dim() - 1, s.dim() + 1] {
+                    let mut changed = args.clone();
+                    changed[i].resize(length, T::ZERO);
+                    invalid_name(&call(name, &s, &changed), input_names(name, args.len())[i]);
+                }
+            }
+            if ["norm", "is_zero_divisor_pair"].contains(&name) {
+                continue;
+            }
+            let size = expected.len();
+            invalid_name(
+                &slice_call(name, &s, &args, &mut vec![T::ZERO; size - 1]),
+                "out",
+            );
+            let mut dirty = vec![T::from_f64(f64::NAN); size + 1];
+            dirty[size] = T::from_f64(7.25);
+            slice_call(name, &s, &args, &mut dirty).unwrap();
+            for (got, want) in dirty.iter().zip(&expected) {
+                assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits());
+            }
+            assert_eq!(dirty[size].to_f64().to_bits(), 7.25_f64.to_bits());
+            let relocated: Vec<Vec<T>> = args
+                .iter()
+                .map(|a| {
+                    let mut v = vec![T::ZERO];
+                    v.extend(a);
+                    v[1..].to_vec()
+                })
+                .collect();
+            let repeated = call(name, &s, &relocated).unwrap();
+            for (got, want) in repeated.iter().zip(expected) {
+                assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits());
+            }
+        }
+    }
+}
+#[test]
+fn slice_contracts_f64() {
+    slice_contracts::<f64>();
+}
+#[test]
+fn slice_contracts_f32() {
+    slice_contracts::<f32>();
+}
+
+// Recompute the five defining polynomial identities from independently doubled basis pairs.
+fn property_reference(s: &Signature) {
+    let n = s.dim();
+    let g = s.gammas();
+    let signs: Vec<Vec<i64>> = (0..n)
+        .map(|i| {
+            (0..n)
+                .map(|j| {
+                    let mut a = vec![0; n];
+                    let mut b = a.clone();
+                    a[i] = 1;
+                    b[j] = 1;
+                    reference(g, &a, &b)[i ^ j]
+                })
+                .collect()
+        })
+        .collect();
+    let assoc = |i: usize, j: usize, k: usize| {
+        signs[i][j] * signs[i ^ j][k] - signs[j][k] * signs[i][j ^ k]
+    };
+    let mut flags = [true; 5];
+    for i in 0..n {
+        for j in 0..n {
+            flags[0] &= signs[i][j] == signs[j][i];
+            for k in 0..n {
+                let a = assoc(i, j, k);
+                flags[1] &= a == 0;
+                flags[2] &= a + assoc(j, i, k) == 0 && a + assoc(i, k, j) == 0;
+                flags[3] &= a + assoc(k, j, i) == 0;
+            }
+        }
+    }
+    let weights: Vec<i64> = (0..n)
+        .map(|i| {
+            g.iter()
+                .enumerate()
+                .filter(|(k, _)| i & (1 << k) != 0)
+                .map(|(_, v)| -i64::from(*v))
+                .product()
+        })
+        .collect();
+    for i in 0..n {
+        for j in 0..n {
+            flags[4] &= weights[i ^ j] * signs[i][j] * signs[i][j] == weights[i] * weights[j];
+            for k in i + 1..n {
+                let l = j ^ i ^ k;
+                if l > j {
+                    flags[4] &= weights[i ^ j] * signs[i][j] * signs[k][l]
+                        + weights[i ^ l] * signs[i][l] * signs[k][j]
+                        == 0;
+                }
+            }
+        }
+    }
+    assert_eq!(
+        flags,
+        [
+            properties::is_commutative(s),
+            properties::is_associative(s),
+            properties::is_alternative(s),
+            properties::is_flexible(s),
+            properties::is_composition(s)
+        ],
+        "{g:?}"
+    );
+}
+#[test]
+fn fresh_property_table() {
+    for s in signatures() {
+        property_reference(&s);
+    }
+}
