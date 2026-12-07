@@ -140,3 +140,78 @@ fn error_variants_display() {
         assert_ne!(as_error.to_string(), "");
     }
 }
+
+// Whole-vector doubling reference, independent of the production basis-sign loop.
+fn reference(g: &[i8], a: &[i64], b: &[i64]) -> Vec<i64> {
+    if g.is_empty() { return vec![a[0] * b[0]]; }
+    let n = a.len() / 2;
+    let (al, ar) = a.split_at(n);
+    let (bl, br) = b.split_at(n);
+    let conjugate = |v: &[i64]| v.iter().enumerate().map(|(i, x)| if i == 0 { *x } else { -*x }).collect::<Vec<_>>();
+    let lower = &g[..g.len()-1];
+    let ac = reference(lower, al, bl);
+    let db = reference(lower, &conjugate(br), ar);
+    let da = reference(lower, br, al);
+    let bc = reference(lower, ar, &conjugate(bl));
+    ac.iter().zip(db).map(|(x,y)| x + i64::from(g[g.len()-1])*y)
+        .chain(da.iter().zip(bc).map(|(x,y)| x+y)).collect()
+}
+fn signatures() -> Vec<Signature> {
+    let mut out = Vec::new();
+    for levels in 0..=4 {
+        for mut code in 0..3_usize.pow(levels) {
+            let mut g = Vec::new();
+            for _ in 0..levels { g.push([-1,0,1][code % 3]); code /= 3; }
+            out.push(Signature::new(&g).unwrap());
+        }
+    }
+    for g in [&[-1,-1,-1,-1,-1][..], &[0,1,-1,0,1], &[-1,-1,-1,-1,-1,-1], &[1,0,-1,1,0,-1], &[0,0,0,0,0,0]] {
+        out.push(Signature::new(g).unwrap());
+    }
+    out
+}
+// Given all signatures through level four and five larger samples, when basis pairs,
+// ten fresh products and identities replay, then exact independent results agree.
+#[test]
+fn signature_sweep() {
+    for s in signatures() {
+        let n = s.dim();
+        let g = s.gammas();
+        for i in 0..n { for j in 0..n {
+            let mut a = vec![0; n]; let mut b = a.clone(); a[i] = 1; b[j] = 1;
+            let expected = reference(g, &a, &b);
+            let (sign, index) = cd::basis_product(&s, i, j).unwrap();
+            let mut got = vec![0; n]; got[index] = i64::from(sign);
+            assert_eq!(got, expected, "{g:?} {i} {j}");
+        }}
+        for seed in 1..=10 {
+            let a: Vec<i64> = (0..n).map(|i| (i64::try_from(i).unwrap()*7+seed*11)%13-6).collect();
+            let b: Vec<i64> = (0..n).map(|i| (i64::try_from(i).unwrap()*11+seed*3)%17-8).collect();
+            let expected = reference(g, &a, &b);
+            let got = common::binary(&s, &a, &b, cd::mul::<i64>).unwrap();
+            assert_eq!(got, expected);
+            let ca = common::unary(&s, &a, n, cd::conj::<i64>).unwrap();
+            assert_eq!(common::unary(&s, &ca, n, cd::conj::<i64>).unwrap(), a);
+            let cb = common::unary(&s, &b, n, cd::conj::<i64>).unwrap();
+            assert_eq!(common::unary(&s, &got, n, cd::conj::<i64>).unwrap(), reference(g, &cb, &ca));
+            let norm: i64 = a.iter().enumerate().map(|(i,x)| {
+                let w: i64 = g.iter().enumerate().filter(|(k,_)| i & (1 << k) != 0).map(|(_,v)| -i64::from(*v)).product(); w*x*x
+            }).sum();
+            assert_eq!(cd::norm(&s, &a).unwrap(), norm);
+            let mut real = vec![0; n]; real[0] = norm;
+            assert_eq!(reference(g, &a, &ca), real);
+            let sum: Vec<_> = a.iter().zip(&b).map(|(x,y)| x+y).collect();
+            let lhs = common::binary(&s, &a, &sum, cd::mul::<i64>).unwrap();
+            let aa = reference(g, &a, &a);
+            assert_eq!(lhs, aa.iter().zip(&expected).map(|(x,y)| x+y).collect::<Vec<_>>());
+            for kind in ["f32", "f64"] {
+                let args: Vec<Vec<f64>> = [&a,&b].iter().map(|v| v.iter().map(|x| f64::from(i32::try_from(*x).unwrap())).collect()).collect();
+                let result = if kind == "f32" {
+                    let rounded: Vec<Vec<f32>> = args.iter().map(|v| v.iter().map(|x| <f32 as Float>::from_f64(*x)).collect()).collect();
+                    call("mul", &s, &rounded).unwrap().into_iter().map(f64::from).collect()
+                } else { call("mul", &s, &args).unwrap() };
+                for (x,y) in result.iter().zip(&expected) { assert_eq!(x.to_bits(), f64::from(i32::try_from(*y).unwrap()).to_bits()); }
+            }
+        }
+    }
+}
