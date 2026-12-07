@@ -495,7 +495,10 @@ struct Nuller {
 }
 impl Nuller {
     fn new(target: usize) -> Self {
-        Self { target, next: core::cell::Cell::new(0) }
+        Self {
+            target,
+            next: core::cell::Cell::new(0),
+        }
     }
     fn hit(&self) -> bool {
         let k = self.next.get();
@@ -534,7 +537,11 @@ const SENTINEL: Outs = Outs {
 };
 
 /// Runs `call` once with no null (to count the pointers), then once per pointer with that one null.
-fn probe(name: &str, pointers: usize, call: impl Fn(&Nuller, &mut Outs, *mut RmAlgebrasErrorDetail) -> i32) {
+fn probe(
+    name: &str,
+    pointers: usize,
+    call: impl Fn(&Nuller, &mut Outs, *mut RmAlgebrasErrorDetail) -> i32,
+) {
     let mut outs = SENTINEL;
     let mut d = detail();
     let counter = Nuller::new(usize::MAX);
@@ -545,7 +552,11 @@ fn probe(name: &str, pointers: usize, call: impl Fn(&Nuller, &mut Outs, *mut RmA
         let mut d = detail();
         let n = Nuller::new(target);
         let code = call(&n, &mut outs, &mut d);
-        assert_eq!(rm_algebras_error_kind(code), RM_ALGEBRAS_NULL_POINTER, "{name}: pointer {target} kind");
+        assert_eq!(
+            rm_algebras_error_kind(code),
+            RM_ALGEBRAS_NULL_POINTER,
+            "{name}: pointer {target} kind"
+        );
         assert_eq!(d.code, code, "{name}: pointer {target} detail code");
         assert_eq!(outs, SENTINEL, "{name}: pointer {target} outputs changed");
     }
@@ -556,13 +567,29 @@ fn d5_4_every_pointer_null_in_turn() {
     let sig: [i8; 2] = [-1, -1];
     let a = [1.0f64; 8];
     macro_rules! unary { ($($f:ident),*) => {$(
-        probe(stringify!($f), 4, |n, o, d| unsafe {
+        probe(stringify!($f), 3, |n, o, d| unsafe {
             $f(n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, n.o(o.f.as_mut_ptr()), 4, d)
         });
     )*}; }
-    unary!(rm_algebras_exp, rm_algebras_ln, rm_algebras_sin, rm_algebras_cos, rm_algebras_sinh, rm_algebras_cosh);
-    probe("rm_algebras_powf", 4, |n, o, d| unsafe {
-        rm_algebras_powf(n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, 2.0, n.o(o.f.as_mut_ptr()), 4, d)
+    unary!(
+        rm_algebras_exp,
+        rm_algebras_ln,
+        rm_algebras_sin,
+        rm_algebras_cos,
+        rm_algebras_sinh,
+        rm_algebras_cosh
+    );
+    probe("rm_algebras_powf", 3, |n, o, d| unsafe {
+        rm_algebras_powf(
+            n.i(sig.as_ptr()),
+            2,
+            n.i(a.as_ptr()),
+            4,
+            2.0,
+            n.o(o.f.as_mut_ptr()),
+            4,
+            d,
+        )
     });
     macro_rules! dual { ($($f:ident),*) => {$(
         probe(stringify!($f), 2, |n, o, d| unsafe {
@@ -570,16 +597,35 @@ fn d5_4_every_pointer_null_in_turn() {
         });
     )*}; }
     dual!(
-        rm_algebras_dual_sin, rm_algebras_dual_cos, rm_algebras_dual_tan, rm_algebras_dual_sinh,
-        rm_algebras_dual_cosh, rm_algebras_dual_tanh, rm_algebras_dual_atan, rm_algebras_dual_sqrt,
-        rm_algebras_dual_asin, rm_algebras_dual_acos, rm_algebras_dual_asinh, rm_algebras_dual_acosh,
-        rm_algebras_dual_atanh, rm_algebras_dual_exp_m1, rm_algebras_dual_ln_1p
+        rm_algebras_dual_sin,
+        rm_algebras_dual_cos,
+        rm_algebras_dual_tan,
+        rm_algebras_dual_sinh,
+        rm_algebras_dual_cosh,
+        rm_algebras_dual_tanh,
+        rm_algebras_dual_atan,
+        rm_algebras_dual_sqrt,
+        rm_algebras_dual_asin,
+        rm_algebras_dual_acos,
+        rm_algebras_dual_asinh,
+        rm_algebras_dual_acosh,
+        rm_algebras_dual_atanh,
+        rm_algebras_dual_exp_m1,
+        rm_algebras_dual_ln_1p
     );
     probe("rm_algebras_dual_powf", 2, |n, o, d| unsafe {
         rm_algebras_dual_powf(n.i(a.as_ptr()), 2, 2.0, n.o(o.f.as_mut_ptr()), 2, d)
     });
-    probe("rm_algebras_basis_product", 4, |n, o, d| unsafe {
-        rm_algebras_basis_product(n.i(sig.as_ptr()), 2, 1, 2, n.o(&mut o.sign), n.o(&mut o.index), d)
+    probe("rm_algebras_basis_product", 3, |n, o, d| unsafe {
+        rm_algebras_basis_product(
+            n.i(sig.as_ptr()),
+            2,
+            1,
+            2,
+            n.o(&mut o.sign),
+            n.o(&mut o.index),
+            d,
+        )
     });
     macro_rules! one { ($($f:ident),*) => {$(
         probe(stringify!($f), 3, |n, o, d| unsafe {
@@ -593,7 +639,9 @@ fn d5_4_every_pointer_null_in_turn() {
         });
     )*}; }
     two!(
-        rm_algebras_cd_mul, rm_algebras_division_div_right, rm_algebras_division_div_left,
+        rm_algebras_cd_mul,
+        rm_algebras_division_div_right,
+        rm_algebras_division_div_left,
         rm_algebras_division_commutator
     );
     macro_rules! three { ($($f:ident),*) => {$(
@@ -605,23 +653,44 @@ fn d5_4_every_pointer_null_in_turn() {
         });
     )*}; }
     three!(
-        rm_algebras_division_associator, rm_algebras_division_moufang_left,
-        rm_algebras_division_moufang_right, rm_algebras_division_moufang_middle
+        rm_algebras_division_associator,
+        rm_algebras_division_moufang_left,
+        rm_algebras_division_moufang_right,
+        rm_algebras_division_moufang_middle
     );
     probe("rm_algebras_cd_norm", 3, |n, o, d| unsafe {
-        rm_algebras_cd_norm(n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, n.o(&mut o.scalar), d)
+        rm_algebras_cd_norm(
+            n.i(sig.as_ptr()),
+            2,
+            n.i(a.as_ptr()),
+            4,
+            n.o(&mut o.scalar),
+            d,
+        )
     });
     probe("rm_algebras_cross7", 3, |n, o, d| unsafe {
         rm_algebras_cross7(n.i(a.as_ptr()), n.i(a.as_ptr()), n.o(o.f.as_mut_ptr()), d)
     });
     probe("rm_algebras_two_term_zero_divisors", 3, |n, o, d| unsafe {
         rm_algebras_two_term_zero_divisors(
-            n.i(sig.as_ptr()), 2, n.o(o.pairs.as_mut_ptr()), 4, n.o(&mut o.count), d,
+            n.i(sig.as_ptr()),
+            2,
+            n.o(o.pairs.as_mut_ptr()),
+            4,
+            n.o(&mut o.count),
+            d,
         )
     });
     probe("rm_algebras_is_zero_divisor_pair", 4, |n, o, d| unsafe {
         rm_algebras_is_zero_divisor_pair(
-            n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, n.i(a.as_ptr()), 4, n.o(&mut o.flag), d,
+            n.i(sig.as_ptr()),
+            2,
+            n.i(a.as_ptr()),
+            4,
+            n.i(a.as_ptr()),
+            4,
+            n.o(&mut o.flag),
+            d,
         )
     });
     probe("rm_algebras_split_from_polar", 1, |n, o, d| unsafe {
