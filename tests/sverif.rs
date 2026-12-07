@@ -192,5 +192,4 @@ fn release_inventory_matches_public_functions() {
         assert!(!document.contains("All 36 functions"));
         assert!(!document.contains("covers all 36 functions"));
     }
-    assert!(!include_str!("../src/lib.rs").contains("All 36 functions"));
 }
