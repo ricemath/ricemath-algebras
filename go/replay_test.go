@@ -93,9 +93,14 @@ type replayReporter interface {
 func replay[T int64 | float32 | float64, R any](t replayReporter, file, name string, epsilon float64, args func(string) [][]T, f func(*Signature, [][]T) ([]R, error), check func([]R, func(string) string, float64, *report) bool) report {
 	table := must(fixture.Read("../tests/fixtures/" + file))
 	if epsilon != 0 {
-		// Fresh oracle points (route O from tools/sverif/fresh_points.py) go through the same call.
-		table = withFresh(table, epsilon == eps[float32]())
+		// Fresh oracle points (route O from tools/sverif/fresh_points.py) go through the same
+		// call; they are checked in a separate pass so the fixture row counts stay unchanged.
+		replayRows(t, "fresh_points.tsv", name, epsilon, withFresh(table, epsilon == eps[float32]()), args, f, check, false)
 	}
+	return replayRows(t, file, name, epsilon, table, args, f, check, true)
+}
+
+func replayRows[T int64 | float32 | float64, R any](t replayReporter, file, name string, epsilon float64, table *fixture.Table, args func(string) [][]T, f func(*Signature, [][]T) ([]R, error), check func([]R, func(string) string, float64, *report) bool, need bool) report {
 	r, failures := report{}, []string{}
 	for _, row := range table.Rows {
 		col := func(n string) string { return row[table.Col(n)] }
@@ -116,7 +121,7 @@ func replay[T int64 | float32 | float64, R any](t replayReporter, file, name str
 			failures = append(failures, fmt.Sprintf("%s %s case=%s sig=%s: got %v error %v expected %s O=%s X=%s", file, name, col("case"), col("sig"), y, e, col("error"), col("o"), col("x")))
 		}
 	}
-	if r.Rows == 0 {
+	if r.Rows == 0 && need {
 		failures = append(failures, "no rows of "+name)
 	}
 	finish(t, file, failures)
@@ -132,7 +137,7 @@ func withFresh(base *fixture.Table, f32 bool) *fixture.Table {
 	if f32 {
 		kind = "f32"
 	}
-	out := &fixture.Table{Columns: base.Columns, Rows: append([][]string{}, base.Rows...)}
+	out := &fixture.Table{Columns: base.Columns}
 	for _, row := range fresh.Rows {
 		if row[c("type")] != kind {
 			continue
