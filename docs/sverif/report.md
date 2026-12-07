@@ -31,7 +31,7 @@ Fresh evidence: 602 rows across 55 functions, with 3–6 inputs per function/typ
 | `D5.3` | yes | C fixed_functions_and_texts, nulls/errors_and_nulls and mutants_1_error_kind tests pass. Null/detail coverage is representative, not each pointer of every export; see F1 for the universal binding error matrix. |
 | `D5.4` | SKIPPED | F1: representative C null/detail tests pass, but this audit did not probe every pointer of every export independently. |
 | `D5.5`, `D5.7`, `D5.9`, `D5.11`, `D5.12`, `D5.13`, `D5.14` | SKIPPED | F1: gate exercises fixture/native replay and binding tests, but this audit adds no fresh D2 binding replay or exhaustive error probes; version/doc-name extraction was not independently completed. C is f64-only, not a missing f32 variant. |
-| `D6.1`, `D6.2`, `D6.3`, `D6.5`, `D6.6` | yes | F3 release-function gaps resolved: `sverif::release_inventory_matches_public_functions` checks all 55 names, runnable examples and explicit Precision/Range/Citation sections against README, guide index and validation JSON. All 64 rustdoc tests pass, including every release function and Float::sqrt. Scalar/Float docs state caller-type arithmetic and scalar domains. No unread locator or promotion claim added. |
+| `D6.1`, `D6.2`, `D6.3`, `D6.5`, `D6.6` | yes | F3 release-function gaps resolved: `sverif::release_inventory_matches_public_functions` checks all 55 names, runnable examples and explicit precision/range/citation contracts against README, guide index and validation JSON. All 64 rustdoc tests pass, including every release function and Float::sqrt. Scalar/Float docs state caller-type arithmetic and scalar domains. No unread locator or promotion claim added. |
 | `D6.8` | no | PLAN.md remains an unchanged historical plan: its original 36-function completeness and later-binding claims are stale. This packet excludes PLAN.md from allowed paths; README and the guide identify the current inventory and existing bindings. |
 | `D6.4`, `D6.7` | SKIPPED | F1: representative docs/specs retain error/range and provenance declarations, but a complete item-by-item comparison of all comments and citation locators was not completed. No locator was added by this audit. |
 | `D7.1`, `D7.2`, `D7.4`, `D7.5` | yes | MANIFEST: 6 files match. Oracle values never call Rust; tests/common reads external references; route-P identities compare independent relations. All 55 have replay at both precisions; no unexplained ignored test added. |
@@ -47,18 +47,6 @@ F4 — B — Validation specificity/conditioning gaps. Proof commands: `rg -n '2
 No C/D/F finding was demonstrated, so no ignored regression is appropriate. `cargo test --offline --test sverif -- --ignored`: zero ignored tests (the requirement that each ignored test fail is vacuous). Focused command output: `test result: ok. 7 passed; 0 failed; 0 ignored; finished in 0.57s`. Ignored-only output: `running 0 tests; test result: ok` (7 filtered out). Workspace doc output: `59 passed; 0 failed`; this includes type/module docs and does not prove an example for every function.
 SVERIF: B 2026-12-06 80394508ab8cbfdc1639eaf5031809017d97a546
 
-Documentation reconciliation evidence (2026-12-06):
-- `tests/sverif.rs::release_inventory_matches_public_functions` passed; the new test failed before the contracts were added.
-- `tests/split_quaternion.rs`: 11 passed, including the strengthened real-element classification test.
-- `tests/sverif.rs`: 8 passed; no ignored test was enabled or introduced.
-- `cargo test --offline --locked -j 2 --doc`: 64 passed; each of the 55 implemented release functions has a runnable example.
-- The report generator replays 1,453 exact rows (1,249 equal O, 204 expected errors), 1,244 f32 rows and 1,255 f64 rows (313 expected errors each). Base fixture values and supplemental tables are unchanged.
-- Non-comment source text was compared with the initial revision and matches exactly.
-F1 and F4 are separate remaining verification findings; this documentation reconciliation does not certify their skipped coverage or alter their tolerances.
+Documentation reconciliation: the inventory regression, 11 split-quaternion tests, 8 verification tests and 64 doctests passed. All 55 functions have runnable examples. The report generator replays unchanged generated tables: 1,453 exact rows, 1,244 f32 rows and 1,255 f64 rows. Non-comment source text matches the initial revision. F1 and F4 remain separate findings.
 
-Current documentation-task gate: `tools/gate.sh` exits 101 at
-`src/lib.rs::tests::version_is_set`, which hardcodes 36 README rows. The README and
-validation JSON now represent all 55 functions; the embedded test needs an authorized update.
-Clippy and the preceding fixture/spec/documentation and language lint checks passed.
-The comments-only src guardrail prevents changing that test in this packet.
-The owner decision is recorded in NEEDS_OWNER.json, together with the PLAN.md scope issue.
+The documentation-task gate exits 101 at `src/lib.rs::tests::version_is_set`: it hardcodes 36 README rows. The comments-only source guardrail prevents updating that test; PLAN.md is also outside the allowed paths. The current inventory contains all 55 functions.

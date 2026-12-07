@@ -56,9 +56,4 @@ The last two also have 26 successful exact rows each. Fixture bounds are `k * ep
 
 [Check algebra properties](check-algebra-properties.md), [compute norms](cayley-dickson-products-and-norms.md), or [compute real powers](algebra-exponentials-logarithms-and-powers.md).
 
-## Additional module functions
-
-The module also provides `moufang_left`, `moufang_right` and `moufang_middle`: checked identity defects, zero in alternative algebras, with the same slice and Scalar ranges as associator.
-
-Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
-See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
+The module also provides `moufang_left`, `moufang_right` and `moufang_middle`: checked identity defects, zero in alternative algebras, with the same slice and Scalar ranges as associator. Caller-type precision and per-item contracts are in the [complete inventory](index.md#complete-module-inventory) and rustdoc.

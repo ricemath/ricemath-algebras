@@ -57,9 +57,4 @@ The null coordinates are `[z0 + z1, z0 - z1]`; recover with the half-sum and hal
 
 [Compute split norms and products](cayley-dickson-products-and-norms.md), [invert non-null elements](algebra-inverses-and-quotients.md), or [compute exponentials and logarithms](algebra-exponentials-logarithms-and-powers.md).
 
-## Additional module functions
-
-The module also provides `split_sqrt` on z0 >= |z1| (including null lines), and `split_sin` and `split_cos` on finite angles. All use fixed two-component arrays.
-
-Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
-See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
+The module also provides `split_sqrt` on z0 >= |z1| (including null lines), and `split_sin` and `split_cos` on finite angles. All use fixed two-component arrays. Caller-type precision and per-item contracts are in the [complete inventory](index.md#complete-module-inventory) and rustdoc.
