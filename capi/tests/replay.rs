@@ -545,13 +545,13 @@ fn probe(
     let mut outs = SENTINEL;
     let mut d = detail();
     let counter = Nuller::new(usize::MAX);
-    call(&counter, &mut outs, &mut d);
+    call(&counter, &mut outs, &raw mut d);
     assert_eq!(counter.count(), pointers, "{name}: pointer count");
     for target in 0..pointers {
         let mut outs = SENTINEL;
         let mut d = detail();
         let n = Nuller::new(target);
-        let code = call(&n, &mut outs, &mut d);
+        let code = call(&n, &mut outs, &raw mut d);
         assert_eq!(
             rm_algebras_error_kind(code),
             RM_ALGEBRAS_NULL_POINTER,
@@ -562,14 +562,21 @@ fn probe(
     }
 }
 
+fn inputs() -> ([i8; 2], [f64; 8]) {
+    ([-1, -1], [1.0; 8])
+}
+
 #[test]
-fn d5_4_every_pointer_null_in_turn() {
-    let sig: [i8; 2] = [-1, -1];
-    let a = [1.0f64; 8];
+fn d5_4_every_pointer_null_in_turn_part1() {
+    let (sig, a) = inputs();
     macro_rules! unary { ($($f:ident),*) => {$(
-        probe(stringify!($f), 3, |n, o, d| unsafe {
+        probe(stringify!($f), 3, |n, o, d| {
+// SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+unsafe {
             $f(n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, n.o(o.f.as_mut_ptr()), 4, d)
-        });
+}
+}
+);
     )*}; }
     unary!(
         rm_algebras_exp,
@@ -579,22 +586,34 @@ fn d5_4_every_pointer_null_in_turn() {
         rm_algebras_sinh,
         rm_algebras_cosh
     );
-    probe("rm_algebras_powf", 3, |n, o, d| unsafe {
-        rm_algebras_powf(
-            n.i(sig.as_ptr()),
-            2,
-            n.i(a.as_ptr()),
-            4,
-            2.0,
-            n.o(o.f.as_mut_ptr()),
-            4,
-            d,
-        )
+    probe("rm_algebras_powf", 3, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe {
+            rm_algebras_powf(
+                n.i(sig.as_ptr()),
+                2,
+                n.i(a.as_ptr()),
+                4,
+                2.0,
+                n.o(o.f.as_mut_ptr()),
+                4,
+                d,
+            )
+        }
     });
+}
+
+#[test]
+fn d5_4_every_pointer_null_in_turn_part2() {
+    let (sig, a) = inputs();
     macro_rules! dual { ($($f:ident),*) => {$(
-        probe(stringify!($f), 2, |n, o, d| unsafe {
+        probe(stringify!($f), 2, |n, o, d| {
+// SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+unsafe {
             $f(n.i(a.as_ptr()), 2, n.o(o.f.as_mut_ptr()), 2, d)
-        });
+}
+}
+);
     )*}; }
     dual!(
         rm_algebras_dual_sin,
@@ -613,30 +632,47 @@ fn d5_4_every_pointer_null_in_turn() {
         rm_algebras_dual_exp_m1,
         rm_algebras_dual_ln_1p
     );
-    probe("rm_algebras_dual_powf", 2, |n, o, d| unsafe {
-        rm_algebras_dual_powf(n.i(a.as_ptr()), 2, 2.0, n.o(o.f.as_mut_ptr()), 2, d)
+    probe("rm_algebras_dual_powf", 2, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe { rm_algebras_dual_powf(n.i(a.as_ptr()), 2, 2.0, n.o(o.f.as_mut_ptr()), 2, d) }
     });
-    probe("rm_algebras_basis_product", 3, |n, o, d| unsafe {
-        rm_algebras_basis_product(
-            n.i(sig.as_ptr()),
-            2,
-            1,
-            2,
-            n.o(&mut o.sign),
-            n.o(&mut o.index),
-            d,
-        )
+    probe("rm_algebras_basis_product", 3, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe {
+            rm_algebras_basis_product(
+                n.i(sig.as_ptr()),
+                2,
+                1,
+                2,
+                n.o(&raw mut o.sign),
+                n.o(&raw mut o.index),
+                d,
+            )
+        }
     });
+}
+
+#[test]
+fn d5_4_every_pointer_null_in_turn_part3() {
+    let (sig, a) = inputs();
     macro_rules! one { ($($f:ident),*) => {$(
-        probe(stringify!($f), 3, |n, o, d| unsafe {
+        probe(stringify!($f), 3, |n, o, d| {
+// SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+unsafe {
             $f(n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, n.o(o.f.as_mut_ptr()), 4, d)
-        });
+}
+}
+);
     )*}; }
     one!(rm_algebras_cd_conj, rm_algebras_division_inverse);
     macro_rules! two { ($($f:ident),*) => {$(
-        probe(stringify!($f), 4, |n, o, d| unsafe {
+        probe(stringify!($f), 4, |n, o, d| {
+// SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+unsafe {
             $f(n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, n.i(a.as_ptr()), 4, n.o(o.f.as_mut_ptr()), 4, d)
-        });
+}
+}
+);
     )*}; }
     two!(
         rm_algebras_cd_mul,
@@ -644,13 +680,22 @@ fn d5_4_every_pointer_null_in_turn() {
         rm_algebras_division_div_left,
         rm_algebras_division_commutator
     );
+}
+
+#[test]
+fn d5_4_every_pointer_null_in_turn_part4() {
+    let (sig, a) = inputs();
     macro_rules! three { ($($f:ident),*) => {$(
-        probe(stringify!($f), 5, |n, o, d| unsafe {
+        probe(stringify!($f), 5, |n, o, d| {
+// SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+unsafe {
             $f(
                 n.i(sig.as_ptr()), 2, n.i(a.as_ptr()), 4, n.i(a.as_ptr()), 4, n.i(a.as_ptr()), 4,
                 n.o(o.f.as_mut_ptr()), 4, d,
             )
-        });
+}
+}
+);
     )*}; }
     three!(
         rm_algebras_division_associator,
@@ -658,45 +703,62 @@ fn d5_4_every_pointer_null_in_turn() {
         rm_algebras_division_moufang_right,
         rm_algebras_division_moufang_middle
     );
-    probe("rm_algebras_cd_norm", 3, |n, o, d| unsafe {
-        rm_algebras_cd_norm(
-            n.i(sig.as_ptr()),
-            2,
-            n.i(a.as_ptr()),
-            4,
-            n.o(&mut o.scalar),
-            d,
-        )
+}
+
+#[test]
+fn d5_4_every_pointer_null_in_turn_part5() {
+    let (sig, a) = inputs();
+    probe("rm_algebras_cd_norm", 3, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe {
+            rm_algebras_cd_norm(
+                n.i(sig.as_ptr()),
+                2,
+                n.i(a.as_ptr()),
+                4,
+                n.o(&raw mut o.scalar),
+                d,
+            )
+        }
     });
-    probe("rm_algebras_cross7", 3, |n, o, d| unsafe {
-        rm_algebras_cross7(n.i(a.as_ptr()), n.i(a.as_ptr()), n.o(o.f.as_mut_ptr()), d)
+    probe("rm_algebras_cross7", 3, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe { rm_algebras_cross7(n.i(a.as_ptr()), n.i(a.as_ptr()), n.o(o.f.as_mut_ptr()), d) }
     });
-    probe("rm_algebras_two_term_zero_divisors", 3, |n, o, d| unsafe {
-        rm_algebras_two_term_zero_divisors(
-            n.i(sig.as_ptr()),
-            2,
-            n.o(o.pairs.as_mut_ptr()),
-            4,
-            n.o(&mut o.count),
-            d,
-        )
+    probe("rm_algebras_two_term_zero_divisors", 3, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe {
+            rm_algebras_two_term_zero_divisors(
+                n.i(sig.as_ptr()),
+                2,
+                n.o(o.pairs.as_mut_ptr()),
+                4,
+                n.o(&raw mut o.count),
+                d,
+            )
+        }
     });
-    probe("rm_algebras_is_zero_divisor_pair", 4, |n, o, d| unsafe {
-        rm_algebras_is_zero_divisor_pair(
-            n.i(sig.as_ptr()),
-            2,
-            n.i(a.as_ptr()),
-            4,
-            n.i(a.as_ptr()),
-            4,
-            n.o(&mut o.flag),
-            d,
-        )
+    probe("rm_algebras_is_zero_divisor_pair", 4, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe {
+            rm_algebras_is_zero_divisor_pair(
+                n.i(sig.as_ptr()),
+                2,
+                n.i(a.as_ptr()),
+                4,
+                n.i(a.as_ptr()),
+                4,
+                n.o(&raw mut o.flag),
+                d,
+            )
+        }
     });
-    probe("rm_algebras_split_from_polar", 1, |n, o, d| unsafe {
-        rm_algebras_split_from_polar(1.0, 0.5, n.o(o.f.as_mut_ptr()), d)
+    probe("rm_algebras_split_from_polar", 1, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe { rm_algebras_split_from_polar(1.0, 0.5, n.o(o.f.as_mut_ptr()), d) }
     });
-    probe("rm_algebras_split_quaternion_kind", 2, |n, o, d| unsafe {
-        rm_algebras_split_quaternion_kind(n.i(a.as_ptr()), n.o(&mut o.sign), d)
+    probe("rm_algebras_split_quaternion_kind", 2, |n, o, d| {
+        // SAFETY: a null pointer is rejected before any read; every other pointer is valid for the length passed.
+        unsafe { rm_algebras_split_quaternion_kind(n.i(a.as_ptr()), n.o(&raw mut o.sign), d) }
     });
 }
