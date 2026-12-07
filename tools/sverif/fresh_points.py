@@ -1,8 +1,10 @@
 """Generate fresh audit points from permitted independent repository oracles."""
 
 import argparse
+import cmath
 import importlib.util
 import pathlib
+import platform
 import sys
 from collections import Counter
 from types import ModuleType
@@ -23,16 +25,26 @@ def load(name: str) -> ModuleType:
 
 def key(row: list[str], cast: type) -> tuple:
     """Compare input tuples after rounding, including signature and argument boundaries."""
-    args = tuple(tuple(float(cast(v)) for v in a.split(";"))
-                 for a in row[3].split("|")) if row[3] != "-" else ()
+    args = (
+        tuple(tuple(float(cast(v)) for v in a.split(";")) for a in row[3].split("|"))
+        if row[3] != "-"
+        else ()
+    )
     return row[0], row[2], args
 
 
 def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
     """Draw new inputs for the modules added after the original oracle."""
-    di, et, sf, mf, zd = (load(n) for n in ("gen_dual_inverse", "gen_element_trig",
-                                          "gen_split_functions", "gen_moufang",
-                                          "gen_zero_divisors"))
+    di, et, sf, mf, zd = (
+        load(n)
+        for n in (
+            "gen_dual_inverse",
+            "gen_element_trig",
+            "gen_split_functions",
+            "gen_moufang",
+            "gen_zero_divisors",
+        )
+    )
     vf = gf.Values(dtype)
     mp = gf.mpmath
     rnd = gf.FixtureRandom(927413)
@@ -42,44 +54,72 @@ def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
             av = a + vf.ft(1) if fn == "acosh" else a
             o, x = di.oracle(fn, mp.mpf(float(av)), mp.mpf(float(b)))
             name = {"expm1": "exp_m1", "log1p": "ln_1p"}.get(fn, fn)
-            vf.value(gf.Row("dual_" + name, str(index), "-", [[av, b]]),
-                     o=o, x=x, scale=gf.scales_rel(vf, o), k=16)
+            vf.value(
+                gf.Row("dual_" + name, str(index), "-", [[av, b]]),
+                o=o,
+                x=x,
+                scale=gf.scales_rel(vf, o),
+                k=16,
+            )
         for g in ([-1], [0], [1]):
             v = [mp.mpf(float(a)), mp.mpf(float(b))]
             for fn in ("sin", "cos", "sinh", "cosh"):
                 o = et.closed(fn, g, v, mp)
-                vf.value(gf.Row(fn, str(index), gf.sig_field(g), [[a, b]]),
-                         o=o, x=et.reference(fn, g, v), scale=[max(1, abs(t)) for t in o], k=16)
+                vf.value(
+                    gf.Row(fn, str(index), gf.sig_field(g), [[a, b]]),
+                    o=o,
+                    x=et.reference(fn, g, v),
+                    scale=[max(1, abs(t)) for t in o],
+                    k=16,
+                )
         for fn in ("split_sqrt", "split_sin", "split_cos"):
             av = vf.ft(3) + a if fn == "split_sqrt" else a
             o = sf.stable(fn, mp.mpf(float(av)), mp.mpf(float(b)), mp, mp.mpf)
-            vf.value(gf.Row(fn, str(index), "-", [[av, b]]), o=o,
-                     scale=gf.scales_rel(vf, o), k=16)
+            vf.value(gf.Row(fn, str(index), "-", [[av, b]]), o=o, scale=gf.scales_rel(vf, o), k=16)
         g = [-1, -1, -1]
         vectors = [[rnd.randrange(-4, 5) for _ in range(8)] for _ in range(3)]
         for fn, o in mf.defects(mf.mul_o, g, *vectors).items():
-            vf.value(gf.Row(fn, str(index), gf.sig_field(g), vectors),
-                     o=o, scale=[max(1, abs(t)) for t in o], k=64)
+            vf.value(
+                gf.Row(fn, str(index), gf.sig_field(g), vectors),
+                o=o,
+                scale=[max(1, abs(t)) for t in o],
+                k=64,
+            )
         g = [rnd.choice([-1, 0, 1]) for _ in range(2)]
         a0, b0 = [[rnd.randrange(-3, 4) for _ in range(4)] for _ in range(2)]
-        for fn, o in (("left_mul_matrix", gf.fo.left_matrix(g, a0)),
-                      ("right_mul_matrix", gf.fo.right_matrix(g, a0))):
-            vf.value(gf.Row(fn, str(index), gf.sig_field(g), [a0]),
-                     o=o, scale=[max(1, abs(t)) for t in o], k=16)
+        for fn, o in (
+            ("left_mul_matrix", gf.fo.left_matrix(g, a0)),
+            ("right_mul_matrix", gf.fo.right_matrix(g, a0)),
+        ):
+            vf.value(
+                gf.Row(fn, str(index), gf.sig_field(g), [a0]),
+                o=o,
+                scale=[max(1, abs(t)) for t in o],
+                k=16,
+            )
         u, v = [[rnd.randrange(-3, 4) for _ in range(7)] for _ in range(2)]
         o = gf.fo.cross7(u, v)
-        vf.value(gf.Row("cross7", str(index), "-", [u, v]),
-                 o=o, scale=[max(1, abs(t)) for t in o], k=16)
+        vf.value(
+            gf.Row("cross7", str(index), "-", [u, v]), o=o, scale=[max(1, abs(t)) for t in o], k=16
+        )
         product = zd.vector_product(tuple(g), a0, b0)
-        vf.value(gf.Row("is_zero_divisor_pair", str(index), gf.sig_field(g), [a0, b0]),
-                 o=[int(any(a0) and any(b0) and not any(product))], scale=[1], k=16)
+        vf.value(
+            gf.Row("is_zero_divisor_pair", str(index), gf.sig_field(g), [a0, b0]),
+            o=[int(any(a0) and any(b0) and not any(product))],
+            scale=[1],
+            k=16,
+        )
         n = 1 << len(g)
         units = [[int(i == j) for i in range(n)] for j in range(n)]
         table_o = [[zd.vector_product(tuple(g), a, b) for b in units] for a in units]
         table_x = [[zd.basis_sign(tuple(g), i, j) for j in range(n)] for i in range(n)]
         count = len(zd.search(tuple(g), table_o, table_x))
-        vf.value(gf.Row("two_term_zero_divisors", str(index), gf.sig_field(g), []),
-                 o=[count], scale=[max(1, count)], k=16)
+        vf.value(
+            gf.Row("two_term_zero_divisors", str(index), gf.sig_field(g), []),
+            o=[count],
+            scale=[max(1, count)],
+            k=16,
+        )
     return vf.rows
 
 
@@ -104,6 +144,304 @@ def select(cast: type, candidates: list, dtype: str) -> list[str]:
     return lines
 
 
+INPUTS = ["a", "b", "c", "x", "y", "z", "q", "m", "u", "v", "p", "rho", "phi", "i", "j"]
+
+
+def input_names(name: str, count: int) -> list[str]:
+    """Name each API argument in its own column, in call order."""
+    if name.startswith("dual_"):
+        return ["x", "p"][:count]
+    special = {
+        "split_from_polar": ["rho", "phi"],
+        "from_null_basis": ["p"],
+        "cross7": ["u", "v"],
+        "split_quaternion_from_matrix": ["m"],
+        "split_quaternion_to_matrix": ["q"],
+        "split_quaternion_kind": ["q"],
+        "powf": ["a", "p"],
+        "basis_product": ["i", "j"],
+    }
+    if name in special:
+        return special[name]
+    if name.startswith("moufang_"):
+        return ["x", "y", "z"]
+    if name.startswith("split_") or name == "to_null_basis":
+        return ["z"]
+    return ["a", "b", "c"][:count]
+
+
+def separate(line: str) -> str:
+    """Replace the packed argument field by individual named input columns."""
+    dtype, name, case, sig, packed, *outputs = line.split("\t")
+    args = packed.split("|") if packed != "-" else []
+    fields = dict(zip(input_names(name, len(args)), args, strict=True))
+    return "\t".join([dtype, name, case, sig, *[fields.get(n, "-") for n in INPUTS], *outputs])
+
+
+def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
+    """Fresh independent quaternion X, split X, subnormal and q-transition values."""
+    vf, mp = gf.Values(dtype), gf.mpmath
+    for seed in range(3):
+        a = [mp.mpf(float(vf.ft(t))) for t in (1.375 + seed / 8, 0.1875, -0.3125, 0.4375)]
+        b = [mp.mpf(float(vf.ft(t))) for t in (0.625, -0.375, 0.125, 0.25)]
+        q = gf.sympy.Quaternion(*[gf.sympy.Rational(float(t)) for t in a])
+        qb = gf.sympy.Quaternion(*[gf.sympy.Rational(float(t)) for t in b])
+        log = gf.fo.ln_o([-1, -1], a)
+        inverse = gf.inverse_o([-1, -1], a)
+        for name, o, x, args in (
+            ("mul", gf.fo.mul_o([-1, -1], a, b), q * qb, [a, b]),
+            ("norm", [gf.fo.norm_o([-1, -1], a)], q.norm() ** 2, [a]),
+            ("inverse", inverse, q.inverse(), [a]),
+            ("exp", gf.fo.exp_o([-1, -1], a), q.exp(), [a]),
+            ("ln", log, q.log(), [a]),
+            (
+                "powf",
+                gf.fo.exp_o([-1, -1], [t / 2 for t in log]),
+                (q.log() * gf.sympy.Rational(1, 2)).exp(),
+                [a, [mp.mpf(".5")]],
+            ),
+        ):
+            xs = (
+                [float(t.evalf(30)) for t in (x.a, x.b, x.c, x.d)] if name != "norm" else [float(x)]
+            )
+            if name == "mul":
+                scale, k = gf.absmul([-1, -1], a, b), 16
+            elif name == "norm":
+                scale, k = [sum(t * t for t in a)], 16
+            elif name == "inverse":
+                scale, k = [2 * abs(t) for t in o], 16
+            elif name == "exp":
+                scale, k = gf.exp_scale([-1, -1], a, o), 16
+            elif name == "ln":
+                scale, k = [max(1, abs(o[0])), *[abs(t) for t in o[1:]]], 16
+            else:
+                factor = max(abs(t) for t in o) * (
+                    1 + mp.mpf(".5") * (1 + max(abs(t) for t in log))
+                )
+                scale, k = [max(abs(t), factor) for t in o], 16
+            vf.value(
+                gf.Row(name, f"quaternion_x_{seed}", "2:-1,-1", args), o=o, x=xs, scale=scale, k=k
+            )
+    split_x(gf, vf)
+    regime_points(gf, vf)
+    domain_points(gf, vf)
+    mixed_transition_points(gf, vf)
+    real_boundary_points(gf, vf)
+    return vf.rows
+
+
+def split_x(gf: ModuleType, vf: ModuleType) -> None:
+    """Compare stable split functions with scalar cmath null-coordinate values."""
+    mp, sf = gf.mpmath, load("gen_split_functions")
+    for name in ("split_sqrt", "split_sin", "split_cos"):
+        for a0, b0 in ((2.375, 0.34375), (3.125, -0.28125), (1.625, 0.21875)):
+            a, b = mp.mpf(a0), mp.mpf(b0)
+            o = sf.stable(name, a, b, mp, mp.mpf)
+            f = getattr(cmath, name.removeprefix("split_"))
+            plus, minus = f(complex(float(a + b))), f(complex(float(a - b)))
+            x = [(plus.real + minus.real) / 2, (plus.real - minus.real) / 2]
+            vf.value(
+                gf.Row(name, "null_x", "-", [[a, b]]), o=o, x=x, scale=gf.scales_rel(vf, o), k=16
+            )
+
+
+def regime_points(gf: ModuleType, vf: ModuleType) -> None:
+    """Evaluate rounded-input subnormal and near-zero vector regimes independently."""
+    mp, et = gf.mpmath, load("gen_element_trig")
+    # Rounded inputs define the oracle, especially for f32 cancellation around q=0.
+    tiny = float(gf.np.nextafter(vf.ft(0), vf.ft(1)))
+    for g in ([-1], [0], [1]):
+        for vector in (tiny, float(vf.minpos), 0.0001, -0.0001):
+            a = [mp.mpf(float(vf.ft(0.6875))), mp.mpf(float(vf.ft(vector)))]
+            for name in ("exp", "ln", "powf", "sin", "cos", "sinh", "cosh"):
+                args = [a]
+                if name == "exp":
+                    o = gf.fo.exp_o(g, a)
+                    scale = gf.exp_scale(g, a, o)
+                elif name in {"ln", "powf"}:
+                    log = gf.fo.ln_o(g, a)
+                    o = log if name == "ln" else gf.fo.exp_o(g, [t * mp.mpf("1.375") for t in log])
+                    if name == "powf":
+                        args.append([mp.mpf("1.375")])
+                        factor = max(abs(t) for t in o) * (
+                            1 + mp.mpf("1.375") * (1 + max(abs(t) for t in log))
+                        )
+                        scale = [max(abs(t), factor) for t in o]
+                    else:
+                        scale = [max(1, abs(o[0])), abs(o[1])]
+                else:
+                    o = et.closed(name, g, a, mp)
+                    scale = [max(1, abs(t)) for t in o]
+                vf.value(
+                    gf.Row(name, "regime_subnormal", gf.sig_field(g), args), o=o, scale=scale, k=16
+                )
+
+
+def mixed_transition_points(gf: ModuleType, vf: ModuleType) -> None:
+    """Approach a nonzero null vector from both q regimes at the same signature."""
+    mp, np = gf.mpmath, gf.np
+    et = load("gen_element_trig")
+    g = [-1, 1]
+    for second in (
+        vf.ft(0.375),
+        np.nextafter(vf.ft(0.375), vf.ft(0)),
+        np.nextafter(vf.ft(0.375), vf.ft(1)),
+    ):
+        a = [mp.mpf(float(vf.ft(t))) for t in (1.6875, 0.375, second, 0)]
+        for name in ("exp", "ln", "powf", "sin", "cos", "sinh", "cosh"):
+            args = [a]
+            if name == "exp":
+                o = gf.fo.exp_o(g, a)
+                scale = gf.exp_scale(g, a, o)
+            elif name in {"ln", "powf"}:
+                log = gf.fo.ln_o(g, a)
+                o = log if name == "ln" else gf.fo.exp_o(g, [t * mp.mpf("1.375") for t in log])
+                if name == "powf":
+                    args.append([mp.mpf("1.375")])
+                    factor = max(abs(t) for t in o) * (
+                        1 + mp.mpf("1.375") * (1 + max(abs(t) for t in log))
+                    )
+                    scale = [max(abs(t), factor) for t in o]
+                else:
+                    scale = [max(1, abs(o[0])), *[abs(t) for t in o[1:]]]
+            else:
+                o = et.closed(name, g, a, mp)
+                scale = [max(1, abs(t)) for t in o]
+            vf.value(
+                gf.Row(name, "mixed_q_transition", gf.sig_field(g), args), o=o, scale=scale, k=16
+            )
+
+
+def domain_points(gf: ModuleType, vf: ModuleType) -> None:
+    """Probe exact domain ends, adjacent representable values, and finite extremes."""
+    mp, np = gf.mpmath, gf.np
+    tiny = float(np.nextafter(vf.ft(0), vf.ft(1)))
+    functions = {
+        "sin": mp.sin,
+        "cos": mp.cos,
+        "tan": mp.tan,
+        "sinh": mp.sinh,
+        "cosh": mp.cosh,
+        "tanh": mp.tanh,
+        "atan": mp.atan,
+        "sqrt": mp.sqrt,
+        "asin": mp.asin,
+        "acos": mp.acos,
+        "asinh": mp.asinh,
+        "acosh": mp.acosh,
+        "atanh": mp.atanh,
+        "exp_m1": mp.expm1,
+        "ln_1p": mp.log1p,
+    }
+    for name, function in functions.items():
+        endpoints = {
+            "sqrt": [0],
+            "asin": [-1, 1],
+            "acos": [-1, 1],
+            "acosh": [1],
+            "atanh": [-1, 1],
+            "ln_1p": [-1],
+        }.get(name, [])
+        values = [0, -0.375, tiny, vf.minpos, vf.max]
+        for end in endpoints:
+            values.extend(
+                [
+                    end,
+                    float(np.nextafter(vf.ft(end), vf.ft(-np.inf))),
+                    float(np.nextafter(vf.ft(end), vf.ft(np.inf))),
+                ]
+            )
+        for value in values:
+            a, b = mp.mpf(float(vf.ft(value))), mp.mpf(".8125")
+            args = [[a, b]]
+            outside = (
+                (name == "sqrt" and a <= 0)
+                or (name in {"asin", "acos", "atanh"} and abs(a) >= 1)
+                or (name == "acosh" and a <= 1)
+                or (name == "ln_1p" and a <= -1)
+            )
+            if outside or (name in {"sinh", "cosh", "exp_m1"} and a > 10000):
+                vf.error("dual_" + name, "domain_end", "-", args, "NoValue")
+                continue
+            o = [function(a), mp.diff(function, a, addprec=1200) * b]
+            if any(not mp.isfinite(t) or abs(t) > vf.max for t in o):
+                vf.error("dual_" + name, "domain_end", "-", args, "NoValue")
+            else:
+                vf.value(
+                    gf.Row("dual_" + name, "domain_end", "-", args),
+                    o=o,
+                    scale=gf.scales_rel(vf, o),
+                    k=16,
+                )
+
+
+def real_boundary_points(gf: ModuleType, vf: ModuleType) -> None:
+    """Independent scalar references and exact domain/overflow variants at finite ends."""
+    mp, np = gf.mpmath, gf.np
+    tiny = float(np.nextafter(vf.ft(0), vf.ft(1)))
+    for raw in (0, -0.375, tiny, vf.minpos, vf.max):
+        a = mp.mpf(float(vf.ft(raw)))
+        for name in (
+            "mul",
+            "conj",
+            "norm",
+            "inverse",
+            "exp",
+            "ln",
+            "powf",
+            "sin",
+            "cos",
+            "sinh",
+            "cosh",
+        ):
+            args = [[a], [mp.mpf(1)]] if name == "mul" else [[a]]
+            if name == "powf":
+                args.append([mp.mpf("1.375")])
+            outside = (
+                (name in {"ln", "powf"} and a <= 0)
+                or (name == "inverse" and (a == 0 or abs(1 / a) > vf.max))
+                or (name in {"exp", "sinh", "cosh"} and a > mp.log(float(vf.max)))
+            )
+            if outside:
+                vf.error(name, "real_boundary", "0:", args, "NoValue")
+                continue
+            functions = {
+                "mul": lambda t: t,
+                "conj": lambda t: t,
+                "norm": lambda t: t * t,
+                "inverse": lambda t: 1 / t,
+                "exp": mp.exp,
+                "ln": mp.log,
+                "powf": lambda t: t ** mp.mpf("1.375"),
+                "sin": mp.sin,
+                "cos": mp.cos,
+                "sinh": mp.sinh,
+                "cosh": mp.cosh,
+            }
+            o = [functions[name](a)]
+            if any(abs(t) > vf.max for t in o):
+                vf.error(name, "real_boundary", "0:", args, "NoValue")
+                continue
+            scale = gf.exp_scale([], [a], o) if name == "exp" else gf.scales_rel(vf, o)
+            if name == "ln":
+                scale = [max(1, abs(o[0]))]
+            if name == "powf":
+                scale = [abs(o[0]) * (1 + mp.mpf("1.375") * (1 + abs(mp.log(a))))]
+            if name == "inverse":
+                scale = [2 * abs(o[0])]
+            vf.value(gf.Row(name, "real_boundary", "0:", args), o=o, scale=scale, k=16)
+
+
+def existing_keys(vf: ModuleType, candidates: list) -> set:
+    """Retain rounded-input novelty against all original fixtures and candidates."""
+    existing = {key(r, vf.ft) for r in candidates}
+    for path in (ROOT / "tests/fixtures").glob("*.tsv"):
+        for line in path.read_text().splitlines():
+            if not line.startswith(("#", "function")):
+                existing.add(key(line.split("\t"), vf.ft))
+    return existing
+
+
 def main() -> None:
     """Write only fresh rows, with bounds inherited from the original generators."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -113,28 +451,77 @@ def main() -> None:
     if args.upstream_src is not None:
         parser.error("PROVENANCE.md permits upstream documentation and values, not source code")
     gf = load("gen_fixtures")
-    lines = [(f"# generator: tools/sverif/fresh_points.py {args.date} "
-             f"mpmath {gf.mpmath.__version__} upstream sympy {gf.sympy.__version__}"),
-             "type\tfunction\tcase\tsig\targs\terror\to\tscale\tk\tx"]
+    lines = [
+        (
+            f"# generator: tools/sverif/fresh_points.py 2.0 {args.date} "
+            f"Python {platform.python_version()} mpmath {gf.mpmath.__version__} "
+            f"numpy {gf.np.__version__} scipy {gf.scipy.__version__} sympy {gf.sympy.__version__}"
+        ),
+        "\t".join(
+            ["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "route_x"]
+        ),
+    ]
+    lines.insert(
+        1,
+        "# |y-o| <= k eps scale; original PLAN scales and k retained; "
+        "new rows k=16; X: sympy Quaternion or cmath null coordinates; "
+        "errors name the exact variant/argument; inputs rounded before oracle",
+    )
     for dtype in ("f64", "f32"):
         vf, rnd = gf.Values(dtype), gf.FixtureRandom(927413)
         with gf.mpmath.workdps(90):
-            for build in (gf.float_core, gf.float_division, gf.float_exp_log,
-                          gf.float_split, gf.float_split_quaternion, gf.float_dual):
+            for build in (
+                gf.float_core,
+                gf.float_division,
+                gf.float_exp_log,
+                gf.float_split,
+                gf.float_split_quaternion,
+                gf.float_dual,
+            ):
                 build(vf, rnd)
             extra = supplements(gf, dtype)
         candidates = vf.rows + extra
         for i, j in ((1, 2), (2, 3), (3, 1)):
             sign, index = gf.fo.basis_product_o([0, 1, -1, 0, 1], i, j)
-            candidates.append(["basis_product", "new", "5:0,1,-1,0,1", f"{i}|{j}", "-",
-                               f"{sign};{index}", "1;1", "16", "-"])
+            candidates.append(
+                [
+                    "basis_product",
+                    "new",
+                    "5:0,1,-1,0,1",
+                    f"{i}|{j}",
+                    "-",
+                    f"{sign};{index}",
+                    "1;1",
+                    "16",
+                    "-",
+                ]
+            )
         # Property inputs differ by signature only; retain signatures absent from fixtures below.
         for g in ([0, 1, -1, 0, 1], [1, 0, 1, -1, 0], [0, -1, 0, 1, -1]):
             props = gf.fo.props_o(g)
             for fn, value in props.items():
-                candidates.append([fn, "new_signature", gf.sig_field(g), "-", "-",
-                                   str(int(value)), "1", "16", "-"])
-        lines.extend(select(vf.ft, candidates, dtype))
+                candidates.append(
+                    [
+                        fn,
+                        "new_signature",
+                        gf.sig_field(g),
+                        "-",
+                        "-",
+                        str(int(value)),
+                        "1",
+                        "16",
+                        "-",
+                    ]
+                )
+        lines.extend(separate(line) for line in select(vf.ft, candidates, dtype))
+        existing = existing_keys(vf, candidates)
+        with gf.mpmath.workdps(90):
+            extra = verification_points(gf, dtype)
+        for row in extra:
+            identity = key(row, vf.ft)
+            if identity not in existing:
+                existing.add(identity)
+                lines.append(separate("\t".join([dtype, *row])))
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     destination.write_text("\n".join(lines) + "\n")
 
