@@ -7,7 +7,7 @@ A pure-Perl port is in `perl/` (no compiler or non-core runtime dependency); see
 
 ## Status: 0.1.0 ready for the owner's publish
 
-All 36 functions are implemented and re-exported at the crate root and through their modules.
+All 55 functions are implemented through their modules; 36 also have crate-root re-exports.
 The release dry run checks the package contents and the offline gate. Nothing is published;
 `publish = false` remains set. See the [owner checklist](docs/release-checklist-0.1.md).
 
@@ -53,7 +53,8 @@ Its runnable copy is `readme_block_1` in [tests/doc_examples.rs](tests/doc_examp
 
 ## Find a function
 
-Every free function re-exported by [src/lib.rs](src/lib.rs) appears below.
+All 55 public free functions appear below. The original 36 also have crate-root re-exports;
+use module paths for the additions listed after the measured table.
 All coefficients and algebraic results are dimensionless (unit `1`); angles use radians (`rad`).
 `sig` selects the algebra. An element has `n = sig.dim()` coefficients in basis order, starting with its real coefficient.
 Functions that take `out` write there and return `Result<(), Error>`; other numeric functions return `Result<value, Error>`.
@@ -112,6 +113,30 @@ Dual functions return `[f(a), b f'(a)]`; their real domains also apply (tan excl
 | `split_quaternion_to_matrix` | Real matrix entries (1) Row-major; preserves products and maps norm to determinant. | Split-quaternion `q` (1); i64, f32, f64; 4 coefficients | 15 | 0.000 / 16 | 0.911 / 16 |
 | `to_null_basis` | Idempotent coordinates `[z_0+z_1, z_0-z_1]` (1) Products are component-wise in this basis. | Split-complex `z` (1); i64, f32, f64; 2 coefficients | 8 | 0.000 / 16 | 0.000 / 16 |
 
+The following module APIs extend the original measured table. Use the named module path.
+
+| Function | Result and method | Inputs and range | Exact | f64 | f32 |
+|---|---|---|---:|---:|---:|
+| `moufang_left` | Left Moufang identity defect (1); `division` module | finite n-component Scalar slices | 10 | — | — |
+| `moufang_right` | Right Moufang identity defect (1); `division` module | finite n-component Scalar slices | 10 | — | — |
+| `moufang_middle` | Middle Moufang identity defect (1); `division` module | finite n-component Scalar slices | 10 | — | — |
+| `dual_asin` | Inverse sine and forward derivative; abs(a) < 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 1.000 / 16 | 0.261 / 16 |
+| `dual_acos` | Inverse cosine and forward derivative; abs(a) < 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 1.000 / 16 | 0.810 / 16 |
+| `dual_asinh` | Inverse hyperbolic sine and derivative; finite a (1); `dual` module | finite [a,b], Float; domain at left | — | 0.745 / 16 | 0.280 / 16 |
+| `dual_acosh` | Inverse hyperbolic cosine and derivative; a > 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 0.866 / 16 | 0.342 / 16 |
+| `dual_atanh` | Inverse hyperbolic tangent and derivative; abs(a) < 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 1.000 / 16 | 0.250 / 16 |
+| `dual_exp_m1` | Exponential minus one and derivative; finite a (1); `dual` module | finite [a,b], Float; domain at left | — | 0.970 / 16 | 0.640 / 16 |
+| `dual_ln_1p` | Logarithm of one plus input and derivative; a > -1 (1); `dual` module | finite [a,b], Float; domain at left | — | 0.800 / 16 | 0.250 / 16 |
+| `sin` | Element sine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 0.250 / 16 | 0.223 / 16 |
+| `cos` | Element cosine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 0.916 / 16 | 0.534 / 16 |
+| `sinh` | Element hyperbolic sine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 0.250 / 16 | 0.109 / 16 |
+| `cosh` | Element hyperbolic cosine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 1.000 / 16 | 0.295 / 16 |
+| `split_sqrt` | Principal split square root; z0 >= abs(z1) (1); `split_complex` module | finite two-component Float array | — | 0.943 / 16 | 0.564 / 16 |
+| `split_sin` | Split sine via circular addition formula (1); `split_complex` module | finite two-component Float array | — | 0.763 / 16 | 0.675 / 16 |
+| `split_cos` | Split cosine via circular addition formula (1); `split_complex` module | finite two-component Float array | — | 0.909 / 16 | 0.993 / 16 |
+| `two_term_zero_divisors` | Total ordered two-term basis pairs; writes available slots (1); `matrix` module | valid signature; finite n-component Scalar operands (predicate) or caller pair capacity (search) | 18 | — | — |
+| `is_zero_divisor_pair` | Whether nonzero operands have ordered product zero (1); `matrix` module | valid signature; finite n-component Scalar operands (predicate) or caller pair capacity (search) | 6 | — | — |
+
 ## Handle errors and choose coefficient types
 
 `Signature` supports up to `MAX_LEVELS = 6` doublings (`MAX_DIM = 64`), with each gamma in `{-1, 0, 1}`.
@@ -127,6 +152,12 @@ Checked arithmetic can reject an overflowing intermediate even if a rearranged e
 Do not rely on output contents after an error.
 
 `Scalar` supports checked `i64`, `f32` and `f64`. `Float` supports `f32` and `f64` for division, elementary functions and conversions that require halves.
+Computations use the caller type, including the `libm` f32 entry points. `ln` converts
+`core::f64::consts::LN_2` to the caller type before multiplying; `powf` inherits this step.
+No current formula identifies published f64 approximation coefficients that require promoted
+evaluation. Promotion is required only for a formula that explicitly identifies such coefficients,
+not for every elementary function. See each item’s Precision, Range and Citation sections.
+
 Choose float precision with typed inputs such as `[0.0_f32; 2]` or `[0.0_f64; 2]`.
 Dual arrays store `[a, b]`: the result is `[f(a), b f'(a)]`; use `b = 1` for the derivative itself.
 Element slices must contain exactly `sig.dim()` coefficients. Output slices must hold at least that many values, or `n*n` for multiplication matrices.
@@ -137,9 +168,11 @@ The crate allocates nothing, forbids unsafe code, and uses `libm` through `Float
 
 ## Check accuracy and validation
 
-[The validation report](docs/validation-report.json) covers all 36 functions: 1,387 exact rows (1,195 equal O values, 192 expected errors), 971 f32 rows and 982 f64 rows (242 expected errors each).
+[The validation report](docs/validation-report.json) covers all 55 functions. It replays 1,453 exact rows (1,249 equal O, 204 expected errors),
+1,244 f32 rows and 1,255 f64 rows (313 expected errors each). The original 36 account for: 1,387 exact rows (1,195 equal O values, 192 expected errors), 971 f32 rows and 982 f64 rows (242 expected errors each).
 Route O uses exact rational doubling and mpmath closed forms at 60 digits; 70 exact rows also carry route X values from sympy or Python complex/cmath where supported.
-Route S uses independent basis rules, identities and 90-digit methods; route P tests algebraic identities in Rust. The report does not count S or P checks, and its float X row counts are zero.
+Route S uses independent basis rules, identities and 90-digit methods; route P tests algebraic identities in Rust. The report does not count S or P checks, and the original float X row counts are zero. Supplemental tables in `tests/data/` provide
+additional exact and float rows for the 19 additions; the report replays these as well.
 Float components must satisfy `abs(result - O) <= k * epsilon * scale`; per-row scales and factors come from the fixtures and [PLAN.md](PLAN.md). Reported worst errors are 1.279 (f32) and 1.898 (f64) in units of `epsilon * scale`, not fractions of the allowed bound or universal relative-error guarantees.
 These are fixture measurements. See [examples/validation_report.rs](examples/validation_report.rs) for replay details, including the documented minimum-integer matrix fixture exception. [tools/gate.sh](tools/gate.sh) checks the report, tests both feature modes, and builds rustdoc.
 
@@ -163,3 +196,7 @@ The specs also cite mpmath, numpy and sympy as generator value sources, with `re
 [PROVENANCE.md](PROVENANCE.md) records permitted sources and their use; scipy supplies version metadata only.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
+
+[PLAN.md](PLAN.md) records the design and historical seed limitations alongside the current
+55-function inventory and existing bindings. [The verification report](docs/sverif/report.md)
+records the remaining audit coverage limitations.

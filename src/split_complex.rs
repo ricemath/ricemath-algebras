@@ -4,7 +4,7 @@
 //! Status: implemented. Row `SPLIT-COMPLEX-POLAR-AND-NULL-BASIS` writes this module and its test file
 //! `tests/split_complex.rs`, and sets `status: implemented` in `spec/split_complex.yaml`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
+//! Functions (signatures preserved; the spec file holds the formula, the
 //! citations and the routes):
 //!
 //! ```text
@@ -41,6 +41,7 @@ use crate::{Float, Scalar, Signature};
 
 /// Returns `[rho, phi]` such that `z = rho (cosh(phi) + j sinh(phi))`.
 ///
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Convert `[z_0, z_1]` to hyperbolic polar coordinates in the right sector
@@ -90,6 +91,7 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 
 /// Returns `[rho * cosh(phi), rho * sinh(phi)]` in the split-complex basis.
 ///
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Reconstruct split-complex coefficients from a finite radius `rho >= 0` and
@@ -133,6 +135,7 @@ pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
 
 /// Returns `[z_0 + z_1, z_0 - z_1]`, the coefficients in the null basis.
 ///
+/// **Precision:** Checked sums and differences in the caller type (`i64`, `f32` or `f64`); no libm calls or promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Convert `[z_0, z_1]` to coefficients of `(1 + j) / 2` and `(1 - j) / 2`;
@@ -170,6 +173,7 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
 
 /// Returns `[(p_0 + p_1) / 2, (p_0 - p_1) / 2]` from null-basis coefficients.
 ///
+/// **Precision:** Sums and differences, then multiplication by one half in the caller float type; no libm calls or promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Convert finite coefficients of `(1 + j) / 2` and `(1 - j) / 2` back to
@@ -209,6 +213,7 @@ pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error> {
 }
 
 /// Returns the principal split-complex square root, including the null lines.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use finite coefficients with `z_0 >= |z_1|`. The null-basis roots are
 /// nonnegative; factored sums avoid squaring large or tiny coefficients.
@@ -243,6 +248,7 @@ pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 }
 
 /// Returns the split-complex sine.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// For finite angles in radians, return `[sin(z_0) cos(z_1), cos(z_0) sin(z_1)]` in the basis `1, j`.
 /// # Errors
@@ -265,6 +271,7 @@ pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 }
 
 /// Returns the split-complex cosine.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// For finite angles in radians, return `[cos(z_0) cos(z_1), -sin(z_0) sin(z_1)]` in the basis `1, j`.
 /// # Errors

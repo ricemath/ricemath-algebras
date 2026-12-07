@@ -1,4 +1,4 @@
-//! Deterministic validation of all root exports against the generated fixture rows.
+//! Deterministic validation of all 55 public functions against the generated fixture rows.
 #[expect(
     dead_code,
     clippy::panic,
@@ -38,6 +38,30 @@ fn exact_call(name: &str, s: &Signature, a: &[Vec<i64>]) -> Result<Vec<i128>, Er
     let x = arg(a, 0);
     let y = arg(a, 1);
     let v = match name {
+        "moufang_left" | "moufang_right" | "moufang_middle" => {
+            use ricemath_algebras::division::{moufang_left, moufang_middle, moufang_right};
+            let f = match name {
+                "moufang_left" => moufang_left,
+                "moufang_right" => moufang_right,
+                _ => moufang_middle,
+            };
+            common::ternary(s, x, y, arg(a, 2), f)?
+        }
+        "is_zero_divisor_pair" => {
+            return ricemath_algebras::matrix::is_zero_divisor_pair(s, x, y).map(common::flag);
+        }
+        "two_term_zero_divisors" => {
+            let mut out = [[0; 6]; 4];
+            let count = ricemath_algebras::matrix::two_term_zero_divisors(s, &mut out);
+            let mut values = vec![i128::try_from(count).unwrap_or_default()];
+            values.extend(
+                out.iter()
+                    .take(count.min(4))
+                    .flatten()
+                    .map(|&v| i128::from(v)),
+            );
+            return Ok(values);
+        }
         "is_commutative" => return Ok(common::flag(is_commutative(s))),
         "is_associative" => return Ok(common::flag(is_associative(s))),
         "is_alternative" => return Ok(common::flag(is_alternative(s))),
@@ -107,7 +131,18 @@ fn left_matrix(s: &Signature, a: &[i64]) -> Result<Vec<i64>, Error> {
 fn float_call<T: Float>(name: &str, s: &Signature, a: &[Vec<T>]) -> Result<Vec<T>, Error> {
     let x = arg(a, 0);
     let y = arg(a, 1);
+    macro_rules! array {
+        ($module:ident; $($function:ident),*) => {$(if name == stringify!($function) {
+            return ricemath_algebras::$module::$function(&common::arr(x)).map(|v| v.to_vec());
+        })*};
+    }
+    array!(dual; dual_asin, dual_acos, dual_asinh, dual_acosh, dual_atanh, dual_exp_m1, dual_ln_1p);
+    array!(split_complex; split_sqrt, split_sin, split_cos);
     Ok(match name {
+        "sin" => common::unary(s, x, s.dim(), ricemath_algebras::exp_log::sin)?,
+        "cos" => common::unary(s, x, s.dim(), ricemath_algebras::exp_log::cos)?,
+        "sinh" => common::unary(s, x, s.dim(), ricemath_algebras::exp_log::sinh)?,
+        "cosh" => common::unary(s, x, s.dim(), ricemath_algebras::exp_log::cosh)?,
         "mul" => common::binary(s, x, y, mul)?,
         "conj" => common::unary(s, x, s.dim(), conj)?,
         "norm" => vec![norm(s, x)?],
@@ -169,8 +204,8 @@ fn error_ok<V>(want: &str, got: &Result<V, Error>) -> bool {
     }
 }
 
-fn exact_report(reports: &mut Reports, failures: &mut Vec<String>) {
-    let t = common::Table::read_file("exact.tsv");
+fn exact_report(file: &str, reports: &mut Reports, failures: &mut Vec<String>) {
+    let t = common::Table::read_file(file);
     for row in &t.rows {
         let field = |key| row.get(t.col(key)).map_or("", String::as_str);
         let name = field("function");
@@ -209,8 +244,12 @@ fn exact_report(reports: &mut Reports, failures: &mut Vec<String>) {
     }
 }
 
-fn float_report<T: Float>(kind: &'static str, reports: &mut Reports, failures: &mut Vec<String>) {
-    let t = common::Table::read::<T>();
+fn float_report<T: Float>(
+    t: &common::Table,
+    kind: &'static str,
+    reports: &mut Reports,
+    failures: &mut Vec<String>,
+) {
     for row in &t.rows {
         let field = |key| row.get(t.col(key)).map_or("", String::as_str);
         let name = field("function");
@@ -220,11 +259,14 @@ fn float_report<T: Float>(kind: &'static str, reports: &mut Reports, failures: &
             .entry(kind)
             .or_default();
         r.rows += 1;
-        let got = float_call::<T>(
-            name,
-            &common::sig(field("sig")),
-            &common::float_args(field("args")),
-        );
+        let sig = common::sig(field("sig"));
+        let args = common::float_args(field("args"));
+        let got = if field("case") == "out" && name == "sin" {
+            let mut out = [T::ZERO; 1];
+            ricemath_algebras::exp_log::sin(&sig, arg(&args, 0), &mut out).map(|()| out.to_vec())
+        } else {
+            float_call::<T>(name, &sig, &args)
+        };
         let ok = if field("error") != "-" {
             r.error_rows += 1;
             error_ok(field("error"), &got)
@@ -269,14 +311,54 @@ fn float_report<T: Float>(kind: &'static str, reports: &mut Reports, failures: &
     }
 }
 
+fn float_reports<T: Float>(
+    kind: &'static str,
+    reports: &mut Reports,
+    failures: &mut Vec<String>,
+) -> io::Result<()> {
+    for stem in [
+        "values",
+        "../data/dual_inverse",
+        "../data/element_trig",
+        "../data/split_functions",
+    ] {
+        let suffix = if kind == "f32" { "_f32" } else { "" };
+        let file = format!("{stem}{suffix}.tsv");
+        let text = std::fs::read_to_string(format!("tests/fixtures/{file}"))?;
+        // The dual inverse table has a commented header; every supplemental row
+        // otherwise shares the float fixture column order.
+        let rows = text
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+            .map(|line| line.split('\t').map(str::to_owned).collect())
+            .collect();
+        let table = common::Table {
+            name: file,
+            columns: "function case sig args error o scale k x"
+                .split_whitespace()
+                .map(str::to_owned)
+                .collect(),
+            rows,
+        };
+        float_report::<T>(&table, kind, reports, failures);
+    }
+    Ok(())
+}
+
 fn run() -> io::Result<bool> {
     let mut reports = Reports::new();
     let mut failures = Vec::new();
-    exact_report(&mut reports, &mut failures);
-    float_report::<f32>("f32", &mut reports, &mut failures);
-    float_report::<f64>("f64", &mut reports, &mut failures);
-    if reports.len() != 36 {
-        failures.push(format!("expected 36 functions, found {}", reports.len()));
+    for file in [
+        "exact.tsv",
+        "../data/moufang.tsv",
+        "../data/zero_divisors.tsv",
+    ] {
+        exact_report(file, &mut reports, &mut failures);
+    }
+    float_reports::<f32>("f32", &mut reports, &mut failures)?;
+    float_reports::<f64>("f64", &mut reports, &mut failures)?;
+    if reports.len() != 55 {
+        failures.push(format!("expected 55 functions, found {}", reports.len()));
     }
     let mut out = io::BufWriter::new(io::stdout().lock());
     writeln!(out, "{{")?;

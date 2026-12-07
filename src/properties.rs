@@ -4,7 +4,7 @@
 //! Status: implemented. Row `ALGEBRA-PROPERTIES` writes this module and its test file
 //! `tests/properties.rs`, and sets `status: implemented` in `spec/properties.yaml`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
+//! Functions (signatures preserved; the spec file holds the formula, the
 //! citations and the routes):
 //!
 //! ```text
@@ -52,6 +52,7 @@ fn associator(sig: &Signature, i: usize, j: usize, k: usize) -> i32 {
 
 /// Whether `x y = y x` for all elements of the algebra of `sig`.
 ///
+/// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Decide whether factors may be swapped for every element, rather than checking
@@ -85,6 +86,7 @@ pub fn is_commutative(sig: &Signature) -> bool {
 
 /// Whether `(x y) z = x (y z)` for all elements of the algebra of `sig`.
 ///
+/// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Decide whether products may be regrouped for every element. Accepts every
@@ -120,6 +122,7 @@ pub fn is_associative(sig: &Signature) -> bool {
 
 /// Whether `(x x) y = x (x y)` and `y (x x) = (y x) x` for all elements of `sig`.
 ///
+/// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Check both repeated-factor associativity identities for the whole algebra.
@@ -157,6 +160,7 @@ pub fn is_alternative(sig: &Signature) -> bool {
 
 /// Whether `(x y) x = x (y x)` for all elements of the algebra of `sig`.
 ///
+/// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Check the repeated outer-factor identity for every element. Accepts every
@@ -191,6 +195,7 @@ pub fn is_flexible(sig: &Signature) -> bool {
 
 /// Whether `N(x y) = N(x) N(y)` for all elements of the algebra of `sig`.
 ///
+/// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Check multiplicativity of the quadratic norm for the whole algebra. Accepts
