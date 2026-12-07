@@ -149,7 +149,7 @@ def test_the_pyproject_builds_with_maturin() -> None:
 
 
 def test_the_workflow_builds_and_publishes_only_by_oidc() -> None:
-    """Given wheels.yml, then maturin-action builds the five platforms; publish is OIDC, no secret."""
+    """Given wheels.yml, then maturin builds five platforms; publish uses OIDC, no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     verify("PyO3/maturin-action@" in text)
     lowered = text.lower()
