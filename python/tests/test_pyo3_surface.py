@@ -64,11 +64,22 @@ def candidates(name: str, parameter: str) -> list[object]:
 def outcome(function: Callable[..., object], arguments: list[object]) -> tuple[object, ...]:
     """Return the result or the exception of a call, with the outputs that it wrote."""
     copies = [list(a) if isinstance(a, list) else a for a in arguments]
+    errors = (
+        ctypes_layer.AlgebrasError,
+        build().AlgebrasError,
+        ArithmeticError,
+        AttributeError,
+        BufferError,
+        LookupError,
+        OSError,
+        RuntimeError,
+        ValueError,
+    )
     try:
         result = function(*copies)
     except TypeError:
         return ("TypeError",)
-    except Exception as error:  # noqa: BLE001 (the test compares every exception)
+    except errors as error:
         return ("error", type(error).__name__, error.args, sorted(vars(error).items()))
     return ("ok", repr(result), repr(copies))
 
