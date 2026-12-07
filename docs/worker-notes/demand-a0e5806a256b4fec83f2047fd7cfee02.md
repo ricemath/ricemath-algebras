@@ -15,3 +15,4 @@ Second gate reached Go static analysis with writable caches and has not repeated
 Writable caches resolved the blocker: Go static analysis reports zero issues. Gate is running Go race/benchmark and cross-build checks before Perl and native binding replays.
 Go race tests and one-pass benchmarks passed; cross-platform Go builds are running. No implementation, signature, fixture or tolerance changes were needed.
 Go cross-platform builds passed. The gate is checking Perl syntax, POD, lint and tests next; all documentation-scope checks remain green.
+Perl syntax/POD, perlcritic and perltidy checks passed. Perl test files are passing; waiting for the remaining C/WebAssembly/Python/MATLAB/Excel gate steps.
