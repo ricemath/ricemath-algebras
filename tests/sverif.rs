@@ -143,30 +143,51 @@ fn error_variants_display() {
 
 // Whole-vector doubling reference, independent of the production basis-sign loop.
 fn reference(g: &[i8], a: &[i64], b: &[i64]) -> Vec<i64> {
-    if a.iter().all(|x| *x == 0) || b.iter().all(|x| *x == 0) { return vec![0; a.len()]; }
-    if g.is_empty() { return vec![a[0] * b[0]]; }
+    if a.iter().all(|x| *x == 0) || b.iter().all(|x| *x == 0) {
+        return vec![0; a.len()];
+    }
+    if g.is_empty() {
+        return vec![a[0] * b[0]];
+    }
     let n = a.len() / 2;
     let (al, ar) = a.split_at(n);
     let (bl, br) = b.split_at(n);
-    let conjugate = |v: &[i64]| v.iter().enumerate().map(|(i, x)| if i == 0 { *x } else { -*x }).collect::<Vec<_>>();
-    let lower = &g[..g.len()-1];
+    let conjugate = |v: &[i64]| {
+        v.iter()
+            .enumerate()
+            .map(|(i, x)| if i == 0 { *x } else { -*x })
+            .collect::<Vec<_>>()
+    };
+    let lower = &g[..g.len() - 1];
     let ac = reference(lower, al, bl);
     let db = reference(lower, &conjugate(br), ar);
     let da = reference(lower, br, al);
     let bc = reference(lower, ar, &conjugate(bl));
-    ac.iter().zip(db).map(|(x,y)| x + i64::from(g[g.len()-1])*y)
-        .chain(da.iter().zip(bc).map(|(x,y)| x+y)).collect()
+    ac.iter()
+        .zip(db)
+        .map(|(x, y)| x + i64::from(g[g.len() - 1]) * y)
+        .chain(da.iter().zip(bc).map(|(x, y)| x + y))
+        .collect()
 }
 fn signatures() -> Vec<Signature> {
     let mut out = Vec::new();
     for levels in 0..=4 {
         for mut code in 0..3_usize.pow(levels) {
             let mut g = Vec::new();
-            for _ in 0..levels { g.push([-1,0,1][code % 3]); code /= 3; }
+            for _ in 0..levels {
+                g.push([-1, 0, 1][code % 3]);
+                code /= 3;
+            }
             out.push(Signature::new(&g).unwrap());
         }
     }
-    for g in [&[-1,-1,-1,-1,-1][..], &[0,1,-1,0,1], &[-1,-1,-1,-1,-1,-1], &[1,0,-1,1,0,-1], &[0,0,0,0,0,0]] {
+    for g in [
+        &[-1, -1, -1, -1, -1][..],
+        &[0, 1, -1, 0, 1],
+        &[-1, -1, -1, -1, -1, -1],
+        &[1, 0, -1, 1, 0, -1],
+        &[0, 0, 0, 0, 0, 0],
+    ] {
         out.push(Signature::new(g).unwrap());
     }
     out
@@ -178,50 +199,107 @@ fn signature_sweep() {
     for s in signatures() {
         let n = s.dim();
         let g = s.gammas();
-        for i in 0..n { for j in 0..n {
-            let mut a = vec![0; n]; let mut b = a.clone(); a[i] = 1; b[j] = 1;
-            let expected = reference(g, &a, &b);
-            let (sign, index) = cd::basis_product(&s, i, j).unwrap();
-            let mut got = vec![0; n]; got[index] = i64::from(sign);
-            assert_eq!(got, expected, "{g:?} {i} {j}");
-        }}
+        for i in 0..n {
+            for j in 0..n {
+                let mut a = vec![0; n];
+                let mut b = a.clone();
+                a[i] = 1;
+                b[j] = 1;
+                let expected = reference(g, &a, &b);
+                let (sign, index) = cd::basis_product(&s, i, j).unwrap();
+                let mut got = vec![0; n];
+                got[index] = i64::from(sign);
+                assert_eq!(got, expected, "{g:?} {i} {j}");
+            }
+        }
         for seed in 1..=10 {
-            let a: Vec<i64> = (0..n).map(|i| (i64::try_from(i).unwrap()*7+seed*11)%13-6).collect();
-            let b: Vec<i64> = (0..n).map(|i| (i64::try_from(i).unwrap()*11+seed*3)%17-8).collect();
+            let a: Vec<i64> = (0..n)
+                .map(|i| (i64::try_from(i).unwrap() * 7 + seed * 11) % 13 - 6)
+                .collect();
+            let b: Vec<i64> = (0..n)
+                .map(|i| (i64::try_from(i).unwrap() * 11 + seed * 3) % 17 - 8)
+                .collect();
             let expected = reference(g, &a, &b);
             let got = common::binary(&s, &a, &b, cd::mul::<i64>).unwrap();
             assert_eq!(got, expected);
             let ca = common::unary(&s, &a, n, cd::conj::<i64>).unwrap();
             assert_eq!(common::unary(&s, &ca, n, cd::conj::<i64>).unwrap(), a);
             let cb = common::unary(&s, &b, n, cd::conj::<i64>).unwrap();
-            assert_eq!(common::unary(&s, &got, n, cd::conj::<i64>).unwrap(), reference(g, &cb, &ca));
-            let norm: i64 = a.iter().enumerate().map(|(i,x)| {
-                let w: i64 = g.iter().enumerate().filter(|(k,_)| i & (1 << k) != 0).map(|(_,v)| -i64::from(*v)).product(); w*x*x
-            }).sum();
+            assert_eq!(
+                common::unary(&s, &got, n, cd::conj::<i64>).unwrap(),
+                reference(g, &cb, &ca)
+            );
+            let norm: i64 = a
+                .iter()
+                .enumerate()
+                .map(|(i, x)| {
+                    let w: i64 = g
+                        .iter()
+                        .enumerate()
+                        .filter(|(k, _)| i & (1 << k) != 0)
+                        .map(|(_, v)| -i64::from(*v))
+                        .product();
+                    w * x * x
+                })
+                .sum();
             assert_eq!(cd::norm(&s, &a).unwrap(), norm);
-            let mut real = vec![0; n]; real[0] = norm;
+            let mut real = vec![0; n];
+            real[0] = norm;
             assert_eq!(reference(g, &a, &ca), real);
-            let sum: Vec<_> = a.iter().zip(&b).map(|(x,y)| x+y).collect();
+            let sum: Vec<_> = a.iter().zip(&b).map(|(x, y)| x + y).collect();
             let lhs = common::binary(&s, &a, &sum, cd::mul::<i64>).unwrap();
             let aa = reference(g, &a, &a);
-            assert_eq!(lhs, aa.iter().zip(&expected).map(|(x,y)| x+y).collect::<Vec<_>>());
+            assert_eq!(
+                lhs,
+                aa.iter()
+                    .zip(&expected)
+                    .map(|(x, y)| x + y)
+                    .collect::<Vec<_>>()
+            );
             for kind in ["f32", "f64"] {
-                let args: Vec<Vec<f64>> = [&a,&b].iter().map(|v| v.iter().map(|x| f64::from(i32::try_from(*x).unwrap())).collect()).collect();
+                let args: Vec<Vec<f64>> = [&a, &b]
+                    .iter()
+                    .map(|v| {
+                        v.iter()
+                            .map(|x| f64::from(i32::try_from(*x).unwrap()))
+                            .collect()
+                    })
+                    .collect();
                 let result = if kind == "f32" {
-                    let rounded: Vec<Vec<f32>> = args.iter().map(|v| v.iter().map(|x| <f32 as Float>::from_f64(*x)).collect()).collect();
-                    call("mul", &s, &rounded).unwrap().into_iter().map(f64::from).collect()
-                } else { call("mul", &s, &args).unwrap() };
-                for (x,y) in result.iter().zip(&expected) { assert_eq!(x.to_bits(), f64::from(i32::try_from(*y).unwrap()).to_bits()); }
+                    let rounded: Vec<Vec<f32>> = args
+                        .iter()
+                        .map(|v| v.iter().map(|x| <f32 as Float>::from_f64(*x)).collect())
+                        .collect();
+                    call("mul", &s, &rounded)
+                        .unwrap()
+                        .into_iter()
+                        .map(f64::from)
+                        .collect()
+                } else {
+                    call("mul", &s, &args).unwrap()
+                };
+                for (x, y) in result.iter().zip(&expected) {
+                    assert_eq!(x.to_bits(), f64::from(i32::try_from(*y).unwrap()).to_bits());
+                }
             }
         }
     }
 }
 
 fn invalid_name<T: core::fmt::Debug>(result: &Result<T, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if *name == expected), "expected InvalidInput:{expected}: {result:?}");
+    assert!(
+        matches!(result, Err(Error::InvalidInput { name, .. }) if *name == expected),
+        "expected InvalidInput:{expected}: {result:?}"
+    );
 }
 fn input_names(name: &str, count: usize) -> Vec<&str> {
-    if name.starts_with("dual_") { return if count == 2 { vec!["x", "p"] } else { vec!["x"] }; }
+    if name.starts_with("dual_") {
+        return if count == 2 {
+            vec!["x", "p"]
+        } else {
+            vec!["x"]
+        };
+    }
     match name {
         "split_from_polar" => vec!["rho", "phi"],
         "from_null_basis" => vec!["p"],
@@ -239,69 +317,115 @@ fn input_names(name: &str, count: usize) -> Vec<&str> {
 fn special_values<T: Float>() {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     let mut seen = std::collections::BTreeSet::new();
-    let kind = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
+    let kind = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
     for r in table.rows.iter().filter(|r| r[0] == kind) {
-        if !seen.insert(&r[1]) || r[1] == "basis_product" { continue; }
+        if !seen.insert(&r[1]) || r[1] == "basis_product" {
+            continue;
+        }
         let s = common::sig(&r[3]);
         let args = common::float_args::<T>(&r[4]);
         let names = input_names(&r[1], args.len());
         for (i, arg) in args.iter().enumerate() {
             for j in 0..arg.len() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                    let mut changed = args.clone(); changed[i][j] = T::from_f64(bad);
+                    let mut changed = args.clone();
+                    changed[i][j] = T::from_f64(bad);
                     invalid_name(&call(&r[1], &s, &changed), names[i]);
                 }
             }
         }
         if !args.is_empty() {
             let mut changed = args;
-            for arg in &mut changed { arg.fill(T::from_f64(f64::NAN)); }
+            for arg in &mut changed {
+                arg.fill(T::from_f64(f64::NAN));
+            }
             invalid_name(&call(&r[1], &s, &changed), names[0]);
         }
     }
     assert_eq!(seen.len(), 55);
 }
-#[test] fn special_values_f64() { special_values::<f64>(); }
-#[test] fn special_values_f32() { special_values::<f32>(); }
+#[test]
+fn special_values_f64() {
+    special_values::<f64>();
+}
+#[test]
+fn special_values_f32() {
+    special_values::<f32>();
+}
 
 // Bareiss elimination is exact: no determinant is obtained from code under test.
 fn determinant(mut a: Vec<i128>, n: usize) -> i128 {
     let mut previous = 1;
     let mut sign = 1;
-    for k in 0..n-1 {
-        let Some(pivot) = (k..n).find(|i| a[i*n+k] != 0) else { return 0; };
-        if pivot != k { for j in 0..n { a.swap(k*n+j, pivot*n+j); } sign = -sign; }
-        let p = a[k*n+k];
-        for i in k+1..n { for j in k+1..n {
-            let numerator = a[i*n+j]*p-a[i*n+k]*a[k*n+j];
-            assert_eq!(numerator % previous, 0); a[i*n+j] = numerator / previous;
-        }}
+    for k in 0..n - 1 {
+        let Some(pivot) = (k..n).find(|i| a[i * n + k] != 0) else {
+            return 0;
+        };
+        if pivot != k {
+            for j in 0..n {
+                a.swap(k * n + j, pivot * n + j);
+            }
+            sign = -sign;
+        }
+        let p = a[k * n + k];
+        for i in k + 1..n {
+            for j in k + 1..n {
+                let numerator = a[i * n + j] * p - a[i * n + k] * a[k * n + j];
+                assert_eq!(numerator % previous, 0);
+                a[i * n + j] = numerator / previous;
+            }
+        }
         previous = p;
     }
-    sign * a[n*n-1]
+    sign * a[n * n - 1]
 }
 // Given fresh composition-algebra elements, when matrix determinants are computed
 // independently, then det L(a)=det R(a)=N(a)^(n/2), with the specified trace.
 #[test]
 fn determinants_and_matrix_actions() {
-    for s in [Signature::COMPLEX, Signature::QUATERNION, Signature::OCTONION, Signature::SPLIT_QUATERNION, Signature::SPLIT_OCTONION] {
+    for s in [
+        Signature::COMPLEX,
+        Signature::QUATERNION,
+        Signature::OCTONION,
+        Signature::SPLIT_QUATERNION,
+        Signature::SPLIT_OCTONION,
+    ] {
         let n = s.dim();
         for seed in 1..=10 {
-            let a: Vec<i64> = (0..n).map(|i| (i64::try_from(i).unwrap()*3+seed)%7-3).collect();
+            let a: Vec<i64> = (0..n)
+                .map(|i| (i64::try_from(i).unwrap() * 3 + seed) % 7 - 3)
+                .collect();
             let b: Vec<i64> = a.iter().rev().copied().collect();
             let norm = i128::from(cd::norm(&s, &a).unwrap());
-            for f in [matrix::left_mul_matrix::<i64>, matrix::right_mul_matrix::<i64>] {
-                let m = common::unary(&s, &a, n*n, f).unwrap();
-                assert_eq!(determinant(m.iter().map(|x| i128::from(*x)).collect(), n), norm.pow(u32::try_from(n/2).unwrap()));
-                assert_eq!((0..n).map(|i| m[i*n+i]).sum::<i64>(), i64::try_from(n).unwrap()*a[0]);
-                let action: Vec<i64> = m.chunks(n).map(|row| row.iter().zip(&b).map(|(x,y)| x*y).sum()).collect();
-                let ab = reference(s.gammas(), &a, &b); let ba = reference(s.gammas(), &b, &a);
+            for f in [
+                matrix::left_mul_matrix::<i64>,
+                matrix::right_mul_matrix::<i64>,
+            ] {
+                let m = common::unary(&s, &a, n * n, f).unwrap();
+                assert_eq!(
+                    determinant(m.iter().map(|x| i128::from(*x)).collect(), n),
+                    norm.pow(u32::try_from(n / 2).unwrap())
+                );
+                assert_eq!(
+                    (0..n).map(|i| m[i * n + i]).sum::<i64>(),
+                    i64::try_from(n).unwrap() * a[0]
+                );
+                let action: Vec<i64> = m
+                    .chunks(n)
+                    .map(|row| row.iter().zip(&b).map(|(x, y)| x * y).sum())
+                    .collect();
+                let ab = reference(s.gammas(), &a, &b);
+                let ba = reference(s.gammas(), &b, &a);
                 assert!(action == ab || action == ba);
             }
             if n == 4 && s == Signature::SPLIT_QUATERNION {
                 let m = split_quaternion::split_quaternion_to_matrix(&common::arr(&a)).unwrap();
-                assert_eq!(i128::from(m[0]*m[3]-m[1]*m[2]), norm);
-                assert_eq!(m[0]+m[3], 2*a[0]);
+                assert_eq!(i128::from(m[0] * m[3] - m[1] * m[2]), norm);
+                assert_eq!(m[0] + m[3], 2 * a[0]);
             }
         }
     }
@@ -312,29 +436,56 @@ fn chain_rules<T: Float>() {
         let a = T::from_f64(a);
         let x = [a, T::from_f64(1.375)];
         let nested = dual::dual_sin(&dual::dual_sinh(&x).unwrap()).unwrap();
-        for (got,want) in nested.into_iter().zip([a.sinh().sin(), a.sinh().cos()*a.cosh()*x[1]]) {
-            assert!(common::close(got,want, 16.0*(1.0+a.cosh().to_f64())));
+        for (got, want) in nested
+            .into_iter()
+            .zip([a.sinh().sin(), a.sinh().cos() * a.cosh() * x[1]])
+        {
+            assert!(common::close(got, want, 16.0 * (1.0 + a.cosh().to_f64())));
         }
-        let pairs: [(DualFn<T>, DualFn<T>); 2] = [(dual::dual_sinh::<T>, dual::dual_asinh::<T>), (dual::dual_cosh::<T>, dual::dual_acosh::<T>)];
+        let pairs: [(DualFn<T>, DualFn<T>); 2] = [
+            (dual::dual_sinh::<T>, dual::dual_asinh::<T>),
+            (dual::dual_cosh::<T>, dual::dual_acosh::<T>),
+        ];
         for (forward, backward) in pairs {
-            if a <= T::ZERO { continue; }
+            if a <= T::ZERO {
+                continue;
+            }
             let back = backward(&forward(&x).unwrap()).unwrap();
             // The inverse derivative amplifies input error by coth(a) for acosh(cosh(a)).
-            let condition = a.cosh().to_f64()/a.sinh().to_f64();
-            for (got,want) in back.into_iter().zip(x) { assert!(common::close(got,want,16.0*(2.0+condition*condition))); }
+            let condition = a.cosh().to_f64() / a.sinh().to_f64();
+            for (got, want) in back.into_iter().zip(x) {
+                assert!(common::close(
+                    got,
+                    want,
+                    16.0 * (2.0 + condition * condition)
+                ));
+            }
         }
-        let asin = dual::dual_asin(&x).unwrap(); let acos = dual::dual_acos(&x).unwrap();
-        assert!(common::close(asin[0]+acos[0], T::PI*T::HALF, 32.0));
-        assert!(common::close(asin[1]+acos[1], T::ZERO, 32.0));
+        let asin = dual::dual_asin(&x).unwrap();
+        let acos = dual::dual_acos(&x).unwrap();
+        assert!(common::close(asin[0] + acos[0], T::PI * T::HALF, 32.0));
+        assert!(common::close(asin[1] + acos[1], T::ZERO, 32.0));
     }
     for a in [-1.0e6, -1.0e3, -30.0, 30.0, 1.0e3, 1.0e6] {
         let x = [T::from_f64(a), T::ONE];
         let tanh = dual::dual_tanh(&x).unwrap();
-        assert!(common::close(tanh[0], T::from_f64(a.signum()),16.0));
-        assert!(tanh[1].to_f64().abs() <= 4.0*(-2.0*a.abs()).exp()*(1.0+16.0*common::eps::<T>()));
+        assert!(common::close(tanh[0], T::from_f64(a.signum()), 16.0));
+        assert!(
+            tanh[1].to_f64().abs()
+                <= 4.0 * (-2.0 * a.abs()).exp() * (1.0 + 16.0 * common::eps::<T>())
+        );
         let atan = dual::dual_atan(&x).unwrap();
-        assert!((atan[0].to_f64()-a.signum()*core::f64::consts::FRAC_PI_2).abs() <= 1.0/a.abs()+16.0*common::eps::<T>());
+        assert!(
+            (atan[0].to_f64() - a.signum() * core::f64::consts::FRAC_PI_2).abs()
+                <= 1.0 / a.abs() + 16.0 * common::eps::<T>()
+        );
     }
 }
-#[test] fn chain_rules_f64() { chain_rules::<f64>(); }
-#[test] fn chain_rules_f32() { chain_rules::<f32>(); }
+#[test]
+fn chain_rules_f64() {
+    chain_rules::<f64>();
+}
+#[test]
+fn chain_rules_f32() {
+    chain_rules::<f32>();
+}
