@@ -43,6 +43,7 @@ use crate::signature::Signature;
 ///
 /// At level 0, `e_0 e_0 = 1`.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for a multiplication table or a single pair of basis elements; use [`mul`] for
@@ -64,7 +65,6 @@ use crate::signature::Signature;
 /// # See also
 ///
 /// [`mul`] multiplies whole elements; [`conj`] conjugates an element.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error> {
     let n = sig.dim();
     if i >= n {
@@ -122,6 +122,7 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 /// values of `out`. Method: the double sum of the module doc, `i` outer and `j` inner, each
 /// product `a_i b_j` and each sum checked.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for the ordered product of two elements; use [`basis_product`] for basis units.
@@ -149,7 +150,6 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 ///
 /// [`basis_product`] multiplies basis units; [`conj`] changes vector signs;
 /// [`crate::div_right`] multiplies by the inverse of the right operand.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -177,6 +177,7 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 /// The conjugate `out = a*`: the coefficient of `e_0` is kept, every other coefficient changes
 /// its sign.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse.
@@ -203,7 +204,6 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 ///
 /// [`norm`] gives the scalar product with the conjugate;
 /// [`crate::inverse`] also divides by the norm; [`mul`] multiplies elements.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -221,6 +221,7 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 /// Method: the terms `w_i a_i^2` with `w_i != 0`, summed for `i` ascending, every operation
 /// checked.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for the scalar quadratic norm; use [`mul`] for an element-valued product.
@@ -247,7 +248,6 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 ///
 /// [`conj`] constructs the conjugate; [`crate::inverse`] requires a nonzero norm;
 /// [`mul`] computes the full product.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error> {
     check_element(sig, "a", a)?;
     let mut acc = S::ZERO;

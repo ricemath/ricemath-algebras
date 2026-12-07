@@ -47,6 +47,7 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 /// The inverse `a* / N(a)`, computed with power-of-two scaling.
 /// `a` has `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to invert one element of a division algebra or any element with nonzero norm; the result satisfies `a * out = 1`.
@@ -66,7 +67,6 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 /// # See also
 ///
 /// [`div_right`] and [`div_left`] divide by an element; [`crate::norm`] gives `N(a)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -104,6 +104,7 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 /// The right quotient `a inverse(b)`.
 /// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to solve `x b = a` for `x`; the order of the factors matters in a noncommutative algebra.
@@ -123,7 +124,6 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 /// # See also
 ///
 /// [`div_left`] is the left quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -137,6 +137,7 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 /// The left quotient `inverse(b) a`.
 /// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to solve `b x = a` for `x`; the order of the factors matters in a noncommutative algebra.
@@ -156,7 +157,6 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 /// # See also
 ///
 /// [`div_right`] is the right quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -170,6 +170,7 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 /// The commutator `a b - b a`.
 /// `a` and `b` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to measure how far `a` and `b` are from commuting; the result is zero when they commute. It works with exact integers and floats.
@@ -189,7 +190,6 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 /// # See also
 ///
 /// [`associator`] measures failure of associativity; [`crate::mul`] is the product.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn commutator<S: Scalar>(
     sig: &Signature,
     a: &[S],
@@ -211,6 +211,7 @@ pub fn commutator<S: Scalar>(
 /// The associator `(a b) c - a (b c)`.
 /// `a`, `b`, `c` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to measure how far `a`, `b` and `c` are from associating; the result is zero when they associate. It works with exact integers and floats.
@@ -231,7 +232,6 @@ pub fn commutator<S: Scalar>(
 /// # See also
 ///
 /// [`commutator`] measures failure of commutativity; [`crate::mul`] is the product.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn associator<S: Scalar>(
     sig: &Signature,
     a: &[S],
@@ -299,6 +299,7 @@ fn defect<S: Scalar>(
 /// The left Moufang defect `z (x (z y)) - ((z x) z) y`.
 /// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to measure how far three elements are from the left Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
@@ -319,7 +320,6 @@ fn defect<S: Scalar>(
 /// # See also
 ///
 /// [`moufang_right`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn moufang_left<S: Scalar>(
     sig: &Signature,
     x: &[S],
@@ -341,6 +341,7 @@ pub fn moufang_left<S: Scalar>(
 /// The right Moufang defect `x (z (y z)) - ((x z) y) z`.
 /// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to measure how far three elements are from the right Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
@@ -361,7 +362,6 @@ pub fn moufang_left<S: Scalar>(
 /// # See also
 ///
 /// [`moufang_left`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn moufang_right<S: Scalar>(
     sig: &Signature,
     x: &[S],
@@ -383,6 +383,7 @@ pub fn moufang_right<S: Scalar>(
 /// The middle Moufang defect `(z x) (y z) - (z (x y)) z`.
 /// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use it to measure how far three elements are from the middle Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
@@ -403,7 +404,6 @@ pub fn moufang_right<S: Scalar>(
 /// # See also
 ///
 /// [`moufang_left`] and [`moufang_right`] are the other two identities; [`associator`] measures associativity.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn moufang_middle<S: Scalar>(
     sig: &Signature,
     x: &[S],
