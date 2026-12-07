@@ -1060,3 +1060,105 @@ fn boundary_errors_f64() {
 fn boundary_errors_f32() {
     boundary_errors::<f32>();
 }
+
+// Given each public item doc comment, when compared with its spec and the Error type, then error,
+// range and provenance statements agree (D6.4).
+#[test]
+fn doc_comments_agree_with_specs() {
+    let error_source = include_str!("../src/error.rs");
+    for source in [
+        include_str!("../src/cd.rs"),
+        include_str!("../src/division.rs"),
+        include_str!("../src/dual.rs"),
+        include_str!("../src/exp_log.rs"),
+        include_str!("../src/matrix.rs"),
+        include_str!("../src/properties.rs"),
+        include_str!("../src/split_complex.rs"),
+        include_str!("../src/split_quaternion.rs"),
+    ] {
+        let mut docs = String::new();
+        for line in source.lines() {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split(['<', '(']).next().unwrap();
+                if signature.contains("Result<") {
+                    assert!(docs.contains("# Errors"), "{name}: no Errors section");
+                    let errors = docs.split("# Errors").nth(1).unwrap();
+                    assert!(
+                        errors.contains("Error::InvalidInput") || errors.contains("Error::NoValue"),
+                        "{name}: Errors names no variant"
+                    );
+                }
+                for variant in docs.split("Error::").skip(1) {
+                    let variant: String = variant
+                        .chars()
+                        .take_while(char::is_ascii_alphanumeric)
+                        .collect();
+                    assert!(
+                        error_source.contains(&format!("    {variant} ")),
+                        "{name}: unknown variant {variant}"
+                    );
+                }
+                assert!(docs.contains("**Range:**"), "{name}: no range");
+                if docs.contains("(0–6 levels)") {
+                    assert_eq!(ricemath_algebras::MAX_LEVELS, 6, "{name}: range text");
+                }
+                // Provenance: no source text was read, so the doc says `read: none` and
+                // `locator: missing`, as every citation of the specs does.
+                let citation = docs.split("Citation:").nth(1).unwrap_or("");
+                assert!(
+                    citation.contains("read: none") && citation.contains("locator: missing"),
+                    "{name}: provenance statement"
+                );
+                docs.clear();
+            } else if !line.starts_with("#[") {
+                docs.clear();
+            }
+        }
+    }
+}
+
+// Given each citation locator in the specs, when compared with the read field, then none names an
+// unread locator (D6.7).
+#[test]
+fn citation_locators_match_read_field() {
+    let mut count = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "yaml") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let Some(locator) = line.trim().strip_prefix("locator:") else {
+                continue;
+            };
+            let read = lines
+                .get(i + 1)
+                .and_then(|l| l.trim().strip_prefix("read:"))
+                .map_or_else(
+                    || panic!("{}: locator without read", path.display()),
+                    str::trim,
+                );
+            let locator = locator.trim().trim_matches('"');
+            count += 1;
+            if read == "none" {
+                assert!(
+                    locator == "missing" || locator.contains("documentation only"),
+                    "{}: read none but locator {locator}",
+                    path.display()
+                );
+            } else {
+                assert!(
+                    read == "direct" || read == "via",
+                    "{}: unknown read value {read}",
+                    path.display()
+                );
+            }
+        }
+    }
+    assert!(count > 0);
+}
