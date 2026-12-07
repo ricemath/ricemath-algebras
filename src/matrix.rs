@@ -31,6 +31,7 @@ use crate::signature::Signature;
 
 /// The row-major matrix `L_a` such that `a x = L_a x`.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use this for the linear map `x -> a x`; use [`right_mul_matrix`] for `x -> x a`.
@@ -59,13 +60,13 @@ use crate::signature::Signature;
 ///
 /// - [`right_mul_matrix`]: matrix for multiplication on the other side.
 /// - [`mul`](crate::mul): apply a product directly without forming a matrix.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     multiplication_matrix(sig, a, out, true)
 }
 
 /// The row-major matrix `R_a` such that `x a = R_a x`.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use this for the linear map `x -> x a`; use [`left_mul_matrix`] for `x -> a x`.
@@ -94,7 +95,6 @@ pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Re
 ///
 /// - [`left_mul_matrix`]: matrix for multiplication on the other side.
 /// - [`mul`](crate::mul): compute `x a` directly.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn right_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     multiplication_matrix(sig, a, out, false)
 }
@@ -127,6 +127,7 @@ fn multiplication_matrix<S: Scalar>(
 
 /// The imaginary part of `(0, u)(0, v)` in the standard octonions.
 ///
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use this for a seven-dimensional cross product in the standard octonion basis.
@@ -155,7 +156,6 @@ fn multiplication_matrix<S: Scalar>(
 ///
 /// - [`mul`](crate::mul): full product for any signature.
 /// - [`commutator`](crate::commutator): difference of the two product orders.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
     for (name, input) in [("u", u), ("v", v)] {
         if !input.iter().all(|x| x.is_valid()) {
@@ -180,6 +180,7 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
 }
 
 /// Enumerates ordered two-term zero-divisor pairs in basis order.
+/// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Searches `(e_i + s e_j)(e_k + t e_l) = 0`, with `i < j`, `k < l`.
 /// Loops run in order `i, j, s, k, l, t`, with signs `1, -1`.
@@ -196,7 +197,6 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
 /// ```
 /// # See also
 /// [`is_zero_divisor_pair`] checks elements; [`crate::cd::basis_product`] gives basis products.
-/// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
     // The dimension bound makes every basis index representable in i8.
     let n = i8::try_from(sig.dim()).unwrap_or(64);
@@ -237,6 +237,7 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
 }
 
 /// Tests whether two nonzero elements have ordered product zero.
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Each element has `sig.dim()` finite coefficients. Zero equality is exact, also for floats.
 /// Either zero operand gives false. The product order is `a b`.
@@ -251,7 +252,6 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
 /// ```
 /// # See also
 /// [`two_term_zero_divisors`] searches basis pairs; [`crate::cd::mul`] computes products.
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
