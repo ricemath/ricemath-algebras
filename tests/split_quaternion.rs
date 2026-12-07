@@ -89,6 +89,12 @@ fn matrix_round_trip_is_exact_for_small_integers() {
 
 #[test]
 fn kinds_distinguish_vector_norm_signs() {
+    // Given a real element, kind is parabolic even though its full norm is positive.
+    let real = [7_i64, 0, 0, 0];
+    assert_eq!(split_quaternion_kind(&real).unwrap(), 0);
+    assert_eq!(cd::norm(&Signature::SPLIT_QUATERNION, &real).unwrap(), 49);
+    let [a, b, c, d] = split_quaternion_to_matrix(&real).unwrap();
+    assert_eq!(a * d - b * c, 49);
     for (q, expected) in [
         ([0_i64, 1, 0, 0], 1),
         ([0, 1, 1, 0], 0),
