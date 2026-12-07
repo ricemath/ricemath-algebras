@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the pyo3 package python/pyo3, then its error classes equal those of the ctypes layer."""
 
