@@ -323,6 +323,37 @@ fn float_report<T: Float>(
     }
 }
 
+fn supplemental_reports(reports: &mut Reports, failures: &mut Vec<String>) -> io::Result<()> {
+    for stem in ["dual_inverse", "element_trig", "split_functions"] {
+        for kind in ["f32", "f64"] {
+            let suffix = if kind == "f32" { "_f32" } else { "" };
+            let file = format!("../data/{stem}{suffix}.tsv");
+            let text = std::fs::read_to_string(format!("tests/fixtures/{file}"))?;
+            // The dual inverse table has a commented header; every supplemental row
+            // otherwise shares the float fixture column order.
+            let rows = text
+                .lines()
+                .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+                .map(|line| line.split('\t').map(str::to_owned).collect())
+                .collect();
+            let table = common::Table {
+                name: file,
+                columns: "function case sig args error o scale k x"
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect(),
+                rows,
+            };
+            if kind == "f32" {
+                float_report::<f32>(&table, kind, reports, failures);
+            } else {
+                float_report::<f64>(&table, kind, reports, failures);
+            }
+        }
+    }
+    Ok(())
+}
+
 fn run() -> io::Result<bool> {
     let mut reports = Reports::new();
     let mut failures = Vec::new();
@@ -345,33 +376,7 @@ fn run() -> io::Result<bool> {
         &mut reports,
         &mut failures,
     );
-    for stem in ["dual_inverse", "element_trig", "split_functions"] {
-        for kind in ["f32", "f64"] {
-            let suffix = if kind == "f32" { "_f32" } else { "" };
-            let file = format!("../data/{stem}{suffix}.tsv");
-            let text = std::fs::read_to_string(format!("tests/fixtures/{file}"))?;
-            // The dual inverse table has a commented header; every supplemental row
-            // otherwise shares the float fixture column order.
-            let rows = text
-                .lines()
-                .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
-                .map(|line| line.split('\t').map(str::to_owned).collect())
-                .collect();
-            let table = common::Table {
-                name: file,
-                columns: "function case sig args error o scale k x"
-                    .split_whitespace()
-                    .map(str::to_owned)
-                    .collect(),
-                rows,
-            };
-            if kind == "f32" {
-                float_report::<f32>(&table, kind, &mut reports, &mut failures);
-            } else {
-                float_report::<f64>(&table, kind, &mut reports, &mut failures);
-            }
-        }
-    }
+    supplemental_reports(&mut reports, &mut failures)?;
     if reports.len() != 55 {
         failures.push(format!("expected 55 functions, found {}", reports.len()));
     }

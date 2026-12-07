@@ -54,3 +54,8 @@ The map is `[q0 + q3, q1 + q2, q2 - q1, q0 - q3]`, with determinant equal to the
 ## Related
 
 [Compute norms](cayley-dickson-products-and-norms.md), [invert non-null elements](algebra-inverses-and-quotients.md), or [build multiplication matrices](multiplication-matrices-and-seven-dimensional-cross-product.md). Browse the [guide index](index.md).
+
+A real element `[7, 0, 0, 0]` therefore has kind 0, full norm 49 and matrix determinant 49.
+The Rust API takes fixed four-entry arrays and has no signature parameter. Arithmetic stays
+in the caller type (checked integers or caller-precision floats); the matrix inverse map halves
+caller-type sums and differences.
