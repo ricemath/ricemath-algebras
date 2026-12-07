@@ -1,11 +1,11 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Python bindings to ricemath-algebras: the compiled pyo3 module, else the ctypes layer."""
 
-from types import ModuleType
+from types import ModuleType as _ModuleType
 
 from . import _errors, _functions, _native
 
-_compiled: ModuleType | None
+_compiled: _ModuleType | None
 try:
     from . import _native_pyo3 as _compiled
 except ImportError:  # a source tree or a wheel without the compiled module: use ctypes
