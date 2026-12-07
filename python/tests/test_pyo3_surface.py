@@ -15,7 +15,7 @@ from unittest import TestCase
 
 import pyrmalgebras as ctypes_layer
 import pytest
-from pyrmalgebras import _functions
+from pyrmalgebras import _errors, _functions
 from test_pyo3_errors import build
 
 verify = TestCase().assertTrue
@@ -65,7 +65,7 @@ def outcome(function: Callable[..., object], arguments: list[object]) -> tuple[o
     """Return the result or the exception of a call, with the outputs that it wrote."""
     copies = [list(a) if isinstance(a, list) else a for a in arguments]
     errors = (
-        ctypes_layer.AlgebrasError,
+        _errors.AlgebrasError,
         build().AlgebrasError,
         ArithmeticError,
         AttributeError,
