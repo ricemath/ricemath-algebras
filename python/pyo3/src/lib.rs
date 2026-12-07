@@ -5,6 +5,8 @@
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
+mod functions;
+
 use ricemath_algebras::{Error, Signature, inverse};
 
 /// The full module name; the classes report it in `__module__`.
@@ -170,5 +172,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(error_class, m)?)?;
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    functions::register(m)?;
     Ok(())
 }
