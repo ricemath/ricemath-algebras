@@ -66,7 +66,7 @@ def build() -> ModuleType:
 
 
 def ctypes_error(status: int, name: str, reason: str) -> Exception:
-    """Return the exception that the ctypes check raises for a status with the given detail texts."""
+    """Return the exception that the ctypes check raises for a status and the detail texts."""
     detail = ErrorDetail()
     detail.code = status
     detail.field = name.encode()

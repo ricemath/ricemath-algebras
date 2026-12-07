@@ -37,10 +37,10 @@ PLATFORMS = {
     ("macos-14", "arm64"),
     ("windows-2022", "AMD64"),
 }
-# Prints the layer and the public surface of the package; argv[1] == "block" hides the pyo3 module.
+# Prints the layer and the public surface of the package; PYRMALGEBRAS_SURFACE=block hides the pyo3 module.
 SURFACE = """
 import inspect, json, sys
-if sys.argv[1] == "block":
+if os.environ.get("PYRMALGEBRAS_SURFACE") == "block":
     sys.modules["pyrmalgebras._native_pyo3"] = None  # the import now raises ImportError
 import pyrmalgebras as p
 names = sorted(n for n in vars(p) if not n.startswith("_"))
@@ -59,7 +59,8 @@ print(json.dumps([p._backend, names, shapes, p.__all__, p.__version__]))
 def surface(*, block: bool) -> list[object]:
     """Return the layer and the public surface of `pyrmalgebras` in a new interpreter."""
     run = subprocess.run(
-        [sys.executable, "-c", SURFACE, "block" if block else "keep"],
+        [sys.executable, "-c", SURFACE],
+        env=os.environ | {"PYRMALGEBRAS_SURFACE": "block" if block else "keep"},
         capture_output=True,
         check=True,
         text=True,
@@ -121,13 +122,16 @@ def test_the_replay_passes_through_pyo3_with_equal_bits(monkeypatch: pytest.Monk
     monkeypatch.setattr(test_replay, "CAUGHT", caught)
     lines, end = test_replay.read_lines(test_replay.results_text())
     same(len(lines), end)
-    same({line.kind for line in lines} >= {"f64", "f32"}, True)
+    # The f32 kinds end in `_f32` (for example `values_f32`); the other kinds are f64.
+    kinds = {line.kind for line in lines}
+    verify(any(kind.endswith("_f32") for kind in kinds), kinds)
+    verify(any(not kind.endswith("_f32") for kind in kinds), kinds)
     differences = [d for line in lines if (d := test_replay.compare(line)) is not None]
     same(differences[: test_replay.MAX_SHOWN], [])
 
 
 def test_the_pyproject_builds_with_maturin() -> None:
-    """Given python/pyproject.toml, then maturin builds the pyo3 module, abi3, with the C library."""
+    """Given python/pyproject.toml, then maturin builds the pyo3 module (abi3) with the C library."""
     project = tomllib.loads((ROOT / "python/pyproject.toml").read_text())
     same(project["build-system"]["build-backend"], "maturin")
     maturin = project["tool"]["maturin"]
@@ -149,7 +153,8 @@ def test_the_workflow_builds_and_does_not_publish() -> None:
         verify(word not in lowered.replace("no publish", ""), word)
     found = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+)", text))
     same(found, PLATFORMS)
-    uses = [line for line in text.splitlines() if "uses:" in line and not line.strip().startswith("#")]
+    lines = [line for line in text.splitlines() if not line.strip().startswith("#")]
+    uses = [line for line in lines if "uses:" in line]
     verify(uses)
     for line in uses:
         verify(PINNED.match(line), line)

@@ -1,7 +1,7 @@
 # Platform wheels of the Python package pyrmalgebras: the compiled pyo3 module (python/pyo3) and the
 # ctypes layer with the C library of capi/ inside. Built with maturin-action (python/pyproject.toml).
 # This file has never run. It builds and tests wheels and uploads them as an artifact only:
-# no publish step and no secret. The owner publishes to PyPI by hand.
+# no publish step and no secret. A PyPI release is a manual owner action.
 # Action pins: owner-verified 2026-12-07 with git ls-remote.
 name: wheels
 on:
