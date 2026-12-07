@@ -56,6 +56,7 @@ setup(
     cmdclass={"build_py": BuildWithLibrary},
     options={
         "build": {"build_base": str(BUILD_BASE)},
+        "egg_info": {"egg_base": str(BUILD_BASE)},
         "bdist_wheel": {"plat_name": sysconfig.get_platform()},
     },
 )

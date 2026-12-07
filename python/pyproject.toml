@@ -6,7 +6,25 @@ build-backend = "setuptools.build_meta"
 name = "pyrmalgebras"
 version = "0.1.0"
 description = "Cayley-Dickson, split and dual number algebras through the checked ricemath-algebras C library."
-readme = "README.md"
+readme = { content-type = "text/markdown", text = """# pyrmalgebras
+
+Python bindings to the checked ricemath-algebras C library: Cayley-Dickson algebras
+(quaternions, octonions, sedenions), split and dual numbers. The platform wheel holds the
+C library; the package calls it with the standard-library `ctypes`. No runtime dependency.
+
+```sh
+pip install pyrmalgebras
+```
+
+```python
+import pyrmalgebras as algebra
+
+print(algebra.basis_product([-1, -1], 1, 2))
+```
+
+Documentation: `docs/python.md` of <https://github.com/ricemath/ricemath-algebras-rust>.
+Licence: MIT OR Apache-2.0.
+""" }
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
