@@ -176,7 +176,6 @@ fn error_variants_display() {
     }
 }
 
-<<<<<<< HEAD
 // Given the implemented API, when inventories are read, then all 55 functions are represented.
 #[test]
 fn release_inventory_matches_public_functions() {
@@ -231,7 +230,6 @@ fn release_inventory_matches_public_functions() {
         assert!(!document.contains("covers all 36 functions"));
     }
 }
-=======
 // Whole-vector doubling reference, independent of the production basis-sign loop.
 fn reference(g: &[i8], a: &[i64], b: &[i64]) -> Vec<i64> {
     if a.iter().all(|x| *x == 0) || b.iter().all(|x| *x == 0) {
@@ -1062,4 +1060,3 @@ fn boundary_errors_f64() {
 fn boundary_errors_f32() {
     boundary_errors::<f32>();
 }
->>>>>>> origin/dev-001
