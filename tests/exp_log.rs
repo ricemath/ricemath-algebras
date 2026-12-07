@@ -30,8 +30,19 @@ fn fixtures_f32() {
 }
 
 fn close<T: Float>(a: &[T], b: &[T]) {
+    // On these compact domains (|v|_1 <= 2.1, |r| <= 4), two analytic stages
+    // each have k=16. The exponential Jacobian has row sum <= exp(||a||_1),
+    // and log contributes its reciprocal distance to the cone/branch boundary.
+    // The tests stay at distance >= 1/2; product stages add gamma_(2n).
+    // This conservative normwise bound uses the actual element magnitudes.
+    let magnitude = a
+        .iter()
+        .chain(b)
+        .map(|v| v.to_f64().abs())
+        .fold(1.0, f64::max);
+    let k = 16.0 * (2.0 + 2.0 * magnitude + f64::from(u32::try_from(a.len()).unwrap()));
     for (&x, &y) in a.iter().zip(b) {
-        assert!(common::close(x, y, 256.0), "{x} versus {y}");
+        assert!(common::close(x, y, k), "{x} versus {y}");
     }
 }
 
