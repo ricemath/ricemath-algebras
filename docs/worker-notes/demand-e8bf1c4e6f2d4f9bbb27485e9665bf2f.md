@@ -7,3 +7,4 @@ Stop at a source-module boundary if time runs short and record the rest.
 - wrote python/pyo3/src/functions.rs (all 58 ctypes functions); next: build + clippy
 - macros expanded to plain pyfunctions (pyo3 macro spans broke lints); clippy clean; next: tests
 - stub python/pyrmalgebras/_native_pyo3.pyi written; building C lib for tests
+- tests written in python/tests/test_pyo3_surface.py; running
