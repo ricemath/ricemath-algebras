@@ -134,6 +134,7 @@ test('only repository-file and required Excel and XLL skip paths remain', () => 
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     'if [ -z "$TS_FILES" ]; then echo "SKIPPED: no wasm JavaScript files for TypeScript checking"',
+    'else echo "SKIPPED: setuptools or wheel is not installed"; fi',
     'else echo "SKIPPED: node or excel/tools/addin.mjs missing"; fi',
     '  else echo "SKIPPED: @types/node missing (Excel test types)"; fi',
     'else echo "SKIPPED: tsc missing"; fi',
