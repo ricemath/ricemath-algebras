@@ -135,7 +135,7 @@ def test_the_replay_passes_through_pyo3_with_equal_bits(monkeypatch: pytest.Monk
 
 
 def test_the_pyproject_builds_with_maturin() -> None:
-    """Given python/pyproject.toml, then maturin builds the pyo3 module (abi3) with the C library."""
+    """Given python/pyproject.toml, maturin builds the abi3 pyo3 module and the C library."""
     project = tomllib.loads((ROOT / "python/pyproject.toml").read_text())
     same(project["build-system"]["build-backend"], "maturin")
     maturin = project["tool"]["maturin"]
