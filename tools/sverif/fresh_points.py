@@ -406,19 +406,19 @@ def real_boundary_points(gf: ModuleType, vf: ModuleType) -> None:
                 vf.error(name, "real_boundary", "0:", args, "NoValue")
                 continue
             functions = {
-                "mul": lambda: a,
-                "conj": lambda: a,
-                "norm": lambda: a * a,
-                "inverse": lambda: 1 / a,
-                "exp": lambda: mp.exp(a),
-                "ln": lambda: mp.log(a),
-                "powf": lambda: a ** mp.mpf("1.375"),
-                "sin": lambda: mp.sin(a),
-                "cos": lambda: mp.cos(a),
-                "sinh": lambda: mp.sinh(a),
-                "cosh": lambda: mp.cosh(a),
+                "mul": lambda t: t,
+                "conj": lambda t: t,
+                "norm": lambda t: t * t,
+                "inverse": lambda t: 1 / t,
+                "exp": mp.exp,
+                "ln": mp.log,
+                "powf": lambda t: t ** mp.mpf("1.375"),
+                "sin": mp.sin,
+                "cos": mp.cos,
+                "sinh": mp.sinh,
+                "cosh": mp.cosh,
             }
-            o = [functions[name]()]
+            o = [functions[name](a)]
             if any(abs(t) > vf.max for t in o):
                 vf.error(name, "real_boundary", "0:", args, "NoValue")
                 continue
