@@ -62,3 +62,10 @@ The module also provides `moufang_left`, `moufang_right` and `moufang_middle`: c
 
 Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
 See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
+
+## Additional module functions
+
+The module also provides `moufang_left`, `moufang_right` and `moufang_middle`: checked identity defects, zero in alternative algebras, with the same slice and Scalar ranges as associator.
+
+Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
+See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.

@@ -64,3 +64,10 @@ The module also provides `dual_asin`, `dual_acos`, `dual_asinh`, `dual_acosh`, `
 
 Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
 See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
+
+## Additional module functions
+
+The module also provides `dual_asin`, `dual_acos`, `dual_asinh`, `dual_acosh`, `dual_atanh`, `dual_exp_m1` and `dual_ln_1p`. Their domains are respectively |a|<1, |a|<1, all finite a, a>1, |a|<1, all finite a and a>-1. Singular derivative boundaries are rejected even with a zero seed.
+
+Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
+See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.

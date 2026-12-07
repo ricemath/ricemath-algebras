@@ -155,6 +155,13 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
 /// Use for sine with a forward derivative; use [`dual_cos`] for cosine. `x = [a, b]` has finite coefficients: `a` is an angle in radians and `b` is its tangent seed. The output is `[sin(a), b cos(a)]`; seed with `b = 1` for the derivative itself. Do not pass degrees or interpret the second output as an unscaled derivative.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use for sine with a forward derivative; use [`dual_cos`] for cosine. `x = [a, b]` has finite coefficients: `a` is an angle in radians and `b` is its tangent seed. The output is `[sin(a), b cos(a)]`; seed with `b = 1` for the derivative itself. Do not pass degrees or interpret the second output as an unscaled derivative.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(a.sin(), scale(b, a.cos())?)
@@ -194,6 +201,13 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
 /// # Range
 /// Use for cosine with a forward derivative; use [`dual_sin`] for sine. `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed. The second output is `-b sin(a)`, not the derivative alone unless `b = 1`. Do not  <<cut 51 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use for cosine with a forward derivative; use [`dual_sin`] for sine. `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed. The second output is `-b sin(a)`, not the derivative alone unless `b = 1`. Do not pass degrees; the derivative includes a minus sign.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///
@@ -251,6 +265,13 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// Use for tangent with a forward derivative; use [`dual_atan`] for inverse tangent. `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed. Avoid poles of tangent: even a finite `tan(a)` can overflow when squared for the slope `b (1 + tan(a)^2)`. Do not pass degrees.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use for tangent with a forward derivative; use [`dual_atan`] for inverse tangent. `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed. Avoid poles of tangent: even a finite `tan(a)` can overflow when squared for the slope `b (1 + tan(a)^2)`. Do not pass degrees.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let t = real(a.tan())?;
@@ -290,6 +311,13 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
 /// # Range
 /// Use for hyperbolic sine with a forward derivative; use [`dual_sin`] for circular sine. `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed. The output is `[sinh(a), b cosh(a)]`. Large `|a|` can overflo <<cut 47 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use for hyperbolic sine with a forward derivative; use [`dual_sin`] for circular sine. `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed. The output is `[sinh(a), b cosh(a)]`. Large `|a|` can overflow `sinh` or `cosh`, even when the seed is zero.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///

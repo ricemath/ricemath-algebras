@@ -120,6 +120,13 @@ The following module APIs extend the original measured table:
 | `matrix` | `two_term_zero_divisors` | Exact two-term basis search and ordered nonzero-product predicate; valid signatures, finite n-component operands. |
 | `split_complex` | `split_sqrt`, `split_sin`, `split_cos` | Caller-type null-basis square root (z0 >= |z1|) and circular addition formulas (finite angles). |
 
+The following module APIs extend the original measured table:
+
+| Module | Functions | Method and range |
+|---|---|---|
+| `matrix` | `two_term_zero_divisors` | Exact two-term basis search and ordered nonzero-product predicate; valid signatures, finite n-component operands. |
+| `split_complex` | `split_sqrt`, `split_sin`, `split_cos` | Caller-type null-basis square root (z0 >= |z1|) and circular addition formulas (finite angles). |
+
 ## Handle errors and choose coefficient types
 
 `Signature` supports up to `MAX_LEVELS = 6` doublings (`MAX_DIM = 64`), with each gamma in `{-1, 0, 1}`.
@@ -135,6 +142,12 @@ Checked arithmetic can reject an overflowing intermediate even if a rearranged e
 Do not rely on output contents after an error.
 
 `Scalar` supports checked `i64`, `f32` and `f64`. `Float` supports `f32` and `f64` for division, elementary functions and conversions that require halves.
+Computations use the caller type, including the `libm` f32 entry points. `ln` converts
+`core::f64::consts::LN_2` to the caller type before multiplying; `powf` inherits this step.
+No current formula identifies published f64 approximation coefficients that require promoted
+evaluation. Promotion is required only for a formula that explicitly identifies such coefficients,
+not for every elementary function. See each item’s Precision, Range and Citation sections.
+
 Computations use the caller type, including the `libm` f32 entry points. `ln` converts
 `core::f64::consts::LN_2` to the caller type before multiplying; `powf` inherits this step.
 No current formula identifies published f64 approximation coefficients that require promoted
@@ -178,6 +191,10 @@ The specs also cite mpmath, numpy and sympy as generator value sources, with `re
 [PROVENANCE.md](PROVENANCE.md) records permitted sources and their use; scipy supplies version metadata only.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
+
+PLAN.md records the original release plan, including the old function count and later-language
+list. The current release inventory is the 55-function inventory above; C, wasm, Go, Perl, Python,
+MATLAB and Excel surfaces now exist. PLAN.md remains unchanged under this packet’s scope.
 
 PLAN.md records the original release plan, including the old function count and later-language
 list. The current release inventory is the 55-function inventory above; C, wasm, Go, Perl, Python,
