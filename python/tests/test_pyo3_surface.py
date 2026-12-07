@@ -147,9 +147,9 @@ def test_bad_buffers_raise_the_same_errors(native: ModuleType) -> None:
 
 def test_pure_math_releases_the_gil(native: ModuleType) -> None:
     """Given a long pure-math call in one thread, then a second Python thread continues to run."""
-    sig = [-1] * 6
+    sig = [-1] * 5
     start = time.perf_counter()
-    native.is_composition(sig)
+    native.is_flexible(sig)
     single = time.perf_counter() - start
     if single < 0.02:
         pytest.skip(f"the call is too short to measure ({single:.4f} s)")
@@ -163,7 +163,7 @@ def test_pure_math_releases_the_gil(native: ModuleType) -> None:
     worker = threading.Thread(target=count)
     worker.start()
     try:
-        native.is_composition(sig)
+        native.is_flexible(sig)
     finally:
         done.set()
         worker.join()
