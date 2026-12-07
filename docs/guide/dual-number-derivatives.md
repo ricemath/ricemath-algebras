@@ -57,3 +57,5 @@ The second component is a derivative multiplied by its seed, not a finite-differ
 ## Related
 
 Use [algebra exp and ln with `Signature::DUAL`](algebra-exponentials-logarithms-and-powers.md) for exponential and logarithmic derivatives, or [multiply dual elements](cayley-dickson-products-and-norms.md). Browse the [guide index](index.md).
+
+The module also provides `dual_asin`, `dual_acos`, `dual_asinh`, `dual_acosh`, `dual_atanh`, `dual_exp_m1` and `dual_ln_1p`. Their domains are respectively |a|<1, |a|<1, all finite a, a>1, |a|<1, all finite a and a>-1. Singular derivative boundaries are rejected even with a zero seed. Caller-type precision and per-item contracts are in the [complete inventory](index.md#complete-module-inventory) and rustdoc.

@@ -9,11 +9,11 @@
 //! finite is an error).
 //!
 //! The crate provides products, algebra properties, division, elementary functions, split
-//! coordinates and multiplication matrices. All 36 functions are available at the crate root
-//! and through their module paths.
+//! coordinates and multiplication matrices. All 55 functions are available through their modules;
+//! 36 of them are also re-exported at the crate root.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The
-//! elementary functions go through `libm`, so a function gives the same bits on every platform.
+//! elementary functions go through `libm` in the caller type; fixture bounds describe tested accuracy.
 //!
 //! ```
 //! use ricemath_algebras::{Signature, cd};
@@ -97,7 +97,7 @@ mod tests {
         );
 
         let readme = include_str!("../README.md");
-        assert_eq!(readme.lines().filter(|s| s.starts_with("| `")).count(), 36);
+        assert_eq!(readme.lines().filter(|s| s.starts_with("| `")).count(), 55);
         let report = include_str!("../docs/validation-report.json");
         for entry in report.lines().filter(|s| s.starts_with("  \"")) {
             let name = entry.split('"').nth(1);

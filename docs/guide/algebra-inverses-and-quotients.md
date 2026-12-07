@@ -55,3 +55,5 @@ The last two also have 26 successful exact rows each. Fixture bounds are `k * ep
 ## Related
 
 [Check algebra properties](check-algebra-properties.md), [compute norms](cayley-dickson-products-and-norms.md), or [compute real powers](algebra-exponentials-logarithms-and-powers.md).
+
+The module also provides `moufang_left`, `moufang_right` and `moufang_middle`: checked identity defects, zero in alternative algebras, with the same slice and Scalar ranges as associator. Caller-type precision and per-item contracts are in the [complete inventory](index.md#complete-module-inventory) and rustdoc.
