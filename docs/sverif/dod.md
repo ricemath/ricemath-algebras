@@ -116,7 +116,3 @@ Scope names (55 public functions): cd 4 (basis_product, mul, conj, norm); divisi
 | D7.7 | Mutation bar: the mutants run reported in docs/mutants/ shows no surviving mutant outside the listed equivalent ones. | docs/mutants/ | Read the summary file; compare counts |
 | D7.8 | The gate passes: `tools/gate.sh` last line is GATE GREEN, and the lint tables in tools/lint/ are not weakened (no new `allow`). | AGENTS.md; CLAUDE.md | Run the gate with run-local temp and cache folders; `git log -p tools/lint` shows only tightening |
 
-Documentation reconciliation: PLAN.md is an unchanged historical plan outside this packet’s
-allowed paths. Its 36-function completeness and later-language claims remain recorded under
-D6.8; the current inventories above describe the release API. F2 criterion corrections do not
-change any function signature or numerical behavior.
