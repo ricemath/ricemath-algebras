@@ -51,12 +51,14 @@ Adjustments to the plan row DISC-8 (2026-12-01):
    function serves every dimension without allocation. No element type with operators in 0.1.
 
 Current bindings: C, WebAssembly, Go, Perl, Python ctypes, MATLAB/Octave, Excel Office.js
-and Excel XLL are present; their guides are linked from README.md.
+and Excel XLL are present; their guides are linked from README.md. The implemented
+module additions include Moufang identity residuals, two-term zero-divisor searches,
+element trigonometric functions, seven further dual functions and split-complex functions.
 
 Later, not in 0.1: Clifford algebras and a check against `clifford`; real gammas other than -1, 0
 and 1; element types with operator overloads; rational and big-integer coefficients; quaternion
-rotations; Moufang loops and other identities of the octonions; zero-divisor search tools for the
-sedenions; calculator pages and the remaining
+rotations; Moufang loops beyond the implemented identity residuals; general zero-divisor
+searches beyond the implemented two-term enumeration; calculator pages and the remaining
 platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
