@@ -17,3 +17,4 @@ Go race tests and one-pass benchmarks passed; cross-platform Go builds are runni
 Go cross-platform builds passed. The gate is checking Perl syntax, POD, lint and tests next; all documentation-scope checks remain green.
 Perl syntax/POD, perlcritic and perltidy checks passed. Perl test files are passing; waiting for the remaining C/WebAssembly/Python/MATLAB/Excel gate steps.
 Perl passed 18,069 tests; C header/symbol/example/smoke checks passed; WebAssembly matched native bits for 3,952 rows; Python passed 3,311 tests. MATLAB lint passed and its native/Octave checks are next.
+MATLAB/Octave passed all six test files and replayed 3,952 rows across 55 functions with zero differences. Excel metadata/TypeScript and XLL checks remain before the gate’s final result.
