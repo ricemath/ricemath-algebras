@@ -165,7 +165,7 @@ fn release_inventory_matches_public_functions() {
                 let name = signature.split(['<', '(']).next().unwrap();
                 assert!(names.insert(name), "duplicate {name}");
                 assert!(docs.contains("\n ```\n"), "no runnable example: {name}");
-                for section in ["# Precision", "# Range", "# Citation"] {
+                for section in ["**Precision:**", "**Range:**", "Citation:"] {
                     assert!(docs.contains(section), "{name}: missing {section}");
                 }
                 docs.clear();

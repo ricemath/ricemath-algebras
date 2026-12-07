@@ -71,12 +71,8 @@ use crate::{Float, Scalar, Signature};
 /// - [`to_null_basis`]: use idempotent coordinates, including null elements.
 /// - [`norm`](crate::norm): compute the quadratic norm, equal to `rho^2` here.
 ///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Convert `[z_0, z_1]` to hyperbolic polar coordinates in the right sector `z_0 > |z_1|`; both inputs must be finite and have the same units. The radius `rho` retains those units; rapidity `phi` is dimensionless, not an ordinary circular angle. Null elements, zero and the other sectors have no result here. Use [`to_null_basis`] for coordinates that also accept those elements.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
+/// **Range:** Convert `[z_0, z_1]` to hyperbolic polar coordinates in the right sector `z_0 > |z_1|`; both inputs must be finite and have the same units. The radius `rho` retains those units; rapidity `phi` is dimensionless, not an ordinary circular angle. Null elements, zero and the other sectors have no result here. Use [`to_null_basis`] for coordinates that also accept those elements. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[real, hyperbolic] = z;
@@ -126,12 +122,8 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 /// - [`split_polar`]: recover radius and rapidity in the right sector.
 /// - [`from_null_basis`]: reconstruct from idempotent coordinates instead.
 ///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Reconstruct split-complex coefficients from a finite radius `rho >= 0` and finite dimensionless rapidity `phi`. Both output coefficients have the units of `rho`. Use [`split_polar`] for the reverse direction. Rapidity is not a circular angle; large magnitudes can overflow the hyperbolic functions. A zero radius is allowed, although the zero element has no polar inverse.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
+/// **Range:** Reconstruct split-complex coefficients from a finite radius `rho >= 0` and finite dimensionless rapidity `phi`. Both output coefficients have the units of `rho`. Use [`split_polar`] for the reverse direction. Rapidity is not a circular angle; large magnitudes can overflow the hyperbolic functions. A zero radius is allowed, although the zero element has no polar inverse. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
     if !rho.is_valid() || rho < T::ZERO {
         return Err(invalid("rho", "must be finite and nonnegative"));
@@ -174,12 +166,8 @@ pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
 /// - [`split_polar`]: radius and rapidity restricted to the right sector.
 /// - [`mul`](crate::mul): multiply in the original algebra basis.
 ///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Convert `[z_0, z_1]` to coefficients of `(1 + j) / 2` and `(1 - j) / 2`; products become component-wise in this basis. Inputs share units, retained by the output, and float inputs must be finite; `i64` arithmetic is exact when representable. Unlike [`split_polar`], all sectors and null elements are accepted. Do not divide these output coefficients by two again.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
+/// **Range:** Convert `[z_0, z_1]` to coefficients of `(1 + j) / 2` and `(1 - j) / 2`; products become component-wise in this basis. Inputs share units, retained by the output, and float inputs must be finite; `i64` arithmetic is exact when representable. Unlike [`split_polar`], all sectors and null elements are accepted. Do not divide these output coefficients by two again. Citation: mathematical definition above; read: none; locator: missing.
 pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[real, hyperbolic] = z;
@@ -219,12 +207,8 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
 /// - [`to_null_basis`]: compute the idempotent coefficients.
 /// - [`split_from_polar`]: reconstruct from hyperbolic polar coordinates.
 ///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Convert finite coefficients of `(1 + j) / 2` and `(1 - j) / 2` back to `[z_0, z_1]`, retaining their shared units. Use [`to_null_basis`] for the reverse direction, or [`split_from_polar`] for radius and rapidity inputs. The sums are computed before halving, so intermediate overflow is possible even when the final coefficients would fit. This function accepts floats only.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
+/// **Range:** Convert finite coefficients of `(1 + j) / 2` and `(1 - j) / 2` back to `[z_0, z_1]`, retaining their shared units. Use [`to_null_basis`] for the reverse direction, or [`split_from_polar`] for radius and rapidity inputs. The sums are computed before halving, so intermediate overflow is possible even when the final coefficients would fit. This function accepts floats only. Citation: mathematical definition above; read: none; locator: missing.
 pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "p", p)?;
     let &[plus, minus] = p;
@@ -252,12 +236,8 @@ pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 /// [`to_null_basis`], [`split_sin`], [`split_cos`].
 ///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Use finite coefficients with `z_0 >= |z_1|`. The null-basis roots are nonnegative; factored sums avoid squaring large or tiny coefficients.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
+/// **Range:** Use finite coefficients with `z_0 >= |z_1|`. The null-basis roots are nonnegative; factored sums avoid squaring large or tiny coefficients. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[a, b] = z;
@@ -291,12 +271,8 @@ pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 /// [`split_cos`], [`to_null_basis`].
 ///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// For finite angles in radians, return `[sin(z_0) cos(z_1), cos(z_0) sin(z_1)]` in the basis `1, j`.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
+/// **Range:** For finite angles in radians, return `[sin(z_0) cos(z_1), cos(z_0) sin(z_1)]` in the basis `1, j`. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[a, b] = z;
@@ -320,12 +296,8 @@ pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 /// [`split_sin`], [`to_null_basis`].
 ///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// For finite angles in radians, return `[cos(z_0) cos(z_1), -sin(z_0) sin(z_1)]` in the basis `1, j`.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
+/// **Range:** For finite angles in radians, return `[cos(z_0) cos(z_1), -sin(z_0) sin(z_1)]` in the basis `1, j`. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[a, b] = z;

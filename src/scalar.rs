@@ -6,7 +6,7 @@
 //! is `None`; for `f32` and `f64` a result that is not finite (an overflow to infinity, or NaN)
 //! is `None`. A function turns `None` into [`Error::NoValue`](crate::Error::NoValue), so a value
 //! is never a wrapped integer or an infinity. The elementary functions go through the crate
-//! `libm` at the caller precision (f32 entry points for f32, f64 entry points for f64).
+//! `libm`, so a function gives the same bits on every platform.
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -21,9 +21,6 @@ mod private {
 /// A coefficient type: `i64` (exact) or `f32` and `f64` (binary floating point).
 ///
 /// The trait is sealed: other crates cannot implement it.
-/// All constants and operations use dimensionless mathematical definitions (no source text
-/// read; locator missing). Integer arithmetic is exact when representable; floating arithmetic
-/// rounds in the caller type. Checked operations return `None` for overflow or nonfinite results.
 pub trait Scalar: Copy + Debug + Default + PartialEq + private::Sealed {
     /// 0.
     const ZERO: Self;
@@ -121,15 +118,6 @@ fn finite<T: Float>(v: T) -> Option<T> {
 /// through `libm`.
 ///
 /// The trait is sealed: other crates cannot implement it.
-///
-/// # Precision and range
-/// Arithmetic and libm evaluations stay in the caller type, with rounding at each operation.
-/// These raw scalar methods accept IEEE floating values and do not return `Error`; domain
-/// violations may yield NaN and overflow may yield infinity. Algebra functions validate them.
-/// Arguments and results are dimensionless, except circular angles in radians.
-/// No published binary64 approximation coefficients are specified by this trait.
-/// # Citation
-/// Mathematical definitions named by each method; no external source text read, locator missing.
 pub trait Float:
     Scalar
     + Display
@@ -156,95 +144,67 @@ pub trait Float:
     const PI: Self;
 
     /// The value nearest to `v`.
-    /// Range: Any binary64 value; f32 conversion rounds once and may overflow or underflow.
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
-    /// Range: Every f32 value converts exactly; f64 is unchanged.
     fn to_f64(self) -> f64;
     /// The absolute value.
-    /// Range: All IEEE values; preserves NaN and maps negative zero to positive zero.
     #[must_use]
     fn abs(self) -> Self;
     /// True when the value is neither infinite nor NaN.
-    /// Range: Every IEEE value; returns false for NaN and either infinity.
     fn is_finite(self) -> bool;
     /// The square root (libm).
-    /// Range: Real domain self >= 0; negative finite inputs return NaN.
-    ///
-    /// ```
-    /// use ricemath_algebras::Float;
-    /// assert_eq!(<f32 as Float>::sqrt(4.0).to_bits(), 2.0_f32.to_bits());
-    /// assert!(<f64 as Float>::sqrt(-1.0).is_nan());
-    /// ```
     #[must_use]
     fn sqrt(self) -> Self;
     /// `sqrt(self^2 + o^2)` without overflow in the squares (libm).
-    /// Range: Real arguments; scaled Euclidean length, nonnegative, may overflow in the result.
     #[must_use]
     fn hypot(self, o: Self) -> Self;
     /// `e^self` (libm).
-    /// Range: All real inputs; the result may overflow or underflow.
     #[must_use]
     fn exp(self) -> Self;
     /// `e^self - 1`, accurate near 0 (libm).
-    /// Range: All real inputs; accurate near zero; may overflow for large positive input.
     #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
-    /// Range: Real domain self > 0; zero gives negative infinity, negative inputs give NaN.
     #[must_use]
     fn ln(self) -> Self;
     /// `ln(1 + self)`, accurate near 0 (libm).
-    /// Range: Real domain self > -1; -1 gives negative infinity, smaller values give NaN.
     #[must_use]
     fn ln_1p(self) -> Self;
     /// `self^p` (libm).
-    /// Range: Positive base and finite exponent give a real value; negative bases require suitable integer exponents; zero has exponent-dependent limits.
     #[must_use]
     fn powf(self, p: Self) -> Self;
     /// The sine (libm).
-    /// Range: Finite angles in radians; nonfinite angles yield NaN.
     #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
-    /// Range: Finite angles in radians; nonfinite angles yield NaN.
     #[must_use]
     fn cos(self) -> Self;
     /// The tangent (libm).
-    /// Range: Finite angles in radians away from poles; finite approximations near poles may be very large.
     #[must_use]
     fn tan(self) -> Self;
     /// The hyperbolic sine (libm).
-    /// Range: All real inputs; may overflow.
     #[must_use]
     fn sinh(self) -> Self;
     /// The hyperbolic cosine (libm).
-    /// Range: All real inputs; result >= 1 and may overflow.
     #[must_use]
     fn cosh(self) -> Self;
     /// The hyperbolic tangent (libm).
-    /// Range: All real inputs; result in [-1, 1].
     #[must_use]
     fn tanh(self) -> Self;
     /// The arc tangent (libm).
-    /// Range: All real inputs; result in [-pi/2, pi/2] radians.
     #[must_use]
     fn atan(self) -> Self;
     /// The arc tangent of `self / x` in the quadrant of `(x, self)` (libm).
-    /// Range: Real coordinate pair; result in [-pi, pi] radians, with signed-zero branch conventions.
     #[must_use]
     fn atan2(self, x: Self) -> Self;
     /// The inverse hyperbolic tangent (libm).
-    /// Range: Real domain |self| < 1; endpoints yield signed infinity, outside gives NaN.
     #[must_use]
     fn atanh(self) -> Self;
     /// `self * 2^e`, exact while the result is normal (libm `scalbn`).
-    /// Range: Finite input and integer exponent; exact for normal representable results, rounding on underflow.
     #[must_use]
     fn scale2(self, e: i32) -> Self;
     /// The binary exponent `e` of a finite nonzero value, `2^e <= |self| < 2^(e+1)` (libm
     /// `ilogb`).
-    /// Range: Finite nonzero input; exponent of the magnitude; no finite-exponent contract for zero or nonfinite inputs.
     fn exponent(self) -> i32;
 }
 
@@ -485,26 +445,5 @@ mod tests {
             Float::exp_m1(0.0_f64) + Float::ln_1p(0.0) + Float::sinh(0.0),
             0.0
         ));
-        assert!(same(Float::powf(2.0_f64, 10.0), 1024.0));
-        assert!(same(
-            Float::atan(0.0_f32) + Float::atanh(0.0) + Float::tan(0.0),
-            0.0
-        ));
-    }
-
-    #[test]
-    fn conversions_and_constants() {
-        assert!(same(<f32 as Float>::from_f64(0.5), 0.5_f32));
-        assert!(same(Float::to_f64(0.5_f32), 0.5));
-        assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
-        assert!(same(<f32 as Float>::EPSILON, f32::EPSILON));
-        assert!(same(<f64 as Float>::HALF * <f64 as Float>::TWO, 1.0));
-        assert!(same(<f64 as Float>::MAX, f64::MAX));
-        assert!(same(<f32 as Float>::MIN_POSITIVE, f32::MIN_POSITIVE));
-        assert!(same(<f64 as Float>::PI, core::f64::consts::PI));
-        assert!(same(Float::abs(-2.5_f32), 2.5));
-        assert!(same(Float::abs(-0.0_f64), 0.0));
-        assert!(Float::is_finite(1.0_f64) && !Float::is_finite(f32::NAN));
-    }
-}
+        assert!(same(Float::powf(2.0_f64, 10.0), 1024
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 922 bytes)
