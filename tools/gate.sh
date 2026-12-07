@@ -325,7 +325,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   W_VENV="$PWD/target/wheel-venv"
   mkdir -p "$W_DIR" target/wheel-run
   find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-*.whl' -delete
-  CARGO_BUILD_JOBS=2 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$W_DIR" python
+  CARGO_BUILD_JOBS=2 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$W_DIR" ./python
   W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-0.1.0-py3-none-*.whl')
   [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmalgebras-0.1.0-py3-none-*.whl, found: $W_FILES"
   case "$W_FILES" in *-any.whl) fail "the wheel is not platform specific: $W_FILES" ;; esac

@@ -1,0 +1,40 @@
+Metadata-Version: 2.4
+Name: pyrmalgebras
+Version: 0.1.0
+Summary: Cayley-Dickson, split and dual number algebras through the checked ricemath-algebras C library.
+License-Expression: MIT OR Apache-2.0
+Project-URL: Repository, https://github.com/ricemath/ricemath-algebras-rust
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Science/Research
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Programming Language :: Rust
+Classifier: Topic :: Scientific/Engineering :: Mathematics
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE-MIT
+License-File: LICENSE-APACHE
+Dynamic: license-file
+
+# pyrmalgebras
+
+Python bindings to the checked ricemath-algebras C library: Cayley-Dickson algebras
+(quaternions, octonions, sedenions), split and dual numbers. The platform wheel holds the
+C library; the package calls it with the standard-library `ctypes`. No runtime dependency.
+
+```sh
+pip install pyrmalgebras
+```
+
+```python
+import pyrmalgebras as algebra
+
+print(algebra.basis_product([-1, -1], 1, 2))
+```
+
+Documentation: `docs/python.md` of the repository
+<https://github.com/ricemath/ricemath-algebras-rust>. Licence: MIT OR Apache-2.0.
