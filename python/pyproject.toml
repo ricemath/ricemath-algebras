@@ -32,3 +32,7 @@ packages = ["pyrmalgebras"]
 
 [tool.setuptools.package-data]
 pyrmalgebras = ["_lib/*", "py.typed", "*.pyi"]
+
+[tool.ruff]
+# The lint standard of the crate (tools/lint/ruff.toml) applies to python/.
+extend = "../tools/lint/ruff.toml"
