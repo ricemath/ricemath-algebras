@@ -38,17 +38,42 @@ fn exact_call(name: &str, s: &Signature, a: &[Vec<i64>]) -> Result<Vec<i128>, Er
     let x = arg(a, 0);
     let y = arg(a, 1);
     let v = match name {
-        "moufang_left" => common::ternary(s, x, y, arg(a, 2), ricemath_algebras::division::moufang_left)?,
-        "moufang_right" => common::ternary(s, x, y, arg(a, 2), ricemath_algebras::division::moufang_right)?,
-        "moufang_middle" => common::ternary(s, x, y, arg(a, 2), ricemath_algebras::division::moufang_middle)?,
-        "is_zero_divisor_pair" => return ricemath_algebras::matrix::is_zero_divisor_pair(s, x, y).map(common::flag),
+        "moufang_left" => common::ternary(
+            s,
+            x,
+            y,
+            arg(a, 2),
+            ricemath_algebras::division::moufang_left,
+        )?,
+        "moufang_right" => common::ternary(
+            s,
+            x,
+            y,
+            arg(a, 2),
+            ricemath_algebras::division::moufang_right,
+        )?,
+        "moufang_middle" => common::ternary(
+            s,
+            x,
+            y,
+            arg(a, 2),
+            ricemath_algebras::division::moufang_middle,
+        )?,
+        "is_zero_divisor_pair" => {
+            return ricemath_algebras::matrix::is_zero_divisor_pair(s, x, y).map(common::flag);
+        }
         "two_term_zero_divisors" => {
             let mut out = [[0; 6]; 4];
             let count = ricemath_algebras::matrix::two_term_zero_divisors(s, &mut out);
             let mut values = vec![i128::try_from(count).unwrap_or_default()];
-            values.extend(out.iter().take(count.min(4)).flatten().map(|&v| i128::from(v)));
+            values.extend(
+                out.iter()
+                    .take(count.min(4))
+                    .flatten()
+                    .map(|&v| i128::from(v)),
+            );
             return Ok(values);
-        },
+        }
         "is_commutative" => return Ok(common::flag(is_commutative(s))),
         "is_associative" => return Ok(common::flag(is_associative(s))),
         "is_alternative" => return Ok(common::flag(is_alternative(s))),
@@ -231,7 +256,12 @@ fn exact_report(file: &str, reports: &mut Reports, failures: &mut Vec<String>) {
     }
 }
 
-fn float_report<T: Float>(t: &common::Table, kind: &'static str, reports: &mut Reports, failures: &mut Vec<String>) {
+fn float_report<T: Float>(
+    t: &common::Table,
+    kind: &'static str,
+    reports: &mut Reports,
+    failures: &mut Vec<String>,
+) {
     for row in &t.rows {
         let field = |key| row.get(t.col(key)).map_or("", String::as_str);
         let name = field("function");
@@ -245,8 +275,7 @@ fn float_report<T: Float>(t: &common::Table, kind: &'static str, reports: &mut R
         let args = common::float_args(field("args"));
         let got = if field("case") == "out" && name == "sin" {
             let mut out = [T::ZERO; 1];
-            ricemath_algebras::exp_log::sin(&sig, arg(&args, 0), &mut out)
-                .map(|()| out.to_vec())
+            ricemath_algebras::exp_log::sin(&sig, arg(&args, 0), &mut out).map(|()| out.to_vec())
         } else {
             float_call::<T>(name, &sig, &args)
         };
@@ -297,11 +326,25 @@ fn float_report<T: Float>(t: &common::Table, kind: &'static str, reports: &mut R
 fn run() -> io::Result<bool> {
     let mut reports = Reports::new();
     let mut failures = Vec::new();
-    for file in ["exact.tsv", "../data/moufang.tsv", "../data/zero_divisors.tsv"] {
+    for file in [
+        "exact.tsv",
+        "../data/moufang.tsv",
+        "../data/zero_divisors.tsv",
+    ] {
         exact_report(file, &mut reports, &mut failures);
     }
-    float_report::<f32>(&common::Table::read::<f32>(), "f32", &mut reports, &mut failures);
-    float_report::<f64>(&common::Table::read::<f64>(), "f64", &mut reports, &mut failures);
+    float_report::<f32>(
+        &common::Table::read::<f32>(),
+        "f32",
+        &mut reports,
+        &mut failures,
+    );
+    float_report::<f64>(
+        &common::Table::read::<f64>(),
+        "f64",
+        &mut reports,
+        &mut failures,
+    );
     for stem in ["dual_inverse", "element_trig", "split_functions"] {
         for kind in ["f32", "f64"] {
             let suffix = if kind == "f32" { "_f32" } else { "" };
@@ -309,10 +352,19 @@ fn run() -> io::Result<bool> {
             let text = std::fs::read_to_string(format!("tests/fixtures/{file}"))?;
             // The dual inverse table has a commented header; every supplemental row
             // otherwise shares the float fixture column order.
-            let rows = text.lines().filter(|line| !line.starts_with('#') && !line.starts_with("function"))
-                .map(|line| line.split('\t').map(str::to_owned).collect()).collect();
-            let table = common::Table { name: file, columns: "function case sig args error o scale k x"
-                .split_whitespace().map(str::to_owned).collect(), rows };
+            let rows = text
+                .lines()
+                .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+                .map(|line| line.split('\t').map(str::to_owned).collect())
+                .collect();
+            let table = common::Table {
+                name: file,
+                columns: "function case sig args error o scale k x"
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect(),
+                rows,
+            };
             if kind == "f32" {
                 float_report::<f32>(&table, kind, &mut reports, &mut failures);
             } else {
