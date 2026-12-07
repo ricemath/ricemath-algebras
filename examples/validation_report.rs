@@ -241,11 +241,15 @@ fn float_report<T: Float>(t: &common::Table, kind: &'static str, reports: &mut R
             .entry(kind)
             .or_default();
         r.rows += 1;
-        let got = float_call::<T>(
-            name,
-            &common::sig(field("sig")),
-            &common::float_args(field("args")),
-        );
+        let sig = common::sig(field("sig"));
+        let args = common::float_args(field("args"));
+        let got = if field("case") == "out" && name == "sin" {
+            let mut out = [T::ZERO; 1];
+            ricemath_algebras::exp_log::sin(&sig, arg(&args, 0), &mut out)
+                .map(|()| out.to_vec())
+        } else {
+            float_call::<T>(name, &sig, &args)
+        };
         let ok = if field("error") != "-" {
             r.error_rows += 1;
             error_ok(field("error"), &got)
