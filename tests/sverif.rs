@@ -144,7 +144,8 @@ fn error_variants_display() {
 // Given the implemented API, when inventories are read, then all 55 functions are represented.
 #[test]
 fn release_inventory_matches_public_functions() {
-    let modules = [
+    let mut names = std::collections::BTreeSet::new();
+    for source in [
         include_str!("../src/cd.rs"),
         include_str!("../src/division.rs"),
         include_str!("../src/dual.rs"),
@@ -153,9 +154,7 @@ fn release_inventory_matches_public_functions() {
         include_str!("../src/properties.rs"),
         include_str!("../src/split_complex.rs"),
         include_str!("../src/split_quaternion.rs"),
-    ];
-    let mut names = std::collections::BTreeSet::new();
-    for source in modules {
+    ] {
         let mut docs = String::new();
         for line in source.lines() {
             if let Some(doc) = line.strip_prefix("///") {
