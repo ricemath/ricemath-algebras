@@ -15,3 +15,4 @@ Why: the workflow cannot run in the factory, so the gate checks its structure of
 - 2026-12-07T22:35:42Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python-release.md, docs/worker-notes/demand-ce1bbf1ed76b4af39947a04def842a88.md, tools/check_wheels_workflow.py, tools/gate.sh.
 - 2026-12-07T22:36:42Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python-release.md, docs/worker-notes/demand-ce1bbf1ed76b4af39947a04def842a88.md, tools/check_wheels_workflow.py, tools/gate.sh.
 - 2026-12-07T22:37:43Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python-release.md, docs/worker-notes/demand-ce1bbf1ed76b4af39947a04def842a88.md, tools/check_wheels_workflow.py, tools/gate.sh.
+- Full gate run: GATE GREEN (new step: check passes, 15 mutations rejected). Done.
