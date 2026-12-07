@@ -11,3 +11,4 @@ Both 64-doctest runs passed; the no_std microcontroller build passed. The gate i
 First gate stopped at Go staticcheck: its default cache is outside writable roots. Rerunning the unchanged gate with XDG cache/runtime and temporary directories under target/; no repository configuration or gate behavior is changed.
 The second gate uses writable per-run cache/runtime directories. Prior focused and doc tests remain green; waiting for the full gate to finish before recording its final result.
 Second gate continues with final documentation in place. Workspace, documentation, numerical report and no_std checks have passed; waiting for binding/tool checks with writable caches.
+Second gate reached Go static analysis with writable caches and has not repeated the read-only-cache failure. All preceding Rust, report, no_std and documentation checks passed again.
