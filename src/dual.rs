@@ -141,8 +141,7 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dual_cos`] evaluates cosine and its derivative; [`dual_tan`] evaluates tangent.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for sine with a forward derivative; use [`dual_cos`] for cosine. `x = [a, b]` has finite coefficients: `a` is an angle in radians and `b` is its tangent seed. The output is `[sin(a), b cos(a)]`; seed with `b = 1` for the derivative itself. Do not pass degrees or interpret the second output as an unscaled derivative. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(a.sin(), scale(b, a.cos())?)
@@ -177,8 +176,7 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_sin`] evaluates sine; [`dual_cosh`] is the hyperbolic counterpart.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for cosine with a forward derivative; use [`dual_sin`] for sine. `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed. The second output is `-b sin(a)`, not the derivative alone unless `b = 1`. Do not pass degrees; the derivative includes a minus sign. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let slope = fit(scale(b, a.sin())?.checked_neg())?;
@@ -213,8 +211,7 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// [`dual_atan`] evaluates inverse tangent; [`dual_sin`] and [`dual_cos`] give its numerator
 /// and denominator functions with derivatives.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for tangent with a forward derivative; use [`dual_atan`] for inverse tangent. `x = [a, b]` has finite coefficients: `a` is in radians and `b` is the tangent seed. Avoid poles of tangent: even a finite `tan(a)` can overflow when squared for the slope `b (1 + tan(a)^2)`. Do not pass degrees. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let t = real(a.tan())?;
@@ -249,8 +246,7 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_cosh`] evaluates hyperbolic cosine; [`dual_tanh`] evaluates their bounded ratio.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for hyperbolic sine with a forward derivative; use [`dual_sin`] for circular sine. `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed. The output is `[sinh(a), b cosh(a)]`. Large `|a|` can overflow `sinh` or `cosh`, even when the seed is zero. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.sinh())?, scale(b, real(a.cosh())?)?)
@@ -283,8 +279,7 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_sinh`] evaluates hyperbolic sine; [`dual_tanh`] evaluates their bounded ratio.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for hyperbolic cosine with a forward derivative; use [`dual_cos`] for circular cosine. `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed. The output is `[cosh(a), b sinh(a)]`. Unlike circular cosine, hyperbolic cosine can overflow for large `|a|`. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.cosh())?, scale(b, real(a.sinh())?)?)
@@ -319,8 +314,7 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// [`dual_sinh`] and [`dual_cosh`] evaluate the separate hyperbolic functions;
 /// [`dual_tan`] is the circular counterpart.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for hyperbolic tangent with a forward derivative; use [`dual_tan`] for circular tangent. `x = [a, b]` has finite coefficients: `a` is dimensionless and `b` is the tangent seed. The second output is `b sech(a)^2`. Do not reconstruct it as `b (1 - tanh(a)^2)`: that loses small slopes at large `|a|`. Overflow of `cosh(a)` gives a zero slope factor. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let h = quot(T::ONE, a.cosh())?;
@@ -355,8 +349,7 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_tan`] evaluates tangent; [`dual_sin`] evaluates sine with a derivative.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for inverse tangent with a forward derivative; use [`dual_tan`] for tangent. `x = [a, b]` has finite coefficients: `a` is a dimensionless ratio and `b` is its tangent seed. The value is in radians; the second output is `b / (1 + a^2)`. Do not square large `a` yourself: this function uses a reciprocal form to avoid overflow. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let d = if a.abs() <= T::ONE {
@@ -396,8 +389,7 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_powf`] evaluates general real powers; [`crate::mul`] can square a dual element.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for a square root with a forward derivative; use [`dual_powf`] for other real powers. `x = [a, b]` has finite coefficients with `a > 0`; `b` is the tangent seed. The value has square-root units if `a` carries units; the tangent scales by `1 / (2 sqrt(a))`. Zero is rejected even with a zero seed; its square-root derivative is not defined. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     positive(a)?;
@@ -434,8 +426,7 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// [`dual_sqrt`] specializes the square root; [`crate::powf`] uses a signature and caller output;
 /// [`crate::mul`] multiplies dual elements without the positive-base restriction.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for a real power with a forward derivative; use [`dual_sqrt`] for a square root. `x = [a, b]` has finite coefficients with `a > 0`; `b` is the tangent seed and `p` is finite and dimensionless. Output units are input units raised to `p`, with the corresponding tangent. Zero and negative `a` are rejected even for integer `p` or `p = 0`; use [`crate::mul`] for products that must accept those bases. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     if !p.is_valid() {
@@ -463,8 +454,7 @@ fn circular_root<T: Float>(a: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`dual_sin`] evaluates the related dual function.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let r = circular_root(a)?;
@@ -481,8 +471,7 @@ pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`dual_asin`] evaluates the related dual function.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let r = circular_root(a)?;
@@ -499,8 +488,7 @@ pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`dual_sinh`] evaluates the related dual function.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use `[a,b]` with any finite `a`; `b` is the forward tangent seed. Uses the module's stable form. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let t = a.abs();
@@ -531,8 +519,7 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`dual_cosh`] evaluates the related dual function.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use `[a,b]` with `a > 1`; `b` is the forward tangent seed. Uses the module's stable form. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     positive(fit(a.checked_sub(T::ONE))?)?;
@@ -561,8 +548,7 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`dual_tanh`] evaluates the related dual function.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let t = a.abs();
@@ -584,8 +570,7 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`dual_ln_1p`] evaluates the related dual function.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use `[a,b]` with any finite `a`; `b` is the forward tangent seed. Uses the module's stable form. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.exp_m1())?, scale(b, real(a.exp())?)?)
@@ -601,8 +586,7 @@ pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`dual_exp_m1`] evaluates the related dual function.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use `[a,b]` with `a > -1`; `b` is the forward tangent seed. Uses the module's stable form. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn dual_ln_1p<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let d = fit(T::ONE.checked_add(a))?;

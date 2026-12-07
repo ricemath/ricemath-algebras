@@ -149,8 +149,7 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
 /// # See also
 ///
 /// [`ln`] is the principal inverse on its domain; [`powf`] composes logarithm and exponential.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Use for an algebra exponential; use [`powf`] to raise an element to a real power. `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many. The same call handles elliptic, hyperbolic and null vector parts, including dual numbers. Do not divide by the vector norm yourself: the null case uses `exp(r) (1 + v)`. Large real or hyperbolic parts can overflow even with finite inputs. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -201,8 +200,7 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// # See also
 ///
 /// [`exp`] maps a logarithm back to an element; [`powf`] scales this logarithm before exponentiating.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation.
-/// **Range:** Use for the principal logarithm; use [`powf`] for a real power directly. `a = r + v` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs that many. For `q = N(v) > 0`, the angle is in `[0, pi]` radians. For `q < 0`, require `r > sqrt(-q)`; for `q = 0`, require `r > 0`. Zero and negative real elements are rejected, including in complex signatures: a direction for a negative real's logarithm is not chosen automatically. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -284,8 +282,7 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 /// [`ln`] defines the principal domain; [`exp`] completes the power calculation;
 /// [`crate::dual_powf`] returns a two-coefficient dual power directly;
 /// [`crate::mul`] computes products without a logarithm.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation.
-/// **Range:** Use for a real power defined through the principal logarithm; use [`crate::mul`] for a direct square without logarithm domain restrictions. `a` has exactly `sig.dim()` finite, dimensionless coefficients; `p` is finite and dimensionless; `out` needs at least `sig.dim()` entries. The domain is that of [`ln`]. Even integer powers and `p = 0` reject zero, negative real bases, and elements outside the logarithm cone. This is not unrestricted repeated multiplication. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     if !p.is_valid() {
@@ -346,8 +343,7 @@ fn element_trig<T: Float>(
 /// ```
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, false, true)
 }
@@ -367,8 +363,7 @@ pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// ```
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, false, false)
 }
@@ -388,8 +383,7 @@ pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// ```
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, true, true)
 }
@@ -409,8 +403,7 @@ pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 /// ```
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step.
-/// **Range:** Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact. Citation: mathematical definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
 pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, true, false)
 }
