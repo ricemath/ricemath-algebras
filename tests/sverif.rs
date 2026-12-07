@@ -976,6 +976,9 @@ fn boundary_errors<T: Float>() {
         dual::dual_ln_1p(&[-T::ONE, T::ZERO]),
         Err(Error::NoValue { .. })
     ));
+    split_boundary_errors::<T>();
+}
+fn split_boundary_errors<T: Float>() {
     for a in [[T::ZERO, T::ZERO], [-T::ONE, T::ZERO], [T::ONE, T::ONE]] {
         assert!(matches!(
             common::unary(&Signature::SPLIT_COMPLEX, &a, 2, exp_log::ln::<T>),
