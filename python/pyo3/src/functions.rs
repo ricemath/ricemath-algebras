@@ -130,7 +130,10 @@ fn floats(value: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
         return Ok(items);
     }
     value.len()?;
-    value.try_iter()?.map(|item| item?.extract::<f64>()).collect()
+    value
+        .try_iter()?
+        .map(|item| item?.extract::<f64>())
+        .collect()
 }
 
 /// The gamma values of `sig`; a value other than -1, 0 or 1 gives `[2]`, as in the ctypes layer.
@@ -198,7 +201,11 @@ fn basis_product(
 /// `norm(sig, a)`: the norm of `a`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn norm(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>, a: &Bound<'_, PyAny>) -> PyResult<f64> {
+fn norm(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+) -> PyResult<f64> {
     let g = gammas(sig)?;
     let a = floats(a)?;
     run(module, P_NORM, move || {
@@ -206,44 +213,213 @@ fn norm(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>, a: &Bound<'_, PyAn
     })
 }
 
-/// A function `name(sig, inputs..., out)` that writes the core result into `out`.
-macro_rules! vec_fn {
-    ($name:ident, $f:path, $params:expr, ($($v:ident),*)) => {
-        #[doc = concat!("`", stringify!($name), "`: writes the result into `out` (as `", stringify!($f), "`).")]
-        #[pyfunction]
-        #[pyo3(pass_module)]
-        fn $name(
-            module: &Bound<'_, PyModule>,
-            sig: &Bound<'_, PyAny>,
-            $($v: &Bound<'_, PyAny>,)*
-            out: &Bound<'_, PyAny>,
-        ) -> PyResult<()> {
-            let g = gammas(sig)?;
-            $(let $v = floats($v)?;)*
-            let mut o = floats(out)?;
-            let o = run(module, $params, move || {
-                let s = Signature::new(&g)?;
-                $f(&s, $($v.as_slice(),)* o.as_mut_slice())?;
-                Ok(o)
-            })?;
-            assign(out, o)
-        }
-    };
+/// `mul(sig, a, b, out)`: writes the result of `cd::mul::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn mul(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let b = floats(b)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_AB, move || {
+        cd::mul::<f64>(&Signature::new(&g)?, &a, &b, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
 }
-
-vec_fn!(mul, cd::mul::<f64>, P_AB, (a, b));
-vec_fn!(conj, cd::conj::<f64>, P_A, (a));
+/// `conj(sig, a, out)`: writes the result of `cd::conj::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn conj(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_A, move || {
+        cd::conj::<f64>(&Signature::new(&g)?, &a, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
 
 // --- division ---------------------------------------------------------------------------------
 
-vec_fn!(inverse, division::inverse::<f64>, P_A, (a));
-vec_fn!(div_right, division::div_right::<f64>, P_AB, (a, b));
-vec_fn!(div_left, division::div_left::<f64>, P_AB, (a, b));
-vec_fn!(commutator, division::commutator::<f64>, P_AB, (a, b));
-vec_fn!(associator, division::associator::<f64>, P_ABC, (a, b, c));
-vec_fn!(moufang_left, division::moufang_left::<f64>, P_XYZ, (x, y, z));
-vec_fn!(moufang_right, division::moufang_right::<f64>, P_XYZ, (x, y, z));
-vec_fn!(moufang_middle, division::moufang_middle::<f64>, P_XYZ, (x, y, z));
+/// `inverse(sig, a, out)`: writes the result of `division::inverse::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn inverse(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_A, move || {
+        division::inverse::<f64>(&Signature::new(&g)?, &a, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `div_right(sig, a, b, out)`: writes the result of `division::div_right::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn div_right(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let b = floats(b)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_AB, move || {
+        division::div_right::<f64>(&Signature::new(&g)?, &a, &b, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `div_left(sig, a, b, out)`: writes the result of `division::div_left::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn div_left(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let b = floats(b)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_AB, move || {
+        division::div_left::<f64>(&Signature::new(&g)?, &a, &b, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `commutator(sig, a, b, out)`: writes the result of `division::commutator::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn commutator(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let b = floats(b)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_AB, move || {
+        division::commutator::<f64>(&Signature::new(&g)?, &a, &b, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `associator(sig, a, b, c, out)`: writes the result of `division::associator::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn associator(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    c: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let b = floats(b)?;
+    let c = floats(c)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_ABC, move || {
+        division::associator::<f64>(&Signature::new(&g)?, &a, &b, &c, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `moufang_left(sig, x, y, z, out)`: writes the result of `division::moufang_left::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn moufang_left(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    x: &Bound<'_, PyAny>,
+    y: &Bound<'_, PyAny>,
+    z: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let x = floats(x)?;
+    let y = floats(y)?;
+    let z = floats(z)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_XYZ, move || {
+        division::moufang_left::<f64>(&Signature::new(&g)?, &x, &y, &z, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `moufang_right(sig, x, y, z, out)`: writes the result of `division::moufang_right::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn moufang_right(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    x: &Bound<'_, PyAny>,
+    y: &Bound<'_, PyAny>,
+    z: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let x = floats(x)?;
+    let y = floats(y)?;
+    let z = floats(z)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_XYZ, move || {
+        division::moufang_right::<f64>(&Signature::new(&g)?, &x, &y, &z, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `moufang_middle(sig, x, y, z, out)`: writes the result of `division::moufang_middle::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn moufang_middle(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    x: &Bound<'_, PyAny>,
+    y: &Bound<'_, PyAny>,
+    z: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let x = floats(x)?;
+    let y = floats(y)?;
+    let z = floats(z)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_XYZ, move || {
+        division::moufang_middle::<f64>(&Signature::new(&g)?, &x, &y, &z, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
 
 // --- dual -------------------------------------------------------------------------------------
 
@@ -255,35 +431,156 @@ fn dual_input(x: &[f64]) -> Result<[f64; 2], Error> {
     })
 }
 
-/// A dual function `name(x)` that returns the value and the seeded derivative.
-macro_rules! dual_fn {
-    ($name:ident, $f:path) => {
-        #[doc = concat!("`", stringify!($name), "(x)`: the value and the seeded derivative.")]
-        #[pyfunction]
-        #[pyo3(pass_module)]
-        fn $name(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
-            let x = floats(x)?;
-            let [v, d] = run(module, P_DUAL, move || $f(&dual_input(&x)?))?;
-            Ok((v, d))
-        }
-    };
+/// `dual_sin(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_sin(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_sin::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
 }
-
-dual_fn!(dual_sin, dual::dual_sin::<f64>);
-dual_fn!(dual_cos, dual::dual_cos::<f64>);
-dual_fn!(dual_tan, dual::dual_tan::<f64>);
-dual_fn!(dual_sinh, dual::dual_sinh::<f64>);
-dual_fn!(dual_cosh, dual::dual_cosh::<f64>);
-dual_fn!(dual_tanh, dual::dual_tanh::<f64>);
-dual_fn!(dual_atan, dual::dual_atan::<f64>);
-dual_fn!(dual_sqrt, dual::dual_sqrt::<f64>);
-dual_fn!(dual_asin, dual::dual_asin::<f64>);
-dual_fn!(dual_acos, dual::dual_acos::<f64>);
-dual_fn!(dual_asinh, dual::dual_asinh::<f64>);
-dual_fn!(dual_acosh, dual::dual_acosh::<f64>);
-dual_fn!(dual_atanh, dual::dual_atanh::<f64>);
-dual_fn!(dual_exp_m1, dual::dual_exp_m1::<f64>);
-dual_fn!(dual_ln_1p, dual::dual_ln_1p::<f64>);
+/// `dual_cos(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_cos(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_cos::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_tan(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_tan(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_tan::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_sinh(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_sinh(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_sinh::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_cosh(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_cosh(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_cosh::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_tanh(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_tanh(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_tanh::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_atan(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_atan(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_atan::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_sqrt(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_sqrt(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_sqrt::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_asin(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_asin(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_asin::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_acos(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_acos(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_acos::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_asinh(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_asinh(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_asinh::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_acosh(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_acosh(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_acosh::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_atanh(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_atanh(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_atanh::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_exp_m1(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_exp_m1(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_exp_m1::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
+/// `dual_ln_1p(x)`: the value and the seeded derivative.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn dual_ln_1p(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>) -> PyResult<(f64, f64)> {
+    let x = floats(x)?;
+    let [v, d] = run(module, P_DUAL, move || {
+        dual::dual_ln_1p::<f64>(&dual_input(&x)?)
+    })?;
+    Ok((v, d))
+}
 
 /// `dual_powf(x, p)`: the value and the seeded derivative of `x^p`.
 #[pyfunction]
@@ -317,33 +614,108 @@ fn element(
     Ok(o)
 }
 
-/// An element function `name(sig, a, out)`.
-macro_rules! element_fn {
-    ($name:ident, $f:path) => {
-        #[doc = concat!("`", stringify!($name), "(sig, a, out)`: writes the first `dim` values of `out`.")]
-        #[pyfunction]
-        #[pyo3(pass_module)]
-        fn $name(
-            module: &Bound<'_, PyModule>,
-            sig: &Bound<'_, PyAny>,
-            a: &Bound<'_, PyAny>,
-            out: &Bound<'_, PyAny>,
-        ) -> PyResult<()> {
-            let g = gammas(sig)?;
-            let a = floats(a)?;
-            let o = floats(out)?;
-            let o = run(module, P_A, move || element(&g, o, |s, w| $f(s, &a, w)))?;
-            assign(out, o)
-        }
-    };
+/// `exp(sig, a, out)`: writes the first `dim` values of the result into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn exp(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let o = floats(out)?;
+    let o = run(module, P_A, move || {
+        element(&g, o, |s, w| exp_log::exp::<f64>(s, &a, w))
+    })?;
+    assign(out, o)
 }
-
-element_fn!(exp, exp_log::exp::<f64>);
-element_fn!(ln, exp_log::ln::<f64>);
-element_fn!(sin, exp_log::sin::<f64>);
-element_fn!(cos, exp_log::cos::<f64>);
-element_fn!(sinh, exp_log::sinh::<f64>);
-element_fn!(cosh, exp_log::cosh::<f64>);
+/// `ln(sig, a, out)`: writes the first `dim` values of the result into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn ln(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let o = floats(out)?;
+    let o = run(module, P_A, move || {
+        element(&g, o, |s, w| exp_log::ln::<f64>(s, &a, w))
+    })?;
+    assign(out, o)
+}
+/// `sin(sig, a, out)`: writes the first `dim` values of the result into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn sin(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let o = floats(out)?;
+    let o = run(module, P_A, move || {
+        element(&g, o, |s, w| exp_log::sin::<f64>(s, &a, w))
+    })?;
+    assign(out, o)
+}
+/// `cos(sig, a, out)`: writes the first `dim` values of the result into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn cos(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let o = floats(out)?;
+    let o = run(module, P_A, move || {
+        element(&g, o, |s, w| exp_log::cos::<f64>(s, &a, w))
+    })?;
+    assign(out, o)
+}
+/// `sinh(sig, a, out)`: writes the first `dim` values of the result into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn sinh(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let o = floats(out)?;
+    let o = run(module, P_A, move || {
+        element(&g, o, |s, w| exp_log::sinh::<f64>(s, &a, w))
+    })?;
+    assign(out, o)
+}
+/// `cosh(sig, a, out)`: writes the first `dim` values of the result into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn cosh(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let o = floats(out)?;
+    let o = run(module, P_A, move || {
+        element(&g, o, |s, w| exp_log::cosh::<f64>(s, &a, w))
+    })?;
+    assign(out, o)
+}
 
 /// `powf(sig, a, p, out)`: writes the first `dim` values of `a^p` into `out`.
 #[pyfunction]
@@ -366,8 +738,42 @@ fn powf(
 
 // --- matrix -----------------------------------------------------------------------------------
 
-vec_fn!(left_mul_matrix, matrix::left_mul_matrix::<f64>, P_A, (a));
-vec_fn!(right_mul_matrix, matrix::right_mul_matrix::<f64>, P_A, (a));
+/// `left_mul_matrix(sig, a, out)`: writes the result of `matrix::left_mul_matrix::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn left_mul_matrix(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_A, move || {
+        matrix::left_mul_matrix::<f64>(&Signature::new(&g)?, &a, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
+/// `right_mul_matrix(sig, a, out)`: writes the result of `matrix::right_mul_matrix::<f64>` into `out`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn right_mul_matrix(
+    module: &Bound<'_, PyModule>,
+    sig: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let g = gammas(sig)?;
+    let a = floats(a)?;
+    let mut o = floats(out)?;
+    let o = run(module, P_A, move || {
+        matrix::right_mul_matrix::<f64>(&Signature::new(&g)?, &a, &mut o)?;
+        Ok(o)
+    })?;
+    assign(out, o)
+}
 
 /// `cross7(u, v)`: the seven-dimensional cross product.
 #[pyfunction]
@@ -436,64 +842,148 @@ fn is_zero_divisor_pair(
 
 // --- properties -------------------------------------------------------------------------------
 
-/// A property `name(sig)` of the algebra of a signature.
-macro_rules! property_fn {
-    ($name:ident) => {
-        #[doc = concat!("`", stringify!($name), "(sig)`: the property of the algebra of `sig`.")]
-        #[pyfunction]
-        #[pyo3(pass_module)]
-        fn $name(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>) -> PyResult<bool> {
-            let g = gammas(sig)?;
-            run(module, P_PROP, move || Ok(properties::$name(&Signature::new(&g)?)))
-        }
-    };
+/// `is_commutative(sig)`: the property of the algebra of `sig`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn is_commutative(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>) -> PyResult<bool> {
+    let g = gammas(sig)?;
+    run(module, P_PROP, move || {
+        Ok(properties::is_commutative(&Signature::new(&g)?))
+    })
 }
-
-property_fn!(is_commutative);
-property_fn!(is_associative);
-property_fn!(is_alternative);
-property_fn!(is_flexible);
-property_fn!(is_composition);
+/// `is_associative(sig)`: the property of the algebra of `sig`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn is_associative(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>) -> PyResult<bool> {
+    let g = gammas(sig)?;
+    run(module, P_PROP, move || {
+        Ok(properties::is_associative(&Signature::new(&g)?))
+    })
+}
+/// `is_alternative(sig)`: the property of the algebra of `sig`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn is_alternative(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>) -> PyResult<bool> {
+    let g = gammas(sig)?;
+    run(module, P_PROP, move || {
+        Ok(properties::is_alternative(&Signature::new(&g)?))
+    })
+}
+/// `is_flexible(sig)`: the property of the algebra of `sig`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn is_flexible(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>) -> PyResult<bool> {
+    let g = gammas(sig)?;
+    run(module, P_PROP, move || {
+        Ok(properties::is_flexible(&Signature::new(&g)?))
+    })
+}
+/// `is_composition(sig)`: the property of the algebra of `sig`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn is_composition(module: &Bound<'_, PyModule>, sig: &Bound<'_, PyAny>) -> PyResult<bool> {
+    let g = gammas(sig)?;
+    run(module, P_PROP, move || {
+        Ok(properties::is_composition(&Signature::new(&g)?))
+    })
+}
 
 // --- split_complex and split_quaternion -------------------------------------------------------
 
-/// A function `name(arg)` of a fixed array of `N` floats to a tuple of `N` floats.
-macro_rules! array_fn {
-    ($name:ident, $f:path, $n:literal, $arg:ident, $params:expr) => {
-        #[doc = concat!("`", stringify!($name), "(", stringify!($arg), ")`: a tuple of ", stringify!($n), " floats.")]
-        #[pyfunction]
-        #[pyo3(pass_module)]
-        fn $name<'py>(
-            module: &Bound<'py, PyModule>,
-            $arg: &Bound<'py, PyAny>,
-        ) -> PyResult<Bound<'py, PyTuple>> {
-            let x = fixed::<$n>(stringify!($name), stringify!($arg), $arg)?;
-            let value = run(module, $params, move || $f(&x))?;
-            PyTuple::new(module.py(), value)
-        }
-    };
+/// `split_polar(z)`: a tuple of 2 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn split_polar<'py>(
+    module: &Bound<'py, PyModule>,
+    z: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<2>("split_polar", "z", z)?;
+    let value = run(module, P_Z, move || split_complex::split_polar::<f64>(&x))?;
+    PyTuple::new(module.py(), value)
 }
-
-array_fn!(split_polar, split_complex::split_polar::<f64>, 2, z, P_Z);
-array_fn!(to_null_basis, split_complex::to_null_basis::<f64>, 2, z, P_Z);
-array_fn!(from_null_basis, split_complex::from_null_basis::<f64>, 2, p, P_P);
-array_fn!(split_sqrt, split_complex::split_sqrt::<f64>, 2, z, P_Z);
-array_fn!(split_sin, split_complex::split_sin::<f64>, 2, z, P_Z);
-array_fn!(split_cos, split_complex::split_cos::<f64>, 2, z, P_Z);
-array_fn!(
-    split_quaternion_to_matrix,
-    split_quaternion::split_quaternion_to_matrix::<f64>,
-    4,
-    q,
-    P_Q
-);
-array_fn!(
-    split_quaternion_from_matrix,
-    split_quaternion::split_quaternion_from_matrix::<f64>,
-    4,
-    m,
-    P_M
-);
+/// `to_null_basis(z)`: a tuple of 2 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn to_null_basis<'py>(
+    module: &Bound<'py, PyModule>,
+    z: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<2>("to_null_basis", "z", z)?;
+    let value = run(module, P_Z, move || split_complex::to_null_basis::<f64>(&x))?;
+    PyTuple::new(module.py(), value)
+}
+/// `from_null_basis(p)`: a tuple of 2 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn from_null_basis<'py>(
+    module: &Bound<'py, PyModule>,
+    p: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<2>("from_null_basis", "p", p)?;
+    let value = run(module, P_P, move || {
+        split_complex::from_null_basis::<f64>(&x)
+    })?;
+    PyTuple::new(module.py(), value)
+}
+/// `split_sqrt(z)`: a tuple of 2 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn split_sqrt<'py>(
+    module: &Bound<'py, PyModule>,
+    z: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<2>("split_sqrt", "z", z)?;
+    let value = run(module, P_Z, move || split_complex::split_sqrt::<f64>(&x))?;
+    PyTuple::new(module.py(), value)
+}
+/// `split_sin(z)`: a tuple of 2 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn split_sin<'py>(
+    module: &Bound<'py, PyModule>,
+    z: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<2>("split_sin", "z", z)?;
+    let value = run(module, P_Z, move || split_complex::split_sin::<f64>(&x))?;
+    PyTuple::new(module.py(), value)
+}
+/// `split_cos(z)`: a tuple of 2 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn split_cos<'py>(
+    module: &Bound<'py, PyModule>,
+    z: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<2>("split_cos", "z", z)?;
+    let value = run(module, P_Z, move || split_complex::split_cos::<f64>(&x))?;
+    PyTuple::new(module.py(), value)
+}
+/// `split_quaternion_to_matrix(q)`: a tuple of 4 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn split_quaternion_to_matrix<'py>(
+    module: &Bound<'py, PyModule>,
+    q: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<4>("split_quaternion_to_matrix", "q", q)?;
+    let value = run(module, P_Q, move || {
+        split_quaternion::split_quaternion_to_matrix::<f64>(&x)
+    })?;
+    PyTuple::new(module.py(), value)
+}
+/// `split_quaternion_from_matrix(m)`: a tuple of 4 floats.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn split_quaternion_from_matrix<'py>(
+    module: &Bound<'py, PyModule>,
+    m: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyTuple>> {
+    let x = fixed::<4>("split_quaternion_from_matrix", "m", m)?;
+    let value = run(module, P_M, move || {
+        split_quaternion::split_quaternion_from_matrix::<f64>(&x)
+    })?;
+    PyTuple::new(module.py(), value)
+}
 
 /// `split_from_polar(rho, phi)`: the split-complex number of a hyperbolic polar form.
 #[pyfunction]
@@ -531,15 +1021,44 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(m, basis_product, mul, conj, norm);
     add!(m, inverse, div_right, div_left, commutator, associator);
     add!(m, moufang_left, moufang_right, moufang_middle);
-    add!(m, dual_sin, dual_cos, dual_tan, dual_sinh, dual_cosh, dual_tanh, dual_atan);
-    add!(m, dual_sqrt, dual_powf, dual_asin, dual_acos, dual_asinh, dual_acosh);
+    add!(
+        m, dual_sin, dual_cos, dual_tan, dual_sinh, dual_cosh, dual_tanh, dual_atan
+    );
+    add!(
+        m, dual_sqrt, dual_powf, dual_asin, dual_acos, dual_asinh, dual_acosh
+    );
     add!(m, dual_atanh, dual_exp_m1, dual_ln_1p);
     add!(m, exp, ln, powf, sin, cos, sinh, cosh);
-    add!(m, left_mul_matrix, right_mul_matrix, cross7, two_term_zero_divisors);
-    add!(m, is_zero_divisor_pair, is_commutative, is_associative, is_alternative);
+    add!(
+        m,
+        left_mul_matrix,
+        right_mul_matrix,
+        cross7,
+        two_term_zero_divisors
+    );
+    add!(
+        m,
+        is_zero_divisor_pair,
+        is_commutative,
+        is_associative,
+        is_alternative
+    );
     add!(m, is_flexible, is_composition);
-    add!(m, split_polar, to_null_basis, from_null_basis, split_sqrt, split_sin, split_cos);
-    add!(m, split_from_polar, split_quaternion_to_matrix, split_quaternion_from_matrix);
+    add!(
+        m,
+        split_polar,
+        to_null_basis,
+        from_null_basis,
+        split_sqrt,
+        split_sin,
+        split_cos
+    );
+    add!(
+        m,
+        split_from_polar,
+        split_quaternion_to_matrix,
+        split_quaternion_from_matrix
+    );
     add!(m, split_quaternion_kind);
     Ok(())
 }
