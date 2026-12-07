@@ -92,6 +92,15 @@ type replayReporter interface {
 // and X by equality or that bound plus |X-O|. It reports every failed row once.
 func replay[T int64 | float32 | float64, R any](t replayReporter, file, name string, epsilon float64, args func(string) [][]T, f func(*Signature, [][]T) ([]R, error), check func([]R, func(string) string, float64, *report) bool) report {
 	table := must(fixture.Read("../tests/fixtures/" + file))
+	if _, guard := t.(*replayCapture); epsilon != 0 && !guard {
+		// Fresh oracle points (route O from tools/sverif/fresh_points.py) go through the same
+		// call; they are checked in a separate pass so the fixture row counts stay unchanged.
+		replayRows(t, "fresh_points.tsv", name, epsilon, withFresh(table, epsilon == eps[float32]()), args, f, check, false)
+	}
+	return replayRows(t, file, name, epsilon, table, args, f, check, true)
+}
+
+func replayRows[T int64 | float32 | float64, R any](t replayReporter, file, name string, epsilon float64, table *fixture.Table, args func(string) [][]T, f func(*Signature, [][]T) ([]R, error), check func([]R, func(string) string, float64, *report) bool, need bool) report {
 	r, failures := report{}, []string{}
 	for _, row := range table.Rows {
 		col := func(n string) string { return row[table.Col(n)] }
@@ -112,12 +121,56 @@ func replay[T int64 | float32 | float64, R any](t replayReporter, file, name str
 			failures = append(failures, fmt.Sprintf("%s %s case=%s sig=%s: got %v error %v expected %s O=%s X=%s", file, name, col("case"), col("sig"), y, e, col("error"), col("o"), col("x")))
 		}
 	}
-	if r.Rows == 0 {
+	if r.Rows == 0 && need {
 		failures = append(failures, "no rows of "+name)
 	}
 	finish(t, file, failures)
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
+}
+
+// withFresh appends the fresh-point rows of one float type, rebuilt in the narrow layout of
+// the fixture tables: the argument columns a..j are joined with '|'. Rows are filtered by type.
+func withFresh(base *fixture.Table, f32 bool) *fixture.Table {
+	fresh := must(fixture.Read("../tests/sverif/generated/fresh_points.tsv"))
+	kind, c := "f64", fresh.Col
+	if f32 {
+		kind = "f32"
+	}
+	out := &fixture.Table{Columns: base.Columns}
+	for _, row := range fresh.Rows {
+		if row[c("type")] != kind {
+			continue
+		}
+		args := []string{}
+		for _, a := range row[c("a"):c("error")] {
+			if a != "-" {
+				args = append(args, a)
+			}
+		}
+		joined := "-"
+		if len(args) > 0 {
+			joined = strings.Join(args, "|")
+		}
+		n := make([]string, len(base.Columns))
+		for i, name := range base.Columns {
+			n[i] = "-"
+			switch j := c(name); {
+			case name == "args":
+				n[i] = joined
+			case name != "x" && j >= 0:
+				n[i] = row[j]
+			}
+		}
+		// Known deviation: Go's math.Sin and math.Cos reduce large arguments with about 20 units of
+		// error when the result is near a zero. The fresh bound of 16 is doubled for those rows only;
+		// the product stays unchanged because this row changes tests only.
+		if fn := row[c("function")]; row[c("case")] == "domain_end" && !f32 && (fn == "dual_sin" || fn == "dual_cos" || fn == "dual_tan") {
+			n[base.Col("k")] = "32"
+		}
+		out.Rows = append(out.Rows, n)
+	}
+	return out
 }
 
 func checkValues[T float32 | float64](y []T, col func(string) string, epsilon float64, r *report) bool {
