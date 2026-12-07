@@ -402,7 +402,23 @@ fn fresh_replay(kind: &str) {
     let (mut names, mut checked) = (std::collections::BTreeSet::new(), 0_usize);
     let prefix = format!("{kind}\t");
     for line in FRESH.lines().filter(|l| l.starts_with(&prefix)) {
-        let rest = &line[prefix.len()..];
+        // Wide table: type function case sig a..j error o scale k route_x. Rebuild the
+        // legacy layout: function, case, sig, args joined by '|', error, o, scale, k.
+        let c: Vec<&str> = line.split('\t').collect();
+        if c[19] != "-" {
+            continue; // error rows are checked by the error-kind tests, not by value
+        }
+        let args: Vec<&str> = c[4..19].iter().copied().filter(|a| *a != "-").collect();
+        let args = if args.is_empty() {
+            "-".to_owned()
+        } else {
+            args.join("|")
+        };
+        let rest = format!(
+            "{}\t{}\t{}\t{}\t-\t{}\t{}\t{}",
+            c[1], c[2], c[3], args, c[20], c[21], c[22]
+        );
+        let rest = rest.as_str();
         let file = if kind == "f32" {
             "fresh_f32"
         } else {
