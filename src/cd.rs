@@ -43,7 +43,7 @@ use crate::signature::Signature;
 ///
 /// At level 0, `e_0 e_0 = 1`.
 ///
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Exact integer basis-sign and index arithmetic; no floating-point evaluation. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for a multiplication table or a single pair of basis elements; use [`mul`] for
@@ -122,7 +122,7 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 /// values of `out`. Method: the double sum of the module doc, `i` outer and `j` inner, each
 /// product `a_i b_j` and each sum checked.
 ///
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for the ordered product of two elements; use [`basis_product`] for basis units.
@@ -177,7 +177,7 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 /// The conjugate `out = a*`: the coefficient of `e_0` is kept, every other coefficient changes
 /// its sign.
 ///
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse.
@@ -221,7 +221,7 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 /// Method: the terms `w_i a_i^2` with `w_i != 0`, summed for `i` ascending, every operation
 /// checked.
 ///
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for the scalar quadratic norm; use [`mul`] for an element-valued product.

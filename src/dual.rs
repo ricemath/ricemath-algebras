@@ -117,7 +117,7 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for sine with a forward derivative; use [`dual_cos`] for cosine.
@@ -151,7 +151,7 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for cosine with a forward derivative; use [`dual_sin`] for sine.
@@ -187,7 +187,7 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for tangent with a forward derivative; use [`dual_atan`] for inverse tangent.
@@ -223,7 +223,7 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for hyperbolic sine with a forward derivative; use [`dual_sin`] for circular sine.
@@ -256,7 +256,7 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for hyperbolic cosine with a forward derivative; use [`dual_cos`] for circular cosine.
@@ -290,7 +290,7 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// `h = 1 / cosh(a)`, and `h` is 0 when `cosh(a)` overflows. Both coefficients of `x` are
 /// finite. This is `sech(a)^2`, not `1 - tanh(a)^2`.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for hyperbolic tangent with a forward derivative; use [`dual_tan`] for circular tangent.
@@ -326,7 +326,7 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// For `|a| <= 1`, `d = 1 / (1 + a * a)`. For `|a| > 1`, `s = 1 / a` and
 /// `d = (s * s) / (1 + s * s)`. Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for inverse tangent with a forward derivative; use [`dual_tan`] for tangent.
@@ -366,7 +366,7 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// `a` must be positive. Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for a square root with a forward derivative; use [`dual_powf`] for other real powers.
@@ -401,7 +401,7 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// `a` must be positive and `p` must be finite. Both coefficients of `x` are finite.
 ///
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 ///
 /// Use for a real power with a forward derivative; use [`dual_sqrt`] for a square root.
@@ -444,7 +444,7 @@ fn circular_root<T: Float>(a: T) -> Result<T, Error> {
     real(scale(fit(T::ONE.checked_sub(a))?, fit(T::ONE.checked_add(a))?)?.sqrt())
 }
 /// Inverse sine in radians, with derivative `b/sqrt(1-a*a)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
@@ -461,7 +461,7 @@ pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(real(a.atan2(r))?, quot(b, r)?)
 }
 /// Inverse cosine in radians, with derivative `-b/sqrt(1-a*a)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
@@ -478,7 +478,7 @@ pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(real(r.atan2(a))?, fit(quot(b, r)?.checked_neg())?)
 }
 /// Inverse hyperbolic sine, with derivative `b/hypot(1,a)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use `[a,b]` with any finite `a`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
@@ -509,7 +509,7 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(v, quot(b, h)?)
 }
 /// Inverse hyperbolic cosine, with derivative `b/sqrt(a*a-1)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use `[a,b]` with `a > 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
@@ -538,7 +538,7 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(v, d)
 }
 /// Inverse hyperbolic tangent, with derivative `b/(1-a*a)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use `[a,b]` with `|a| < 1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
@@ -560,7 +560,7 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(real(a.atanh())?, d)
 }
 /// Exponential minus one, accurate near zero, with derivative `b*exp(a)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use `[a,b]` with any finite `a`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors
@@ -576,7 +576,7 @@ pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(real(a.exp_m1())?, scale(b, real(a.exp())?)?)
 }
 /// Logarithm of one plus the input, with derivative `b/(1+a)`.
-/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors above. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
 /// # Usage
 /// Use `[a,b]` with `a > -1`; `b` is the forward tangent seed. Uses the module's stable form.
 /// # Errors

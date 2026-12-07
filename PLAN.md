@@ -1,7 +1,8 @@
 # PLAN: ricemath-algebras
 
-Status 2026-12-01: 0.1.0 ready for the owner's publish. All 36 functions, their tests,
-root re-exports, the validation report and release documents are complete. Nothing is published.
+Status 2026-12-06: All 55 functions are implemented and available through their modules;
+36 also have crate-root re-exports. The validation report covers all 55 functions.
+Release verification limitations are recorded in docs/sverif/report.md. Nothing is published.
 Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-8;
 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
@@ -49,11 +50,14 @@ Adjustments to the plan row DISC-8 (2026-12-01):
 5. Elements are slices (`&[S]`, length `sig.dim()`) and results go into a caller slice, so one
    function serves every dimension without allocation. No element type with operators in 0.1.
 
+Current bindings: C, WebAssembly, Go, Perl, Python ctypes, MATLAB/Octave, Excel Office.js
+and Excel XLL are present; their guides are linked from README.md.
+
 Later, not in 0.1: Clifford algebras and a check against `clifford`; real gammas other than -1, 0
 and 1; element types with operator overloads; rational and big-integer coefficients; quaternion
 rotations; Moufang loops and other identities of the octonions; zero-divisor search tools for the
-sedenions; the Python package (its own repository), calculator pages, a C ABI and other languages,
-the platform matrix of the owner decision of 2026-11-28.
+sedenions; calculator pages and the remaining
+platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
 
@@ -165,13 +169,13 @@ Each function row edits only its own module file and spec file and creates its o
 seven rows run in parallel with disjoint file sets. They call only the public API, the seed functions
 and the crate-internal helpers of the seed.
 
-## Not measured or not done in the seed
+## Historical seed limitations (not current completeness claims)
 
-- The functions of the rows have no code yet; the seed tests prove that the fixtures are consistent
+- At the seed stage the function rows had no code; the seed tests proved fixture consistency
   and that the helpers reject wrong results (`tests/replay_guard.rs`).
 - No comparison with `clifford`, `nalgebra`, `num-dual` or another crate (not on the machine).
 - The float mirror uses numpy scalars; its transcendental functions are not `libm`, and the factor 8
   in `k` covers the difference.
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
-- No CI workflow file: adding one is an owner step.
+- At the seed stage there was no CI workflow; current workflows are in `.github/workflows/`.
 - Speed is not measured. A product costs `n^2` sign evaluations of `log2 n` steps each.
