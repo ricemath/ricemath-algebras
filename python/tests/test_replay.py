@@ -14,8 +14,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+import pyrmalgebras as algebra
 import pytest
-import ricemath_algebras as algebra
 
 ENV = "RICEMATH_ALGEBRAS_RESULTS"
 MAX_SHOWN = 10
@@ -143,9 +143,7 @@ def results_text() -> str:
     """Return the native results file, failing (not skipping) when the variable is unset."""
     path = os.environ.get(ENV)
     if not path:
-        pytest.fail(
-            f"{ENV} is unset: set it to the fixture_results.tsv of the pytest step"
-        )
+        pytest.fail(f"{ENV} is unset: set it to the fixture_results.tsv of the pytest step")
     return Path(path).read_text(encoding="utf-8")
 
 
@@ -184,9 +182,7 @@ def decode(line: Line) -> tuple[list[object], int]:
         if code == "S":
             count = int(slots.pop(0))
             values, slots = slots[:count], slots[count:]
-            sig = [
-                int(v) if v in {-1.0, 0.0, 1.0} else 2 for v in values[:SIGNATURE_LIMIT]
-            ]
+            sig = [int(v) if v in {-1.0, 0.0, 1.0} else 2 for v in values[:SIGNATURE_LIMIT]]
             levels = len(sig)
             args.append(sig)
         elif code == "c":
@@ -257,9 +253,7 @@ def test_fixture_rows_replay() -> None:
     differences = [d for line in lines if (d := compare(line)) is not None]
     if differences:
         shown = "\n".join(differences[:MAX_SHOWN])
-        pytest.fail(
-            f"{len(differences)} of {len(lines)} lines differ; first {MAX_SHOWN}:\n{shown}"
-        )
+        pytest.fail(f"{len(differences)} of {len(lines)} lines differ; first {MAX_SHOWN}:\n{shown}")
 
 
 def test_every_function_covered() -> None:
@@ -292,9 +286,7 @@ def fresh_args(name: str, sig_text: str, arg_text: str) -> list[object]:
     gammas = sig_text.split(":", 1)[1] if ":" in sig_text else ""
     sig = [int(g) for g in gammas.split(",") if g]
     vectors = (
-        [[float(v) for v in a.split(";")] for a in arg_text.split("|")]
-        if arg_text != "-"
-        else []
+        [[float(v) for v in a.split(";")] for a in arg_text.split("|")] if arg_text != "-" else []
     )
     args: list[object] = []
     for code in TABLE[name]:
@@ -352,9 +344,7 @@ def test_fresh_oracle_points_replay() -> None:
 
 def test_version_matches_core_and_c_names_declared() -> None:
     """Given core VERSION and the C header, then the package version and ctypes names match."""
-    cargo = re.search(
-        r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE
-    )
+    cargo = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     assert cargo is not None
     assert algebra.__version__ == cargo.group(1)
     header = (ROOT / "capi/include/ricemath_algebras.h").read_text()

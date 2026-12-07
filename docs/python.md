@@ -2,9 +2,31 @@
 
 ## Status
 
-`python/ricemath_algebras` is an unpublished Python package. No wheel is built or
-published. It exposes all 55 numeric and property functions of the C library,
+`python/pyrmalgebras` is the Python package `pyrmalgebras`. Its platform wheels
+(`py3-none-<platform>`) hold the C library of `capi/`; they are not published yet. It exposes all 55 numeric and property functions of the C library,
 using Python's standard library only at runtime. Tests use pytest.
+
+## Install
+
+```sh
+pip install pyrmalgebras
+```
+
+```python
+import pyrmalgebras
+```
+
+A wheel holds the C library in `pyrmalgebras/_lib/`. To build a wheel from the
+checkout (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+```
+
+`tools/gate.sh` builds this wheel, installs it in a new virtual environment and runs
+the fixture replay with it. `.github/workflows/wheels.yml` builds the wheels for Linux
+(manylinux and musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows
+(AMD64) with cibuildwheel and uploads them as an artifact; it publishes nothing.
 
 ## Why ctypes
 
@@ -23,7 +45,9 @@ cargo build --offline --locked -j 2 --release -p ricemath-algebras-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package searches `target/release/` relative to its location for
+The package loads, in this order: the file named by `RICEMATH_ALGEBRAS_LIB`; the
+library in `_lib/` next to `_native.py` (an installed wheel); `target/release/`
+relative to its location. The library file is
 `libricemath_algebras_capi.so` on Linux, `libricemath_algebras_capi.dylib` on
 macOS, or `ricemath_algebras_capi.dll` on Windows. To select another build, set
 `RICEMATH_ALGEBRAS_LIB` to its shared-library path before importing:
@@ -34,12 +58,12 @@ PYTHONPATH=python RICEMATH_ALGEBRAS_LIB=/absolute/path/libricemath_algebras_capi
 
 `PYTHONPATH` locates the Python package; `RICEMATH_ALGEBRAS_LIB` selects only the
 native library. An explicit override is used without fallback. Import raises
-`LibraryNotFoundError` (an `OSError`) if the library cannot load, and reports both
-the override and repository path. `__version__` is the C library package version.
+`LibraryNotFoundError` (an `OSError`) if the library cannot load, and reports the
+override, the wheel path and the repository path. `__version__` is the C library package version.
 
 ## API
 
-Import with `import ricemath_algebras as algebra` and call `algebra.norm(...)`,
+Import with `import pyrmalgebras as algebra` and call `algebra.norm(...)`,
 for example. All functions in this table support named imports. The original
 `__all__` wildcard surface contains the part 1 functions; use named imports or
 the module prefix for the remaining functions.

@@ -13,10 +13,10 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
+import pyrmalgebras as algebra
 import pytest
-import ricemath_algebras as algebra
-from ricemath_algebras import _native
-from ricemath_algebras._errors import check
+from pyrmalgebras import _native
+from pyrmalgebras._errors import check
 
 F32_MAX = float.fromhex("0x1.fffffep127")
 verify = TestCase().assertTrue
@@ -69,7 +69,7 @@ def test_core_bits(row: list[str]) -> None:
 
 def test_surface() -> None:
     """Given stubs and Rust metadata, then signatures, coverage and version agree."""
-    stub = ROOT / "python/ricemath_algebras/__init__.pyi"
+    stub = ROOT / "python/pyrmalgebras/__init__.pyi"
     functions = [n for n in ast.parse(stub.read_text()).body if isinstance(n, ast.FunctionDef)]
     stubs = {n.name: [v.arg for v in n.args.args] for n in functions}
     for name in algebra.__all__:
@@ -100,7 +100,7 @@ def test_error(name: str) -> None:
     args = cases[name]
     error = algebra.NoValueError if name == "inverse" else algebra.InvalidInputError
     with (
-        patch("ricemath_algebras._functions.check", wraps=check) as native,
+        patch("pyrmalgebras._functions.check", wraps=check) as native,
         pytest.raises(error) as caught,
     ):
         getattr(algebra, name)(*args)
@@ -118,7 +118,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "absent-library")
     environment = os.environ | {"RICEMATH_ALGEBRAS_LIB": missing}
     run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_algebras"],
+        [sys.executable, "-c", "import pyrmalgebras"],
         env=environment,
         capture_output=True,
         text=True,

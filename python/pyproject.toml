@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmalgebras"
+version = "0.1.0"
+description = "Cayley-Dickson, split and dual number algebras through the checked ricemath-algebras C library."
+readme = { content-type = "text/markdown", text = """# pyrmalgebras
+
+Python bindings to the checked ricemath-algebras C library: Cayley-Dickson algebras
+(quaternions, octonions, sedenions), split and dual numbers. The platform wheel holds the
+C library; the package calls it with the standard-library `ctypes`. No runtime dependency.
+
+```sh
+pip install pyrmalgebras
+```
+
+```python
+import pyrmalgebras as algebra
+
+print(algebra.basis_product([-1, -1], 1, 2))
+```
+
+Documentation: `docs/python.md` of <https://github.com/ricemath/ricemath-algebras-rust>.
+Licence: MIT OR Apache-2.0.
+""" }
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-algebras-rust"
+
+[tool.setuptools]
+packages = ["pyrmalgebras"]
+
+[tool.setuptools.package-data]
+pyrmalgebras = ["_lib/*", "py.typed", "*.pyi"]
+
+[tool.ruff]
+# The lint standard of the crate (tools/lint/ruff.toml) applies to python/.
+extend = "../tools/lint/ruff.toml"
+
+[tool.ruff.lint.isort]
+# The gate lints from the repository root, where `pyrmalgebras` is third-party; keep that order here.
+known-third-party = ["pyrmalgebras"]

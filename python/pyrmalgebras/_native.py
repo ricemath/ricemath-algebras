@@ -53,15 +53,23 @@ split_quaternion_kind DBE i\
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override, or the library built under the repository root."""
+    """Load the override, else the library of an installed wheel, else the repository build."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    default = Path(__file__).resolve().parents[2] / "target/release"
-    default /= ("" if sys.platform == "win32" else "lib") + "ricemath_algebras_capi" + suffix
+    name = ("" if sys.platform == "win32" else "lib") + "ricemath_algebras_capi" + suffix
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / name
+    default = here.parents[1] / "target/release" / name
     override = os.environ.get("RICEMATH_ALGEBRAS_LIB")
+    path = bundled if bundled.is_file() else default
+    if override:
+        path = Path(override).resolve()
     try:
-        library = ct.CDLL(str(Path(override).resolve() if override else default))
+        library = ct.CDLL(str(path))
     except OSError as error:
-        message = f"RICEMATH_ALGEBRAS_LIB={override!r}; repository library: {default}: {error}"
+        message = (
+            f"RICEMATH_ALGEBRAS_LIB={override!r}; wheel library: {bundled}; "
+            f"repository library: {default}: {error}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, arguments, result in PROTOTYPES:
         function = getattr(library, "rm_algebras_" + name)

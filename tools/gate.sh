@@ -318,6 +318,30 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE
+  W_DIR="$PWD/target/wheels"
+  W_VENV="$PWD/target/wheel-venv"
+  mkdir -p "$W_DIR" target/wheel-run
+  find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-*.whl' -delete
+  CARGO_BUILD_JOBS=2 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$W_DIR" ./python
+  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-0.1.0-py3-none-*.whl')
+  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmalgebras-0.1.0-py3-none-*.whl, found: $W_FILES"
+  case "$W_FILES" in *-any.whl) fail "the wheel is not platform specific: $W_FILES" ;; esac
+  python3 -m zipfile -l "$W_FILES" | grep -q 'pyrmalgebras/_lib/libricemath_algebras_capi.so' || fail "the wheel holds no pyrmalgebras/_lib/ C library"
+  [ -x "$W_VENV/bin/python" ] || python3 -m venv --system-site-packages "$W_VENV"
+  "$W_VENV/bin/python" -m pip install -q --no-deps --no-index --force-reinstall "$W_FILES"
+  (
+    cd target/wheel-run
+    unset RICEMATH_ALGEBRAS_LIB PYTHONPATH
+    W_WHERE=$("$W_VENV/bin/python" -c 'import pyrmalgebras._native as n; print(n.__file__)')
+    case "$W_WHERE" in "$W_VENV"/*) ;; *) fail "pyrmalgebras was not imported from the wheel: $W_WHERE" ;; esac
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$W_VENV/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+  )
+else echo "SKIPPED: setuptools or wheel is not installed"; fi
+
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
