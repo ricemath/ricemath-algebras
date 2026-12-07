@@ -1094,7 +1094,7 @@ fn doc_comments_agree_with_specs() {
                 for variant in docs.split("Error::").skip(1) {
                     let variant: String = variant
                         .chars()
-                        .take_while(|c| c.is_ascii_alphanumeric())
+                        .take_while(char::is_ascii_alphanumeric)
                         .collect();
                     assert!(
                         error_source.contains(&format!("    {variant} ")),
@@ -1139,8 +1139,10 @@ fn citation_locators_match_read_field() {
             let read = lines
                 .get(i + 1)
                 .and_then(|l| l.trim().strip_prefix("read:"))
-                .map(str::trim)
-                .unwrap_or_else(|| panic!("{}: locator without read", path.display()));
+                .map_or_else(
+                    || panic!("{}: locator without read", path.display()),
+                    str::trim,
+                );
             let locator = locator.trim().trim_matches('"');
             count += 1;
             if read == "none" {
