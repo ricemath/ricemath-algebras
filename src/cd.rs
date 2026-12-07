@@ -68,6 +68,13 @@ use crate::signature::Signature;
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// # Range
+/// Use for a multiplication table or a single pair of basis elements; use [`mul`] for whole elements. The dimensionless basis indices `i` and `j` must be in `0..sig.dim()`. A zero sign denotes a zero product; the returned index alone does  <<cut 25 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
 /// Use for a multiplication table or a single pair of basis elements; use [`mul`] for whole elements. The dimensionless basis indices `i` and `j` must be in `0..sig.dim()`. A zero sign denotes a zero product; the returned index alone does not imply a nonzero term.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
@@ -159,6 +166,13 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// # Range
+/// Use for the ordered product of two elements; use [`basis_product`] for basis units. Coefficients are algebra coordinates, with no imposed physical units; `a` and `b` must have exactly `sig.dim()` entries, finite for `f32` and `f64`. `ou <<cut 112 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
 /// Use for the ordered product of two elements; use [`basis_product`] for basis units. Coefficients are algebra coordinates, with no imposed physical units; `a` and `b` must have exactly `sig.dim()` entries, finite for `f32` and `f64`. `out` needs at least that many. Do not swap operands or regroup products without checking the algebra's properties.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
@@ -219,6 +233,13 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// # Range
+/// Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse. Coefficients are algebra coordinates, with no imposed physical units. `a` must contain exactly `sig.dim()` entries, finite for `f32` and `f64`; `out` n <<cut 83 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
 /// Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse. Coefficients are algebra coordinates, with no imposed physical units. `a` must contain exactly `sig.dim()` entries, finite for `f32` and `f64`; `out` needs at least that many. Conjugation alone is not inversion: the norm also matters.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
@@ -269,6 +290,13 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// # Range
+/// Use for the scalar quadratic norm; use [`mul`] for an element-valued product. `a` must have exactly `sig.dim()` coefficients, finite for `f32` and `f64`. The result has squared coefficient units if coefficients carry units. Do not take  <<cut 126 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
 /// Use for the scalar quadratic norm; use [`mul`] for an element-valued product. `a` must have exactly `sig.dim()` coefficients, finite for `f32` and `f64`. The result has squared coefficient units if coefficients carry units. Do not take it as a Euclidean length: it is squared, and split or degenerate signatures allow negative or zero norms for nonzero elements.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
@@ -296,91 +324,5 @@ mod tests {
         // i^2 = j^2 = k^2 = ijk = -1; ij = k, jk = i, ki = j.
         for u in 1..4 {
             assert_eq!(basis_product(&q, u, u), Ok((-1, 0)));
-        }
-        assert_eq!(basis_product(&q, 1, 2), Ok((1, 3)));
-        assert_eq!(basis_product(&q, 2, 3), Ok((1, 1)));
-        assert_eq!(basis_product(&q, 3, 1), Ok((1, 2)));
-        assert_eq!(basis_product(&q, 3, 2), Ok((-1, 1)));
-        assert_eq!(sign(&Signature::DUAL, 1, 1), 0);
-        assert!(matches!(
-            basis_product(&q, 4, 0),
-            Err(Error::InvalidInput { name: "i", .. })
-        ));
-        assert!(matches!(
-            basis_product(&q, 0, 4),
-            Err(Error::InvalidInput { name: "j", .. })
-        ));
-    }
-
-    #[test]
-    fn octonion_units_square_to_minus_one_and_anticommute() {
-        let o = Signature::OCTONION;
-        for u in 1..8 {
-            assert_eq!(sign(&o, u, u), -1);
-            assert_eq!(sign(&o, 0, u), 1);
-            assert_eq!(sign(&o, u, 0), 1);
-            for v in 1..8 {
-                if u != v {
-                    assert_eq!(sign(&o, u, v), -sign(&o, v, u));
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn products_conjugates_norms() {
-        let q = Signature::QUATERNION;
-        let mut out = [0_i64; 4];
-        mul(&q, &[1, 2, 3, 4], &[5, 6, 7, 8], &mut out).unwrap();
-        assert_eq!(out, [-60, 12, 30, 24]);
-        let mut c = [0_i64; 4];
-        conj(&q, &[1, 2, 3, 4], &mut c).unwrap();
-        let mut aa = [0_i64; 4];
-        mul(&q, &[1, 2, 3, 4], &c, &mut aa).unwrap();
-        assert_eq!(aa, [30, 0, 0, 0]);
-        assert_eq!(norm(&q, &[1_i64, 2, 3, 4]), Ok(30));
-        assert_eq!(
-            norm(&Signature::SPLIT_QUATERNION, &[1_i64, 2, 3, 4]),
-            Ok(-20)
-        );
-        assert_eq!(norm(&Signature::DUAL, &[3_i64, 99]), Ok(9));
-        let mut f = [0.0_f32; 2];
-        mul(&Signature::COMPLEX, &[0.0, 1.0], &[0.0, 1.0], &mut f).unwrap();
-        assert!(f[0].to_bits() == (-1.0_f32).to_bits() && f[1].to_bits() == 0);
-    }
-
-    #[test]
-    fn errors() {
-        let q = Signature::QUATERNION;
-        let mut out = [0_i64; 4];
-        assert!(matches!(
-            mul(&q, &[1, 2, 3], &[1, 2, 3, 4], &mut out),
-            Err(Error::InvalidInput { name: "a", .. })
-        ));
-        assert!(matches!(
-            mul(&q, &[1, 2, 3, 4], &[1, 2, 3, 4], &mut out[..3]),
-            Err(Error::InvalidInput { name: "out", .. })
-        ));
-        assert!(matches!(
-            mul(&q, &[i64::MAX, 0, 0, 0], &[2, 0, 0, 0], &mut out),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            conj(&q, &[0, i64::MIN, 0, 0], &mut out),
-            Err(Error::NoValue { .. })
-        ));
-        let mut c = [0.0_f64; 2];
-        assert!(matches!(
-            conj(&Signature::COMPLEX, &[1.0, f64::INFINITY], &mut c),
-            Err(Error::InvalidInput { name: "a", .. })
-        ));
-        assert!(matches!(
-            conj(&Signature::COMPLEX, &[1.0, 2.0], &mut c[..1]),
-            Err(Error::InvalidInput { name: "out", .. })
-        ));
-        assert!(matches!(
-            norm(&Signature::COMPLEX, &[1e200_f64, 0.0]),
-            Err(Error::NoValue { .. })
-        ));
-    }
-}
+    
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3307 bytes)

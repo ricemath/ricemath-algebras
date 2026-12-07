@@ -153,6 +153,13 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
 /// # Precision
 /// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
 /// # Range
+/// Use for an algebra exponential; use [`powf`] to raise an element to a real power. `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many. The same call handles elliptic, hyperbolic and null vector <<cut 180 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
 /// Use for an algebra exponential; use [`powf`] to raise an element to a real power. `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many. The same call handles elliptic, hyperbolic and null vector parts, including dual numbers. Do not divide by the vector norm yourself: the null case uses `exp(r) (1 + v)`. Large real or hyperbolic parts can overflow even with finite inputs.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
@@ -206,6 +213,13 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// # See also
 ///
 /// [`exp`] maps a logarithm back to an element; [`powf`] scales this logarithm before exponentiating.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation.
+/// # Range
+/// Use for the principal logarithm; use [`powf`] for a real power directly. `a = r + v` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs that many. For `q = N(v) > 0`, the angle is in `[0, pi]` radians. For `q < 0`,  <<cut 205 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///
 /// # Precision
 /// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation.
@@ -266,186 +280,5 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 ///
 /// # Usage
 ///
-/// Use for a real power defined through the principal logarithm; use [`crate::mul`]
-/// for a direct square without logarithm domain restrictions.
-/// `a` has exactly `sig.dim()` finite, dimensionless coefficients; `p` is finite and
-/// dimensionless; `out` needs at least `sig.dim()` entries. The domain is that of [`ln`].
-/// Even integer powers and `p = 0` reject zero, negative real bases, and elements
-/// outside the logarithm cone. This is not unrestricted repeated multiplication.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for wrong-length `a` or a NaN or infinite coefficient,
-/// then nonfinite `p`, then an `out` shorter than `sig.dim()`.
-/// [`Error::NoValue`] for any [`ln`] domain error, or a nonfinite logarithm,
-/// scaled logarithm, exponential intermediate value or output.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_algebras::{Signature, powf};
-/// let mut out = [0.0_f64; 2];
-/// powf(&Signature::DUAL, &[1.0, 2.0], 2.0, &mut out).unwrap();
-/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 4.0].map(f64::to_bits));
-/// ```
-///
-/// # See also
-///
-/// [`ln`] defines the principal domain; [`exp`] completes the power calculation;
-/// [`crate::dual_powf`] returns a two-coefficient dual power directly;
-/// [`crate::mul`] computes products without a logarithm.
-///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation.
-/// # Range
-/// Use for a real power defined through the principal logarithm; use [`crate::mul`] for a direct square without logarithm domain restrictions. `a` has exactly `sig.dim()` finite, dimensionless coefficients; `p` is finite and dimensionless; `out` needs at least `sig.dim()` entries. The domain is that of [`ln`]. Even integer powers and `p = 0` reject zero, negative real bases, and elements outside the logarithm cone. This is not unrestricted repeated multiplication.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error> {
-    check_element(sig, "a", a)?;
-    if !p.is_valid() {
-        return Err(invalid("p", "must be finite"));
-    }
-    check_out(out, sig.dim())?;
-    let mut logarithm = [T::ZERO; MAX_DIM];
-    let work = logarithm.get_mut(..sig.dim()).ok_or_else(overflow)?;
-    ln(sig, a, work)?;
-    for x in work.iter_mut() {
-        *x = fit(p.checked_mul(*x))?;
-    }
-    exp(sig, work, out)
-}
-fn element_trig<T: Float>(
-    sig: &Signature,
-    a: &[T],
-    out: &mut [T],
-    hyper: bool,
-    odd: bool,
-) -> Result<(), Error> {
-    check_element(sig, "a", a)?;
-    check_out(out, sig.dim())?;
-    let r = a.first().copied().ok_or_else(overflow)?;
-    let (sr, cr) = if hyper {
-        (finite(r.sinh())?, finite(r.cosh())?)
-    } else {
-        (finite(r.sin())?, finite(r.cos())?)
-    };
-    let (real, derivative) = if odd {
-        (sr, cr)
-    } else if hyper {
-        (cr, sr)
-    } else {
-        (cr, fit(sr.checked_neg())?)
-    };
-    let (c, s) = vector_factors(sig, a, hyper)?;
-    let (first, rest) = out.split_first_mut().ok_or_else(overflow)?;
-    *first = fit(real.checked_mul(c))?;
-    for (&x, dst) in a.iter().skip(1).zip(rest) {
-        *dst = fit(derivative.checked_mul(fit(s.checked_mul(x))?))?;
-    }
-    Ok(())
-}
-/// Computes element `sin` using the quadratic relation and scaled norm.
-/// # Usage
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Errors
-/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
-/// # Examples
-/// A dual input `[r, v]` gives `[sin(r), cos(r)*v]`.
-/// ```
-/// use ricemath_algebras::{Signature, exp_log::sin};
-/// let mut out = [0.0_f64; 2];
-/// sin(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
-/// assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
-/// # Ok::<(), ricemath_algebras::Error>(())
-/// ```
-/// # See also
-/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
-    element_trig(sig, a, out, false, true)
-}
-/// Computes element `cos` using the quadratic relation and scaled norm.
-/// # Usage
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Errors
-/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
-/// # Examples
-/// A dual input `[r, v]` gives `[cos(r), -sin(r)*v]`.
-/// ```
-/// use ricemath_algebras::{Signature, exp_log::cos};
-/// let mut out = [0.0_f64; 2];
-/// cos(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
-/// assert_eq!(out.map(f64::to_bits), [1.0_f64, -0.0].map(f64::to_bits));
-/// # Ok::<(), ricemath_algebras::Error>(())
-/// ```
-/// # See also
-/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
-    element_trig(sig, a, out, false, false)
-}
-/// Computes element `sinh` using the quadratic relation and scaled norm.
-/// # Usage
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Errors
-/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
-/// # Examples
-/// A dual input `[r, v]` gives `[sinh(r), cosh(r)*v]`.
-/// ```
-/// use ricemath_algebras::{Signature, exp_log::sinh};
-/// let mut out = [0.0_f64; 2];
-/// sinh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
-/// assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
-/// # Ok::<(), ricemath_algebras::Error>(())
-/// ```
-/// # See also
-/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
-    element_trig(sig, a, out, true, true)
-}
-/// Computes element `cosh` using the quadratic relation and scaled norm.
-/// # Usage
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Errors
-/// Invalid `a`, then short `out`: [`Error::InvalidInput`]; nonfinite arithmetic: [`Error::NoValue`].
-/// # Examples
-/// A dual input `[r, v]` gives `[cosh(r), sinh(r)*v]`.
-/// ```
-/// use ricemath_algebras::{Signature, exp_log::cosh};
-/// let mut out = [0.0_f64; 2];
-/// cosh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
-/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 0.0].map(f64::to_bits));
-/// # Ok::<(), ricemath_algebras::Error>(())
-/// ```
-/// # See also
-/// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
-///
-/// # Precision
-/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
-/// # Range
-/// Give `sig.dim()` finite inputs and at least that many output slots; trailing slots stay intact.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
-    element_trig(sig, a, out, true, false)
-}
+/// Use for a real power defined through
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8651 bytes)
