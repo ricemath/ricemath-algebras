@@ -34,7 +34,7 @@ if (!wasmPath) {
 }
 
 const pkg = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8'));
-if (pkg.private !== true) problems.push('package.json is not private');
+if (pkg.private !== undefined) problems.push('package.json has a "private" key');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (pkg[key] !== undefined) problems.push(`package.json has ${key}`);
 }

@@ -94,4 +94,5 @@ export interface Algebras {
   readonly f64: Precision;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Algebras>;
+/** With no argument, loads algebras.wasm packaged next to algebras.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Algebras>;

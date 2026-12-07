@@ -1,6 +1,7 @@
 {
   "name": "@ricemath/algebras",
-  "private": true,
+  "version": "0.1.0",
+  "description": "WebAssembly build of ricemath-algebras with a JavaScript wrapper for Node 22 and browsers.",
   "type": "module",
   "main": "algebras.js",
   "types": "algebras.d.ts",
@@ -9,6 +10,26 @@
       "types": "./algebras.d.ts",
       "default": "./algebras.js"
     }
+  },
+  "files": [
+    "algebras.js",
+    "algebras.d.ts",
+    "algebras.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-algebras-rust.git",
+    "directory": "wasm/js"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "license": "MIT OR Apache-2.0"
 }
