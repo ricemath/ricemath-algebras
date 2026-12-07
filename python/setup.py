@@ -5,15 +5,11 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
-from setuptools import Distribution, setup
+from setuptools import setup
 from setuptools.command.build_py import build_py
-
-try:
-    from setuptools.command.bdist_wheel import bdist_wheel
-except ImportError:  # setuptools before 70.1
-    from wheel.bdist_wheel import bdist_wheel
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -53,26 +49,13 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, destination / library_name())
 
 
-class PlatformWheel(bdist_wheel):
-    """Tag the wheel `py3-none-<platform>`: ctypes loads the library from any Python 3."""
-
-    def get_tag(self) -> tuple[str, str, str]:
-        """Keep the platform tag; replace the interpreter and ABI tags."""
-        platform = super().get_tag()[2]
-        return "py3", "none", platform
-
-
-class BinaryDistribution(Distribution):
-    """Mark the distribution as platform specific: the wheel is never `-any`."""
-
-    def has_ext_modules(self) -> bool:
-        """Return True so that the wheel tag names the platform."""
-        return True
-
-
 BUILD_BASE.mkdir(parents=True, exist_ok=True)
+# ctypes loads the library from any Python 3, so the tag is `py3-none-<platform>`; the explicit
+# platform name keeps the wheel from ever being `-any`.
 setup(
-    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
-    distclass=BinaryDistribution,
-    options={"build": {"build_base": str(BUILD_BASE)}},
+    cmdclass={"build_py": BuildWithLibrary},
+    options={
+        "build": {"build_base": str(BUILD_BASE)},
+        "bdist_wheel": {"plat_name": sysconfig.get_platform()},
+    },
 )
