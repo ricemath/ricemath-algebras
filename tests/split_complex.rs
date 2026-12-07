@@ -56,8 +56,19 @@ fn polar_round_trip_in_the_right_sector() {
     ] {
         let [rho, phi] = split_polar(&z).unwrap();
         let back = split_from_polar(rho, phi).unwrap();
-        for (got, want) in back.into_iter().zip(z) {
-            assert!(common::close(got, want, 64.0));
+        // |d(rho cosh(phi))| <= |cosh(phi)| d_rho + |rho sinh(phi)| d_phi;
+        // the second coordinate swaps sinh/cosh. Each stage has k=16.
+        let dr = 16.0 * f64::EPSILON * rho.abs();
+        let dp = 16.0 * f64::EPSILON * phi.abs();
+        for (i, (got, want)) in back.into_iter().zip(z).enumerate() {
+            let (f, df) = if i == 0 {
+                (phi.cosh(), phi.sinh())
+            } else {
+                (phi.sinh(), phi.cosh())
+            };
+            let bound = (f.abs() * dr + (rho * df).abs() * dp + 16.0 * f64::EPSILON * want.abs())
+                * (1.0 + 16.0 * f64::EPSILON * (1.0 + phi.abs()));
+            assert!(common::within((got - want).abs(), bound));
         }
     }
 }
@@ -93,8 +104,11 @@ fn null_basis_round_trip() {
         [1e-100, 2e-100],
     ] {
         let back = from_null_basis(&to_null_basis(&z).unwrap()).unwrap();
+        // Two sums and one exact binary halving: gamma_2 <= 3 eps.
+        // Cancellation is measured against |z0|+|z1|, not the result alone.
+        let bound = 3.0 * f64::EPSILON * (z[0].abs() + z[1].abs());
         for (got, want) in back.into_iter().zip(z) {
-            assert!(common::close(got, want, 64.0));
+            assert!(common::within((got - want).abs(), bound));
         }
     }
 }
