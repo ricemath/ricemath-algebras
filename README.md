@@ -113,15 +113,29 @@ Dual functions return `[f(a), b f'(a)]`; their real domains also apply (tan excl
 | `split_quaternion_to_matrix` | Real matrix entries (1) Row-major; preserves products and maps norm to determinant. | Split-quaternion `q` (1); i64, f32, f64; 4 coefficients | 15 | 0.000 / 16 | 0.911 / 16 |
 | `to_null_basis` | Idempotent coordinates `[z_0+z_1, z_0-z_1]` (1) Products are component-wise in this basis. | Split-complex `z` (1); i64, f32, f64; 2 coefficients | 8 | 0.000 / 16 | 0.000 / 16 |
 
-The following module APIs extend the original measured table:
+The following module APIs extend the original measured table. Use the named module path.
 
-| Module | Functions | Method and range |
-|---|---|---|
-| `division` | `moufang_left`, `moufang_right`, `moufang_middle` | Checked Moufang identity defects; finite n-component slices, Scalar types. |
-| `dual` | `dual_asin`, `dual_acos`, `dual_asinh`, `dual_acosh`, `dual_atanh`, `dual_exp_m1`, `dual_ln_1p` | Forward derivatives in the caller Float type; inverse circular and atanh require |a| < 1, acosh a > 1, ln_1p a > -1. |
-| `exp_log` | `sin`, `cos`, `sinh`, `cosh` | Scaled quadratic decomposition in the caller Float type; finite n-component slices. |
-| `matrix` | `two_term_zero_divisors`, `is_zero_divisor_pair` | Exact two-term basis search and ordered nonzero-product predicate; valid signatures, finite n-component operands. |
-| `split_complex` | `split_sqrt`, `split_sin`, `split_cos` | Caller-type null-basis square root (z0 >= |z1|) and circular addition formulas (finite angles). |
+| Function | Result and method | Inputs and range | Exact | f64 | f32 |
+|---|---|---|---:|---:|---:|
+| `moufang_left` | Left Moufang identity defect (1); `division` module | finite n-component Scalar slices | 10 | — | — |
+| `moufang_right` | Right Moufang identity defect (1); `division` module | finite n-component Scalar slices | 10 | — | — |
+| `moufang_middle` | Middle Moufang identity defect (1); `division` module | finite n-component Scalar slices | 10 | — | — |
+| `dual_asin` | Inverse sine and forward derivative; abs(a) < 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 1.000 / 16 | 0.261 / 16 |
+| `dual_acos` | Inverse cosine and forward derivative; abs(a) < 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 1.000 / 16 | 0.810 / 16 |
+| `dual_asinh` | Inverse hyperbolic sine and derivative; finite a (1); `dual` module | finite [a,b], Float; domain at left | — | 0.745 / 16 | 0.280 / 16 |
+| `dual_acosh` | Inverse hyperbolic cosine and derivative; a > 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 0.866 / 16 | 0.342 / 16 |
+| `dual_atanh` | Inverse hyperbolic tangent and derivative; abs(a) < 1 (1); `dual` module | finite [a,b], Float; domain at left | — | 1.000 / 16 | 0.250 / 16 |
+| `dual_exp_m1` | Exponential minus one and derivative; finite a (1); `dual` module | finite [a,b], Float; domain at left | — | 0.970 / 16 | 0.640 / 16 |
+| `dual_ln_1p` | Logarithm of one plus input and derivative; a > -1 (1); `dual` module | finite [a,b], Float; domain at left | — | 0.800 / 16 | 0.250 / 16 |
+| `sin` | Element sine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 0.250 / 16 | 0.223 / 16 |
+| `cos` | Element cosine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 0.916 / 16 | 0.534 / 16 |
+| `sinh` | Element hyperbolic sine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 0.250 / 16 | 0.109 / 16 |
+| `cosh` | Element hyperbolic cosine, scaled quadratic relation (1); `exp_log` module | finite n-component Float slices; output >= n | — | 1.000 / 16 | 0.295 / 16 |
+| `split_sqrt` | Principal split square root; z0 >= abs(z1) (1); `split_complex` module | finite two-component Float array | — | 0.943 / 16 | 0.564 / 16 |
+| `split_sin` | Split sine via circular addition formula (1); `split_complex` module | finite two-component Float array | — | 0.763 / 16 | 0.675 / 16 |
+| `split_cos` | Split cosine via circular addition formula (1); `split_complex` module | finite two-component Float array | — | 0.909 / 16 | 0.993 / 16 |
+| `two_term_zero_divisors` | Total ordered two-term basis pairs; writes available slots (1); `matrix` module | valid signature; finite n-component Scalar operands (predicate) or caller pair capacity (search) | 18 | — | — |
+| `is_zero_divisor_pair` | Whether nonzero operands have ordered product zero (1); `matrix` module | valid signature; finite n-component Scalar operands (predicate) or caller pair capacity (search) | 6 | — | — |
 
 ## Handle errors and choose coefficient types
 
