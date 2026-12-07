@@ -10,3 +10,4 @@ Added the documented Float caller-type/raw IEEE range contract and runnable sqrt
 Both 64-doctest runs passed; the no_std microcontroller build passed. The gate is running Go build/vet and formatting/static-analysis checks; report records the final doc-test count accurately.
 First gate stopped at Go staticcheck: its default cache is outside writable roots. Rerunning the unchanged gate with XDG cache/runtime and temporary directories under target/; no repository configuration or gate behavior is changed.
 The second gate uses writable per-run cache/runtime directories. Prior focused and doc tests remain green; waiting for the full gate to finish before recording its final result.
+Second gate continues with final documentation in place. Workspace, documentation, numerical report and no_std checks have passed; waiting for binding/tool checks with writable caches.
