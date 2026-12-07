@@ -62,7 +62,6 @@ use crate::{Float, Scalar, Signature};
 /// - [`split_quaternion_from_matrix`] converts a matrix back to coefficients.
 /// - [`split_quaternion_kind`] classifies the vector part.
 /// - [`norm`](crate::norm) computes the full norm directly from coefficients.
-///
 /// **Precision:** Arithmetic and libm use the caller type, rounding each step.
 /// **Range:** Use this isomorphism to perform split-quaternion multiplication with real 2 x 2 matrices; use [`split_quaternion_from_matrix`] to convert back. `q` contains `[q0, q1, q2, q3]` in the [`Signature::SPLIT_QUATERNION`] basis; no physical units are prescribed. It accepts `i64`, `f32`, or `f64` coefficients, with finite inputs required for floats and checked arithmetic. The determinant equals the full norm. Keep the returned entries in row-major order; this is not the matrix representation of ordinary quaternions. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error> {
@@ -107,7 +106,6 @@ pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error
 /// # See also
 /// - [`split_quaternion_to_matrix`] converts coefficients to a row-major matrix.
 /// - [`split_quaternion_kind`] classifies the recovered vector part.
-///
 /// **Precision:** Arithmetic and libm use the caller type, rounding each step.
 /// **Range:** Use this inverse isomorphism to recover split-quaternion coefficients from a real 2 x 2 matrix; use [`split_quaternion_to_matrix`] for the forward map. `m` contains finite `f32` or `f64` entries `[m00, m01, m10, m11]` in row-major order; no physical units are prescribed. The result is `[q0, q1, q2, q3]` in the [`Signature::SPLIT_QUATERNION`] basis. Integer inputs are not accepted because the inverse takes halves. Do not pass column-major entries. Sums and differences must remain finite before multiplication by one half, even when the final coefficient would fit. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Error> {
@@ -152,7 +150,6 @@ pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Erro
 /// # See also
 /// - [`split_quaternion_to_matrix`] gives the matrix whose determinant is the full norm.
 /// - [`norm`](crate::norm) includes the scalar coefficient in the full norm.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use this to classify the vector part: 1 is elliptic, 0 is parabolic (including a zero vector part), and -1 is hyperbolic. Use [`norm`](crate::norm) for the full norm instead; the scalar coefficient does not affect the kind. `q` contains `[q0, q1, q2, q3]` in the [`Signature::SPLIT_QUATERNION`] basis; no physical units are prescribed. It accepts `i64`, `f32`, or `f64`, with every floating coefficient finite, including `q0`. Squares and subtractions must fit the type before cancellation. Floating comparisons use zero directly, so nearly null vector parts can be sensitive to rounding. Citation: mathematical definition above; read: none; locator: missing.
 pub fn split_quaternion_kind<S: Scalar + PartialOrd>(q: &[S; 4]) -> Result<i8, Error> {

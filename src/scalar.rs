@@ -445,5 +445,26 @@ mod tests {
             Float::exp_m1(0.0_f64) + Float::ln_1p(0.0) + Float::sinh(0.0),
             0.0
         ));
-        assert!(same(Float::powf(2.0_f64, 10.0), 1024
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 922 bytes)
+        assert!(same(Float::powf(2.0_f64, 10.0), 1024.0));
+        assert!(same(
+            Float::atan(0.0_f32) + Float::atanh(0.0) + Float::tan(0.0),
+            0.0
+        ));
+    }
+
+    #[test]
+    fn conversions_and_constants() {
+        assert!(same(<f32 as Float>::from_f64(0.5), 0.5_f32));
+        assert!(same(Float::to_f64(0.5_f32), 0.5));
+        assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
+        assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+        assert!(same(<f32 as Float>::EPSILON, f32::EPSILON));
+        assert!(same(<f64 as Float>::HALF * <f64 as Float>::TWO, 1.0));
+        assert!(same(<f64 as Float>::MAX, f64::MAX));
+        assert!(same(<f32 as Float>::MIN_POSITIVE, f32::MIN_POSITIVE));
+        assert!(same(<f64 as Float>::PI, core::f64::consts::PI));
+        assert!(same(Float::abs(-2.5_f32), 2.5));
+        assert!(same(Float::abs(-0.0_f64), 0.0));
+        assert!(Float::is_finite(1.0_f64) && !Float::is_finite(f32::NAN));
+    }
+}

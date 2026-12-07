@@ -71,7 +71,6 @@ fn associator(sig: &Signature, i: usize, j: usize, k: usize) -> i32 {
 ///
 /// - [`is_associative`]: whether products may be regrouped.
 /// - [`commutator`](crate::commutator): measures noncommutativity for particular elements.
-///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion.
 /// **Range:** Decide whether factors may be swapped for every element, rather than checking one pair. Accepts every validated signature, from zero to six doublings; there are no units or floating-point tolerances. Do not infer associativity from commutativity; use [`is_associative`] to check regrouping. Citation: mathematical definition above; read: none; locator: missing.
 #[must_use]
@@ -107,7 +106,6 @@ pub fn is_commutative(sig: &Signature) -> bool {
 ///
 /// - [`is_alternative`]: weaker identities with repeated factors.
 /// - [`associator`](crate::associator): measures regrouping failure for a particular triple.
-///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion.
 /// **Range:** Decide whether products may be regrouped for every element. Accepts every validated signature, from zero to six doublings; the check is exact and unitless. Use [`is_alternative`] if only the repeated-factor identities are needed. Do not treat a successful check on a single triple as proof for the algebra. Citation: mathematical definition above; read: none; locator: missing.
 #[must_use]
@@ -145,7 +143,6 @@ pub fn is_associative(sig: &Signature) -> bool {
 ///
 /// - [`is_associative`]: stronger identity for all triples.
 /// - [`is_flexible`]: checks only the repeated outer-factor identity.
-///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion.
 /// **Range:** Check both repeated-factor associativity identities for the whole algebra. Accepts every validated signature, from zero to six doublings; the check is exact and unitless. Use [`is_associative`] for unrestricted regrouping. Do not assume an alternative algebra is associative, as the octonions show. Citation: mathematical definition above; read: none; locator: missing.
 #[must_use]
@@ -184,7 +181,6 @@ pub fn is_alternative(sig: &Signature) -> bool {
 ///
 /// - [`is_alternative`]: stronger repeated-factor identities.
 /// - [`is_associative`]: unrestricted regrouping.
-///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion.
 /// **Range:** Check the repeated outer-factor identity for every element. Accepts every validated signature, from zero to six doublings; the check is exact and unitless. Use [`is_alternative`] for both alternative identities. Flexibility alone does not permit unrestricted regrouping, even when it holds for the sedenions. Citation: mathematical definition above; read: none; locator: missing.
 #[must_use]
@@ -222,7 +218,6 @@ pub fn is_flexible(sig: &Signature) -> bool {
 ///
 /// - [`norm`](crate::norm): evaluates the quadratic norm of one element.
 /// - [`is_alternative`]: checks product identities instead of the norm identity.
-///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion.
 /// **Range:** Check multiplicativity of the quadratic norm for the whole algebra. Accepts every validated signature, from zero to six doublings; the check is exact and unitless. Degenerate norms are accepted: true does not imply a positive or nondegenerate norm. Use [`norm`](crate::norm) to evaluate one element instead. Citation: mathematical definition above; read: none; locator: missing.
 #[must_use]
