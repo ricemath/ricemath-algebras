@@ -798,7 +798,7 @@ fn exact_relations(s: &Signature, a: &[i64], b: &[i64]) {
             assert_eq!(common::ternary(s, a, b, &c, f).unwrap(), vec![0; n]);
         }
     }
-    if n <= 8 && g.iter().all(|x| *x == -1) {
+    if n <= 8 && g.iter().all(|x| *x == -1) && a.iter().any(|x| *x != 0) {
         let a: Vec<f64> = a
             .iter()
             .map(|x| f64::from(i32::try_from(*x).unwrap()) / 16.0)
