@@ -14,8 +14,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
 import pyrmalgebras as algebra
+import pytest
 
 ENV = "RICEMATH_ALGEBRAS_RESULTS"
 MAX_SHOWN = 10

@@ -60,10 +60,9 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / name
     default = here.parents[1] / "target/release" / name
     override = os.environ.get("RICEMATH_ALGEBRAS_LIB")
+    path = bundled if bundled.is_file() else default
     if override:
         path = Path(override).resolve()
-    else:
-        path = bundled if bundled.is_file() else default
     try:
         library = ct.CDLL(str(path))
     except OSError as error:

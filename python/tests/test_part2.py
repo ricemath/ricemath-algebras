@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 from unittest import TestCase
 from unittest.mock import patch
 
-import pytest
 import pyrmalgebras as algebra
+import pytest
 from pyrmalgebras import _native
 from pyrmalgebras._errors import check
 
