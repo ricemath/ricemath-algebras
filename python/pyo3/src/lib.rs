@@ -22,7 +22,14 @@ const PANIC: i32 = 4;
 const UNKNOWN_ERROR: i32 = 5;
 
 /// The names of the status kinds 0 to 5, as `KINDS` of the ctypes layer.
-const KINDS: [&str; 6] = ["OK", "INVALID_INPUT", "NO_VALUE", "NULL_POINTER", "PANIC", "UNKNOWN_ERROR"];
+const KINDS: [&str; 6] = [
+    "OK",
+    "INVALID_INPUT",
+    "NO_VALUE",
+    "NULL_POINTER",
+    "PANIC",
+    "UNKNOWN_ERROR",
+];
 
 /// The subclasses of `AlgebrasError`: the name and the second base (a builtin), or none.
 const SUBCLASSES: [(&str, Option<&str>); 5] = [
@@ -74,13 +81,15 @@ fn make_class<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     let namespace = PyDict::new(py);
     namespace.set_item("__module__", MODULE)?;
-    py.import("builtins")?.getattr("type")?.call1((name, bases, namespace))
+    py.import("builtins")?
+        .getattr("type")?
+        .call1((name, bases, namespace))
 }
 
 /// The exception of `status` with the fields of `AlgebrasError`; `position` is the argument
 /// position (the high bits of the status), or `None`.
-fn exception<'py>(
-    module: &Bound<'py, PyModule>,
+fn exception(
+    module: &Bound<'_, PyModule>,
     status: i32,
     name: &str,
     reason: &str,
@@ -100,11 +109,8 @@ fn exception<'py>(
 }
 
 /// The Python exception of a core error: the class that the ctypes layer raises for its C status.
-///
-/// # Errors
-///
-/// Returns the error of a failed attribute lookup or call when the exception cannot be made.
-pub fn to_py_err(module: &Bound<'_, PyModule>, e: &Error) -> PyErr {
+/// When the exception cannot be made, the error of the failed lookup or call.
+fn to_py_err(module: &Bound<'_, PyModule>, e: &Error) -> PyErr {
     let (status, name, reason) = status_of(e);
     exception(module, status, name, reason).unwrap_or_else(|err| err)
 }
@@ -119,7 +125,12 @@ fn error_class<'py>(module: &Bound<'py, PyModule>, status: i32) -> PyResult<Boun
 /// Raises the exception of `status` with the detail texts `name` and `reason`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn raise_status(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyResult<()> {
+fn raise_status(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    name: &str,
+    reason: &str,
+) -> PyResult<()> {
     Err(exception(module, status, name, reason)?)
 }
 
@@ -138,10 +149,15 @@ fn raise_core_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
 
 /// The module `pyrmalgebras._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let builtins = py.import("builtins")?;
-    let base = make_class(py, "AlgebrasError", &PyTuple::new(py, [builtins.getattr("Exception")?])?)?;
+    let base = make_class(
+        py,
+        "AlgebrasError",
+        &PyTuple::new(py, [builtins.getattr("Exception")?])?,
+    )?;
     m.add("AlgebrasError", &base)?;
     for (name, extra) in SUBCLASSES {
         let bases = match extra {
