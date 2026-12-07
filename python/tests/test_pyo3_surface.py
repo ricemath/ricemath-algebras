@@ -123,7 +123,8 @@ def test_slice_inputs_use_the_buffer_protocol(native: ModuleType) -> None:
             same(mine[0], "ok")
         pair = array("d", values[:2])
         for name in ("dual_sin", "split_polar", "to_null_basis"):
-            same(getattr(native, name)(memoryview(pair)), getattr(ctypes_layer, name)(pair))
+            mine = outcome(getattr(native, name), [memoryview(pair)])
+            same(mine, outcome(getattr(ctypes_layer, name), [pair]), name)
 
 
 def test_bad_buffers_raise_the_same_errors(native: ModuleType) -> None:
