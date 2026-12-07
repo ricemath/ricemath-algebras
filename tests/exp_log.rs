@@ -32,7 +32,7 @@ fn fixtures_f32() {
 fn close<T: Float>(a: &[T], b: &[T], budget: f64) {
     // Budget is an absolute first-order error divided by eps, derived per path below.
     // A 1% reserve bounds quadratic terms here: eps*budget/||a|| is below 0.01.
-    assert!(common::eps::<T>()*budget <= 0.01*(1.0+length(a)));
+    assert!(common::eps::<T>() * budget <= 0.01 * (1.0 + length(a)));
     for (&x, &y) in a.iter().zip(b) {
         assert!(
             common::within(
