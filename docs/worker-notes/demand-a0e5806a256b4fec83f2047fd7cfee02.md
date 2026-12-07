@@ -12,3 +12,4 @@ First gate stopped at Go staticcheck: its default cache is outside writable root
 The second gate uses writable per-run cache/runtime directories. Prior focused and doc tests remain green; waiting for the full gate to finish before recording its final result.
 Second gate continues with final documentation in place. Workspace, documentation, numerical report and no_std checks have passed; waiting for binding/tool checks with writable caches.
 Second gate reached Go static analysis with writable caches and has not repeated the read-only-cache failure. All preceding Rust, report, no_std and documentation checks passed again.
+Writable caches resolved the blocker: Go static analysis reports zero issues. Gate is running Go race/benchmark and cross-build checks before Perl and native binding replays.
