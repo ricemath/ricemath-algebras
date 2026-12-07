@@ -855,3 +855,48 @@ fn commuting_exponentials_f64() {
 fn commuting_exponentials_f32() {
     commuting_exponentials::<f32>();
 }
+
+// Given regenerated references, when their inputs are rounded to the replay type,
+// then none repeats an original fixture input or another fresh input.
+#[test]
+fn fresh_inputs_are_novel() {
+    let fresh = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    for kind in ["f64", "f32"] {
+        let rounded = |args: Vec<Vec<f64>>| {
+            args.into_iter()
+                .map(|a| {
+                    a.into_iter()
+                        .map(|x| {
+                            if kind == "f32" {
+                                f64::from(<f32 as Float>::from_f64(x)).to_bits()
+                            } else {
+                                x.to_bits()
+                            }
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>()
+        };
+        let mut seen = std::collections::BTreeSet::new();
+        for file in ["exact.tsv", "values.tsv", "values_f32.tsv"] {
+            let table = common::Table::read_file(file);
+            for r in table.rows {
+                seen.insert((
+                    r[0].clone(),
+                    r[2].clone(),
+                    rounded(common::float_args::<f64>(&r[3])),
+                ));
+            }
+        }
+        for r in fresh.rows.iter().filter(|r| r[0] == kind) {
+            assert!(
+                seen.insert((
+                    r[1].clone(),
+                    r[3].clone(),
+                    rounded(row_arguments::<f64>(&fresh, r))
+                )),
+                "duplicate {r:?}"
+            );
+        }
+    }
+}
