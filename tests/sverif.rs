@@ -140,3 +140,57 @@ fn error_variants_display() {
         assert_ne!(as_error.to_string(), "");
     }
 }
+
+// Given the implemented API, when inventories are read, then all 55 functions are represented.
+#[test]
+fn release_inventory_matches_public_functions() {
+    let modules = [
+        include_str!("../src/cd.rs"),
+        include_str!("../src/division.rs"),
+        include_str!("../src/dual.rs"),
+        include_str!("../src/exp_log.rs"),
+        include_str!("../src/matrix.rs"),
+        include_str!("../src/properties.rs"),
+        include_str!("../src/split_complex.rs"),
+        include_str!("../src/split_quaternion.rs"),
+    ];
+    let mut names = std::collections::BTreeSet::new();
+    for source in modules {
+        let mut docs = String::new();
+        for line in source.lines() {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split(['<', '(']).next().unwrap();
+                assert!(names.insert(name), "duplicate {name}");
+                assert!(docs.contains("\n ```\n"), "no runnable example: {name}");
+                for section in ["# Precision", "# Range", "# Citation"] {
+                    assert!(docs.contains(section), "{name}: missing {section}");
+                }
+                docs.clear();
+            } else if !line.starts_with("#[") {
+                docs.clear();
+            }
+        }
+    }
+    assert_eq!(names.len(), 55);
+    let report = include_str!("../docs/validation-report.json");
+    let reported: std::collections::BTreeSet<_> = report
+        .lines()
+        .filter_map(|line| line.strip_prefix("  \""))
+        .map(|line| line.split('"').next().unwrap())
+        .collect();
+    assert_eq!(reported, names);
+    for document in [
+        include_str!("../README.md"),
+        include_str!("../docs/guide/index.md"),
+    ] {
+        for name in &names {
+            assert!(document.contains(&format!("`{name}`")), "missing {name}");
+        }
+        assert!(!document.contains("All 36 functions"));
+        assert!(!document.contains("covers all 36 functions"));
+    }
+    assert!(!include_str!("../src/lib.rs").contains("All 36 functions"));
+}
