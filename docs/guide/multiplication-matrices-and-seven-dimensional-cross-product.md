@@ -47,3 +47,10 @@ The [report](../validation-report.json) records 12 successful exact rows for eac
 ## Related
 
 [Multiply elements directly](cayley-dickson-products-and-norms.md), [check algebra identities](check-algebra-properties.md), or [convert a split-quaternion to a real 2 x 2 matrix](split-quaternion-matrix-form.md). Browse the [guide index](index.md).
+
+## Additional module functions
+
+The module also provides `two_term_zero_divisors`, returning the total count regardless of output capacity, and `is_zero_divisor_pair`, testing ordered products of two nonzero elements with exact zero comparison. The search is restricted to two-term basis elements.
+
+Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
+See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.

@@ -54,3 +54,10 @@ All three have maximum fixture factor `k = 16`. Bounds are `k * epsilon * scale`
 ## Related
 
 [Multiply elements](cayley-dickson-products-and-norms.md), [compute inverses](algebra-inverses-and-quotients.md), or [use split-complex coordinates](split-complex-polar-and-null-coordinates.md).
+
+## Additional module functions
+
+The module also provides `sin`, `cos`, `sinh` and `cosh` by the scaled quadratic relation; each accepts finite n-component slices and writes the first n output slots. Their rustdoc examples run under cargo test --doc.
+
+Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
+See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.

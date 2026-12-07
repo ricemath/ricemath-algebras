@@ -73,6 +73,13 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 /// Use it to invert one element of a division algebra or any element with nonzero norm; the result satisfies `a * out = 1`.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use it to invert one element of a division algebra or any element with nonzero norm; the result satisfies `a * out = 1`.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -136,6 +143,13 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 /// Use it to solve `x b = a` for `x`; the order of the factors matters in a noncommutative algebra.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use it to solve `x b = a` for `x`; the order of the factors matters in a noncommutative algebra.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -175,6 +189,13 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 /// Use it to solve `b x = a` for `x`; the order of the factors matters in a noncommutative algebra.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use it to solve `b x = a` for `x`; the order of the factors matters in a noncommutative algebra.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -207,6 +228,13 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 /// # See also
 ///
 /// [`associator`] measures failure of associativity; [`crate::mul`] is the product.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
+/// Use it to measure how far `a` and `b` are from commuting; the result is zero when they commute. It works with exact integers and floats.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
@@ -262,6 +290,13 @@ pub fn commutator<S: Scalar>(
 /// Use it to measure how far `a`, `b` and `c` are from associating; the result is zero when they associate. It works with exact integers and floats.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
+/// Use it to measure how far `a`, `b` and `c` are from associating; the result is zero when they associate. It works with exact integers and floats.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn associator<S: Scalar>(
     sig: &Signature,
     a: &[S],
@@ -305,167 +340,5 @@ fn head<'a, S>(sig: &Signature, v: &'a [S; MAX_DIM]) -> Result<&'a [S], Error> {
 /// The two sides of a Moufang identity.
 type Sides<S> = ([S; MAX_DIM], [S; MAX_DIM]);
 
-/// A function that gives the two sides of a Moufang identity.
-type SidesFn<S> = fn(&Signature, &[S], &[S], &[S]) -> Result<Sides<S>, Error>;
-
-/// Checks the three elements and `out`, then writes `left - right` into `out`.
-fn defect<S: Scalar>(
-    sig: &Signature,
-    (x, y, z): (&[S], &[S], &[S]),
-    out: &mut [S],
-    sides: SidesFn<S>,
-) -> Result<(), Error> {
-    check_element(sig, "x", x)?;
-    check_element(sig, "y", y)?;
-    check_element(sig, "z", z)?;
-    check_out(out, sig.dim())?;
-    let (l, r) = sides(sig, x, y, z)?;
-    for ((o, &a), &b) in out.iter_mut().take(sig.dim()).zip(&l).zip(&r) {
-        *o = fit(a.checked_sub(b))?;
-    }
-    Ok(())
-}
-
-/// The left Moufang defect `z (x (z y)) - ((z x) z) y`.
-/// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
-///
-/// # Usage
-///
-/// Use it to measure how far three elements are from the left Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
-///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `x`, `y`, `z` or `out`, checked in that order.
-/// Returns [`Error::NoValue`] if a product or difference overflows or is nonfinite.
-///
-/// # Examples
-/// ```
-/// use ricemath_algebras::{Signature, division::moufang_left};
-/// let mut out = [1_i64; 4];
-/// let a = [1, 2, 3, 4];
-/// moufang_left(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
-/// assert_eq!(out, [0; 4]);
-/// ```
-///
-/// # See also
-///
-/// [`moufang_right`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
-/// Use it to measure how far three elements are from the left Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn moufang_left<S: Scalar>(
-    sig: &Signature,
-    x: &[S],
-    y: &[S],
-    z: &[S],
-    out: &mut [S],
-) -> Result<(), Error> {
-    defect(sig, (x, y, z), out, |sig, x, y, z| {
-        let zy = product(sig, z, y)?;
-        let xzy = product(sig, x, head(sig, &zy)?)?;
-        let left = product(sig, z, head(sig, &xzy)?)?;
-        let zx = product(sig, z, x)?;
-        let zxz = product(sig, head(sig, &zx)?, z)?;
-        let right = product(sig, head(sig, &zxz)?, y)?;
-        Ok((left, right))
-    })
-}
-
-/// The right Moufang defect `x (z (y z)) - ((x z) y) z`.
-/// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
-///
-/// # Usage
-///
-/// Use it to measure how far three elements are from the right Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
-///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `x`, `y`, `z` or `out`, checked in that order.
-/// Returns [`Error::NoValue`] if a product or difference overflows or is nonfinite.
-///
-/// # Examples
-/// ```
-/// use ricemath_algebras::{Signature, division::moufang_right};
-/// let mut out = [1_i64; 4];
-/// let a = [1, 2, 3, 4];
-/// moufang_right(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
-/// assert_eq!(out, [0; 4]);
-/// ```
-///
-/// # See also
-///
-/// [`moufang_left`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
-/// Use it to measure how far three elements are from the right Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn moufang_right<S: Scalar>(
-    sig: &Signature,
-    x: &[S],
-    y: &[S],
-    z: &[S],
-    out: &mut [S],
-) -> Result<(), Error> {
-    defect(sig, (x, y, z), out, |sig, x, y, z| {
-        let yz = product(sig, y, z)?;
-        let zyz = product(sig, z, head(sig, &yz)?)?;
-        let left = product(sig, x, head(sig, &zyz)?)?;
-        let xz = product(sig, x, z)?;
-        let xzy = product(sig, head(sig, &xz)?, y)?;
-        let right = product(sig, head(sig, &xzy)?, z)?;
-        Ok((left, right))
-    })
-}
-
-/// The middle Moufang defect `(z x) (y z) - (z (x y)) z`.
-/// `x`, `y`, `z` have `sig.dim()` valid coefficients; `out` holds at least that many values.
-///
-/// # Usage
-///
-/// Use it to measure how far three elements are from the middle Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
-///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `x`, `y`, `z` or `out`, checked in that order.
-/// Returns [`Error::NoValue`] if a product or difference overflows or is nonfinite.
-///
-/// # Examples
-/// ```
-/// use ricemath_algebras::{Signature, division::moufang_middle};
-/// let mut out = [1_i64; 4];
-/// let a = [1, 2, 3, 4];
-/// moufang_middle(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
-/// assert_eq!(out, [0; 4]);
-/// ```
-///
-/// # See also
-///
-/// [`moufang_left`] and [`moufang_right`] are the other two identities; [`associator`] measures associativity.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
-/// Use it to measure how far three elements are from the middle Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-pub fn moufang_middle<S: Scalar>(
-    sig: &Signature,
-    x: &[S],
-    y: &[S],
-    z: &[S],
-    out: &mut [S],
-) -> Result<(), Error> {
-    defect(sig, (x, y, z), out, |sig, x, y, z| {
-        let zx = product(sig, z, x)?;
-        let yz = product(sig, y, z)?;
-        let left = product(sig, head(sig, &zx)?, head(sig, &yz)?)?;
-        let xy = product(sig, x, y)?;
-        let zxy = product(sig, z, head(sig, &xy)?)?;
-        let right = product(sig, head(sig, &zxy)?, z)?;
-        Ok((left, right))
-    })
-}
+/// A function that gives the tw
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6232 bytes)
