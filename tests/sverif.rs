@@ -800,20 +800,8 @@ fn exact_relations(s: &Signature, a: &[i64], b: &[i64]) {
         }
     }
     if n <= 8 && g.iter().all(|x| *x == -1) && a.iter().any(|x| *x != 0) {
-        let a: Vec<f64> = a
-            .iter()
-            .map(|x| f64::from(i32::try_from(*x).unwrap()) / 16.0)
-            .collect();
-        let inverse = common::unary(s, &a, n, division::inverse::<f64>).unwrap();
-        let back = common::binary(s, &a, &inverse, cd::mul::<f64>).unwrap();
-        let condition = 1.0; // definite norm: sum |w_i| a_i^2 / |N(a)| = 1.
-        let bound = 4.0 * f64::from(u32::try_from(n).unwrap()) * f64::EPSILON * (condition + 1.0);
-        for (i, x) in back.iter().enumerate() {
-            assert!(common::within(
-                (x - f64::from(u8::from(i == 0))).abs(),
-                bound
-            ));
-        }
+        inverse_residual::<f64>(s, a);
+        inverse_residual::<f32>(s, a);
     }
 }
 
@@ -898,5 +886,57 @@ fn fresh_inputs_are_novel() {
                 "duplicate {r:?}"
             );
         }
+    }
+}
+
+fn inverse_residual<T: Float>(s: &Signature, a: &[i64]) {
+    let a: Vec<T> = a
+        .iter()
+        .map(|x| T::from_f64(f64::from(i32::try_from(*x).unwrap()) / 16.0))
+        .collect();
+    let inverse = common::unary(s, &a, s.dim(), division::inverse::<T>).unwrap();
+    let back = common::binary(s, &a, &inverse, cd::mul::<T>).unwrap();
+    // Definite norm: kappa=1. PLAN inverse residual bound is 4n eps (kappa+1).
+    let bound = 8.0 * f64::from(u32::try_from(s.dim()).unwrap()) * common::eps::<T>();
+    for (i, x) in back.iter().enumerate() {
+        assert!(common::within(
+            (x.to_f64() - f64::from(u8::from(i == 0))).abs(),
+            bound
+        ));
+    }
+}
+#[test]
+fn fresh_fixed_array_integer_relations() {
+    for seed in 1..=20 {
+        let u: [i64; 7] =
+            core::array::from_fn(|i| (i64::try_from(i).unwrap() * 7 + seed * 11) % 13 - 6);
+        let v: [i64; 7] =
+            core::array::from_fn(|i| (i64::try_from(i).unwrap() * 3 + seed * 5) % 17 - 8);
+        let a: Vec<_> = core::iter::once(0).chain(u).collect();
+        let b: Vec<_> = core::iter::once(0).chain(v).collect();
+        assert_eq!(
+            matrix::cross7(&u, &v).unwrap().as_slice(),
+            &reference(&[-1, -1, -1], &a, &b)[1..]
+        );
+        let z = [u[0], u[1]];
+        assert_eq!(
+            split_complex::to_null_basis(&z).unwrap(),
+            [z[0] + z[1], z[0] - z[1]]
+        );
+        let q = [u[0], u[1], u[2], u[3]];
+        let r = [v[0], v[1], v[2], v[3]];
+        let mq = split_quaternion::split_quaternion_to_matrix(&q).unwrap();
+        let mr = split_quaternion::split_quaternion_to_matrix(&r).unwrap();
+        let product = reference(&[-1, 1], &q, &r);
+        let want = [
+            mq[0] * mr[0] + mq[1] * mr[2],
+            mq[0] * mr[1] + mq[1] * mr[3],
+            mq[2] * mr[0] + mq[3] * mr[2],
+            mq[2] * mr[1] + mq[3] * mr[3],
+        ];
+        assert_eq!(
+            split_quaternion::split_quaternion_to_matrix(&common::arr(&product)).unwrap(),
+            want
+        );
     }
 }
