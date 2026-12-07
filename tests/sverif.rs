@@ -713,3 +713,48 @@ fn fresh_property_table() {
         property_reference(&s);
     }
 }
+
+// Given representable finite extremes, when every floating argument is varied,
+// then calls return finite coefficients or the documented error variant (never InvalidInput
+// for a finite coefficient, except the nonnegative rho argument).
+fn finite_extremes<T: Float>() {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let mut seen = std::collections::BTreeSet::new();
+    for r in &table.rows {
+        if !seen.insert(&r[1]) || r[1] == "basis_product" {
+            continue;
+        }
+        let s = common::sig(&r[3]);
+        let args = row_arguments::<T>(&table, r);
+        let tiny = if T::MANTISSA_DIGITS == 53 {
+            f64::from_bits(1)
+        } else {
+            f64::from(f32::from_bits(1))
+        };
+        for i in 0..args.len() {
+            for j in 0..args[i].len() {
+                for value in [0.0, -0.375, tiny, T::MIN_POSITIVE.to_f64(), T::MAX.to_f64()] {
+                    let mut a = args.clone();
+                    a[i][j] = T::from_f64(value);
+                    match call(&r[1], &s, &a) {
+                        Ok(out) => assert!(out.iter().all(|v| v.is_finite())),
+                        Err(Error::NoValue { .. }) => {}
+                        Err(Error::InvalidInput { name: "rho", .. }) => {
+                            assert!(value < 0.0 && r[1] == "split_from_polar")
+                        }
+                        other => panic!("{} {i} {j} {value}: {other:?}", r[1]),
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 55);
+}
+#[test]
+fn finite_extremes_f64() {
+    finite_extremes::<f64>();
+}
+#[test]
+fn finite_extremes_f32() {
+    finite_extremes::<f32>();
+}

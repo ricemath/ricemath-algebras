@@ -326,7 +326,7 @@ def domain_points(gf: ModuleType, vf: ModuleType) -> None:
             if outside or (name in {"sinh", "cosh", "exp_m1"} and a > 10000):
                 vf.error("dual_" + name, "domain_end", "-", args, "NoValue")
                 continue
-            o = [function(a), mp.diff(function, a) * b]
+            o = [function(a), mp.diff(function, a, addprec=1200) * b]
             if any(not mp.isfinite(t) or abs(t) > vf.max for t in o):
                 vf.error("dual_" + name, "domain_end", "-", args, "NoValue")
             else:
