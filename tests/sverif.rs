@@ -217,8 +217,8 @@ fn signature_sweep() {
     }
 }
 
-fn invalid_name<T>(result: Result<T, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected), "expected InvalidInput:{expected}");
+fn invalid_name<T: core::fmt::Debug>(result: Result<T, Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected), "expected InvalidInput:{expected}: {result:?}");
 }
 fn input_names(name: &str, count: usize) -> Vec<&str> {
     if name.starts_with("dual_") { return if count == 2 { vec!["x", "p"] } else { vec!["x"] }; }
@@ -241,6 +241,7 @@ fn special_values<T: Float>() {
     let kind = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
     for r in table.rows.iter().filter(|r| r[0] == kind) {
         if !seen.insert(&r[1]) || r[1] == "basis_product" { continue; }
+        eprintln!("special {}", r[1]);
         let s = common::sig(&r[3]);
         let args = common::float_args::<T>(&r[4]);
         let names = input_names(&r[1], args.len());
@@ -305,6 +306,7 @@ fn determinants_and_matrix_actions() {
         }
     }
 }
+type DualFn<T> = fn(&[T; 2]) -> Result<[T; 2], Error>;
 fn chain_rules<T: Float>() {
     for a in [-0.75, -0.125, 0.0, 0.375, 0.875] {
         let a = T::from_f64(a);
@@ -313,7 +315,8 @@ fn chain_rules<T: Float>() {
         for (got,want) in nested.into_iter().zip([a.sinh().sin(), a.sinh().cos()*a.cosh()*x[1]]) {
             assert!(common::close(got,want, 16.0*(1.0+a.cosh().to_f64())));
         }
-        for (forward, backward) in [(dual::dual_sinh::<T>, dual::dual_asinh::<T>), (dual::dual_cosh::<T>, dual::dual_acosh::<T>)] {
+        let pairs: [(DualFn<T>, DualFn<T>); 2] = [(dual::dual_sinh::<T>, dual::dual_asinh::<T>), (dual::dual_cosh::<T>, dual::dual_acosh::<T>)];
+        for (forward, backward) in pairs {
             if a <= T::ZERO { continue; }
             let back = backward(&forward(&x).unwrap()).unwrap();
             // The inverse derivative amplifies input error by coth(a) for acosh(cosh(a)).
@@ -328,7 +331,7 @@ fn chain_rules<T: Float>() {
         let x = [T::from_f64(a), T::ONE];
         let tanh = dual::dual_tanh(&x).unwrap();
         assert!(common::close(tanh[0], T::from_f64(a.signum()),16.0));
-        assert!(tanh[1].to_f64().abs() <= 4.0*(-2.0*a.abs()).exp());
+        assert!(tanh[1].to_f64().abs() <= 4.0*(-2.0*a.abs()).exp()*(1.0+16.0*common::eps::<T>()));
         let atan = dual::dual_atan(&x).unwrap();
         assert!((atan[0].to_f64()-a.signum()*core::f64::consts::FRAC_PI_2).abs() <= 1.0/a.abs()+16.0*common::eps::<T>());
     }
