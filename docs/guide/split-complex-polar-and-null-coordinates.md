@@ -63,10 +63,3 @@ The module also provides `split_sqrt` on z0 >= |z1| (including null lines), and 
 
 Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
 See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
-
-## Additional module functions
-
-The module also provides `split_sqrt` on z0 >= |z1| (including null lines), and `split_sin` and `split_cos` on finite angles. All use fixed two-component arrays.
-
-Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
-See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.

@@ -63,20 +63,6 @@ use crate::signature::Signature;
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// # Range
-/// Use this for the linear map `x -> a x`; use [`right_mul_matrix`] for `x -> x a`. For any signature, `a` has `n = sig.dim()` finite coefficients in basis order. `out` needs at least `n * n` entries; the matrix is row-major and later entr <<cut 147 chars by kit>>
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
-/// Use this for the linear map `x -> a x`; use [`right_mul_matrix`] for `x -> x a`. For any signature, `a` has `n = sig.dim()` finite coefficients in basis order. `out` needs at least `n * n` entries; the matrix is row-major and later entries stay. Coefficients retain the units of `a`. Do not confuse rows with basis columns or swap the multiplication side in a noncommutative algebra.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
 /// Use this for the linear map `x -> a x`; use [`right_mul_matrix`] for `x -> x a`. For any signature, `a` has `n = sig.dim()` finite coefficients in basis order. `out` needs at least `n * n` entries; the matrix is row-major and later entries stay. Coefficients retain the units of `a`. Do not confuse rows with basis columns or swap the multiplication side in a noncommutative algebra.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
@@ -114,20 +100,6 @@ pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Re
 ///
 /// - [`left_mul_matrix`]: matrix for multiplication on the other side.
 /// - [`mul`](crate::mul): compute `x a` directly.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
-/// Use this for the linear map `x -> x a`; use [`left_mul_matrix`] for `x -> a x`. For any signature, `a` has `n = sig.dim()` finite coefficients in basis order. `out` needs at least `n * n` entries; the matrix is row-major and later entri <<cut 158 chars by kit>>
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
-/// Use this for the linear map `x -> x a`; use [`left_mul_matrix`] for `x -> a x`. For any signature, `a` has `n = sig.dim()` finite coefficients in basis order. `out` needs at least `n * n` entries; the matrix is row-major and later entries stay. Coefficients retain the units of `a`. Do not assume the left and right matrices agree in a noncommutative algebra or read the output as column-major.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
@@ -199,20 +171,6 @@ fn multiplication_matrix<S: Scalar>(
 /// # Precision
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// # Range
-/// Use this for a seven-dimensional cross product in the standard octonion basis. Each input holds seven finite coefficients, ordered `e_1` through `e_7`; output units are the product of the input units. Use [`mul`](crate::mul) for the ful <<cut 138 chars by kit>>
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
-/// Use this for a seven-dimensional cross product in the standard octonion basis. Each input holds seven finite coefficients, ordered `e_1` through `e_7`; output units are the product of the input units. Use [`mul`](crate::mul) for the full octonion product, including its real part. Do not prepend a real coefficient or substitute a three-dimensional cross-product convention.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-///
-/// # Precision
-/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
-/// # Range
 /// Use this for a seven-dimensional cross product in the standard octonion basis. Each input holds seven finite coefficients, ordered `e_1` through `e_7`; output units are the product of the input units. Use [`mul`](crate::mul) for the full octonion product, including its real part. Do not prepend a real coefficient or substitute a three-dimensional cross-product convention.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
@@ -256,20 +214,6 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
 /// ```
 /// # See also
 /// [`is_zero_divisor_pair`] checks elements; [`crate::cd::basis_product`] gives basis products.
-///
-/// # Precision
-/// Exact basis-sign arithmetic; no floating-point approximation or promotion.
-/// # Range
-/// Searches `(e_i + s e_j)(e_k + t e_l) = 0`, with `i < j`, `k < l`. Loops run in order `i, j, s, k, l, t`, with signs `1, -1`. Writes `[i, j, s, k, l, t]` into the available output slots and returns the total count even when `out` is empt <<cut 105 chars by kit>>
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
-///
-/// # Precision
-/// Exact basis-sign arithmetic; no floating-point approximation or promotion.
-/// # Range
-/// Searches `(e_i + s e_j)(e_k + t e_l) = 0`, with `i < j`, `k < l`. Loops run in order `i, j, s, k, l, t`, with signs `1, -1`. Writes `[i, j, s, k, l, t]` into the available output slots and returns the total count even when `out` is empty or truncated. Unused slots stay. This searches only two-term elements, not every possible zero divisor.
-/// # Citation
-/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///
 /// # Precision
 /// Exact basis-sign arithmetic; no floating-point approximation or promotion.
@@ -330,5 +274,21 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`two_term_zero_divisors`] searches ba
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1328 bytes)
+/// [`two_term_zero_divisors`] searches basis pairs; [`crate::cd::mul`] computes products.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
+/// Each element has `sig.dim()` finite coefficients. Zero equality is exact, also for floats. Either zero operand gives false. The product order is `a b`.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    if a.iter().all(|&x| x == S::ZERO) || b.iter().all(|&x| x == S::ZERO) {
+        return Ok(false);
+    }
+    let mut product = [S::ZERO; crate::MAX_DIM];
+    crate::cd::mul(sig, a, b, &mut product)?;
+    Ok(product.iter().take(sig.dim()).all(|&x| x == S::ZERO))
+}
