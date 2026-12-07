@@ -390,3 +390,98 @@ fn four_threads_match_serial() {
         }
     });
 }
+
+// Fresh oracle points: route O values from tools/sverif/fresh_points.py, never Rust outputs.
+const FRESH: &str = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+fn fresh_replay(kind: &str) {
+    let eps = if kind == "f32" {
+        f64::from(f32::EPSILON)
+    } else {
+        f64::EPSILON
+    };
+    let (mut names, mut checked) = (std::collections::BTreeSet::new(), 0_usize);
+    let prefix = format!("{kind}\t");
+    for line in FRESH.lines().filter(|l| l.starts_with(&prefix)) {
+        // Wide table: type function case sig a..j error o scale k route_x. Rebuild the
+        // legacy layout: function, case, sig, args joined by '|', error, o, scale, k.
+        let c: Vec<&str> = line.split('\t').collect();
+        if c[19] != "-" {
+            continue; // error rows are checked by the error-kind tests, not by value
+        }
+        let args: Vec<&str> = c[4..19].iter().copied().filter(|a| *a != "-").collect();
+        let args = if args.is_empty() {
+            "-".to_owned()
+        } else {
+            args.join("|")
+        };
+        let rest = format!(
+            "{}\t{}\t{}\t{}\t-\t{}\t{}\t{}",
+            c[1], c[2], c[3], args, c[20], c[21], c[22]
+        );
+        let rest = rest.as_str();
+        let file = if kind == "f32" {
+            "fresh_f32"
+        } else {
+            "fresh_f64"
+        };
+        let row = rows(file, rest).pop().unwrap();
+        let pair = dispatch(&row).unwrap_or_else(|| panic!("no C dispatch for {}", row.fields[0]));
+        assert_eq!(pair.c.code, 0, "{line}");
+        let name = row.fields[0];
+        let o: Vec<f64> = row.fields[5]
+            .split(';')
+            .map(|s| s.parse().unwrap())
+            .collect();
+        let scale: Vec<f64> = row.fields[6]
+            .split(';')
+            .map(|s| s.parse().unwrap())
+            .collect();
+        let k: f64 = row.fields[7].parse().unwrap();
+        let got: Vec<f64> = match name {
+            // Raw integer outputs: sign (i8 as i64 bits) and index are stored as raw bits.
+            "basis_product" => vec![
+                f64::from(i32::try_from(i64::from_ne_bytes(pair.c.bits[0].to_ne_bytes())).unwrap()),
+                f64::from(u32::try_from(pair.c.bits[1]).unwrap()),
+            ],
+            "two_term_zero_divisors" => vec![f64::from(u32::try_from(pair.c.bits[0]).unwrap())],
+            _ => pair.c.bits.iter().map(|b| f64::from_bits(*b)).collect(),
+        };
+        assert_eq!(got.len(), o.len(), "{line}");
+        for ((g, o), s) in got.iter().zip(&o).zip(scale.iter().cycle()) {
+            assert!(
+                (g - o).abs() <= k * eps * s,
+                "{line}: C gave {g}, oracle {o}"
+            );
+        }
+        names.insert(name.to_owned());
+        checked += 1;
+    }
+    assert!(checked >= 3 * 55, "{checked} rows");
+    assert_eq!(names.len(), 55, "{names:?}");
+}
+#[test]
+fn fresh_oracle_replay_f64() {
+    fresh_replay("f64");
+}
+#[test]
+fn fresh_oracle_replay_f32_inputs() {
+    fresh_replay("f32");
+}
+#[test]
+fn version_and_header_names_match_core() {
+    // SAFETY: the function returns a static NUL-terminated string.
+    let v = unsafe { core::ffi::CStr::from_ptr(rm_algebras_version()) }
+        .to_str()
+        .unwrap();
+    assert_eq!(v, ricemath_algebras::VERSION);
+    let header = include_str!("../include/ricemath_algebras.h");
+    let src = include_str!("replay.rs");
+    for line in src
+        .lines()
+        .filter(|l| l.trim_start().starts_with('"') && l.contains(", rm_algebras_"))
+    {
+        let name = line.split(", rm_algebras_").nth(1).unwrap();
+        let name = format!("rm_algebras_{}", name.split(',').next().unwrap());
+        assert!(header.contains(&format!("{name}(")), "header lacks {name}");
+    }
+}
