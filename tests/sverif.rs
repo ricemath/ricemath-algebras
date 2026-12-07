@@ -217,8 +217,8 @@ fn signature_sweep() {
     }
 }
 
-fn invalid_name<T: core::fmt::Debug>(result: Result<T, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected), "expected InvalidInput:{expected}: {result:?}");
+fn invalid_name<T: core::fmt::Debug>(result: &Result<T, Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if *name == expected), "expected InvalidInput:{expected}: {result:?}");
 }
 fn input_names(name: &str, count: usize) -> Vec<&str> {
     if name.starts_with("dual_") { return if count == 2 { vec!["x", "p"] } else { vec!["x"] }; }
@@ -229,6 +229,7 @@ fn input_names(name: &str, count: usize) -> Vec<&str> {
         "split_quaternion_from_matrix" => vec!["m"],
         "split_quaternion_to_matrix" | "split_quaternion_kind" => vec!["q"],
         "powf" => vec!["a", "p"],
+        n if n.starts_with("moufang_") => vec!["x", "y", "z"],
         n if n.starts_with("split_") || n == "to_null_basis" => vec!["z"],
         _ => vec!["a", "b", "c"].into_iter().take(count).collect(),
     }
@@ -241,7 +242,6 @@ fn special_values<T: Float>() {
     let kind = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
     for r in table.rows.iter().filter(|r| r[0] == kind) {
         if !seen.insert(&r[1]) || r[1] == "basis_product" { continue; }
-        eprintln!("special {}", r[1]);
         let s = common::sig(&r[3]);
         let args = common::float_args::<T>(&r[4]);
         let names = input_names(&r[1], args.len());
@@ -249,14 +249,14 @@ fn special_values<T: Float>() {
             for j in 0..arg.len() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                     let mut changed = args.clone(); changed[i][j] = T::from_f64(bad);
-                    invalid_name(call(&r[1], &s, &changed), names[i]);
+                    invalid_name(&call(&r[1], &s, &changed), names[i]);
                 }
             }
         }
         if !args.is_empty() {
             let mut changed = args;
             for arg in &mut changed { arg.fill(T::from_f64(f64::NAN)); }
-            invalid_name(call(&r[1], &s, &changed), names[0]);
+            invalid_name(&call(&r[1], &s, &changed), names[0]);
         }
     }
     assert_eq!(seen.len(), 55);
