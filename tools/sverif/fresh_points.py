@@ -453,7 +453,7 @@ def main() -> None:
     gf = load("gen_fixtures")
     lines = [
         (
-            f"# generator: tools/sverif/fresh_points.py {args.date} "
+            f"# generator: tools/sverif/fresh_points.py 2.0 {args.date} "
             f"Python {platform.python_version()} mpmath {gf.mpmath.__version__} "
             f"numpy {gf.np.__version__} scipy {gf.scipy.__version__} sympy {gf.sympy.__version__}"
         ),
