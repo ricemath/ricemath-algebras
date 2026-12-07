@@ -9,6 +9,7 @@ The helpers below are also meant to be imported by the thread test of the next p
 """
 
 import os
+import re
 import struct
 from dataclasses import dataclass
 from pathlib import Path
@@ -258,3 +259,69 @@ def test_every_function_covered() -> None:
         pytest.fail(f"table entries without a package function: {unknown}")
     if end != len(lines):
         pytest.fail(f"count {len(lines)} differs from END {end}")
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FRESH = ROOT / "tests/sverif/generated/fresh_points.tsv"
+CAPACITY = 64
+
+
+def fresh_args(name: str, sig_text: str, arg_text: str) -> list[object]:
+    """Build package arguments from a fresh oracle row, using the same token table."""
+    gammas = sig_text.split(":", 1)[1] if ":" in sig_text else ""
+    sig = [int(g) for g in gammas.split(",") if g]
+    vectors = (
+        [[float(v) for v in a.split(";")] for a in arg_text.split("|")] if arg_text != "-" else []
+    )
+    args: list[object] = []
+    for code in TABLE[name]:
+        if code == "S":
+            args.append(sig)
+        elif code == "n":
+            args.append(int(vectors.pop(0)[0]))
+        elif code == "c":
+            args.append([(0,) * 6] * CAPACITY)
+        elif code in "LR" or code.isdigit():
+            args.append(vectors.pop(0))
+        elif code == "f":
+            args.append(vectors.pop(0)[0])
+        elif code in "OM":
+            args.append([0.0] * (1 << (len(sig) * (1 + (code == "M")))))
+    return args
+
+
+def test_fresh_oracle_points_replay() -> None:
+    """Given fresh oracle points, when ctypes replays them, then all 55 functions meet the bound."""
+    names: set[str] = set()
+    failures: list[str] = []
+    for raw in FRESH.read_text(encoding="utf-8").splitlines():
+        f = raw.split("\t")
+        if raw.startswith(("#", "type\t")) or f[0] not in {"f64", "f32"}:
+            continue
+        _, name, case, sig, arg_text, error, want, scale, k = f[:9]
+        assert error == "-", raw
+        eps = 2.0**-23 if f[0] == "f32" else 2.0**-52
+        args = fresh_args(name, sig, arg_text)
+        got = flatten(Line(f[0], 0, name, case, [], [], 0, ""), args, getattr(algebra, name)(*args))
+        expected = [float(v) for v in want.split(";")]
+        scales = [float(v) for v in scale.split(";")]
+        if len(got) != len(expected):
+            failures.append(f"{name} {case}: length {len(got)} vs {len(expected)}")
+            continue
+        for i, (g, o) in enumerate(zip(got, expected, strict=True)):
+            if abs(g - o) > float(k) * eps * scales[i % len(scales)]:
+                failures.append(f"{f[0]} {name} {case}[{i}]: {g!r} vs oracle {o!r}")
+        names.add(name)
+    assert not failures, failures[:MAX_SHOWN]
+    assert len(names) == FUNCTION_COUNT, sorted(TABLE.keys() - names)
+
+
+def test_version_matches_core_and_c_names_declared() -> None:
+    """Given core VERSION and the C header, then the package version and ctypes names match."""
+    cargo = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    assert cargo is not None
+    assert algebra.__version__ == cargo.group(1)
+    header = (ROOT / "capi/include/ricemath_algebras.h").read_text()
+    assert "rm_algebras_version(" in header
+    for name in TABLE:
+        assert f"rm_algebras_{'cd_norm' if name == 'norm' else name}(" in header, name
