@@ -23,7 +23,7 @@ jobs:
           - { os: windows-2022, arch: AMD64 }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      # cibuildwheel v2.23.3, pinned by commit.
+      # cibuildwheel v2.23.3, pinned by commit (owner: confirm the SHA against the tag before the first run).
       - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3
         with:
           package-dir: python
