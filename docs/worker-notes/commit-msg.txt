@@ -1,0 +1,6 @@
+ALGEBRAS-PYPI-PUBLISH-JOB-PYRMALGEBRAS: fix pyright None comparison in check_wheels_workflow
+
+Return early when a publish step index is None so the order comparison
+only sees int values.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
