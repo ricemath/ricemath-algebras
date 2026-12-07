@@ -128,8 +128,9 @@ def check_publish_steps(lines: list[str], errors: list[str]) -> None:
         errors.append("publish must run pypa/gh-action-pypi-publish")
     elif "packages-dir: dist" not in "\n".join(lines[upload:]):
         errors.append("pypa/gh-action-pypi-publish needs packages-dir: dist")
-    found = download is not None and version is not None and upload is not None
-    if found and not download < version < upload:
+    if download is None or version is None or upload is None:
+        return
+    if not download < version < upload:
         errors.append("publish step order must be download, version check, upload")
 
 
