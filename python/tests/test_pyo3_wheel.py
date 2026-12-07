@@ -37,9 +37,18 @@ PLATFORMS = {
     ("macos-14", "arm64"),
     ("windows-2022", "AMD64"),
 }
-# Prints the layer and the public surface of the package; PYRMALGEBRAS_SURFACE=block hides the pyo3 module.
-SURFACE = """
-import inspect, json, sys
+
+
+def surface(*, block: bool) -> list[object]:
+    """Return the layer and the public surface of `pyrmalgebras` in a new interpreter."""
+    run = subprocess.run(
+        # The script prints the layer and the public surface of the package;
+        # PYRMALGEBRAS_SURFACE=block hides the pyo3 module first.
+        [
+            sys.executable,
+            "-c",
+            """
+import inspect, json, os, sys
 if os.environ.get("PYRMALGEBRAS_SURFACE") == "block":
     sys.modules["pyrmalgebras._native_pyo3"] = None  # the import now raises ImportError
 import pyrmalgebras as p
@@ -53,13 +62,8 @@ for n in names:
     elif isinstance(value, type):
         shapes[n] = [b.__name__ for b in value.__mro__]
 print(json.dumps([p._backend, names, shapes, p.__all__, p.__version__]))
-"""
-
-
-def surface(*, block: bool) -> list[object]:
-    """Return the layer and the public surface of `pyrmalgebras` in a new interpreter."""
-    run = subprocess.run(
-        [sys.executable, "-c", SURFACE],
+""",
+        ],
         env=os.environ | {"PYRMALGEBRAS_SURFACE": "block" if block else "keep"},
         capture_output=True,
         check=True,

@@ -44,13 +44,12 @@ def build() -> ModuleType:
     """Build and import the module once per process; skip when cargo is not installed."""
     if NAME in sys.modules:
         return sys.modules[NAME]
-    cargo = shutil.which("cargo")
-    if cargo is None:
+    if shutil.which("cargo") is None:
         pytest.skip("cargo is not installed")
     env = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYO3_PYTHON=sys.executable)
-    manifest = str(PACKAGE / "Cargo.toml")
     subprocess.run(
-        [cargo, "build", "--offline", "--locked", "-j2", "-q", "--manifest-path", manifest],
+        ["/usr/bin/env", "cargo", "build", "--offline", "--locked", "-j2", "-q"],
+        cwd=PACKAGE,
         check=True,
         env=env,
         timeout=55,
