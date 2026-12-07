@@ -181,6 +181,9 @@ fn release_inventory_matches_public_functions() {
         .map(|line| line.split('"').next().unwrap())
         .collect();
     assert_eq!(reported, names);
+    let plan = include_str!("../PLAN.md");
+    assert!(plan.contains("All 55 functions"));
+    assert!(!plan.contains("a C ABI and other languages,"));
     for document in [
         include_str!("../README.md"),
         include_str!("../docs/guide/index.md"),
