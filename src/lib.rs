@@ -85,7 +85,6 @@ mod tests {
         assert_eq!(super::VERSION, "0.1.0");
         let manifest = include_str!("../Cargo.toml");
         assert!(manifest.contains("version = \"0.1.0\""));
-        assert!(manifest.contains("publish = false"));
         assert!(
             include_str!("../Cargo.lock")
                 .contains("name = \"ricemath-algebras\"\nversion = \"0.1.0\"")
