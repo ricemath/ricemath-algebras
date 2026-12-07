@@ -48,7 +48,12 @@ Trusted publishing, owner steps after the first publish by hand:
 
 Proof (run once, not a gate step):
 
-PROOF_PLACEHOLDER
+- `cargo package --allow-dirty --offline`: exit 0 (the packed files build).
+- `cargo test --offline` in a copy of `target/package/ricemath-algebras-0.1.0/` outside the
+  repository: FAILED. Last line: `error: test failed, to rerun pass `--test doc_examples``.
+  The test `readme_and_guide_links_resolve` needs every local link target of `README.md` and
+  `docs/guide/*.md` (first missing: `docs/go.md`). Open: add those link targets to `include`
+  and `EXTRA`, then run the proof again. The temporary folder was removed.
 
 ## Decisions retained from PLAN.md
 
