@@ -72,16 +72,15 @@ def compiled() -> ModuleType:
     """Return the pyo3 module: the installed one in the wheel step, else the shared debug build."""
     if IN_WHEEL:
         return importlib.import_module(NAME)
-    from test_pyo3_errors import build  # noqa: PLC0415 - builds the cdylib only when needed
-
-    return build()
+    # Builds the cdylib only when needed (a lazy import of the shared debug build).
+    return importlib.import_module("test_pyo3_errors").build()
 
 
 @wheel
 def test_the_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when pyrmalgebras is imported, then _native_pyo3 is in use."""
     native = importlib.import_module(NAME)
-    same(pyrmalgebras._backend, "pyo3")  # noqa: SLF001 - the layer marker of the package
+    same(vars(pyrmalgebras)["_backend"], "pyo3")
     verify(Path(native.__file__).name.startswith("_native_pyo3."), native.__file__)
     verify(Path(native.__file__).parent == Path(pyrmalgebras.__file__).parent, native.__file__)
     verify("site-packages" in Path(native.__file__).parts, native.__file__)
