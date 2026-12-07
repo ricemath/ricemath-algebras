@@ -3,7 +3,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 import sysconfig
 from pathlib import Path
@@ -33,11 +32,13 @@ class BuildWithLibrary(build_py):
         """Build the Python files, then the C library."""
         super().run()
         cargo = shutil.which("cargo") or "cargo"
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        # `--manifest-path` builds the workspace of the repository root from any working folder.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "-p", CRATE, "--manifest-path", manifest]
+        )
         target = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
-        if not target.is_absolute():
-            target = ROOT / target
+        target = target.resolve()  # cargo reads a relative CARGO_TARGET_DIR from the working folder
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = (target / triple if triple else target) / "release"
         source = release / library_name()
