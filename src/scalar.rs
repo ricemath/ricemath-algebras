@@ -117,6 +117,15 @@ fn finite<T: Float>(v: T) -> Option<T> {
 /// A binary floating-point coefficient type: `f32` or `f64`. The elementary functions go
 /// through `libm`.
 ///
+/// **Precision:** Arithmetic stays in the caller type. Elementary methods call the
+/// `libm` f32 entry points for f32 and f64 entry points for f64; they do not promote
+/// f32 evaluation. Constants are represented in that same type.
+/// **Range:** Coefficients are dimensionless; circular angles use radians. These
+/// raw methods return IEEE floating values, including NaN or infinity for domain
+/// errors or overflow. The algebra functions validate inputs and convert undefined
+/// or nonfinite results into [`crate::Error`]. Underflow can produce zero.
+/// Citation: mathematical definitions; read: none; locator: missing.
+///
 /// The trait is sealed: other crates cannot implement it.
 pub trait Float:
     Scalar
@@ -152,7 +161,13 @@ pub trait Float:
     fn abs(self) -> Self;
     /// True when the value is neither infinite nor NaN.
     fn is_finite(self) -> bool;
-    /// The square root (libm).
+    /// The square root (libm); nonnegative inputs give real values.
+    /// Negative inputs give NaN. Evaluation uses the caller type; see [`Float`].
+    ///
+    /// ```
+    /// use ricemath_algebras::Float;
+    /// assert_eq!(Float::sqrt(4.0_f32).to_bits(), 2.0_f32.to_bits());
+    /// ```
     #[must_use]
     fn sqrt(self) -> Self;
     /// `sqrt(self^2 + o^2)` without overflow in the squares (libm).
@@ -164,10 +179,10 @@ pub trait Float:
     /// `e^self - 1`, accurate near 0 (libm).
     #[must_use]
     fn exp_m1(self) -> Self;
-    /// The natural logarithm (libm).
+    /// The natural logarithm (libm): positive input, zero gives -infinity, negative gives NaN.
     #[must_use]
     fn ln(self) -> Self;
-    /// `ln(1 + self)`, accurate near 0 (libm).
+    /// `ln(1 + self)`, accurate near 0 (libm); input above -1, -1 gives -infinity.
     #[must_use]
     fn ln_1p(self) -> Self;
     /// `self^p` (libm).
@@ -197,7 +212,7 @@ pub trait Float:
     /// The arc tangent of `self / x` in the quadrant of `(x, self)` (libm).
     #[must_use]
     fn atan2(self, x: Self) -> Self;
-    /// The inverse hyperbolic tangent (libm).
+    /// The inverse hyperbolic tangent (libm); real finite values require `|self| < 1`.
     #[must_use]
     fn atanh(self) -> Self;
     /// `self * 2^e`, exact while the result is normal (libm `scalbn`).
