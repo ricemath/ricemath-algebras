@@ -78,6 +78,13 @@ use crate::signature::Signature;
 /// Use for a multiplication table or a single pair of basis elements; use [`mul`] for whole elements. The dimensionless basis indices `i` and `j` must be in `0..sig.dim()`. A zero sign denotes a zero product; the returned index alone does not imply a nonzero term.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
+/// Use for a multiplication table or a single pair of basis elements; use [`mul`] for whole elements. The dimensionless basis indices `i` and `j` must be in `0..sig.dim()`. A zero sign denotes a zero product; the returned index alone does not imply a nonzero term.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error> {
     let n = sig.dim();
     if i >= n {
@@ -176,6 +183,13 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 /// Use for the ordered product of two elements; use [`basis_product`] for basis units. Coefficients are algebra coordinates, with no imposed physical units; `a` and `b` must have exactly `sig.dim()` entries, finite for `f32` and `f64`. `out` needs at least that many. Do not swap operands or regroup products without checking the algebra's properties.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
+/// Use for the ordered product of two elements; use [`basis_product`] for basis units. Coefficients are algebra coordinates, with no imposed physical units; `a` and `b` must have exactly `sig.dim()` entries, finite for `f32` and `f64`. `out` needs at least that many. Do not swap operands or regroup products without checking the algebra's properties.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -243,6 +257,13 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 /// Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse. Coefficients are algebra coordinates, with no imposed physical units. `a` must contain exactly `sig.dim()` entries, finite for `f32` and `f64`; `out` needs at least that many. Conjugation alone is not inversion: the norm also matters.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
+/// Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse. Coefficients are algebra coordinates, with no imposed physical units. `a` must contain exactly `sig.dim()` entries, finite for `f32` and `f64`; `out` needs at least that many. Conjugation alone is not inversion: the norm also matters.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -291,6 +312,13 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 /// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// # Range
 /// Use for the scalar quadratic norm; use [`mul`] for an element-valued product. `a` must have exactly `sig.dim()` coefficients, finite for `f32` and `f64`. The result has squared coefficient units if coefficients carry units. Do not take  <<cut 126 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
+/// # Range
+/// Use for the scalar quadratic norm; use [`mul`] for an element-valued product. `a` must have exactly `sig.dim()` coefficients, finite for `f32` and `f64`. The result has squared coefficient units if coefficients carry units. Do not take it as a Euclidean length: it is squared, and split or degenerate signatures allow negative or zero norms for nonzero elements.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///

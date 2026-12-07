@@ -44,3 +44,18 @@ All README task groups have a page. For input ranges, error cases and measured a
 All Float algorithms evaluate in the caller type, including libm calls. No published f64
 approximation coefficient set is identified in these formulas; no blanket f64 promotion rule
 applies. `ln` converts the binary64 LN_2 constant before caller-type arithmetic.
+
+## Complete module inventory
+
+- `cd`: `basis_product`, `mul`, `conj`, `norm`.
+- `division`: `inverse`, `div_right`, `div_left`, `commutator`, `associator`.
+- `dual`: `dual_sin`, `dual_cos`, `dual_tan`, `dual_sinh`.
+- `exp_log`: `exp`, `ln`.
+- `matrix`: `left_mul_matrix`, `right_mul_matrix`, `cross7`, `two_term_zero_divisors`.
+- `properties`: `is_commutative`, `is_associative`, `is_alternative`, `is_flexible`, `is_composition`.
+- `split_complex`: `split_polar`, `split_from_polar`, `to_null_basis`, `from_null_basis`, `split_sqrt`, `split_sin`, `split_cos`.
+- `split_quaternion`: `split_quaternion_to_matrix`, `split_quaternion_from_matrix`, `split_quaternion_kind`.
+
+All Float algorithms evaluate in the caller type, including libm calls. No published f64
+approximation coefficient set is identified in these formulas; no blanket f64 promotion rule
+applies. `ln` converts the binary64 LN_2 constant before caller-type arithmetic.

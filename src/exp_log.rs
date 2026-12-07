@@ -163,6 +163,13 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
 /// Use for an algebra exponential; use [`powf`] to raise an element to a real power. `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many. The same call handles elliptic, hyperbolic and null vector parts, including dual numbers. Do not divide by the vector norm yourself: the null case uses `exp(r) (1 + v)`. Large real or hyperbolic parts can overflow even with finite inputs.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step.
+/// # Range
+/// Use for an algebra exponential; use [`powf`] to raise an element to a real power. `a` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs at least that many. The same call handles elliptic, hyperbolic and null vector parts, including dual numbers. Do not divide by the vector norm yourself: the null case uses `exp(r) (1 + v)`. Large real or hyperbolic parts can overflow even with finite inputs.
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -218,6 +225,13 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation.
 /// # Range
 /// Use for the principal logarithm; use [`powf`] for a real power directly. `a = r + v` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs that many. For `q = N(v) > 0`, the angle is in `[0, pi]` radians. For `q < 0`,  <<cut 205 chars by kit>>
+/// # Citation
+/// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
+///
+/// # Precision
+/// All arithmetic and libm calls use the caller type (`f32` or `f64`), with rounding at each step. The logarithm converts the binary64 `LN_2` constant to `T` before multiplication; this is not f64 evaluation.
+/// # Range
+/// Use for the principal logarithm; use [`powf`] for a real power directly. `a = r + v` has exactly `sig.dim()` finite, dimensionless coefficients; `out` needs that many. For `q = N(v) > 0`, the angle is in `[0, pi]` radians. For `q < 0`, require `r > sqrt(-q)`; for `q = 0`, require `r > 0`. Zero and negative real elements are rejected, including in complex signatures: a direction for a negative real's logarithm is not chosen automatically.
 /// # Citation
 /// Mathematical definition, as stated above and in the module method; no source text read, locator missing.
 ///

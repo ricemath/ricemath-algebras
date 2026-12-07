@@ -61,3 +61,10 @@ The module also provides `sin`, `cos`, `sinh` and `cosh` by the scaled quadratic
 
 Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
 See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
+
+## Additional module functions
+
+The module also provides `sin`, `cos`, `sinh` and `cosh` by the scaled quadratic relation; each accepts finite n-component slices and writes the first n output slots. Their rustdoc examples run under cargo test --doc.
+
+Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
+See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.

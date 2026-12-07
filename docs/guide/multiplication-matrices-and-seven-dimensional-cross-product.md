@@ -54,3 +54,10 @@ The module also provides `two_term_zero_divisors`, returning the total count reg
 
 Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
 See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
+
+## Additional module functions
+
+The module also provides `two_term_zero_divisors`, returning the total count regardless of output capacity, and `is_zero_divisor_pair`, testing ordered products of two nonzero elements with exact zero comparison. The search is restricted to two-term basis elements.
+
+Arithmetic uses the caller type; Float elementary calls use the matching libm precision.
+See the [complete inventory](index.md#complete-module-inventory) and per-item rustdoc contracts.
