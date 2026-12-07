@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_algebras as algebra
+import pyrmalgebras as algebra
 
 ENV = "RICEMATH_ALGEBRAS_RESULTS"
 MAX_SHOWN = 10

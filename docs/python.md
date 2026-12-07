@@ -39,7 +39,7 @@ the override and repository path. `__version__` is the C library package version
 
 ## API
 
-Import with `import ricemath_algebras as algebra` and call `algebra.norm(...)`,
+Import with `import pyrmalgebras as algebra` and call `algebra.norm(...)`,
 for example. All functions in this table support named imports. The original
 `__all__` wildcard surface contains the part 1 functions; use named imports or
 the module prefix for the remaining functions.
