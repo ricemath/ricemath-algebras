@@ -322,8 +322,13 @@ def test_fresh_oracle_points_replay() -> None:
         f = raw.split("\t")
         if raw.startswith(("#", "type\t")) or f[0] not in {"f64", "f32"}:
             continue
-        _, name, case, sig, arg_text, error, want, scale, k = f[:9]
-        assert error == "-", raw
+        # Wide table: type function case sig a..j error o scale k route_x.
+        _, name, case, sig = f[:4]
+        error, want, scale, k = f[19:23]
+        if error != "-":
+            continue  # error rows are checked by the error-kind tests, not by value
+        cells = [c for c in f[4:19] if c != "-"]
+        arg_text = "|".join(cells) if cells else "-"
         eps = 2.0**-23 if f[0] == "f32" else 2.0**-52
         args = fresh_args(name, sig, arg_text)
         got = flatten(
