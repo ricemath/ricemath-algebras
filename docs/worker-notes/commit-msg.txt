@@ -1,0 +1,6 @@
+ALGEBRAS-SVERIF-FIX-R2-2: audit doc comments and citation locators in tests
+
+Add doc_comments_agree_with_specs and citation_locators_match_read_field to
+tests/sverif.rs; mark D6.4 and D6.7 PASS in docs/sverif/report.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
