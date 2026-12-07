@@ -15,7 +15,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-
 import ricemath_algebras as algebra
 
 ENV = "RICEMATH_ALGEBRAS_RESULTS"
