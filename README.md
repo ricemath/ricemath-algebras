@@ -154,7 +154,8 @@ The crate allocates nothing, forbids unsafe code, and uses `libm` through `Float
 
 ## Check accuracy and validation
 
-[The validation report](docs/validation-report.json) covers all 55 functions. The original 36 account for: 1,387 exact rows (1,195 equal O values, 192 expected errors), 971 f32 rows and 982 f64 rows (242 expected errors each).
+[The validation report](docs/validation-report.json) covers all 55 functions. It replays 1,453 exact rows (1,249 equal O, 204 expected errors),
+1,244 f32 rows and 1,255 f64 rows (313 expected errors each). The original 36 account for: 1,387 exact rows (1,195 equal O values, 192 expected errors), 971 f32 rows and 982 f64 rows (242 expected errors each).
 Route O uses exact rational doubling and mpmath closed forms at 60 digits; 70 exact rows also carry route X values from sympy or Python complex/cmath where supported.
 Route S uses independent basis rules, identities and 90-digit methods; route P tests algebraic identities in Rust. The report does not count S or P checks, and the original float X row counts are zero. Supplemental tables in `tests/data/` provide
 additional exact and float rows for the 19 additions; the report replays these as well.
