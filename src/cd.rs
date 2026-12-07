@@ -64,7 +64,6 @@ use crate::signature::Signature;
 /// # See also
 ///
 /// [`mul`] multiplies whole elements; [`conj`] conjugates an element.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use for a multiplication table or a single pair of basis elements; use [`mul`] for whole elements. The dimensionless basis indices `i` and `j` must be in `0..sig.dim()`. A zero sign denotes a zero product; the returned index alone does not imply a nonzero term. Citation: mathematical definition above; read: none; locator: missing.
 pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error> {
@@ -151,7 +150,6 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 ///
 /// [`basis_product`] multiplies basis units; [`conj`] changes vector signs;
 /// [`crate::div_right`] multiplies by the inverse of the right operand.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use for the ordered product of two elements; use [`basis_product`] for basis units. Coefficients are algebra coordinates, with no imposed physical units; `a` and `b` must have exactly `sig.dim()` entries, finite for `f32` and `f64`. `out` needs at least that many. Do not swap operands or regroup products without checking the algebra's properties. Citation: mathematical definition above; read: none; locator: missing.
 pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error> {
@@ -207,7 +205,6 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 ///
 /// [`norm`] gives the scalar product with the conjugate;
 /// [`crate::inverse`] also divides by the norm; [`mul`] multiplies elements.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use to reverse the vector part of an element; use [`crate::inverse`] for an inverse. Coefficients are algebra coordinates, with no imposed physical units. `a` must contain exactly `sig.dim()` entries, finite for `f32` and `f64`; `out` needs at least that many. Conjugation alone is not inversion: the norm also matters. Citation: mathematical definition above; read: none; locator: missing.
 pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
@@ -253,7 +250,6 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 ///
 /// [`conj`] constructs the conjugate; [`crate::inverse`] requires a nonzero norm;
 /// [`mul`] computes the full product.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use for the scalar quadratic norm; use [`mul`] for an element-valued product. `a` must have exactly `sig.dim()` coefficients, finite for `f32` and `f64`. The result has squared coefficient units if coefficients carry units. Do not take it as a Euclidean length: it is squared, and split or degenerate signatures allow negative or zero norms for nonzero elements. Citation: mathematical definition above; read: none; locator: missing.
 pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error> {

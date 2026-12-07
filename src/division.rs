@@ -66,7 +66,6 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 /// # See also
 ///
 /// [`div_right`] and [`div_left`] divide by an element; [`crate::norm`] gives `N(a)`.
-///
 /// **Precision:** Arithmetic and libm use the caller type, rounding each step.
 /// **Range:** Use it to invert one element of a division algebra or any element with nonzero norm; the result satisfies `a * out = 1`. Citation: mathematical definition above; read: none; locator: missing.
 pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -125,7 +124,6 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 /// # See also
 ///
 /// [`div_left`] is the left quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
-///
 /// **Precision:** Arithmetic and libm use the caller type, rounding each step.
 /// **Range:** Use it to solve `x b = a` for `x`; the order of the factors matters in a noncommutative algebra. Citation: mathematical definition above; read: none; locator: missing.
 pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -160,7 +158,6 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 /// # See also
 ///
 /// [`div_right`] is the right quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
-///
 /// **Precision:** Arithmetic and libm use the caller type, rounding each step.
 /// **Range:** Use it to solve `b x = a` for `x`; the order of the factors matters in a noncommutative algebra. Citation: mathematical definition above; read: none; locator: missing.
 pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -195,7 +192,6 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 /// # See also
 ///
 /// [`associator`] measures failure of associativity; [`crate::mul`] is the product.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use it to measure how far `a` and `b` are from commuting; the result is zero when they commute. It works with exact integers and floats. Citation: mathematical definition above; read: none; locator: missing.
 pub fn commutator<S: Scalar>(
@@ -239,7 +235,6 @@ pub fn commutator<S: Scalar>(
 /// # See also
 ///
 /// [`commutator`] measures failure of commutativity; [`crate::mul`] is the product.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use it to measure how far `a`, `b` and `c` are from associating; the result is zero when they associate. It works with exact integers and floats. Citation: mathematical definition above; read: none; locator: missing.
 pub fn associator<S: Scalar>(
@@ -329,7 +324,6 @@ fn defect<S: Scalar>(
 /// # See also
 ///
 /// [`moufang_right`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use it to measure how far three elements are from the left Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats. Citation: mathematical definition above; read: none; locator: missing.
 pub fn moufang_left<S: Scalar>(
@@ -373,7 +367,6 @@ pub fn moufang_left<S: Scalar>(
 /// # See also
 ///
 /// [`moufang_left`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use it to measure how far three elements are from the right Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats. Citation: mathematical definition above; read: none; locator: missing.
 pub fn moufang_right<S: Scalar>(
@@ -417,7 +410,6 @@ pub fn moufang_right<S: Scalar>(
 /// # See also
 ///
 /// [`moufang_left`] and [`moufang_right`] are the other two identities; [`associator`] measures associativity.
-///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion.
 /// **Range:** Use it to measure how far three elements are from the middle Moufang identity; the result is zero in every alternative algebra. It works with exact integers and floats. Citation: mathematical definition above; read: none; locator: missing.
 pub fn moufang_middle<S: Scalar>(
