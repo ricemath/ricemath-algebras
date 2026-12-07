@@ -16,3 +16,4 @@ Writable caches resolved the blocker: Go static analysis reports zero issues. Ga
 Go race tests and one-pass benchmarks passed; cross-platform Go builds are running. No implementation, signature, fixture or tolerance changes were needed.
 Go cross-platform builds passed. The gate is checking Perl syntax, POD, lint and tests next; all documentation-scope checks remain green.
 Perl syntax/POD, perlcritic and perltidy checks passed. Perl test files are passing; waiting for the remaining C/WebAssembly/Python/MATLAB/Excel gate steps.
+Perl passed 18,069 tests; C header/symbol/example/smoke checks passed; WebAssembly matched native bits for 3,952 rows; Python passed 3,311 tests. MATLAB lint passed and its native/Octave checks are next.
