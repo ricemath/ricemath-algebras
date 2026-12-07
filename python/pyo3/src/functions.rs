@@ -609,7 +609,7 @@ fn element(
     let capacity = Error::NoValue {
         reason: "output capacity",
     };
-    let done = work.get(..n).ok_or(capacity.clone())?;
+    let done = work.get(..n).ok_or(capacity)?;
     o.get_mut(..n).ok_or(capacity)?.copy_from_slice(done);
     Ok(o)
 }
