@@ -370,9 +370,17 @@ fn special_values<T: Float>() {
         if !seen.insert(&r[1]) || r[1] == "basis_product" {
             continue;
         }
-        let s = common::sig(&r[3]);
-        let args = row_arguments::<T>(&table, r);
+        let mut s = common::sig(&r[3]);
+        let mut args = row_arguments::<T>(&table, r);
         let names = input_names(&r[1], args.len());
+        if names.first() == Some(&"a") || r[1].starts_with("moufang_") {
+            s = Signature::standard(6).unwrap();
+            for (i, arg) in args.iter_mut().enumerate() {
+                if r[1] != "powf" || i == 0 {
+                    arg.resize(s.dim(), T::ZERO);
+                }
+            }
+        }
         for (i, arg) in args.iter().enumerate() {
             for j in 0..arg.len() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
@@ -939,4 +947,59 @@ fn fresh_fixed_array_integer_relations() {
             want
         );
     }
+}
+
+fn boundary_errors<T: Float>() {
+    for real in [T::ZERO, -T::MIN_POSITIVE] {
+        let x = [real, T::ZERO];
+        assert!(matches!(dual::dual_sqrt(&x), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            dual::dual_powf(&x, T::ZERO),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    for real in [-T::ONE, T::ONE] {
+        let x = [real, T::ZERO];
+        for f in [
+            dual::dual_asin::<T>,
+            dual::dual_acos::<T>,
+            dual::dual_atanh::<T>,
+        ] {
+            assert!(matches!(f(&x), Err(Error::NoValue { .. })));
+        }
+    }
+    assert!(matches!(
+        dual::dual_acosh(&[T::ONE, T::ZERO]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        dual::dual_ln_1p(&[-T::ONE, T::ZERO]),
+        Err(Error::NoValue { .. })
+    ));
+    for a in [[T::ZERO, T::ZERO], [-T::ONE, T::ZERO], [T::ONE, T::ONE]] {
+        assert!(matches!(
+            common::unary(&Signature::SPLIT_COMPLEX, &a, 2, exp_log::ln::<T>),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            split_complex::split_polar(&a),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    for a in [[T::ZERO, T::ZERO], [T::ONE, T::ONE], [T::ONE, -T::ONE]] {
+        let root = split_complex::split_sqrt(&a).unwrap();
+        let square = common::binary(&Signature::SPLIT_COMPLEX, &root, &root, cd::mul::<T>).unwrap();
+        for (got, want) in square.iter().zip(a) {
+            assert!(common::close(*got, want, 16.0));
+        }
+    }
+    invalid_name(&split_complex::split_from_polar(-T::ONE, T::ZERO), "rho");
+}
+#[test]
+fn boundary_errors_f64() {
+    boundary_errors::<f64>();
+}
+#[test]
+fn boundary_errors_f32() {
+    boundary_errors::<f32>();
 }
