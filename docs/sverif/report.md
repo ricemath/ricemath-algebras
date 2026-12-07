@@ -55,3 +55,10 @@ Documentation reconciliation evidence (2026-12-06):
 - The report generator replays 1,453 exact rows (1,249 equal O, 204 expected errors), 1,244 f32 rows and 1,255 f64 rows (313 expected errors each). Base fixture values and supplemental tables are unchanged.
 - Non-comment source text was compared with the initial revision and matches exactly.
 F1 and F4 are separate remaining verification findings; this documentation reconciliation does not certify their skipped coverage or alter their tolerances.
+
+Current documentation-task gate: `tools/gate.sh` exits 101 at
+`src/lib.rs::tests::version_is_set`, which hardcodes 36 README rows. The README and
+validation JSON now represent all 55 functions; the embedded test needs an authorized update.
+Clippy and the preceding fixture/spec/documentation and language lint checks passed.
+The comments-only src guardrail prevents changing that test in this packet.
+The owner decision is recorded in NEEDS_OWNER.json, together with the PLAN.md scope issue.
