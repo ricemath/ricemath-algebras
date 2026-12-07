@@ -261,6 +261,7 @@ fn signature_sweep() {
             let expected = reference(g, &a, &b);
             let got = common::binary(&s, &a, &b, cd::mul::<i64>).unwrap();
             assert_eq!(got, expected);
+            exact_relations(&s, &a, &b);
             let ca = common::unary(&s, &a, n, cd::conj::<i64>).unwrap();
             assert_eq!(common::unary(&s, &ca, n, cd::conj::<i64>).unwrap(), a);
             let cb = common::unary(&s, &b, n, cd::conj::<i64>).unwrap();
@@ -740,7 +741,7 @@ fn finite_extremes<T: Float>() {
                         Ok(out) => assert!(out.iter().all(|v| v.is_finite())),
                         Err(Error::NoValue { .. }) => {}
                         Err(Error::InvalidInput { name: "rho", .. }) => {
-                            assert!(value < 0.0 && r[1] == "split_from_polar")
+                            assert!(value < 0.0 && r[1] == "split_from_polar");
                         }
                         other => panic!("{} {i} {j} {value}: {other:?}", r[1]),
                     }
@@ -757,4 +758,99 @@ fn finite_extremes_f64() {
 #[test]
 fn finite_extremes_f32() {
     finite_extremes::<f32>();
+}
+
+fn exact_relations(s: &Signature, a: &[i64], b: &[i64]) {
+    let n = s.dim();
+    let g = s.gammas();
+    let ab = reference(g, a, b);
+    let ba = reference(g, b, a);
+    let comm = common::binary(s, a, b, division::commutator::<i64>).unwrap();
+    assert_eq!(
+        comm,
+        ab.iter().zip(&ba).map(|(x, y)| x - y).collect::<Vec<_>>()
+    );
+    let c: Vec<i64> = b.iter().rev().copied().collect();
+    let left = reference(g, &ab, &c);
+    let right = reference(g, a, &reference(g, b, &c));
+    assert_eq!(
+        common::ternary(s, a, b, &c, division::associator::<i64>).unwrap(),
+        left.iter()
+            .zip(right)
+            .map(|(x, y)| x - y)
+            .collect::<Vec<_>>()
+    );
+    let mut unit = vec![0; n];
+    unit[0] = 1;
+    assert_eq!(common::binary(s, a, &unit, cd::mul::<i64>).unwrap(), a);
+    if properties::is_composition(s) {
+        assert_eq!(
+            cd::norm(s, &ab).unwrap(),
+            cd::norm(s, a).unwrap() * cd::norm(s, b).unwrap()
+        );
+    }
+    if n == 8 && g.iter().all(|x| *x == -1) {
+        for f in [
+            division::moufang_left::<i64>,
+            division::moufang_middle::<i64>,
+            division::moufang_right::<i64>,
+        ] {
+            assert_eq!(common::ternary(s, a, b, &c, f).unwrap(), vec![0; n]);
+        }
+    }
+    if n <= 8 && g.iter().all(|x| *x == -1) {
+        let a: Vec<f64> = a
+            .iter()
+            .map(|x| f64::from(i32::try_from(*x).unwrap()) / 16.0)
+            .collect();
+        let inverse = common::unary(s, &a, n, division::inverse::<f64>).unwrap();
+        let back = common::binary(s, &a, &inverse, cd::mul::<f64>).unwrap();
+        let condition = 1.0; // definite norm: sum |w_i| a_i^2 / |N(a)| = 1.
+        let bound = 4.0 * f64::from(u32::try_from(n).unwrap()) * f64::EPSILON * (condition + 1.0);
+        for (i, x) in back.iter().enumerate() {
+            assert!(common::within(
+                (x - f64::from(u8::from(i == 0))).abs(),
+                bound
+            ));
+        }
+    }
+}
+
+fn commuting_exponentials<T: Float>() {
+    for s in signatures() {
+        let n = s.dim();
+        let mut a = vec![T::ZERO; n];
+        a[0] = T::from_f64(0.0625);
+        for value in &mut a[1..] {
+            *value = T::from_f64(0.03125);
+        }
+        let b: Vec<T> = a.iter().map(|x| *x * T::HALF).collect();
+        let sum: Vec<T> = a.iter().zip(&b).map(|(x, y)| *x + *y).collect();
+        let x = common::unary(&s, &a, n, exp_log::exp::<T>).unwrap();
+        let y = common::unary(&s, &b, n, exp_log::exp::<T>).unwrap();
+        let want = common::unary(&s, &sum, n, exp_log::exp::<T>).unwrap();
+        let got = common::binary(&s, &x, &y, cd::mul::<T>).unwrap();
+        let magnitude = sum.iter().map(|v| v.to_f64().abs()).sum::<f64>();
+        // In the coefficient 1-norm, multiplication is submultiplicative for |g|<=1.
+        // Each exp contributes <=16 eps*(n+2+||a||_1)*exp(||a||_1), the product
+        // adds gamma_(2n)*exp(||a+b||_1). Sum both inputs and the reference exp.
+        let nf = f64::from(u32::try_from(n).unwrap());
+        let bound =
+            common::eps::<T>() * magnitude.exp() * (48.0 * (nf + 2.0 + magnitude) + 2.0 * nf);
+        for (v, w) in got.iter().zip(want) {
+            assert!(common::within((v.to_f64() - w.to_f64()).abs(), bound));
+        }
+        let zero = common::unary(&s, &vec![T::ZERO; n], n, exp_log::exp::<T>).unwrap();
+        for (i, v) in zero.iter().enumerate() {
+            assert_eq!(v.to_f64().to_bits(), f64::from(u8::from(i == 0)).to_bits());
+        }
+    }
+}
+#[test]
+fn commuting_exponentials_f64() {
+    commuting_exponentials::<f64>();
+}
+#[test]
+fn commuting_exponentials_f32() {
+    commuting_exponentials::<f32>();
 }

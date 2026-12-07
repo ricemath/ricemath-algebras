@@ -225,6 +225,7 @@ def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
     split_x(gf, vf)
     regime_points(gf, vf)
     domain_points(gf, vf)
+    mixed_transition_points(gf, vf)
     return vf.rows
 
 
@@ -273,6 +274,41 @@ def regime_points(gf: ModuleType, vf: ModuleType) -> None:
                 vf.value(
                     gf.Row(name, "regime_subnormal", gf.sig_field(g), args), o=o, scale=scale, k=16
                 )
+
+
+def mixed_transition_points(gf: ModuleType, vf: ModuleType) -> None:
+    """Approach a nonzero null vector from both q regimes at the same signature."""
+    mp, np = gf.mpmath, gf.np
+    et = load("gen_element_trig")
+    g = [-1, 1]
+    for second in (
+        vf.ft(0.375),
+        np.nextafter(vf.ft(0.375), vf.ft(0)),
+        np.nextafter(vf.ft(0.375), vf.ft(1)),
+    ):
+        a = [mp.mpf(float(vf.ft(t))) for t in (1.6875, 0.375, second, 0)]
+        for name in ("exp", "ln", "powf", "sin", "cos", "sinh", "cosh"):
+            args = [a]
+            if name == "exp":
+                o = gf.fo.exp_o(g, a)
+                scale = gf.exp_scale(g, a, o)
+            elif name in {"ln", "powf"}:
+                log = gf.fo.ln_o(g, a)
+                o = log if name == "ln" else gf.fo.exp_o(g, [t * mp.mpf("1.375") for t in log])
+                if name == "powf":
+                    args.append([mp.mpf("1.375")])
+                    factor = max(abs(t) for t in o) * (
+                        1 + mp.mpf("1.375") * (1 + max(abs(t) for t in log))
+                    )
+                    scale = [max(abs(t), factor) for t in o]
+                else:
+                    scale = [max(1, abs(o[0])), *[abs(t) for t in o[1:]]]
+            else:
+                o = et.closed(name, g, a, mp)
+                scale = [max(1, abs(t)) for t in o]
+            vf.value(
+                gf.Row(name, "mixed_q_transition", gf.sig_field(g), args), o=o, scale=scale, k=16
+            )
 
 
 def domain_points(gf: ModuleType, vf: ModuleType) -> None:
