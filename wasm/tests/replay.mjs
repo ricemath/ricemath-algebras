@@ -100,7 +100,12 @@ const wireSlots = (index, sigText, argText) => {
 for (const line of readFileSync(freshPath, 'utf8').split('\n')) {
   const f = line.split('\t');
   if (line.startsWith('#') || (f[0] !== 'f64' && f[0] !== 'f32')) continue;
-  const [type, name, id, sigText, argText, , want, scale, k] = f;
+  // Wide table: type function case sig a..j error o scale k route_x.
+  if (f.length < 23 || f[19] !== '-') continue; // error rows are checked elsewhere
+  const argCells = f.slice(4, 19).filter((v) => v !== '-');
+  const argText = argCells.length ? argCells.join('|') : '-';
+  const [type, name, id, sigText] = f;
+  const [want, scale, k] = f.slice(20, 23);
   const index = nameIndex(name);
   if (index < 0) {
     fail(`fresh ${name}: no wasm function`);
