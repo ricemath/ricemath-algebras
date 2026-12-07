@@ -14,3 +14,4 @@ Second gate continues with final documentation in place. Workspace, documentatio
 Second gate reached Go static analysis with writable caches and has not repeated the read-only-cache failure. All preceding Rust, report, no_std and documentation checks passed again.
 Writable caches resolved the blocker: Go static analysis reports zero issues. Gate is running Go race/benchmark and cross-build checks before Perl and native binding replays.
 Go race tests and one-pass benchmarks passed; cross-platform Go builds are running. No implementation, signature, fixture or tolerance changes were needed.
+Go cross-platform builds passed. The gate is checking Perl syntax, POD, lint and tests next; all documentation-scope checks remain green.
