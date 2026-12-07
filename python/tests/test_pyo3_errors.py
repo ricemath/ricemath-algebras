@@ -37,6 +37,13 @@ STATUSES = (1, 2, 3, 4, 5, 6, 255, 0x101, 0x302, 0x203, 0x104, 0x105)
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
     """Build the cdylib offline (debug, two jobs) and import it as pyrmalgebras._native_pyo3."""
+    return build()
+
+
+def build() -> ModuleType:
+    """Build and import the module once per process; skip when cargo is not installed."""
+    if NAME in sys.modules:
+        return sys.modules[NAME]
     cargo = shutil.which("cargo")
     if cargo is None:
         pytest.skip("cargo is not installed")
