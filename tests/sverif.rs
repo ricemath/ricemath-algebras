@@ -85,7 +85,20 @@ fn fresh<T: Float>(kind: &str) {
     for r in table.rows.iter().filter(|r| r[0] == kind) {
         names.insert(&r[1]);
         let s = common::sig(&r[3]);
-        let got = call::<T>(&r[1], &s, &row_arguments(&table, r)).unwrap();
+        let result = call::<T>(&r[1], &s, &row_arguments(&table, r));
+        let error = &r[table.col("error")];
+        if error != "-" {
+            if let Some(name) = error.strip_prefix("InvalidInput:") {
+                invalid_name(&result, name);
+            } else {
+                assert!(
+                    matches!(result, Err(Error::NoValue { .. })),
+                    "{r:?}: {result:?}"
+                );
+            }
+            continue;
+        }
+        let got = result.unwrap_or_else(|e| panic!("{r:?}: {e}"));
         for source in [&r[table.col("o")], &r[table.col("x")]] {
             if source == "-" {
                 continue;
@@ -430,10 +443,13 @@ fn determinants_and_matrix_actions() {
                 .collect();
             let b: Vec<i64> = a.iter().rev().copied().collect();
             let norm = i128::from(cd::norm(&s, &a).unwrap());
-            for f in [
+            for (side, f) in [
                 matrix::left_mul_matrix::<i64>,
                 matrix::right_mul_matrix::<i64>,
-            ] {
+            ]
+            .into_iter()
+            .enumerate()
+            {
                 let m = common::unary(&s, &a, n * n, f).unwrap();
                 assert_eq!(
                     determinant(m.iter().map(|x| i128::from(*x)).collect(), n),
@@ -449,7 +465,7 @@ fn determinants_and_matrix_actions() {
                     .collect();
                 let ab = reference(s.gammas(), &a, &b);
                 let ba = reference(s.gammas(), &b, &a);
-                assert!(action == ab || action == ba);
+                assert_eq!(action, if side == 0 { ab } else { ba });
             }
             if n == 4 && s == Signature::SPLIT_QUATERNION {
                 let m = split_quaternion::split_quaternion_to_matrix(&common::arr(&a)).unwrap();

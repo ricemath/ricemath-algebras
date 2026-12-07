@@ -224,6 +224,7 @@ def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
             )
     split_x(gf, vf)
     regime_points(gf, vf)
+    domain_points(gf, vf)
     return vf.rows
 
 
@@ -274,6 +275,69 @@ def regime_points(gf: ModuleType, vf: ModuleType) -> None:
                 )
 
 
+def domain_points(gf: ModuleType, vf: ModuleType) -> None:
+    """Probe exact domain ends, adjacent representable values, and finite extremes."""
+    mp, np = gf.mpmath, gf.np
+    tiny = float(np.nextafter(vf.ft(0), vf.ft(1)))
+    functions = {
+        "sin": mp.sin,
+        "cos": mp.cos,
+        "tan": mp.tan,
+        "sinh": mp.sinh,
+        "cosh": mp.cosh,
+        "tanh": mp.tanh,
+        "atan": mp.atan,
+        "sqrt": mp.sqrt,
+        "asin": mp.asin,
+        "acos": mp.acos,
+        "asinh": mp.asinh,
+        "acosh": mp.acosh,
+        "atanh": mp.atanh,
+        "exp_m1": mp.expm1,
+        "ln_1p": mp.log1p,
+    }
+    for name, function in functions.items():
+        endpoints = {
+            "sqrt": [0],
+            "asin": [-1, 1],
+            "acos": [-1, 1],
+            "acosh": [1],
+            "atanh": [-1, 1],
+            "ln_1p": [-1],
+        }.get(name, [])
+        values = [0, -0.375, tiny, vf.minpos, vf.max]
+        for end in endpoints:
+            values.extend(
+                [
+                    end,
+                    float(np.nextafter(vf.ft(end), vf.ft(-np.inf))),
+                    float(np.nextafter(vf.ft(end), vf.ft(np.inf))),
+                ]
+            )
+        for value in values:
+            a, b = mp.mpf(float(vf.ft(value))), mp.mpf(".8125")
+            args = [[a, b]]
+            outside = (
+                (name == "sqrt" and a <= 0)
+                or (name in {"asin", "acos", "atanh"} and abs(a) >= 1)
+                or (name == "acosh" and a <= 1)
+                or (name == "ln_1p" and a <= -1)
+            )
+            if outside or (name in {"sinh", "cosh", "exp_m1"} and a > 10000):
+                vf.error("dual_" + name, "domain_end", "-", args, "NoValue")
+                continue
+            o = [function(a), mp.diff(function, a) * b]
+            if any(not mp.isfinite(t) or abs(t) > vf.max for t in o):
+                vf.error("dual_" + name, "domain_end", "-", args, "NoValue")
+            else:
+                vf.value(
+                    gf.Row("dual_" + name, "domain_end", "-", args),
+                    o=o,
+                    scale=gf.scales_rel(vf, o),
+                    k=16,
+                )
+
+
 def main() -> None:
     """Write only fresh rows, with bounds inherited from the original generators."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -291,6 +355,12 @@ def main() -> None:
         ),
         "\t".join(["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "x"]),
     ]
+    lines.insert(
+        1,
+        "# |y-o| <= k eps scale; original PLAN scales and k retained; "
+        "new rows k=16; X: sympy Quaternion or cmath null coordinates; "
+        "errors name the exact variant/argument; inputs rounded before oracle",
+    )
     for dtype in ("f64", "f32"):
         vf, rnd = gf.Values(dtype), gf.FixtureRandom(927413)
         with gf.mpmath.workdps(90):
@@ -338,7 +408,11 @@ def main() -> None:
                     ]
                 )
         lines.extend(separate(line) for line in select(vf.ft, candidates, dtype))
-        existing = {key(r, vf.ft) for r in candidates if r[4] == "-"}
+        existing = {key(r, vf.ft) for r in candidates}
+        for path in (ROOT / "tests/fixtures").glob("*.tsv"):
+            for line in path.read_text().splitlines():
+                if not line.startswith(("#", "function")):
+                    existing.add(key(line.split("\t"), vf.ft))
         with gf.mpmath.workdps(90):
             extra = verification_points(gf, dtype)
         for row in extra:
