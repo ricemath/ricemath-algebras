@@ -226,6 +226,7 @@ def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
     regime_points(gf, vf)
     domain_points(gf, vf)
     mixed_transition_points(gf, vf)
+    real_boundary_points(gf, vf)
     return vf.rows
 
 
@@ -372,6 +373,63 @@ def domain_points(gf: ModuleType, vf: ModuleType) -> None:
                     scale=gf.scales_rel(vf, o),
                     k=16,
                 )
+
+
+def real_boundary_points(gf: ModuleType, vf: ModuleType) -> None:
+    """Independent scalar references and exact domain/overflow variants at finite ends."""
+    mp, np = gf.mpmath, gf.np
+    tiny = float(np.nextafter(vf.ft(0), vf.ft(1)))
+    for raw in (0, -0.375, tiny, vf.minpos, vf.max):
+        a = mp.mpf(float(vf.ft(raw)))
+        for name in (
+            "mul",
+            "conj",
+            "norm",
+            "inverse",
+            "exp",
+            "ln",
+            "powf",
+            "sin",
+            "cos",
+            "sinh",
+            "cosh",
+        ):
+            args = [[a], [mp.mpf(1)]] if name == "mul" else [[a]]
+            if name == "powf":
+                args.append([mp.mpf("1.375")])
+            outside = (
+                (name in {"ln", "powf"} and a <= 0)
+                or (name == "inverse" and (a == 0 or abs(1 / a) > vf.max))
+                or (name in {"exp", "sinh", "cosh"} and a > mp.log(float(vf.max)))
+            )
+            if outside:
+                vf.error(name, "real_boundary", "0:", args, "NoValue")
+                continue
+            functions = {
+                "mul": lambda: a,
+                "conj": lambda: a,
+                "norm": lambda: a * a,
+                "inverse": lambda: 1 / a,
+                "exp": lambda: mp.exp(a),
+                "ln": lambda: mp.log(a),
+                "powf": lambda: a ** mp.mpf("1.375"),
+                "sin": lambda: mp.sin(a),
+                "cos": lambda: mp.cos(a),
+                "sinh": lambda: mp.sinh(a),
+                "cosh": lambda: mp.cosh(a),
+            }
+            o = [functions[name]()]
+            if any(abs(t) > vf.max for t in o):
+                vf.error(name, "real_boundary", "0:", args, "NoValue")
+                continue
+            scale = gf.exp_scale([], [a], o) if name == "exp" else gf.scales_rel(vf, o)
+            if name == "ln":
+                scale = [max(1, abs(o[0]))]
+            if name == "powf":
+                scale = [abs(o[0]) * (1 + mp.mpf("1.375") * (1 + abs(mp.log(a))))]
+            if name == "inverse":
+                scale = [2 * abs(o[0])]
+            vf.value(gf.Row(name, "real_boundary", "0:", args), o=o, scale=scale, k=16)
 
 
 def existing_keys(vf: ModuleType, candidates: list) -> set:
