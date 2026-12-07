@@ -1,0 +1,172 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Given the pyo3 wheel, then the package uses the compiled module and falls back to ctypes.
+
+The tests marked `wheel` run only in the wheel step of tools/gate.sh (PYRMALGEBRAS_WHEEL=1), where
+`pyrmalgebras` is the wheel installed in a fresh virtual environment. The other tests run in both
+places.
+"""
+
+import importlib.metadata
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from types import ModuleType
+from unittest import TestCase
+
+import pyrmalgebras
+import pytest
+import test_replay
+from pyrmalgebras import _functions
+
+verify = TestCase().assertTrue
+same = TestCase().assertEqual
+ROOT = Path(__file__).resolve().parents[2]
+NAME = "pyrmalgebras._native_pyo3"
+IN_WHEEL = os.environ.get("PYRMALGEBRAS_WHEEL") == "1"
+wheel = pytest.mark.skipif(not IN_WHEEL, reason="runs in the wheel step of tools/gate.sh")
+NAMES = sorted({**_functions.FUNCTIONS, **_functions.PART2})
+PINNED = re.compile(r"^\s*-?\s*uses: [\w./-]+@[0-9a-f]{40} # v[\d.]+$")
+PLATFORMS = {
+    ("ubuntu-24.04", "x86_64"),
+    ("ubuntu-24.04-arm", "aarch64"),
+    ("macos-13", "x86_64"),
+    ("macos-14", "arm64"),
+    ("windows-2022", "AMD64"),
+}
+
+
+def surface(*, block: bool) -> list[object]:
+    """Return the layer and the public surface of `pyrmalgebras` in a new interpreter."""
+    run = subprocess.run(
+        # The script prints the layer and the public surface of the package;
+        # PYRMALGEBRAS_SURFACE=block hides the pyo3 module first.
+        [
+            sys.executable,
+            "-c",
+            """
+import inspect, json, os, sys
+if os.environ.get("PYRMALGEBRAS_SURFACE") == "block":
+    sys.modules["pyrmalgebras._native_pyo3"] = None  # the import now raises ImportError
+import pyrmalgebras as p
+names = sorted(n for n in vars(p) if not n.startswith("_"))
+shapes = {}
+for n in names:
+    value = getattr(p, n)
+    if callable(value) and not isinstance(value, type):
+        shapes[n] = [(q.name, q.kind.name, repr(q.default))
+                     for q in inspect.signature(value).parameters.values()]
+    elif isinstance(value, type):
+        shapes[n] = [b.__name__ for b in value.__mro__]
+print(json.dumps([p._backend, names, shapes, p.__all__, p.__version__]))
+""",
+        ],
+        env=os.environ | {"PYRMALGEBRAS_SURFACE": "block" if block else "keep"},
+        capture_output=True,
+        check=True,
+        text=True,
+        timeout=50,
+    )
+    return json.loads(run.stdout)
+
+
+def compiled() -> ModuleType:
+    """Return the pyo3 module: the installed one in the wheel step, else the shared debug build."""
+    if IN_WHEEL:
+        return importlib.import_module(NAME)
+    # Builds the cdylib only when needed (a lazy import of the shared debug build).
+    return importlib.import_module("test_pyo3_errors").build()
+
+
+@wheel
+def test_the_installed_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when pyrmalgebras is imported, then _native_pyo3 is in use."""
+    native = importlib.import_module(NAME)
+    same(vars(pyrmalgebras)["_backend"], "pyo3")
+    verify(Path(native.__file__).name.startswith("_native_pyo3."), native.__file__)
+    verify(Path(native.__file__).parent == Path(pyrmalgebras.__file__).parent, native.__file__)
+    verify("site-packages" in Path(native.__file__).parts, native.__file__)
+    for name in NAMES:
+        verify(getattr(pyrmalgebras, name) is getattr(native, name), name)
+    verify(pyrmalgebras.AlgebrasError is native.AlgebrasError)
+    verify(test_replay.algebra is pyrmalgebras)
+
+
+@wheel
+def test_the_wheel_holds_both_layers() -> None:
+    """Given the installed wheel, then its files hold the pyo3 module and the ctypes layer."""
+    files = [str(f) for f in importlib.metadata.files("pyrmalgebras") or []]
+    for pattern in (
+        r"pyrmalgebras/_native_pyo3(\.abi3)?\.(so|pyd)",
+        r"pyrmalgebras/_native\.py",
+        r"pyrmalgebras/_functions\.py",
+        r"pyrmalgebras/_lib/(lib)?ricemath_algebras_capi\.(so|dylib|dll)",
+    ):
+        verify(any(re.fullmatch(pattern, f) for f in files), (pattern, files))
+
+
+def test_the_package_falls_back_to_ctypes() -> None:
+    """Given no pyo3 module, when pyrmalgebras is imported, then ctypes is used, same names."""
+    blocked = surface(block=True)
+    same(blocked[0], "ctypes")
+    kept = surface(block=False)
+    same(kept[0], "pyo3" if IN_WHEEL else "ctypes")
+    same(kept[1:], blocked[1:])
+    verify(set(NAMES) <= set(blocked[1]))  # type: ignore[arg-type]
+
+
+def test_the_replay_passes_through_pyo3_with_equal_bits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given the pyo3 module, when every fixture line replays through it, then the bits agree."""
+    native = compiled()
+    monkeypatch.setattr(test_replay, "algebra", native)
+    caught = (native.AlgebrasError, ValueError, TypeError, OverflowError)
+    monkeypatch.setattr(test_replay, "CAUGHT", caught)
+    lines, end = test_replay.read_lines(test_replay.results_text())
+    same(len(lines), end)
+    # The f32 kinds end in `_f32` (for example `values_f32`); the other kinds are f64.
+    kinds = {line.kind for line in lines}
+    verify(any(kind.endswith("_f32") for kind in kinds), kinds)
+    verify(any(not kind.endswith("_f32") for kind in kinds), kinds)
+    differences = [d for line in lines if (d := test_replay.compare(line)) is not None]
+    same(differences[: test_replay.MAX_SHOWN], [])
+
+
+def test_the_pyproject_builds_with_maturin() -> None:
+    """Given python/pyproject.toml, maturin builds the abi3 pyo3 module and the C library."""
+    project = tomllib.loads((ROOT / "python/pyproject.toml").read_text())
+    same(project["build-system"]["build-backend"], "maturin")
+    maturin = project["tool"]["maturin"]
+    same(maturin["bindings"], "pyo3")
+    same(maturin["module-name"], NAME)
+    same(maturin["python-packages"], ["pyrmalgebras"])
+    verify("pyo3/abi3-py311" in maturin["features"])
+    same(maturin["include"], [{"path": "pyrmalgebras/_lib/*", "format": "wheel"}])
+    crate = tomllib.loads((ROOT / "python" / maturin["manifest-path"]).read_text())
+    verify("abi3-py311" in crate["dependencies"]["pyo3"]["features"])
+
+
+def test_the_workflow_builds_and_does_not_publish() -> None:
+    """Given wheels.yml, then maturin-action builds the five platforms, no publish, no secret."""
+    text = (ROOT / ".github/workflows/wheels.yml").read_text()
+    verify("PyO3/maturin-action@" in text)
+    lowered = text.lower()
+    for word in ("publish", "secrets.", "twine", "upload_url", "pypi_token", "password"):
+        verify(word not in lowered.replace("no publish", ""), word)
+    found = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+)", text))
+    same(found, PLATFORMS)
+    lines = [line for line in text.splitlines() if not line.strip().startswith("#")]
+    uses = [line for line in lines if "uses:" in line]
+    verify(uses)
+    for line in uses:
+        verify(PINNED.match(line), line)
+
+
+def test_the_docs_describe_the_compiled_module() -> None:
+    """Given docs/python.md, then it states the wheel uses the compiled module and the overhead."""
+    text = (ROOT / "docs/python.md").read_text()
+    verify("pyrmalgebras._native_pyo3" in text)
+    verify("the wheel uses the compiled module" in text.lower())
+    verify("call overhead" in text.lower())

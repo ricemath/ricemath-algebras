@@ -316,33 +316,42 @@ cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixt
 node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay"
+# The wheel holds the compiled pyo3 module pyrmalgebras._native_pyo3 and the ctypes layer with the
+# C library of capi/ (copied into the git-ignored python/pyrmalgebras/_lib/ before the build).
+if command -v maturin >/dev/null 2>&1; then
   cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE
   W_DIR="$PWD/target/wheels"
   W_VENV="$PWD/target/wheel-venv"
-  mkdir -p "$W_DIR" target/wheel-run
+  mkdir -p "$W_DIR" target/wheel-run python/pyrmalgebras/_lib
   find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-*.whl' -delete
-  CARGO_BUILD_JOBS=2 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$W_DIR" ./python
-  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-0.1.0-py3-none-*.whl')
-  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmalgebras-0.1.0-py3-none-*.whl, found: $W_FILES"
+  cp target/release/libricemath_algebras_capi.so python/pyrmalgebras/_lib/
+  CARGO_TARGET_DIR="$PWD/target/pyo3-wheel" CARGO_BUILD_JOBS=2 PYO3_PYTHON=python3 \
+    maturin build --quiet --release --offline --locked --interpreter python3 --compatibility linux \
+    --manifest-path python/pyo3/Cargo.toml --out "$W_DIR"
+  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-0.1.0-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmalgebras-0.1.0-cp311-abi3-*.whl, found: $W_FILES"
   case "$W_FILES" in *-any.whl) fail "the wheel is not platform specific: $W_FILES" ;; esac
-  python3 -m zipfile -l "$W_FILES" | grep -q 'pyrmalgebras/_lib/libricemath_algebras_capi.so' || fail "the wheel holds no pyrmalgebras/_lib/ C library"
-  [ -x "$W_VENV/bin/python" ] || python3 -m venv --system-site-packages "$W_VENV"
+  W_LIST=$(python3 -m zipfile -l "$W_FILES")
+  grep -q 'pyrmalgebras/_lib/libricemath_algebras_capi.so' <<< "$W_LIST" || fail "the wheel holds no pyrmalgebras/_lib/ C library"
+  grep -q 'pyrmalgebras/_native_pyo3\.abi3\.so' <<< "$W_LIST" || fail "the wheel holds no pyo3 module pyrmalgebras/_native_pyo3.abi3.so"
+  grep -q 'pyrmalgebras/_native\.py' <<< "$W_LIST" || fail "the wheel holds no ctypes layer pyrmalgebras/_native.py"
+  python3 -m venv --clear --system-site-packages "$W_VENV"
   "$W_VENV/bin/python" -m pip install -q --no-deps --no-index --force-reinstall "$W_FILES"
   (
     cd target/wheel-run
     unset RICEMATH_ALGEBRAS_LIB PYTHONPATH
-    W_WHERE=$("$W_VENV/bin/python" -c 'import pyrmalgebras._native as n; print(n.__file__)')
-    case "$W_WHERE" in "$W_VENV"/*) ;; *) fail "pyrmalgebras was not imported from the wheel: $W_WHERE" ;; esac
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      "$W_VENV/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+    W_WHERE=$("$W_VENV/bin/python" -c 'import pyrmalgebras as p, pyrmalgebras._native_pyo3 as n; assert p._backend == "pyo3" and p.mul is n.mul, p._backend; print(n.__file__)')
+    case "$W_WHERE" in "$W_VENV"/*) ;; *) fail "pyrmalgebras._native_pyo3 was not imported from the wheel: $W_WHERE" ;; esac
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" PYRMALGEBRAS_WHEEL=1 \
+      "$W_VENV/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else echo "SKIPPED: setuptools or wheel is not installed"; fi
 

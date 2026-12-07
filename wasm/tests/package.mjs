@@ -1,0 +1,77 @@
+// Package test of @ricemath/algebras: builds the package contents with wasm/build-npm.sh, packs
+// wasm/js/ with `npm pack`, extracts the tarball into a temporary node_modules folder, imports the
+// package from there, and checks load() with and without an argument against a recorded fixture row.
+// Node standard library only. Usage: node --test wasm/tests/package.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const jsDir = join(root, 'wasm', 'js');
+const pkg = JSON.parse(readFileSync(join(jsDir, 'package.json'), 'utf8'));
+const cargoVersion = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^version\s*=\s*"([^"]+)"/m)[1];
+
+// One recorded exact row: the product of two reals (tests/fixtures/exact.tsv, made by the oracle).
+const fixtureRow = () => {
+  const header = [];
+  for (const line of readFileSync(join(root, 'tests', 'fixtures', 'exact.tsv'), 'utf8').split('\n')) {
+    if (line.startsWith('#') || line === '') continue;
+    const f = line.split('\t');
+    if (header.length === 0) {
+      header.push(...f);
+      continue;
+    }
+    const row = Object.fromEntries(header.map((h, i) => [h, f[i]]));
+    if (row.function === 'mul' && row.sig === '0:' && row.error === '-') return row;
+  }
+  throw new Error('exact.tsv has no real mul row');
+};
+
+test('package.json: no private key, Cargo version, files list', () => {
+  assert.equal(pkg.private, undefined);
+  assert.equal(pkg.name, '@ricemath/algebras');
+  assert.equal(pkg.version, cargoVersion);
+  for (const f of ['algebras.js', 'algebras.d.ts', 'algebras.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    assert.ok(pkg.files.includes(f), `files lists ${f}`);
+  }
+});
+
+test('npm pack tarball installs; load() with and without bytes matches the fixture', async () => {
+  execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { stdio: 'ignore' });
+  for (const f of ['algebras.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    assert.ok(existsSync(join(jsDir, f)), `build-npm.sh made wasm/js/${f}`);
+  }
+  const tmp = mkdtempSync(join(tmpdir(), 'ricemath-npm-'));
+  try {
+    const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', tmp], {
+      cwd: jsDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }))[0];
+    const listed = packed.files.map((f) => f.path).sort();
+    // npm always adds package.json; every other file must be on the "files" list.
+    assert.deepEqual(listed, [...pkg.files, 'package.json'].sort());
+
+    const dest = join(tmp, 'node_modules', '@ricemath', 'algebras');
+    mkdirSync(dest, { recursive: true });
+    execFileSync('tar', ['-xzf', join(tmp, packed.filename), '-C', dest, '--strip-components=1']);
+    // Import by package name from a file inside the temporary folder, as a user would.
+    const resolved = createRequire(join(tmp, 'index.mjs')).resolve('@ricemath/algebras');
+    assert.ok(resolved.startsWith(dest), `${resolved} is in the temporary folder`);
+    const mod = await import(pathToFileURL(resolved).href);
+
+    const row = fixtureRow();
+    const [a, b] = row.args.split('|').map((v) => v.split(';').map(Number));
+    const want = row.o.split(';').map(Number);
+    const m = await mod.load();
+    assert.equal(m.version, cargoVersion);
+    assert.deepEqual(Array.from(m.f64.cdMul([], a, b)), want);
+    const m2 = await mod.load(readFileSync(join(dest, 'algebras.wasm')));
+    assert.deepEqual(Array.from(m2.f64.cdMul([], a, b)), want);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});

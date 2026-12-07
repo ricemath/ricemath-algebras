@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmalgebras"
@@ -10,7 +10,8 @@ readme = { content-type = "text/markdown", text = """# pyrmalgebras
 
 Python bindings to the checked ricemath-algebras C library: Cayley-Dickson algebras
 (quaternions, octonions, sedenions), split and dual numbers. The platform wheel holds the
-C library; the package calls it with the standard-library `ctypes`. No runtime dependency.
+compiled pyo3 module `pyrmalgebras._native_pyo3`, which the package uses, and the C library
+with a standard-library `ctypes` layer as the fallback. No runtime dependency.
 
 ```sh
 pip install pyrmalgebras
@@ -27,7 +28,7 @@ Licence: MIT OR Apache-2.0.
 """ }
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -45,11 +46,19 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-algebras-rust"
 
-[tool.setuptools]
-packages = ["pyrmalgebras"]
-
-[tool.setuptools.package-data]
-pyrmalgebras = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+# The wheel holds the compiled pyo3 module (python/pyo3) and the ctypes layer with its C library.
+bindings = "pyo3"
+module-name = "pyrmalgebras._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmalgebras"]
+# abi3: one wheel per platform for every CPython >= 3.11 (pyo3 feature abi3-py311).
+features = ["pyo3/abi3-py311"]
+locked = true
+# The C library of capi/, copied in before the build (git ignores it in the source tree).
+include = [{ path = "pyrmalgebras/_lib/*", format = "wheel" }]
+exclude = ["tests/**", "examples/**", "pyo3/**"]
 
 [tool.ruff]
 # The lint standard of the crate (tools/lint/ruff.toml) applies to python/.
