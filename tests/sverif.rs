@@ -143,6 +143,7 @@ fn error_variants_display() {
 
 // Whole-vector doubling reference, independent of the production basis-sign loop.
 fn reference(g: &[i8], a: &[i64], b: &[i64]) -> Vec<i64> {
+    if a.iter().all(|x| *x == 0) || b.iter().all(|x| *x == 0) { return vec![0; a.len()]; }
     if g.is_empty() { return vec![a[0] * b[0]]; }
     let n = a.len() / 2;
     let (al, ar) = a.split_at(n);
