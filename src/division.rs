@@ -72,7 +72,7 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
     check_out(out, sig.dim())?;
     let m = a
         .iter()
-        .fold(T::ZERO, |m, v| if v.abs() >= m { v.abs() } else { m });
+        .fold(T::ZERO, |m, v| if v.abs() > m { v.abs() } else { m });
     if m == T::ZERO {
         return Err(no_value("the element is 0"));
     }

@@ -215,7 +215,7 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
                                 (i ^ k, a),
                                 (i ^ l, t * b),
                                 (j ^ k, s * c),
-                                (j ^ l, s / t * d),
+                                (j ^ l, s * t * d),
                             ];
                             if terms.iter().all(|&(index, _)| {
                                 terms.iter().fold(0_i8, |sum, &(other, v)| {

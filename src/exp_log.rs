@@ -101,7 +101,7 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
     let m = a
         .iter()
         .skip(1)
-        .fold(T::ZERO, |m, x| if x.abs() >= m { x.abs() } else { m });
+        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
     Ok(if m > T::ZERO {
         let e = m.exponent();
         let q = vector_norm(sig, a, e)?;
@@ -206,7 +206,7 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
     check_out(out, sig.dim())?;
     let m = a
         .iter()
-        .fold(T::ZERO, |m, x| if x.abs() >= m { x.abs() } else { m });
+        .fold(T::ZERO, |m, x| if x.abs() > m { x.abs() } else { m });
     if m <= T::ZERO {
         return Err(no_value("zero has no logarithm"));
     }
