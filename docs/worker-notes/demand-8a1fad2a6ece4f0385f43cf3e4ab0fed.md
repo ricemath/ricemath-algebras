@@ -1,2 +1,0 @@
-- Plan: resolve README.md conflict markers keeping both sides, commit on this branch.
-- Resolved README conflict, committed. Line ~208 still says pyrmalgebras (outside conflict, left as-is).
