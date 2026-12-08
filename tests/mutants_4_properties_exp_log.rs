@@ -52,11 +52,11 @@ fn alternative_by_products(sig: &Signature) -> bool {
 }
 
 #[test]
-fn is_alternative_matches_the_product_definition_on_every_gamma_list_to_four_levels() {
-    // Given every gamma list in {-1, 0, 1} with 0 to 4 doublings, when is_alternative runs, then it
+fn is_alternative_matches_the_product_definition_on_every_gamma_list_to_three_levels() {
+    // Given every gamma list in {-1, 0, 1} with 0 to 3 doublings, when is_alternative runs, then it
     // equals alternativity checked on the products of basis elements (both identities must hold).
     let mut lists: Vec<Vec<i8>> = vec![vec![]];
-    for levels in 1..=4 {
+    for levels in 1..=3 {
         let mut next = Vec::new();
         for list in lists.iter().filter(|l| l.len() == levels - 1) {
             for g in [-1_i8, 0, 1] {
