@@ -203,7 +203,7 @@ These numbers are not fractions of the allowed bound and not universal relative-
 
 The `python/pyrmathalgebras` package uses standard-library `ctypes` to call the C library. Its PyPI package name is `pyrmathalgebras` (platform wheels with the C library inside; not published yet). See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmalgebras`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathalgebras`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
