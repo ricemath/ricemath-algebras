@@ -22,8 +22,8 @@ jobs:
         include:
           - { os: ubuntu-24.04, arch: x86_64, lib: libricemath_algebras_capi.so }
           - { os: ubuntu-24.04-arm, arch: aarch64, lib: libricemath_algebras_capi.so }
-          - { os: macos-13, arch: x86_64, lib: libricemath_algebras_capi.dylib }
-          - { os: macos-14, arch: arm64, lib: libricemath_algebras_capi.dylib }
+          - { os: macos-15-intel, arch: x86_64, lib: libricemath_algebras_capi.dylib }
+          - { os: macos-15, arch: arm64, lib: libricemath_algebras_capi.dylib }
           - { os: windows-2022, arch: AMD64, lib: ricemath_algebras_capi.dll }
     env:
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.arch == 'arm64' && '11.0' || '10.13' }}

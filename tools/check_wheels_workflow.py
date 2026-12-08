@@ -3,7 +3,8 @@
 The workflow cannot run in the factory, so the gate checks its structure offline:
 the py-v* trigger, the job order (publish needs wheels), the id-token permission only on
 publish, the version check before the upload, and a 40-hex commit pin with a version
-comment on every uses: line. Run with --self-test to check that each rule rejects a bad file.
+comment on every uses: line. No workflow file may name the retired runners macos-13 or
+macos-14. Run with --self-test to check that each rule rejects a bad file.
 """
 
 import pathlib
@@ -11,6 +12,10 @@ import re
 import sys
 
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
+WORKFLOWS = pathlib.Path(".github/workflows")
+# GitHub retired these runners: a job on macos-13 never gets a runner and a job on macos-14
+# stops with "configuration not supported". Use macos-15-intel (x86_64) and macos-15 (arm64).
+RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
 ML = re.MULTILINE
 PIN = re.compile(
     r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
@@ -145,6 +150,15 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
         errors.append("remove the 'owner: confirm the SHA' comment")
 
 
+def check_runners(name: str, text: str) -> list[str]:
+    """Return one error for each line of a workflow that names a retired macOS runner."""
+    return [
+        f"{name}: line {number}: retired macOS runner (use macos-15-intel or macos-15)"
+        for number, line in enumerate(text.splitlines(), 1)
+        if RETIRED_RUNNER.search(line)
+    ]
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -153,6 +167,7 @@ def check(text: str) -> list[str]:
     check_trigger(top, errors)
     check_jobs(jobs, errors)
     check_pins(lines, errors)
+    errors.extend(check_runners(str(WORKFLOW), text))
     return errors
 
 
@@ -172,6 +187,8 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("os: macos-15-intel,", "os: macos-13,"),
+    ("os: macos-15,", "os: macos-14,"),
 )
 
 
@@ -185,6 +202,10 @@ def self_test(text: str) -> list[str]:
             failures.append(f"mutation source not found: {old!r}")
         elif not check(text.replace(old, new, 1)):
             failures.append(f"mutation not rejected: {old!r} -> {new!r}")
+    if not check_runners("other.yml", "runs-on: macos-13\n"):
+        failures.append("a retired runner in another workflow file is not rejected")
+    if check_runners("other.yml", "runs-on: macos-15\n"):
+        failures.append("a current runner in another workflow file is rejected")
     return failures
 
 
@@ -200,6 +221,9 @@ def main() -> int:
         print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
         return 0
     errors = check(text)
+    for other in sorted(WORKFLOWS.glob("*.yml")):
+        if other != WORKFLOW:
+            errors.extend(check_runners(str(other), other.read_text(encoding="utf-8")))
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:
