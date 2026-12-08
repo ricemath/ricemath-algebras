@@ -60,7 +60,7 @@ await test("Given valid manifest, when checked, then resources and version pass"
 for (const [from, to] of [
   ["ALGEBRAS", "WRONG"],
   ["excel/src/functions.html", "missing.html"],
-  ["0.1.0.0", "0.2.0.0"],
+  ["0.1.1.0", "0.2.0.0"],
   ["</OfficeApp>", "</Broken>"],
 ] as const) {
   await test(`Given invalid manifest ${to}, when checked, then validation fails`, (): void => {

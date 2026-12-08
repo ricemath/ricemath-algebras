@@ -6,7 +6,7 @@ use Exporter                         qw(import);
 use Math::RiceMath::Algebras::Error  qw(invalid no_value fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
 use Math::RiceMath::Algebras::Cd     qw(mul norm);
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(inverse div_right div_left commutator associator
     moufang_left moufang_right moufang_middle);
 

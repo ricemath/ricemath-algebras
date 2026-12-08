@@ -6,7 +6,7 @@ use Exporter qw(import);
 use Math::BigInt;
 use POSIX                           ();
 use Math::RiceMath::Algebras::Error qw(invalid fit);
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(scalar_type);
 my $I64_MIN  = Math::BigInt->new('-9223372036854775808');
 my $I64_MAX  = Math::BigInt->new('9223372036854775807');

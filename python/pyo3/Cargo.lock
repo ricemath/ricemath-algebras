@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmathalgebras-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-algebras",
@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-algebras"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
