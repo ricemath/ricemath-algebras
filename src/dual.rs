@@ -501,7 +501,7 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     };
     let v = if t <= T::ZERO {
         a
-    } else if a < T::ZERO {
+    } else if a <= T::ZERO {
         fit(v.checked_neg())?
     } else {
         v
