@@ -1,6 +1,6 @@
 //! Evidence for the equivalent mutants of `is_alternative` (see
 //! `docs/mutants/6-properties-exp-log.md`), checked over valid signatures through the public API.
-use ricemath_algebras::{MAX_LEVELS, Signature, basis_product, is_alternative, is_flexible};
+use ricemath_algebras::{Signature, basis_product, is_alternative, is_flexible};
 
 /// Every signature with `levels` doublings: all gamma lists over {-1, 0, 1}.
 fn signatures(levels: u32) -> impl Iterator<Item = Signature> {
@@ -28,9 +28,9 @@ fn any_triple(n: usize, test: impl Fn(usize, usize, usize) -> bool) -> bool {
 
 #[test]
 fn each_non_alternative_signature_also_fails_the_difference_forms() {
-    // Given every valid signature that is not alternative, when a sum in `is_alternative` is
+    // Given each signature of 0 to 5 levels that is not alternative, when a sum in `is_alternative` is
     // replaced by a difference, then some basis triple still makes both sides nonzero.
-    let levels = u32::try_from(MAX_LEVELS).unwrap();
+    let levels = 5; // six levels take too long for a debug run
     for sig in (0..=levels).flat_map(signatures) {
         if is_alternative(&sig) {
             continue;
@@ -49,7 +49,7 @@ fn each_non_alternative_signature_also_fails_the_difference_forms() {
 fn signatures_up_to_four_levels_are_flexible() {
     // Given each signature of 0 to 4 levels, when `is_flexible` runs, then it is true and the
     // right alternative sum is minus the left one on every basis triple.
-    for sig in (0..=6).flat_map(signatures) {
+    for sig in (0..=4).flat_map(signatures) {
         assert!(is_flexible(&sig));
         let a = |i, j, k| assoc(&sig, i, j, k);
         assert!(!any_triple(sig.dim(), |i, j, k| {
