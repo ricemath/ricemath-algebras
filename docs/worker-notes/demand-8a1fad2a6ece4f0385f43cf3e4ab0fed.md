@@ -2,3 +2,4 @@
 - Then run tools/gate.sh focused check, commit on this branch.
 - cargo not on PATH in this shell; checked markers: none in README.md
 - running tools/gate.sh once to check for GATE GREEN
+- 2026-12-08T14:32:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8a1fad2a6ece4f0385f43cf3e4ab0fed.md, tests/readme_for_users.rs.
