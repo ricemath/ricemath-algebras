@@ -9,23 +9,18 @@ readme = "README.md"
 keywords = ["octonion", "quaternion", "cayley-dickson", "dual-numbers", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-algebras-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# Package files. The second group holds only files that a test reads (see
+# docs/release-checklist-0.1.md, section crates.io package); tools/gate.sh checks the list.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
-    "/Cargo.lock",
-    "/docs/release-checklist-0.1.md",
-    "/docs/validation-report.json",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/docs/validation-report.json", "/docs/release-checklist-0.1.md",
+    "/docs/guide/**", "/docs/sverif/dod.md", "/docs/sverif/report.md", "/spec/**",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_algebras"
 
@@ -44,6 +39,7 @@ workspace = true
 # Lint standard v1 (ricemath plan file 29, section 1.3). Rows do not weaken these tables.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

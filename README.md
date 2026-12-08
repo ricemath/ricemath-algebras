@@ -182,7 +182,7 @@ The unpublished `capi/` library provides 55 numeric and property functions plus 
 
 ## Python
 
-The unpublished `python/ricemath_algebras` package uses standard-library `ctypes` to call the C library. No wheel is published. See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+The `python/pyrmalgebras` package uses standard-library `ctypes` to call the C library. Its PyPI package name is `pyrmalgebras` (platform wheels with the C library inside; not published yet). See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)

@@ -18,6 +18,43 @@ Run from the repository root. Resolve the decisions below before publication.
 | Tag the published commit | `git tag -a v0.1.0 -m 'ricemath-algebras 0.1.0'` | Exit 0, normally no output; `git show v0.1.0` identifies the reviewed release commit. |
 | Push release commit and tag | `git push origin HEAD` then `git push origin v0.1.0` | Remote confirms the release commit and new tag; the owner uses the authorized branch. |
 
+## crates.io package
+
+The `include` key of `Cargo.toml` limits the package to the Rust crate and its release files.
+The gate step `crates.io package: file list and size` fails on a path outside that list, on a
+missing required file, on a failing `cargo package --list`, or on an archive over 5000000 bytes.
+Its output line on this tree: `crates.io package: 85 files, archive 454856 bytes`.
+
+Extra paths (tuple `EXTRA` of the gate step), each with the test that reads it:
+
+| Path | Read by |
+|---|---|
+| `PLAN.md` | `tests/sverif.rs` (`include_str!`) |
+| `docs/validation-report.json` | `src/lib.rs::tests::version_is_set`, `tests/sverif.rs` |
+| `docs/release-checklist-0.1.md` | `src/lib.rs::tests::version_is_set` |
+| `docs/guide/` | `tests/doc_examples.rs` (`include_str!`, `read_dir`), `tests/sverif.rs` |
+| `docs/sverif/dod.md`, `docs/sverif/report.md` | `tests/sverif.rs` (`include_str!`) |
+| `spec/` | `tests/sverif.rs::citation_locators_match_read_field` (`read_dir`) |
+
+`Cargo.lock` is read by `src/lib.rs::tests::version_is_set`; cargo packs it without an entry.
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io: crate `ricemath-algebras`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-algebras-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository Settings, Environments: create `crates-io` with required reviewers.
+3. Later versions: push the tag `v<version>`. `.github/workflows/release.yml` runs the gate,
+   compares the tag with `Cargo.toml`, and publishes only a version not yet on crates.io.
+
+Proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`: exit 0 (the packed files build).
+- `cargo test --offline` in a copy of `target/package/ricemath-algebras-0.1.0/` outside the
+  repository: FAILED. Last line: `error: test failed, to rerun pass `--test doc_examples``.
+  The test `readme_and_guide_links_resolve` needs every local link target of `README.md` and
+  `docs/guide/*.md` (first missing: `docs/go.md`). Open: add those link targets to `include`
+  and `EXTRA`, then run the proof again. The temporary folder was removed.
+
 ## Decisions retained from PLAN.md
 
 The five adjustments remain the release scope. The owner decides whether later work needs

@@ -52,6 +52,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -98,6 +102,63 @@ for creator in creators:
     require(isinstance(creator, dict), "creator must be an object")
     require(creator.get("orcid") == "", "creator orcid must be empty")
 PY_RELEASE
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Files outside the folders above that a test reads (Cargo.toml, key include).
+EXTRA = (
+    "PLAN.md", "docs/validation-report.json", "docs/release-checklist-0.1.md", "docs/guide/",
+    "docs/sverif/dod.md", "docs/sverif/report.md", "spec/",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("gate: ERROR: crates.io package: " + message)
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+require(run.returncode == 0, "cargo package --list failed: " + run.stderr.strip())
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    require(allowed(path), "path not allowed in the package: " + path)
+for path in REQUIRED:
+    require(path in paths, "required path missing from the package: " + path)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, "archive is %d bytes, larger than %d" % (size, LIMIT))
+print("crates.io package: %d files, archive %d bytes" % (len(paths), size))
+PY_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -255,11 +316,44 @@ cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixt
 node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay"
+# The wheel holds the compiled pyo3 module pyrmalgebras._native_pyo3 and the ctypes layer with the
+# C library of capi/ (copied into the git-ignored python/pyrmalgebras/_lib/ before the build).
+if command -v maturin >/dev/null 2>&1; then
+  cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE
+  W_DIR="$PWD/target/wheels"
+  W_VENV="$PWD/target/wheel-venv"
+  mkdir -p "$W_DIR" target/wheel-run python/pyrmalgebras/_lib
+  find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-*.whl' -delete
+  cp target/release/libricemath_algebras_capi.so python/pyrmalgebras/_lib/
+  CARGO_TARGET_DIR="$PWD/target/pyo3-wheel" CARGO_BUILD_JOBS=2 PYO3_PYTHON=python3 \
+    maturin build --quiet --release --offline --locked --interpreter python3 --compatibility linux \
+    --manifest-path python/pyo3/Cargo.toml --out "$W_DIR"
+  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmalgebras-0.1.0-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmalgebras-0.1.0-cp311-abi3-*.whl, found: $W_FILES"
+  case "$W_FILES" in *-any.whl) fail "the wheel is not platform specific: $W_FILES" ;; esac
+  W_LIST=$(python3 -m zipfile -l "$W_FILES")
+  grep -q 'pyrmalgebras/_lib/libricemath_algebras_capi.so' <<< "$W_LIST" || fail "the wheel holds no pyrmalgebras/_lib/ C library"
+  grep -q 'pyrmalgebras/_native_pyo3\.abi3\.so' <<< "$W_LIST" || fail "the wheel holds no pyo3 module pyrmalgebras/_native_pyo3.abi3.so"
+  grep -q 'pyrmalgebras/_native\.py' <<< "$W_LIST" || fail "the wheel holds no ctypes layer pyrmalgebras/_native.py"
+  python3 -m venv --clear --system-site-packages "$W_VENV"
+  "$W_VENV/bin/python" -m pip install -q --no-deps --no-index --force-reinstall "$W_FILES"
+  (
+    cd target/wheel-run
+    unset RICEMATH_ALGEBRAS_LIB PYTHONPATH
+    W_WHERE=$("$W_VENV/bin/python" -c 'import pyrmalgebras as p, pyrmalgebras._native_pyo3 as n; assert p._backend == "pyo3" and p.mul is n.mul, p._backend; print(n.__file__)')
+    case "$W_WHERE" in "$W_VENV"/*) ;; *) fail "pyrmalgebras._native_pyo3 was not imported from the wheel: $W_WHERE" ;; esac
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" PYRMALGEBRAS_WHEEL=1 \
+      "$W_VENV/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  )
+else echo "SKIPPED: setuptools or wheel is not installed"; fi
 
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS

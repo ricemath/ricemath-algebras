@@ -235,16 +235,39 @@ class Precision {
   }
 }
 
+/** The file name of the module packaged next to this file (wasm/build-npm.sh copies it). */
+const PACKAGED_WASM = 'algebras.wasm';
+
 /**
- * Loads the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Reads the packaged module: from the file system for a file: URL (Node), else with fetch.
+ * @param {URL} url
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes(url) {
+  if (url.protocol === 'file:') {
+    // Module names in variables: the wrapper type-checks without the Node type declarations.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Loads the module. With no argument, loads algebras.wasm packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision}>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+  const bytes = source ?? await packagedBytes(new URL(PACKAGED_WASM, import.meta.url));
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(
     // The public source type also includes views backed by shared buffers;
     // WebAssembly.compile retains responsibility for accepting the buffer.
-    /** @type {BufferSource} */ (source),
+    /** @type {BufferSource} */ (bytes),
   );
   const instance = await WebAssembly.instantiate(module, {});
   // This loader targets the module's fixed wire ABI.

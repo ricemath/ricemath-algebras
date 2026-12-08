@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_algebras as algebra
+import pyrmalgebras as algebra
 
 sig = [-1]
 a = [3.0, 4.0]

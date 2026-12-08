@@ -7,7 +7,7 @@ from itertools import chain, repeat
 from time import monotonic
 from unittest import TestCase
 
-import ricemath_algebras as algebra
+import pyrmalgebras as algebra
 from test_replay import (
     CAUGHT,
     TABLE,
