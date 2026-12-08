@@ -1,39 +1,36 @@
 # ricemath-algebras
 
-Compute quaternion, octonion, sedenion, split-number and dual-number algebra in Rust with the Cayley-Dickson construction, for engineers and scientists working with dimensionless coefficients.
+This crate calculates products, norms, inverses, exponentials and logarithms in hypercomplex algebras.
+It supports quaternions, octonions, sedenions, split numbers and dual numbers.
+It is for engineers and scientists who use these algebras in Rust.
+All algebras come from the Cayley-Dickson construction, with up to six doublings.
+Dual-number functions give forward-mode derivatives.
 
-A pure Go port of every function is in `go/` (package `algebras`, standard library only); see [docs/go.md](docs/go.md).
-A pure-Perl port is in `perl/` (no compiler or non-core runtime dependency); see [docs/perl.md](docs/perl.md).
+- `no_std` support: the `std` feature is on by default and is optional.
+- No allocation and no unsafe code.
+- Coefficient types: checked `i64`, `f32` and `f64`.
+- Elementary functions use `libm`, so a function gives the same bits on every platform.
+- All coefficients are dimensionless (unit `1`). Angles are in radians (`rad`).
 
-## Status: 0.1.0 ready for the owner's publish
+## Install
 
-All 55 functions are implemented through their modules; 36 also have crate-root re-exports.
-The release dry run checks the package contents and the offline gate. Nothing is published;
-`publish = false` remains set. See the [owner checklist](docs/release-checklist-0.1.md).
+Run this command in your project:
 
-## What you can compute
-
-Browse the [guide index and “Which function do I need?” map](docs/guide/index.md).
-
-- [Multiply Cayley-Dickson elements and compute norms](docs/guide/cayley-dickson-products-and-norms.md).
-- [Check commutativity, associativity and other algebra properties](docs/guide/check-algebra-properties.md).
-- [Compute inverses, quotients, commutators and associators](docs/guide/algebra-inverses-and-quotients.md).
-- [Compute exponentials, principal logarithms and real powers](docs/guide/algebra-exponentials-logarithms-and-powers.md).
-- [Convert split-complex numbers to polar and null coordinates](docs/guide/split-complex-polar-and-null-coordinates.md).
-- [Convert split-quaternions (coquaternions) to real matrices](docs/guide/split-quaternion-matrix-form.md).
-- [Compute forward-mode derivatives with dual numbers](docs/guide/dual-number-derivatives.md).
-- [Build multiplication matrices and a seven-dimensional cross product](docs/guide/multiplication-matrices-and-seven-dimensional-cross-product.md).
-
-## Install and multiply quaternions
-
-Nothing is published yet (`publish = false`). In your Cargo manifest, use a local checkout:
-
-```toml
-[dependencies]
-ricemath-algebras = { path = "path/to/ricemath-algebras" }
+```sh
+cargo add ricemath-algebras
 ```
 
-Replace the path with your checkout. This quick start multiplies quaternion units and checks a split-complex null element:
+Or add this line to the `[dependencies]` section of your Cargo.toml:
+
+```toml
+ricemath-algebras = "0.1"
+```
+
+For `no_std`, add `default-features = false` to the dependency.
+
+## Example
+
+This example multiplies quaternion units and checks a split-complex null element:
 
 ```rust
 use ricemath_algebras::{Signature, mul, norm};
@@ -48,31 +45,49 @@ assert_eq!(norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?, 0);
 Ok(())
 ```
 
-The block is a function body returning `Result<(), ricemath_algebras::Error>`.
+The block is a function body. It returns `Result<(), ricemath_algebras::Error>`.
 Its runnable copy is `readme_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
 
-## Find a function
+## What you can calculate
 
-All 55 public free functions appear below. The original 36 also have crate-root re-exports;
-use module paths for the additions listed after the measured table.
-All coefficients and algebraic results are dimensionless (unit `1`); angles use radians (`rad`).
-`sig` selects the algebra. An element has `n = sig.dim()` coefficients in basis order, starting with its real coefficient.
-Functions that take `out` write there and return `Result<(), Error>`; other numeric functions return `Result<value, Error>`.
-The five property predicates return `bool` directly.
+Start at the [guide index and “Which function do I need?” map](docs/guide/index.md).
 
-The measurements below come from [`docs/validation-report.json`](docs/validation-report.json).
-Exact is the count `equal_o` of successful integer rows equal to route O (error rows excluded).
-Float cells show `worst_o / max_k`: the largest measured component error in units of
-`eps * scale_i`, followed by the largest row bound factor. Each row is checked against its
-own `k`, not the column maximum; these are fixture measurements, not a bound for all inputs.
-An em dash means that the report has no measurements for that type.
+- [Multiply Cayley-Dickson elements and compute norms](docs/guide/cayley-dickson-products-and-norms.md).
+- [Check commutativity, associativity and other algebra properties](docs/guide/check-algebra-properties.md).
+- [Compute inverses, quotients, commutators and associators](docs/guide/algebra-inverses-and-quotients.md).
+- [Compute exponentials, principal logarithms and real powers](docs/guide/algebra-exponentials-logarithms-and-powers.md).
+- [Convert split-complex numbers to polar and null coordinates](docs/guide/split-complex-polar-and-null-coordinates.md).
+- [Convert split-quaternions (coquaternions) to real matrices](docs/guide/split-quaternion-matrix-form.md).
+- [Compute forward-mode derivatives with dual numbers](docs/guide/dual-number-derivatives.md).
+- [Build multiplication matrices and a seven-dimensional cross product](docs/guide/multiplication-matrices-and-seven-dimensional-cross-product.md).
 
-Ranges follow [`spec/`](spec/). Here `n = sig.dim()` is at most 64, with at most six gammas
-in {-1, 0, 1}. Element slices have n coefficients and element outputs hold at least n.
-Float inputs must be finite. Checked integer overflow and nonfinite arithmetic results give
-`NoValue`. The logarithm domain excludes zero and negative reals; with `q = N(v)` and
-`t = sqrt(abs(q))`, it requires `r > t` for q < 0 and `r > 0` for q = 0.
-Dual functions return `[f(a), b f'(a)]`; their real domains also apply (tan excludes poles).
+## Functions
+
+The two tables below show all 55 public free functions.
+The first 36 functions also have crate-root re-exports.
+For the 19 functions of the second table, use the module path that the table names.
+
+- `sig` selects the algebra. An element has `n = sig.dim()` coefficients in basis order. The real coefficient is first.
+- Functions with an `out` argument write the result there. They return `Result<(), Error>`.
+- Other numeric functions return `Result<value, Error>`.
+- The five property predicates return `bool` directly.
+
+Ranges come from [`spec/`](spec/):
+
+- `n = sig.dim()` is at most 64, with at most six gammas in {-1, 0, 1}.
+- Element slices have n coefficients. Element outputs hold at least n values.
+- Float inputs must be finite.
+- Checked integer overflow and nonfinite arithmetic results give `NoValue`.
+- The logarithm domain excludes zero and negative reals. Let `q = N(v)` and `t = sqrt(abs(q))`. Then `ln` requires `r > t` for q < 0 and `r > 0` for q = 0.
+- Dual functions return `[f(a), b f'(a)]`. Their real domains also apply (`tan` excludes poles).
+
+The measurements come from [`docs/validation-report.json`](docs/validation-report.json):
+
+- Exact is the count `equal_o` of successful integer rows equal to route O. Error rows are not counted.
+- A float cell shows `worst_o / max_k`. `worst_o` is the largest measured component error in units of `eps * scale_i`. `max_k` is the largest row bound factor.
+- Each row is checked against its own `k`, not against the column maximum.
+- These are fixture measurements. They are not a bound for all inputs.
+- An em dash means that the report has no measurements for that type.
 
 | Function | Returns or writes and note (units) | Main inputs and stated range (units) | Exact equal | f64 error / bound | f32 error / bound |
 |---|---|---|---:|---:|---:|
@@ -113,7 +128,7 @@ Dual functions return `[f(a), b f'(a)]`; their real domains also apply (tan excl
 | `split_quaternion_to_matrix` | Real matrix entries (1) Row-major; preserves products and maps norm to determinant. | Split-quaternion `q` (1); i64, f32, f64; 4 coefficients | 15 | 0.000 / 16 | 0.911 / 16 |
 | `to_null_basis` | Idempotent coordinates `[z_0+z_1, z_0-z_1]` (1) Products are component-wise in this basis. | Split-complex `z` (1); i64, f32, f64; 2 coefficients | 8 | 0.000 / 16 | 0.000 / 16 |
 
-The following module APIs extend the original measured table. Use the named module path.
+The second table shows the 19 module functions that were added after the first table.
 
 | Function | Result and method | Inputs and range | Exact | f64 | f32 |
 |---|---|---|---:|---:|---:|
@@ -137,66 +152,93 @@ The following module APIs extend the original measured table. Use the named modu
 | `two_term_zero_divisors` | Total ordered two-term basis pairs; writes available slots (1); `matrix` module | valid signature; finite n-component Scalar operands (predicate) or caller pair capacity (search) | 18 | — | — |
 | `is_zero_divisor_pair` | Whether nonzero operands have ordered product zero (1); `matrix` module | valid signature; finite n-component Scalar operands (predicate) or caller pair capacity (search) | 6 | — | — |
 
-## Handle errors and choose coefficient types
+## Errors and number types
 
-`Signature` supports up to `MAX_LEVELS = 6` doublings (`MAX_DIM = 64`), with each gamma in `{-1, 0, 1}`.
-Use named signatures such as `QUATERNION`, `OCTONION`, `SPLIT_COMPLEX` or `DUAL`, or construct one with `Signature::new`.
+`Signature` supports up to `MAX_LEVELS = 6` doublings (`MAX_DIM = 64`). Each gamma is in `{-1, 0, 1}`.
+Use a named signature such as `QUATERNION`, `OCTONION`, `SPLIT_COMPLEX` or `DUAL`, or make one with `Signature::new`.
 
 `Error` is a non-exhaustive enum with two variants:
 
-- `InvalidInput { name, reason }`: an invalid signature, basis index, element length, output capacity, or nonfinite float input. A negative `rho` in `split_from_polar` also returns this variant. Inputs are checked in argument order.
-- `NoValue { reason }`: an integer overflow, a nonfinite arithmetic result, or an operation outside its mathematical domain. Examples include a zero-norm inverse, a split polar form outside the right sector, and `dual_sqrt` or `dual_powf` with a nonpositive real part.
+- `InvalidInput { name, reason }`: an invalid signature, basis index, element length, output capacity, or nonfinite float input. A negative `rho` in `split_from_polar` also gives this variant. The functions check inputs in argument order.
+- `NoValue { reason }`: an integer overflow, a nonfinite arithmetic result, or an operation outside its mathematical domain. Examples are a zero-norm inverse, a split polar form outside the right sector, and `dual_sqrt` or `dual_powf` with a nonpositive real part.
 
-For `ln`, zero and negative real elements have no value. With negative vector norm, the real part must exceed the vector magnitude; with zero vector norm, it must be positive. `powf` inherits these restrictions.
-Checked arithmetic can reject an overflowing intermediate even if a rearranged expression would fit.
-Do not rely on output contents after an error.
+For `ln`, zero and negative real elements have no value. With a negative vector norm, the real part must be larger than the vector magnitude. With a zero vector norm, the real part must be positive. `powf` has the same limits.
+Checked arithmetic can reject an intermediate value that overflows, even if a different order of operations would fit.
+After an error, do not use the contents of the output.
 
-`Scalar` supports checked `i64`, `f32` and `f64`. `Float` supports `f32` and `f64` for division, elementary functions and conversions that require halves.
-Computations use the caller type, including the `libm` f32 entry points. `ln` converts
-`core::f64::consts::LN_2` to the caller type before multiplying; `powf` inherits this step.
-No current formula identifies published f64 approximation coefficients that require promoted
-evaluation. Promotion is required only for a formula that explicitly identifies such coefficients,
-not for every elementary function. See each item’s Precision, Range and Citation sections.
+`Scalar` supports checked `i64`, `f32` and `f64`. `Float` supports `f32` and `f64`. Division, elementary functions and conversions that need halves use `Float`.
+Calculations use the caller type, including the `libm` f32 entry points.
+`ln` converts `core::f64::consts::LN_2` to the caller type before it multiplies. `powf` has the same step.
+No current formula uses published f64 approximation coefficients that need promoted evaluation.
+Promotion is necessary only for a formula that identifies such coefficients, not for every elementary function.
+See the Precision, Range and Citation sections of each item.
 
-Choose float precision with typed inputs such as `[0.0_f32; 2]` or `[0.0_f64; 2]`.
-Dual arrays store `[a, b]`: the result is `[f(a), b f'(a)]`; use `b = 1` for the derivative itself.
-Element slices must contain exactly `sig.dim()` coefficients. Output slices must hold at least that many values, or `n*n` for multiplication matrices.
-Fixed-array functions use the lengths shown in their signatures in [spec/](spec/).
+Select the float precision with typed inputs such as `[0.0_f32; 2]` or `[0.0_f64; 2]`.
+Dual arrays store `[a, b]`. The result is `[f(a), b f'(a)]`. Use `b = 1` to get the derivative itself.
+Element slices must have exactly `sig.dim()` coefficients. Output slices must hold at least that many values, or `n*n` values for multiplication matrices.
+Fixed-array functions use the lengths in their signatures in [spec/](spec/).
 
-For `no_std`, add `default-features = false` to the Cargo dependency above.
-The crate allocates nothing, forbids unsafe code, and uses `libm` through `Float` for elementary functions.
+The crate allocates nothing and forbids unsafe code. It uses `libm` through `Float` for elementary functions.
 
-## Check accuracy and validation
+## Accuracy and validation
 
-[The validation report](docs/validation-report.json) covers all 55 functions. It replays 1,453 exact rows (1,249 equal O, 204 expected errors),
-1,244 f32 rows and 1,255 f64 rows (313 expected errors each). The original 36 account for: 1,387 exact rows (1,195 equal O values, 192 expected errors), 971 f32 rows and 982 f64 rows (242 expected errors each).
-Route O uses exact rational doubling and mpmath closed forms at 60 digits; 70 exact rows also carry route X values from sympy or Python complex/cmath where supported.
-Route S uses independent basis rules, identities and 90-digit methods; route P tests algebraic identities in Rust. The report does not count S or P checks, and the original float X row counts are zero. Supplemental tables in `tests/data/` provide
-additional exact and float rows for the 19 additions; the report replays these as well.
-Float components must satisfy `abs(result - O) <= k * epsilon * scale`; per-row scales and factors come from the fixtures and [PLAN.md](PLAN.md). Reported worst errors are 1.279 (f32) and 1.898 (f64) in units of `epsilon * scale`, not fractions of the allowed bound or universal relative-error guarantees.
-These are fixture measurements. See [examples/validation_report.rs](examples/validation_report.rs) for replay details, including the documented minimum-integer matrix fixture exception. [tools/gate.sh](tools/gate.sh) checks the report, tests both feature modes, and builds rustdoc.
+[The validation report](docs/validation-report.json) covers all 55 functions.
 
-## C library
+- It replays 1,453 exact rows (1,249 equal O, 204 expected errors), 1,244 f32 rows and 1,255 f64 rows (313 expected errors each).
+- The original 36 functions have 1,387 exact rows (1,195 equal O values, 192 expected errors), 971 f32 rows and 982 f64 rows (242 expected errors each).
+- Route O uses exact rational doubling and mpmath closed forms at 60 digits. 70 exact rows also have route X values from sympy or Python complex/cmath where possible.
+- Route S uses independent basis rules, identities and 90-digit methods. Route P tests algebraic identities in Rust. The report does not count S or P checks. The original float X row counts are zero.
+- Supplemental tables in `tests/data/` give more exact and float rows for the 19 added functions. The report replays these rows too.
 
-The unpublished `capi/` library provides 55 numeric and property functions plus three utility functions through a C99 header, with static and shared builds. See [docs/c-api.md](docs/c-api.md) for build and link commands, error details and a gate-checked example.
+Float components must satisfy `abs(result - O) <= k * epsilon * scale`.
+The per-row scales and factors come from the fixtures and [PLAN.md](PLAN.md).
+The worst reported errors are 1.279 (f32) and 1.898 (f64) in units of `epsilon * scale`.
+These numbers are not fractions of the allowed bound and not universal relative-error guarantees. They are fixture measurements.
+[examples/validation_report.rs](examples/validation_report.rs) shows the replay details, including the documented minimum-integer matrix fixture exception.
+[tools/gate.sh](tools/gate.sh) checks the report, tests both feature modes, and builds rustdoc.
 
-## Python
+## Other languages
 
-The `python/pyrmalgebras` package uses standard-library `ctypes` to call the C library. Its PyPI package name is `pyrmalgebras` (platform wheels with the C library inside; not published yet). See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+### Python
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB and Octave: the functions `ricemath.algebras.*` call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmalgebras`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a binding over the Rust core for C (a C99 header with 55 numeric and property functions and three utilities). Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `algebras`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl (`Math::RiceMath::Algebras`, pure Perl). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows. Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (functions `ricemath.algebras.*` through one MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
 The records in [spec/](spec/) cite R. D. Schafer, *An Introduction to Nonassociative Algebras*, and J. C. Baez, *The Octonions*, *Bulletin of the AMS* (2002).
 Both have `read: none` and `locator: missing`: their source text was not read to write the formulas.
 The specs also cite mpmath, numpy and sympy as generator value sources, with `read: none` and locator `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`.
-[PROVENANCE.md](PROVENANCE.md) records permitted sources and their use; scipy supplies version metadata only.
+[PROVENANCE.md](PROVENANCE.md) records the permitted sources and their use. scipy supplies only version metadata.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
 
-[PLAN.md](PLAN.md) records the design and historical seed limitations alongside the current
-55-function inventory and existing bindings. [The verification report](docs/sverif/report.md)
-records the remaining audit coverage limitations.
+[PLAN.md](PLAN.md) records the design, the historical seed limitations, the 55-function inventory and the bindings.
+[The verification report](docs/sverif/report.md) records the remaining limitations of the audit coverage.
