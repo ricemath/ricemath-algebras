@@ -1,0 +1,4 @@
+- Plan: resolve README.md merge conflict (keep both sides' intent, no markers).
+- Then run tools/gate.sh focused check, commit on this branch.
+- cargo not on PATH in this shell; checked markers: none in README.md
+- running tools/gate.sh once to check for GATE GREEN
