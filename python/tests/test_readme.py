@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the PyPI readme, then its example runs and its text is written for package users."""
 
@@ -38,7 +37,8 @@ def test_readme_example_output() -> None:
     """Given the readme example, when run, then stdout equals the output block after it."""
     code, expected = example_and_output(readme_text())
     completed = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         check=True,
         capture_output=True,
         text=True,
