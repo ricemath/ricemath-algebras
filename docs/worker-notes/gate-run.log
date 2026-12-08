@@ -1438,3 +1438,47 @@ perl/t/15-dual.t source OK
 perl/t/00-dist.t ........ ok
 perl/t/12-scalar.t ...... ok
 perl/t/13-signature.t ... ok
+perl/t/14-division.t .... ok
+perl/t/15-dual.t ........ ok
+perl/t/16-exp_log.t ..... ok
+perl/t/17-properties.t .. ok
+perl/t/20-docs.t ........ ok
+perl/t/21-dist.t ........ ok
+All tests successful.
+Files=9, Tests=18069, 36 wallclock secs ( 1.52 usr  0.09 sys + 34.75 cusr  0.48 csys = 36.84 CPU)
+Result: PASS
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 152
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports and 55 functions agree with algebras.d.ts
+wasm replay: 3952 fixture rows with equal bits
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+E501 Line too long (101 > 100)
+ --> python/tests/test_pyo3_wheel.py:4:101
+  |
+2 | """Given the pyo3 wheel, then the package uses the compiled module and falls back to ctypes.
+3 |
+4 | The tests marked `wheel` run only in the wheel step of tools/gate.sh (PYRMATHALGEBRAS_WHEEL=1), where
+  |                                                                                                     ^
+5 | `pyrmathalgebras` is the wheel installed in a fresh virtual environment. The other tests run in both
+6 | places.
+  |
+
+Found 1 error.

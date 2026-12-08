@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given the pyo3 wheel, then the package uses the compiled module and falls back to ctypes.
 
-The tests marked `wheel` run only in the wheel step of tools/gate.sh (PYRMATHALGEBRAS_WHEEL=1), where
-`pyrmathalgebras` is the wheel installed in a fresh virtual environment. The other tests run in both
-places.
+The tests marked `wheel` run only in the wheel step of tools/gate.sh
+(PYRMATHALGEBRAS_WHEEL=1), where `pyrmathalgebras` is the wheel installed in a fresh
+virtual environment. The other tests run in both places.
 """
 
 import importlib.metadata
