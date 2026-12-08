@@ -51,7 +51,9 @@ maturin build --release --locked --manifest-path python/pyo3/Cargo.toml --out ta
 that the package uses `pyrmalgebras._native_pyo3` from the wheel and runs the fixture
 replay with it. `.github/workflows/wheels.yml` builds the wheels for Linux (manylinux,
 x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64) with maturin-action and
-uploads them as an artifact; it publishes nothing and uses no secret.
+uploads them as artifacts. On a `py-v*` tag its job `publish` sends the wheels to PyPI by
+trusted publishing (OIDC), with no token and no secret; `docs/python-release.md` tells how
+to cut a release.
 
 ## Why ctypes
 
