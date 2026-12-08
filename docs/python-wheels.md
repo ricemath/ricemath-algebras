@@ -11,8 +11,8 @@ All wheels use the `cp311-abi3` tag. One wheel for each platform works with CPyt
 |---|---|---|---|
 | Linux (Ubuntu 24.04 runner) | x86_64 | `manylinux` | `cp311-abi3` |
 | Linux (Ubuntu 24.04 Arm runner) | aarch64 | `manylinux` | `cp311-abi3` |
-| macOS 13 runner | x86_64 | `macosx` (minimum 10.13) | `cp311-abi3` |
-| macOS 14 runner | arm64 | `macosx` (minimum 11.0) | `cp311-abi3` |
+| macOS 15 Intel runner | x86_64 | `macosx` (minimum 10.13) | `cp311-abi3` |
+| macOS 15 runner | arm64 | `macosx` (minimum 11.0) | `cp311-abi3` |
 | Windows 2022 runner | AMD64 | `win_amd64` | `cp311-abi3` |
 
 The workflow sets `manylinux: auto` for the Linux wheels.
@@ -54,7 +54,7 @@ The job uploads the wheels as artifacts.
 ## How a release is made
 
 1. Set `version` in `python/pyproject.toml`.
-2. Push the tag `py-v<version>`. For example, the tag for version 0.1.0 is `py-v0.1.0`.
+2. Push the tag `py-v<version>`. For example, the tag for version 0.1.1 is `py-v0.1.1`.
 3. The job `wheels` builds and tests a wheel for each platform.
 4. The job `publish` runs only for a `py-v*` tag, after the job `wheels`.
 5. The job `publish` stops if the `pyproject.toml` version is not the tag without `py-v`.

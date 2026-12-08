@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Math::RiceMath::Algebras::Error qw(invalid);
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 sub MAX_LEVELS { return 6 }
 sub MAX_DIM    { return 64 }
 
