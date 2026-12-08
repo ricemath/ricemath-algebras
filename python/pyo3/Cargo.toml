@@ -1,9 +1,9 @@
 [package]
-name = "pyrmalgebras-pyo3"
+name = "pyrmathalgebras-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "pyo3 extension module pyrmalgebras._native_pyo3 over ricemath-algebras."
+description = "pyo3 extension module pyrmathalgebras._native_pyo3 over ricemath-algebras."
 license = "MIT OR Apache-2.0"
 publish = false
 

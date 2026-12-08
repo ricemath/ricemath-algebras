@@ -31,8 +31,8 @@ PUBLISH_RULES = (
     ),
     (r"^    environment:\n      name: pypi\n", "publish must use the environment pypi"),
     (
-        r"^      url: https://pypi\.org/p/pyrmalgebras\s*$",
-        "publish environment url must be https://pypi.org/p/pyrmalgebras",
+        r"^      url: https://pypi\.org/p/pyrmathalgebras\s*$",
+        "publish environment url must be https://pypi.org/p/pyrmathalgebras",
     ),
     (
         r"^    permissions:\n(?:      [a-z-]+: [a-z]+\n)*      id-token: write\n",

@@ -1,6 +1,6 @@
-# Python release of pyrmalgebras
+# Python release of pyrmathalgebras
 
-The workflow `.github/workflows/wheels.yml` builds the wheels of `pyrmalgebras` and, on a
+The workflow `.github/workflows/wheels.yml` builds the wheels of `pyrmathalgebras` and, on a
 `py-v*` tag, publishes them to PyPI. Python releases in lockstep with the crate and the public
 repository. The Rust tag `v*` (for example `v0.1.0`) does not start this workflow.
 
@@ -11,7 +11,7 @@ The owner must register the trusted publisher on PyPI first, with these fields:
 
 | Field             | Value                            |
 |-------------------|----------------------------------|
-| PyPI project      | `pyrmalgebras`                   |
+| PyPI project      | `pyrmathalgebras`                   |
 | Owner             | `ricemath`                       |
 | Repository        | `ricemath-algebras-rust`         |
 | Workflow name     | `wheels.yml`                     |

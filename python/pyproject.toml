@@ -3,29 +3,10 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmalgebras"
+name = "pyrmathalgebras"
 version = "0.1.0"
-description = "Cayley-Dickson, split and dual number algebras through the checked ricemath-algebras C library."
-readme = { content-type = "text/markdown", text = """# pyrmalgebras
-
-Python bindings to the checked ricemath-algebras C library: Cayley-Dickson algebras
-(quaternions, octonions, sedenions), split and dual numbers. The platform wheel holds the
-compiled pyo3 module `pyrmalgebras._native_pyo3`, which the package uses, and the C library
-with a standard-library `ctypes` layer as the fallback. No runtime dependency.
-
-```sh
-pip install pyrmalgebras
-```
-
-```python
-import pyrmalgebras as algebra
-
-print(algebra.basis_product([-1, -1], 1, 2))
-```
-
-Documentation: `docs/python.md` of <https://github.com/ricemath/ricemath-algebras-rust>.
-Licence: MIT OR Apache-2.0.
-""" }
+description = "Quaternions, octonions, split and dual numbers in Python, with checked Cayley-Dickson algebra functions."
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -44,20 +25,23 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-algebras-rust"
+Homepage = "https://github.com/ricemath/ricemath-algebras"
+Documentation = "https://github.com/ricemath/ricemath-algebras/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-algebras"
+Issues = "https://github.com/ricemath/ricemath-algebras/issues"
 
 [tool.maturin]
 # The wheel holds the compiled pyo3 module (python/pyo3) and the ctypes layer with its C library.
 bindings = "pyo3"
-module-name = "pyrmalgebras._native_pyo3"
+module-name = "pyrmathalgebras._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmalgebras"]
+python-packages = ["pyrmathalgebras"]
 # abi3: one wheel per platform for every CPython >= 3.11 (pyo3 feature abi3-py311).
 features = ["pyo3/abi3-py311"]
 locked = true
 # The C library of capi/, copied in before the build (git ignores it in the source tree).
-include = [{ path = "pyrmalgebras/_lib/*", format = "wheel" }]
+include = [{ path = "pyrmathalgebras/_lib/*", format = "wheel" }]
 exclude = ["tests/**", "examples/**", "pyo3/**"]
 
 [tool.ruff]
@@ -65,5 +49,5 @@ exclude = ["tests/**", "examples/**", "pyo3/**"]
 extend = "../tools/lint/ruff.toml"
 
 [tool.ruff.lint.isort]
-# The gate lints from the repository root, where `pyrmalgebras` is third-party; keep that order here.
-known-third-party = ["pyrmalgebras"]
+# The gate lints from the repository root, where `pyrmathalgebras` is third-party; keep that order here.
+known-third-party = ["pyrmathalgebras"]
