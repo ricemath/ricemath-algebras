@@ -11,8 +11,8 @@ All wheels use the `cp311-abi3` tag. One wheel for each platform works with CPyt
 |---|---|---|---|
 | Linux (Ubuntu 24.04 runner) | x86_64 | `manylinux` | `cp311-abi3` |
 | Linux (Ubuntu 24.04 Arm runner) | aarch64 | `manylinux` | `cp311-abi3` |
-| macOS 13 runner | x86_64 | `macosx` (minimum 10.13) | `cp311-abi3` |
-| macOS 14 runner | arm64 | `macosx` (minimum 11.0) | `cp311-abi3` |
+| macOS 15 Intel runner | x86_64 | `macosx` (minimum 10.13) | `cp311-abi3` |
+| macOS 15 runner | arm64 | `macosx` (minimum 11.0) | `cp311-abi3` |
 | Windows 2022 runner | AMD64 | `win_amd64` | `cp311-abi3` |
 
 The workflow sets `manylinux: auto` for the Linux wheels.

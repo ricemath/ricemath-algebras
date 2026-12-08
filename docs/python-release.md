@@ -34,3 +34,4 @@ A run started by hand (`workflow_dispatch`) builds the wheels only. It publishes
 The factory cannot run the workflow. The gate (`tools/gate.sh`) runs
 `tools/check_wheels_workflow.py`, which checks the trigger, the job order, the `id-token`
 permission, the version check and the commit pins of `wheels.yml`.
+It also fails when a workflow file names a macOS runner that GitHub retired.
