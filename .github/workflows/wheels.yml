@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmalgebras: the compiled pyo3 module (python/pyo3) and the
+# Platform wheels of the Python package pyrmathalgebras: the compiled pyo3 module (python/pyo3) and the
 # ctypes layer with the C library of capi/ inside. Built with maturin-action (python/pyproject.toml).
 # It builds and tests wheels and uploads them as artifacts. On a py-v* tag the job publish
 # sends the wheels to PyPI by trusted publishing (OIDC): no token and no secret.
@@ -39,8 +39,8 @@ jobs:
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-algebras-capi
-          mkdir -p python/pyrmalgebras/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmalgebras/_lib/
+          mkdir -p python/pyrmathalgebras/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathalgebras/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -49,19 +49,19 @@ jobs:
           manylinux: auto
           before-script-linux: |
             cargo build --release --locked -p ricemath-algebras-capi --manifest-path ../Cargo.toml
-            mkdir -p pyrmalgebras/_lib
-            cp ../target/release/${{ matrix.lib }} pyrmalgebras/_lib/
+            mkdir -p pyrmathalgebras/_lib
+            cp ../target/release/${{ matrix.lib }} pyrmathalgebras/_lib/
       - name: Install the wheel and replay the fixtures through the pyo3 module
         shell: bash
         run: |
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python.exe ]; then PY=wheel-venv/Scripts/python.exe; else PY=wheel-venv/bin/python; fi
           "$PY" -m pip install pytest
-          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmalgebras
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathalgebras
           cargo run --locked --quiet -p ricemath-algebras-wasm --example fixture_results > fixture_results.tsv
           mkdir -p wheel-run
           cd wheel-run
-          RICEMATH_ALGEBRAS_RESULTS="$PWD/../fixture_results.tsv" PYRMALGEBRAS_WHEEL=1 \
+          RICEMATH_ALGEBRAS_RESULTS="$PWD/../fixture_results.tsv" PYRMATHALGEBRAS_WHEEL=1 \
             "../$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py ../python/tests/test_pyo3_wheel.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -74,7 +74,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/py-v')
     environment:
       name: pypi
-      url: https://pypi.org/p/pyrmalgebras
+      url: https://pypi.org/p/pyrmathalgebras
     permissions:
       id-token: write
       contents: read

@@ -2,18 +2,18 @@
 
 ## Status
 
-`python/pyrmalgebras` is the Python package `pyrmalgebras`. Its platform wheels
+`python/pyrmathalgebras` is the Python package `pyrmathalgebras`. Its platform wheels
 (`cp311-abi3-<platform>`, one wheel for every CPython 3.11 or later) hold the compiled
-pyo3 module `pyrmalgebras._native_pyo3` (built from `python/pyo3`) and the ctypes layer
+pyo3 module `pyrmathalgebras._native_pyo3` (built from `python/pyo3`) and the ctypes layer
 with the C library of `capi/`; they are not published yet. It exposes all 55 numeric and
 property functions of the C library, with no runtime dependency. Tests use pytest.
 
-The wheel uses the compiled module: `import pyrmalgebras` imports
-`pyrmalgebras._native_pyo3` when it is present and binds every public function and error
+The wheel uses the compiled module: `import pyrmathalgebras` imports
+`pyrmathalgebras._native_pyo3` when it is present and binds every public function and error
 class to it. When the compiled module is not present (a source checkout, `PYTHONPATH=python`),
 the package uses the ctypes layer. Both layers have the same public names, signatures and
 error classes, and give equal bits (`python/tests/test_pyo3_surface.py`,
-`python/tests/test_pyo3_wheel.py`). `pyrmalgebras._backend` is `"pyo3"` or `"ctypes"`.
+`python/tests/test_pyo3_wheel.py`). `pyrmathalgebras._backend` is `"pyo3"` or `"ctypes"`.
 
 ### Call overhead: ctypes vs pyo3
 
@@ -28,27 +28,27 @@ machine are in the commit message of the row that made the wheel use the compile
 ## Install
 
 ```sh
-pip install pyrmalgebras
+pip install pyrmathalgebras
 ```
 
 ```python
-import pyrmalgebras
+import pyrmathalgebras
 ```
 
-A wheel holds the pyo3 module `pyrmalgebras/_native_pyo3.abi3.so` and the C library in
-`pyrmalgebras/_lib/`. `python/pyproject.toml` builds with maturin (`bindings = "pyo3"`,
-`module-name = "pyrmalgebras._native_pyo3"`, abi3). To build a wheel from the checkout
+A wheel holds the pyo3 module `pyrmathalgebras/_native_pyo3.abi3.so` and the C library in
+`pyrmathalgebras/_lib/`. `python/pyproject.toml` builds with maturin (`bindings = "pyo3"`,
+`module-name = "pyrmathalgebras._native_pyo3"`, abi3). To build a wheel from the checkout
 (needs cargo and maturin), copy the C library in first (git ignores `_lib/`):
 
 ```sh
 cargo build --release --locked -p ricemath-algebras-capi
-mkdir -p python/pyrmalgebras/_lib
-cp target/release/libricemath_algebras_capi.so python/pyrmalgebras/_lib/
+mkdir -p python/pyrmathalgebras/_lib
+cp target/release/libricemath_algebras_capi.so python/pyrmathalgebras/_lib/
 maturin build --release --locked --manifest-path python/pyo3/Cargo.toml --out target/wheels
 ```
 
 `tools/gate.sh` builds this wheel, installs it in a fresh virtual environment, checks
-that the package uses `pyrmalgebras._native_pyo3` from the wheel and runs the fixture
+that the package uses `pyrmathalgebras._native_pyo3` from the wheel and runs the fixture
 replay with it. `.github/workflows/wheels.yml` builds the wheels for Linux (manylinux,
 x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64) with maturin-action and
 uploads them as artifacts. On a `py-v*` tag its job `publish` sends the wheels to PyPI by
@@ -90,7 +90,7 @@ override, the wheel path and the repository path. `__version__` is the C library
 
 ## API
 
-Import with `import pyrmalgebras as algebra` and call `algebra.norm(...)`,
+Import with `import pyrmathalgebras as algebra` and call `algebra.norm(...)`,
 for example. All functions in this table support named imports. The original
 `__all__` wildcard surface contains the part 1 functions; use named imports or
 the module prefix for the remaining functions.

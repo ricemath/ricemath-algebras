@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmalgebras._native_pyo3`: the exception classes of
-//! `python/pyrmalgebras/_errors.py` (same names, bases, fields and status numbers) and the map from
+//! The pyo3 extension module `pyrmathalgebras._native_pyo3`: the exception classes of
+//! `python/pyrmathalgebras/_errors.py` (same names, bases, fields and status numbers) and the map from
 //! a core [`Error`] to the class that the ctypes layer raises for the same C status.
 
 use pyo3::prelude::*;
@@ -10,7 +10,7 @@ mod functions;
 use ricemath_algebras::{Error, Signature, inverse};
 
 /// The full module name; the classes report it in `__module__`.
-const MODULE: &str = "pyrmalgebras._native_pyo3";
+const MODULE: &str = "pyrmathalgebras._native_pyo3";
 
 /// The C status kinds (the low byte of a status), as in the C header.
 const INVALID_INPUT: i32 = 1;
@@ -149,7 +149,7 @@ fn raise_core_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
     result.map_err(|e| to_py_err(module, &e))
 }
 
-/// The module `pyrmalgebras._native_pyo3`.
+/// The module `pyrmathalgebras._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {

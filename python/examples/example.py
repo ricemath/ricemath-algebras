@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmalgebras as algebra
+import pyrmathalgebras as algebra
 
 sig = [-1]
 a = [3.0, 4.0]

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
-import pyrmalgebras as algebra
+import pyrmathalgebras as algebra
 from test_replay import TABLE as TABLE_NAMES
 
 verify = TestCase().assertTrue

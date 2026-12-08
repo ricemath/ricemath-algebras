@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The public functions of the ctypes package `pyrmalgebras`, grouped by source module, with the
+//! The public functions of the ctypes package `pyrmathalgebras`, grouped by source module, with the
 //! same names, parameter names, results and exceptions. The Python side copies the conversions of
-//! `python/pyrmalgebras/_functions.py`; the math side copies the C wrappers of `capi/src/lib.rs`
+//! `python/pyrmathalgebras/_functions.py`; the math side copies the C wrappers of `capi/src/lib.rs`
 //! (the same core calls, the same C parameter lists for the argument position of a status). Float
 //! slices are read through the buffer protocol when the object has a one-dimensional `d` buffer,
 //! else item by item as the ctypes layer reads them. The core math runs with the GIL released.

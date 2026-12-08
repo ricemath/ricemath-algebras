@@ -14,15 +14,15 @@ from types import ModuleType
 from unittest import TestCase
 
 import pytest
-from pyrmalgebras import _errors as ctypes_errors
-from pyrmalgebras._native import ErrorDetail
+from pyrmathalgebras import _errors as ctypes_errors
+from pyrmathalgebras._native import ErrorDetail
 
 verify = TestCase().assertTrue
 same = TestCase().assertEqual
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 TARGET = ROOT / "target" / "pyo3"
-NAME = "pyrmalgebras._native_pyo3"
+NAME = "pyrmathalgebras._native_pyo3"
 CLASSES = (
     "AlgebrasError",
     "InvalidInputError",
@@ -36,7 +36,7 @@ STATUSES = (1, 2, 3, 4, 5, 6, 255, 0x101, 0x302, 0x203, 0x104, 0x105)
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Build the cdylib offline (debug, two jobs) and import it as pyrmalgebras._native_pyo3."""
+    """Build the cdylib offline (debug, two jobs) and import it as pyrmathalgebras._native_pyo3."""
     return build()
 
 

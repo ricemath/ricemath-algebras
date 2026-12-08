@@ -14,7 +14,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import pyrmalgebras as algebra
+import pyrmathalgebras as algebra
 import pytest
 
 ENV = "RICEMATH_ALGEBRAS_RESULTS"
