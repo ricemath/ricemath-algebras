@@ -13,15 +13,15 @@ from pathlib import Path
 from types import ModuleType
 from unittest import TestCase
 
-import pyrmalgebras as ctypes_layer
+import pyrmathalgebras as ctypes_layer
 import pytest
-from pyrmalgebras import _errors, _functions
+from pyrmathalgebras import _errors, _functions
 from test_pyo3_errors import build
 
 verify = TestCase().assertTrue
 same = TestCase().assertEqual
 NAMES = sorted({**_functions.FUNCTIONS, **_functions.PART2})
-STUB = Path(__file__).resolve().parents[1] / "pyrmalgebras" / "_native_pyo3.pyi"
+STUB = Path(__file__).resolve().parents[1] / "pyrmathalgebras" / "_native_pyo3.pyi"
 NAN = math.nan
 SIGS = ([-1, -1], [1, -1], [], [2], [-1, -1, -1], [-1, 5])
 FIXED = {"cross7": 7, "q": 4, "m": 4}

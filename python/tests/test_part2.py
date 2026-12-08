@@ -12,10 +12,10 @@ from typing import TYPE_CHECKING
 from unittest import TestCase
 from unittest.mock import patch
 
-import pyrmalgebras as algebra
+import pyrmathalgebras as algebra
 import pytest
-from pyrmalgebras import _native
-from pyrmalgebras._errors import check
+from pyrmathalgebras import _native
+from pyrmathalgebras._errors import check
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -138,7 +138,7 @@ def test_signatures_and_coverage(name: str) -> None:
 def test_c_error_details(name: str, args: tuple) -> None:
     """Given invalid inputs in each module, then retain that call's C error detail."""
     with (
-        patch("pyrmalgebras._functions.check", wraps=check) as native,
+        patch("pyrmathalgebras._functions.check", wraps=check) as native,
         pytest.raises(algebra.InvalidInputError) as caught,
     ):
         getattr(algebra, name)(*args)
