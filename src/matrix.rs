@@ -219,7 +219,7 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
                             ];
                             if terms.iter().all(|&(index, _)| {
                                 terms.iter().fold(0_i8, |sum, &(other, v)| {
-                                    sum + if other == index { v } else { 0 }
+                                    sum - if other == index { v } else { 0 }
                                 }) == 0
                             }) {
                                 if let Some(slot) = out.get_mut(count) {
