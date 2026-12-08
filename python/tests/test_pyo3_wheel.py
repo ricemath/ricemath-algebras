@@ -148,13 +148,18 @@ def test_the_pyproject_builds_with_maturin() -> None:
     verify("abi3-py311" in crate["dependencies"]["pyo3"]["features"])
 
 
-def test_the_workflow_builds_and_does_not_publish() -> None:
-    """Given wheels.yml, then maturin-action builds the five platforms, no publish, no secret."""
+def test_the_workflow_builds_and_publishes_only_by_oidc() -> None:
+    """Given wheels.yml, then maturin builds five platforms; publish uses OIDC, no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     verify("PyO3/maturin-action@" in text)
     lowered = text.lower()
-    for word in ("publish", "secrets.", "twine", "upload_url", "pypi_token", "password"):
-        verify(word not in lowered.replace("no publish", ""), word)
+    for word in ("secrets.", "twine", "upload_url", "pypi_token", "password"):
+        verify(word not in lowered, word)
+    # The wheels job builds only; the publish job (tools/check_wheels_workflow.py) uploads.
+    build, _, publish = text.partition("\n  publish:\n")
+    verify("pypa/gh-action-pypi-publish@" not in build)
+    verify("pypa/gh-action-pypi-publish@" in publish)
+    verify("startsWith(github.ref, 'refs/tags/py-v')" in publish)
     found = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+)", text))
     same(found, PLATFORMS)
     lines = [line for line in text.splitlines() if not line.strip().startswith("#")]
