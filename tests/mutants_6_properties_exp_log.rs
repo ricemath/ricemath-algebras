@@ -49,7 +49,7 @@ fn each_non_alternative_signature_also_fails_the_difference_forms() {
 fn signatures_up_to_four_levels_are_flexible() {
     // Given each signature of 0 to 4 levels, when `is_flexible` runs, then it is true and the
     // right alternative sum is minus the left one on every basis triple.
-    for sig in (0..=4).flat_map(signatures) {
+    for sig in (0..=6).flat_map(signatures) {
         assert!(is_flexible(&sig));
         let a = |i, j, k| assoc(&sig, i, j, k);
         assert!(!any_triple(sig.dim(), |i, j, k| {
