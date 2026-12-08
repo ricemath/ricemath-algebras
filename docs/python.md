@@ -1,11 +1,44 @@
 # Python
 
+## Install
+
+```sh
+pip install pyrmathalgebras
+```
+
+```python
+import pyrmathalgebras
+```
+
+The package supports CPython 3.11 or later. One `abi3` wheel on each platform serves all
+these versions. Wheels are available for Linux (manylinux, x86_64 and aarch64), macOS
+(x86_64 and arm64) and Windows (AMD64). A wheel has no runtime dependency.
+
+A wheel holds the pyo3 module `pyrmathalgebras/_native_pyo3.abi3.so` and the C library in
+`pyrmathalgebras/_lib/`. `python/pyproject.toml` builds with maturin (`bindings = "pyo3"`,
+`module-name = "pyrmathalgebras._native_pyo3"`, abi3). To build a wheel from source
+(needs cargo and maturin), copy the C library in first (git ignores `_lib/`):
+
+```sh
+cargo build --release --locked -p ricemath-algebras-capi
+mkdir -p python/pyrmathalgebras/_lib
+cp target/release/libricemath_algebras_capi.so python/pyrmathalgebras/_lib/
+maturin build --release --locked --manifest-path python/pyo3/Cargo.toml --out target/wheels
+```
+
+`tools/gate.sh` builds this wheel, installs it in a fresh virtual environment, checks
+that the package uses `pyrmathalgebras._native_pyo3` from the wheel and runs the fixture
+replay with it. `.github/workflows/wheels.yml` builds the wheels for all platforms above
+with maturin-action and uploads them as artifacts. On a `py-v*` tag its job `publish`
+sends the wheels to PyPI by trusted publishing (OIDC), with no token and no secret;
+`docs/python-release.md` tells how to cut a release.
+
 ## Status
 
 `python/pyrmathalgebras` is the Python package `pyrmathalgebras`. Its platform wheels
 (`cp311-abi3-<platform>`, one wheel for every CPython 3.11 or later) hold the compiled
 pyo3 module `pyrmathalgebras._native_pyo3` (built from `python/pyo3`) and the ctypes layer
-with the C library of `capi/`; they are not published yet. It exposes all 55 numeric and
+with the C library of `capi/`. It exposes all 55 numeric and
 property functions of the C library, with no runtime dependency. Tests use pytest.
 
 The wheel uses the compiled module: `import pyrmathalgebras` imports
@@ -24,36 +57,6 @@ quaternion `mul`, a `dual_sin`) the call overhead dominates, and the pyo3 module
 several times faster; for long calls (`is_flexible` on a large signature) the math
 dominates and the two layers take about the same time. The measured numbers of one
 machine are in the commit message of the row that made the wheel use the compiled module.
-
-## Install
-
-```sh
-pip install pyrmathalgebras
-```
-
-```python
-import pyrmathalgebras
-```
-
-A wheel holds the pyo3 module `pyrmathalgebras/_native_pyo3.abi3.so` and the C library in
-`pyrmathalgebras/_lib/`. `python/pyproject.toml` builds with maturin (`bindings = "pyo3"`,
-`module-name = "pyrmathalgebras._native_pyo3"`, abi3). To build a wheel from the checkout
-(needs cargo and maturin), copy the C library in first (git ignores `_lib/`):
-
-```sh
-cargo build --release --locked -p ricemath-algebras-capi
-mkdir -p python/pyrmathalgebras/_lib
-cp target/release/libricemath_algebras_capi.so python/pyrmathalgebras/_lib/
-maturin build --release --locked --manifest-path python/pyo3/Cargo.toml --out target/wheels
-```
-
-`tools/gate.sh` builds this wheel, installs it in a fresh virtual environment, checks
-that the package uses `pyrmathalgebras._native_pyo3` from the wheel and runs the fixture
-replay with it. `.github/workflows/wheels.yml` builds the wheels for Linux (manylinux,
-x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64) with maturin-action and
-uploads them as artifacts. On a `py-v*` tag its job `publish` sends the wheels to PyPI by
-trusted publishing (OIDC), with no token and no secret; `docs/python-release.md` tells how
-to cut a release.
 
 ## Why ctypes
 
