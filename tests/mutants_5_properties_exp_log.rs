@@ -25,7 +25,12 @@ fn exp_of_zero_is_exactly_one_in_every_named_algebra() {
     ] {
         let mut want = vec![0.0_f64.to_bits(); sig.dim()];
         want[0] = 1.0_f64.to_bits();
-        assert_eq!(exp_bits(&sig, 0.0), want, "signature of dimension {}", sig.dim());
+        assert_eq!(
+            exp_bits(&sig, 0.0),
+            want,
+            "signature of dimension {}",
+            sig.dim()
+        );
     }
 }
 
