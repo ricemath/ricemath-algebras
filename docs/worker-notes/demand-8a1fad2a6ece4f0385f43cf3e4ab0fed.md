@@ -1,0 +1,1 @@
+- Plan: resolve README.md conflict markers keeping both sides, commit on this branch.
