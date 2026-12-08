@@ -56,6 +56,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -342,8 +346,8 @@ if command -v maturin >/dev/null 2>&1; then
   CARGO_TARGET_DIR="$PWD/target/pyo3-wheel" CARGO_BUILD_JOBS=2 PYO3_PYTHON=python3 \
     maturin build --quiet --release --offline --locked --interpreter python3 --compatibility linux \
     --manifest-path python/pyo3/Cargo.toml --out "$W_DIR"
-  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmathalgebras-0.1.0-cp311-abi3-*.whl')
-  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathalgebras-0.1.0-cp311-abi3-*.whl, found: $W_FILES"
+  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmathalgebras-0.1.1-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathalgebras-0.1.1-cp311-abi3-*.whl, found: $W_FILES"
   case "$W_FILES" in *-any.whl) fail "the wheel is not platform specific: $W_FILES" ;; esac
   W_LIST=$(python3 -m zipfile -l "$W_FILES")
   grep -q 'pyrmathalgebras/_lib/libricemath_algebras_capi.so' <<< "$W_LIST" || fail "the wheel holds no pyrmathalgebras/_lib/ C library"

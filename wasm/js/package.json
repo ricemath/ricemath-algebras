@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/algebras",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "WebAssembly build of ricemath-algebras with a JavaScript wrapper for Node 22 and browsers.",
   "type": "module",
   "main": "algebras.js",

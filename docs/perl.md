@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains `Math::RiceMath::Algebras` version 0.1.0. It is not on CPAN.
+`perl/` contains `Math::RiceMath::Algebras` version 0.1.1. It is not on CPAN.
 Nothing is published. The distribution includes the algebra API, checked scalar
 arithmetic, signature constructors, and typed errors.
 

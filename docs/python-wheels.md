@@ -54,7 +54,7 @@ The job uploads the wheels as artifacts.
 ## How a release is made
 
 1. Set `version` in `python/pyproject.toml`.
-2. Push the tag `py-v<version>`. For example, the tag for version 0.1.0 is `py-v0.1.0`.
+2. Push the tag `py-v<version>`. For example, the tag for version 0.1.1 is `py-v0.1.1`.
 3. The job `wheels` builds and tests a wheel for each platform.
 4. The job `publish` runs only for a `py-v*` tag, after the job `wheels`.
 5. The job `publish` stops if the `pyproject.toml` version is not the tag without `py-v`.

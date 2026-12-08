@@ -82,18 +82,18 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert_eq!(super::VERSION, "0.1.0");
+        assert_eq!(super::VERSION, "0.1.1");
         let manifest = include_str!("../Cargo.toml");
-        assert!(manifest.contains("version = \"0.1.0\""));
+        assert!(manifest.contains("version = \"0.1.1\""));
         assert!(manifest.contains("publish = false"));
         assert!(
             include_str!("../Cargo.lock")
-                .contains("name = \"ricemath-algebras\"\nversion = \"0.1.0\"")
+                .contains("name = \"ricemath-algebras\"\nversion = \"0.1.1\"")
         );
         assert!(
             include_str!("../CITATION.cff")
                 .lines()
-                .any(|s| s == "version: 0.1.0")
+                .any(|s| s == "version: 0.1.1")
         );
 
         let readme = include_str!("../README.md");

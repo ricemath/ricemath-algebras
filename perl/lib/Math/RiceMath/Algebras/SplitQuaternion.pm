@@ -5,7 +5,7 @@ use warnings;
 use Exporter                         qw(import);
 use Math::RiceMath::Algebras::Error  qw(invalid);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(split_quaternion_to_matrix split_quaternion_from_matrix split_quaternion_kind);
 
 sub _quad {

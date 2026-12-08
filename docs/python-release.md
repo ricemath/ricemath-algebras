@@ -2,7 +2,10 @@
 
 The workflow `.github/workflows/wheels.yml` builds the wheels of `pyrmathalgebras` and, on a
 `py-v*` tag, publishes them to PyPI. Python releases in lockstep with the crate and the public
-repository. The Rust tag `v*` (for example `v0.1.0`) does not start this workflow.
+repository. The Python version follows the crate version: `version` in `python/pyproject.toml` is
+the same as `version` in the root `Cargo.toml`. The first PyPI release is 0.1.1, the same as the
+crate, and its tag is `py-v0.1.1`. The gate fails when the two versions differ
+(`tools/check_versions.py`). The Rust tag `v*` (for example `v0.1.1`) does not start this workflow.
 
 ## Before the first release: the trusted publisher
 
