@@ -1,9 +1,0 @@
-ALGEBRAS-MUTANTS-4-PROPERTIES-EXP-LOG-MATRIX-DIVISION-DUAL: mutant regressions and equivalence list
-
-Add tests/mutants_4_properties_exp_log.rs: it checks is_alternative against alternativity computed
-from cd::mul basis products for every gamma list in {-1,0,1} to 3 levels, and for named signatures.
-Add docs/mutants/4-properties-exp-log.md: all 15 missed mutants are listed as equivalent, each with
-the code fact that makes it equal. A hand run of the is_alternative col 45 mutant against the
-product definition on all 121 gamma lists to 4 levels gave no difference. No line of src/ changes.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
