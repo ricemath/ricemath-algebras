@@ -1,52 +1,42 @@
-//! Scratch search (not kept): does a gamma list separate is_alternative from its col 45 mutant?
-use ricemath_algebras::{Signature, cd};
+//! Mutant regressions for `exp`: an element with a zero vector part, where the largest vector
+//! coefficient is exactly 0 (the boundary of the `m > 0` test in `vector_factors`).
+use ricemath_algebras::{Signature, exp};
 
-fn assoc(sig: &Signature, i: usize, j: usize, k: usize) -> i32 {
-    let (s1, ij) = cd::basis_product(sig, i, j).unwrap();
-    let (s2, _) = cd::basis_product(sig, ij, k).unwrap();
-    let (s3, jk) = cd::basis_product(sig, j, k).unwrap();
-    let (s4, _) = cd::basis_product(sig, i, jk).unwrap();
-    i32::from(s1) * i32::from(s2) - i32::from(s3) * i32::from(s4)
+/// `exp` of `[r, 0, ..., 0]` for each given signature, as bit patterns.
+fn exp_bits(sig: &Signature, r: f64) -> Vec<u64> {
+    let mut a = vec![0.0_f64; sig.dim()];
+    a[0] = r;
+    let mut out = vec![f64::NAN; sig.dim()];
+    exp(sig, &a, &mut out).unwrap();
+    out.iter().map(|v| v.to_bits()).collect()
 }
 
 #[test]
-fn scratch_search() {
-    for levels in [4_usize, 5, 6] {
-        let total = 3_usize.pow(levels as u32);
-        for code in 0..total {
-            let mut c = code;
-            let gammas: Vec<i8> = (0..levels)
-                .map(|_| {
-                    let g = (c % 3) as i8 - 1;
-                    c /= 3;
-                    g
-                })
-                .collect();
-            let sig = Signature::new(&gammas).unwrap();
-            let n = sig.dim();
-            let (mut real, mut mutant) = (true, true);
-            'outer: for i in 0..n {
-                for j in 0..n {
-                    for k in 0..n {
-                        let x = assoc(&sig, i, j, k);
-                        let y = assoc(&sig, j, i, k);
-                        let r = assoc(&sig, k, i, j) + assoc(&sig, k, j, i);
-                        if x + y != 0 && r != 0 {
-                            real = false;
-                        }
-                        if x - y != 0 && r != 0 {
-                            mutant = false;
-                        }
-                        if !real && !mutant {
-                            break 'outer;
-                        }
-                    }
-                }
-            }
-            if real != mutant {
-                println!("DIFF levels {levels} gammas {gammas:?} real {real} mutant {mutant}");
-            }
-        }
-        println!("done levels {levels}");
+fn exp_of_zero_is_exactly_one_in_every_named_algebra() {
+    // Given the element 0 of an algebra with a vector part, when exp runs, then the result is
+    // exactly 1: exp(0) = 1 and the vector part stays +0 (exact mathematics, no tolerance).
+    for sig in [
+        Signature::COMPLEX,
+        Signature::DUAL,
+        Signature::SPLIT_COMPLEX,
+        Signature::QUATERNION,
+        Signature::OCTONION,
+        Signature::SEDENION,
+    ] {
+        let mut want = vec![0.0_f64.to_bits(); sig.dim()];
+        want[0] = 1.0_f64.to_bits();
+        assert_eq!(exp_bits(&sig, 0.0), want, "signature of dimension {}", sig.dim());
     }
+}
+
+#[test]
+fn exp_of_a_pure_real_element_keeps_a_zero_vector_part() {
+    // Given [r, 0, 0, 0] with r = ln 2 rounded, when exp runs in the quaternions, then the real
+    // part equals the scalar exp of the same r and every vector coefficient is exactly +0.
+    let r = core::f64::consts::LN_2;
+    let got = exp_bits(&Signature::QUATERNION, r);
+    let mut scalar = [0.0_f64; 1];
+    exp(&Signature::new(&[]).unwrap(), &[r], &mut scalar).unwrap();
+    assert_eq!(got[0], scalar[0].to_bits());
+    assert_eq!(&got[1..], &[0.0_f64.to_bits(); 3]);
 }
