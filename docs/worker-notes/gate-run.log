@@ -1433,3 +1433,8 @@ perl/t/00-dist.t source OK
 perl/t/15-dual.t source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ........ ok
+perl/t/12-scalar.t ...... ok
+perl/t/13-signature.t ... ok
