@@ -147,7 +147,7 @@ pub fn is_alternative(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
         for j in 0..sig.dim() {
             for k in 0..sig.dim() {
-                if associator(sig, i, j, k) - associator(sig, j, i, k) != 0
+                if associator(sig, i, j, k) + associator(sig, j, i, k) != 0
                     && associator(sig, k, i, j) + associator(sig, k, j, i) != 0
                 {
                     return false;
