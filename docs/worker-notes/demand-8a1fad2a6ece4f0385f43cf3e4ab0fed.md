@@ -1,2 +1,3 @@
 - Plan: resolve README.md conflict keeping both sides; then check gate's 'old Python name prefix' rule.
 - Found no conflict markers left in README.md; gate hit was README.md:206 'pyrmalgebras' -> fixed to pyrmathalgebras. Next: rerun name check + tests.
+- Committed README fix. Ran readme_for_users test.
