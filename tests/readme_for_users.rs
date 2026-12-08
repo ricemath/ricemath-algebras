@@ -31,7 +31,9 @@ fn readme_sections_come_in_user_order() {
     let example = heading_position("## Example").expect("## Example");
     let citations = heading_position("## Citations and licence").expect("## Citations and licence");
     assert!(install < example && example < citations);
-    let command = README.find("cargo add ricemath-algebras").expect("cargo add line");
+    let command = README
+        .find("cargo add ricemath-algebras")
+        .expect("cargo add line");
     assert!(install < command && command < example);
     if let Some(languages) = heading_position("## Other languages") {
         assert!(example < languages && languages < citations);
