@@ -15,27 +15,33 @@ FULL_SHA = re.compile(r"[0-9a-f]{40}")
 HEX_REF = re.compile(r"[0-9a-fA-F]+")
 
 
-def check_text(name, text):
-    """Return a list of error strings, one per bad line, naming the file and line number."""
-    errors = []
-    for number, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith("#"):
-            continue
-        for bad in BAD_PINS:
-            if bad in line:
-                errors.append("%s:%d: known-bad action pin %s" % (name, number, bad))
-        match = USES.search(line)
-        if match is None:
-            continue
+def line_errors(name: str, number: int, line: str) -> list[str]:
+    """Return the errors for one workflow line, naming the file and line number."""
+    if line.lstrip().startswith("#"):
+        return []
+    errors = [
+        f"{name}:{number}: known-bad action pin {bad}" for bad in BAD_PINS if bad in line
+    ]
+    match = USES.search(line)
+    if match is not None:
         ref = match.group(2)
         if HEX_REF.fullmatch(ref) and not FULL_SHA.fullmatch(ref):
             errors.append(
-                "%s:%d: action sha must be 40 lowercase hex characters: %s" % (name, number, ref)
+                f"{name}:{number}: action sha must be 40 lowercase hex characters: {ref}"
             )
     return errors
 
 
-def self_test():
+def check_text(name: str, text: str) -> list[str]:
+    """Return the errors for a whole workflow text."""
+    errors: list[str] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        errors.extend(line_errors(name, number, line))
+    return errors
+
+
+def self_test() -> None:
+    """Check the bad pin, a short sha and a correct file, each in a temporary file."""
     bad = "jobs:\n  p:\n    steps:\n      - uses: " + BAD_PINS[0] + " # v1.14.3\n"
     short = "      - uses: pypa/gh-action-pypi-publish@7245906 # v1.14.3\n"
     good = (
@@ -49,17 +55,19 @@ def self_test():
             path.write_text(text, encoding="utf-8")
             found = check_text(str(path), path.read_text(encoding="utf-8"))
         if len(found) != expected:
-            raise SystemExit("check_action_pins self-test failed: %s: %r" % (label, found))
+            msg = f"check_action_pins self-test failed: {label}: {found!r}"
+            raise SystemExit(msg)
     print("check_action_pins self-test: ok")
 
 
-def main():
+def main() -> None:
+    """Check every workflow in .github/workflows; exit with an error on any bad pin."""
     if "--self-test" in sys.argv[1:]:
         self_test()
         return
-    errors = []
+    errors: list[str] = []
     for workflow in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
-        errors += check_text(str(workflow), workflow.read_text(encoding="utf-8"))
+        errors.extend(check_text(str(workflow), workflow.read_text(encoding="utf-8")))
     if errors:
         raise SystemExit("gate: ERROR: " + "\n".join(errors))
     print("action pins: ok")
