@@ -1462,3 +1462,40 @@ perl/t/14-division.t syntax OK
 perl/t/13-signature.t syntax OK
 perl/t/12-scalar.t syntax OK
 perl/t/lib/Fixture.pm syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/17-properties.t syntax OK
+perl/t/16-exp_log.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/15-dual.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Algebras.pm source OK
+perl/lib/Math/RiceMath/Algebras/Division.pm source OK
+perl/lib/Math/RiceMath/Algebras/Scalar.pm source OK
+perl/lib/Math/RiceMath/Algebras/Dual.pm source OK
+perl/lib/Math/RiceMath/Algebras/SplitComplex.pm source OK
+perl/lib/Math/RiceMath/Algebras/Error.pm source OK
+perl/lib/Math/RiceMath/Algebras/Properties.pm source OK
+perl/lib/Math/RiceMath/Algebras/SplitQuaternion.pm source OK
+perl/lib/Math/RiceMath/Algebras/Cd.pm source OK
+perl/lib/Math/RiceMath/Algebras/ExpLog.pm source OK
+perl/lib/Math/RiceMath/Algebras/Signature.pm source OK
+perl/lib/Math/RiceMath/Algebras/Matrix.pm source OK
+perl/t/21-dist.t source OK
+perl/t/14-division.t source OK
+perl/t/13-signature.t source OK
+perl/t/12-scalar.t source OK
+perl/t/lib/Fixture.pm source OK
+perl/t/20-docs.t source OK
+perl/t/17-properties.t source OK
+perl/t/16-exp_log.t source OK
+perl/t/00-dist.t source OK
+perl/t/15-dual.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ........ ok
+perl/t/12-scalar.t ...... ok
