@@ -244,3 +244,5 @@ Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTI
 
 [PLAN.md](PLAN.md) records the design, the historical seed limitations, the 55-function inventory and the bindings.
 [The verification report](docs/sverif/report.md) records the remaining limitations of the audit coverage.
+
+Development cycle 2 (dev-002) starts from the dev-001 close-out (3433c3f67606).
