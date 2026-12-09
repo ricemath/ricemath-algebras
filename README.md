@@ -1,5 +1,26 @@
 # ricemath-algebras
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-09 01:23:30 UTC
+Development cycle: 2
+Commits ahead of main: 1
+Commits to the 500 close: 499
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 116 | 0 | 0 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 This crate calculates products, norms, inverses, exponentials and logarithms in hypercomplex algebras.
 It supports quaternions, octonions, sedenions, split numbers and dual numbers.
 It is for engineers and scientists who use these algebras in Rust.
