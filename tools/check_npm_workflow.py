@@ -34,10 +34,20 @@ ENVIRONMENT = re.compile(r"^    environment:\s*npm\s*$")
 ID_TOKEN = re.compile(r"id-token:\s*write")
 
 
-def job_names(lines):
-    """Return the job name that each line belongs to (None outside jobs:)."""
-    names = []
-    current = None
+def at(name: str, number: int, message: str) -> str:
+    """Return one error line with the file and the line number."""
+    return f"{name}:{number}: {message}"
+
+
+def is_real_publish(line: str) -> bool:
+    """Return True for a line that runs npm publish without --dry-run."""
+    return not line.lstrip().startswith("#") and bool(PUBLISH.search(line)) and DRY_RUN not in line
+
+
+def job_names(lines: list[str]) -> list[str | None]:
+    """Return the job name of each line (None outside the jobs: block)."""
+    names: list[str | None] = []
+    current: str | None = None
     in_jobs = False
     for line in lines:
         if line == "jobs:":
@@ -52,58 +62,110 @@ def job_names(lines):
     return names
 
 
-def check(text, name="npm.yml"):
-    """Return a list of error strings, each with the file and the line."""
-    lines = text.splitlines()
-    names = job_names(lines)
-    errors = []
+def job_block(lines: list[str], names: list[str | None], job: str) -> list[str]:
+    """Return the lines that belong to one job."""
+    return [line for line, owner in zip(lines, names, strict=True) if owner == job]
 
-    def err(number, message):
-        errors.append(f"{name}:{number}: {message}")
 
-    def job_lines(job):
-        return [lines[i] for i in range(len(lines)) if names[i] == job]
+def publish_jobs(lines: list[str], names: list[str | None]) -> set[str | None]:
+    """Return the names of the jobs that hold a real npm publish."""
+    return {names[i] for i, line in enumerate(lines) if is_real_publish(line)}
 
-    real_publishes = 0
+
+def check_publishes(lines: list[str], names: list[str | None], name: str) -> list[str]:
+    """Check each real npm publish: tag-only job guard and environment npm."""
+    errors: list[str] = []
+    found = 0
+    for index, line in enumerate(lines):
+        if not is_real_publish(line):
+            continue
+        found += 1
+        number = index + 1
+        job = names[index]
+        if job is None:
+            errors.append(at(name, number, "npm publish without --dry-run is outside any job"))
+            continue
+        block = job_block(lines, names, job)
+        guards = [b for b in block if b.startswith("    if:")]
+        if not any(TAG_GUARD in g and TAG_PREFIX in g for g in guards):
+            errors.append(
+                at(
+                    name,
+                    number,
+                    "npm publish without --dry-run can run on workflow_dispatch: its job "
+                    "must have if: github.ref_type == 'tag' and "
+                    "startsWith(github.ref_name, 'npm-v')",
+                )
+            )
+        if not any(ENVIRONMENT.match(b) for b in block):
+            errors.append(at(name, number, "the job that publishes has no environment: npm"))
+    if found == 0:
+        errors.append(at(name, 1, "no npm publish without --dry-run: the tag publish is missing"))
+    return errors
+
+
+def check_tags(lines: list[str], name: str) -> list[str]:
+    """Check that the push trigger uses the tag pattern npm-v*."""
+    tag_lines = [i for i, line in enumerate(lines) if TAGS.match(line)]
+    if not tag_lines:
+        return [at(name, 1, "no tag trigger: push tags must be npm-v*")]
+    return [
+        at(name, i + 1, "tag pattern is not npm-v*")
+        for i in tag_lines
+        if not TAG_PATTERN.match(lines[i])
+    ]
+
+
+def check_version(
+    lines: list[str], names: list[str | None], name: str, jobs: set[str | None]
+) -> list[str]:
+    """Check that the tag/version check exists in the publish job."""
+    checks = [i for i, line in enumerate(lines) if TAG_CHECK.search(line)]
+    if not checks:
+        return [
+            at(
+                name,
+                1,
+                "the tag/version check is missing: the tag must be npm-v + the "
+                "wasm/js/package.json version",
+            )
+        ]
+    if not any(names[i] in jobs for i in checks):
+        return [at(name, checks[0] + 1, "the tag/version check must be in the publish job")]
+    return []
+
+
+def check_lines(
+    lines: list[str], names: list[str | None], name: str, jobs: set[str | None]
+) -> list[str]:
+    """Check id-token placement and the commit pin of every uses: line."""
+    errors: list[str] = []
     for index, line in enumerate(lines):
         number = index + 1
-        if line.lstrip().startswith("#"):
-            continue
-        if PUBLISH.search(line) and DRY_RUN not in line:
-            real_publishes += 1
-            job = names[index]
-            if job is None:
-                err(number, "npm publish without --dry-run is outside any job")
-                continue
-            guards = [l for l in job_lines(job) if l.startswith("    if:")]
-            if not any(TAG_GUARD in g and TAG_PREFIX in g for g in guards):
-                err(number, "npm publish without --dry-run can run on workflow_dispatch: "
-                    "its job must have if: github.ref_type == 'tag' and startsWith(github.ref_name, 'npm-v')")
-            if not any(ENVIRONMENT.match(l) for l in job_lines(job)):
-                err(number, "the job that publishes has no environment: npm")
-    if real_publishes == 0:
-        err(1, "no npm publish without --dry-run: the tag publish is missing")
-
-    tag_lines = [i for i, l in enumerate(lines) if TAGS.match(l)]
-    if not tag_lines:
-        err(1, "no tag trigger: push tags must be npm-v*")
-    for index in tag_lines:
-        if not TAG_PATTERN.match(lines[index]):
-            err(index + 1, "tag pattern is not npm-v*")
-
-    checks = [i for i, l in enumerate(lines) if TAG_CHECK.search(l)]
-    publish_jobs = {names[i] for i, l in enumerate(lines) if PUBLISH.search(l) and DRY_RUN not in l}
-    if not checks:
-        err(1, "the tag/version check is missing: tag must be npm-v + the wasm/js/package.json version")
-    elif not any(names[i] in publish_jobs for i in checks):
-        err(checks[0] + 1, "the tag/version check must be in the job that publishes")
-
-    for index, line in enumerate(lines):
-        if ID_TOKEN.search(line) and names[index] not in publish_jobs:
-            err(index + 1, "id-token: write is allowed only in the publish job")
+        if ID_TOKEN.search(line) and names[index] not in jobs:
+            errors.append(at(name, number, "id-token: write is allowed only in the publish job"))
         if USES.match(line) and not PIN.match(line):
-            err(index + 1, "action is not pinned by a 40-character commit sha with a version comment")
+            errors.append(
+                at(
+                    name,
+                    number,
+                    "action is not pinned by a 40-character commit sha with a version comment",
+                )
+            )
     return errors
+
+
+def check(text: str, name: str = "npm.yml") -> list[str]:
+    """Return a list of error lines, each with the file and the line number."""
+    lines = text.splitlines()
+    names = job_names(lines)
+    jobs = publish_jobs(lines, names)
+    return (
+        check_publishes(lines, names, name)
+        + check_tags(lines, name)
+        + check_version(lines, names, name, jobs)
+        + check_lines(lines, names, name, jobs)
+    )
 
 
 GOOD = """name: npm
@@ -154,27 +216,42 @@ jobs:
 """
 
 MUTANTS = (
-    ("manual run publishes", "        run: npm publish --dry-run --access public",
-     "        run: npm publish --access public", "workflow_dispatch"),
+    (
+        "manual run publishes",
+        "        run: npm publish --dry-run --access public",
+        "        run: npm publish --access public",
+        "workflow_dispatch",
+    ),
     ("publish job has no environment", "    environment: npm\n", "", "environment: npm"),
     ("tag pattern is not npm-v*", "tags: ['npm-v*']", "tags: ['v*']", "tag pattern is not npm-v*"),
-    ("tag/version check missing", 'if [ "$TAG" != "npm-v$version" ]; then',
-     'if [ "$TAG" != "$version" ]; then', "tag/version check is missing"),
-    ("action not pinned by sha", "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
-     "actions/upload-artifact@v7", "40-character commit sha"),
+    (
+        "tag/version check missing",
+        'if [ "$TAG" != "npm-v$version" ]; then',
+        'if [ "$TAG" != "$version" ]; then',
+        "tag/version check is missing",
+    ),
+    (
+        "action not pinned by sha",
+        "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
+        "actions/upload-artifact@v7",
+        "40-character commit sha",
+    ),
 )
 
 
-def self_test():
-    failures = []
-    if check(GOOD):
-        failures.append("good file was rejected: " + "; ".join(check(GOOD)))
+def self_test() -> int:
+    """Check that the good sample passes and that each mutant is rejected."""
+    failures: list[str] = []
+    good_errors = check(GOOD, "sample")
+    if good_errors:
+        failures.append("good file was rejected: " + "; ".join(good_errors))
     for label, old, new, expected in MUTANTS:
         if GOOD.count(old) != 1:
             failures.append(f"self-test case '{label}' does not match the sample once")
             continue
         errors = check(GOOD.replace(old, new), "sample")
-        if not any(expected in e and re.match(r"sample:\d+: ", e) for e in errors):
+        located = [e for e in errors if re.match(r"sample:\d+: ", e)]
+        if not any(expected in e for e in located):
             failures.append(f"'{label}' was not rejected with '{expected}': {errors}")
     if failures:
         for failure in failures:
@@ -184,7 +261,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow file named in argv, or run the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     path = pathlib.Path(argv[1]) if len(argv) > 1 else WORKFLOW

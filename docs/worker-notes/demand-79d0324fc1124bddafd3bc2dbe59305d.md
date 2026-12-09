@@ -3,3 +3,4 @@
 - Turn 4: checker written; next npm.yml and gate line.
 - Turn 6: running gate.
 - Turn 7: gate ran; lint check rejects check_npm_workflow.py (ANN, D103, E501, C901, PLR0912, E741). Fixing the script to meet the lint rules; not touching tools/lint.
+- Turn 8: rewrote checker into small lint-clean helpers; re-running ruff and gate.
