@@ -1500,3 +1500,34 @@ perl/t/15-dual.t source OK
 perl/t/00-dist.t ........ ok
 perl/t/12-scalar.t ...... ok
 perl/t/13-signature.t ... ok
+perl/t/14-division.t .... ok
+perl/t/15-dual.t ........ ok
+perl/t/16-exp_log.t ..... ok
+perl/t/17-properties.t .. ok
+perl/t/20-docs.t ........ ok
+perl/t/21-dist.t ........ ok
+All tests successful.
+Files=9, Tests=18069, 54 wallclock secs ( 1.94 usr  0.15 sys + 51.49 cusr  0.75 csys = 54.33 CPU)
+Result: PASS
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 152
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-algebras v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work)
+   Compiling ricemath-algebras-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work/capi)
+   Compiling ricemath-algebras-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.92s
+types check: 3 value exports and 55 functions agree with algebras.d.ts
