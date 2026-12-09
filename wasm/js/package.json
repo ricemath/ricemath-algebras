@@ -25,9 +25,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-algebras-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-algebras.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-algebras/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-algebras/issues"
+  },
+  "keywords": [
+    "octonion",
+    "quaternion",
+    "cayley-dickson",
+    "dual-numbers",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "publishConfig": {
     "access": "public"
   },
