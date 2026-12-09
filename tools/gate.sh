@@ -60,6 +60,10 @@ step "action pins: no known-bad pin, full 40-character shas"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
+step "npm workflow: real publish only on an npm-v tag from environment npm; manual run is a dry run"
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+python3 -I tools/check_npm_workflow.py --self-test
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test

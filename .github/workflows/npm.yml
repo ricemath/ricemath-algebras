@@ -1,14 +1,17 @@
-name: npm
 # Publishes wasm/js/ as @ricemath/algebras with npm trusted publishing (OIDC). No token secret.
+# A tag npm-v<version> publishes from the GitHub environment npm. A manual run (workflow_dispatch)
+# builds and tests the package and runs npm publish --dry-run. It never publishes.
+# tools/check_npm_workflow.py checks this file in the gate.
+# Action pins: same pins as wheels.yml and the earlier npm.yml.
+name: npm
 on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     env:
       RUSTUP_TOOLCHAIN: 1.100.1
@@ -23,7 +26,7 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
-        run: npm install -g npm@11
+        run: npm install -g npm@11.5.1
       - name: Build the package contents
         run: bash wasm/build-npm.sh
       - name: Fixture replay through the packaged module
@@ -33,6 +36,47 @@ jobs:
           node wasm/tests/replay.mjs wasm/js/algebras.wasm fixture_results.tsv
       - name: Package test
         run: node --test wasm/tests/package.mjs
+      - name: Dry run (manual run only, never publishes)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: wasm/js
+        run: npm publish --dry-run --access public
+      - name: Upload the package contents for the publish job
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - name: Download the package contents
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+      - name: Tag and version check
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./wasm/js/package.json').version")
+          if [ "$TAG" != "npm-v$version" ]; then
+            echo "tag '$TAG' does not match npm-v$version (wasm/js/package.json)" >&2
+            exit 1
+          fi
       - name: Publish
         working-directory: wasm/js
-        run: npm publish --access public
+        run: npm publish --provenance --access public
