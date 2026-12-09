@@ -6,3 +6,4 @@
 - Turn 8: rewrote checker into small lint-clean helpers; re-running ruff and gate.
 - Turn 10: gate running in background (log docs/worker-notes/gate-run.log); committed 46e143e2.
 - 2026-12-09T04:19:02Z launcher: no commit for 60 s; 851 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-79d0324fc1124bddafd3bc2dbe59305d.md, docs/worker-notes/gate-run.log, tools/check_npm_workflow.py, tools/gate.sh.
+- 2026-12-09T04:20:02Z launcher: no commit for 60 s; 911 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-79d0324fc1124bddafd3bc2dbe59305d.md, docs/worker-notes/gate-run.log, tools/check_npm_workflow.py, tools/gate.sh.
