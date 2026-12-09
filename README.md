@@ -211,7 +211,7 @@ The repository of this crate also contains a binding over the Rust core for C (a
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a WebAssembly module with a JavaScript wrapper. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper. Status: partial. The package is on npm, but the crate is not yet published. Install it from npm with `npm install @ricemath/algebras` (Node 22 or later). See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

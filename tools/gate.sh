@@ -326,6 +326,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
+RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'
