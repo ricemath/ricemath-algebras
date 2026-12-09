@@ -1604,3 +1604,10 @@ All checks passed!
 == MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
 MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
 MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4478 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
