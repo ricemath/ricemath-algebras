@@ -10,6 +10,16 @@
 | 4: types and fixture replay gate | Planned |
 | 5: wrapper guide and example | Planned |
 
+## Install from npm
+
+```sh
+npm install @ricemath/algebras
+```
+
+Use Node 22 or later. The package is an ES module. The npm page is https://www.npmjs.com/package/@ricemath/algebras
+
+The sections below tell how to build the module from source.
+
 ## Module ABI
 
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-algebras-wasm`.
