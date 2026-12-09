@@ -1335,3 +1335,99 @@ running 5 tests
 test float_validation_and_pairs ... ok
 test common::common_helpers_are_used ... ok
 test common::common_call_helpers_are_used ... ok
+test oracle_rows ... ok
+test search_counts_and_every_tuple ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.74s
+
+   Doc-tests ricemath_algebras
+
+running 64 tests
+test src/division.rs - division::div_left (line 150) ... ok
+test src/cd.rs - cd::mul (line 141) ... ok
+test src/cd.rs - cd::norm (line 240) ... ok
+test src/cd.rs - cd (line 14) ... ok
+test src/division.rs - division::commutator (line 183) ... ok
+test src/cd.rs - cd::conj (line 196) ... ok
+test src/division.rs - division::associator (line 224) ... ok
+test src/cd.rs - cd::basis_product (line 59) ... ok
+test src/division.rs - division::inverse (line 60) ... ok
+test src/division.rs - division::moufang_left (line 312) ... ok
+test src/division.rs - division::div_right (line 117) ... ok
+test src/division.rs - division::moufang_right (line 354) ... ok
+test src/dual.rs - dual::dual_acosh (line 518) ... ok
+test src/division.rs - division::moufang_middle (line 396) ... ok
+test src/dual.rs - dual::dual_acos (line 470) ... ok
+test src/dual.rs - dual::dual_asin (line 453) ... ok
+test src/dual.rs - dual::dual_cosh (line 274) ... ok
+test src/dual.rs - dual::dual_exp_m1 (line 569) ... ok
+test src/dual.rs - dual::dual_atan (line 344) ... ok
+test src/dual.rs - dual::dual_cos (line 169) ... ok
+test src/dual.rs - dual::dual_atanh (line 547) ... ok
+test src/dual.rs - dual::dual_asinh (line 487) ... ok
+test src/dual.rs - dual::dual_ln_1p (line 585) ... ok
+test src/dual.rs - dual::dual_tan (line 205) ... ok
+test src/dual.rs - dual::dual_powf (line 420) ... ok
+test src/dual.rs - dual::dual_sin (line 135) ... ok
+test src/dual.rs - dual::dual_tanh (line 308) ... ok
+test src/exp_log.rs - exp_log::cos (line 358) ... ok
+test src/dual.rs - dual::dual_sqrt (line 384) ... ok
+test src/exp_log.rs - exp_log::exp (line 143) ... ok
+test src/exp_log.rs - exp_log::cosh (line 398) ... ok
+test src/exp_log.rs - exp_log::ln (line 194) ... ok
+test src/exp_log.rs - exp_log::powf (line 274) ... ok
+test src/dual.rs - dual::dual_sinh (line 241) ... ok
+test src/exp_log.rs - exp_log::sin (line 338) ... ok
+test src/lib.rs - (line 18) ... ok
+test src/matrix.rs - matrix::is_zero_divisor_pair (line 248) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/matrix.rs - matrix::cross7 (line 147) ... ok
+test src/exp_log.rs - exp_log::sinh (line 378) ... ok
+test src/matrix.rs - matrix::left_mul_matrix (line 51) ... ok
+test src/matrix.rs - matrix::right_mul_matrix (line 86) ... ok
+test src/properties.rs - properties::is_composition (line 208) ... ok
+test src/matrix.rs - matrix::two_term_zero_divisors (line 193) ... ok
+test src/properties.rs - properties::is_associative (line 99) ... ok
+test src/properties.rs - properties::is_commutative (line 65) ... ok
+test src/scalar.rs - scalar::Float::sqrt (line 167) ... ok
+test src/properties.rs - properties::is_alternative (line 135) ... ok
+test src/signature.rs - signature::Signature::dim (line 199) ... ok
+test src/signature.rs - signature::Signature::gammas (line 147) ... ok
+test src/signature.rs - signature::Signature::new (line 71) ... ok
+test src/signature.rs - signature::Signature::levels (line 172) ... ok
+test src/signature.rs - signature::Signature::standard (line 113) ... ok
+test src/split_complex.rs - split_complex::from_null_basis (line 192) ... ok
+test src/split_complex.rs - split_complex::split_from_polar (line 111) ... ok
+test src/split_complex.rs - split_complex::split_cos (line 280) ... ok
+test src/split_complex.rs - split_complex::split_polar (line 61) ... ok
+test src/split_complex.rs - split_complex::split_sqrt (line 224) ... ok
+test src/split_quaternion.rs - split_quaternion::split_quaternion_from_matrix (line 96) ... ok
+test src/split_complex.rs - split_complex::split_sin (line 257) ... ok
+test src/split_complex.rs - split_complex::to_null_basis (line 154) ... ok
+test src/split_quaternion.rs - split_quaternion::split_quaternion_kind (line 139) ... ok
+test src/split_quaternion.rs - split_quaternion::split_quaternion_to_matrix (line 52) ... ok
+test src/properties.rs - properties::is_flexible (line 173) ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.91s; merged doctests compilation took 0.87s
+
+== cargo doc, warnings are errors
+    Checking ricemath-algebras v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work)
+ Documenting ricemath-algebras v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work)
+    Checking ricemath-algebras-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work/capi)
+ Documenting ricemath-algebras-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work/capi)
+ Documenting ricemath-algebras-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work/target/doc/ricemath_algebras/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-algebras v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.92s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
