@@ -1441,3 +1441,24 @@ ok  	github.com/ricemath/ricemath-algebras-rust/go	0.014s
 ?   	github.com/ricemath/ricemath-algebras-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Algebras.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Division.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Scalar.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Dual.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/SplitComplex.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Error.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Properties.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/SplitQuaternion.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Cd.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/ExpLog.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Signature.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Matrix.pm syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/14-division.t syntax OK
+perl/t/13-signature.t syntax OK
+perl/t/12-scalar.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
