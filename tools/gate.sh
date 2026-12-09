@@ -56,6 +56,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "action pins: no known-bad pin, full 40-character shas"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
