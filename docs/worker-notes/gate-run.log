@@ -1611,3 +1611,10 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 56 file(s) 
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.02s
+MATLAB replay: 3952 rows, 55 functions, 0 differences
+run_tests: 0 failure(s) in 6 file(s)
+MATLAB steps: 63 s
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
