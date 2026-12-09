@@ -1499,3 +1499,4 @@ perl/t/15-dual.t source OK
 == Perl: tests under prove
 perl/t/00-dist.t ........ ok
 perl/t/12-scalar.t ...... ok
+perl/t/13-signature.t ... ok
