@@ -1,7 +1,7 @@
 // Test of wasm/js/README.md (the npm page): runs the first "Example (Node)" code block on the built
 // package, compares its output with the "// prints:" comments, checks the section order, the links,
 // and that no line names the old repository name.
-// Usage: node --test wasm/tests/readme.mjs [path of the built .wasm]
+// Usage: RICEMATH_ALGEBRAS_WASM=<built .wasm> node --test wasm/tests/readme.mjs
 // (default target/wasm/ricemath_algebras_wasm.wasm)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const jsDir = join(root, 'wasm', 'js');
 const readmeText = readFileSync(join(jsDir, 'README.md'), 'utf8');
 const wasmPath = resolve(
-  process.argv.slice(2).find((a) => a.endsWith('.wasm')) ?? join(root, 'target', 'wasm', 'ricemath_algebras_wasm.wasm'),
+  process.env.RICEMATH_ALGEBRAS_WASM ?? join(root, 'target', 'wasm', 'ricemath_algebras_wasm.wasm'),
 );
 const oldName = 'ricemath-algebras' + '-rust';
 
