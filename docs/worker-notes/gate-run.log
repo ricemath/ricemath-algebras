@@ -1618,3 +1618,179 @@ MATLAB steps: 63 s
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given source metadata, when checked, then all 55 functions match
+ok 1 - Given source metadata, when checked, then all 55 functions match
+  ---
+  duration_ms: 80.631086
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then the function and first line are named
+ok 2 - Given changed param text, when checked, then the function and first line are named
+  ---
+  duration_ms: 91.939642
+  type: 'test'
+  ...
+# Subtest: Given missing documentation Multiply two basis elements., when generated, then the function is named
+ok 3 - Given missing documentation Multiply two basis elements., when generated, then the function is named
+  ---
+  duration_ms: 80.729308
+  type: 'test'
+  ...
+# Subtest: Given missing documentation @param i Dimensionless integer basis index, 0 through dimension minus one., when generated, then the function is named
+ok 4 - Given missing documentation @param i Dimensionless integer basis index, 0 through dimension minus one., when generated, then the function is named
+  ---
+  duration_ms: 82.757385
+  type: 'test'
+  ...
+# Subtest: Given valid manifest, when checked, then resources and version pass
+ok 5 - Given valid manifest, when checked, then resources and version pass
+  ---
+  duration_ms: 59.867612
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest WRONG, when checked, then validation fails
+ok 6 - Given invalid manifest WRONG, when checked, then validation fails
+  ---
+  duration_ms: 73.484245
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest missing.html, when checked, then validation fails
+ok 7 - Given invalid manifest missing.html, when checked, then validation fails
+  ---
+  duration_ms: 89.559391
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest 0.2.0.0, when checked, then validation fails
+ok 8 - Given invalid manifest 0.2.0.0, when checked, then validation fails
+  ---
+  duration_ms: 80.260561
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest </Broken>, when checked, then validation fails
+ok 9 - Given invalid manifest </Broken>, when checked, then validation fails
+  ---
+  duration_ms: 90.484976
+  type: 'test'
+  ...
+# Subtest: Given registration map, when inspected, then every metadata id maps to its export
+ok 10 - Given registration map, when inspected, then every metadata id maps to its export
+  ---
+  duration_ms: 160.458143
+  type: 'test'
+  ...
+# Subtest: Given built wasm, when the add-in builds, then all manifest resources exist
+ok 11 - Given built wasm, when the add-in builds, then all manifest resources exist
+  ---
+  duration_ms: 3731.996476
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization fails
+ok 12 - Given no engine, when accessed, then initialization fails
+  ---
+  duration_ms: 2.186079
+  type: 'test'
+  ...
+# Subtest: Given ranges, when dispatched, then all four results match wrapper bits
+ok 13 - Given ranges, when dispatched, then all four results match wrapper bits
+  ---
+  duration_ms: 5.312831
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when called, then NUM names the argument
+ok 14 - Given invalid inputs, when called, then NUM names the argument
+  ---
+  duration_ms: 1.542162
+  type: 'test'
+  ...
+# Subtest: Given error kinds, when mapped, then codes and unrelated errors survive
+ok 15 - Given error kinds, when mapped, then codes and unrelated errors survive
+  ---
+  duration_ms: 0.760485
+  type: 'test'
+  ...
+# Subtest: Given the Excel guide, when the example runs, then every output line matches
+ok 16 - Given the Excel guide, when the example runs, then every output line matches
+  ---
+  duration_ms: 203.465444
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the document line is named
+ok 17 - Given a changed output line, when compared, then the document line is named
+  ---
+  duration_ms: 13.434348
+  type: 'test'
+  ...
+# Subtest: Given the documented TypeScript, when read, then it equals the example source
+ok 18 - Given the documented TypeScript, when read, then it equals the example source
+  ---
+  duration_ms: 1.056235
+  type: 'test'
+  ...
+# Subtest: Given the guide, when inspected, then every function and required section exists
+ok 19 - Given the guide, when inspected, then every function and required section exists
+  ---
+  duration_ms: 4.213539
+  type: 'test'
+  ...
+# Subtest: Given part three, when exports are inspected, then all 25 bindings exist
+ok 20 - Given part three, when exports are inspected, then all 25 bindings exist
+  ---
+  duration_ms: 2.571676
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per function, when dispatched, then wrapper bits and shapes match
+ok 21 - Given two valid inputs per function, when dispatched, then wrapper bits and shapes match
+  ---
+  duration_ms: 51.615415
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when dispatched, then Excel errors match
+ok 22 - Given invalid inputs in each module, when dispatched, then Excel errors match
+  ---
+  duration_ms: 2.922482
+  type: 'test'
+  ...
+# Subtest: Given part two, when exports are inspected, then all 26 bindings exist
+ok 23 - Given part two, when exports are inspected, then all 26 bindings exist
+  ---
+  duration_ms: 2.2656
+  type: 'test'
+  ...
+# Subtest: Given native results, when every bound fixture runs, then bits or Excel errors match
+ok 24 - Given native results, when every bound fixture runs, then bits or Excel errors match
+  ---
+  duration_ms: 1210.566785
+  type: 'test'
+  ...
+# 3952 R lines replayed; every wrapper member bound
+# Subtest: Given a missing custom function, when coverage runs, then the member is named
+ok 25 - Given a missing custom function, when coverage runs, then the member is named
+  ---
+  duration_ms: 3.481798
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4888.670623
+
+== Excel: add-in build
+Excel steps: 27 s
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-algebras v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work)
