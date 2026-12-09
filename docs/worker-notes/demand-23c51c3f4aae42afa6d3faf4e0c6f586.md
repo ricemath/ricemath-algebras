@@ -1,3 +1,0 @@
-- Goal: make tests/readme_for_users.rs pass (gate exit 0) by fixing README.md factory-progress block per packet.
-- Plan: read README.md and the failing test, fix only README.md, run cargo test --test readme_for_users, commit.
-- Found conflict: README block (required by packet, placed after heading) contains 'factory-progress'/'Factory progress' and puts a line before the description; tests/readme_for_users.rs forbids the first and requires the description first. Fixing needs a test edit or dropping the block, both owner decisions. Stopping with NEEDS_OWNER.
