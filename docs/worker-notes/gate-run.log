@@ -1594,3 +1594,13 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathalgebras/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-117131-500395cd812a46339a1f544f134d4a7e/demand-79d0324fc1124bddafd3bc2dbe59305d-20261208-220449/work/target/wheels/pyrmathalgebras-0.1.1-cp311-abi3-linux_x86_64.whl
+...........                                                              [100%]
+11 passed in 1.81s
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
