@@ -1,0 +1,2 @@
+- Plan: fix .github/workflows/npm.yml (tag-only real publish in environment npm, dry-run on manual), add tools/check_npm_workflow.py with --self-test, call it from tools/gate.sh, run actionlint, run gate.
+- Read npm.yml, gate.sh, AGENTS.md first.
