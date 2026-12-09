@@ -1585,4 +1585,12 @@ All checks passed!
 ........................................................................ [ 92%]
 ........................................................................ [ 94%]
 ........................................................................ [ 96%]
-....................................................................
+........................................................................ [ 99%]
+.........ss.....................                                         [100%]
+3342 passed, 2 skipped in 37.29s
+
+== Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
