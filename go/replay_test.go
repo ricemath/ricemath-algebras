@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
+	"ricemath.com/algebras/internal/fixture"
 )
 
 // Parsing helpers panic on malformed fields, matching the Rust harness.
@@ -91,11 +91,11 @@ type replayReporter interface {
 // replay checks errors by kind and input name, O by equality or k*eps*scale,
 // and X by equality or that bound plus |X-O|. It reports every failed row once.
 func replay[T int64 | float32 | float64, R any](t replayReporter, file, name string, epsilon float64, args func(string) [][]T, f func(*Signature, [][]T) ([]R, error), check func([]R, func(string) string, float64, *report) bool) report {
-	table := must(fixture.Read("../tests/fixtures/" + file))
-	if _, guard := t.(*replayCapture); epsilon != 0 && !guard {
+	table := must(fixture.Read(replayPath(t, file)))
+	if _, guard := t.(*replayCapture); epsilon != 0 && !guard && (repoPresent(freshRel) || repoStrict()) {
 		// Fresh oracle points (route O from tools/sverif/fresh_points.py) go through the same
 		// call; they are checked in a separate pass so the fixture row counts stay unchanged.
-		replayRows(t, "fresh_points.tsv", name, epsilon, withFresh(table, epsilon == eps[float32]()), args, f, check, false)
+		replayRows(t, "fresh_points.tsv", name, epsilon, withFresh(t, table, epsilon == eps[float32]()), args, f, check, false)
 	}
 	return replayRows(t, file, name, epsilon, table, args, f, check, true)
 }
@@ -131,8 +131,8 @@ func replayRows[T int64 | float32 | float64, R any](t replayReporter, file, name
 
 // withFresh appends the fresh-point rows of one float type, rebuilt in the narrow layout of
 // the fixture tables: the argument columns a..j are joined with '|'. Rows are filtered by type.
-func withFresh(base *fixture.Table, f32 bool) *fixture.Table {
-	fresh := must(fixture.Read("../tests/sverif/generated/fresh_points.tsv"))
+func withFresh(t replayReporter, base *fixture.Table, f32 bool) *fixture.Table {
+	fresh := must(fixture.Read(replayPath(t, "repo:"+freshRel)))
 	kind, c := "f64", fresh.Col
 	if f32 {
 		kind = "f32"
@@ -334,4 +334,20 @@ func parseGamma(p string) int8 {
 		panic("bad gamma: " + p)
 	}
 	return int8(v)
+}
+
+const freshRel = "tests/sverif/generated/fresh_points.tsv"
+
+// replayPath maps a table name to a path. A plain name is a copy in testdata/fixtures; the
+// prefix "repo:" marks a table of the repository outside go/ (the test skips when it is absent).
+func replayPath(t replayReporter, file string) string {
+	rel, ok := strings.CutPrefix(file, "repo:")
+	if !ok {
+		return "testdata/fixtures/" + file
+	}
+	tb, isTest := t.(*testing.T)
+	if !isTest {
+		panic("repository table in a guard run: " + file)
+	}
+	return repoPath(tb, rel)
 }

@@ -31,7 +31,7 @@ func TestLeftMulMatrixRightMulMatrixCross7Exact(t *testing.T) {
 
 func TestIsZeroDivisorPairOracleAndSearch(t *testing.T) {
 	for _, name := range []string{"two_term_zero_divisors", "is_zero_divisor_pair"} {
-		replay(t, "../data/zero_divisors.tsv", name, 0, intArgs, func(s *Signature, a [][]int64) ([]*big.Int, error) {
+		replay(t, "repo:tests/data/zero_divisors.tsv", name, 0, intArgs, func(s *Signature, a [][]int64) ([]*big.Int, error) {
 			if name == "is_zero_divisor_pair" {
 				b, e := IsZeroDivisorPair(s, a[0], a[1])
 				return flag(b), e

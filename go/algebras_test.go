@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
+	"ricemath.com/algebras/internal/fixture"
 )
 
 func TestModuleVersion(t *testing.T) {
-	manifest, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	manifest := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(manifest), "version = \""+Version+"\"") {
 		t.Fatal("version differs from Rust")
 	}
@@ -25,7 +22,7 @@ func TestModuleVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-algebras-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/algebras\n\ngo 1.24\n" {
 		t.Fatal("unexpected module declaration")
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -71,7 +68,7 @@ func TestFixtureTables(t *testing.T) {
 		{"values.tsv", 982, "function case sig args error o scale k x"},
 		{"values_f32.tsv", 971, "function case sig args error o scale k x"},
 	} {
-		table, err := fixture.Read("../tests/fixtures/" + tc.file)
+		table, err := fixture.Read("testdata/fixtures/" + tc.file)
 		if err != nil {
 			t.Fatal(err)
 		}
