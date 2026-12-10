@@ -231,11 +231,17 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+# In the repository a missing repository file is a fault, not a skip.
+export RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 (cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  src="tests/fixtures/$(basename "$copy")"
+  cmp -s "$copy" "$src" || fail "$copy differs from $src"
+done
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
@@ -252,6 +258,15 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+step "Go: the module alone (a copy of go/ outside the repository)"
+if command -v go >/dev/null 2>&1; then
+  tmp=$(mktemp -d)
+  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
+    && test "$(go list -m)" = ricemath.com/algebras \
+    && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+  rm -rf "$tmp"
+fi
 
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(

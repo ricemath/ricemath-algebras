@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-algebras-rust/go
+module ricemath.com/algebras
 
 go 1.24

@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -55,7 +53,7 @@ func dualReplay[T float32 | float64](t *testing.T) {
 
 func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	t.Helper()
-	rows := strings.Split(strings.TrimSpace(string(must(os.ReadFile(filepath.Clean(file))))), "\n")
+	rows := strings.Split(strings.TrimSpace(string(must(repoFile(t, file), error(nil)))), "\n")
 	wantRows, wantErrors := []int{31, 31, 31, 28, 31, 28, 28}, []int{10, 10, 4, 10, 10, 4, 7}
 	for i, f := range dualFunctions[T]()[9:] {
 		count, errors := 0, 0
@@ -164,8 +162,8 @@ func dualInvalidInputs[T float32 | float64](t *testing.T) {
 }
 
 func TestDualCosSinSinhCoshTanhSqrtPowfAsinAcosAsinhAcoshAtanAtanhExpM1Ln1p(t *testing.T) {
-	dualInverseReplay[float64](t, "../tests/data/dual_inverse.tsv")
-	dualInverseReplay[float32](t, "../tests/data/dual_inverse_f32.tsv")
+	dualInverseReplay[float64](t, "tests/data/dual_inverse.tsv")
+	dualInverseReplay[float32](t, "tests/data/dual_inverse_f32.tsv")
 	t.Run("rows/f64", dualReplay[float64])
 	t.Run("rows/f32", dualReplay[float32])
 	t.Run("properties/f64", dualProperties[float64])

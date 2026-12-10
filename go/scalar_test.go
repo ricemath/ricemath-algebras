@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
+	"ricemath.com/algebras/internal/fixture"
 )
 
 func TestScalarCheckedOperations(t *testing.T) {
@@ -135,7 +135,7 @@ func scalarProduct[T int64 | float32 | float64](t *testing.T, args string) (T, e
 func scalarReplay[T int64 | float32 | float64](t *testing.T, file string, eps float64) {
 	t.Helper()
 	// Scalar has no standalone rows; replay real products through the checked operation.
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	scalarRequire(t, err == nil, err)
 	count := 0
 	for _, row := range table.Rows {

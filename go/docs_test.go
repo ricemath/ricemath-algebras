@@ -77,7 +77,7 @@ func docsExampleMismatch(doc, source string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(must(repoFile(t, "docs/go.md"), error(nil)))
 	source := string(must(os.ReadFile("example_test.go")))
 	if err := docsExampleMismatch(doc, source); err != nil {
 		t.Fatal(err)
@@ -94,7 +94,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(must(repoFile(t, "docs/go.md"), error(nil)))
 	files := must(filepath.Glob("*.go"))
 	count := 0
 	for _, file := range files {
