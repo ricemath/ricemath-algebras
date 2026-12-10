@@ -2,6 +2,7 @@ package algebras
 
 import (
 	"fmt"
+	"io/fs"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -120,7 +121,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func docsGoFile(t *testing.T, name string) string {
 	t.Helper()
-	return string(must(os.ReadFile(name)))
+	return string(must(fs.ReadFile(os.DirFS("."), name)))
 }
 
 func TestDocsReadmeSections(t *testing.T) {
