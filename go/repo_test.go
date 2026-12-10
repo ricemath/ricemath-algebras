@@ -82,3 +82,9 @@ func TestRepoHelpersSkipOrFail(t *testing.T) {
 		t.Skip("go/ is not in a clone of the repository")
 	}
 }
+
+func TestRepoDirOpens(t *testing.T) {
+	if _, err := fs.Stat(repoDir(t, "go"), "go.mod"); err != nil {
+		t.Fatal(err)
+	}
+}
