@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
+	"ricemath.com/algebras/internal/fixture"
 )
 
 func bracketCall[T int64 | float32 | float64](name string, s *Signature, a [][]T) ([]T, error) {
@@ -22,7 +22,7 @@ func bracketCall[T int64 | float32 | float64](name string, s *Signature, a [][]T
 
 func TestCommutatorAssociatorMoufangExactRowsReplay(t *testing.T) {
 	for i, name := range []string{"commutator", "associator", "moufang_left", "moufang_right", "moufang_middle"} {
-		file := map[bool]string{false: "exact.tsv", true: "../data/moufang.tsv"}[i >= 2]
+		file := map[bool]string{false: "exact.tsv", true: "repo:data/moufang.tsv"}[i >= 2]
 		r := replay(t, file, name, 0, intArgs, func(s *Signature, a [][]int64) ([]*big.Int, error) {
 			y, e := bracketCall(name, s, a)
 			return wide(y), e
@@ -173,7 +173,7 @@ func moufangTriple[T int64 | float32 | float64](state *uint64, n int, conv func(
 
 // The independent oracle supplies the classification until the properties API is ported.
 func moufangSignatures(alternative bool) []*Signature {
-	table := must(fixture.Read("../tests/fixtures/exact.tsv"))
+	table := must(fixture.Read("testdata/fixtures/exact.tsv"))
 	signatures := make([]*Signature, 0, 121)
 	for _, row := range table.Rows {
 		if row[table.Col("function")] == "is_alternative" && row[table.Col("error")] == "-" && row[table.Col("o")] == map[bool]string{false: "0", true: "1"}[alternative] {

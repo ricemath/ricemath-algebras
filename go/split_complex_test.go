@@ -42,7 +42,7 @@ func splitReplay[T float32 | float64](t *testing.T) {
 		file = "split_functions_f32.tsv"
 	}
 	for _, f := range splitFunctions[T]()[4:] {
-		r := replay(t, "../data/"+file, f.name, eps[T](), floatArgs[T], func(_ *Signature, a [][]T) ([]T, error) {
+		r := replay(t, "repo:data/"+file, f.name, eps[T](), floatArgs[T], func(_ *Signature, a [][]T) ([]T, error) {
 			z := [2]T(a[0])
 			y, e := f.call(z)
 			if e == nil {

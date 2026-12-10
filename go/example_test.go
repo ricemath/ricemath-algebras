@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	algebras "github.com/ricemath/ricemath-algebras-rust/go"
+	algebras "ricemath.com/algebras"
 )
 
 // ExampleBasisProduct uses exact.tsv, real_e0_e0.

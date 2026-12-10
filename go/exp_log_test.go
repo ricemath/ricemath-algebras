@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-algebras-rust/go/internal/fixture"
+	"ricemath.com/algebras/internal/fixture"
 )
 
 func elementFixtures[T float32 | float64](t *testing.T, file string) {
@@ -26,7 +26,7 @@ func elementFixtures[T float32 | float64](t *testing.T, file string) {
 		}
 		scalarRequire(t, [2]int{r.Rows, r.ErrorRows} == counts[name], name)
 	}
-	table := must(fixture.Read("../tests/data/" + file))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+file)))
 	r := report{}
 	for _, row := range table.Rows {
 		r.Rows++
