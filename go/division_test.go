@@ -22,7 +22,7 @@ func bracketCall[T int64 | float32 | float64](name string, s *Signature, a [][]T
 
 func TestCommutatorAssociatorMoufangExactRowsReplay(t *testing.T) {
 	for i, name := range []string{"commutator", "associator", "moufang_left", "moufang_right", "moufang_middle"} {
-		file := map[bool]string{false: "exact.tsv", true: "repo:data/moufang.tsv"}[i >= 2]
+		file := map[bool]string{false: "exact.tsv", true: "repo:tests/data/moufang.tsv"}[i >= 2]
 		r := replay(t, file, name, 0, intArgs, func(s *Signature, a [][]int64) ([]*big.Int, error) {
 			y, e := bracketCall(name, s, a)
 			return wide(y), e
