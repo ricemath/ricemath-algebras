@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -115,5 +116,106 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 	if count != 55 {
 		t.Fatalf("expected the 55 ports checked by TestEveryRustFunctionHasAGoFunction; found %d", count)
+	}
+}
+
+func docsGoFile(t *testing.T, name string) string {
+	t.Helper()
+	return string(must(fs.ReadFile(os.DirFS("."), name)))
+}
+
+func TestDocsReadmeSections(t *testing.T) {
+	doc := docsGoFile(t, "README.md")
+	last := -1
+	for _, heading := range []string{"# algebras\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n"} {
+		at := strings.Index(doc, heading)
+		scalarRequire(t, at > last, "missing or misplaced section "+strings.TrimSpace(heading))
+		last = at
+	}
+	badge := "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/algebras.svg)](https://pkg.go.dev/ricemath.com/algebras)"
+	scalarRequire(t, strings.Contains(doc, badge), "missing badge")
+}
+
+// docsReadmeMismatch compares the README example with the first marked example.
+func docsReadmeMismatch(doc, source string) error {
+	code, output := docsExampleParts(source)
+	blocks, printed := docsBlocks(doc, "go"), docsBlocks(doc, "text")
+	if len(blocks) == 0 || len(printed) == 0 {
+		return fmt.Errorf("missing go or text block")
+	}
+	var body []string
+	inImport := false
+	for _, line := range strings.Split(blocks[0], "\n") {
+		switch {
+		case inImport:
+			inImport = line != ")"
+		case strings.HasPrefix(line, "package "), strings.HasPrefix(line, "func main()"), line == "}", line == "":
+		case strings.HasPrefix(line, "import ("):
+			inImport = true
+		case strings.HasPrefix(line, "import "):
+		default:
+			body = append(body, strings.TrimPrefix(line, "\t"))
+		}
+	}
+	if strings.Join(body, "\n") != code[0] {
+		return fmt.Errorf("README example differs from the first marked example:\n%s", strings.Join(body, "\n"))
+	}
+	if printed[0] != output[0] {
+		actual, expected := strings.Split(printed[0], "\n"), strings.Split(output[0], "\n")
+		line := 0
+		for line < min(len(actual), len(expected)) && actual[line] == expected[line] {
+			line++
+		}
+		return fmt.Errorf("README output line %d differs: got %q; want %q", line+1, printed[0], output[0])
+	}
+	return nil
+}
+
+func TestDocsReadmeHoldsTheExample(t *testing.T) {
+	doc, source := docsGoFile(t, "README.md"), docsGoFile(t, "example_test.go")
+	if err := docsReadmeMismatch(doc, source); err != nil {
+		t.Fatal(err)
+	}
+	_, output := docsExampleParts(source)
+	changed := strings.Replace(doc, output[0], "changed output", 1)
+	if err := docsReadmeMismatch(changed, source); err == nil || !strings.Contains(err.Error(), "output line 1") {
+		t.Fatalf("changed output must report line 1: %v", err)
+	}
+}
+
+func TestDocsLinksAreRelativeOrHTTPS(t *testing.T) {
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		text := docsGoFile(t, name)
+		for _, part := range strings.Split(text, "](")[1:] {
+			target, _, _ := strings.Cut(part, ")")
+			target, _, _ = strings.Cut(target, "#")
+			if strings.HasPrefix(target, "https://") || target == "" {
+				continue
+			}
+			if _, err := os.Stat(target); err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
+				t.Errorf("%s: link %q is not https or a file in go/", name, target)
+			}
+		}
+	}
+}
+
+func TestDocsChangelogTopVersion(t *testing.T) {
+	text := docsGoFile(t, "CHANGELOG.md")
+	_, after, ok := strings.Cut(text, "\n## [")
+	scalarRequire(t, ok, "no version entry")
+	version, _, _ := strings.Cut(after, "]")
+	scalarRequire(t, version == Version, "top version "+version+" differs from "+Version)
+	scalarRequire(t, strings.Contains(text, "`go/v<version>`"), "missing tag form")
+}
+
+func TestDocsNoReplaceLine(t *testing.T) {
+	module := "ricemath.com/" + "algebras"
+	old := "github.com/ricemath/ricemath-algebras" + "-rust/go"
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md", "CHANGELOG.md", "go.mod", "doc.go"} {
+		text := docsGoFile(t, name)
+		for _, line := range strings.Split(text, "\n") {
+			scalarRequire(t, !strings.Contains(line, "replace "+module), name+": replace line")
+		}
+		scalarRequire(t, !strings.Contains(text, old), name+": old module path")
 	}
 }

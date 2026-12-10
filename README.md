@@ -215,7 +215,7 @@ The repository of this crate also contains a WebAssembly module with a JavaScrip
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (package `algebras`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go (package `algebras`, standard library only). Status: complete, not yet published. Install with `go get ricemath.com/algebras@latest`. Documentation: https://pkg.go.dev/ricemath.com/algebras and [docs/go.md](docs/go.md).
 
 ### Perl
 

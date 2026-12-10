@@ -19,15 +19,13 @@ The pure Go port covers all 55 public free functions in the current Rust API. No
 
 The module path is `ricemath.com/algebras`; its package name is `algebras`. It requires Go 1.24 or newer and uses the standard library only, with no third-party module or cgo dependency.
 
-Use a clone until the owner publishes it. In your application's `go.mod`, add:
+Install the module from the module proxy:
 
-```gomod
-require ricemath.com/algebras v0.0.0
-
-replace ricemath.com/algebras => /path/to/clone/go
+```sh
+go get ricemath.com/algebras@latest
 ```
 
-Replace `/path/to/clone/go` with the local checkout's `go/` directory. Import with `import algebras "ricemath.com/algebras"`.
+The folder `go/` has its own README with the install steps, the function table and the version rules: [go/README.md](../go/README.md). Import with `import algebras "ricemath.com/algebras"`.
 
 ## API
 
