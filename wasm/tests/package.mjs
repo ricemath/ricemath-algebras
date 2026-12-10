@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,6 +41,28 @@ test('package.json: no private key, Cargo version, files list', () => {
   }
 });
 
+// Repository fields: the npm page links must name the GitHub repository in the root Cargo.toml.
+const cargoRepository = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^repository\s*=\s*"([^"]+)"/m)[1];
+
+test('package.json: repository, homepage, bugs, keywords match the root Cargo.toml', () => {
+  assert.equal(pkg.repository.url, 'git+' + cargoRepository + '.git', 'field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository.directory, 'wasm/js', 'field repository.directory must be "wasm/js"');
+  assert.ok(typeof pkg.homepage === 'string' && pkg.homepage.startsWith(cargoRepository), 'field homepage must start with the Cargo.toml repository');
+  assert.ok(typeof pkg.bugs?.url === 'string' && pkg.bugs.url.startsWith(cargoRepository), 'field bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'), 'field keywords must include webassembly and wasm');
+  assert.equal(pkg.version, cargoVersion, 'field version must equal the root Cargo.toml version');
+});
+
+// Walks a folder and returns the paths of all files that contain the old repository name.
+const filesWithOldName = (dir, out = []) => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) filesWithOldName(p, out);
+    else if (readFileSync(p).includes('ricemath-algebras-rust')) out.push(p);
+  }
+  return out;
+};
+
 test('npm pack tarball installs; load() with and without bytes matches the fixture', async () => {
   execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { stdio: 'ignore' });
   for (const f of ['algebras.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
@@ -58,6 +80,8 @@ test('npm pack tarball installs; load() with and without bytes matches the fixtu
     const dest = join(tmp, 'node_modules', '@ricemath', 'algebras');
     mkdirSync(dest, { recursive: true });
     execFileSync('tar', ['-xzf', join(tmp, packed.filename), '-C', dest, '--strip-components=1']);
+    const stale = filesWithOldName(dest);
+    assert.deepEqual(stale, [], 'no file of the packed tarball may contain "ricemath-algebras-rust"');
     // Import by package name from a file inside the temporary folder, as a user would.
     const resolved = createRequire(join(tmp, 'index.mjs')).resolve('@ricemath/algebras');
     assert.ok(resolved.startsWith(dest), `${resolved} is in the temporary folder`);

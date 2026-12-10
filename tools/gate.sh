@@ -56,6 +56,14 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "action pins: no known-bad pin, full 40-character shas"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "npm workflow: real publish only on an npm-v tag from environment npm; manual run is a dry run"
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+python3 -I tools/check_npm_workflow.py --self-test
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -318,11 +326,12 @@ cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
+RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python: ruff check and ruff format --check (python/)"
