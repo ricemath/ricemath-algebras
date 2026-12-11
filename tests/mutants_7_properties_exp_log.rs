@@ -47,14 +47,15 @@ fn zero_divisor_terms_are_signed_unit_cancellations() {
         assert!(count > 0 || sig == Signature::SPLIT_COMPLEX);
         for e in out.iter().take(count.min(out.len())) {
             let n = sig.dim();
-            let [i, j, s, k, l, t] = e.map(|v| i64::from(v));
-            let (i, j, k, l) = (i as usize, j as usize, k as usize, l as usize);
+            let [i, j, s, k, l, t] = e.map(|v| usize::from(v.unsigned_abs()));
+            let sign = |v: i8| if v < 0 { -1.0_f64 } else { 1.0 };
             let mut a = vec![0.0_f64; n];
             let mut b = vec![0.0_f64; n];
             a[i] = 1.0;
-            a[j] = s as f64;
+            a[j] = sign(e[2]);
             b[k] = 1.0;
-            b[l] = t as f64;
+            b[l] = sign(e[5]);
+            let _ = (s, t);
             let mut p = vec![0.0_f64; n];
             mul(&sig, &a, &b, &mut p).unwrap();
             assert!(p.iter().all(|v| *v == 0.0));
