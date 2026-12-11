@@ -37,7 +37,11 @@ fn asinh_of_a_zero_real_part_keeps_the_zero() {
 fn zero_divisor_terms_are_signed_unit_cancellations() {
     // Given split-complex and sedenion signatures, when two_term_zero_divisors runs, then each entry
     // multiplies to the zero element, so the cancellation test accepts only true cancellations.
-    for sig in [Signature::SPLIT_COMPLEX, Signature::SPLIT_QUATERNION, Signature::SEDENION] {
+    for sig in [
+        Signature::SPLIT_COMPLEX,
+        Signature::SPLIT_QUATERNION,
+        Signature::SEDENION,
+    ] {
         let mut out = vec![[0_i8; 6]; 4096];
         let count = two_term_zero_divisors(&sig, &mut out);
         assert!(count > 0 || sig == Signature::SPLIT_COMPLEX);
