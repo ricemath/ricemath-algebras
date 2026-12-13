@@ -19,9 +19,16 @@ fn readme_starts_with_crate_name_and_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-algebras"));
     assert_eq!(lines.next(), Some(""));
-    let description = lines.next().unwrap_or("");
-    assert!(!description.is_empty() && !description.starts_with('#'));
-    assert!(description.contains("calculates"));
+    assert_eq!(lines.next(), Some(""));
+    let languages = lines.next().unwrap_or("");
+    assert!(languages.starts_with("**Languages:**"));
+    assert_eq!(lines.next(), Some(""));
+    let heading = README.find("\n## Install").expect("## Install");
+    let description = README[..heading]
+        .lines()
+        .skip(4)
+        .find(|line| !line.is_empty());
+    assert!(description.is_some_and(|text| !text.starts_with('#') && text.contains("arithmetic")));
 }
 
 #[test]

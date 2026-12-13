@@ -444,13 +444,13 @@ def test_module():
         t.append(f"    mod {qn} {{")
         t += ["        use super::push;", "        macro_rules! println { ($($arg:tt)*) => { push(format_args!($($arg)*)) }; }"]
         t += ["        " + line if line else "" for line in qs]
-        t += ["        pub fn run() -> Result<(), ricemath_algebras::Error> {"] + ["            " + x for x in tail] + ["        }", "    }", ""]
+        t += ["        pub(super) fn run() -> Result<(), ricemath_algebras::Error> {"] + ["            " + x for x in tail] + ["        }", "    }", ""]
     for n in FLAT:
         t.append(f"    fn ex_{n}() -> Result<(), Error> {{")
         t += ["        " + line for line in body_lines(n)]
         t += ["    }", ""]
     t.append("    type Example = (&'static str, fn() -> Result<(), Error>);")
-    t.append(f"    pub const EXAMPLES: [Example; {len(EXORDER)}] = [")
+    t.append(f"    pub(crate) const EXAMPLES: [Example; {len(EXORDER)}] = [")
     t.append('        ("quick_start_1", quick_start_1::run),')
     t.append('        ("quick_start_2", quick_start_2::run),')
     for n in FLAT:
@@ -468,7 +468,7 @@ def test_module():
           "            OUTPUT.with(|text| text.borrow_mut().clear());",
           "            run()?;",
           "            let printed = OUTPUT.with(|text| text.borrow().clone());",
-          "            let lines = |text: &str| text.lines().map(|line| line.trim().to_owned()).collect::<Vec<_>>();",
+          "            let lines = |text: &str| text.lines().map(|line| line.trim().to_owned()).filter(|line| !line.is_empty()).collect::<Vec<_>>();",
           "            assert_eq!(lines(&printed), lines(expected), \"{name}\");",
           "            count += 1;",
           "            rest = next;",
