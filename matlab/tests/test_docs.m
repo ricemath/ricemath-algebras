@@ -37,7 +37,7 @@ end
 %!test
 %! % Given the document, its matlab block equals the script.
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
-%! block = fenced_block(doc, 'matlab', '## Example');
+%! block = fenced_block(doc, 'matlab', '## Quick start');
 %! script = strsplit(strtrim(fileread(fullfile(pwd(), 'matlab', 'examples', 'example.m'))), "\n");
 %! check_lines(block, script, 'script');
 
