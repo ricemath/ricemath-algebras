@@ -154,6 +154,12 @@ matters.
 - **Commutative**: the order of a product does not matter.
 - **Associative**: the grouping of a product does not matter.
 - **Rapidity**: the size of a boost. It has no unit and is not an ordinary angle.
+- **Finite**: a number that is neither NaN nor infinity.
+- **Derivative**: the rate at which a function changes when its input changes.
+- **Vector part**: all coefficients after the real coefficient.
+- **Null vector**: a vector part whose quadratic norm is zero.
+- **Hyperbolic vector**: a vector part whose quadratic norm is negative.
+- **Moufang identity**: a rule for regrouping products with one repeated element.
 - **`InvalidInput`**: the error for a wrong input, such as a wrong length or NaN.
 - **`NoValue`**: the error when no finite answer exists.
 
@@ -224,6 +230,78 @@ Each call below includes its module name.
 | [`split_quaternion_to_matrix`](#split_quaternion_to_matrix) | q = `[r,e,h,m]` (four coefficients) | Row-major `[r+m, e+h, h-e, r-m]` |
 | [`split_quaternion_from_matrix`](#split_quaternion_from_matrix) | m (four row-major entries) | Four split-quaternion coefficients; float type required |
 | [`split_quaternion_kind`](#split_quaternion_kind) | q (four coefficients) | `1` elliptic, `0` parabolic, `-1` hyperbolic, from vector norm sign |
+
+### `Signature`
+
+**In plain words:** Gets the class that selects an algebra. Use its constructors to choose the number of parts and their multiplication rules.
+
+**Call:** `Math::RiceMath::Algebras::Signature()`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| none | none | none | No arguments | Use constructors after this call |
+
+**Result:** The class name `Math::RiceMath::Algebras::Signature`, as a string. It has no unit. Use
+`->QUATERNION` or `->new(\@gammas)` on this class to make a signature object.
+
+**Errors:** None for this call. The constructor methods of Signature can throw `InvalidInput`;
+correct the level count or gamma list.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+say $sig->dim;
+```
+
+```text
+4
+```
+
+**Method:** Returns the signature class name.
+
+### `scalar_type`
+
+**In plain words:** Selects checked integer arithmetic or floating-point arithmetic.
+
+**Call:** `Math::RiceMath::Algebras::scalar_type($kind)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| kind | string | none | Arithmetic type | i64, f32 or f64 |
+
+**Result:** A `Math::RiceMath::Algebras::Scalar` object. Its kind is i64, f32 or f64.
+Its zero and one fields hold the additive and multiplicative identities for that type.
+Read them with `->zero` and `->one`. These fields have no unit.
+
+**Errors:** `InvalidInput` names `kind` for an unknown type. Use i64, f32 or f64.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $type = Math::RiceMath::Algebras::scalar_type('f32');
+say $type->kind;
+```
+
+```text
+f32
+```
+
+**Method:** Selects the arithmetic rules for the named type.
 
 ### `invalid`
 
@@ -329,77 +407,6 @@ say Math::RiceMath::Algebras::fit(42);
 ```
 
 **Method:** Tests whether the value is defined.
-
-### `scalar_type`
-
-**In plain words:** Selects checked integer arithmetic or floating-point arithmetic.
-
-**Call:** `Math::RiceMath::Algebras::scalar_type($kind)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| kind | string | none | Arithmetic type | i64, f32 or f64 |
-
-**Result:** A `Math::RiceMath::Algebras::Scalar` object. Its kind is i64, f32 or f64. It has no
-unit.
-
-**Errors:** `InvalidInput` names `kind` for an unknown type. Use i64, f32 or f64.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $type = Math::RiceMath::Algebras::scalar_type('f32');
-say $type->kind;
-```
-
-```text
-f32
-```
-
-**Method:** Selects the arithmetic rules for the named type.
-
-### `Signature`
-
-**In plain words:** Gets the class that selects an algebra. Use its constructors to choose the number of parts and their multiplication rules.
-
-**Call:** `Math::RiceMath::Algebras::Signature()`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| none | none | none | No arguments | Use constructors after this call |
-
-**Result:** The class name `Math::RiceMath::Algebras::Signature`, as a string. It has no unit. Use
-`->QUATERNION` or `->new(\@gammas)` on this class to make a signature object.
-
-**Errors:** None for this call. The constructor methods of Signature can throw `InvalidInput`;
-correct the level count or gamma list.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-say $sig->dim;
-```
-
-```text
-4
-```
-
-**Method:** Returns the signature class name.
 
 ### `basis_product`
 
@@ -951,6 +958,335 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 ```
 
 **Method:** Subtracts (z (x y)) z from (z x) (y z).
+
+For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
+Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
+
+### `exp`
+
+**In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
+
+**Call:** `Math::RiceMath::Algebras::exp($sig, $a, $out, $t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
+| out | array reference | none | Room for the result | At least sig->dim slots |
+| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
+
+**Result:** Writes element exponential. It returns no value. It writes numbers with no unit to out.
+Extra slots stay intact.
+
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+my @out = (0) x 4;
+Math::RiceMath::Algebras::exp($sig, [1, 0.5, 0, 0], \@out);
+my $result = \@out;
+say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
+```
+
+```text
+[2.38552, 1.30321, 0, 0]
+```
+
+**Method:** Splits the element into its real and other parts and uses the series of each part.
+
+For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
+Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
+
+### `ln`
+
+**In plain words:** Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
+
+**Call:** `Math::RiceMath::Algebras::ln($sig, $a, $out, $t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients; in the logarithm domain (see Errors) |
+| out | array reference | none | Room for the result | At least sig->dim slots |
+| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
+
+**Result:** Writes principal logarithm in its real domain. It returns no value. It writes numbers
+with no unit to out. Extra slots stay intact.
+
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a
+hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be
+positive. Choose an element in this domain, even for powf with p = 0.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+my @out = (0) x 4;
+Math::RiceMath::Algebras::ln($sig, [1, 0.5, 0, 0], \@out);
+my $result = \@out;
+say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
+```
+
+```text
+[0.111572, 0.463648, 0, 0]
+```
+
+**Method:** Splits the element into its real and other parts and uses the log of the size and the
+angle.
+
+For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
+Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
+
+### `powf`
+
+**In plain words:** Raises an element to a real power, such as 0.5 for a square root. You need it for smooth steps between two rotations.
+
+**Call:** `Math::RiceMath::Algebras::powf($sig, $a, $p, $out, $t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients; in the logarithm domain (see Errors) |
+| p | number | none | Real exponent | Finite |
+| out | array reference | none | Room for the result | At least sig->dim slots |
+| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
+
+**Result:** Writes `exp(p ln(a))`, with logarithm domain even at `p=0`. It returns no value. It
+writes numbers with no unit to out. Extra slots stay intact.
+
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a
+hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be
+positive. Choose an element in this domain, even for powf with p = 0. `InvalidInput`: use a finite
+exponent p.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+my @out = (0) x 4;
+Math::RiceMath::Algebras::powf($sig, [4, 0, 0, 0], 0.5, \@out);
+my $result = \@out;
+say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
+```
+
+```text
+[2, 0, 0, 0]
+```
+
+**Method:** Computes `exp(p * ln(a))`.
+
+For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
+Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
+
+### `sin`
+
+**In plain words:** Gives the sine of an element.
+
+**Call:** `Math::RiceMath::Algebras::sin($sig, $a, $out, $t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| a | array reference | radians | Element, real part first | Exactly sig->dim finite coefficients |
+| out | array reference | none | Room for the result | At least sig->dim slots |
+| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
+
+**Result:** Writes element sine. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
+
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+my @out = (0) x 4;
+Math::RiceMath::Algebras::sin($sig, [1, 0.5, 0, 0], \@out);
+my $result = \@out;
+say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
+```
+
+```text
+[0.948865, 0.281549, 0, 0]
+```
+
+**Method:** Splits the real and vector parts and applies the sine addition formula.
+
+For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
+Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
+
+### `cos`
+
+**In plain words:** Gives the cosine of an element.
+
+**Call:** `Math::RiceMath::Algebras::cos($sig, $a, $out, $t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| a | array reference | radians | Element, real part first | Exactly sig->dim finite coefficients |
+| out | array reference | none | Room for the result | At least sig->dim slots |
+| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
+
+**Result:** Writes element cosine. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
+
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+my @out = (0) x 4;
+Math::RiceMath::Algebras::cos($sig, [1, 0.5, 0, 0], \@out);
+my $result = \@out;
+say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
+```
+
+```text
+[0.609259, -0.438487, 0, 0]
+```
+
+**Method:** Splits the real and vector parts and applies the cosine addition formula.
+
+For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
+Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
+
+### `sinh`
+
+**In plain words:** Gives the hyperbolic sine of an element.
+
+**Call:** `Math::RiceMath::Algebras::sinh($sig, $a, $out, $t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
+| out | array reference | none | Room for the result | At least sig->dim slots |
+| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
+
+**Result:** Writes element hyperbolic sine. It returns no value. It writes numbers with no unit to
+out. Extra slots stay intact.
+
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+my @out = (0) x 4;
+Math::RiceMath::Algebras::sinh($sig, [1, 0.5, 0, 0], \@out);
+my $result = \@out;
+say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
+```
+
+```text
+[1.03134, 0.739792, 0, 0]
+```
+
+**Method:** Splits the real and vector parts and applies the hyperbolic sine addition formula.
+
+For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
+Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
+
+### `cosh`
+
+**In plain words:** Gives the hyperbolic cosine of an element.
+
+**Call:** `Math::RiceMath::Algebras::cosh($sig, $a, $out, $t)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
+| out | array reference | none | Room for the result | At least sig->dim slots |
+| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
+
+**Result:** Writes element hyperbolic cosine. It returns no value. It writes numbers with no unit to
+out. Extra slots stay intact.
+
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
+my @out = (0) x 4;
+Math::RiceMath::Algebras::cosh($sig, [1, 0.5, 0, 0], \@out);
+my $result = \@out;
+say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
+```
+
+```text
+[1.35418, 0.563421, 0, 0]
+```
+
+**Method:** Splits the real and vector parts and applies the hyperbolic cosine addition formula.
 
 For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
 Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
@@ -1576,335 +1912,6 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
 mode.
-### `exp`
-
-**In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
-
-**Call:** `Math::RiceMath::Algebras::exp($sig, $a, $out, $t)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
-| out | array reference | none | Room for the result | At least sig->dim slots |
-| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
-
-**Result:** Writes element exponential. It returns no value. It writes numbers with no unit to out.
-Extra slots stay intact.
-
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
-enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
-or another number type.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-my @out = (0) x 4;
-Math::RiceMath::Algebras::exp($sig, [1, 0.5, 0, 0], \@out);
-my $result = \@out;
-say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
-```
-
-```text
-[2.38552, 1.30321, 0, 0]
-```
-
-**Method:** Splits the element into its real and other parts and uses the series of each part.
-
-For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
-Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
-
-### `ln`
-
-**In plain words:** Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
-
-**Call:** `Math::RiceMath::Algebras::ln($sig, $a, $out, $t)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients; in the logarithm domain (see Errors) |
-| out | array reference | none | Room for the result | At least sig->dim slots |
-| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
-
-**Result:** Writes principal logarithm in its real domain. It returns no value. It writes numbers
-with no unit to out. Extra slots stay intact.
-
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
-enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
-or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a
-hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be
-positive. Choose an element in this domain, even for powf with p = 0.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-my @out = (0) x 4;
-Math::RiceMath::Algebras::ln($sig, [1, 0.5, 0, 0], \@out);
-my $result = \@out;
-say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
-```
-
-```text
-[0.111572, 0.463648, 0, 0]
-```
-
-**Method:** Splits the element into its real and other parts and uses the log of the size and the
-angle.
-
-For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
-Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
-
-### `powf`
-
-**In plain words:** Raises an element to a real power, such as 0.5 for a square root. You need it for smooth steps between two rotations.
-
-**Call:** `Math::RiceMath::Algebras::powf($sig, $a, $p, $out, $t)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients; in the logarithm domain (see Errors) |
-| p | number | none | Real exponent | Finite |
-| out | array reference | none | Room for the result | At least sig->dim slots |
-| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
-
-**Result:** Writes `exp(p ln(a))`, with logarithm domain even at `p=0`. It returns no value. It
-writes numbers with no unit to out. Extra slots stay intact.
-
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
-enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
-or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a
-hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be
-positive. Choose an element in this domain, even for powf with p = 0. `InvalidInput`: use a finite
-exponent p.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-my @out = (0) x 4;
-Math::RiceMath::Algebras::powf($sig, [4, 0, 0, 0], 0.5, \@out);
-my $result = \@out;
-say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
-```
-
-```text
-[2, 0, 0, 0]
-```
-
-**Method:** Computes `exp(p * ln(a))`.
-
-For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
-Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
-
-### `sin`
-
-**In plain words:** Gives the sine of an element.
-
-**Call:** `Math::RiceMath::Algebras::sin($sig, $a, $out, $t)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | radians | Element, real part first | Exactly sig->dim finite coefficients |
-| out | array reference | none | Room for the result | At least sig->dim slots |
-| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
-
-**Result:** Writes element sine. It returns no value. It writes numbers with no unit to out. Extra
-slots stay intact.
-
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
-enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
-or another number type.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-my @out = (0) x 4;
-Math::RiceMath::Algebras::sin($sig, [1, 0.5, 0, 0], \@out);
-my $result = \@out;
-say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
-```
-
-```text
-[0.948865, 0.281549, 0, 0]
-```
-
-**Method:** Splits the real and vector parts and applies the sine addition formula.
-
-For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
-Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
-
-### `cos`
-
-**In plain words:** Gives the cosine of an element.
-
-**Call:** `Math::RiceMath::Algebras::cos($sig, $a, $out, $t)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | radians | Element, real part first | Exactly sig->dim finite coefficients |
-| out | array reference | none | Room for the result | At least sig->dim slots |
-| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
-
-**Result:** Writes element cosine. It returns no value. It writes numbers with no unit to out. Extra
-slots stay intact.
-
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
-enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
-or another number type.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-my @out = (0) x 4;
-Math::RiceMath::Algebras::cos($sig, [1, 0.5, 0, 0], \@out);
-my $result = \@out;
-say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
-```
-
-```text
-[0.609259, -0.438487, 0, 0]
-```
-
-**Method:** Splits the real and vector parts and applies the cosine addition formula.
-
-For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
-Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
-
-### `sinh`
-
-**In plain words:** Gives the hyperbolic sine of an element.
-
-**Call:** `Math::RiceMath::Algebras::sinh($sig, $a, $out, $t)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
-| out | array reference | none | Room for the result | At least sig->dim slots |
-| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
-
-**Result:** Writes element hyperbolic sine. It returns no value. It writes numbers with no unit to
-out. Extra slots stay intact.
-
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
-enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
-or another number type.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-my @out = (0) x 4;
-Math::RiceMath::Algebras::sinh($sig, [1, 0.5, 0, 0], \@out);
-my $result = \@out;
-say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
-```
-
-```text
-[1.03134, 0.739792, 0, 0]
-```
-
-**Method:** Splits the real and vector parts and applies the hyperbolic sine addition formula.
-
-For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
-Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
-
-### `cosh`
-
-**In plain words:** Gives the hyperbolic cosine of an element.
-
-**Call:** `Math::RiceMath::Algebras::cosh($sig, $a, $out, $t)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
-| out | array reference | none | Room for the result | At least sig->dim slots |
-| t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
-
-**Result:** Writes element hyperbolic cosine. It returns no value. It writes numbers with no unit to
-out. Extra slots stay intact.
-
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
-enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
-or another number type.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->QUATERNION;
-my @out = (0) x 4;
-Math::RiceMath::Algebras::cosh($sig, [1, 0.5, 0, 0], \@out);
-my $result = \@out;
-say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
-```
-
-```text
-[1.35418, 0.563421, 0, 0]
-```
-
-**Method:** Splits the real and vector parts and applies the hyperbolic cosine addition formula.
-
-For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
-Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
-
 ### `left_mul_matrix`
 
 **In plain words:** Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
@@ -2039,49 +2046,6 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
 Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
 
-### `two_term_zero_divisors`
-
-**In plain words:** Finds pairs of elements with two nonzero parts whose ordered product is zero.
-
-**Call:** `Math::RiceMath::Algebras::two_term_zero_divisors($sig, $out)`.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| out | array reference | none | Room for pair records | Any capacity, including zero |
-
-**Result:** An integer count with no unit. The function writes array records `[i,j,s,k,l,t]` into
-the available out slots. Each record means `(e_i + s e_j)(e_k + t e_l) = 0`. Indices satisfy i < j
-and k < l. Signs s and t are +1 or -1. The count includes records that do not fit in out. Unused
-slots stay intact.
-
-**Errors:** None for valid arguments of the stated types.
-
-**Example:**
-
-```perl
-use 5.020;
-use strict;
-use warnings;
-use Math::RiceMath::Algebras ();
-
-my $sig = Math::RiceMath::Algebras::Signature()->SPLIT_COMPLEX;
-my @pairs = (undef) x 1;
-say Math::RiceMath::Algebras::two_term_zero_divisors($sig, \@pairs);
-say join q{, }, @{$pairs[0]};
-```
-
-```text
-2
-0, 1, 1, 0, 1, -1
-```
-
-**Method:** Tests all ordered pairs of two-term elements with coefficients +1 or -1.
-
-Records are ordered by i, j, s, k, l, then t. Signs are tried as +1, then -1.
-A full search grows quickly with dimension. Start with a small signature.
 ### `is_zero_divisor_pair`
 
 **In plain words:** Tests whether two nonzero elements have a zero product in the stated order.
@@ -2125,6 +2089,49 @@ say Math::RiceMath::Algebras::is_zero_divisor_pair($sig, [1, 1], [1, -1]);
 For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
 Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
 
+### `two_term_zero_divisors`
+
+**In plain words:** Finds pairs of elements with two nonzero parts whose ordered product is zero.
+
+**Call:** `Math::RiceMath::Algebras::two_term_zero_divisors($sig, $out)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
+| out | array reference | none | Room for pair records | Any capacity, including zero |
+
+**Result:** An integer count with no unit. The function writes array records `[i,j,s,k,l,t]` into
+the available out slots. Each record means `(e_i + s e_j)(e_k + t e_l) = 0`. Indices satisfy i < j
+and k < l. Signs s and t are +1 or -1. The count includes records that do not fit in out. Unused
+slots stay intact.
+
+**Errors:** None for valid arguments of the stated types.
+
+**Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras ();
+
+my $sig = Math::RiceMath::Algebras::Signature()->SPLIT_COMPLEX;
+my @pairs = (undef) x 1;
+say Math::RiceMath::Algebras::two_term_zero_divisors($sig, \@pairs);
+say join q{, }, @{$pairs[0]};
+```
+
+```text
+2
+0, 1, 1, 0, 1, -1
+```
+
+**Method:** Tests all ordered pairs of two-term elements with coefficients +1 or -1.
+
+Records are ordered by i, j, s, k, l, then t. Signs are tried as +1, then -1.
+A full search grows quickly with dimension. Start with a small signature.
 ### `is_commutative`
 
 **In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
@@ -2777,7 +2784,8 @@ They also test product identities, inverse identities and error cases.
 The bounds account for number type, input size and cancellation.
 Passing these checks does not promise a fixed number of correct decimal digits for every input.
 
-A Perl replay compared 5,969 f64 components and 5,785 components from the f32 input table.
+A Perl replay of the two floating reference tables compared 5,969 f64 components.
+It also compared 5,785 components from the f32 input table.
 The largest scaled errors were below 1.898 for f64 and 1.176 for f32.
 The largest f64 error was in the slope from dual_tanh. The largest f32-table error was in mul.
 A scaled error is the absolute difference divided by the type epsilon and the row scale.
