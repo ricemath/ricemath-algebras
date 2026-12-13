@@ -20,3 +20,5 @@ The gate retry uses writable temporary caches. No additional repository changes 
 No new failure in the gate retry. Keeping the completed page and executable examples unchanged while the repository-wide checks run.
 Writable caches resolved the gate environment failure: staticcheck and golangci-lint pass with zero issues. The gate is now running Go race tests before the remaining bindings.
 The gate retry passed Go lint, race tests and cross builds, then tar rejected the git archive stream for the standalone Go check. A fresh archive is valid; checking the exact pipeline before another declared-gate run. No out-of-scope source changes are needed.
+Diagnosed the archive failure: the worker Git shim truncates piped archive output, while /usr/bin/git passes the exact read-only archive pipeline. The final gate will use system Git first in PATH, with writable temporary caches; repository files remain unchanged.
+Restarted the declared gate with system Git first in PATH and writable temporary caches. Stopped the redundant shim-based retry. The completed page and tests need no further edits.
