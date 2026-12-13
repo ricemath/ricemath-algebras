@@ -4,3 +4,4 @@ I will not change binding code, fixtures, or the task plan.
 I will run focused Perl checks and the declared project gate before handing in the change.
 Read the plan, shared wording, page checker, Perl exports and tests. Added documentation criteria to the existing test first; the old page lacks the required sections and linked index.
 The new documentation checks fail on the old page as expected. Preparing all 60 exported-name sections, preserving the complete example, and using live Perl execution to supply printed results.
+- 2026-12-13T23:32:30Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-5fde0c6042bc4de6bf5c5ab958236cff.md, perl/t/20-docs.t.
