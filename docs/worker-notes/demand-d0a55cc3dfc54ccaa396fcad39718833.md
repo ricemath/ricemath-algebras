@@ -8,3 +8,4 @@ The listed matrix division is the first multiplication in s*t*d, so its divisor 
 Focused regression tests pass: 5 tests including common helpers, 0.08 seconds total.
 Started the declared gate; continuing mathematical equivalence checks for the property mutations while the initial mutation run builds.
 Added private associator tests that compare all three alternative rejection predicates on standard, split and degenerate four-level signatures.
+Drafted the fifteen-row equivalence table, correcting the exact operand of matrix division and spelling out the complementary-group proof.
