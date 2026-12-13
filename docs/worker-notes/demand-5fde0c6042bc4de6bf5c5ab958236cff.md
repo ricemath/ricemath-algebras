@@ -23,3 +23,4 @@ The gate retry passed Go lint, race tests and cross builds, then tar rejected th
 Diagnosed the archive failure: the worker Git shim truncates piped archive output, while /usr/bin/git passes the exact read-only archive pipeline. The final gate will use system Git first in PATH, with writable temporary caches; repository files remain unchanged.
 Restarted the declared gate with system Git first in PATH and writable temporary caches. Stopped the redundant shim-based retry. The completed page and tests need no further edits.
 The system-Git gate run has no reported failure. Focused page checks, all 62 example programs, Perl style and the full Perl suite are already verified.
+Repository-wide gate verification continues without source changes or new failures. All task-specific tests have passed; waiting for the final GATE GREEN result.
