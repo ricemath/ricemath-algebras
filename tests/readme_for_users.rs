@@ -26,18 +26,30 @@ fn readme_starts_with_crate_name_and_description() {
 
 #[test]
 fn readme_sections_come_in_user_order() {
-    // Given the README, when finding the main headings, then Install, Example and Citations follow in order.
-    let install = heading_position("## Install").expect("## Install");
-    let example = heading_position("## Example").expect("## Example");
-    let citations = heading_position("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
+    // Given the README, when finding the main headings, then they follow the user order.
+    let languages = README.find("**Languages:**").expect("Languages line");
+    let mut previous = heading_position("## Install").expect("## Install");
+    assert!(languages < previous, "Languages line comes before Install");
+    for heading in [
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading_position(heading).unwrap_or_else(|| panic!("missing {heading}"));
+        assert!(previous < at, "{heading} is out of order");
+        previous = at;
+    }
     let command = README
         .find("cargo add ricemath-algebras")
         .expect("cargo add line");
-    assert!(install < command && command < example);
-    if let Some(languages) = heading_position("## Other languages") {
-        assert!(example < languages && languages < citations);
-    }
+    assert!(heading_position("## Install").is_some_and(|install| install < command));
+    assert!(heading_position("## Other languages").is_none());
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
 }
 
 #[test]
@@ -59,39 +71,38 @@ fn readme_has_no_repository_work_text() {
 }
 
 #[test]
-fn readme_lists_each_language_with_status_and_document() {
-    // Given the README, when reading Other languages, then each language has a header, a status and a link.
-    let start = heading_position("## Other languages").expect("## Other languages");
-    let section = &README[start..];
-    let section = section[3..]
-        .find("\n## ")
-        .map_or(section, |end| &section[..end + 3]);
-    let mut previous = 0;
-    for (header, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
+fn readme_has_release_notes_and_footer() {
+    // Given the README, when searching it, then dated release notes and the footer are present.
+    for text in [
+        "### 0.1.1 (2026-12-08)",
+        "### 0.1.0 (2026-12-07)",
+        "https://justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
     ] {
-        let at = section
-            .find(&format!("\n{header}\n"))
-            .unwrap_or_else(|| panic!("missing {header}"));
-        assert!(at >= previous, "{header} is out of order");
-        previous = at;
-        let body = &section[at + header.len() + 2..];
-        let body = body.find("\n###").map_or(body, |end| &body[..end]);
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("[{document}]({document})")),
-            "{header} has no link"
-        );
+        assert!(README.contains(text), "README lacks {text:?}");
+    }
+    assert!(!README.contains("not yet published"));
+}
+
+#[test]
+fn readme_gives_each_function_a_full_section() {
+    // Given the README, when reading each function section, then every part of the form is there.
+    let sections: Vec<_> = README.split("\n### `").skip(1).collect();
+    assert_eq!(sections.len(), 55);
+    for section in sections {
+        let name = section.split('`').next().unwrap_or("");
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(part), "{name} lacks {part}");
+        }
     }
 }

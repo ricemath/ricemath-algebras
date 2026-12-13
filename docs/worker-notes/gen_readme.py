@@ -236,10 +236,10 @@ def runner():
         out.append(f"fn ex_{n}() -> Result<(), Error> {{")
         out += ["    " + line for line in body_lines(n)]
         out.append("}")
-    out.append("mod qs1 {\n" + "\n".join(QS1) + "\n}\nmod qs2 {\n" + "\n".join(QS2) + "\n}")
+    out.append("mod qs1 {\n" + "\n".join(QS1) + "\npub fn go() { main().unwrap(); }\n}\nmod qs2 {\n" + "\n".join(QS2) + "\npub fn go() { main(); }\n}")
     out.append("fn main() {")
-    out.append('    println!("=== quick_start_1"); qs1::main().unwrap();')
-    out.append('    println!("=== quick_start_2"); qs2::main();')
+    out.append('    println!("=== quick_start_1"); qs1::go();')
+    out.append('    println!("=== quick_start_2"); qs2::go();')
     for n in FLAT:
         out.append(f'    println!("=== {n}"); ex_{n}().unwrap();')
     out.append("}")
