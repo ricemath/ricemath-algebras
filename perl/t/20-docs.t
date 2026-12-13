@@ -53,11 +53,8 @@ for my $name (@Math::RiceMath::Algebras::EXPORT_OK) {
     for my $label ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' ) {
         like( $section // q{}, qr/\*\*\Q$label\E:\*\*/xms, "$name has $label" );
     }
-    like(
-        $section // q{},
-        qr/\|\s*Name\s*\|\s*Type\s*\|\s*Unit\s*\|\s*Meaning\s*\|\s*Limits\s*\|/xms,
-        "$name has the input table"
-    );
+    ok( index( $section // q{}, q{| Name | Type | Unit | Meaning | Limits |} ) >= 0,
+        "$name has the input table" );
     like(
         $section // q{},
         qr/```perl\n.*?```\n\n```text\n/xms,
@@ -101,11 +98,8 @@ for my $heading (
     ok( $position > $previous, "$heading is present in user order" );
     $previous = $position;
 }
-like(
-    $doc,
-    qr/\A\#\ Math::RiceMath::Algebras,\ for\ Perl\n\n\*\*Languages:\*\*/xms,
-    'module title and language links start the page'
-);
+ok( index( $doc, "# Math::RiceMath::Algebras, for Perl\n\n**Languages:**" ) == 0,
+    'module title and language links start the page' );
 like( $doc, qr/<!--\ user-page\ -->\s*\z/xms, 'page checker marker ends the page' );
 while ( $doc =~ /\]\(([^)]+)\)/xmsg ) {
     like( $1, qr/\A(?:https:\/\/|\#)/xms, 'link is absolute or within the page' );
