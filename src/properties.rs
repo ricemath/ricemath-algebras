@@ -249,3 +249,48 @@ pub fn is_composition(sig: &Signature) -> bool {
     }
     true
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::associator;
+    use crate::Signature;
+
+    fn check_alternative_predicates(sig: &Signature) {
+        // Given basis associators, when either sum is changed to a difference or
+        // AND to OR, then the rejection predicate stays equal on every triple.
+        for i in 0..sig.dim() {
+            for j in 0..sig.dim() {
+                for k in 0..sig.dim() {
+                    let a = associator(sig, i, j, k);
+                    let b = associator(sig, j, i, k);
+                    let c = associator(sig, k, i, j);
+                    let d = associator(sig, k, j, i);
+                    let left = a + b;
+                    let right = c + d;
+                    assert_eq!(left, -right);
+                    assert!(left == 0 || a == 0 || b == 0);
+                    assert!(right == 0 || c == 0 || d == 0);
+                    let reject = left != 0 && right != 0;
+                    assert_eq!(reject, a - b != 0 && right != 0);
+                    assert_eq!(reject, left != 0 && c - d != 0);
+                    assert_eq!(reject, left != 0 || right != 0);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn alternative_predicates_standard_boundary() {
+        check_alternative_predicates(&Signature::SEDENION);
+    }
+
+    #[test]
+    fn alternative_predicates_split_boundary() {
+        check_alternative_predicates(&Signature::new(&[1, -1, 1, -1]).unwrap());
+    }
+
+    #[test]
+    fn alternative_predicates_degenerate_boundary() {
+        check_alternative_predicates(&Signature::new(&[0, 1, -1, 0]).unwrap());
+    }
+}

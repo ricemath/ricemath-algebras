@@ -5,3 +5,5 @@ The mutation tool is installed; the full selected-file run is running with two w
 Prior rows claim all fifteen are equivalent; I am checking those claims, especially zero basis signs in degenerate signatures.
 Added exact product enumeration for zero-gamma signatures and f32/f64 signed-zero and tie boundaries; focused tests are building.
 The listed matrix division is the first multiplication in s*t*d, so its divisor is t in {-1,1}; zero d does not invalidate equivalence.
+Focused regression tests pass: 5 tests including common helpers, 0.08 seconds total.
+Started the declared gate; continuing mathematical equivalence checks for the property mutations while the initial mutation run builds.
