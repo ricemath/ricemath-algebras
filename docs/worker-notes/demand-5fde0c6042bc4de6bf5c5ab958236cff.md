@@ -18,3 +18,4 @@ The first full gate stopped at Go staticcheck because its default cache is on a 
 - 2026-12-13T23:42:21Z launcher: no commit for 60 s; 775 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-5fde0c6042bc4de6bf5c5ab958236cff.md, perl/t/20-docs.t.
 The gate retry uses writable temporary caches. No additional repository changes are needed; waiting for the same full gate to finish.
 No new failure in the gate retry. Keeping the completed page and executable examples unchanged while the repository-wide checks run.
+Writable caches resolved the gate environment failure: staticcheck and golangci-lint pass with zero issues. The gate is now running Go race tests before the remaining bindings.
