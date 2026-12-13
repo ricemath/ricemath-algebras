@@ -43,3 +43,4 @@ The full mutation output is still the sole requested external tool input; all te
 Gate rerun continues with a writable staticcheck cache; source changes remain limited to tests and documentation.
 Gate rerun continues with a writable staticcheck cache; source changes remain limited to tests and documentation.
 Gate rerun continues with a writable staticcheck cache; source changes remain limited to tests and documentation.
+Gate rerun continues with a writable staticcheck cache; source changes remain limited to tests and documentation.
