@@ -7,3 +7,4 @@ Added exact product enumeration for zero-gamma signatures and f32/f64 signed-zer
 The listed matrix division is the first multiplication in s*t*d, so its divisor is t in {-1,1}; zero d does not invalidate equivalence.
 Focused regression tests pass: 5 tests including common helpers, 0.08 seconds total.
 Started the declared gate; continuing mathematical equivalence checks for the property mutations while the initial mutation run builds.
+Added private associator tests that compare all three alternative rejection predicates on standard, split and degenerate four-level signatures.
