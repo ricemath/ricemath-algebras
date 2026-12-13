@@ -60,16 +60,15 @@ func readmeExamples(doc string) []readmeExample {
 	return found
 }
 
-func readmeGoCommand(t *testing.T, dir string, args ...string) string {
+// readmeGoRun runs `go run .` in dir and returns the output.
+func readmeGoRun(t *testing.T, dir string) string {
 	t.Helper()
-	goTool, err := exec.LookPath("go")
-	scalarRequire(t, err == nil, "the go tool is not on the path")
-	cmd := exec.Command(goTool, args...) //nolint:gosec // the test runs the go tool with arguments that the test itself builds
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off", "GOPROXY=off", "GOTOOLCHAIN=local")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		t.Fatalf("go %s: %v\n%s", strings.Join(args, " "), err, out)
+		t.Fatalf("go run in %s: %v\n%s", dir, err, out)
 	}
 	return string(out)
 }
@@ -88,8 +87,9 @@ func TestDocsReadmeExamplesRun(t *testing.T) {
 			sub := filepath.Join(dir, fmt.Sprintf("p%d", programs))
 			programs++
 			scalarRequire(t, os.MkdirAll(sub, 0o700) == nil, "cannot make folder")
+			scalarRequire(t, os.WriteFile(filepath.Join(sub, "go.mod"), []byte(module), 0o600) == nil, "cannot write go.mod")
 			scalarRequire(t, os.WriteFile(filepath.Join(sub, "main.go"), []byte(ex.code+"\n"), 0o600) == nil, "cannot write program")
-			if got := strings.TrimSpace(readmeGoCommand(t, dir, "run", "./"+filepath.Base(sub))); got != ex.want {
+			if got := strings.TrimSpace(readmeGoRun(t, sub)); got != ex.want {
 				t.Errorf("%s: printed %q; the page shows %q", ex.name, got, ex.want)
 			}
 			continue
@@ -104,7 +104,7 @@ func TestDocsReadmeExamplesRun(t *testing.T) {
 	scalarRequire(t, os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600) == nil, "cannot write examples")
 	printed := map[string]string{}
 	current := ""
-	for _, line := range strings.Split(readmeGoCommand(t, dir, "run", "."), "\n") {
+	for _, line := range strings.Split(readmeGoRun(t, dir), "\n") {
 		if name, ok := strings.CutPrefix(line, "=== "); ok {
 			current = name
 			continue
