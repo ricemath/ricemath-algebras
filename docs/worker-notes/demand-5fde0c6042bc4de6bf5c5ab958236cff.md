@@ -14,3 +14,4 @@ Page review is complete: retained the original script and maintainer facts, adde
 Matched section order to the function index. All 60 sections and both quick starts are present; documentation checks pass after the final wording edits. No binding, fixture, tool, README or core source file was changed.
 Complete Perl suite passed: 9 files, 18,990 assertions, 56 seconds. Final documentation test passed in 8 seconds; page checks and Perl style checks pass. Waiting for the repository gate, which passed standard Rust tests and is checking no_std builds.
 The full gate is still running its no_std build; no failure has been reported. The focused checks and complete Perl suite remain green, and implementation work is finished.
+The first full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. All prior gate steps passed. Rerunning the declared gate with temporary writable tool caches, without changing repository configuration.
