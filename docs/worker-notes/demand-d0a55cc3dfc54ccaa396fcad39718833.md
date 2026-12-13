@@ -9,3 +9,4 @@ Focused regression tests pass: 5 tests including common helpers, 0.08 seconds to
 Started the declared gate; continuing mathematical equivalence checks for the property mutations while the initial mutation run builds.
 Added private associator tests that compare all three alternative rejection predicates on standard, split and degenerate four-level signatures.
 Drafted the fifteen-row equivalence table, correcting the exact operand of matrix division and spelling out the complementary-group proof.
+Private predicate tests pass (three tests, 0.32 seconds total); formatting and gate Clippy/lint checks have passed.
