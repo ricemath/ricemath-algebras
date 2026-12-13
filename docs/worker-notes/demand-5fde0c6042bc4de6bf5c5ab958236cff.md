@@ -24,3 +24,4 @@ Diagnosed the archive failure: the worker Git shim truncates piped archive outpu
 Restarted the declared gate with system Git first in PATH and writable temporary caches. Stopped the redundant shim-based retry. The completed page and tests need no further edits.
 The system-Git gate run has no reported failure. Focused page checks, all 62 example programs, Perl style and the full Perl suite are already verified.
 Repository-wide gate verification continues without source changes or new failures. All task-specific tests have passed; waiting for the final GATE GREEN result.
+System Git resolved the archive-stream failure. The gate passed all Go steps and reached Perl checks; the final environment changes are sufficient so far.
