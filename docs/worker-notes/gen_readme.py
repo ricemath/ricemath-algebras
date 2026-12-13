@@ -171,11 +171,11 @@ e("commutator", "Signature, commutator", ["let i = [0_i64, 1, 0, 0];", "let j = 
 e("associator", "Signature, associator", ["let a = [0_i64, 1, 0, 0, 0, 0, 0, 0];", "let b = [0_i64, 0, 1, 0, 0, 0, 0, 0];", "let c = [0_i64, 0, 0, 0, 1, 0, 0, 0];", "let mut out = [0_i64; 8];", "associator(&Signature::OCTONION, &a, &b, &c, &mut out)?;", 'println!("{out:?}");'])
 for nm in ["is_commutative", "is_associative", "is_alternative", "is_flexible", "is_composition"]:
     e(nm, f"Signature, {nm}", [f'println!("quaternion: {{}}", {nm}(&Signature::QUATERNION));', f'println!("octonion: {{}}", {nm}(&Signature::OCTONION));'])
-e("exp", "Signature, exp", ["let a = [0.0_f64, 1.5707963267948966, 0.0, 0.0]; // pi/2 along i", "let mut out = [0.0_f64; 4];", "exp(&Signature::QUATERNION, &a, &mut out)?;", 'println!("{out:?}");'])
+e("exp", "Signature, exp", ["let a = [0.0_f64, core::f64::consts::FRAC_PI_2, 0.0, 0.0]; // pi/2 along i", "let mut out = [0.0_f64; 4];", "exp(&Signature::QUATERNION, &a, &mut out)?;", 'println!("{out:?}");'])
 e("ln", "Signature, ln", ["let a = [1.0_f64, 1.0, 0.0, 0.0];", "let mut out = [0.0_f64; 4];", "ln(&Signature::QUATERNION, &a, &mut out)?;", 'println!("{out:?}");'])
 e("powf", "Signature, powf", ["let a = [1.0_f64, 1.0, 0.0, 0.0];", "let mut out = [0.0_f64; 4];", "powf(&Signature::QUATERNION, &a, 2.0, &mut out)?;", 'println!("{out:?}");'])
 e("split_polar", "split_polar", ["let z = [2.0_f64, 1.0];", 'println!("{:?}", split_polar(&z)?);'])
-e("split_from_polar", "split_from_polar", ['println!("{:?}", split_from_polar(1.7320508075688772_f64, 0.5)?);'])
+e("split_from_polar", "split_from_polar", ['println!("{:?}", split_from_polar(3.0_f64.sqrt(), 0.5)?);'])
 e("to_null_basis", "to_null_basis", ["let z = [3_i64, 1];", 'println!("{:?}", to_null_basis(&z)?);'])
 e("from_null_basis", "from_null_basis", ["let p = [4.0_f64, 2.0];", 'println!("{:?}", from_null_basis(&p)?);'])
 e("split_quaternion_to_matrix", "split_quaternion_to_matrix", ["let q = [1_i64, 2, 3, 4];", 'println!("{:?}", split_quaternion_to_matrix(&q)?);'])
@@ -227,13 +227,20 @@ EXORDER = ["quick_start_1", "quick_start_2"] + FLAT
 
 def body_lines(name):
     imports, body = E[name]
-    return [f"use ricemath_algebras::{{{imports}}};"] + body + ["Ok(())"]
+    return [f"use ricemath_algebras::{{{imports}}};"] + body + (["Ok(())"] if fallible(name) else [])
+
+
+def fallible(name):
+    return any("?" in line for line in E[name][1])
+
+
+UNW = {True: ".unwrap()", False: ""}
 
 
 def runner():
     out = ["#![allow(unused)]", "use ricemath_algebras::Error;"]
     for n in FLAT:
-        out.append(f"fn ex_{n}() -> Result<(), Error> {{")
+        out.append(f"fn ex_{n}() -> Result<(), Error> {{" if fallible(n) else f"fn ex_{n}() {{")
         out += ["    " + line for line in body_lines(n)]
         out.append("}")
     out.append("mod qs1 {\n" + "\n".join(QS1) + "\npub fn go() { main().unwrap(); }\n}\nmod qs2 {\n" + "\n".join(QS2) + "\npub fn go() { main(); }\n}")
@@ -241,7 +248,7 @@ def runner():
     out.append('    println!("=== quick_start_1"); qs1::go();')
     out.append('    println!("=== quick_start_2"); qs2::go();')
     for n in FLAT:
-        out.append(f'    println!("=== {n}"); ex_{n}().unwrap();')
+        out.append(f'    println!("=== {n}"); ex_{n}(){UNW[fallible(n)]};')
     out.append("}")
     return "\n".join(out)
 
@@ -440,21 +447,24 @@ def test_module():
          "        });", "    }", "",
          "    // The example text uses println!. This macro keeps each line for the comparison.",
          "    macro_rules! println {", "        ($($arg:tt)*) => {", "            push(format_args!($($arg)*))", "        };", "    }", ""]
-    for qn, qs, tail in (("quick_start_1", QS1, ["main()"]), ("quick_start_2", QS2, ["main();", "Ok(())"])):
+    for qn, qs, tail in (("quick_start_1", QS1, ["main()"]), ("quick_start_2", QS2, [])):
         t.append(f"    mod {qn} {{")
         t += ["        use super::push;", "        macro_rules! println { ($($arg:tt)*) => { push(format_args!($($arg)*)) }; }"]
         t += ["        " + line if line else "" for line in qs]
-        t += ["        pub(super) fn run() -> Result<(), ricemath_algebras::Error> {"] + ["            " + x for x in tail] + ["        }", "    }", ""]
+        if tail:
+            t += ["        pub(super) fn run() -> Result<(), ricemath_algebras::Error> {"] + ["            " + x for x in tail] + ["        }", "    }", ""]
+        else:
+            t += ["        pub(super) fn run() {", "            main();", "        }", "    }", ""]
     for n in FLAT:
-        t.append(f"    fn ex_{n}() -> Result<(), Error> {{")
+        t.append(f"    fn ex_{n}() -> Result<(), Error> {{" if fallible(n) else f"    fn ex_{n}() {{")
         t += ["        " + line for line in body_lines(n)]
         t += ["    }", ""]
     t.append("    type Example = (&'static str, fn() -> Result<(), Error>);")
     t.append(f"    pub(crate) const EXAMPLES: [Example; {len(EXORDER)}] = [")
     t.append('        ("quick_start_1", quick_start_1::run),')
-    t.append('        ("quick_start_2", quick_start_2::run),')
+    t.append('        ("quick_start_2", || { quick_start_2::run(); Ok(()) }),')
     for n in FLAT:
-        t.append(f'        ("{n}", ex_{n}),')
+        t.append(f'        ("{n}", ex_{n}),' if fallible(n) else f'        ("{n}", || {{ ex_{n}(); Ok(()) }}),')
     t.append("    ];")
     t += ["", "    #[test]",
           "    fn every_readme_example_prints_the_block_after_it() -> Result<(), Box<dyn core::error::Error>> {",
