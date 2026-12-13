@@ -48,3 +48,5 @@ Gate rerun continues with a writable staticcheck cache; source changes remain li
 The cache-adjusted gate rerun continues without a test failure; the full mutation pass remains deferred to offline tool input.
 The cache-adjusted gate rerun continues without a test failure; the full mutation pass remains deferred to offline tool input.
 The cache-adjusted gate rerun continues without a test failure; the full mutation pass remains deferred to offline tool input.
+The cache-adjusted gate rerun continues without a test failure; the full mutation pass remains deferred to offline tool input.
+About five minutes remain: writable-cache Go staticcheck and golangci-lint passed; waiting for the remaining gate checks before final handoff.
