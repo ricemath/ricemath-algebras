@@ -1,7 +1,4 @@
-"""Check the user pages: docs/pages/functions.md and each page with the line `<!-- user-page -->`.
-
-Standard library only. Run with --self-test to check that each fault is found.
-"""
+"""Check docs/pages/functions.md and each page with `<!-- user-page -->`. Use --self-test."""
 
 import pathlib
 import re
@@ -10,14 +7,23 @@ import sys
 B = "https://github.com/ricemath/ricemath-algebras/blob/main/"
 U = B + "docs/pages/under-construction.md#"
 _LANGS = [
-    ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
-    ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
-    ("R (under construction)", U + "r"), ("Perl", B + "docs/perl.md"),
-    ("Java (under construction)", U + "java"), ("Ada (under construction)", U + "ada"),
-    ("Kotlin (under construction)", U + "kotlin"), ("Fortran (under construction)", U + "fortran"),
-    ("MATLAB and Octave", B + "docs/matlab.md"), ("C# and .NET (under construction)", U + "csharp"),
-    ("Excel", B + "docs/excel.md"), ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"), ("Visual Basic (under construction)", U + "vb"),
+    ("Rust", B + "README.md"),
+    ("Go", B + "go/README.md"),
+    ("Python", B + "python/README.md"),
+    ("JavaScript and TypeScript", B + "wasm/js/README.md"),
+    ("C", B + "docs/c-api.md"),
+    ("R (under construction)", U + "r"),
+    ("Perl", B + "docs/perl.md"),
+    ("Java (under construction)", U + "java"),
+    ("Ada (under construction)", U + "ada"),
+    ("Kotlin (under construction)", U + "kotlin"),
+    ("Fortran (under construction)", U + "fortran"),
+    ("MATLAB and Octave", B + "docs/matlab.md"),
+    ("C# and .NET (under construction)", U + "csharp"),
+    ("Excel", B + "docs/excel.md"),
+    ("PHP (under construction)", U + "php"),
+    ("Swift (under construction)", U + "swift"),
+    ("Visual Basic (under construction)", U + "vb"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -25,13 +31,24 @@ FOOTER = (
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
     "who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
-    + B + "LICENSE-MIT) or the "
+    + B
+    + "LICENSE-MIT) or the "
     "[Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option.\n\n"
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
-          "route X", "not yet published", "names no overlap"]
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 NOT_IN = re.compile(r"^Not in this language:\s*(.+)$", re.MULTILINE)
@@ -62,12 +79,6 @@ def sections(text: str) -> dict[str, str]:
     return found
 
 
-def plain_of(section: str) -> str | None:
-    """Return the In plain words paragraph of a section."""
-    found = PLAIN.search(section)
-    return found.group(0).strip() if found else None
-
-
 def check_functions(text: str, names: list[str]) -> tuple[list[str], dict[str, str]]:
     """Check functions.md against the public names; return the errors and the paragraphs."""
     errors: list[str] = []
@@ -78,11 +89,11 @@ def check_functions(text: str, names: list[str]) -> tuple[list[str], dict[str, s
         if heads.count(norm(name)) != 1:
             errors.append(f"functions.md: no single ### section for {name}")
             continue
-        para = plain_of(secs.get(norm(name), ""))
-        if para is None:
+        found = PLAIN.search(secs.get(norm(name), ""))
+        if found is None:
             errors.append(f"functions.md: {name} has no In plain words paragraph")
         else:
-            paras[norm(name)] = para
+            paras[norm(name)] = found.group(0).strip()
     return errors, paras
 
 
@@ -101,16 +112,22 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
     errors += [f"{label}: banned text {w!r}" for w in BANNED if w in head]
     if label.endswith(NO_RELEASE_NOTES):
         return errors
-    left_out = {norm(n.removeprefix("New") if n.startswith("New") else n)
-                for m in NOT_IN.finditer(text) for n in re.findall(r"[\w]+", m.group(1))}
-    secs = {k[3:] if k.startswith("new") and k[3:] in paras else k: v
-            for k, v in sections(text).items()}
+    left_out = {
+        norm(n.removeprefix("New") if n.startswith("New") else n)
+        for m in NOT_IN.finditer(text)
+        for n in re.findall(r"[\w]+", m.group(1))
+    }
+    secs = {
+        k[3:] if k.startswith("new") and k[3:] in paras else k: v for k, v in sections(text).items()
+    }
     for key, para in paras.items():
         if key in secs:
             if para not in text:
                 errors.append(f"{label}: In plain words of {key} differs from functions.md")
         elif key not in left_out:
-            errors.append(f"{label}: function {key} is not documented and has no Not in this language")
+            errors.append(
+                f"{label}: function {key} is not documented and has no Not in this language"
+            )
     return errors
 
 
@@ -129,9 +146,8 @@ def run(root: pathlib.Path) -> list[str]:
     files = [root / p for p in PAGES]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
-        if path.name == "functions.md" or not path.exists():
-            continue
-        errors += check_page(str(path.relative_to(root)), path.read_text(), paras)
+        if path.name != "functions.md" and path.exists():
+            errors += check_page(str(path.relative_to(root)), path.read_text(), paras)
     return errors
 
 
@@ -151,18 +167,18 @@ def self_test() -> int:
         "missing release notes": good.replace("## Release notes", "## News"),
     }
     failed = [k for k, t in bad.items() if not check_page("p.md", t, paras)]
-    if check_page("p.md", good, paras):
-        failed.append("good page rejected")
-    if check_page("p.md", bad["missing function"] + "\nNot in this language: norm\n", paras):
-        failed.append("Not in this language line ignored")
-    exempt = bad["banned text"].replace("\n\nSee", "\n\n## Technical notes\n\nSee")
-    if check_page("p.md", exempt, paras):
-        failed.append("Technical notes section not exempt")
-    if check_page("p.md", "no marker PLAN.md", paras):
-        failed.append("page without marker checked")
-    fe, _ = check_functions("### norm\n\nno plain words\n", ["norm", "mul"])
-    if len(fe) != 2:
-        failed.append("functions.md faults not found")
+    ok = {
+        "good page rejected": good,
+        "Not in this language line ignored": bad["missing function"]
+        + "\nNot in this language: norm",
+        "Technical notes not exempt": bad["banned text"].replace(
+            "\n\nSee", "\n\n## Technical notes\n\nSee"
+        ),
+        "page without marker checked": "no marker PLAN.md",
+    }
+    failed += [k for k, t in ok.items() if check_page("p.md", t, paras)]
+    if len(check_functions("### norm\n\nno plain words\n", ["norm", "mul"])[0]) != 2:
+        failed.append("functions.md faults")
     if failed:
         print("self-test failed:", ", ".join(failed))
         return 1
@@ -175,8 +191,7 @@ def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
     errors = run(pathlib.Path(__file__).resolve().parent.parent)
-    for e in errors:
-        print(e)
+    print(*errors, sep="\n")
     return 1 if errors else 0
 
 
