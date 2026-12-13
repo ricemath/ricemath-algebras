@@ -172,8 +172,8 @@ Two output forms:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The first element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The second element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The first element. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The second element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the product.
 - **Errors:**
@@ -183,8 +183,8 @@ Two output forms:
 - **Example:**
 
 ```matlab
-%   Copyright (c) 2026 Kevin J. Rice
 q = ricemath.algebras.cd_mul([-1, -1], [1, 2, 3, 4], [5, 6, 7, 8]);
+fprintf('quaternion product: %s\n', strtrim(sprintf('%.12g ', q)));
 ```
 
 <!-- expected output of the example above -->
@@ -204,7 +204,7 @@ quaternion product: -60 12 30 24
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. The real part comes first. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. The real part comes first. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the conjugate.
 - **Errors:**
@@ -224,7 +224,7 @@ quaternion product: -60 12 30 24
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. The real part comes first. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. The real part comes first. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Double scalar: the norm.
 - **Errors:**
@@ -234,8 +234,8 @@ quaternion product: -60 12 30 24
 - **Example:**
 
 ```matlab
-fprintf('quaternion exp: %s\n', strtrim(sprintf('%.12g ', e)));
 n = ricemath.algebras.cd_norm([-1, -1], [1, 2, 3, 4]);
+fprintf('quaternion norm: %s\n', strtrim(sprintf('%.12g ', n)));
 ```
 
 <!-- expected output of the example above -->
@@ -275,7 +275,7 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | An element that is not zero and has a norm that is not zero. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | An element that is not zero and has a norm that is not zero. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the inverse.
 - **Errors:**
@@ -295,8 +295,8 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element to divide. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The divisor. It must have an inverse. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element to divide. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The divisor. It must have an inverse. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the quotient.
 - **Errors:**
@@ -316,8 +316,8 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element to divide. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The divisor. It must have an inverse. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element to divide. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The divisor. It must have an inverse. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the quotient.
 - **Errors:**
@@ -337,8 +337,8 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The first element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The second element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The first element. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The second element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the commutator.
 - **Errors:**
@@ -358,9 +358,9 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The first element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The second element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x3` | double vector | none | The third element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The first element. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The second element. | length `2^numel(sig)`; all values finite |
+  | `x3` | double vector | none | The third element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the associator.
 - **Errors:**
@@ -380,9 +380,9 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The first element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The second element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x3` | double vector | none | The third element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The first element. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The second element. | length `2^numel(sig)`; all values finite |
+  | `x3` | double vector | none | The third element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the difference of the two sides of the left Moufang law. It is zero when the law holds.
 - **Errors:**
@@ -402,9 +402,9 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The first element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The second element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x3` | double vector | none | The third element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The first element. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The second element. | length `2^numel(sig)`; all values finite |
+  | `x3` | double vector | none | The third element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the difference of the two sides of the right Moufang law. It is zero when the law holds.
 - **Errors:**
@@ -424,9 +424,9 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The first element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The second element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x3` | double vector | none | The third element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The first element. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The second element. | length `2^numel(sig)`; all values finite |
+  | `x3` | double vector | none | The third element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the difference of the two sides of the middle Moufang law. It is zero when the law holds.
 - **Errors:**
@@ -448,7 +448,7 @@ quaternion norm: 30
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the exponential.
 - **Errors:**
@@ -458,8 +458,8 @@ quaternion norm: 30
 - **Example:**
 
 ```matlab
-fprintf('dual sqrt: %s\n', strtrim(sprintf('%.12g ', d)));
 e = ricemath.algebras.exp([-1, -1], [0, 1, 0, 0]);
+fprintf('quaternion exp: %s\n', strtrim(sprintf('%.12g ', e)));
 ```
 
 <!-- expected output of the example above -->
@@ -479,7 +479,7 @@ quaternion exp: 0.540302305868 0.841470984808 0 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | An element that has a logarithm. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | An element that has a logarithm. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the logarithm.
 - **Errors:**
@@ -499,7 +499,7 @@ quaternion exp: 0.540302305868 0.841470984808 0 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | An element that has a logarithm. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | An element that has a logarithm. | length `2^numel(sig)`; all values finite |
   | `x2` | double scalar | none | The power. | finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: `x1` to the power `x2`.
@@ -520,7 +520,7 @@ quaternion exp: 0.540302305868 0.841470984808 0 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the sine.
 - **Errors:**
@@ -540,7 +540,7 @@ quaternion exp: 0.540302305868 0.841470984808 0 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the cosine.
 - **Errors:**
@@ -560,7 +560,7 @@ quaternion exp: 0.540302305868 0.841470984808 0 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the hyperbolic sine.
 - **Errors:**
@@ -580,7 +580,7 @@ quaternion exp: 0.540302305868 0.841470984808 0 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `2^numel(sig)` doubles: the hyperbolic cosine.
 - **Errors:**
@@ -610,8 +610,8 @@ quaternion exp: 0.540302305868 0.841470984808 0 0
 - **Example:**
 
 ```matlab
-fprintf('quaternion norm: %s\n', strtrim(sprintf('%.12g ', n)));
 c = ricemath.algebras.is_commutative([-1, -1, -1]);
+fprintf('octonions commute: %s\n', strtrim(sprintf('%.12g ', c)));
 ```
 
 <!-- expected output of the example above -->
@@ -721,8 +721,8 @@ octonions commute: 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The first element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
-  | `x2` | double vector | none | The second element. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The first element. | length `2^numel(sig)`; all values finite |
+  | `x2` | double vector | none | The second element. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Double scalar: 1 when the pair is a zero-divisor pair, else 0.
 - **Errors:**
@@ -743,7 +743,7 @@ octonions commute: 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. The real part comes first. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. The real part comes first. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `(2^numel(sig))^2` doubles: the matrix, row by row.
 - **Errors:**
@@ -763,7 +763,7 @@ octonions commute: 0
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `sig` | double vector | none | Picks the algebra. It has at most 6 values. | each value is -1, 0 or 1 |
-  | `x1` | double vector | none | The element. The real part comes first. | `numel(sig)` set the length to `2^numel(sig)`; all values finite |
+  | `x1` | double vector | none | The element. The real part comes first. | length `2^numel(sig)`; all values finite |
 
 - **Result:** Column of `(2^numel(sig))^2` doubles: the matrix, row by row.
 - **Errors:**
@@ -1140,8 +1140,8 @@ octonions commute: 0
 - **Example:**
 
 ```matlab
-fprintf('quaternion product: %s\n', strtrim(sprintf('%.12g ', q)));
 d = ricemath.algebras.dual_sqrt([4; 1]);
+fprintf('dual sqrt: %s\n', strtrim(sprintf('%.12g ', d)));
 ```
 
 <!-- expected output of the example above -->

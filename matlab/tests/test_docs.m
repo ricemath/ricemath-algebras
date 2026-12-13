@@ -66,3 +66,22 @@ end
 %!   assert(~isempty(strfind(err.message, 'output line 2 differs')));
 %! end
 %! assert(caught, 'a changed document output line must fail');
+
+%!test
+%! % Given each function example on the page, its output equals the text block after it.
+%! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
+%! all_lines = strsplit(doc, "\n", 'CollapseDelimiters', false);
+%! marks = find(strcmp(all_lines, '<!-- expected output of the example above -->'));
+%! assert(numel(marks) >= 6);
+%! for m = marks
+%!   last = m - 2;
+%!   first = last - 1;
+%!   while ~strcmp(all_lines{first}, '```matlab')
+%!     first = first - 1;
+%!   end
+%!   code = strjoin(all_lines(first + 1:last), "\n");
+%!   stop = m + 1 + find(strcmp(all_lines(m + 2:end), '```'), 1);
+%!   expected = all_lines(m + 2:stop - 1);
+%!   actual = strsplit(strtrim(evalc(code)), "\n");
+%!   check_lines(actual, expected, ['example at line ', num2str(m)]);
+%! end
