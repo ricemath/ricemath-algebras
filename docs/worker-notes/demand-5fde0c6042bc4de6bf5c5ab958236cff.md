@@ -1,0 +1,4 @@
+I will improve docs/perl.md using the shared function descriptions and the public Perl API.
+I will preserve useful examples and technical facts, and add executable documentation checks under perl/t/.
+I will not change binding code, fixtures, or the task plan.
+I will run focused Perl checks and the declared project gate before handing in the change.
