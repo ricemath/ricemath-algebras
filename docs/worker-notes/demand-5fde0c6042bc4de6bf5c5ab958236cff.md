@@ -22,3 +22,4 @@ Writable caches resolved the gate environment failure: staticcheck and golangci-
 The gate retry passed Go lint, race tests and cross builds, then tar rejected the git archive stream for the standalone Go check. A fresh archive is valid; checking the exact pipeline before another declared-gate run. No out-of-scope source changes are needed.
 Diagnosed the archive failure: the worker Git shim truncates piped archive output, while /usr/bin/git passes the exact read-only archive pipeline. The final gate will use system Git first in PATH, with writable temporary caches; repository files remain unchanged.
 Restarted the declared gate with system Git first in PATH and writable temporary caches. Stopped the redundant shim-based retry. The completed page and tests need no further edits.
+The system-Git gate run has no reported failure. Focused page checks, all 62 example programs, Perl style and the full Perl suite are already verified.
