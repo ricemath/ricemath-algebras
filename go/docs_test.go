@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -182,12 +183,14 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	}
 }
 
+// docsLink finds a Markdown link; a Go call such as `F[T any](a []T)` has a space in its target and is no link.
+var docsLink = regexp.MustCompile(`\[[^\]\n]*\]\(([^)\s]+)\)`)
+
 func TestDocsLinksAreRelativeOrHTTPS(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		text := docsGoFile(t, name)
-		for _, part := range strings.Split(text, "](")[1:] {
-			target, _, _ := strings.Cut(part, ")")
-			target, _, _ = strings.Cut(target, "#")
+		for _, match := range docsLink.FindAllStringSubmatch(text, -1) {
+			target, _, _ := strings.Cut(match[1], "#")
 			if strings.HasPrefix(target, "https://") || target == "" {
 				continue
 			}
