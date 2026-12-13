@@ -123,3 +123,20 @@ test('README index links point to a heading of the page', () => {
   );
   for (const m of readmeText.matchAll(/\]\(#([^)]*)\)/g)) assert.ok(slugs.has(m[1]), `anchor #${m[1]} exists`);
 });
+
+// Given the page, when read as a TypeScript user, then types and thrown codes match the binding.
+test('README uses binding input types and error code strings', () => {
+  const body = readmeText.split('## Functions\n')[1].split('## Errors\n')[0];
+  assert.ok(!body.includes('| `number[]` |'), 'input tables use Numbers, including typed arrays');
+  assert.ok(body.includes('`Numbers`'));
+  assert.ok(body.includes('`TypeError`'));
+  assert.ok(body.includes('`bad_call`'));
+  assert.ok(!body.includes('`INVALID_INPUT`'), 'code strings are lowercase');
+  assert.ok(readmeText.includes('readonly number[]'));
+});
+
+// Given all code fences, when extracted, then none can silently escape execution.
+test('every JavaScript example has expected output', () => {
+  const blocks = [...readmeText.matchAll(/```js\n/g)];
+  assert.equal(examples(readmeText).length, blocks.length);
+});
