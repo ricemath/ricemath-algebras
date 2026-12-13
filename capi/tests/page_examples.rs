@@ -1,4 +1,5 @@
 //! The examples of docs/c-api.md are compiled, run and compared with the printed result of the page.
+#![cfg(test)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -97,13 +98,17 @@ fn page_examples_print_the_result_of_the_page() {
         bodies.len()
     );
     let mut source = String::from(PRE);
-    for (i, (code, _)) in bodies.iter().enumerate() {
-        source += &format!("static int ex_{i}(void) {{\n{code}\nreturn 0;\n}}\n");
-    }
+    source.extend(
+        bodies
+            .iter()
+            .enumerate()
+            .map(|(i, (code, _))| format!("static int ex_{i}(void) {{\n{code}\nreturn 0;\n}}\n")),
+    );
     source += "int main(void) {\n";
-    for i in 0..bodies.len() {
-        source += &format!("(void)printf(\"@@ {i}\\n\"); if (ex_{i}() != 0) {{ return 1; }}\n");
-    }
+    source.extend(
+        (0..bodies.len())
+            .map(|i| format!("(void)printf(\"@@ {i}\\n\"); if (ex_{i}() != 0) {{ return 1; }}\n")),
+    );
     source += "return 0;\n}\n";
     let output = compile_and_run(&dir, "bodies", &source, &lib);
     let parts: Vec<&str> = output.split("@@ ").skip(1).collect();
