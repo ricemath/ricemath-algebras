@@ -4,7 +4,7 @@
 // the octonions and the sedenions. The package also handles their split and
 // degenerate forms, for example the split-complex numbers, the dual numbers
 // and the split-quaternions. The package is a port of the Rust crate
-// ricemath-algebras. The behaviour comes from that crate.
+// ricemath-algebras. The behavior comes from that crate.
 //
 // The package is pure Go. It uses the standard library only. It needs no cgo
 // and no other module.

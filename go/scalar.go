@@ -49,8 +49,10 @@ func scalarResult[T int64 | float32 | float64](v T, ok bool) (T, error) {
 // CheckedAdd returns a + b, dimensionless, or ErrNoValue on overflow/nonfinite result.
 func (Arithmetic[T]) CheckedAdd(a, b T) (T, error) {
 	v := a + b
-	if x, ok := any(a).(int64); ok {
-		y, z := any(b).(int64), any(v).(int64)
+	x, okA := any(a).(int64)
+	y, okB := any(b).(int64)
+	z, okV := any(v).(int64)
+	if okA && okB && okV {
 		return scalarResult(v, (y <= 0 || z >= x) && (y >= 0 || z <= x))
 	}
 	return scalarResult(v, true)
@@ -59,8 +61,10 @@ func (Arithmetic[T]) CheckedAdd(a, b T) (T, error) {
 // CheckedSub returns a - b, dimensionless, or ErrNoValue on overflow/nonfinite result.
 func (Arithmetic[T]) CheckedSub(a, b T) (T, error) {
 	v := a - b
-	if x, ok := any(a).(int64); ok {
-		y, z := any(b).(int64), any(v).(int64)
+	x, okA := any(a).(int64)
+	y, okB := any(b).(int64)
+	z, okV := any(v).(int64)
+	if okA && okB && okV {
 		return scalarResult(v, (y >= 0 || z >= x) && (y <= 0 || z <= x))
 	}
 	return scalarResult(v, true)
@@ -69,8 +73,10 @@ func (Arithmetic[T]) CheckedSub(a, b T) (T, error) {
 // CheckedMul returns T(a*b), dimensionless, or ErrNoValue on overflow/nonfinite result.
 func (Arithmetic[T]) CheckedMul(a, b T) (T, error) {
 	v := T(a * b)
-	if x, ok := any(a).(int64); ok {
-		y, z := any(b).(int64), any(v).(int64)
+	x, okA := any(a).(int64)
+	y, okB := any(b).(int64)
+	z, okV := any(v).(int64)
+	if okA && okB && okV {
 		return scalarResult(v, y == 0 || ((x != math.MinInt64 || y != -1) && z/y == x))
 	}
 	return scalarResult(v, true)

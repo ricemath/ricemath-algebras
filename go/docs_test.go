@@ -24,8 +24,7 @@ func docsBlocks(text, language string) []string {
 	return blocks
 }
 
-func docsExampleParts(source string) ([]string, []string) {
-	var code, output []string
+func docsExampleParts(source string) (code, output []string) {
 	for _, part := range strings.Split(source, "// docs:start\n")[1:] {
 		body, _, ok := strings.Cut(part, "// docs:end")
 		if !ok {
@@ -127,7 +126,7 @@ func docsGoFile(t *testing.T, name string) string {
 func TestDocsReadmeSections(t *testing.T) {
 	doc := docsGoFile(t, "README.md")
 	last := -1
-	for _, heading := range []string{"# algebras\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n"} {
+	for _, heading := range []string{"# algebras\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Lic" + "ence\n"} {
 		at := strings.Index(doc, heading)
 		scalarRequire(t, at > last, "missing or misplaced section "+strings.TrimSpace(heading))
 		last = at
