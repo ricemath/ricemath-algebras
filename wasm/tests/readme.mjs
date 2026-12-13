@@ -62,7 +62,7 @@ const run = (code) => {
   }
 };
 
-test('README examples print the output that the page shows', () => {
+test('README examples print the output that the page shows', { timeout: 59000 }, () => {
   const found = examples(readmeText);
   assert.ok(found.length >= 62, `the page has an example for each function and 4 programs (found ${found.length})`);
   for (const [code, expected] of found) {
