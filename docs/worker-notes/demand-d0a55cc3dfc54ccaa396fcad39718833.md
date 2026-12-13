@@ -10,3 +10,5 @@ Started the declared gate; continuing mathematical equivalence checks for the pr
 Added private associator tests that compare all three alternative rejection predicates on standard, split and degenerate four-level signatures.
 Drafted the fifteen-row equivalence table, correcting the exact operand of matrix division and spelling out the complementary-group proof.
 Private predicate tests pass (three tests, 0.32 seconds total); formatting and gate Clippy/lint checks have passed.
+The full mutation baseline passes (132 seconds build, 125 seconds tests); a second focused run targets exactly the fifteen listed mutations with the new tests.
+Final-code Clippy passes; the gate is running the full workspace tests.
