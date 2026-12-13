@@ -22,8 +22,10 @@ _LANGS = [
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + B + "LICENSE-MIT) or the "
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
+    + B + "LICENSE-MIT) or the "
     "[Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option.\n\n"
     "<!-- user-page -->"
 )
@@ -45,9 +47,7 @@ def root_functions(lib: str) -> list[str]:
     """Return the function names that the crate root re-exports."""
     names: list[str] = []
     for body in re.findall(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL):
-        for item in re.findall(r"\w+", body):
-            if item[0].islower():
-                names.append(item)
+        names.extend(i for i in re.findall(r"\w+", body) if i[0].islower())
     return names
 
 
@@ -99,17 +99,18 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
         errors.append(f"{label}: ## Release notes is missing")
     head, _, _ = text.partition("\n## Technical notes")
     errors += [f"{label}: banned text {w!r}" for w in BANNED if w in head]
-    if label.endswith("functions.md") or label.endswith("under-construction.md"):
+    if label.endswith(NO_RELEASE_NOTES):
         return errors
     left_out = {norm(n.removeprefix("New") if n.startswith("New") else n)
                 for m in NOT_IN.finditer(text) for n in re.findall(r"[\w]+", m.group(1))}
-    secs = {k[3:] if k.startswith("new") and k[3:] in paras else k: v for k, v in sections(text).items()}
+    secs = {k[3:] if k.startswith("new") and k[3:] in paras else k: v
+            for k, v in sections(text).items()}
     for key, para in paras.items():
         if key in secs:
             if para not in text:
-                errors.append(f"{label}: the In plain words paragraph of {key} differs from functions.md")
+                errors.append(f"{label}: In plain words of {key} differs from functions.md")
         elif key not in left_out:
-            errors.append(f"{label}: function {key} is not documented and not in a Not in this language line")
+            errors.append(f"{label}: function {key} is not documented and has no Not in this language")
     return errors
 
 
@@ -121,8 +122,12 @@ def run(root: pathlib.Path) -> list[str]:
         return ["docs/pages/functions.md is missing"]
     ftext = fpath.read_text()
     errors, paras = check_functions(ftext, names)
-    errors += check_page("docs/pages/functions.md", ftext, paras) if MARK in ftext else ["functions.md: no user-page line"]
-    files = [root / p for p in PAGES] + sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    if MARK in ftext:
+        errors += check_page("docs/pages/functions.md", ftext, paras)
+    else:
+        errors.append("functions.md: no user-page line")
+    files = [root / p for p in PAGES]
+    files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
         if path.name == "functions.md" or not path.exists():
             continue
@@ -135,7 +140,8 @@ def self_test() -> int:
     para = "**In plain words:** Tells you the size."
     p2 = "**In plain words:** Tells you the length."
     paras = {"norm": para, "rafterlength": p2}
-    good = f"# X\n\n{LANGUAGES}\n\n## Release notes\n\nNew.\n\n### RafterLength\n\n{p2}\n\n### Norm\n\n{para}\n\n{FOOTER}\n"
+    body = f"## Release notes\n\nNew.\n\n### RafterLength\n\n{p2}\n\n### Norm\n\n{para}"
+    good = f"# X\n\n{LANGUAGES}\n\n{body}\n\n{FOOTER}\n"
     bad = {
         "missing function": good.replace("### Norm", "### Other"),
         "changed words": good.replace("the size.", "the width."),
@@ -149,7 +155,8 @@ def self_test() -> int:
         failed.append("good page rejected")
     if check_page("p.md", bad["missing function"] + "\nNot in this language: norm\n", paras):
         failed.append("Not in this language line ignored")
-    if check_page("p.md", bad["banned text"].replace("\n\nSee", "\n\n## Technical notes\n\nSee"), paras):
+    exempt = bad["banned text"].replace("\n\nSee", "\n\n## Technical notes\n\nSee")
+    if check_page("p.md", exempt, paras):
         failed.append("Technical notes section not exempt")
     if check_page("p.md", "no marker PLAN.md", paras):
         failed.append("page without marker checked")
