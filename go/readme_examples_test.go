@@ -64,7 +64,7 @@ func readmeGoCommand(t *testing.T, dir string, args ...string) string {
 	t.Helper()
 	goTool, err := exec.LookPath("go")
 	scalarRequire(t, err == nil, "the go tool is not on the path")
-	cmd := exec.Command(goTool, args...)
+	cmd := exec.Command(goTool, args...) //nolint:gosec // the test runs the go tool with arguments that the test itself builds
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off", "GOPROXY=off", "GOTOOLCHAIN=local")
 	out, err := cmd.CombinedOutput()
