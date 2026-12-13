@@ -7,3 +7,4 @@ The new documentation checks fail on the old page as expected. Preparing all 60 
 - 2026-12-13T23:32:30Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-5fde0c6042bc4de6bf5c5ab958236cff.md, perl/t/20-docs.t.
 - 2026-12-13T23:33:31Z launcher: no commit for 60 s; 246 s elapsed. Files changed so far: docs/worker-notes/demand-5fde0c6042bc4de6bf5c5ab958236cff.md, perl/t/20-docs.t.
 Expanded the page from its existing content. Every example output was captured from Perl execution; shared plain words, language links and footer are copied exactly. Checking examples, page structure and Perl style next.
+All 62 displayed programs pass exact output comparisons (990 documentation assertions, under 10 seconds). The page checker passes. Simplifying two test regexes for the existing Perl lint rules; full gate is running.
