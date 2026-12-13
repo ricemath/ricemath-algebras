@@ -1125,7 +1125,7 @@ false
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `z` | `Numbers` | same for both | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `|z1|` |
+| `z` | `Numbers` | same for both | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `\|z1\|` |
 
 - **Result:** `Element` (a read-only array): `[rho, phi]`. `rho` is the radius (unit of `z`). `phi` is the rapidity (no unit).
 - **Errors:**
@@ -1250,7 +1250,7 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `z` | `Numbers` | none | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `|z1|` |
+| `z` | `Numbers` | none | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `\|z1\|` |
 
 - **Result:** `Element` (a read-only array): the square root, 2 numbers. No unit.
 - **Errors:**
