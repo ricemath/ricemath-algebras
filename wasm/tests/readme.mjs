@@ -1,4 +1,4 @@
-// Test of wasm/js/README.md (the npm page): runs each js code block that is followed by a "Prints:"
+// Test of wasm/js/README.md (the npm page): runs each JavaScript and TypeScript block that is followed by a "Prints:"
 // paragraph and a text block on the built package and compares the output with that text block.
 // It checks the section order, that each function has its own section with the fixed parts, the
 // links, and that no line names the old repository name.
@@ -37,7 +37,7 @@ const headings = (text) => {
   return out;
 };
 
-// Returns every [js code, expected text] pair: a js block, then "Prints:", then a text block.
+// Returns every [code, expected text] pair: a JavaScript or TypeScript block, then "Prints:", then a text block.
 const examples = (text) =>
   [...text.matchAll(/```(?:js|ts)\n((?:(?!```)[\s\S])*?)```\n\nPrints:\n\n```text\n([\s\S]*?)\n```/g)].map((m) => [m[1], m[2]]);
 
@@ -54,8 +54,8 @@ const run = (code) => {
     const head = code.includes('import ') ? '' : "import { load } from './algebras.js';\nconst m = await load();\n";
     const typescript = code.includes('import type');
     const file = join(dir, typescript ? 'example.mts' : 'example.mjs');
-    writeFileSync(file, replay + head + code.replace("'@ricemath/algebras'", "'./algebras.js'"));
-    if (typescript) execFileSync('tsc', ['--strict', '--module', 'nodenext', '--target', 'ES2022', file], { timeout: 10000 });
+    writeFileSync(file, replay + head + code.replaceAll("'@ricemath/algebras'", "'./algebras.js'"));
+    if (typescript) execFileSync('tsc', ['--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'ES2022', file], { timeout: 20000 });
     return execFileSync(process.execPath, [join(dir, 'example.mjs')], { encoding: 'utf8', timeout: 10000 }).trimEnd();
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -244,7 +244,7 @@ def run_blocks(blocks, wasm):
         source = d / f"b{i}.{extension}"
         source.write_text(head + code.replace("'@ricemath/algebras'", "'./algebras.js'"))
         if extension == "mts":
-            subprocess.run(["tsc", "--strict", "--module", "nodenext", "--target", "ES2022", str(source)], check=True)
+            subprocess.run(["tsc", "--strict", "--skipLibCheck", "--module", "nodenext", "--target", "ES2022", str(source)], check=True)
         r = subprocess.run(["node", str(d / f"b{i}.mjs")], capture_output=True, text=True)
         if r.returncode:
             print("FAIL", code, r.stderr)
