@@ -29,3 +29,4 @@ The gate passed Perl syntax, POD, perlcritic and perltidy checks and is running 
 The declared gate passed the complete Perl suite and C library checks. WebAssembly and the remaining language bindings are now being verified; no task changes are pending.
 The gate has progressed beyond WebAssembly to Python package tests. The Perl page, its examples, and all Perl checks remain green; waiting for the gate's final binding checks.
 The gate passed Perl, C and WebAssembly, then Python reported three setup errors: a cold pyo3 debug build exceeded its existing 55-second timeout. 3,339 Python tests passed. Preparing that build cache before retrying the unchanged gate.
+Completed the pyo3 debug build offline with two jobs in 22.54 seconds. Its cache is now warm for the existing Python setup timeout. Starting the full declared gate again with the proven environment settings.
