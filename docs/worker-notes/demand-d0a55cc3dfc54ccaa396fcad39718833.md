@@ -30,3 +30,5 @@ Focused mutation verification and gate continue; no failures have been reported.
 Focused mutation checks continue consistently with the equivalence table; gate has completed the core Rust tests without failures.
 Focused mutation checks continue consistently with the equivalence table; gate has completed the core Rust tests without failures.
 Focused mutation checks continue consistently with the equivalence table; gate has completed the core Rust tests without failures.
+The focused mutation pass finished: all fifteen listed mutations survive as predicted; an extra unlisted < to == mutation was included by the filter.
+Running that extra mutation against existing public property tests to distinguish limited-suite survival from equivalence; no extra mutant is counted as equivalent.

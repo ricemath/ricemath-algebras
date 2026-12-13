@@ -38,3 +38,14 @@ or B == 0. The private tests check these implications and the three changed
 predicates on every basis triple for standard, split and degenerate examples.
 These finite examples support the structural argument; they are not an
 exhaustive proof over all signatures.
+
+Validation: the new integration tests passed in 0.08 seconds and the three
+private tests passed in 0.32 seconds in their focused runs; Clippy passed with
+warnings denied. A filtered cargo-mutants 27.1.0 pass using `--lib --test
+mutants_8_properties_exp_log` confirmed all fifteen listed mutants as MISSED
+with no TIMEOUT. Its location filter also included the unlisted `<` to `==`
+composition mutation, which is not classified as equivalent here: that limited
+suite does not run the existing public composition tests. The full five-file
+command found 241 mutations; its unmutated baseline passed, but the complete
+pass was stopped because it exceeds the session budget at the measured build
+and test times. Full-suite mutation results remain to be obtained.
