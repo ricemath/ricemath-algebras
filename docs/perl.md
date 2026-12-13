@@ -2,8 +2,13 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
 
-This library does arithmetic with numbers that have more than one part. A complex number has two parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual numbers to get the exact slope of a formula. The library gives you the product, the inverse, the exponential and more for all these numbers. For example, you can multiply two turns and get one turn that does both.
-
+This library does arithmetic with numbers that have more than one part. A complex number has two
+parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time
+and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist
+uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual
+numbers to get the exact slope of a formula. The library gives you the product, the inverse, the
+exponential and more for all these numbers. For example, you can multiply two turns and get one turn
+that does both.
 
 This is a pure-Perl library. It needs no compiler, Rust library or C library.
 Runtime dependencies are Perl core modules only.
@@ -11,7 +16,8 @@ Runtime dependencies are Perl core modules only.
 ## Install
 
 Use Perl 5.20 or later. The library uses core Perl modules and has no native build step.
-Use a platform with Perl and its core POSIX module. The arithmetic assumes IEEE binary32 and binary64 floats.
+Use a platform with Perl and its core POSIX module. The arithmetic assumes IEEE binary32 and
+binary64 floats.
 No separate platform certification is claimed.
 Version 0.1.1 is in this repository. It is not on CPAN.
 
@@ -30,7 +36,8 @@ make test
 make install
 ```
 
-Tests need `Test2::V0`. Run the tests from this checkout so that the page and reference data are available.
+Tests need `Test2::V0`. Run the tests from this checkout so that the page and reference data are
+available.
 Use this import line: `use Math::RiceMath::Algebras ();`.
 No names are exported by default. You can import selected names with
 `use Math::RiceMath::Algebras qw(Signature mul);`.
@@ -135,7 +142,8 @@ the length must be the dimension of the signature
 - **Doubling**: one step that makes an algebra twice as big. Six doublings give 64 parts.
 - **Cayley-Dickson construction**: the rule that makes each new algebra from the one before.
 - **Complex number**: a number with 2 parts. The second part squared is -1.
-- **Quaternion**: a number with 4 parts. It describes turns in 3D space. The order of a product matters.
+- **Quaternion**: a number with 4 parts. It describes turns in 3D space. The order of a product
+matters.
 - **Octonion**: a number with 8 parts. The grouping of a product matters.
 - **Sedenion**: a number with 16 parts.
 - **Split-complex number**: a number with 2 parts. The second part squared is +1.
@@ -148,7 +156,6 @@ the length must be the dimension of the signature
 - **Rapidity**: the size of a boost. It has no unit and is not an ordinary angle.
 - **`InvalidInput`**: the error for a wrong input, such as a wrong length or NaN.
 - **`NoValue`**: the error when no finite answer exists.
-
 
 A coefficient is one part of an element. An array reference is a Perl value such as `[1, 2]`.
 The real coefficient comes first. A matrix uses row order: finish one row before the next.
@@ -231,7 +238,9 @@ Each call below includes its module name.
 | name | string | none | Bad argument name | Use the caller argument name |
 | reason | string | none | Why the input is wrong | Use a clear message |
 
-**Result:** `Error::InvalidInput` object; does not throw until `->throw` Fields: name (argument name), reason (cause). kind is InvalidInput; message gives the text. No unit.
+**Result:** A `Math::RiceMath::Algebras::Error::InvalidInput` object. It stores name (the argument
+name) and reason (the cause). Its kind is InvalidInput. Its message describes the error. It has no
+unit. Call `->throw` to throw it.
 
 **Errors:** None. Call `->throw` on the returned object to throw it.
 
@@ -265,7 +274,8 @@ invalid input a: use four parts
 |---|---|---|---|---|
 | reason | string | none | Why the calculation fails | Use a clear message |
 
-**Result:** `Error::NoValue` object; does not throw until `->throw` Field: reason (cause). kind is NoValue; message gives the text. No unit.
+**Result:** A `Math::RiceMath::Algebras::Error::NoValue` object. It stores reason (the cause). Its
+kind is NoValue. Its message describes the error. It has no unit. Call `->throw` to throw it.
 
 **Errors:** None. Call `->throw` on the returned object to throw it.
 
@@ -299,7 +309,7 @@ no value: the norm is zero
 |---|---|---|---|---|
 | value | scalar or undef | same as value | Value to check | undef throws NoValue |
 
-**Result:** Value, or throws `NoValue` for `undef` Same scalar type and unit as the input.
+**Result:** The input scalar, with the same type and unit. An undef input throws NoValue.
 
 **Errors:** `NoValue` for undef. Supply a defined result, or catch the failed checked operation.
 
@@ -332,7 +342,8 @@ say Math::RiceMath::Algebras::fit(42);
 |---|---|---|---|---|
 | kind | string | none | Arithmetic type | i64, f32 or f64 |
 
-**Result:** Checked scalar object Scalar object; kind identifies the type. No unit.
+**Result:** A `Math::RiceMath::Algebras::Scalar` object. Its kind is i64, f32 or f64. It has no
+unit.
 
 **Errors:** `InvalidInput` names `kind` for an unknown type. Use i64, f32 or f64.
 
@@ -366,9 +377,11 @@ f32
 |---|---|---|---|---|
 | none | none | none | No arguments | Use constructors after this call |
 
-**Result:** Signature class name; use `Signature()->QUATERNION` or `Signature()->new(\@gammas)` The class methods below construct Signature objects. No unit.
+**Result:** The class name `Math::RiceMath::Algebras::Signature`, as a string. It has no unit. Use
+`->QUATERNION` or `->new(\@gammas)` on this class to make a signature object.
 
-**Errors:** None for this call. The constructor methods of Signature can throw `InvalidInput`; correct the level count or gamma list.
+**Errors:** None for this call. The constructor methods of Signature can throw `InvalidInput`;
+correct the level count or gamma list.
 
 **Example:**
 
@@ -402,7 +415,8 @@ say $sig->dim;
 | i | integer | none | Basis index | 0 to sig->dim - 1 |
 | j | integer | none | Basis index | 0 to sig->dim - 1 |
 
-**Result:** `[sign, index]` for the basis product Array reference: sign is -1, 0 or 1; index identifies the resulting basis part. No unit.
+**Result:** An array reference `[sign, index]`. Sign is -1, 0 or 1. Index identifies the resulting
+basis part. Both are integers with no unit.
 
 **Errors:** `InvalidInput` names i or j for an invalid index. Use an integer from 0 to sig->dim - 1.
 
@@ -441,9 +455,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes `a b` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `a b`. It returns no value. It writes numbers with no unit to out. Extra slots
+stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -484,9 +501,11 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes conjugate `a*` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes conjugate `a*`. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
 
-**Errors:** `InvalidInput`: correct the array length, nonfinite coefficients or output capacity. `NoValue`: the smallest i64 cannot be negated; change the input or use a float type.
+**Errors:** `InvalidInput`: correct the array length, nonfinite coefficients or output capacity.
+`NoValue`: the smallest i64 cannot be negated; change the input or use a float type.
 
 **Example:**
 
@@ -526,9 +545,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Quadratic norm (may be zero or negative), not its square root Numeric scalar with no unit.
+**Result:** A numeric scalar with no unit: the weighted sum of coefficient squares. It can be zero
+or negative. It is not a square root.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -566,9 +588,13 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes `a*/N(a)`; requires nonzero norm No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `a*/N(a)`; requires nonzero norm. It returns no value. It writes numbers with no
+unit to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. A zero element or a zero norm gives `NoValue`; choose an invertible denominator.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type. A zero element or a zero norm gives `NoValue`; choose an invertible
+denominator.
 
 **Example:**
 
@@ -610,9 +636,13 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes `a inverse(b)` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `a inverse(b)`. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. A zero element or a zero norm gives `NoValue`; choose an invertible denominator.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type. A zero element or a zero norm gives `NoValue`; choose an invertible
+denominator.
 
 **Example:**
 
@@ -654,9 +684,13 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes `inverse(b) a` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `inverse(b) a`. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. A zero element or a zero norm gives `NoValue`; choose an invertible denominator.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type. A zero element or a zero norm gives `NoValue`; choose an invertible
+denominator.
 
 **Example:**
 
@@ -698,9 +732,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes `a b - b a` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `a b - b a`. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -743,9 +780,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes `(a b) c - a (b c)` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `(a b) c - a (b c)`. It returns no value. It writes numbers with no unit to out.
+Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -788,9 +828,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes `z (x (z y)) - ((z x) z) y` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `z (x (z y)) - ((z x) z) y`. It returns no value. It writes numbers with no unit
+to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -833,9 +876,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes `x (z (y z)) - ((x z) y) z` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `x (z (y z)) - ((x z) y) z`. It returns no value. It writes numbers with no unit
+to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -878,9 +924,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes `(z x) (y z) - (z (x y)) z` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `(z x) (y z) - (z (x y)) z`. It returns no value. It writes numbers with no unit
+to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -918,9 +967,11 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 |---|---|---|---|---|
 | x | array reference | radians for value; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[sin(a), b cos(a)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[sin(a), b cos(a)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -940,6 +991,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of sine is cosine.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_cos`
 
 **In plain words:** Gives the cosine of a number and its slope.
@@ -952,9 +1005,11 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | radians for value; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[cos(a), -b sin(a)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[cos(a), -b sin(a)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -974,6 +1029,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of cosine is minus sine.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_tan`
 
 **In plain words:** Gives the tangent of a number and its slope.
@@ -986,9 +1043,13 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | radians for value; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[tan(a), b (1+tan(a)^2)]`; excludes poles
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[tan(a), b (1+tan(a)^2)]`;
+excludes poles.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. Avoid tangent poles and values so close to a pole that the slope overflows.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type. Avoid
+tangent poles and values so close to a pole that the slope overflows.
 
 **Example:**
 
@@ -1008,6 +1069,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of tangent is one plus tangent squared.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_sinh`
 
 **In plain words:** Gives the hyperbolic sine of a number and its slope.
@@ -1020,9 +1083,11 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[sinh(a), b cosh(a)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[sinh(a), b cosh(a)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -1042,6 +1107,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of sinh is cosh.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_cosh`
 
 **In plain words:** Gives the hyperbolic cosine of a number and its slope.
@@ -1054,9 +1121,11 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[cosh(a), b sinh(a)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[cosh(a), b sinh(a)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -1076,6 +1145,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of cosh is sinh.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_tanh`
 
 **In plain words:** Gives the hyperbolic tangent of a number and its slope.
@@ -1088,9 +1159,11 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[tanh(a), b sech(a)^2]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[tanh(a), b sech(a)^2]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -1110,6 +1183,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of tanh is one minus tanh squared.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_atan`
 
 **In plain words:** Gives the angle whose tangent is the number, and its slope.
@@ -1122,9 +1197,11 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[atan(a), b/(1+a^2)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (radians). Slope is
+the derivative times the input slope, per input unit. The formula is `[atan(a), b/(1+a^2)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -1144,6 +1221,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of arctangent is one over one plus the square.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_sqrt`
 
 **In plain words:** Gives the square root of a number and its slope. Use it for a positive value only.
@@ -1156,9 +1235,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; x->[0] > 0 |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[sqrt(a), b/(2 sqrt(a))]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[sqrt(a), b/(2 sqrt(a))]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require `x->[0] > 0`, even when the slope is zero.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
+`NoValue`: require `x->[0] > 0`, even when the slope is zero.
 
 **Example:**
 
@@ -1178,6 +1260,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the rule that the slope of the square root is one over twice the root.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_powf`
 
 **In plain words:** Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number.
@@ -1191,9 +1275,13 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; x->[0] > 0 |
 | p | number | none | Real exponent | Finite |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[a^p, b p a^(p-1)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[a^p, b p a^(p-1)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `InvalidInput`: use a finite exponent p. `NoValue`: require `x->[0] > 0`, even when the slope is zero.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
+`InvalidInput`: use a finite exponent p. `NoValue`: require `x->[0] > 0`, even when the slope is
+zero.
 
 **Example:**
 
@@ -1213,6 +1301,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses the power rule for the slope.
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_asin`
 
 **In plain words:** Gives the angle whose sine is the number, and its slope.
@@ -1225,9 +1315,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; abs(x->[0]) < 1 |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[asin(a), b/sqrt(1-a^2)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (radians). Slope is
+the derivative times the input slope, per input unit. The formula is `[asin(a), b/sqrt(1-a^2)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require `abs(x->[0]) < 1`, even when the slope is zero.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
+`NoValue`: require `abs(x->[0]) < 1`, even when the slope is zero.
 
 **Example:**
 
@@ -1247,6 +1340,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses [asin(a), b * (1/sqrt(1-a*a))] for [a,b].
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_acos`
 
 **In plain words:** Gives the angle whose cosine is the number, and its slope.
@@ -1259,9 +1354,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; abs(x->[0]) < 1 |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[acos(a), -b/sqrt(1-a^2)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (radians). Slope is
+the derivative times the input slope, per input unit. The formula is `[acos(a), -b/sqrt(1-a^2)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require `abs(x->[0]) < 1`, even when the slope is zero.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
+`NoValue`: require `abs(x->[0]) < 1`, even when the slope is zero.
 
 **Example:**
 
@@ -1281,6 +1379,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses [acos(a), b * (-1/sqrt(1-a*a))] for [a,b].
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_asinh`
 
 **In plain words:** Gives the inverse hyperbolic sine of a number and its slope.
@@ -1293,9 +1393,11 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[asinh(a), b/sqrt(1+a^2)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[asinh(a), b/sqrt(1+a^2)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -1315,6 +1417,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses [asinh(a), b * (1/sqrt(1+a*a))] for [a,b].
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_acosh`
 
 **In plain words:** Gives the inverse hyperbolic cosine of a number greater than one and its slope.
@@ -1327,9 +1431,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; x->[0] > 1 |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[acosh(a), b/sqrt(a^2-1)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[acosh(a), b/sqrt(a^2-1)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require `x->[0] > 1`, even when the slope is zero.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
+`NoValue`: require `x->[0] > 1`, even when the slope is zero.
 
 **Example:**
 
@@ -1349,6 +1456,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses [acosh(a), b * (1/sqrt(a*a-1))] for [a,b].
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_atanh`
 
 **In plain words:** Gives the inverse hyperbolic tangent of a number and its slope.
@@ -1361,9 +1470,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; abs(x->[0]) < 1 |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[atanh(a), b/(1-a^2)]`
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[atanh(a), b/(1-a^2)]`.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require `abs(x->[0]) < 1`, even when the slope is zero.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
+`NoValue`: require `abs(x->[0]) < 1`, even when the slope is zero.
 
 **Example:**
 
@@ -1383,6 +1495,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses [atanh(a), b * (1/(1-a*a))] for [a,b].
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_exp_m1`
 
 **In plain words:** Gives the exponential minus one and its slope. It keeps accuracy near zero.
@@ -1395,9 +1509,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; any finite value |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[exp(a)-1, b exp(a)]`, stable near zero
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[exp(a)-1, b exp(a)]`, stable
+near zero.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
 
 **Example:**
 
@@ -1417,6 +1534,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses [exp(a)-1, b * (exp(a))] for [a,b].
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `dual_ln_1p`
 
 **In plain words:** Gives the natural logarithm of one plus the number and its slope. It keeps accuracy near zero.
@@ -1429,9 +1548,13 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 |---|---|---|---|---|
 | x | array reference | none; slope per input unit | [value, slope] | Exactly two finite numbers; x->[0] > -1 |
 
-**Result:** New array reference `[value, slope]`: the function value and its derivative times the input slope. The value has no unit, except inverse circular functions return radians. The slope is per input unit. `[ln(1+a), b/(1+a)]`, stable near zero
+**Result:** A new array reference `[value, slope]`. Value is the function result (no unit). Slope is
+the derivative times the input slope, per input unit. The formula is `[ln(1+a), b/(1+a)]`, stable
+near zero.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and a finite slope. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require `x->[0] > -1`, even when the slope is zero.
+**Errors:** `InvalidInput`: supply an array reference with exactly two finite numbers. `NoValue`: a
+checked step overflows or has no finite result; use smaller values or another number type.
+`NoValue`: require `x->[0] > -1`, even when the slope is zero.
 
 **Example:**
 
@@ -1451,6 +1574,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 
 **Method:** Uses [ln(1+a), b * (1/(1+a))] for [a,b].
 
+This function uses native Perl floating arithmetic. It has no scalar-type argument or separate f32
+mode.
 ### `exp`
 
 **In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
@@ -1466,9 +1591,12 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes element exponential No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes element exponential. It returns no value. It writes numbers with no unit to out.
+Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -1509,9 +1637,14 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes principal logarithm in its real domain No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes principal logarithm in its real domain. It returns no value. It writes numbers
+with no unit to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be positive. Choose an element in this domain, even for powf with p = 0.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a
+hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be
+positive. Choose an element in this domain, even for powf with p = 0.
 
 **Example:**
 
@@ -1532,7 +1665,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 [0.111572, 0.463648, 0, 0]
 ```
 
-**Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
+**Method:** Splits the element into its real and other parts and uses the log of the size and the
+angle.
 
 For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
 Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
@@ -1553,9 +1687,15 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes `exp(p ln(a))`, with logarithm domain even at `p=0` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes `exp(p ln(a))`, with logarithm domain even at `p=0`. It returns no value. It
+writes numbers with no unit to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be positive. Choose an element in this domain, even for powf with p = 0. `InvalidInput`: use a finite exponent p.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type. `NoValue`: zero and negative reals have no principal logarithm here. For a
+hyperbolic vector, the real part must exceed its magnitude. For a null vector, the real part must be
+positive. Choose an element in this domain, even for powf with p = 0. `InvalidInput`: use a finite
+exponent p.
 
 **Example:**
 
@@ -1592,13 +1732,16 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
+| a | array reference | radians | Element, real part first | Exactly sig->dim finite coefficients |
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes element sine No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes element sine. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -1635,13 +1778,16 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
-| a | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
+| a | array reference | radians | Element, real part first | Exactly sig->dim finite coefficients |
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes element cosine No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes element cosine. It returns no value. It writes numbers with no unit to out. Extra
+slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -1682,9 +1828,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes element hyperbolic sine No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes element hyperbolic sine. It returns no value. It writes numbers with no unit to
+out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -1725,9 +1874,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Writes element hyperbolic cosine No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes element hyperbolic cosine. It returns no value. It writes numbers with no unit to
+out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -1768,9 +1920,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim squared slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes row-major matrix of `x -> a x` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes row-major matrix of `x -> a x`. It returns no value. It writes numbers with no
+unit to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -1811,9 +1966,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | out | array reference | none | Room for the result | At least sig->dim squared slots |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Writes row-major matrix of `x -> x a` No return value. Writes numbers with no unit to out. Extra slots stay intact.
+**Result:** Writes row-major matrix of `x -> x a`. It returns no value. It writes numbers with no
+unit to out. Extra slots stay intact.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and
+enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values
+or another number type.
 
 **Example:**
 
@@ -1853,9 +2011,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | v | array reference | none | Vector in e1 to e7 order | Exactly seven finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Seven-component imaginary octonion product New array reference of numbers. No unit.
+**Result:** A new array reference with seven numbers. They are the imaginary octonion product in e1
+to e7 order. They have no unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -1891,7 +2052,10 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
 | out | array reference | none | Room for pair records | Any capacity, including zero |
 
-**Result:** Total count; writes `[i,j,s,k,l,t]` entries into available slots; truncated output still returns full count Count is an integer. Each array record means (e_i + s e_j)(e_k + t e_l) = 0; i < j, k < l, s and t are +1 or -1. Unused slots stay intact. No unit.
+**Result:** An integer count with no unit. The function writes array records `[i,j,s,k,l,t]` into
+the available out slots. Each record means `(e_i + s e_j)(e_k + t e_l) = 0`. Indices satisfy i < j
+and k < l. Signs s and t are +1 or -1. The count includes records that do not fit in out. Unused
+slots stay intact.
 
 **Errors:** None for valid arguments of the stated types.
 
@@ -1916,6 +2080,8 @@ say join q{, }, @{$pairs[0]};
 
 **Method:** Tests all ordered pairs of two-term elements with coefficients +1 or -1.
 
+Records are ordered by i, j, s, k, l, then t. Signs are tried as +1, then -1.
+A full search grows quickly with dimension. Start with a small signature.
 ### `is_zero_divisor_pair`
 
 **In plain words:** Tests whether two nonzero elements have a zero product in the stated order.
@@ -1931,9 +2097,12 @@ say join q{, }, @{$pairs[0]};
 | b | array reference | none | Element, real part first | Exactly sig->dim finite coefficients |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Boolean: both nonzero and ordered product exactly zero Perl boolean: 1 or 0. No unit.
+**Result:** A Perl boolean, 1 or 0, with no unit. It is 1 only when both inputs are nonzero and a
+times b is exactly zero. The order matters. This is an exact zero test, with no tolerance.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -1968,7 +2137,8 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 |---|---|---|---|---|
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
 
-**Result:** Boolean: all elements commute Perl boolean: 1 or 0. No unit.
+**Result:** A Perl boolean, 1 or 0, with no unit. It is 1 when a times b equals b times a for all
+elements.
 
 **Errors:** None for valid arguments of the stated types.
 
@@ -2002,7 +2172,8 @@ no
 |---|---|---|---|---|
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
 
-**Result:** Boolean: all elements associate Perl boolean: 1 or 0. No unit.
+**Result:** A Perl boolean, 1 or 0, with no unit. It is 1 when (a times b) times c equals a times (b
+times c) for all elements.
 
 **Errors:** None for valid arguments of the stated types.
 
@@ -2036,7 +2207,8 @@ yes
 |---|---|---|---|---|
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
 
-**Result:** Boolean: both alternative laws hold Perl boolean: 1 or 0. No unit.
+**Result:** A Perl boolean, 1 or 0, with no unit. It is 1 when (a a) b = a (a b) and (b a) a = b (a
+a) for all elements.
 
 **Errors:** None for valid arguments of the stated types.
 
@@ -2070,7 +2242,7 @@ yes
 |---|---|---|---|---|
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
 
-**Result:** Boolean: flexible law holds Perl boolean: 1 or 0. No unit.
+**Result:** A Perl boolean, 1 or 0, with no unit. It is 1 when (a b) a = a (b a) for all elements.
 
 **Errors:** None for valid arguments of the stated types.
 
@@ -2104,7 +2276,8 @@ yes
 |---|---|---|---|---|
 | sig | Signature object | none | Selects the algebra | 0 to 6 levels; dimension 1 to 64 |
 
-**Result:** Boolean: norm is multiplicative Perl boolean: 1 or 0. No unit.
+**Result:** A Perl boolean, 1 or 0, with no unit. It is 1 when N(a b) = N(a) N(b) for all elements.
+N is the quadratic norm.
 
 **Errors:** None for valid arguments of the stated types.
 
@@ -2139,9 +2312,12 @@ yes
 | z | array reference | same unit for both parts | [real, split part] | Exactly two finite numbers; z->[0] > abs(z->[1]) |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** `[rho, phi]` in the right sector New array reference: rho has the input unit; phi is rapidity with no unit.
+**Result:** A new array reference `[rho, phi]`. Rho is the radius, with the input unit. Phi is
+rapidity (boost size), with no unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require z->[0] > abs(z->[1]); use a point in the open right sector.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type. `NoValue`: require z->[0] > abs(z->[1]); use a point in the open right sector.
 
 **Example:**
 
@@ -2159,7 +2335,8 @@ say '[', join(', ', map { sprintf '%.6g', $_ } @{$result}), ']';
 [4, 0.693147]
 ```
 
-**Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
+**Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent
+of `z1 / z0`.
 
 For single precision, pass `Math::RiceMath::Algebras::scalar_type('f32')` as t.
 Convert each input with `$t->from_f64($value)` first. Each checked step rounds to f32.
@@ -2178,9 +2355,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | phi | number | none | Rapidity (boost size) | Finite |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** `[rho cosh(phi), rho sinh(phi)]` New array reference of numbers. Same unit as rho.
+**Result:** A new array reference `[rho*cosh(phi), rho*sinh(phi)]`. Both parts have the same unit as
+rho.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `InvalidInput`: use a nonnegative radius and a finite rapidity.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type. `InvalidInput`: use a nonnegative radius and a finite rapidity.
 
 **Example:**
 
@@ -2216,9 +2396,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | z | array reference | same unit for both parts | [real, split part] | Exactly two finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** `[a+b, a-b]` New array reference of numbers. Same unit as the input coordinates.
+**Result:** A new array reference `[a+b, a-b]` for input `[a,b]`. Both coordinates have the input
+unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -2254,9 +2437,11 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | p | array reference | same unit for both parts | [p0, p1] null coordinates | Exactly two finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Half-sum and half-difference New array reference of numbers. Same unit as the input coordinates.
+**Result:** A new array reference `[(p0+p1)/2, (p0-p1)/2]`. Both coordinates have the input unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -2289,12 +2474,15 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| z | array reference | same unit for both parts | [real, split part] | Exactly two finite numbers; z->[0] >= abs(z->[1]) |
+| z | array reference | none | [real, split part] | Exactly two finite numbers; z->[0] >= abs(z->[1]) |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Principal split-complex square root New array reference of numbers. No unit.
+**Result:** A new array reference `[real, split part]`: the principal square root. Treat the input
+and result as numbers with no unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type. `NoValue`: require z->[0] >= abs(z->[1]); use a point in the closed right sector.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type. `NoValue`: require z->[0] >= abs(z->[1]); use a point in the closed right sector.
 
 **Example:**
 
@@ -2330,9 +2518,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | z | array reference | radians | [real, split part] | Exactly two finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Split-complex sine New array reference of numbers. No unit.
+**Result:** A new array reference `[real, split part]`: the split-complex sine. Both parts have no
+unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -2368,9 +2559,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | z | array reference | radians | [real, split part] | Exactly two finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Split-complex cosine New array reference of numbers. No unit.
+**Result:** A new array reference `[real, split part]`: the split-complex cosine. Both parts have no
+unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -2406,9 +2600,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | q | array reference | none | [r, e, h, m] | Exactly four finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** Row-major `[r+m, e+h, h-e, r-m]` New array reference of numbers. No unit.
+**Result:** A new array reference `[r+m, e+h, h-e, r-m]`. These four numbers form a 2 by 2 matrix in
+row order. They have no unit.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -2444,9 +2641,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | m | array reference | none | Matrix in row order | Exactly four finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | f32 or f64 |
 
-**Result:** Four split-quaternion coefficients; float type required New array reference of numbers. No unit.
+**Result:** A new array reference with four split-quaternion parts `[r,e,h,m]`. They have no unit.
+This conversion needs a float type.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -2482,9 +2682,12 @@ Convert each input with `$t->from_f64($value)` first. Each checked step rounds t
 | q | array reference | none | [r, e, h, m] | Exactly four finite numbers |
 | t (optional) | Scalar object | none | Arithmetic; default f64 | i64, f32 or f64 |
 
-**Result:** `1` elliptic, `0` parabolic, `-1` hyperbolic, from vector norm sign Numeric scalar with no unit.
+**Result:** An integer with no unit. The vector norm sign gives 1 for elliptic, 0 for parabolic and
+-1 for hyperbolic. A zero vector is parabolic. The real coefficient does not affect the result.
 
-**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients, and enough output slots. `NoValue`: a checked step overflows or has no finite result; use smaller values or another number type.
+**Errors:** `InvalidInput`: use array references of the stated length, finite coefficients.
+`NoValue`: a checked step overflows or has no finite result; use smaller values or another number
+type.
 
 **Example:**
 
@@ -2524,7 +2727,6 @@ part to exceed its magnitude, and a null vector requires a positive real part.
 infinitesimal coefficient is zero. Checked intermediate overflow can reject a
 computation whose mathematical result would fit after a rearrangement.
 
-
 Both exception objects store a `reason` field, read as `$error->{reason}`.
 InvalidInput also stores `name`, read with `->name`. NoValue has no name field.
 Use `->kind` and `->message` to inspect either error. There is no `reason` accessor method.
@@ -2537,20 +2739,21 @@ extra slots stay intact. Do not rely on output contents after an exception.
 Dual and split-number functions return new array references.
 
 An optional final scalar object `t = scalar_type('f64')` selects arithmetic for
-numeric functions except `basis_product`, the dual functions, and
-`two_term_zero_divisors`. The default is `f64`. Use `scalar_type('f32')` for
+numeric functions except `basis_product`, the dual functions, the five algebra property
+tests and `two_term_zero_divisors`. The default is `f64`. Use `scalar_type('f32')` for
 rounding after each operation, or `scalar_type('i64')` for checked exact integer
-products, conjugates, norms, defects, matrices, cross products, null-basis
-conversion, and split-quaternion classification/matrix conversion. Inverses,
+products, conjugates, norms, identity differences, multiplication matrices, cross products,
+to_null_basis, split_quaternion_kind and split_quaternion_to_matrix. Inverses,
 quotients, elementary functions, and conversions involving halves need floats.
 Supply coefficients already converted to the chosen type, for example with
 `$t->from_f64($value)` for f32. Dual functions use native Perl floating arithmetic.
-
 
 The i64 range is -9223372036854775808 to 9223372036854775807.
 Floating-point numbers store a finite number of binary digits: 24 for f32 and 53 for f64.
 NaN means not a number. NaN and infinity are not valid floating inputs.
 Integer inputs must be integers in range; do not pass fractions to i64 arithmetic.
+
+Signature constructors and accessors:
 
 The signature class has `new(\@gammas)`, `standard($levels)`, `gammas`, `levels`,
 `dim`, `gamma($index)`, and `weight($index)` methods. Each gamma is -1, 0, or 1;
@@ -2558,12 +2761,13 @@ The signature class has `new(\@gammas)`, `standard($levels)`, `gammas`, `levels`
 `QUATERNION`, `OCTONION`, `SEDENION`, `SPLIT_COMPLEX`, `DUAL`,
 `SPLIT_QUATERNION`, and `SPLIT_OCTONION`.
 
+Scalar methods:
+
 Scalar objects expose `kind`, `zero`, `one`, `constant($name)`, conversions
 `from_f64`, `to_f64`, `from_sign`, checks `is_finite`, `is_valid`, and
 `checked_add`, `checked_sub`, `checked_mul`, `checked_neg` (value or `undef`).
 Their `add`, `sub_`, and `mul` methods throw on overflow; `exponent` and
 `elementary` supply the floating operations used by the port.
-
 
 ## Accuracy
 
@@ -2573,12 +2777,16 @@ They also test product identities, inverse identities and error cases.
 The bounds account for number type, input size and cancellation.
 Passing these checks does not promise a fixed number of correct decimal digits for every input.
 
-The core validation report records a largest scaled error of 1.898 for f64 and 1.279 for f32.
+A Perl replay compared 5,969 f64 components and 5,785 components from the f32 input table.
+The largest scaled errors were below 1.898 for f64 and 1.176 for f32.
+The largest f64 error was in the slope from dual_tanh. The largest f32-table error was in mul.
 A scaled error is the absolute difference divided by the type epsilon and the row scale.
 Epsilon is the spacing above 1: about 2.22e-16 for f64 and 1.19e-7 for f32.
-These measurements describe the Rust core, not a separate measurement of Perl.
+These are measured results for the supplied reference cases, not bounds for all possible inputs.
+Dual functions use native Perl floats even for inputs from the f32 table.
 Perl uses native math functions for dual numbers, so last digits can differ.
-See the [validation report](https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json).
+See the [validation
+report](https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json).
 
 ## Release notes
 
@@ -2587,7 +2795,8 @@ See the [validation report](https://github.com/ricemath/ricemath-algebras/blob/m
 - This page gives plain-language help for every Perl function.
 - The checkout contains Math::RiceMath::Algebras version 0.1.1. There is no CPAN release.
 
-The [full release notes](https://github.com/ricemath/ricemath-algebras/blob/main/CHANGELOG.md) list releases of the other packages.
+The [full release notes](https://github.com/ricemath/ricemath-algebras/blob/main/CHANGELOG.md) list
+releases of the other packages.
 Those registry releases do not install this Perl library.
 
 ## Help
@@ -2607,17 +2816,19 @@ Run `tools/gate.sh` from the repository root. Its Perl steps are:
 Lint exceptions use `## no critic (Policy::Name) -- reason` with a specific policy
 and a reason. No new runtime dependency is needed for any example.
 `20-docs.t` checks that the script and its output match this document and that
-every exported name has a linked API table row and a complete function section. It reports the differing output line.
+every exported name has a linked API table row and a complete function section. It reports the
+differing output line. It also runs every Perl block in this page
+and compares its complete output with the following text block.
 `21-dist.t` copies `perl/` to a temporary directory outside the checkout, verifies
 manifest coverage, then runs `perl Makefile.PL`, `make distcheck`, and `make dist`.
 It checks that a nonempty tarball exists, cleans up the temporary copy, and skips
 with a reason when `make` is missing. It leaves no build products in the checkout.
 
-
 The port uses the same Cayley-Dickson signatures and coefficient order as the
 [Rust guide](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/index.md).
 The [C interface](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) and
-[Python interface](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python.md) call Rust instead.
+[Python interface](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python.md) call Rust
+instead.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
