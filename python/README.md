@@ -21,6 +21,7 @@ pip install pyrmathalgebras
 import pyrmathalgebras as algebra
 ```
 
+Read the [install guide](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python-notes.md).
 The [Python guide](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python.md) has the details of how the package loads and how to build it from source.
 
 ## Quick start
@@ -55,14 +56,14 @@ import pyrmathalgebras as algebra
 try:
     algebra.dual_sqrt([-4.0, 1.0])
 except algebra.NoValueError as error:
-    print(type(error).__name__, error.name)
+    print(type(error).__name__, error.kind_name)
     print(error.reason)
 ```
 
 Output:
 
 ```text
-NoValueError 
+NoValueError no_value
 the derivative does not exist or the power is not real
 ```
 
@@ -124,8 +125,7 @@ Index:
 
 - **Result:** `tuple[int, int]`: a sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `i` or `j` is outside its range. Use `i` and `j` in range.
+  - `InvalidInputError` (also a `ValueError`):`i` or `j` is outside its range. Use `i` and `j` in range.
 
 - **Example:**
 
@@ -158,9 +158,8 @@ Output:
 
 - **Result:** `None`. The product, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a number gets too big for the type, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big for the type, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -195,8 +194,7 @@ Output:
 
 - **Result:** `None`. The conjugate, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `InvalidInputError` (also a `ValueError`):`a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
 
 - **Example:**
 
@@ -230,9 +228,8 @@ Output:
 
 - **Result:** `float`: the norm of `a`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `a` has the wrong length or holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A square or a sum gets too big. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`a` has the wrong length or holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A square or a sum gets too big. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -264,9 +261,8 @@ Output:
 
 - **Result:** `None`. The inverse, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is invalid or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `a` is zero, its norm is zero, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is invalid or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`a` is zero, its norm is zero, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -302,9 +298,8 @@ Output:
 
 - **Result:** `None`. The quotient, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is invalid or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `b` has no inverse or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is invalid or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`b` has no inverse or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -340,9 +335,8 @@ Output:
 
 - **Result:** `None`. The quotient, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is invalid or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `b` has no inverse or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is invalid or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`b` has no inverse or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -378,9 +372,8 @@ Output:
 
 - **Result:** `None`. `a*b - b*a`, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a number gets too big for the type, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big for the type, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -417,9 +410,8 @@ Output:
 
 - **Result:** `None`. `(a*b)*c - a*(b*c)`, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a number gets too big for the type, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big for the type, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -459,9 +451,8 @@ Output:
 
 - **Result:** `None`. The difference of the two sides of the identity, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A number gets too big, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -498,9 +489,8 @@ Output:
 
 - **Result:** `None`. The difference of the two sides of the identity, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A number gets too big, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -537,9 +527,8 @@ Output:
 
 - **Result:** `None`. The difference of the two sides of the identity, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A number gets too big, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -572,8 +561,7 @@ Output:
 
 - **Result:** `bool`: `True` or `False`.
 - **Errors:**
-
-- None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
+  - None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
 
 - **Example:**
 
@@ -603,8 +591,7 @@ True False
 
 - **Result:** `bool`: `True` or `False`.
 - **Errors:**
-
-- None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
+  - None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
 
 - **Example:**
 
@@ -634,8 +621,7 @@ True False
 
 - **Result:** `bool`: `True` or `False`.
 - **Errors:**
-
-- None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
+  - None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
 
 - **Example:**
 
@@ -665,8 +651,7 @@ True False
 
 - **Result:** `bool`: `True` or `False`.
 - **Errors:**
-
-- None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
+  - None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
 
 - **Example:**
 
@@ -696,8 +681,7 @@ True True
 
 - **Result:** `bool`: `True` or `False`.
 - **Errors:**
-
-- None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
+  - None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
 
 - **Example:**
 
@@ -729,9 +713,8 @@ True False
 
 - **Result:** `None`. The exponential, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -766,9 +749,8 @@ Output:
 
 - **Result:** `None`. The logarithm, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -804,9 +786,8 @@ Output:
 
 - **Result:** `None`. `a` to the power `p`, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `a` or `p` is invalid, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `ln` fails for `a`, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`a` or `p` is invalid, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`ln` fails for `a`, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -841,9 +822,8 @@ Output:
 
 - **Result:** `None`. The sine, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -878,9 +858,8 @@ Output:
 
 - **Result:** `None`. The cosine, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -915,9 +894,8 @@ Output:
 
 - **Result:** `None`. The hyperbolic sine, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -952,9 +930,8 @@ Output:
 
 - **Result:** `None`. The hyperbolic cosine, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length, or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -987,9 +964,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle).
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `z0 <= |z1|`, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`z0 <= |z1|`, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1020,9 +996,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: `[rho*cosh(phi), rho*sinh(phi)]`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `rho` is negative, or `rho` or `phi` is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `phi` is so large that the result overflows. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`rho` is negative, or `rho` or `phi` is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`phi` is so large that the result overflows. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1052,9 +1027,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: `[z0 + z1, z0 - z1]`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A sum gets too big for the type. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A sum gets too big for the type. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1084,9 +1058,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: `[(p0 + p1)/2, (p0 - p1)/2]`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `p` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`p` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1116,9 +1089,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: the root, a split-complex number `[w0, w1]`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): `z0` is less than `|z1|`, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):`z0` is less than `|z1|`, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1148,9 +1120,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: the sine, a split-complex number.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1180,9 +1151,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: the cosine, a split-complex number.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`z` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1212,9 +1182,8 @@ Output:
 
 - **Result:** `tuple[float, float, float, float]`: four numbers, the matrix in row order.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `q` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A sum or difference gets too big for the type. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`q` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A sum or difference gets too big for the type. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1244,9 +1213,8 @@ Output:
 
 - **Result:** `tuple[float, float, float, float]`: the four parts of the split quaternion.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `m` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`m` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1276,9 +1244,8 @@ Output:
 
 - **Result:** `int`: 1 (elliptic), 0 (parabolic) or -1 (hyperbolic).
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `q` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A square or a subtraction gets too big for the type. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`q` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A square or a subtraction gets too big for the type. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1308,9 +1275,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1340,9 +1306,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1372,9 +1337,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1404,9 +1368,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1436,9 +1399,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1468,9 +1430,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1500,9 +1461,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): Or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1532,9 +1492,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): The value is 0 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):The value is 0 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1565,9 +1524,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(value**p, p * value**(p-1) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): The value is 0 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):The value is 0 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1597,9 +1555,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): The value is not between -1 and 1, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):The value is not between -1 and 1, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1629,9 +1586,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): The value is not between -1 and 1, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):The value is not between -1 and 1, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1661,9 +1617,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1693,9 +1648,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): The value is 1 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):The value is 1 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1725,9 +1679,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): The value is not between -1 and 1, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):The value is not between -1 and 1, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1757,9 +1710,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1789,9 +1741,8 @@ Output:
 
 - **Result:** `tuple[float, float]`: a dual number `(f(value), f'(value) * slope)`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): The value is -1 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input is NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):The value is -1 or less, or a step gives no finite number. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1823,9 +1774,8 @@ Output:
 
 - **Result:** `None`. The matrix in row order, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A number gets too big for the type. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big for the type. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1860,9 +1810,8 @@ Output:
 
 - **Result:** `None`. The matrix in row order, written into `out`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A number gets too big for the type. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`a` has the wrong length or holds NaN or infinity, or `out` is too short. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A number gets too big for the type. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1896,9 +1845,8 @@ Output:
 
 - **Result:** `tuple[float, ...]`: seven numbers, the cross product.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): `u` or `v` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A product or sum gets too big for the type. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):`u` or `v` holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A product or sum gets too big for the type. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
@@ -1931,8 +1879,7 @@ Output:
 
 - **Result:** `int`. The number of pairs found. The function also writes the pairs into `out`, as `(i, j, s, k, l, t)`, which stands for `(e_i + s*e_j) * (e_k + t*e_l) = 0`. The count is the full count, also when `out` is shorter.
 - **Errors:**
-
-- None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
+  - None. The function always gives a result for a valid `sig`. A wrong `sig` raises `InvalidInputError` (a `ValueError`). Correct the signature.
 
 - **Example:**
 
@@ -1968,9 +1915,8 @@ Output:
 
 - **Result:** `bool`. `True` when `a` and `b` are both non-zero and `a*b` is zero, else `False`.
 - **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): An input has the wrong length or holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
-- `NoValueError` (also a `ArithmeticError`): A product or sum gets too big. Use other values: the answer does not exist or is too big.
+  - `InvalidInputError` (also a `ValueError`):An input has the wrong length or holds NaN or infinity. Correct the input: use the right length and finite numbers, and give `out` enough room.
+  - `NoValueError` (also an `ArithmeticError`):A product or sum gets too big. Use other values: the answer does not exist or is too big.
 
 - **Example:**
 
