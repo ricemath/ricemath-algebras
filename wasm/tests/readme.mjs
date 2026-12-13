@@ -39,21 +39,24 @@ const headings = (text) => {
 
 // Returns every [js code, expected text] pair: a js block, then "Prints:", then a text block.
 const examples = (text) =>
-  [...text.matchAll(/```js\n((?:(?!```)[\s\S])*?)```\n\nPrints:\n\n```text\n([\s\S]*?)\n```/g)].map((m) => [m[1], m[2]]);
+  [...text.matchAll(/```(?:js|ts)\n((?:(?!```)[\s\S])*?)```\n\nPrints:\n\n```text\n([\s\S]*?)\n```/g)].map((m) => [m[1], m[2]]);
 
 // Runs the code on the built package in a temporary folder and returns its output lines.
 const run = (code) => {
   const dir = mkdtempSync(join(tmpdir(), 'readme-example-'));
   try {
     copyFileSync(join(jsDir, 'algebras.js'), join(dir, 'algebras.js'));
+    copyFileSync(join(jsDir, 'algebras.d.ts'), join(dir, 'algebras.d.ts'));
     copyFileSync(wasmPath, join(dir, 'algebras.wasm'));
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}\n');
     const browser = code.includes("fetch('/assets/algebras.wasm')");
     const replay = browser ? "import { readFile } from 'node:fs/promises';\nconst fetch = async (url) => { if (url !== '/assets/algebras.wasm') throw new Error('unexpected asset URL'); return new Response(await readFile(new URL('./algebras.wasm', import.meta.url))); };\n" : '';
     const head = code.includes('import ') ? '' : "import { load } from './algebras.js';\nconst m = await load();\n";
-    const file = join(dir, 'example.mjs');
+    const typescript = code.includes('import type');
+    const file = join(dir, typescript ? 'example.mts' : 'example.mjs');
     writeFileSync(file, replay + head + code.replace("'@ricemath/algebras'", "'./algebras.js'"));
-    return execFileSync(process.execPath, [file], { encoding: 'utf8', timeout: 10000 }).trimEnd();
+    if (typescript) execFileSync('tsc', ['--strict', '--module', 'nodenext', '--target', 'ES2022', file], { timeout: 10000 });
+    return execFileSync(process.execPath, [join(dir, 'example.mjs')], { encoding: 'utf8', timeout: 10000 }).trimEnd();
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -61,7 +64,7 @@ const run = (code) => {
 
 test('README examples print the output that the page shows', () => {
   const found = examples(readmeText);
-  assert.ok(found.length >= 59, `the page has an example for each function and 4 programs (found ${found.length})`);
+  assert.ok(found.length >= 62, `the page has an example for each function and 4 programs (found ${found.length})`);
   for (const [code, expected] of found) {
     assert.equal(run(code), expected, `example:\n${code}`);
   }
@@ -81,6 +84,7 @@ test('each public function has its own section with all the parts, in order', as
   let names;
   try {
     copyFileSync(join(jsDir, 'algebras.js'), join(dir, 'algebras.js'));
+    copyFileSync(join(jsDir, 'algebras.d.ts'), join(dir, 'algebras.d.ts'));
     copyFileSync(wasmPath, join(dir, 'algebras.wasm'));
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}\n');
     const { load } = await import(join(dir, 'algebras.js'));
@@ -103,7 +107,12 @@ test('each public function has its own section with all the parts, in order', as
     }
     assert.ok(body.includes(`| [\`${name}\`](#`), `${name} is in the index`);
   }
-  assert.equal(sections.length, names.length);
+  for (const name of ['load', 'call']) {
+    const section = sections.find((s) => s.startsWith('`' + name + '`\n'));
+    assert.ok(section, `section for ${name}`);
+    for (const part of PARTS) assert.ok(section.includes(part), `${name}: ${part}`);
+  }
+  assert.equal(sections.length, names.length + 2);
 });
 
 test('README links are absolute or inside the page, and no line names the old repository', () => {
@@ -139,6 +148,6 @@ test('README uses binding input types and error code strings', () => {
 
 // Given all code fences, when extracted, then none can silently escape execution.
 test('every JavaScript example has expected output', () => {
-  const blocks = [...readmeText.matchAll(/```js\n/g)];
+  const blocks = [...readmeText.matchAll(/```(?:js|ts)\n/g)];
   assert.equal(examples(readmeText).length, blocks.length);
 });

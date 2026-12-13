@@ -84,6 +84,8 @@ All numeric functions are members of `m.f64`, where `m` is the result of `await 
 
 | Function | Meaning |
 |---|---|
+| [`load`](#load) | Loads the WebAssembly module. |
+| [`call`](#call) | Calls a function by its C export name. |
 | [`basisProduct`](#basisproduct) | Tells you what you get when you multiply two basic building blocks of an algebra. |
 | [`cdMul`](#mul-called-cdmul) | Multiplies two elements of the same algebra. |
 | [`cdConj`](#conj-called-cdconj) | Flips the sign of every part of an element except its real part. |
@@ -1926,6 +1928,64 @@ Prints:
 
 - **Method:** Uses the power rule for the slope.
 
+### `load`
+
+**In plain words:** Loads the WebAssembly program and gives you its functions.
+
+- **Call:** `const m = await load(source)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `source` | `ArrayBuffer`, `ArrayBufferView` or `WebAssembly.Module` | none | Optional program bytes or a compiled module. | Use the module from this package. Omit to load the packaged file. |
+
+- **Result:** `Promise<Algebras>`. `f64` holds the numeric functions. `version` is a string. `functionNames` is an array of C export names. `exports` holds the raw WebAssembly exports. No unit.
+- **Errors:** File or network failures reject the promise with the platform error. A failed HTTP response gives `Error`. Invalid bytes give `WebAssembly.CompileError`. A module that needs imports can give `WebAssembly.LinkError`. Correct the file location or use the packaged module.
+- **Example:**
+
+```js
+import { load } from '@ricemath/algebras';
+
+const m = await load();
+console.log(m.version);
+```
+
+Prints:
+
+```text
+0.1.1
+```
+
+- **Method:** Compiles the bytes, creates a WebAssembly instance, and reads its function names.
+
+### `call`
+
+**In plain words:** Calls one numeric function by its C export name.
+
+- **Call:** `m.f64.call(name, args)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `name` | `string` | none | A C export name from `m.functionNames`. | Must name a known function. |
+| `args` | `Numbers` | depends on the function | Numeric call slots. | At most 16777216 slots; the layout must match the selected function. |
+
+- **Result:** `number[]`, a mutable copy of the raw numeric results. Units and slot meanings depend on the selected function. For `rm_algebras_dual_sin`, the two slots are the sine value and the slope times the input slope.
+- **Errors:** `AlgebrasError` with `code` `bad_call` for an unknown name or malformed slots. Correct the name and layout. `invalid_input` and `no_value` have the causes given in the named function's section. Invalid array conversion can throw `TypeError`; pass a numeric array.
+- **Example:**
+
+```js
+console.log(m.f64.call('rm_algebras_dual_sin', [0.5, 1]));
+```
+
+Prints:
+
+```text
+[ 0.479425538604203, 0.8775825618903728 ]
+```
+
+- **Method:** Copies slots into module memory and calls the selected export. Use the named functions above for ordinary calls. See the [slot layout](https://github.com/ricemath/ricemath-algebras/blob/main/docs/wasm.md#module-abi) for direct calls.
+
 ## Errors
 
 A numeric call that fails in WebAssembly throws `AlgebrasError`. A wrong JavaScript argument type throws `TypeError`. It extends `Error` and has these fields:
@@ -1967,6 +2027,24 @@ Prints:
 - An element has exactly as many numbers as the algebra has parts: `2 ** sig.length`, at most 64.
 - TypeScript types: `Numbers` (an array or typed array of numbers) for inputs; `Element` (a read-only array of numbers), `Dual`, `BasisProduct` and `ZeroDivisors` for results.
 - NaN and infinity are not valid inputs.
+
+This complete TypeScript program uses the packaged declarations. All the JavaScript examples above also use the TypeScript API.
+
+```ts
+import { load } from '@ricemath/algebras';
+import type { Numbers, Dual } from '@ricemath/algebras';
+
+const m = await load();
+const input: Numbers = new Float64Array([0.5, 1]);
+const result: Dual = m.f64.dualSin(input);
+console.log(result.value, result.derivative);
+```
+
+Prints:
+
+```text
+0.479425538604203 0.8775825618903728
+```
 
 ## Accuracy
 

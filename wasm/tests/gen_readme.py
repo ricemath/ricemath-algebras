@@ -6,14 +6,15 @@ The plain words of each function are copied from docs/pages/functions.md.
 
 import pathlib
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 ROOT = pathlib.Path(sys.argv[1]).resolve()
-sys.path.insert(0, str(ROOT / "tools"))
-import check_pages as cp  # noqa: E402
+cp = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/check_pages.py")))
 
 fx = (ROOT / "docs/pages/functions.md").read_text()
 plain_all = {}
@@ -234,11 +235,16 @@ def run_blocks(blocks, wasm):
     d = pathlib.Path(tempfile.mkdtemp())
     shutil.copy(ROOT / "wasm/js/algebras.js", d / "algebras.js")
     shutil.copy(wasm, d / "algebras.wasm")
+    shutil.copy(ROOT / "wasm/js/algebras.d.ts", d / "algebras.d.ts")
     (d / "package.json").write_text('{"type":"module"}\n')
     outs = []
     for i, code in enumerate(blocks):
         head = "" if "import " in code else "import { load } from './algebras.js';\nconst m = await load();\n"
-        (d / f"b{i}.mjs").write_text(head + code.replace("'@ricemath/algebras'", "'./algebras.js'"))
+        extension = "mts" if "import type" in code else "mjs"
+        source = d / f"b{i}.{extension}"
+        source.write_text(head + code.replace("'@ricemath/algebras'", "'./algebras.js'"))
+        if extension == "mts":
+            subprocess.run(["tsc", "--strict", "--module", "nodenext", "--target", "ES2022", str(source)], check=True)
         r = subprocess.run(["node", str(d / f"b{i}.mjs")], capture_output=True, text=True)
         if r.returncode:
             print("FAIL", code, r.stderr)
@@ -295,7 +301,7 @@ def heading(f):
     return f"`{RENAMED[f['js']]}` (called `{f['js']}`)" if f["js"] in RENAMED else f"`{f['js']}`"
 
 
-index = "| Function | Meaning |\n|---|---|\n"
+index = "| Function | Meaning |\n|---|---|\n| [`load`](#load) | Loads the WebAssembly module. |\n| [`call`](#call) | Calls a function by its C export name. |\n"
 for f in F:
     first = re.sub(r"^\*\*In plain words:\*\* ", "", plain_for(f)).split(". ")[0].rstrip(".") + "."
     index += "| [`%s`](#%s) | %s |\n" % (f["js"], slug(heading(f)), first)
@@ -380,7 +386,77 @@ for f in F:
         out += f"  - {e}\n"
     out += "- **Example:**\n\n```js\n" + "\n".join(f["ex"]) + "\n```\n\nPrints:\n\n```text\n" + f["out"] + "\n```\n\n"
     out += f"- **Method:** {f['method']}\n\n"
-out += f"""## Errors
+LOAD_EX = """import { load } from '@ricemath/algebras';
+
+const m = await load();
+console.log(m.version);
+"""
+CALL_EX = "console.log(m.f64.call('rm_algebras_dual_sin', [0.5, 1]));\n"
+TYPE_EX = """import { load } from '@ricemath/algebras';
+import type { Numbers, Dual } from '@ricemath/algebras';
+
+const m = await load();
+const input: Numbers = new Float64Array([0.5, 1]);
+const result: Dual = m.f64.dualSin(input);
+console.log(result.value, result.derivative);
+"""
+load_out, call_out, type_out = run_blocks([LOAD_EX, CALL_EX, TYPE_EX], ROOT / "target/wasm/ricemath_algebras_wasm.wasm")
+out += f"""### `load`
+
+**In plain words:** Loads the WebAssembly program and gives you its functions.
+
+- **Call:** `const m = await load(source)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `source` | `ArrayBuffer`, `ArrayBufferView` or `WebAssembly.Module` | none | Optional program bytes or a compiled module. | Use the module from this package. Omit to load the packaged file. |
+
+- **Result:** `Promise<Algebras>`. `f64` holds the numeric functions. `version` is a string. `functionNames` is an array of C export names. `exports` holds the raw WebAssembly exports. No unit.
+- **Errors:** File or network failures reject the promise with the platform error. A failed HTTP response gives `Error`. Invalid bytes give `WebAssembly.CompileError`. A module that needs imports can give `WebAssembly.LinkError`. Correct the file location or use the packaged module.
+- **Example:**
+
+```js
+{LOAD_EX.rstrip()}
+```
+
+Prints:
+
+```text
+{load_out}
+```
+
+- **Method:** Compiles the bytes, creates a WebAssembly instance, and reads its function names.
+
+### `call`
+
+**In plain words:** Calls one numeric function by its C export name.
+
+- **Call:** `m.f64.call(name, args)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `name` | `string` | none | A C export name from `m.functionNames`. | Must name a known function. |
+| `args` | `Numbers` | depends on the function | Numeric call slots. | At most 16777216 slots; the layout must match the selected function. |
+
+- **Result:** `number[]`, a mutable copy of the raw numeric results. Units and slot meanings depend on the selected function. For `rm_algebras_dual_sin`, the two slots are the sine value and the slope times the input slope.
+- **Errors:** `AlgebrasError` with `code` `bad_call` for an unknown name or malformed slots. Correct the name and layout. `invalid_input` and `no_value` have the causes given in the named function's section. Invalid array conversion can throw `TypeError`; pass a numeric array.
+- **Example:**
+
+```js
+{CALL_EX.rstrip()}
+```
+
+Prints:
+
+```text
+{call_out}
+```
+
+- **Method:** Copies slots into module memory and calls the selected export. Use the named functions above for ordinary calls. See the [slot layout]({A}docs/wasm.md#module-abi) for direct calls.
+
+## Errors
 
 A numeric call that fails in WebAssembly throws `AlgebrasError`. A wrong JavaScript argument type throws `TypeError`. It extends `Error` and has these fields:
 
@@ -414,6 +490,18 @@ Prints:
 - An element has exactly as many numbers as the algebra has parts: `2 ** sig.length`, at most 64.
 - TypeScript types: `Numbers` (an array or typed array of numbers) for inputs; `Element` (a read-only array of numbers), `Dual`, `BasisProduct` and `ZeroDivisors` for results.
 - NaN and infinity are not valid inputs.
+
+This complete TypeScript program uses the packaged declarations. All the JavaScript examples above also use the TypeScript API.
+
+```ts
+{TYPE_EX.rstrip()}
+```
+
+Prints:
+
+```text
+{type_out}
+```
 
 ## Accuracy
 
