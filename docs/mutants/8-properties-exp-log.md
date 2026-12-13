@@ -49,3 +49,9 @@ suite does not run the existing public composition tests. The full five-file
 command found 241 mutations; its unmutated baseline passed, but the complete
 pass was stopped because it exceeds the session budget at the measured build
 and test times. Full-suite mutation results remain to be obtained.
+
+The unlisted `<` to `==` control mutation was caught when run separately
+against `tests/properties.rs`; its survival in the limited suite is therefore
+not evidence of equivalence. The gate passed workspace tests, no_std tests,
+documentation and the microcontroller build before staticcheck encountered a
+read-only cache directory; a rerun redirects its cache into `target/`.

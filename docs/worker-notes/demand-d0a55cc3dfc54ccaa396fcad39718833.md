@@ -37,3 +37,6 @@ All fifteen listed mutations survived the focused pass with no timeouts; gate co
 - 2026-12-13T20:43:48Z launcher: no commit for 60 s; 1363 s elapsed. Files changed so far: docs/mutants/8-properties-exp-log.md, docs/worker-notes/demand-d0a55cc3dfc54ccaa396fcad39718833.md, src/properties.rs, tests/mutants_8_properties_exp_log.rs.
 All fifteen listed mutations survived the focused pass with no timeouts; gate continues through no_std and platform checks.
 All fifteen listed mutations survived the focused pass with no timeouts; gate continues through no_std and platform checks.
+Control mutation < to == was caught by tests/properties.rs; all fifteen original survivors remain documented as equivalent.
+Gate stopped at staticcheck because its default cache is read-only; restarting the unchanged gate with XDG_CACHE_HOME in target/ and the existing Go build cache preserved.
+The full mutation output is still the sole requested external tool input; all test code and equivalence explanations are written.
