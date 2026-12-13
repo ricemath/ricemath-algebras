@@ -151,3 +151,21 @@ test('every JavaScript example has expected output', () => {
   const blocks = [...readmeText.matchAll(/```(?:js|ts)\n/g)];
   assert.equal(examples(readmeText).length, blocks.length);
 });
+
+// Given the documented error causes, when called with edge inputs, then the binding reports those types and codes.
+test('README error and number type claims hold for edge inputs', async () => {
+  const { load, AlgebrasError } = await import(join(jsDir, 'algebras.js'));
+  const m = await load(readFileSync(wasmPath));
+  assert.throws(() => m.f64.dualSin(0), TypeError);
+  for (const [call, code] of [
+    [() => m.f64.cdConj([], [NaN]), 'invalid_input'],
+    [() => m.f64.divisionInverse([], [0]), 'no_value'],
+    [() => m.f64.cdMul([], [1, 2], [1]), 'bad_call'],
+    [() => m.f64.call('unknown', []), 'bad_call'],
+  ]) {
+    assert.throws(call, (error) => error instanceof AlgebrasError && error.code === code);
+  }
+  const result = m.f64.cdConj(new Int8Array([-1]), new Float64Array([1, 2]));
+  assert.ok(Object.isFrozen(result));
+  assert.deepEqual(result, [1, -2]);
+});
