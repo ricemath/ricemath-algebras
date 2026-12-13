@@ -19,3 +19,4 @@ The first full gate stopped at Go staticcheck because its default cache is on a 
 The gate retry uses writable temporary caches. No additional repository changes are needed; waiting for the same full gate to finish.
 No new failure in the gate retry. Keeping the completed page and executable examples unchanged while the repository-wide checks run.
 Writable caches resolved the gate environment failure: staticcheck and golangci-lint pass with zero issues. The gate is now running Go race tests before the remaining bindings.
+The gate retry passed Go lint, race tests and cross builds, then tar rejected the git archive stream for the standalone Go check. A fresh archive is valid; checking the exact pipeline before another declared-gate run. No out-of-scope source changes are needed.
