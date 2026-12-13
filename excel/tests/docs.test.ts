@@ -74,16 +74,46 @@ await test("Given the guide, when inspected, then every function and required se
   );
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`\n## ${section}\n`), `Missing section: ${section}`);
   }
-  assert.match(document, /Owner steps[^\n]*not run by the gate/);
   assert.doesNotMatch(document, /\bTODO\b/);
+});
+
+await test("Given each function section, when the example runs, then its output is on the page", (): void => {
+  const wasm = process.env.RICEMATH_ALGEBRAS_WASM;
+  assert.ok(wasm, "RICEMATH_ALGEBRAS_WASM must name the wasm module");
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", fileURLToPath(new URL("excel/examples/functions.ts", root)), wasm],
+    { encoding: "utf8", timeout: 20000 },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  const lines = result.stdout.split("\n").filter((line): boolean => line !== "");
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as { functions: { id: string }[] };
+  assert.equal(lines.length, metadata.functions.length);
+  for (const fn of metadata.functions) {
+    const start = document.indexOf(`\n### \`${fn.id}\`\n`);
+    assert.ok(start >= 0, `Missing section ${fn.id}`);
+    const next = document.indexOf("\n### ", start + 1);
+    const section = document.slice(start, next < 0 ? undefined : next);
+    const expected = lines.find((line): boolean => line.startsWith(`=ALGEBRAS.${fn.id}(`));
+    assert.ok(expected, `No example output for ${fn.id}`);
+    assert.ok(section.includes("```text\n" + expected + "\n```"), `Example of ${fn.id} differs`);
+    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+      assert.ok(section.includes(`**${label}:**`), `${fn.id} has no ${label}`);
+    }
+  }
 });
