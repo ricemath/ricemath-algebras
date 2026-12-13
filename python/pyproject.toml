@@ -5,7 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathalgebras"
 version = "0.1.1"
-description = "Quaternions, octonions, split and dual numbers in Python, with checked Cayley-Dickson algebra functions."
+description = "Do maths with quaternions, octonions, split numbers and dual numbers in Python. No Rust needed."
+keywords = ["quaternion", "octonion", "sedenion", "dual numbers", "split-complex", "hypercomplex", "Cayley-Dickson", "automatic differentiation", "geometric algebra", "mathematics"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -13,14 +14,23 @@ requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
+    "Natural Language :: English",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
 
