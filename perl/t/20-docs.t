@@ -9,6 +9,7 @@ use Carp           qw(croak);
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
+use File::Temp qw(tempfile);
 use Math::RiceMath::Algebras ();
 
 my $root = abs_path( File::Spec->catdir( dirname(__FILE__), '..', '..' ) );
@@ -45,7 +46,59 @@ for my $index ( 0 .. $count - 1 ) {
 }
 
 for my $name (@Math::RiceMath::Algebras::EXPORT_OK) {
-    like( $doc, qr/^\|\s*`\Q$name\E`\s*\|/xms, "API table documents $name" );
+    like( $doc, qr/^\|\s*\[`\Q$name\E`\]\(\#\w+\)\s*\|/xms, "API table documents $name" );
+}
+
+# Given the Perl page, each export must have a complete, independently usable section.
+for my $name (@Math::RiceMath::Algebras::EXPORT_OK) {
+    my ($section) = $doc =~ /^\#\#\#\s+`\Q$name\E`\n(.*?)(?=^\#|\z)/xmsg;
+    ok( defined $section, "section for $name" );
+    for my $label ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' ) {
+        like( $section // q{}, qr/\*\*\Q$label\E:\*\*/xms, "$name has $label" );
+    }
+    like( $section // q{}, qr/\|\s*Name\s*\|\s*Type\s*\|\s*Unit\s*\|\s*Meaning\s*\|\s*Limits\s*\|/xms,
+        "$name has the input table" );
+    like( $section // q{}, qr/```perl\n.*?```\n\n```text\n/xms,
+        "$name has a runnable example and output" );
+}
+
+my $words = read_file( File::Spec->catfile( $root, 'docs', 'pages', 'functions.md' ) );
+while ( $words =~ /^(\*\*In\ plain\ words:\*\*[^\n]*)/xmsg ) {
+    my $paragraph = $1;
+    ok( index( $doc, $paragraph ) >= 0, 'shared plain words are copied exactly' );
+}
+
+# Given each Perl block, running it must produce the following text block exactly.
+my $examples = 0;
+while ( $doc =~ /^```perl\n(.*?)^```\n(.*?)^```text\n(.*?)^```/xmsg ) {
+    my ( $program, $between, $output ) = ( $1, $2, $3 );
+    unlike( $between, qr/```/xms, 'each program has its own output block' );
+    my ( $handle, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    print {$handle} $program or croak "Cannot write example: $!";
+    close $handle or croak "Cannot close example: $!";
+    open my $run, '-|', $^X, '-I', File::Spec->catdir( $root, 'perl', 'lib' ), $path
+        or croak "Cannot run example: $!";
+    my $actual_output = do { local $/ = undef; <$run> };
+    ok( close($run), 'page example exits successfully' );
+    is( $actual_output, $output, 'page example output ' . ++$examples );
+}
+my $blocks = () = $doc =~ /^```perl\n/xmsg;
+is( $examples, $blocks, 'every Perl example ran' );
+ok( $examples >= @Math::RiceMath::Algebras::EXPORT_OK + 2, 'functions and both quick starts run' );
+
+# Given the page, its user sections and absolute links must remain in order.
+my $previous = -1;
+for my $heading ( 'Install', 'Quick start', 'Functions', 'Errors', 'Number types',
+    'Accuracy', 'Release notes', 'Help', 'Technical notes' ) {
+    my $position = index $doc, "\n## $heading\n";
+    ok( $position > $previous, "$heading is present in user order" );
+    $previous = $position;
+}
+like( $doc, qr/\A\#\ Math::RiceMath::Algebras,\ for\ Perl\n\n\*\*Languages:\*\*/xms,
+    'module title and language links start the page' );
+like( $doc, qr/<!--\ user-page\ -->\s*\z/xms, 'page checker marker ends the page' );
+while ( $doc =~ /\]\(([^)]+)\)/xmsg ) {
+    like( $1, qr/\A(?:https:\/\/|\#)/xms, 'link is absolute or within the page' );
 }
 
 done_testing;
