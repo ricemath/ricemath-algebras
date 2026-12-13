@@ -1,0 +1,1 @@
+Plan: generate README.md with a script in /tmp (36 sections copied from functions.md, 19 more written), run examples in a temp crate for real output, add tests in doc_examples.rs and readme_for_users.rs. Why: task text. 23:27
