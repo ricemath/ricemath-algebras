@@ -55,3 +55,5 @@ Final verification continues; full mutation output will be requested because the
 - 2026-12-13T20:57:43Z launcher: no commit for 62 s; 2198 s elapsed. Files changed so far: docs/mutants/8-properties-exp-log.md, docs/worker-notes/demand-d0a55cc3dfc54ccaa396fcad39718833.md, src/properties.rs, tests/mutants_8_properties_exp_log.rs.
 The gate remains in Go race tests and benchmarks; no failure has been reported, but the session deadline is approaching.
 Go race tests passed; the gate has reached Go cross builds, with roughly two minutes left before the hard deadline.
+Final: tests and fifteen equivalence explanations are written; focused mutation confirmation passed with 15 listed survivors and no timeouts, and the unlisted control was caught by existing tests.
+Stopped the gate during Go cross builds before the hard deadline; Rust/std/no_std/docs/microcontroller and Go lint/race checks passed, but GATE GREEN remains unverified. NEEDS_INPUT.json requests the complete mutation output.

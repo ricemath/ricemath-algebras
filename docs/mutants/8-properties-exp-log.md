@@ -55,3 +55,9 @@ against `tests/properties.rs`; its survival in the limited suite is therefore
 not evidence of equivalence. The gate passed workspace tests, no_std tests,
 documentation and the microcontroller build before staticcheck encountered a
 read-only cache directory; a rerun redirects its cache into `target/`.
+
+The cache-adjusted gate rerun passed Rust workspace/no_std tests, documentation,
+the microcontroller build, Go lint and Go race tests, but was stopped during
+Go cross builds at the session deadline; it did not reach `GATE GREEN`.
+The full mutation output is requested through `NEEDS_INPUT.json`; the gate
+also needs to finish in a subsequent run.
