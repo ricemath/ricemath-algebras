@@ -108,14 +108,6 @@ The crate has 55 public functions. The first 36 are at the crate root. The other
 
 Guides for common tasks:
 
-- [Multiply Cayley-Dickson elements and compute norms](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/cayley-dickson-products-and-norms.md).
-- [Check commutativity, associativity and other algebra properties](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/check-algebra-properties.md).
-- [Compute inverses, quotients, commutators and associators](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/algebra-inverses-and-quotients.md).
-- [Compute exponentials, principal logarithms and real powers](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/algebra-exponentials-logarithms-and-powers.md).
-- [Convert split-complex numbers to polar and null coordinates](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/split-complex-polar-and-null-coordinates.md).
-- [Convert split-quaternions (coquaternions) to real matrices](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/split-quaternion-matrix-form.md).
-- [Compute forward-mode derivatives with dual numbers](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/dual-number-derivatives.md).
-- [Build multiplication matrices and a seven-dimensional cross product](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/multiplication-matrices-and-seven-dimensional-cross-product.md).
 
 Start at the [guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/index.md).
 
@@ -217,7 +209,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
 - **Method:** Follows the doubling rule block by block.
 - **About `Signature`:** It picks the algebra. Use a named constant (`REAL`, `COMPLEX`, `QUATERNION`, `OCTONION`, `SEDENION`, `SPLIT_COMPLEX`, `DUAL`, `SPLIT_QUATERNION`, `SPLIT_OCTONION`) or make one with `Signature::new(&gammas)` or `Signature::standard(levels)`. It has no public field. `gammas()`, `levels()` and `dim()` read it. `MAX_LEVELS` is 6 and `MAX_DIM` is 64.
 - **About `Error`:** It is a non-exhaustive enum. The variant `InvalidInput { name, reason }` has two fields: `name` is the input that failed and `reason` says why. The variant `NoValue { reason }` has one field, `reason`. Both print with `{}`.
-- **Accuracy:** exact rows equal to the reference: 285. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `mul`
 
@@ -257,7 +248,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Applies the Cayley-Dickson doubling rule level by level.
-- **Accuracy:** exact rows equal to the reference: 52. Largest `f64` error: 1.255 of at most 128. Largest `f32` error: 1.175 of at most 128. The unit is `epsilon * scale` (see Accuracy).
 
 ### `conj`
 
@@ -294,7 +284,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Negates every part except the first.
-- **Accuracy:** exact rows equal to the reference: 52. Largest `f64` error: 0.000 of at most 16. Largest `f32` error: 0.000 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `norm`
 
@@ -328,7 +317,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Adds each part squared, weighted by the signature.
-- **Accuracy:** exact rows equal to the reference: 52. Largest `f64` error: 0.972 of at most 128. Largest `f32` error: 1.157 of at most 128. The unit is `epsilon * scale` (see Accuracy).
 
 **Division and algebra tests**
 
@@ -367,7 +355,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Divides the conjugate by the norm.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.675 of at most 256. Largest `f32` error: 0.617 of at most 256. The unit is `epsilon * scale` (see Accuracy).
 
 ### `div_right`
 
@@ -406,7 +393,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Multiplies `a` by the inverse of `b`.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.513 of at most 512. Largest `f32` error: 0.383 of at most 512. The unit is `epsilon * scale` (see Accuracy).
 
 ### `div_left`
 
@@ -445,7 +431,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Multiplies the inverse of `b` by `a`.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.513 of at most 512. Largest `f32` error: 0.377 of at most 512. The unit is `epsilon * scale` (see Accuracy).
 
 ### `commutator`
 
@@ -484,7 +469,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Computes both products and subtracts.
-- **Accuracy:** exact rows equal to the reference: 26. Largest `f64` error: 0.871 of at most 256. Largest `f32` error: 0.916 of at most 256. The unit is `epsilon * scale` (see Accuracy).
 
 ### `associator`
 
@@ -525,7 +509,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Computes both groupings and subtracts.
-- **Accuracy:** exact rows equal to the reference: 26. Largest `f64` error: 0.499 of at most 512. Largest `f32` error: 0.560 of at most 512. The unit is `epsilon * scale` (see Accuracy).
 
 ### `moufang_left`
 
@@ -566,7 +549,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Computes both sides of the left Moufang identity with checked products and subtracts them: `z (x (z y)) - ((z x) z) y`.
-- **Accuracy:** exact rows equal to the reference: 10. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `moufang_right`
 
@@ -607,7 +589,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Computes both sides of the right Moufang identity with checked products and subtracts them: `((y z) x) z - y (z (x z))`.
-- **Accuracy:** exact rows equal to the reference: 10. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `moufang_middle`
 
@@ -648,7 +629,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Computes both sides of the middle Moufang identity with checked products and subtracts them: `(z x)(y z) - (z (x y)) z`.
-- **Accuracy:** exact rows equal to the reference: 10. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `is_commutative`
 
@@ -673,7 +653,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   use ricemath_algebras::{Signature, is_commutative};
   println!("quaternion: {}", is_commutative(&Signature::QUATERNION));
   println!("octonion: {}", is_commutative(&Signature::OCTONION));
-  Ok(())
   ```
 
   ```text
@@ -682,7 +661,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Checks every pair of basic blocks.
-- **Accuracy:** exact rows equal to the reference: 126. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `is_associative`
 
@@ -707,7 +685,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   use ricemath_algebras::{Signature, is_associative};
   println!("quaternion: {}", is_associative(&Signature::QUATERNION));
   println!("octonion: {}", is_associative(&Signature::OCTONION));
-  Ok(())
   ```
 
   ```text
@@ -716,7 +693,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Checks every triple of basic blocks.
-- **Accuracy:** exact rows equal to the reference: 126. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `is_alternative`
 
@@ -741,7 +717,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   use ricemath_algebras::{Signature, is_alternative};
   println!("quaternion: {}", is_alternative(&Signature::QUATERNION));
   println!("octonion: {}", is_alternative(&Signature::OCTONION));
-  Ok(())
   ```
 
   ```text
@@ -750,7 +725,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Checks the alternative law on the basic blocks.
-- **Accuracy:** exact rows equal to the reference: 126. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `is_flexible`
 
@@ -775,7 +749,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   use ricemath_algebras::{Signature, is_flexible};
   println!("quaternion: {}", is_flexible(&Signature::QUATERNION));
   println!("octonion: {}", is_flexible(&Signature::OCTONION));
-  Ok(())
   ```
 
   ```text
@@ -784,7 +757,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Checks the flexible law on the basic blocks.
-- **Accuracy:** exact rows equal to the reference: 126. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `is_composition`
 
@@ -809,7 +781,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   use ricemath_algebras::{Signature, is_composition};
   println!("quaternion: {}", is_composition(&Signature::QUATERNION));
   println!("octonion: {}", is_composition(&Signature::OCTONION));
-  Ok(())
   ```
 
   ```text
@@ -818,7 +789,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Checks the composition law on the basic blocks.
-- **Accuracy:** exact rows equal to the reference: 126. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 **Exponentials, logarithms and powers**
 
@@ -845,7 +815,7 @@ Start at the [guide index and “Which function do I need?” map](https://githu
 
   ```rust
   use ricemath_algebras::{Signature, exp};
-  let a = [0.0_f64, 1.5707963267948966, 0.0, 0.0]; // pi/2 along i
+  let a = [0.0_f64, core::f64::consts::FRAC_PI_2, 0.0, 0.0]; // pi/2 along i
   let mut out = [0.0_f64; 4];
   exp(&Signature::QUATERNION, &a, &mut out)?;
   println!("{out:?}");
@@ -857,7 +827,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Splits the element into its real and other parts and uses the series of each part.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.036 of at most 16. Largest `f32` error: 0.587 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `ln`
 
@@ -894,7 +863,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.318 of at most 16. Largest `f32` error: 1.005 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `powf`
 
@@ -932,7 +900,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Computes `exp(p * ln(a))`.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.668 of at most 16. Largest `f32` error: 0.593 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `sin`
 
@@ -969,7 +936,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Splits the element into its real part and its vector part, and applies the addition formula for the sine with the norm of the vector part.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.250 of at most 16. Largest `f32` error: 0.223 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `cos`
 
@@ -1006,7 +972,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Splits the element into its real part and its vector part, and applies the addition formula for the cosine with the norm of the vector part.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.916 of at most 16. Largest `f32` error: 0.534 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `sinh`
 
@@ -1043,7 +1008,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Splits the element into its real part and its vector part, and applies the addition formula for the hyperbolic sine with the norm of the vector part.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.250 of at most 16. Largest `f32` error: 0.109 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `cosh`
 
@@ -1080,7 +1044,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Splits the element into its real part and its vector part, and applies the addition formula for the hyperbolic cosine with the norm of the vector part.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.000 of at most 16. Largest `f32` error: 0.295 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 **Split-complex numbers**
 
@@ -1115,7 +1078,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.950 of at most 16. Largest `f32` error: 0.763 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `split_from_polar`
 
@@ -1139,7 +1101,7 @@ Start at the [guide index and “Which function do I need?” map](https://githu
 
   ```rust
   use ricemath_algebras::{split_from_polar};
-  println!("{:?}", split_from_polar(1.7320508075688772_f64, 0.5)?);
+  println!("{:?}", split_from_polar(3.0_f64.sqrt(), 0.5)?);
   Ok(())
   ```
 
@@ -1148,7 +1110,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.977 of at most 16. Largest `f32` error: 0.859 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `to_null_basis`
 
@@ -1181,7 +1142,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Adds and subtracts the two parts.
-- **Accuracy:** exact rows equal to the reference: 8. Largest `f64` error: 0.000 of at most 16. Largest `f32` error: 0.000 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `from_null_basis`
 
@@ -1214,7 +1174,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Adds and subtracts the two parts, then halves them.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.000 of at most 16. Largest `f32` error: 0.273 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `split_sqrt`
 
@@ -1247,7 +1206,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Takes the square root in the null basis, part by part, and converts back.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.943 of at most 16. Largest `f32` error: 0.564 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `split_sin`
 
@@ -1280,7 +1238,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the circular addition formula with the hyperbolic functions of the second part.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.763 of at most 16. Largest `f32` error: 0.675 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `split_cos`
 
@@ -1313,7 +1270,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the circular addition formula with the hyperbolic functions of the second part.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.909 of at most 16. Largest `f32` error: 0.993 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 **Split quaternions**
 
@@ -1348,7 +1304,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Puts sums and differences of the four parts in the matrix cells.
-- **Accuracy:** exact rows equal to the reference: 15. Largest `f64` error: 0.000 of at most 16. Largest `f32` error: 0.911 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `split_quaternion_from_matrix`
 
@@ -1381,7 +1336,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Adds and subtracts matrix cells and halves them.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.000 of at most 16. Largest `f32` error: 0.268 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `split_quaternion_kind`
 
@@ -1415,7 +1369,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
-- **Accuracy:** exact rows equal to the reference: 15. Largest `f64` error: 0.000 of at most 16. Largest `f32` error: 0.000 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 **Dual numbers and derivatives**
 
@@ -1450,7 +1403,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of sine is cosine.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.754 of at most 16. Largest `f32` error: 0.534 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_cos`
 
@@ -1483,7 +1435,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of cosine is minus sine.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.719 of at most 16. Largest `f32` error: 0.529 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_tan`
 
@@ -1516,7 +1467,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of tangent is one plus tangent squared.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.710 of at most 16. Largest `f32` error: 0.507 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_sinh`
 
@@ -1549,7 +1499,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of sinh is cosh.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.659 of at most 16. Largest `f32` error: 0.368 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_cosh`
 
@@ -1582,7 +1531,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of cosh is sinh.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.118 of at most 16. Largest `f32` error: 0.562 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_tanh`
 
@@ -1615,7 +1563,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of tanh is one minus tanh squared.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.898 of at most 16. Largest `f32` error: 0.868 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_atan`
 
@@ -1648,7 +1595,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of arctangent is one over one plus the square.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.709 of at most 16. Largest `f32` error: 0.741 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_sqrt`
 
@@ -1681,7 +1627,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the square root is one over twice the root.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.569 of at most 16. Largest `f32` error: 0.251 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_powf`
 
@@ -1715,7 +1660,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the power rule for the slope.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.666 of at most 16. Largest `f32` error: 1.279 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_asin`
 
@@ -1748,7 +1692,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the inverse sine is one over the square root of one minus the value squared.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.000 of at most 16. Largest `f32` error: 0.261 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_acos`
 
@@ -1781,7 +1724,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the inverse cosine is minus one over the square root of one minus the value squared.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.000 of at most 16. Largest `f32` error: 0.810 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_asinh`
 
@@ -1814,7 +1756,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the inverse hyperbolic sine is one over the square root of the value squared plus one.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.745 of at most 16. Largest `f32` error: 0.280 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_acosh`
 
@@ -1847,7 +1788,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the inverse hyperbolic cosine is one over the square root of the value squared minus one.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.866 of at most 16. Largest `f32` error: 0.342 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_atanh`
 
@@ -1880,7 +1820,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the inverse hyperbolic tangent is one over one minus the value squared.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 1.000 of at most 16. Largest `f32` error: 0.250 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_exp_m1`
 
@@ -1913,7 +1852,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the exponential is the exponential.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.970 of at most 16. Largest `f32` error: 0.640 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 ### `dual_ln_1p`
 
@@ -1946,7 +1884,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Uses the rule that the slope of the logarithm of one plus the value is one over one plus the value.
-- **Accuracy:** exact rows equal to the reference: not applicable. Largest `f64` error: 0.800 of at most 16. Largest `f32` error: 0.250 of at most 16. The unit is `epsilon * scale` (see Accuracy).
 
 **Matrices, cross product and zero divisors**
 
@@ -1985,7 +1922,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Fills each column with the product of `a` and one basic block.
-- **Accuracy:** exact rows equal to the reference: 12. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `right_mul_matrix`
 
@@ -2022,7 +1958,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Fills each column with the product of one basic block and `a`.
-- **Accuracy:** exact rows equal to the reference: 12. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `cross7`
 
@@ -2057,7 +1992,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
-- **Accuracy:** exact rows equal to the reference: 10. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `two_term_zero_divisors`
 
@@ -2094,7 +2028,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Tries each pair of two-term elements in the order `i, j, s, k, l, t` and tests the product with exact sign arithmetic. It searches only two-term elements, not every possible zero divisor.
-- **Accuracy:** exact rows equal to the reference: 18. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ### `is_zero_divisor_pair`
 
@@ -2130,7 +2063,6 @@ Start at the [guide index and “Which function do I need?” map](https://githu
   ```
 
 - **Method:** Multiplies `a` and `b` with checked arithmetic and tests each coefficient for exact zero.
-- **Accuracy:** exact rows equal to the reference: 6. Largest `f64` error: no measurement. Largest `f32` error: no measurement. The unit is `epsilon * scale` (see Accuracy).
 
 ## Errors
 

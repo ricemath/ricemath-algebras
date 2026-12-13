@@ -323,10 +323,7 @@ mod readme_examples {
             println!("i j = {product:?}");
             println!("norm = {}", norm(&sig, &product)?);
             // A split-complex number can have norm 0 and not be zero.
-            println!(
-                "null element norm = {}",
-                norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?
-            );
+            println!("null element norm = {}", norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?);
             Ok(())
         }
         pub(super) fn run() -> Result<(), ricemath_algebras::Error> {
@@ -347,9 +344,8 @@ mod readme_examples {
                 Err(error) => println!("error: {error}"),
             }
         }
-        pub(super) fn run() -> Result<(), ricemath_algebras::Error> {
+        pub(super) fn run() {
             main();
-            Ok(())
         }
     }
 
@@ -470,44 +466,39 @@ mod readme_examples {
         Ok(())
     }
 
-    fn ex_is_commutative() -> Result<(), Error> {
+    fn ex_is_commutative() {
         use ricemath_algebras::{Signature, is_commutative};
         println!("quaternion: {}", is_commutative(&Signature::QUATERNION));
         println!("octonion: {}", is_commutative(&Signature::OCTONION));
-        Ok(())
     }
 
-    fn ex_is_associative() -> Result<(), Error> {
+    fn ex_is_associative() {
         use ricemath_algebras::{Signature, is_associative};
         println!("quaternion: {}", is_associative(&Signature::QUATERNION));
         println!("octonion: {}", is_associative(&Signature::OCTONION));
-        Ok(())
     }
 
-    fn ex_is_alternative() -> Result<(), Error> {
+    fn ex_is_alternative() {
         use ricemath_algebras::{Signature, is_alternative};
         println!("quaternion: {}", is_alternative(&Signature::QUATERNION));
         println!("octonion: {}", is_alternative(&Signature::OCTONION));
-        Ok(())
     }
 
-    fn ex_is_flexible() -> Result<(), Error> {
+    fn ex_is_flexible() {
         use ricemath_algebras::{Signature, is_flexible};
         println!("quaternion: {}", is_flexible(&Signature::QUATERNION));
         println!("octonion: {}", is_flexible(&Signature::OCTONION));
-        Ok(())
     }
 
-    fn ex_is_composition() -> Result<(), Error> {
+    fn ex_is_composition() {
         use ricemath_algebras::{Signature, is_composition};
         println!("quaternion: {}", is_composition(&Signature::QUATERNION));
         println!("octonion: {}", is_composition(&Signature::OCTONION));
-        Ok(())
     }
 
     fn ex_exp() -> Result<(), Error> {
         use ricemath_algebras::{Signature, exp};
-        let a = [0.0_f64, 1.5707963267948966, 0.0, 0.0]; // pi/2 along i
+        let a = [0.0_f64, core::f64::consts::FRAC_PI_2, 0.0, 0.0]; // pi/2 along i
         let mut out = [0.0_f64; 4];
         exp(&Signature::QUATERNION, &a, &mut out)?;
         println!("{out:?}");
@@ -569,181 +560,181 @@ mod readme_examples {
     }
 
     fn ex_split_polar() -> Result<(), Error> {
-        use ricemath_algebras::split_polar;
+        use ricemath_algebras::{split_polar};
         let z = [2.0_f64, 1.0];
         println!("{:?}", split_polar(&z)?);
         Ok(())
     }
 
     fn ex_split_from_polar() -> Result<(), Error> {
-        use ricemath_algebras::split_from_polar;
-        println!("{:?}", split_from_polar(1.7320508075688772_f64, 0.5)?);
+        use ricemath_algebras::{split_from_polar};
+        println!("{:?}", split_from_polar(3.0_f64.sqrt(), 0.5)?);
         Ok(())
     }
 
     fn ex_to_null_basis() -> Result<(), Error> {
-        use ricemath_algebras::to_null_basis;
+        use ricemath_algebras::{to_null_basis};
         let z = [3_i64, 1];
         println!("{:?}", to_null_basis(&z)?);
         Ok(())
     }
 
     fn ex_from_null_basis() -> Result<(), Error> {
-        use ricemath_algebras::from_null_basis;
+        use ricemath_algebras::{from_null_basis};
         let p = [4.0_f64, 2.0];
         println!("{:?}", from_null_basis(&p)?);
         Ok(())
     }
 
     fn ex_split_sqrt() -> Result<(), Error> {
-        use ricemath_algebras::split_complex::split_sqrt;
+        use ricemath_algebras::{split_complex::split_sqrt};
         let z = [5.0_f64, 3.0];
         println!("{:?}", split_sqrt(&z)?);
         Ok(())
     }
 
     fn ex_split_sin() -> Result<(), Error> {
-        use ricemath_algebras::split_complex::split_sin;
+        use ricemath_algebras::{split_complex::split_sin};
         let z = [0.5_f64, 0.25];
         println!("{:?}", split_sin(&z)?);
         Ok(())
     }
 
     fn ex_split_cos() -> Result<(), Error> {
-        use ricemath_algebras::split_complex::split_cos;
+        use ricemath_algebras::{split_complex::split_cos};
         let z = [0.5_f64, 0.25];
         println!("{:?}", split_cos(&z)?);
         Ok(())
     }
 
     fn ex_split_quaternion_to_matrix() -> Result<(), Error> {
-        use ricemath_algebras::split_quaternion_to_matrix;
+        use ricemath_algebras::{split_quaternion_to_matrix};
         let q = [1_i64, 2, 3, 4];
         println!("{:?}", split_quaternion_to_matrix(&q)?);
         Ok(())
     }
 
     fn ex_split_quaternion_from_matrix() -> Result<(), Error> {
-        use ricemath_algebras::split_quaternion_from_matrix;
+        use ricemath_algebras::{split_quaternion_from_matrix};
         let m = [5.0_f64, 5.0, 1.0, -3.0];
         println!("{:?}", split_quaternion_from_matrix(&m)?);
         Ok(())
     }
 
     fn ex_split_quaternion_kind() -> Result<(), Error> {
-        use ricemath_algebras::split_quaternion_kind;
+        use ricemath_algebras::{split_quaternion_kind};
         let q = [1_i64, 2, 3, 4];
         println!("{}", split_quaternion_kind(&q)?);
         Ok(())
     }
 
     fn ex_dual_sin() -> Result<(), Error> {
-        use ricemath_algebras::dual_sin;
+        use ricemath_algebras::{dual_sin};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_sin(&x)?);
         Ok(())
     }
 
     fn ex_dual_cos() -> Result<(), Error> {
-        use ricemath_algebras::dual_cos;
+        use ricemath_algebras::{dual_cos};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_cos(&x)?);
         Ok(())
     }
 
     fn ex_dual_tan() -> Result<(), Error> {
-        use ricemath_algebras::dual_tan;
+        use ricemath_algebras::{dual_tan};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_tan(&x)?);
         Ok(())
     }
 
     fn ex_dual_sinh() -> Result<(), Error> {
-        use ricemath_algebras::dual_sinh;
+        use ricemath_algebras::{dual_sinh};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_sinh(&x)?);
         Ok(())
     }
 
     fn ex_dual_cosh() -> Result<(), Error> {
-        use ricemath_algebras::dual_cosh;
+        use ricemath_algebras::{dual_cosh};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_cosh(&x)?);
         Ok(())
     }
 
     fn ex_dual_tanh() -> Result<(), Error> {
-        use ricemath_algebras::dual_tanh;
+        use ricemath_algebras::{dual_tanh};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_tanh(&x)?);
         Ok(())
     }
 
     fn ex_dual_atan() -> Result<(), Error> {
-        use ricemath_algebras::dual_atan;
+        use ricemath_algebras::{dual_atan};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_atan(&x)?);
         Ok(())
     }
 
     fn ex_dual_sqrt() -> Result<(), Error> {
-        use ricemath_algebras::dual_sqrt;
+        use ricemath_algebras::{dual_sqrt};
         let x = [4.0_f64, 1.0]; // value, slope
         println!("{:?}", dual_sqrt(&x)?);
         Ok(())
     }
 
     fn ex_dual_powf() -> Result<(), Error> {
-        use ricemath_algebras::dual_powf;
+        use ricemath_algebras::{dual_powf};
         let x = [2.0_f64, 1.0]; // value, slope
         println!("{:?}", dual_powf(&x, 3.0)?);
         Ok(())
     }
 
     fn ex_dual_asin() -> Result<(), Error> {
-        use ricemath_algebras::dual::dual_asin;
+        use ricemath_algebras::{dual::dual_asin};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_asin(&x)?);
         Ok(())
     }
 
     fn ex_dual_acos() -> Result<(), Error> {
-        use ricemath_algebras::dual::dual_acos;
+        use ricemath_algebras::{dual::dual_acos};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_acos(&x)?);
         Ok(())
     }
 
     fn ex_dual_asinh() -> Result<(), Error> {
-        use ricemath_algebras::dual::dual_asinh;
+        use ricemath_algebras::{dual::dual_asinh};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_asinh(&x)?);
         Ok(())
     }
 
     fn ex_dual_acosh() -> Result<(), Error> {
-        use ricemath_algebras::dual::dual_acosh;
+        use ricemath_algebras::{dual::dual_acosh};
         let x = [2.0_f64, 1.0]; // value, slope
         println!("{:?}", dual_acosh(&x)?);
         Ok(())
     }
 
     fn ex_dual_atanh() -> Result<(), Error> {
-        use ricemath_algebras::dual::dual_atanh;
+        use ricemath_algebras::{dual::dual_atanh};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_atanh(&x)?);
         Ok(())
     }
 
     fn ex_dual_exp_m1() -> Result<(), Error> {
-        use ricemath_algebras::dual::dual_exp_m1;
+        use ricemath_algebras::{dual::dual_exp_m1};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_exp_m1(&x)?);
         Ok(())
     }
 
     fn ex_dual_ln_1p() -> Result<(), Error> {
-        use ricemath_algebras::dual::dual_ln_1p;
+        use ricemath_algebras::{dual::dual_ln_1p};
         let x = [0.5_f64, 1.0]; // value, slope
         println!("{:?}", dual_ln_1p(&x)?);
         Ok(())
@@ -768,7 +759,7 @@ mod readme_examples {
     }
 
     fn ex_cross7() -> Result<(), Error> {
-        use ricemath_algebras::cross7;
+        use ricemath_algebras::{cross7};
         let u = [1_i64, 0, 0, 0, 0, 0, 0];
         let v = [0_i64, 1, 0, 0, 0, 0, 0];
         println!("{:?}", cross7(&u, &v)?);
@@ -788,17 +779,14 @@ mod readme_examples {
         use ricemath_algebras::{Signature, matrix::is_zero_divisor_pair};
         let a = [1_i64, 1];
         let b = [1_i64, -1];
-        println!(
-            "{}",
-            is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &a, &b)?
-        );
+        println!("{}", is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &a, &b)?);
         Ok(())
     }
 
     type Example = (&'static str, fn() -> Result<(), Error>);
     pub(crate) const EXAMPLES: [Example; 57] = [
         ("quick_start_1", quick_start_1::run),
-        ("quick_start_2", quick_start_2::run),
+        ("quick_start_2", || { quick_start_2::run(); Ok(()) }),
         ("basis_product", ex_basis_product),
         ("mul", ex_mul),
         ("conj", ex_conj),
@@ -811,11 +799,11 @@ mod readme_examples {
         ("moufang_left", ex_moufang_left),
         ("moufang_right", ex_moufang_right),
         ("moufang_middle", ex_moufang_middle),
-        ("is_commutative", ex_is_commutative),
-        ("is_associative", ex_is_associative),
-        ("is_alternative", ex_is_alternative),
-        ("is_flexible", ex_is_flexible),
-        ("is_composition", ex_is_composition),
+        ("is_commutative", || { ex_is_commutative(); Ok(()) }),
+        ("is_associative", || { ex_is_associative(); Ok(()) }),
+        ("is_alternative", || { ex_is_alternative(); Ok(()) }),
+        ("is_flexible", || { ex_is_flexible(); Ok(()) }),
+        ("is_composition", || { ex_is_composition(); Ok(()) }),
         ("exp", ex_exp),
         ("ln", ex_ln),
         ("powf", ex_powf),
@@ -831,10 +819,7 @@ mod readme_examples {
         ("split_sin", ex_split_sin),
         ("split_cos", ex_split_cos),
         ("split_quaternion_to_matrix", ex_split_quaternion_to_matrix),
-        (
-            "split_quaternion_from_matrix",
-            ex_split_quaternion_from_matrix,
-        ),
+        ("split_quaternion_from_matrix", ex_split_quaternion_from_matrix),
         ("split_quaternion_kind", ex_split_quaternion_kind),
         ("dual_sin", ex_dual_sin),
         ("dual_cos", ex_dual_cos),
@@ -871,12 +856,7 @@ mod readme_examples {
             OUTPUT.with(|text| text.borrow_mut().clear());
             run()?;
             let printed = OUTPUT.with(|text| text.borrow().clone());
-            let lines = |text: &str| {
-                text.lines()
-                    .map(|line| line.trim().to_owned())
-                    .filter(|line| !line.is_empty())
-                    .collect::<Vec<_>>()
-            };
+            let lines = |text: &str| text.lines().map(|line| line.trim().to_owned()).filter(|line| !line.is_empty()).collect::<Vec<_>>();
             assert_eq!(lines(&printed), lines(expected), "{name}");
             count += 1;
             rest = next;
