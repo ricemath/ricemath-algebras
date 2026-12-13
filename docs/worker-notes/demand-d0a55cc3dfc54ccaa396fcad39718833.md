@@ -42,3 +42,4 @@ Gate stopped at staticcheck because its default cache is read-only; restarting t
 The full mutation output is still the sole requested external tool input; all test code and equivalence explanations are written.
 Gate rerun continues with a writable staticcheck cache; source changes remain limited to tests and documentation.
 Gate rerun continues with a writable staticcheck cache; source changes remain limited to tests and documentation.
+Gate rerun continues with a writable staticcheck cache; source changes remain limited to tests and documentation.
