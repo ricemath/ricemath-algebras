@@ -18,6 +18,8 @@ npm install @ricemath/algebras
 - Import line: `import { load } from '@ricemath/algebras';`
 - TypeScript types are in the package (`algebras.d.ts`). You do not need a `@types` package.
 
+The loader returns a promise: `await load(source)` gives an `Algebras` object. The optional `source` is an `ArrayBuffer`, an `ArrayBufferView` (such as `Uint8Array`), or a compiled `WebAssembly.Module`. With no source, it reads the packaged file. The result has `f64` (numeric functions), `version` (a string), `functionNames` (C export names), and `exports` (raw WebAssembly exports). File and network failures reject the promise with the platform error. Invalid module bytes reject it with a WebAssembly error.
+
 ## Quick start
 
 Program 1 runs in Node. It multiplies the quaternions `i` and `j` and gets `k`. A quaternion is a list of 4 numbers. The list `[-1, -1]` is the signature that picks the quaternions.
@@ -55,18 +57,30 @@ Prints:
 2 no_value the element is 0
 ```
 
-In a browser, call `load()` with no argument. It fetches `algebras.wasm` from the folder of `algebras.js`. When a bundler (a tool that packs the files of a web page) moves the `.wasm` file, pass the bytes (an `ArrayBuffer` or a typed array) or a compiled `WebAssembly.Module` to `load()`.
+For a browser, use an ES module script and serve the files through HTTP or HTTPS. A bundler can resolve the package import below. Copy the packaged `algebras.wasm` to `/assets/algebras.wasm` on your server. This program prints the value of sine and its slope.
 
 ```js
 import { load } from '@ricemath/algebras';
 
-const bytes = await (await fetch('/assets/algebras.wasm')).arrayBuffer();
-const m = await load(bytes);
+const response = await fetch('/assets/algebras.wasm');
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const m = await load(await response.arrayBuffer());
+console.log(m.f64.dualSin([0.5, 1]));
 ```
+
+Prints:
+
+```text
+{ value: 0.479425538604203, derivative: 0.8775825618903728 }
+```
+
+With no argument, `load()` fetches `algebras.wasm` from the folder of `algebras.js`. If you do not use a bundler, replace the package import with the URL of your served `algebras.js` file.
 
 ## Functions
 
-All functions are members of `m.f64`, where `m` is the result of `await load()`. A signature is a list of gammas, for example `[-1, -1]`. A gamma is -1, 0 or 1. An element result is a frozen array (an array that you cannot change). The examples below use `m` from `load()`. Each example prints the result that is shown under it.
+An **algebra** is a set of elements with rules for addition and multiplication. An **element** is a list of parts. A **dual number** is `[value, slope]`; its second basic block has square zero. A **norm** is the signed squared size of an element. **Rapidity** is the size of a boost, with no unit. A **matrix** is a rectangular table of numbers; row order lists each row before the next. A **radian** is an angle unit, with `2 * Math.PI` radians in a full turn.
+
+All numeric functions are members of `m.f64`, where `m` is the result of `await load()`. A signature is a list of gammas, for example `[-1, -1]`. A gamma is -1, 0 or 1. `Numbers` means an array or numeric typed array, such as `Float64Array`. Use finite numbers. A frozen array is read-only. An element result is a frozen array (an array that you cannot change). The examples below use `m` from `load()`. Each example prints the result that is shown under it.
 
 | Function | Meaning |
 |---|---|
@@ -137,13 +151,15 @@ All functions are members of `m.f64`, where `m` is the result of `await load()`.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
 | `i` | `number` | none | Number of the first basic block. | Whole number, 0 up to `2 ** sig.length - 1` |
 | `j` | `number` | none | Number of the second basic block. | Same as `i` |
 
-- **Result:** An object `{ sign, index }`: `sign` is 1, -1 or 0 (0 when the algebra has a zero square) and `index` is the number of the resulting block. No unit.
+- **Result:** `BasisProduct`: a frozen object. `sign` is 1, -1 or 0 (0 for a zero product). `index` is the index of the resulting block, from 0 to `2 ** sig.length - 1`. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `i` or `j` is outside its range, or `sig` is not valid. Pass block numbers below `2 ** sig.length`.
+  - `invalid_input`: `i` or `j` is outside its range, or `sig` is not valid. Pass block numbers below `2 ** sig.length`.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -167,14 +183,16 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the product, `2 ** sig.length` numbers. Frozen array.
+- **Result:** `Element` (a read-only array): the product, `2 ** sig.length` numbers. Frozen array. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -200,13 +218,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the conjugate, `2 ** sig.length` numbers. Frozen array.
+- **Result:** `Element` (a read-only array): the conjugate, `2 ** sig.length` numbers. Frozen array. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -230,13 +249,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
 - **Result:** `number`: the norm of `a`. The unit is the square of the unit of `a`.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -260,13 +281,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the inverse of `a`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the inverse of `a`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: `a` is zero, its norm is zero, or a step gives no finite number. Pass an element with a norm that is not zero.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: `a` is zero, its norm is zero, or a step gives no finite number. Pass an element with a norm that is not zero.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -295,14 +318,16 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element with a norm that is not zero. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element with a norm that is not zero. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the answer `x` of `x * b = a`. Frozen array.
+- **Result:** `Element`: a frozen array of `2 ** sig.length` numbers. No unit. The product `a * inverse(b)`. In higher algebras this product need not solve the corresponding division equation.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` with a norm that is not zero.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` with a norm that is not zero.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -326,14 +351,16 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element with a norm that is not zero. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element with a norm that is not zero. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the answer `x` of `b * x = a`. Frozen array.
+- **Result:** `Element`: a frozen array of `2 ** sig.length` numbers. No unit. The product `inverse(b) * a`. In higher algebras this product need not solve the corresponding division equation.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` with a norm that is not zero.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` with a norm that is not zero.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -357,14 +384,16 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: `a*b - b*a`. Frozen array.
+- **Result:** `Element` (a read-only array): `a*b - b*a`. Frozen array. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -388,15 +417,17 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `c` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `c` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: `(a*b)*c - a*(b*c)`. Frozen array.
+- **Result:** `Element` (a read-only array): `(a*b)*c - a*(b*c)`. Frozen array. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -423,15 +454,17 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `c` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `c` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the difference of the two sides of the left Moufang identity. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the difference of the two sides of the left Moufang identity. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -458,15 +491,17 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `c` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `c` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the difference of the two sides of the right Moufang identity. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the difference of the two sides of the right Moufang identity. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -493,15 +528,17 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `c` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `c` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the difference of the two sides of the middle Moufang identity. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the difference of the two sides of the middle Moufang identity. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -528,11 +565,13 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
 
-- **Result:** `boolean`: `true` or `false`.
+- **Result:** `boolean`: `true` or `false`. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `invalid_input`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -558,11 +597,13 @@ true
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
 
-- **Result:** `boolean`: `true` or `false`.
+- **Result:** `boolean`: `true` or `false`. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `invalid_input`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -588,11 +629,13 @@ false
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
 
-- **Result:** `boolean`: `true` or `false`.
+- **Result:** `boolean`: `true` or `false`. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `invalid_input`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -618,11 +661,13 @@ false
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
 
-- **Result:** `boolean`: `true` or `false`.
+- **Result:** `boolean`: `true` or `false`. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `invalid_input`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -646,11 +691,13 @@ true
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
 
-- **Result:** `boolean`: `true` or `false`.
+- **Result:** `boolean`: `true` or `false`. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `invalid_input`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -676,13 +723,15 @@ false
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: `e` raised to `a`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): `e` raised to `a`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -706,13 +755,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the natural logarithm of `a`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the natural logarithm of `a`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: `a` has no logarithm (for example it is zero), or a step gives no finite number. Pass an element that has a logarithm.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: `a` has no logarithm (for example it is zero), or a step gives no finite number. Pass an element that has a logarithm.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -736,14 +787,16 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 | `p` | `number` | none | The power. | Finite |
 
-- **Result:** `number[]`: `a` to the power `p`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): `a` to the power `p`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: `ln` fails for `a`, or a step gives no finite number. Pass an `a` that has a logarithm.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: `ln` fails for `a`, or a step gives no finite number. Pass an `a` that has a logarithm.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -767,13 +820,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | radians | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the sine of `a`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the sine of `a`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -797,13 +852,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | radians | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the cosine of `a`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the cosine of `a`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -827,13 +884,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the hyperbolic sine of `a`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the hyperbolic sine of `a`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -857,13 +916,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the hyperbolic cosine of `a`. Frozen array of `2 ** sig.length` numbers.
+- **Result:** `Element` (a read-only array): the hyperbolic cosine of `a`. Frozen array of `2 ** sig.length` numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -887,13 +948,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the matrix in row order, `n * n` numbers with `n = 2 ** sig.length`. Frozen array.
+- **Result:** `Element` (a read-only array): the matrix in row order, `n * n` numbers with `n = 2 ** sig.length`. Frozen array. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -921,13 +984,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `number[]`: the matrix in row order, `n * n` numbers with `n = 2 ** sig.length`. Frozen array.
+- **Result:** `Element` (a read-only array): the matrix in row order, `n * n` numbers with `n = 2 ** sig.length`. Frozen array. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -955,13 +1020,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `u` | `number[]` | none | A vector, `e1` to `e7`. | Exactly 7 finite numbers |
-| `v` | `number[]` | none | A vector, `e1` to `e7`. | Exactly 7 finite numbers |
+| `u` | `Numbers` | none | A vector, `e1` to `e7`. | Exactly 7 finite numbers |
+| `v` | `Numbers` | none | A vector, `e1` to `e7`. | Exactly 7 finite numbers |
 
-- **Result:** `number[]`: the cross product, 7 numbers. Frozen array.
+- **Result:** `Element` (a read-only array): the cross product, 7 numbers. Frozen array. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `u` or `v` does not have 7 numbers, or a number is NaN or infinity. Pass 7 finite numbers.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `u` or `v` does not have 7 numbers, or a number is NaN or infinity. Pass 7 finite numbers.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -988,13 +1055,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
 | `capacity` | `number` | pairs | The most pairs to return. | Whole number, 0 to 2796202; 0 returns only the total |
 
-- **Result:** An object `{ total, pairs }`: `total` is the number of pairs found and `pairs` is a list of at most `capacity` objects `{ i, j, s, k, l, t }`. Each object holds basic block numbers and signs. No unit.
+- **Result:** `ZeroDivisors`: a frozen object. `total` is the number of pairs found. `pairs` is a read-only array with at most `capacity` entries. Each `ZeroDivisorPair` has block indices `i`, `j`, `k`, `l` and signs `s`, `t` (1 or -1). The elements are `e_i + s*e_j` and `e_k + t*e_l`. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid. Correct the signature.
-  - `BAD_CALL`: `capacity` is not a whole number in range. Use 0 to 2796202.
+  - `invalid_input`: `sig` is not valid. Correct the signature.
+  - `bad_call`: `capacity` is not a whole number in range. Use 0 to 2796202.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1021,14 +1090,16 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sig` | `number[]` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
-| `a` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
-| `b` | `number[]` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `sig` | `Numbers` | none | The algebra: a list of gammas, each -1, 0 or 1. | 0 to 6 values |
+| `a` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
+| `b` | `Numbers` | none | An element. | Exactly `2 ** sig.length` finite numbers |
 
-- **Result:** `boolean`: `true` when `a * b` is zero.
+- **Result:** `boolean`: `true` when `a * b` is zero. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1054,12 +1125,14 @@ false
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `z` | `number[]` | same for both | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `|z1|` |
+| `z` | `Numbers` | same for both | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `|z1|` |
 
-- **Result:** `number[]`: `[rho, phi]`. `rho` is the radius (unit of `z`). `phi` is the rapidity (no unit).
+- **Result:** `Element` (a read-only array): `[rho, phi]`. `rho` is the radius (unit of `z`). `phi` is the rapidity (no unit).
 - **Errors:**
-  - `INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
-  - `NO_VALUE`: `z0 <= |z1|`. Pass a `z` with `z0 > |z1|`.
+  - `invalid_input`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
+  - `no_value`: `z0 <= |z1|`, or a step has no finite result. Use `z0 > |z1|` and smaller values.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1086,10 +1159,12 @@ Prints:
 | `rho` | `number` | none | The radius. | Finite, 0 or more |
 | `phi` | `number` | none | The rapidity. | Finite |
 
-- **Result:** `number[]`: `[rho*cosh(phi), rho*sinh(phi)]`. Unit of `rho`.
+- **Result:** `Element` (a read-only array): `[rho*cosh(phi), rho*sinh(phi)]`. Unit of `rho`.
 - **Errors:**
-  - `INVALID_INPUT`: `rho` is negative, or a number is NaN or infinity. Pass `rho >= 0`.
-  - `NO_VALUE`: `phi` is so large that the result overflows. Use a smaller `phi`.
+  - `invalid_input`: `rho` is negative, or a number is NaN or infinity. Pass `rho >= 0`.
+  - `no_value`: `phi` is so large that the result overflows. Use a smaller `phi`.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1113,12 +1188,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `z` | `number[]` | same for both | `[z0, z1]`, a split-complex number. | 2 finite numbers |
+| `z` | `Numbers` | same for both | `[z0, z1]`, a split-complex number. | 2 finite numbers |
 
-- **Result:** `number[]`: the two light-like parts, same unit as `z`.
+- **Result:** `Element` (a read-only array): the two light-like parts, same unit as `z`.
 - **Errors:**
-  - `INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1142,12 +1219,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | `number[]` | same for both | The two light-like parts. | 2 finite numbers |
+| `p` | `Numbers` | same for both | The two light-like parts. | 2 finite numbers |
 
-- **Result:** `number[]`: the usual two parts, same unit as `p`.
+- **Result:** `Element` (a read-only array): the usual two parts, same unit as `p`.
 - **Errors:**
-  - `INVALID_INPUT`: `p` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `p` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1171,12 +1250,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `z` | `number[]` | none | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `|z1|` |
+| `z` | `Numbers` | none | `[z0, z1]`, a split-complex number. | 2 finite numbers; `z0` greater than `|z1|` |
 
-- **Result:** `number[]`: the square root, 2 numbers.
+- **Result:** `Element` (a read-only array): the square root, 2 numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
-  - `NO_VALUE`: the answer does not exist or is not finite. Use another `z`.
+  - `invalid_input`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
+  - `no_value`: the answer does not exist or is not finite. Use another `z`.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1200,12 +1281,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `z` | `number[]` | none | `[z0, z1]`, a split-complex number. | 2 finite numbers |
+| `z` | `Numbers` | radians | `[z0, z1]`, a split-complex number. | 2 finite numbers |
 
-- **Result:** `number[]`: the sine, 2 numbers.
+- **Result:** `Element` (a read-only array): the sine, 2 numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
-  - `NO_VALUE`: the answer does not exist or is not finite. Use another `z`.
+  - `invalid_input`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
+  - `no_value`: the answer does not exist or is not finite. Use another `z`.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1229,12 +1312,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `z` | `number[]` | none | `[z0, z1]`, a split-complex number. | 2 finite numbers |
+| `z` | `Numbers` | radians | `[z0, z1]`, a split-complex number. | 2 finite numbers |
 
-- **Result:** `number[]`: the cosine, 2 numbers.
+- **Result:** `Element` (a read-only array): the cosine, 2 numbers. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
-  - `NO_VALUE`: the answer does not exist or is not finite. Use another `z`.
+  - `invalid_input`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.
+  - `no_value`: the answer does not exist or is not finite. Use another `z`.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1258,12 +1343,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `q` | `number[]` | none | `[q0, q1, q2, q3]`, a split quaternion. | 4 finite numbers |
+| `q` | `Numbers` | none | `[q0, q1, q2, q3]`, a split quaternion. | 4 finite numbers |
 
-- **Result:** `number[]`: 4 numbers, the 2 by 2 matrix in row order.
+- **Result:** `Element` (a read-only array): 4 numbers, the 2 by 2 matrix in row order. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1287,12 +1374,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mat` | `number[]` | none | A 2 by 2 matrix in row order. | 4 finite numbers |
+| `mat` | `Numbers` | none | A 2 by 2 matrix in row order. | 4 finite numbers |
 
-- **Result:** `number[]`: the 4 parts of the split quaternion.
+- **Result:** `Element` (a read-only array): the 4 parts of the split quaternion. No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `mat` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `mat` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1316,12 +1405,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `q` | `number[]` | none | `[q0, q1, q2, q3]`, a split quaternion. | 4 finite numbers; `q0` does not change the answer |
+| `q` | `Numbers` | none | `[q0, q1, q2, q3]`, a split quaternion. | 4 finite numbers; `q0` does not change the answer |
 
-- **Result:** `number`: 1 (elliptic), 0 (parabolic) or -1 (hyperbolic).
+- **Result:** `number`: 1 (elliptic), 0 (parabolic) or -1 (hyperbolic). No unit.
 - **Errors:**
-  - `INVALID_INPUT`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.
-  - `NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `invalid_input`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1347,12 +1438,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | radians | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1376,12 +1469,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | radians | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1405,12 +1500,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` is not an odd multiple of pi/2 |
+| `x` | `Numbers` | radians | A dual number `[value, slope]`. | 2 finite numbers; `value` is not an odd multiple of pi/2 |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1434,12 +1531,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1463,12 +1562,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1492,12 +1593,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1521,12 +1624,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table. The value is an angle in radians.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1550,12 +1655,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than 0 |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than 0 |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1579,12 +1686,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` between -1 and 1 |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` strictly between -1 and 1 |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table. The value is an angle in radians.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1608,12 +1717,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` between -1 and 1 |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` strictly between -1 and 1 |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table. The value is an angle in radians.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1637,12 +1748,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1666,12 +1779,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than 1 |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than 1 |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1695,12 +1810,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` between -1 and 1 |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` strictly between -1 and 1 |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1724,12 +1841,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1753,12 +1872,14 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than -1 |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than -1 |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1782,13 +1903,15 @@ Prints:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `number[]` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than 0 |
+| `x` | `Numbers` | none | A dual number `[value, slope]`. | 2 finite numbers; `value` greater than 0 |
 | `p` | `number` | none | The power. | Finite |
 
-- **Result:** An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit.
+- **Result:** `Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table.
 - **Errors:**
-  - `INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
-  - `NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `invalid_input`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.
+  - `no_value`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
 - **Example:**
 
 ```js
@@ -1805,18 +1928,18 @@ Prints:
 
 ## Errors
 
-A failed call throws `AlgebrasError`. It extends `Error` and has these fields:
+A numeric call that fails in WebAssembly throws `AlgebrasError`. A wrong JavaScript argument type throws `TypeError`. It extends `Error` and has these fields:
 
 - `status`: the code, a number.
-- `code`: the name of the kind, a string.
+- `code`: the kind name as a lowercase string, such as `invalid_input`, `no_value` or `bad_call`.
 - `input`: the name of the input that caused the error.
 - `reason`: a short text.
 
 `STATUS` holds the codes: `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5 and `BAD_CALL` 100.
 
-- `INVALID_INPUT`: the signature, an index, a length or a number is wrong, or a number is NaN or infinity. Correct the input.
-- `NO_VALUE`: no finite answer exists. The result overflows, or the input is outside the domain, for example the inverse of an element with a zero norm. Change the input.
-- `BAD_CALL`: a count is malformed, a call name is unknown, or a list has more than 16777216 slots. Check the call.
+- `invalid_input`: the signature, an index, a length or a number is wrong, or a number is NaN or infinity. Correct the input.
+- `no_value`: no finite answer exists. The result overflows, or the input is outside the domain, for example the inverse of an element with a zero norm. Change the input.
+- `bad_call`: a count is malformed, a call name is unknown, or a list has more than 16777216 slots. Check the call.
 
 ```js
 import { load, AlgebrasError } from '@ricemath/algebras';
@@ -1837,6 +1960,8 @@ Prints:
 
 ## Number types
 
+- `Numbers` is declared as `ReadonlyArray<number> | ArrayLike<number>`. At runtime, pass arrays (including `readonly number[]`) or numeric typed arrays. A plain object with only numeric keys and `length` is not accepted.
+- `Element` is `ReadonlyArray<number>`. All element results are frozen copies.
 - Every number is a JavaScript number (a 64-bit float). The package has no single-precision (32-bit) functions and no 64-bit integer functions.
 - A dual number is `[value, slope]` as input and `{ value, derivative }` as result.
 - An element has exactly as many numbers as the algebra has parts: `2 ** sig.length`, at most 64.
@@ -1862,7 +1987,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 ## Technical notes
 
 - The module ABI and the full function list are in https://github.com/ricemath/ricemath-algebras/blob/main/docs/wasm.md
-- The wrapper `algebras.js` has no import, no network use and no table of function numbers. It computes nothing.
+- The wrapper computes no numeric result. It reads the packaged module with a dynamic Node import or a browser fetch. It gets function numbers from the module and copies results before the next call.
 - Views of the WebAssembly memory are made again after each export call, because memory can grow.
 - The package tests run all example blocks of this page, replay all 3,952 reference rows and compare the bits with the native Rust build.
 

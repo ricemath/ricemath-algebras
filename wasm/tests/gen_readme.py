@@ -190,6 +190,35 @@ for n, sn, dom, v, meth in P:
         e["plain"] = f"Gives the {words[n]} of a number and its slope."
     F.append(e)
 F.append(dual("dualPowf", "dual_powf", "`value` greater than 0", ["console.log(m.f64.dualPowf([2, 1], 3));"], "Uses the power rule for the slope.", extra=[num("p", "The power.")]))
+# Match the public JavaScript types and the lowercase AlgebrasError.code values.
+for f in F:
+    f["inputs"] = [(n, "`Numbers`" if t == "`number[]`" else t, u, m, lim)
+                   for n, t, u, m, lim in f["inputs"]]
+    f["result"] = f["result"].replace("`number[]`", "`Element` (a read-only array)")
+    if "No unit" not in f["result"] and "unit" not in f["result"].lower():
+        f["result"] += " No unit."
+    f["errors"] = [e.replace("INVALID_INPUT", "invalid_input").replace("NO_VALUE", "no_value").replace("BAD_CALL", "bad_call") for e in f["errors"]]
+    f["errors"] += ["`bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.",
+                    "`TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table."]
+    if f["js"].startswith("dual"):
+        f["result"] = "`Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table."
+    if f["js"] == "cdConj":
+        f["errors"] = [e for e in f["errors"] if not e.startswith("`no_value`")]
+    if f["js"] in ("dualAsin", "dualAcos", "dualAtanh"):
+        f["inputs"] = [(n, t, u, m, lim.replace("between -1 and 1", "strictly between -1 and 1")) for n, t, u, m, lim in f["inputs"]]
+    if f["js"] in ("sin", "cos", "splitSin", "splitCos", "dualSin", "dualCos", "dualTan"):
+        f["inputs"] = [(n, t, "radians" if n in ("a", "z", "x") else u, m, lim) for n, t, u, m, lim in f["inputs"]]
+    if f["js"] in ("dualAsin", "dualAcos", "dualAtan"):
+        f["result"] += " The value is an angle in radians."
+    if f["js"] == "twoTermZeroDivisors":
+        f["result"] = "`ZeroDivisors`: a frozen object. `total` is the number of pairs found. `pairs` is a read-only array with at most `capacity` entries. Each `ZeroDivisorPair` has block indices `i`, `j`, `k`, `l` and signs `s`, `t` (1 or -1). The elements are `e_i + s*e_j` and `e_k + t*e_l`. No unit."
+    if f["js"] == "basisProduct":
+        f["result"] = "`BasisProduct`: a frozen object. `sign` is 1, -1 or 0 (0 for a zero product). `index` is the index of the resulting block, from 0 to `2 ** sig.length - 1`. No unit."
+    if f["js"] == "splitPolar":
+        f["errors"][1] = "`no_value`: `z0 <= |z1|`, or a step has no finite result. Use `z0 > |z1|` and smaller values."
+    if f["js"] in ("divisionDivRight", "divisionDivLeft"):
+        f["result"] = "`Element`: a frozen array of `2 ** sig.length` numbers. No unit. " + ("The product `a * inverse(b)`." if f["js"] == "divisionDivRight" else "The product `inverse(b) * a`.") + " In higher algebras this product need not solve the corresponding division equation."
+
 RENAMED = {"cdMul": "mul", "cdConj": "conj", "cdNorm": "norm", "divisionInverse": "inverse", "divisionDivRight": "div_right",
            "divisionDivLeft": "div_left", "divisionCommutator": "commutator", "divisionAssociator": "associator"}
 
@@ -220,7 +249,7 @@ def run_blocks(blocks, wasm):
 
 def tbl(rows):
     s = "| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n"
-    return s + "".join("| `%s` | %s | %s | %s | %s |\n" % r for r in rows)
+    return s + "".join("| `%s` | %s | %s | %s | %s |\n" % tuple(cell.replace("|", "\\|") for cell in r) for r in rows)
 
 
 QS1 = "import { load } from '@ricemath/algebras';\n\nconst m = await load();\n// Quaternions have the signature [-1, -1]. The product i * j is k.\nconsole.log(m.f64.cdMul([-1, -1], [0, 1, 0, 0], [0, 0, 1, 0]));\n"
@@ -242,8 +271,18 @@ try {
   if (e instanceof AlgebrasError) console.log(e.status, e.code, e.reason);
 }
 """
+BROWSER = """import { load } from '@ricemath/algebras';
+
+const response = await fetch('/assets/algebras.wasm');
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const m = await load(await response.arrayBuffer());
+console.log(m.f64.dualSin([0.5, 1]));
+"""
+# Replay the browser's fetched bytes through the same loader under Node.
+BROWSER_REPLAY = "import { readFile } from 'node:fs/promises';\n" + "const fetch = async () => new Response(await readFile(new URL('./algebras.wasm', import.meta.url)));\n" + BROWSER
 blocks = [QS1, QS2, ERRX] + ["\n".join(f["ex"]) + "\n" for f in F]
 outs = run_blocks(blocks, ROOT / "target/wasm/ricemath_algebras_wasm.wasm")
+browser_out = run_blocks([BROWSER_REPLAY], ROOT / "target/wasm/ricemath_algebras_wasm.wasm")[0]
 for f, o in zip(F, outs[3:]):
     f["out"] = o
 
@@ -281,6 +320,8 @@ npm install @ricemath/algebras
 - Import line: `import {{ load }} from '@ricemath/algebras';`
 - TypeScript types are in the package (`algebras.d.ts`). You do not need a `@types` package.
 
+The loader returns a promise: `await load(source)` gives an `Algebras` object. The optional `source` is an `ArrayBuffer`, an `ArrayBufferView` (such as `Uint8Array`), or a compiled `WebAssembly.Module`. With no source, it reads the packaged file. The result has `f64` (numeric functions), `version` (a string), `functionNames` (C export names), and `exports` (raw WebAssembly exports). File and network failures reject the promise with the platform error. Invalid module bytes reject it with a WebAssembly error.
+
 ## Quick start
 
 Program 1 runs in Node. It multiplies the quaternions `i` and `j` and gets `k`. A quaternion is a list of 4 numbers. The list `[-1, -1]` is the signature that picks the quaternions.
@@ -307,18 +348,25 @@ Prints:
 {outs[1]}
 ```
 
-In a browser, call `load()` with no argument. It fetches `algebras.wasm` from the folder of `algebras.js`. When a bundler (a tool that packs the files of a web page) moves the `.wasm` file, pass the bytes (an `ArrayBuffer` or a typed array) or a compiled `WebAssembly.Module` to `load()`.
+For a browser, use an ES module script and serve the files through HTTP or HTTPS. A bundler can resolve the package import below. Copy the packaged `algebras.wasm` to `/assets/algebras.wasm` on your server. This program prints the value of sine and its slope.
 
 ```js
-import {{ load }} from '@ricemath/algebras';
-
-const bytes = await (await fetch('/assets/algebras.wasm')).arrayBuffer();
-const m = await load(bytes);
+{BROWSER.rstrip()}
 ```
+
+Prints:
+
+```text
+{browser_out}
+```
+
+With no argument, `load()` fetches `algebras.wasm` from the folder of `algebras.js`. If you do not use a bundler, replace the package import with the URL of your served `algebras.js` file.
 
 ## Functions
 
-All functions are members of `m.f64`, where `m` is the result of `await load()`. A signature is a list of gammas, for example `[-1, -1]`. A gamma is -1, 0 or 1. An element result is a frozen array (an array that you cannot change). The examples below use `m` from `load()`. Each example prints the result that is shown under it.
+An **algebra** is a set of elements with rules for addition and multiplication. An **element** is a list of parts. A **dual number** is `[value, slope]`; its second basic block has square zero. A **norm** is the signed squared size of an element. **Rapidity** is the size of a boost, with no unit. A **matrix** is a rectangular table of numbers; row order lists each row before the next. A **radian** is an angle unit, with `2 * Math.PI` radians in a full turn.
+
+All numeric functions are members of `m.f64`, where `m` is the result of `await load()`. A signature is a list of gammas, for example `[-1, -1]`. A gamma is -1, 0 or 1. `Numbers` means an array or numeric typed array, such as `Float64Array`. Use finite numbers. A frozen array is read-only. An element result is a frozen array (an array that you cannot change). The examples below use `m` from `load()`. Each example prints the result that is shown under it.
 
 {index}
 `m.f64.call(name, args)` makes one call by the C export name, for example `call('rm_algebras_dual_sin', [0.5, 1])`. It gives a plain array of numbers. The functions above are easier to use.
@@ -334,18 +382,18 @@ for f in F:
     out += f"- **Method:** {f['method']}\n\n"
 out += f"""## Errors
 
-A failed call throws `AlgebrasError`. It extends `Error` and has these fields:
+A numeric call that fails in WebAssembly throws `AlgebrasError`. A wrong JavaScript argument type throws `TypeError`. It extends `Error` and has these fields:
 
 - `status`: the code, a number.
-- `code`: the name of the kind, a string.
+- `code`: the kind name as a lowercase string, such as `invalid_input`, `no_value` or `bad_call`.
 - `input`: the name of the input that caused the error.
 - `reason`: a short text.
 
 `STATUS` holds the codes: `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5 and `BAD_CALL` 100.
 
-- `INVALID_INPUT`: the signature, an index, a length or a number is wrong, or a number is NaN or infinity. Correct the input.
-- `NO_VALUE`: no finite answer exists. The result overflows, or the input is outside the domain, for example the inverse of an element with a zero norm. Change the input.
-- `BAD_CALL`: a count is malformed, a call name is unknown, or a list has more than 16777216 slots. Check the call.
+- `invalid_input`: the signature, an index, a length or a number is wrong, or a number is NaN or infinity. Correct the input.
+- `no_value`: no finite answer exists. The result overflows, or the input is outside the domain, for example the inverse of an element with a zero norm. Change the input.
+- `bad_call`: a count is malformed, a call name is unknown, or a list has more than 16777216 slots. Check the call.
 
 ```js
 {ERRX.rstrip()}
@@ -359,6 +407,8 @@ Prints:
 
 ## Number types
 
+- `Numbers` is declared as `ReadonlyArray<number> | ArrayLike<number>`. At runtime, pass arrays (including `readonly number[]`) or numeric typed arrays. A plain object with only numeric keys and `length` is not accepted.
+- `Element` is `ReadonlyArray<number>`. All element results are frozen copies.
 - Every number is a JavaScript number (a 64-bit float). The package has no single-precision (32-bit) functions and no 64-bit integer functions.
 - A dual number is `[value, slope]` as input and `{{ value, derivative }}` as result.
 - An element has exactly as many numbers as the algebra has parts: `2 ** sig.length`, at most 64.
@@ -384,7 +434,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 ## Technical notes
 
 - The module ABI and the full function list are in {A}docs/wasm.md
-- The wrapper `algebras.js` has no import, no network use and no table of function numbers. It computes nothing.
+- The wrapper computes no numeric result. It reads the packaged module with a dynamic Node import or a browser fetch. It gets function numbers from the module and copies results before the next call.
 - Views of the WebAssembly memory are made again after each export call, because memory can grow.
 - The package tests run all example blocks of this page, replay all 3,952 reference rows and compare the bits with the native Rust build.
 
