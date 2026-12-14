@@ -10,6 +10,7 @@ use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Find     qw(find);
 use File::Spec;
+use version ();
 
 my $dist = abs_path( File::Spec->catdir( dirname(__FILE__), '..' ) );
 
@@ -40,6 +41,8 @@ for my $file (@listed) {
 
 require Math::RiceMath::Algebras;
 pass('module loads');
+ok( version::is_strict($Math::RiceMath::Algebras::VERSION), 'distribution version is strict' );
+is( $Math::RiceMath::Algebras::VERSION, 'v0.1.1', 'distribution version is v0.1.1' );
 my $cargo = read_file( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo version found' );
