@@ -51,11 +51,31 @@ func TestDocsPageExamples(t *testing.T) {
 	if len(blocks) < 59 || len(blocks) != len(outputs) {
 		t.Fatalf("each example needs output: %d Go blocks, %d output blocks", len(blocks), len(outputs))
 	}
-	path := filepath.Join(t.TempDir(), "main.go")
-	if err := os.WriteFile(path, []byte(pageProgram(blocks)), 0o600); err != nil {
+	for i, block := range blocks {
+		if strings.HasPrefix(block, "package main\n") {
+			got := runPageProgram(t, block)
+			if got != outputs[i]+"\n" {
+				t.Fatalf("complete program %d: got %q; want %q", i, got, outputs[i])
+			}
+		}
+	}
+	got := runPageProgram(t, pageProgram(blocks))
+	if err := pageOutputMismatch(got, outputs); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	outputs[0] = "changed output"
+	if pageOutputMismatch(got, outputs) == nil {
+		t.Fatal("changed displayed output was accepted")
+	}
+}
+
+func runPageProgram(t *testing.T, source string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "main.go")
+	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	// The command and source path are fixed here; no shell evaluates page text.
 	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
@@ -64,13 +84,7 @@ func TestDocsPageExamples(t *testing.T) {
 	if err != nil {
 		t.Fatalf("page examples: %v\n%s", err, got)
 	}
-	if err := pageOutputMismatch(string(got), outputs); err != nil {
-		t.Fatal(err)
-	}
-	outputs[0] = "changed output"
-	if pageOutputMismatch(string(got), outputs) == nil {
-		t.Fatal("changed displayed output was accepted")
-	}
+	return string(got)
 }
 
 func TestDocsPageFunctionSections(t *testing.T) {
