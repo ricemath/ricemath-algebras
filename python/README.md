@@ -88,6 +88,7 @@ Types below come from `collections.abc`: `Sequence` is a list or tuple of inputs
 Most functions with `out` return `None`.
 The exception is `two_term_zero_divisors`, which returns a count.
 All functions write outputs only on success.
+Each output entry holds a Python `float`, except the integer entries of `two_term_zero_divisors`.
 Extra output entries stay as they were.
 Fixed-size functions return tuples.
 A matrix is a rectangular table of numbers.
@@ -102,7 +103,16 @@ Hyperbolic sine and cosine are the functions `sinh` and `cosh` used for boosts.
 All functions can raise the [conversion and system exceptions](#errors) listed below.
 Python has no `_f32` forms.
 
-[`basis_product`](#basis_product) | [`mul`](#mul) | [`conj`](#conj) | [`inverse`](#inverse) | [`div_right`](#div_right) | [`div_left`](#div_left) | [`commutator`](#commutator) | [`associator`](#associator) | [`moufang_left`](#moufang_left) | [`moufang_right`](#moufang_right) | [`moufang_middle`](#moufang_middle) | [`norm`](#norm) | [`dual_sin`](#dual_sin) | [`dual_cos`](#dual_cos) | [`dual_tan`](#dual_tan) | [`dual_sinh`](#dual_sinh) | [`dual_cosh`](#dual_cosh) | [`dual_tanh`](#dual_tanh) | [`dual_atan`](#dual_atan) | [`dual_sqrt`](#dual_sqrt) | [`dual_powf`](#dual_powf) | [`dual_asin`](#dual_asin) | [`dual_acos`](#dual_acos) | [`dual_asinh`](#dual_asinh) | [`dual_acosh`](#dual_acosh) | [`dual_atanh`](#dual_atanh) | [`dual_exp_m1`](#dual_exp_m1) | [`dual_ln_1p`](#dual_ln_1p) | [`exp`](#exp) | [`ln`](#ln) | [`powf`](#powf) | [`sin`](#sin) | [`cos`](#cos) | [`sinh`](#sinh) | [`cosh`](#cosh) | [`left_mul_matrix`](#left_mul_matrix) | [`right_mul_matrix`](#right_mul_matrix) | [`cross7`](#cross7) | [`two_term_zero_divisors`](#two_term_zero_divisors) | [`is_zero_divisor_pair`](#is_zero_divisor_pair) | [`is_commutative`](#is_commutative) | [`is_associative`](#is_associative) | [`is_alternative`](#is_alternative) | [`is_flexible`](#is_flexible) | [`is_composition`](#is_composition) | [`split_polar`](#split_polar) | [`split_from_polar`](#split_from_polar) | [`to_null_basis`](#to_null_basis) | [`from_null_basis`](#from_null_basis) | [`split_sqrt`](#split_sqrt) | [`split_sin`](#split_sin) | [`split_cos`](#split_cos) | [`split_quaternion_to_matrix`](#split_quaternion_to_matrix) | [`split_quaternion_from_matrix`](#split_quaternion_from_matrix) | [`split_quaternion_kind`](#split_quaternion_kind)
+- Products and basis: [`basis_product`](#basis_product), [`mul`](#mul), [`conj`](#conj), [`norm`](#norm), [`left_mul_matrix`](#left_mul_matrix), [`right_mul_matrix`](#right_mul_matrix).
+- Division: [`inverse`](#inverse), [`div_left`](#div_left), [`div_right`](#div_right).
+- Identities: [`commutator`](#commutator), [`associator`](#associator), [`moufang_left`](#moufang_left), [`moufang_middle`](#moufang_middle), [`moufang_right`](#moufang_right).
+- Elementary functions: [`exp`](#exp), [`ln`](#ln), [`sin`](#sin), [`cos`](#cos), [`sinh`](#sinh), [`cosh`](#cosh), [`powf`](#powf).
+- Dual numbers and derivatives: [`dual_sin`](#dual_sin), [`dual_cos`](#dual_cos), [`dual_tan`](#dual_tan), [`dual_sinh`](#dual_sinh), [`dual_cosh`](#dual_cosh), [`dual_tanh`](#dual_tanh), [`dual_asin`](#dual_asin), [`dual_acos`](#dual_acos), [`dual_atan`](#dual_atan), [`dual_asinh`](#dual_asinh), [`dual_acosh`](#dual_acosh), [`dual_atanh`](#dual_atanh), [`dual_sqrt`](#dual_sqrt), [`dual_powf`](#dual_powf), [`dual_exp_m1`](#dual_exp_m1), [`dual_ln_1p`](#dual_ln_1p).
+- Split-complex numbers: [`split_polar`](#split_polar), [`split_from_polar`](#split_from_polar), [`split_sqrt`](#split_sqrt), [`split_sin`](#split_sin), [`split_cos`](#split_cos), [`to_null_basis`](#to_null_basis), [`from_null_basis`](#from_null_basis).
+- Split quaternions: [`split_quaternion_to_matrix`](#split_quaternion_to_matrix), [`split_quaternion_from_matrix`](#split_quaternion_from_matrix), [`split_quaternion_kind`](#split_quaternion_kind).
+- Seven-dimensional cross product: [`cross7`](#cross7).
+- Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
+- Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
 
 ### basis_product
 
@@ -156,7 +166,7 @@ Output:
 | `b` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; product, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the product is written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -196,7 +206,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; conjugate, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the conjugate is written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -235,7 +245,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; The norm of `a` must be nonzero. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; inverse, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the inverse is written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -276,7 +286,9 @@ Output:
 | `b` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; The norm of `b` must be nonzero. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; quotient, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the quotient is written into `out`. Output coefficients have unit `1`.
+
+For algebras where grouping changes a product, this quotient need not solve every multiplication equation.
 
 **Errors:**
 
@@ -317,7 +329,9 @@ Output:
 | `b` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; The norm of `b` must be nonzero. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; quotient, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the quotient is written into `out`. Output coefficients have unit `1`.
+
+For algebras where grouping changes a product, this quotient need not solve every multiplication equation.
 
 **Errors:**
 
@@ -1196,7 +1210,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; exponential, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the exponential is written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1236,7 +1250,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; a positive real input is valid; zero and negative real inputs are not. For other elements, the principal real logarithm must exist. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; logarithm, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the logarithm is written into `out`. Output coefficients have unit `1`.
 
 For a general element, write `a = r + v`, where `r = a[0]` and `v` has real part zero.
 Let `q` be the norm of `v`.
@@ -1324,7 +1338,7 @@ Output:
 | `a` | `Sequence[float]` | rad (angle) | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes the difference of the two grouped products into `out`. Output coefficients have unit `1`.
+**Result:** `None`; writes the sine of `a` into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1364,7 +1378,7 @@ Output:
 | `a` | `Sequence[float]` | rad (angle) | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes the difference of the two grouped products into `out`. Output coefficients have unit `1`.
+**Result:** `None`; writes the cosine of `a` into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1404,7 +1418,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes the difference of the two grouped products into `out`. Output coefficients have unit `1`.
+**Result:** `None`; writes the hyperbolic sine of `a` into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1444,7 +1458,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes the difference of the two grouped products into `out`. Output coefficients have unit `1`.
+**Result:** `None`; writes the hyperbolic cosine of `a` into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1484,7 +1498,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n*n writable entries |
 
-**Result:** `None`; matrix in row order, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the matrix in row order is written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1524,7 +1538,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n*n writable entries |
 
-**Result:** `None`; matrix in row order, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the matrix in row order is written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -2276,7 +2290,8 @@ True
 ## Number types
 
 Inputs are sequences of numbers.
-Coefficients use Python `float`: IEEE 754 binary64, with about 15 to 17 significant decimal digits.
+Coefficients use Python `float`: IEEE 754 binary64.
+This is a 64-bit number format with about 15 to 17 significant decimal digits.
 Integer inputs are converted to floats; they do not select exact integer arithmetic.
 Finite means that a number is neither NaN nor infinity.
 Python does not expose binary32 (`f32`) functions.

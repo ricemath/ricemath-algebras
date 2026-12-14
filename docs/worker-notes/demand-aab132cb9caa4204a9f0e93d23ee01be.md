@@ -6,3 +6,4 @@ The new structure and coverage tests fail on the original page as expected; the 
 - 2026-12-14T00:26:18Z launcher: no commit for 61 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/tests/test_readme.py.
 Expanded all 55 API sections and captured every displayed result by executing the examples; retained the existing quick start and install links. Shared plain words exist for 36 functions and are copied exactly; the remaining explanations use local API docs.
 Focused checks exercise all 58 examples and API sections; fixed the anchor check and clarified dual length errors, output counts and logarithm domains. The full gate is running.
+All 14 focused checks pass in seven seconds. Final review fixed elementary-function result descriptions and restored the grouped index; two new test lint issues were corrected.

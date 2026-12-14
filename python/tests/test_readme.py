@@ -10,6 +10,8 @@ import tomllib
 from pathlib import Path
 from unittest import TestCase
 
+import pytest
+
 verify = TestCase().assertTrue
 
 PYTHON = Path(__file__).resolve().parents[1]
@@ -73,7 +75,7 @@ def test_readme_sections() -> None:
 
 
 def test_readme_links_are_absolute() -> None:
-    """Given the readme, when its links are listed, then every link is absolute or names a page heading."""
+    """Given page links, when listed, then each is absolute or names a page heading."""
     document = readme_text()
     links = re.findall(r"\]\(([^)]*)\)", document) + re.findall(r"<([a-z]+:[^>]*)>", document)
     verify(links)
@@ -181,5 +183,5 @@ def test_examples_require_output_and_pair_each_block() -> None:
         "```python\nprint(1)\n```",
         "```python\nprint(1)\n```\n```python\nprint(2)\n```",
     ):
-        with TestCase().assertRaises(AssertionError):
+        with pytest.raises(AssertionError):
             examples_and_outputs(invalid)
