@@ -21,7 +21,9 @@ fn readme_starts_with_crate_name_languages_and_description() {
     assert_eq!(lines.next(), Some(""));
     assert!(lines.next().unwrap_or("").starts_with("**Languages:**"));
     let install = heading_position("## Install").expect("## Install");
-    let description = README.find("This library does arithmetic").expect("description");
+    let description = README
+        .find("This library does arithmetic")
+        .expect("description");
     assert!(description < install);
 }
 
@@ -96,4 +98,3 @@ fn readme_has_no_repository_work_text() {
         assert!(!README.contains(text), "README contains {text:?}");
     }
 }
-
