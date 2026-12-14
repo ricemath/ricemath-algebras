@@ -15,3 +15,4 @@ The retained review finding now has a product-code change in ada/src/ricemath_al
 The full gate passed Rust std/no_std tests, documentation, and the embedded-target build. Waiting for language-binding checks before recording the final result.
 The full gate stopped at staticcheck because its default cache is read-only. Retrying the same gate with writable cache locations under target; no gate configuration changes.
 The gate retry is still running with writable caches; awaiting the final binding checks.
+The gate retry is still running with writable caches; awaiting the final binding checks.
