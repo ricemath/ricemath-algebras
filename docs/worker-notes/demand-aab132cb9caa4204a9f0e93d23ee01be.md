@@ -30,3 +30,4 @@ The gate passed every preceding binding check, then Wine could not create its ru
 - 2026-12-14T00:46:28Z launcher: no commit for 61 s; 1454 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 Final gate rerun passed standard Rust tests again. Validation now has writable cache/runtime directories and system Git; no content changes followed the successful focused tests.
 - 2026-12-14T00:48:06Z launcher: no commit for 60 s; 1552 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+The final run passed no_std, documentation and Go checks, including the isolated archive. Perl tests are running; no validation failures so far.
