@@ -5,3 +5,4 @@
 - Update README.md Perl install note.
 - Add workflow check test in perl/t/00-dist.t (skip outside clone).
 - Run tools/gate.sh; last line must be GATE GREEN.
+- 2026-12-14T18:43:25Z launcher: no commit for 61 s; 124 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-50e546e8eac74a9cbe7a7fa1042c9f3b.md, perl/t/00-dist.t.
