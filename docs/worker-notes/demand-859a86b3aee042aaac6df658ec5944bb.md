@@ -25,3 +25,4 @@ C and WebAssembly checks passed; the gate is checking the remaining bindings. Th
 C and WebAssembly checks passed; the gate is checking the remaining bindings. The change still needs the remaining libm ports in a continuation.
 The retry passed through Excel and XLL builds, then Wine could not write /run/user/1000. Retrying the gate with XDG_RUNTIME_DIR under target as well as writable caches.
 - 2026-12-14T23:26:24Z launcher: no commit for 60 s; 1097 s elapsed. Files changed so far: PROVENANCE.md, ada/LIBM-LICENSE.txt, ada/src/ricemath_algebras-real_types.adb, ada/src/ricemath_algebras-real_types.ads, ada/tests/algebras_tests.adb, ada/tests/algebras_tests.ads, ada/tests/fixture.adb, ada/tests/fixture.ads, ada/tests/fixture_tests.adb, ada/tests/replay.adb, ada/tests/replay.ads, docs/worker-notes/demand-859a86b3aee042aaac6df658ec5944bb.md.
+The final gate retry is running with writable cache and runtime directories; no product changes since the passing Ada tests.
