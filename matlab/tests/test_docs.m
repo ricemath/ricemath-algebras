@@ -37,7 +37,7 @@ end
 %!test
 %! % Given the document, its matlab block equals the script.
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
-%! block = fenced_block(doc, 'matlab', '## Example');
+%! block = fenced_block(doc, 'matlab', '## Quick start');
 %! script = strsplit(strtrim(fileread(fullfile(pwd(), 'matlab', 'examples', 'example.m'))), "\n");
 %! check_lines(block, script, 'script');
 
@@ -49,6 +49,22 @@ end
 %! names = strsplit(strtrim(text), "\n");
 %! for k = 1:numel(names)
 %!   assert(~isempty(strfind(doc, ['`', names{k}, '`'])), ['the document lacks ', names{k}]);
+%! end
+
+%!test
+%! % Given each function section, its example runs and prints the text block after it.
+%! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
+%! pat = '- \*\*Example:\*\*\s*```matlab\n(.*?)```\s*```text\n(.*?)```';
+%! found = regexp(doc, ['(?s)', pat], 'tokens');
+%! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! names = strsplit(strtrim(text), "\n");
+%! assert(numel(found) == numel(names), 'one example for each function');
+%! for k = 1:numel(found)
+%!   code = strtrim(found{k}{1});
+%!   shown = strtrim(found{k}{2});
+%!   actual = strtrim(evalc(code));
+%!   assert(strcmp(actual, shown), 'example %d differs: %s', k, code);
 %! end
 
 %!test
