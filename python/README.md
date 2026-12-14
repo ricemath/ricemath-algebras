@@ -10,6 +10,10 @@ An element is a list of parts.
 An algebra gives rules for adding and multiplying elements.
 The Cayley-Dickson construction doubles the number of parts at each step.
 This package supports up to six steps, or 64 parts.
+An octonion has eight parts.
+A sedenion has sixteen parts.
+A split-complex number has two parts; its second basis element squares to +1.
+A split quaternion has four parts and can be written as a 2 by 2 real matrix.
 A dual number carries a value and a slope.
 A derivative is the rate at which a function changes.
 
@@ -19,7 +23,7 @@ A derivative is the rate at which a function changes.
 pip install pyrmathalgebras
 ```
 
-- Python: CPython 3.11 or later.
+- Python: CPython 3.11 or later. One wheel per platform serves all these versions.
 - Wheels: Linux (manylinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 - A wheel has no runtime dependency.
 
@@ -81,7 +85,9 @@ the element is 0
 Types below come from `collections.abc`: `Sequence` is a list or tuple of inputs.
 `MutableSequence` is a writable list for an output.
 `n = 2**len(sig)` is the number of parts.
-Functions with `out` return `None` and write only on success.
+Most functions with `out` return `None`.
+The exception is `two_term_zero_divisors`, which returns a count.
+All functions write outputs only on success.
 Extra output entries stay as they were.
 Fixed-size functions return tuples.
 A matrix is a rectangular table of numbers.
@@ -93,7 +99,7 @@ An angle in `rad` is in radians.
 Rapidity is a size for a space-time boost; it has no unit.
 Hyperbolic sine and cosine are the functions `sinh` and `cosh` used for boosts.
 
-All functions accept the [conversion and system exceptions](#errors) listed below.
+All functions can raise the [conversion and system exceptions](#errors) listed below.
 Python has no `_f32` forms.
 
 [`basis_product`](#basis_product) | [`mul`](#mul) | [`conj`](#conj) | [`inverse`](#inverse) | [`div_right`](#div_right) | [`div_left`](#div_left) | [`commutator`](#commutator) | [`associator`](#associator) | [`moufang_left`](#moufang_left) | [`moufang_right`](#moufang_right) | [`moufang_middle`](#moufang_middle) | [`norm`](#norm) | [`dual_sin`](#dual_sin) | [`dual_cos`](#dual_cos) | [`dual_tan`](#dual_tan) | [`dual_sinh`](#dual_sinh) | [`dual_cosh`](#dual_cosh) | [`dual_tanh`](#dual_tanh) | [`dual_atan`](#dual_atan) | [`dual_sqrt`](#dual_sqrt) | [`dual_powf`](#dual_powf) | [`dual_asin`](#dual_asin) | [`dual_acos`](#dual_acos) | [`dual_asinh`](#dual_asinh) | [`dual_acosh`](#dual_acosh) | [`dual_atanh`](#dual_atanh) | [`dual_exp_m1`](#dual_exp_m1) | [`dual_ln_1p`](#dual_ln_1p) | [`exp`](#exp) | [`ln`](#ln) | [`powf`](#powf) | [`sin`](#sin) | [`cos`](#cos) | [`sinh`](#sinh) | [`cosh`](#cosh) | [`left_mul_matrix`](#left_mul_matrix) | [`right_mul_matrix`](#right_mul_matrix) | [`cross7`](#cross7) | [`two_term_zero_divisors`](#two_term_zero_divisors) | [`is_zero_divisor_pair`](#is_zero_divisor_pair) | [`is_commutative`](#is_commutative) | [`is_associative`](#is_associative) | [`is_alternative`](#is_alternative) | [`is_flexible`](#is_flexible) | [`is_composition`](#is_composition) | [`split_polar`](#split_polar) | [`split_from_polar`](#split_from_polar) | [`to_null_basis`](#to_null_basis) | [`from_null_basis`](#from_null_basis) | [`split_sqrt`](#split_sqrt) | [`split_sin`](#split_sin) | [`split_cos`](#split_cos) | [`split_quaternion_to_matrix`](#split_quaternion_to_matrix) | [`split_quaternion_from_matrix`](#split_quaternion_from_matrix) | [`split_quaternion_kind`](#split_quaternion_kind)
@@ -150,7 +156,7 @@ Output:
 | `b` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes The product, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; product, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -190,7 +196,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes The conjugate, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; conjugate, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -229,7 +235,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; The norm of `a` must be nonzero. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes The inverse, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; inverse, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -270,7 +276,7 @@ Output:
 | `b` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; The norm of `b` must be nonzero. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes The quotient, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; quotient, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -311,7 +317,7 @@ Output:
 | `b` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; The norm of `b` must be nonzero. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes The quotient, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; quotient, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -352,7 +358,7 @@ Output:
 | `b` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes `a*b - b*a`, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; writes `a*b - b*a` into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -394,7 +400,7 @@ Output:
 | `c` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes `(a*b)*c - a*(b*c)`, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; writes `(a*b)*c - a*(b*c)` into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -599,7 +605,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -636,7 +642,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -673,7 +679,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -710,7 +716,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -747,7 +753,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -784,7 +790,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -821,7 +827,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -858,7 +864,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): the domain limit in the table fails, or an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -896,7 +902,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): the domain limit in the table fails, or an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -933,7 +939,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): the domain limit in the table fails, or an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -970,7 +976,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): the domain limit in the table fails, or an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -1007,7 +1013,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -1044,7 +1050,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): the domain limit in the table fails, or an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -1081,7 +1087,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): the domain limit in the table fails, or an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -1118,7 +1124,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -1155,7 +1161,7 @@ Output:
 
 **Errors:**
 
-- `ValueError`: a sequence has the wrong length. Supply the exact length in the table.
+- `InvalidInputError` (also `ValueError`): x has the wrong length. Supply exactly two coefficients.
 - `InvalidInputError` (also `ValueError`): an input is NaN or infinite. Use finite inputs within the limits.
 - `NoValueError` (also `ArithmeticError`): the domain limit in the table fails, or an arithmetic step has no finite result. Correct the domain or reduce the input size.
 - See [Errors](#errors) for argument conversion and unexpected failures.
@@ -1190,7 +1196,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes The exponential, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; exponential, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1227,10 +1233,17 @@ Output:
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
-| `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; A positive real input is valid; zero and negative real inputs are not. For other elements, the principal real logarithm must exist. |
+| `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; a positive real input is valid; zero and negative real inputs are not. For other elements, the principal real logarithm must exist. |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes The logarithm, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; logarithm, written into `out`. Output coefficients have unit `1`.
+
+For a general element, write `a = r + v`, where `r = a[0]` and `v` has real part zero.
+Let `q` be the norm of `v`.
+For `q > 0`, a nonzero vector part has a principal logarithm.
+For `q < 0`, require `r > sqrt(-q)`.
+For `q = 0`, require `r > 0`.
+The principal logarithm chooses one value when several logarithms could exist.
 
 **Errors:**
 
@@ -1267,11 +1280,11 @@ Output:
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
-| `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; The principal real logarithm of `a` must exist, including when `p = 0`. |
-| `p` | `float` | 1 | Real exponent | Finite; The principal real logarithm of `a` must exist, including when `p = 0`. |
+| `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers; the [logarithm limits](#ln) apply, including when `p = 0`. |
+| `p` | `float` | 1 | Real exponent | Finite |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n writable entries |
 
-**Result:** `None`; writes `a` to the power `p`, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; the power `a**p` is written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1471,7 +1484,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n*n writable entries |
 
-**Result:** `None`; writes The matrix in row order, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; matrix in row order, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -1511,7 +1524,7 @@ Output:
 | `a` | `Sequence[float]` | 1 | Element coefficients | Exactly n finite numbers |
 | `out` | `MutableSequence[float]` | 1 | Output buffer | At least n*n writable entries |
 
-**Result:** `None`; writes The matrix in row order, written into `out`. Output coefficients have unit `1`.
+**Result:** `None`; matrix in row order, written into `out`. Output coefficients have unit `1`.
 
 **Errors:**
 
@@ -2221,7 +2234,8 @@ The package writes an output only when the call succeeds.
 
 A nonfinite input is NaN (not a number) or positive or negative infinity.
 Use the limits in each function table to correct the input.
-A fixed-size sequence with the wrong length raises `ValueError`.
+Dual functions report a wrong length as `InvalidInputError` (also `ValueError`).
+Other fixed-size inputs report it as `ValueError`.
 Argument binding or conversion can raise `TypeError`, `ValueError` or `OverflowError`.
 Use numeric values, the named arguments and integers within their stated ranges.
 Import can raise `LibraryNotFoundError` (also `OSError`); see the Python notes linked under Install.
@@ -2287,6 +2301,10 @@ This is a measured error on the tested inputs, not a bound for every possible in
 The [validation report](https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json) covers all 55 functions.
 
 ## Release notes
+
+**Unreleased**
+
+- Plain-language pages explain the library and its functions.
 
 **0.1.1 — 2026-12-09**
 

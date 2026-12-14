@@ -73,7 +73,7 @@ def test_readme_sections() -> None:
 
 
 def test_readme_links_are_absolute() -> None:
-    """Given the readme, when its links are listed, then every link starts with https://."""
+    """Given the readme, when its links are listed, then every link is absolute or names a page heading."""
     document = readme_text()
     links = re.findall(r"\]\(([^)]*)\)", document) + re.findall(r"<([a-z]+:[^>]*)>", document)
     verify(links)
@@ -99,9 +99,23 @@ def test_pyproject_uses_readme_file() -> None:
     project = tomllib.loads(text)["project"]
     verify(project["readme"] == "README.md")
     verify(len(project["description"]) <= 120)
+    verify(project["description"].endswith("."))
+    verify({"quaternion", "octonion", "dual-numbers"} <= set(project["keywords"]))
+    classifiers = project["classifiers"]
+    for version in ("3.11", "3.12", "3.13", "3.14"):
+        verify(f"Programming Language :: Python :: {version}" in classifiers)
+    verify("Intended Audience :: Science/Research" in classifiers)
+    verify("Topic :: Scientific/Engineering :: Mathematics" in classifiers)
+    verify(not any(item.startswith("License ::") for item in classifiers))
     urls = project["urls"]
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
-        verify(urls[key].startswith("https://"), key)
+        base = "https://github.com/ricemath/ricemath-algebras"
+        suffix = {
+            "Documentation": "/blob/main/docs/python.md",
+            "Issues": "/issues",
+            "Changelog": "/blob/main/CHANGELOG.md",
+        }.get(key, "")
+        verify(urls[key] == base + suffix, key)
 
 
 def test_each_public_function_has_a_complete_section() -> None:
@@ -112,6 +126,7 @@ def test_each_public_function_has_a_complete_section() -> None:
     sections = dict(
         re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", document, re.MULTILINE | re.DOTALL)
     )
+    verify(len(re.findall(r"^### ", document, re.MULTILINE)) == len(functions))
     verify(set(sections) == {node.name for node in functions})
     shared = (PYTHON.parent / "docs/pages/functions.md").read_text()
     plain = dict(re.findall(r"^### (\w+)\n\n(\*\*In plain words:\*\*[^\n]+)", shared, re.MULTILINE))
@@ -151,3 +166,20 @@ def test_page_footer_release_notes_and_shared_checks() -> None:
     )
     verify(not errors, errors)
     verify(not checks["check_page"]("python/README.md", document, paragraphs))
+
+
+def test_examples_require_output_and_pair_each_block() -> None:
+    """Given missing or multiple outputs, when extracted, then gaps fail and pairs stay separate."""
+    first = "```python\nprint(1)\n```\n```text\n1\n```"
+    second = "```python\nprint(2)\n```\n```text\n2\n```"
+    verify(
+        examples_and_outputs(first + "\n" + second)
+        == [("print(1)\n", "1\n"), ("print(2)\n", "2\n")]
+    )
+    for invalid in (
+        "",
+        "```python\nprint(1)\n```",
+        "```python\nprint(1)\n```\n```python\nprint(2)\n```",
+    ):
+        with TestCase().assertRaises(AssertionError):
+            examples_and_outputs(invalid)
