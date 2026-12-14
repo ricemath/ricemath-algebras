@@ -53,7 +53,8 @@ package body Fixture is
                   Row : constant Field_Vectors.Vector :=
                     Split (Line, ASCII.HT);
                begin
-                  if Row.Length /= Result.Columns.Length then
+                  if Natural (Row.Length) /= Natural (Result.Columns.Length)
+                  then
                      Ada.Text_IO.Close (File);
                      raise Fixture_Error
                        with
@@ -83,7 +84,8 @@ package body Fixture is
       return 0;
    end Col;
 
-   function Bits_To_Long_Float (Bits : Interfaces.Unsigned_64) return Long_Float
+   function Bits_To_Long_Float
+     (Bits : Interfaces.Unsigned_64) return Long_Float
    is
       function Convert is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);

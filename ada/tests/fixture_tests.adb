@@ -15,6 +15,8 @@ package body Fixture_Tests is
    --  The gate runs from the repository root.
    Dir : constant String := "tests/fixtures/";
 
+   procedure Check_Count (Name : String; Want : Natural);
+
    procedure Check_Count (Name : String; Want : Natural) is
       Table : constant Fixture.Table := Fixture.Read (Dir & Name);
    begin
@@ -70,7 +72,7 @@ package body Fixture_Tests is
       Assert (Fixture.Parse_Float ("-inf") < -Long_Float'Last, "-inf");
       Assert (Nan /= Nan, "nan");
       Assert (Fixture.Is_Absent ("-"), "absent field");
-      Assert (Fixture.Split ("a;b;;c", ';').Length = 4, "split");
+      Assert (Natural (Fixture.Split ("a;b;;c", ';').Length) = 4, "split");
       begin
          Assert (Fixture.Parse_Float ("x1") = 0.0, "unreachable");
       exception
@@ -90,7 +92,8 @@ package body Fixture_Tests is
         (Replay_Long.Accepts (1.0 + Long_Float'Epsilon, 1.0, 2.0, 1.0),
          "inside the bound");
       Assert
-        (not Replay_Long.Accepts (1.0 + 4.0 * Long_Float'Epsilon, 1.0, 2.0, 1.0),
+        (not Replay_Long.Accepts
+               (1.0 + 4.0 * Long_Float'Epsilon, 1.0, 2.0, 1.0),
          "outside the bound");
       Assert (not Replay_Short.Accepts (1.0, 1.0 + 1.0E-3, 4.0, 1.0), "Float");
    end Test_Replay;
