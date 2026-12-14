@@ -28,3 +28,4 @@ The retry passed through Excel and XLL builds, then Wine could not write /run/us
 The final gate retry is running with writable cache and runtime directories; no product changes since the passing Ada tests.
 The final gate retry is running with writable cache and runtime directories; no product changes since the passing Ada tests.
 Made SPARK_Mode => Off explicit on the two float test units. Re-ran the Ada gate after this annotation-only change.
+The final gate continues through the remaining binding checks. The explicit SPARK test annotations passed the focused Ada gate.
