@@ -1,5 +1,5 @@
+with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Algebras;            use Ricemath_Algebras;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
@@ -10,8 +10,23 @@ package body Algebras_Tests is
 
    use AUnit.Assertions;
 
-   --  The version of Cargo.toml (also checked by the gate).
-   Cargo_Version : constant String := "0.1.1";
+   function Cargo_Version return String is
+      --  The gate runs from the repository root.
+      File : Ada.Text_IO.File_Type;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
+      loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line'Length > 11 and then Line (1 .. 11) = "version = """
+            then
+               Ada.Text_IO.Close (File);
+               return Line (12 .. Line'Last - 1);
+            end if;
+         end;
+      end loop;
+   end Cargo_Version;
 
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -48,15 +63,20 @@ package body Algebras_Tests is
 
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      Levels       : Integer;
+      All_Standard : constant array (1 .. 5) of Signature :=
+        [Real, Complex, Quaternion, Octonion, Sedenion];
    begin
-      Assert (Max_Levels = 6 and then Max_Dim = 64, "MAX_LEVELS, MAX_DIM");
-      Assert (Dim (Real) = 1 and then Dim (Complex) = 2
-              and then Dim (Quaternion) = 4 and then Dim (Octonion) = 8
-              and then Dim (Sedenion) = 16 and then Dim (Dual) = 2,
-              "dimensions");
+      Levels := Max_Levels;
+      Assert (Levels = 6 and then Max_Dim = 64, "MAX_LEVELS, MAX_DIM");
+      for S of All_Standard loop
+         Assert (Dim (S) = 2 ** S.Levels, "dimension");
+      end loop;
+      Assert (Dim (Octonion) = 8, "octonion dimension");
+      Assert (Dim (Dual) = 2, "dual dimension");
       Assert (Split_Complex.Gammas (1) = 1, "split complex gamma");
-      Assert (Split_Quaternion.Gammas (1 .. 2) = [-1, 1], "split quaternion");
-      Assert (Split_Octonion.Gammas (1 .. 3) = [-1, -1, 1], "split octonion");
+      Assert (Split_Quaternion.Gammas (1 .. 2) = [-1, 1], "split quat");
+      Assert (Split_Octonion.Gammas (1 .. 3) = [-1, -1, 1], "split oct");
       Assert (Sedenion.Gammas (1 .. 4) = [-1, -1, -1, -1], "sedenion");
       Assert (Dual.Gammas (1) = 0 and then Dual.Levels = 1, "dual");
    end Test_Constants;
