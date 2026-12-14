@@ -119,18 +119,12 @@ Math::RiceMath::Algebras::Scalar - the coefficient types i64, f32 and f64
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Algebras::Scalar qw(scalar_type);
-    my $t = scalar_type("i64");
+    use Math::RiceMath::Algebras::Scalar qw(scalar_type); my $t = scalar_type("i64");
     print $t->mul( 6, 7 ), "\n";
 
 =head1 DESCRIPTION
 
-C<scalar_type> and C<new> construct a hash-based scalar type; C<kind>, C<zero>,
-C<one> and C<constant> read its properties. Invalid kinds throw C<InvalidInput>.
-C<from_f64>, C<to_f64>, C<from_sign>, C<is_finite>, C<is_valid>, C<exponent> and
-C<elementary> provide the conversions and floating operations of Rust's traits.
-C<checked_add>, C<checked_sub>, C<checked_mul> and C<checked_neg> return a value
-or C<undef> on overflow. C<add>, C<sub_> and C<mul> throw C<NoValue> instead.
+C<scalar_type> and C<new> construct a hash-based scalar type; C<kind>, C<zero>, C<one> and C<constant> read its properties. Invalid kinds throw C<InvalidInput>. C<from_f64>, C<to_f64>, C<from_sign>, C<is_finite>, C<is_valid>, C<exponent> and C<elementary> provide the conversions and floating operations of Rust's traits. C<checked_add>, C<checked_sub>, C<checked_mul> and C<checked_neg> return a value or C<undef> on overflow. C<add>, C<sub_> and C<mul> throw C<NoValue> instead.
 
 =head1 AUTHOR
 

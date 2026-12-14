@@ -53,15 +53,11 @@ Math::RiceMath::Algebras::Error - Rust-compatible error classes
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Algebras::Error qw(no_value);
-    print no_value("zero norm"), "\n";
+    use Math::RiceMath::Algebras::Error qw(no_value); print no_value("zero norm"), "\n";
 
 =head1 DESCRIPTION
 
-C<new> stores variant fields; C<kind>, C<message> and stringification expose the
-Rust variant and Display text. C<InvalidInput> adds C<name>.
-C<throw> dies with the object. C<invalid> and C<no_value> construct the variants;
-C<fit> returns a defined value or throws C<NoValue> on overflow.
+C<new> stores variant fields; C<kind>, C<message> and stringification expose the Rust variant and Display text. C<InvalidInput> adds C<name>. C<throw> dies with the object. C<invalid> and C<no_value> construct the variants; C<fit> returns a defined value or throws C<NoValue> on overflow.
 
 =head1 AUTHOR
 

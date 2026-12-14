@@ -146,20 +146,12 @@ Math::RiceMath::Algebras::ExpLog - checked element elementary functions
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Algebras qw(Signature exp);
-    my @out = (0) x 2;
+    use Math::RiceMath::Algebras qw(Signature exp); my @out = (0) x 2;
     exp( Signature()->COMPLEX, [ 0, 0 ], \@out );
 
 =head1 DESCRIPTION
 
-C<exp(sig,a,out)>, C<ln(sig,a,out)>, C<powf(sig,a,p,out)>, C<sin(sig,a,out)>,
-C<cos(sig,a,out)>, C<sinh(sig,a,out)> and C<cosh(sig,a,out)> write dimensionless
-coefficients with Rust's scaled quadratic formulas (angles in radians).
-An optional final scalar type defaults to f64; f32 rounds each operation.
-Inputs need dim coefficients, outputs at least dim slots; tails stay intact.
-InvalidInput names a, then p (powf), then out. Nonfinite arithmetic is NoValue.
-ln rejects zero, negative reals and points outside the positive hyperbolic cone;
-null vectors need a positive real part. powf keeps this domain even at p=0.
+C<exp(sig,a,out)>, C<ln(sig,a,out)>, C<powf(sig,a,p,out)>, C<sin(sig,a,out)>, C<cos(sig,a,out)>, C<sinh(sig,a,out)> and C<cosh(sig,a,out)> write dimensionless coefficients with Rust's scaled quadratic formulas (angles in radians). An optional final scalar type defaults to f64; f32 rounds each operation. Inputs need dim coefficients, outputs at least dim slots; tails stay intact. InvalidInput names a, then p (powf), then out. Nonfinite arithmetic is NoValue. ln rejects zero, negative reals and points outside the positive hyperbolic cone; null vectors need a positive real part. powf keeps this domain even at p=0.
 
 =head1 AUTHOR
 

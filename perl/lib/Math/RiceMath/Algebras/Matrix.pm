@@ -96,21 +96,11 @@ Math::RiceMath::Algebras::Matrix - multiplication matrices and zero divisors
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Algebras::Matrix qw(cross7);
-    my $w = cross7( [ 1, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 0, 0, 0, 0, 0 ] );
+    use Math::RiceMath::Algebras::Matrix qw(cross7); my $w = cross7( [ 1, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 0, 0, 0, 0, 0 ] );
 
 =head1 DESCRIPTION
 
-C<left_mul_matrix(sig,a,out)> and C<right_mul_matrix(sig,a,out)> write row-major
-matrices into at least dim squared slots, retaining extra slots. C<cross7(u,v)>
-returns seven imaginary standard-octonion product coefficients.
-C<is_zero_divisor_pair(sig,a,b)> tests nonzero operands for exact ordered product
-zero. An optional final scalar type defaults to f64 (checked i64, rounded f32).
-InvalidInput names inputs in argument order, then out; overflow is NoValue.
-C<two_term_zero_divisors(sig,out)> returns the total two-term pair count and
-writes C<[i,j,s,k,l,t]> into available slots, in i,j,s,k,l,t order with iE<lt>j,
-kE<lt>l and signs 1,-1. Empty or truncated outputs still return the full count;
-unused slots remain intact. The search has no arithmetic errors.
+C<left_mul_matrix(sig,a,out)> and C<right_mul_matrix(sig,a,out)> write row-major matrices into at least dim squared slots, retaining extra slots. C<cross7(u,v)> returns seven imaginary standard-octonion product coefficients. C<is_zero_divisor_pair(sig,a,b)> tests nonzero operands for exact ordered product zero. An optional final scalar type defaults to f64 (checked i64, rounded f32). InvalidInput names inputs in argument order, then out; overflow is NoValue. C<two_term_zero_divisors(sig,out)> returns the total two-term pair count and writes C<[i,j,s,k,l,t]> into available slots, in i,j,s,k,l,t order with iE<lt>j, kE<lt>l and signs 1,-1. Empty or truncated outputs still return the full count; unused slots remain intact. The search has no arithmetic errors.
 
 =head1 AUTHOR
 

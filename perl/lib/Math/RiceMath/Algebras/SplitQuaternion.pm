@@ -62,19 +62,13 @@ Math::RiceMath::Algebras::SplitQuaternion - split-quaternion matrix form and kin
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_kind);
-    print split_quaternion_kind( [ 0, 1, 0, 0 ] ), "\n";
+    use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_kind); print split_quaternion_kind( [ 0, 1, 0, 0 ] ), "\n";
 
 =head1 DESCRIPTION
 
-Each function takes a four-coefficient array reference and an optional
-C<scalar_type> object (default f64). Overflow throws C<NoValue>; a wrong length
-or a NaN or infinite coefficient throws C<InvalidInput>.
+Each function takes a four-coefficient array reference and an optional C<scalar_type> object (default f64). Overflow throws C<NoValue>; a wrong length or a NaN or infinite coefficient throws C<InvalidInput>.
 
-C<split_quaternion_to_matrix($q)> returns the row-major 2x2 matrix
-C<[r+m, e+h, h-e, r-m]>. C<split_quaternion_from_matrix($m)> reverses it and
-needs a float type. C<split_quaternion_kind($q)> returns the sign of
-C<e*e - h*h - m*m>: 1 elliptic, -1 hyperbolic, 0 parabolic.
+C<split_quaternion_to_matrix($q)> returns the row-major 2x2 matrix C<[r+m, e+h, h-e, r-m]>. C<split_quaternion_from_matrix($m)> reverses it and needs a float type. C<split_quaternion_kind($q)> returns the sign of C<e*e - h*h - m*m>: 1 elliptic, -1 hyperbolic, 0 parabolic.
 
 =head1 AUTHOR
 
