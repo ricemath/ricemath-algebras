@@ -32,3 +32,4 @@ The final gate continues through the remaining binding checks. The explicit SPAR
 Converted the remaining new numeric equality assertions to bit comparisons. The focused Ada gate passed after the stricter assertions.
 The focused Ada checks pass with bit comparisons. The full gate is finishing the other bindings with writable runtime and cache paths.
 The focused Ada checks pass with bit comparisons. The full gate is finishing the other bindings with writable runtime and cache paths.
+Wine still chose /run/user/1000 despite XDG_RUNTIME_DIR. Testing the existing XLL harness with TMPDIR set to target/runtime before another gate attempt.
