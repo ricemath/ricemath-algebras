@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
+use FindBin;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Fixture                  qw(read_table num within_bound eps);
 use Math::RiceMath::Algebras qw(Signature scalar_type exp ln powf sin cos sinh cosh
@@ -43,7 +44,7 @@ sub replay {
     my ($file) = @_;
     my $kind   = $file =~ /f32/xms ? 'f32' : $file =~ /exact|zero_divisors/xms ? 'i64' : 'f64';
     my $type   = scalar_type($kind);
-    for my $r ( grep { $wanted{ $_->{function} } } @{ read_table($file) } ) {
+    for my $r ( grep { $wanted{ $_->{function} } } @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) } ) {
         $counts{$file}++;
         my $f     = $r->{function};
         my $label = "$file $f $r->{case}";
@@ -86,8 +87,8 @@ sub replay {
     }
     return;
 }
-replay($_) for qw(exact.tsv values.tsv values_f32.tsv ../data/element_trig.tsv
-    ../data/element_trig_f32.tsv ../data/zero_divisors.tsv);
+replay($_) for qw(exact.tsv values.tsv values_f32.tsv element_trig.tsv
+    element_trig_f32.tsv zero_divisors.tsv);
 is( [ map { $counts{$_} } sort keys %counts ],
     [ 37, 37, 30, 58, 256, 253 ],
     'all 671 fixture rows'

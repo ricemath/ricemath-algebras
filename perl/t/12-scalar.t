@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
+use FindBin;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Fixture                  qw(read_table rows_of num within_bound close_to eps);
 use Math::RiceMath::Algebras qw(invalid no_value fit scalar_type);
@@ -83,7 +84,7 @@ is( $f64->to_f64(0.5) * $f64->constant('half') * $f64->constant('two'), 0.5, 'to
 my %want     = ( 'exact.tsv' => 1387, 'values.tsv' => 982, 'values_f32.tsv' => 971 );
 my $replayed = 0;
 for my $file ( sort keys %want ) {
-    my $rows = read_table($file);
+    my $rows = read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) );
     is( scalar @{$rows},                        $want{$file}, "$file: the number of rows" );
     is( scalar @{ rows_of( $rows, 'scalar' ) }, 0,            "$file: no scalar function rows" );
     for my $row ( grep { $_->{error} ne q{-} } @{$rows} ) {

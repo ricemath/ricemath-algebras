@@ -22,6 +22,9 @@ sub read_file {
     return $text;
 }
 
+plan skip_all => 'repository checkout required'
+    if !-f File::Spec->catfile( $root, 'docs', 'perl.md' );
+
 my $doc    = read_file( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($code) = $doc =~ /.*^```perl\n(.*?)^```\n\n<!--[ ]expected[ ]output/xms;

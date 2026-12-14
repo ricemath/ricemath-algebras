@@ -16,6 +16,10 @@ use File::Temp         qw(tempdir);
 use ExtUtils::Manifest qw(manicheck filecheck);
 use Text::ParseWords   qw(shellwords);
 
+my $root = abs_path( File::Spec->catdir( dirname(__FILE__), '..', '..' ) );
+plan skip_all => 'repository checkout required'
+    if !-f File::Spec->catfile( $root, 'perl', 'Makefile.PL' );
+
 my @make      = shellwords( $Config{make} // 'make' );
 my $available = scalar grep { -x File::Spec->catfile( $_, $make[0] ) } File::Spec->path;
 plan skip_all => 'make is not available' if !$available;
@@ -46,7 +50,7 @@ is( system( $^X, 'Makefile.PL' ), 0,  'temporary distribution configures' );
 is( system( @make, 'distcheck' ), 0,  'temporary distribution passes distcheck' );
 is( system( @make, 'dist' ),      0,  'temporary distribution builds a tarball' );
 my @archives = glob '*.tar.gz';
-is( scalar @archives, 1, 'one distribution tarball was created' );
+is( \@archives, ['Math-RiceMath-Algebras-v0.1.1.tar.gz'], 'versioned tarball was created' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
 chdir $original or croak "Cannot return to test directory: $!";
 

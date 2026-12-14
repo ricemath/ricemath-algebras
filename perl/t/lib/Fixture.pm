@@ -6,13 +6,14 @@ use Carp           qw(croak);
 use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(read_table rows_of num within_bound close_to eps);
-my @DIR = ( dirname(__FILE__), (q{..}) x 3, 'tests', 'fixtures' );
+my @DIR = ( dirname(__FILE__), '..', 'fixtures' );
 
 sub read_table {
     my ($name) = @_;
-    my $path = File::Spec->catfile( @DIR, $name );
+    my $path = File::Spec->file_name_is_absolute($name)
+        ? $name : File::Spec->catfile( @DIR, $name );
     open my $handle, '<', $path or croak "Cannot read $path: $!";
     my @lines = <$handle>;
     close $handle or croak "Cannot close $path: $!";
