@@ -8,3 +8,4 @@ Expanded all 55 API sections and captured every displayed result by executing th
 Focused checks exercise all 58 examples and API sections; fixed the anchor check and clarified dual length errors, output counts and logarithm domains. The full gate is running.
 All 14 focused checks pass in seven seconds. Final review fixed elementary-function result descriptions and restored the grouped index; two new test lint issues were corrected.
 Final focused run: 14 tests passed in 6.50 seconds; shared page checker and Python lint checks pass. The gate has passed page checks and linting and is building/running Rust tests.
+The gate passed Rust workspace tests, C wrapper tests and 64 Rust documentation examples. It is now checking no_std mode; no changes are needed from these results.
