@@ -9,3 +9,5 @@ The precision regression passes. Expanded scale2 checks to signed zeros, subnorm
 Fixed formatting in the retained fixture reader. Remaining scope requires separate faithful libm ports for sqrt, hypot, exp, expm1, log, log1p, pow, trigonometric and hyperbolic functions in both precisions, with bit tests; these cannot fit the remaining 800-line row allowance.
 Float helper edge cases pass, including libm exponent sentinels for zero, infinity, and NaN. The full gate is passing the Rust integration tests; no fixtures or task plan changed.
 The Ada build and format checks pass. Ada proof and the full gate are running; the remaining libm functions need a dependent continuation, with the original bit-equality criterion preserved.
+Ada checks passed: warning-clean build, format check, SPARK proof (one check), and all nine AUnit tests. gnatcheck is unavailable and was skipped by the existing gate.
+The retained review finding now has a product-code change in ada/src/ricemath_algebras-real_types.adb. The total row has 566 added lines so far; the full set of remaining libm ports exceeds the 800-line cap.
