@@ -43,3 +43,4 @@ The gate continues through the remaining bindings. Documentation, style and Perl
 - 2026-12-14T00:04:13Z launcher: no commit for 60 s; 2087 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-5fde0c6042bc4de6bf5c5ab958236cff.md, perl/t/20-docs.t.
 The gate reached Python tests with the prepared pyo3 cache. All earlier language checks, including Perl, passed again. Waiting for the remaining package and binding checks.
 Python passed after cache preparation. The gate reached its final XLL Wine harness, which cannot create its server directory under read-only /run/user/1000. Preparing a writable temporary XDG runtime directory; no source change is needed.
+About five minutes remain. All gate steps except the final Wine harness passed; Wine needs a writable XDG_RUNTIME_DIR. Retrying the unchanged declared gate with that environment fix and all build caches warm.
