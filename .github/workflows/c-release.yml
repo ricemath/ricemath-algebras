@@ -75,8 +75,8 @@ jobs:
                   || rm_algebras_version() == NULL;
           }
           C
-          flags=()
-          system_libs=()
+          flags=(-O2)
+          system_libs=(-lm)
           if [ "$RUNNER_OS" = macOS ]; then
             case "$TARGET" in
               x86_64-*) flags=(-arch x86_64) ;;
