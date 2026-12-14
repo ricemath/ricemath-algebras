@@ -1,6 +1,10 @@
 with AUnit.Test_Cases;
 
-package Algebras_Tests is
+package Algebras_Tests
+  with
+    SPARK_Mode => Off
+    --  The tests use access values and float arithmetic.
+is
 
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
 

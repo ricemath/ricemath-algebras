@@ -1,6 +1,10 @@
 with AUnit.Test_Cases;
 
-package Fixture_Tests is
+package Fixture_Tests
+  with
+    SPARK_Mode => Off
+    --  The tests use access values and float arithmetic.
+is
 
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
 
