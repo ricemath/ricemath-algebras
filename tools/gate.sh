@@ -303,6 +303,37 @@ done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PY_CPAN'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+
+def run(*args, cwd):
+    subprocess.run(["nice", "-n", "10", *args], cwd=cwd, check=True)
+
+
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-", dir="/tmp") as temporary:
+    base = Path(temporary)
+    source = base / "source"
+    unpack = base / "unpack"
+    shutil.copytree("perl", source)
+    unpack.mkdir()
+    run("perl", "Makefile.PL", cwd=source)
+    run("make", "-j", "2", "distcheck", cwd=source)
+    run("make", "-j", "2", "dist", cwd=source)
+    archive = source / "Math-RiceMath-Algebras-v0.1.1.tar.gz"
+    run("tar", "-xzf", str(archive), "-C", str(unpack), cwd=base)
+    release = unpack / "Math-RiceMath-Algebras-v0.1.1"
+    # Do not let a repository module satisfy the standalone test imports.
+    os.environ.pop("PERL5OPT", None)
+    run("perl", "Makefile.PL", cwd=release)
+    run("make", "-j", "2", "test", cwd=release)
+PY_CPAN
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 

@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
+use FindBin;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Fixture qw(read_table num within_bound eps);
 use Math::RiceMath::Algebras
@@ -68,14 +69,15 @@ sub call_row {
 }
 
 # Given generated rows, replay every division row with its exact or per-component Rust bound.
-my @files = qw(exact.tsv values.tsv values_f32.tsv ../data/moufang.tsv);
+my @files = qw(exact.tsv values.tsv values_f32.tsv moufang.tsv);
 my @kinds = qw(i64 f64 f32 i64);
 my @counts;
 my %functions = map { ( $_ => 1 ) } qw(inverse div_right div_left commutator associator
     moufang_left moufang_right moufang_middle);
 for my $index ( 0 .. 3 ) {
     my $type = scalar_type( $kinds[$index] );
-    my @rows = grep { $functions{ $_->{function} } } @{ read_table( $files[$index] ) };
+    my @rows = grep { $functions{ $_->{function} } }
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $files[$index] ) ) };
     push @counts, scalar @rows;
     for my $row (@rows) {
         my $label = "$files[$index] $row->{function} $row->{case} $row->{sig}";

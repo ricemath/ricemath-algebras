@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
+use FindBin;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Fixture                  qw(read_table num within_bound eps);
 use Math::RiceMath::Algebras qw(Signature scalar_type basis_product mul conj norm);
@@ -91,7 +92,7 @@ my @counts;
 for my $index ( 0 .. 2 ) {
     my $type = scalar_type( $kinds[$index] );
     my @rows = grep { $_->{function} =~ /\A(?:basis_product|mul|conj|norm)\z/xms }
-        @{ read_table( $files[$index] ) };
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $files[$index] ) ) };
     push @counts, scalar @rows;
     for my $row (@rows) {
         my $label = "$files[$index] $row->{function} $row->{case} $row->{sig}";

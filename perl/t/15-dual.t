@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
+use FindBin;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Fixture                  qw(read_table num within_bound eps);
 use Math::RiceMath::Algebras qw(scalar_type dual_sin dual_cos dual_tan dual_sinh dual_cosh
@@ -65,7 +66,8 @@ my %functions = map { ( "dual_$_" => 1 ) } @all, 'powf';
 my @counts;
 for my $file (qw(values.tsv values_f32.tsv)) {
     my $type = scalar_type( $file eq 'values.tsv' ? 'f64' : 'f32' );
-    my @rows = grep { $functions{ $_->{function} } } @{ read_table($file) };
+    my @rows = grep { $functions{ $_->{function} } }
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) };
     push @counts, scalar @rows;
     for my $row (@rows) {
         my $label = "$file $row->{function} $row->{case}";

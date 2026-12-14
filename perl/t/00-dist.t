@@ -10,25 +10,32 @@ use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Find     qw(find);
 use File::Spec;
+use version ();
 
 my $dist = abs_path( File::Spec->catdir( dirname(__FILE__), '..' ) );
 
 sub read_file {
     my ($path) = @_;
-    open my $handle, '<', $path or croak "Cannot read $path: $!";
+    open my $handle, '<:raw', $path or croak "Cannot read $path: $!";
     local $/ = undef;
     my $text = <$handle>;
     close $handle or croak "Cannot close $path: $!";
     return $text;
 }
 
-my @listed = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @listed = map { ( split /\s+/xms, $_ )[0] }
+    split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+@listed = grep { !/\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+)\z/xms } @listed;
 my @actual;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
-            push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
+            my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
+            $relative =~ s{\\}{/}xmsg;
+            return if $relative =~ m{\A(?:blib/|Makefile\z|pm_to_blib\z)}xms;
+            return if $relative =~ /\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+)\z/xms;
+            push @actual, $relative;
         },
     },
     $dist
@@ -40,10 +47,28 @@ for my $file (@listed) {
 
 require Math::RiceMath::Algebras;
 pass('module loads');
-my $cargo = read_file( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
-my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
-ok( defined $version, 'Cargo version found' );
-is( $Math::RiceMath::Algebras::VERSION, $version, 'module version matches Cargo.toml' );
+ok( version::is_strict($Math::RiceMath::Algebras::VERSION), 'distribution version is strict' );
+is( $Math::RiceMath::Algebras::VERSION, 'v0.1.1', 'distribution version is v0.1.1' );
+my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
+if ( -f $cargo_path ) {
+    my ($version) = read_file($cargo_path) =~ /^version\s*=\s*"v?([^"]+)"/xms;
+    ok( defined $version, 'Cargo version found' );
+    is( version->parse($Math::RiceMath::Algebras::VERSION),
+        version->parse("v$version"),
+        'module version matches Cargo.toml'
+    );
+}
+my $fixtures  = File::Spec->catdir( $dist, 't',  'fixtures' );
+my $originals = File::Spec->catdir( $dist, '..', 'tests', 'fixtures' );
+if ( -d $originals ) {
+    for my $entry ( grep {m{\At/fixtures/}xms} @listed ) {
+        my ($name) = $entry =~ m{/([^/]+)\z}xms;
+        my $source = File::Spec->catfile( $originals, $name );
+        $source = File::Spec->catfile( $dist, '..', 'tests', 'data', $name ) if !-f $source;
+        is( read_file( File::Spec->catfile( $fixtures, $name ) ),
+            read_file($source), "bundled fixture matches its source: $name" );
+    }
+}
 is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
     [   qw(Signature associator basis_product commutator conj cos cosh cross7 div_left div_right
             dual_acos dual_acosh dual_asin dual_asinh dual_atan dual_atanh dual_cos dual_cosh
