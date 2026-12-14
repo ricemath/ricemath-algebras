@@ -354,7 +354,7 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
@@ -393,7 +393,7 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
@@ -1788,7 +1788,7 @@ fmt.Println(sig.Gammas(), sig.Dim())
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
@@ -1827,7 +1827,7 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
