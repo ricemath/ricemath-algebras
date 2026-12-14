@@ -10,7 +10,7 @@ else
 fi
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_algebras.gpr "$ADA_X"
+  gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
 else
   echo "SKIPPED: gnatformat"
 fi
@@ -22,7 +22,7 @@ else
 fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
-  gnatprove -P ada/ricemath_algebras.gpr "$ADA_X" --level=2 --mode=silver --warnings=error
+  gnatprove -j2 -P ada/ricemath_algebras.gpr "$ADA_X" --level=2 --mode=silver --warnings=error
 else
   echo "SKIPPED: gnatprove"
 fi
