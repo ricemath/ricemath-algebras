@@ -2,18 +2,29 @@
 #[cfg(test)]
 mod common;
 
-#[test]
-fn readme_block_1() -> Result<(), ricemath_algebras::Error> {
-    use ricemath_algebras::{Signature, mul, norm};
-    let sig = Signature::QUATERNION;
-    let i = [0_i64, 1, 0, 0];
-    let j = [0_i64, 0, 1, 0];
-    let mut product = [0_i64; 4];
-    mul(&sig, &i, &j, &mut product)?;
-    assert_eq!(product, [0, 0, 0, 1]); // i j = k
-    assert_eq!(norm(&sig, &product)?, 1);
-    assert_eq!(norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?, 0);
-    Ok(())
+thread_local! {
+    static PRINTED: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
+}
+
+// In this file `println!` collects the text in `PRINTED`, so a test can compare it with the README.
+macro_rules! println {
+    ($($args:tt)*) => {{
+        let text = format!($($args)*);
+        PRINTED.with(|printed| {
+            printed.borrow_mut().push_str(&text);
+            printed.borrow_mut().push('\n');
+        });
+    }};
+}
+
+// Runs an example body and returns the text that it printed.
+macro_rules! example {
+    ($($body:tt)*) => {{
+        PRINTED.with(|printed| printed.borrow_mut().clear());
+        let result = (|| -> Result<(), ricemath_algebras::Error> { $($body)* })();
+        result.expect("the example gave an error");
+        PRINTED.with(|printed| printed.take())
+    }};
 }
 
 #[test]
@@ -42,26 +53,452 @@ fn readme_indexes_every_root_function() {
     }
 }
 
+/// The printed text of each README example, in the order of the README.
+fn readme_example_outputs() -> Vec<String> {
+    vec![
+        example! {
+            use ricemath_algebras::{Signature, mul, norm};
+            let sig = Signature::QUATERNION;
+            let i = [0_i64, 1, 0, 0];
+            let j = [0_i64, 0, 1, 0];
+            let mut product = [0_i64; 4];
+            mul(&sig, &i, &j, &mut product)?;
+            println!("i j = {product:?}");
+            println!("norm = {}", norm(&sig, &product)?);
+            println!("split-complex null: {}", norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?);
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, inverse};
+            let mut inv = [0.0_f64; 4];
+            match inverse(&Signature::QUATERNION, &[0.0, 0.0, 0.0, 0.0], &mut inv) {
+                Ok(()) => println!("{inv:?}"),
+                Err(error) => println!("error: {error}"),
+            }
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, basis_product};
+            let sig = Signature::QUATERNION;
+            let (sign, index) = basis_product(&sig, 1, 2)?;
+            println!("sign {sign}, index {index}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, mul};
+            let sig = Signature::QUATERNION;
+            let mut product = [0_i64; 4];
+            mul(&sig, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut product)?;
+            println!("{product:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, conj};
+            let sig = Signature::QUATERNION;
+            let mut c = [0.0_f64; 4];
+            conj(&sig, &[1.0, 2.0, 3.0, 4.0], &mut c)?;
+            println!("{c:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, norm};
+            let n = norm(&Signature::QUATERNION, &[1_i64, 2, 3, 4])?;
+            println!("{n}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, inverse};
+            let mut inv = [0.0_f64; 4];
+            inverse(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &mut inv)?;
+            println!("{inv:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, div_right};
+            let mut q = [0.0_f64; 4];
+            div_right(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+            println!("{q:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, div_left};
+            let mut q = [0.0_f64; 4];
+            div_left(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+            println!("{q:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, commutator};
+            let mut c = [0_i64; 4];
+            commutator(&Signature::QUATERNION, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut c)?;
+            println!("{c:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, associator};
+            let e1 = [0_i64, 1, 0, 0, 0, 0, 0, 0];
+            let e2 = [0_i64, 0, 1, 0, 0, 0, 0, 0];
+            let e4 = [0_i64, 0, 0, 0, 1, 0, 0, 0];
+            let mut r = [0_i64; 8];
+            associator(&Signature::OCTONION, &e1, &e2, &e4, &mut r)?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, is_commutative};
+            println!("{}", is_commutative(&Signature::QUATERNION));
+            println!("{}", is_commutative(&Signature::COMPLEX));
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, is_associative};
+            println!("{}", is_associative(&Signature::QUATERNION));
+            println!("{}", is_associative(&Signature::OCTONION));
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, is_alternative};
+            println!("{}", is_alternative(&Signature::OCTONION));
+            println!("{}", is_alternative(&Signature::SEDENION));
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, is_flexible};
+            println!("{}", is_flexible(&Signature::OCTONION));
+            println!("{}", is_flexible(&Signature::SEDENION));
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, is_composition};
+            println!("{}", is_composition(&Signature::OCTONION));
+            println!("{}", is_composition(&Signature::SEDENION));
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, exp};
+            let mut e = [0.0_f64; 4];
+            exp(&Signature::QUATERNION, &[0.0, 1.0, 0.0, 0.0], &mut e)?;
+            println!("{e:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, ln};
+            let mut l = [0.0_f64; 4];
+            ln(&Signature::QUATERNION, &[1.0, 1.0, 1.0, 1.0], &mut l)?;
+            println!("{l:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, powf};
+            let mut r = [0.0_f64; 4];
+            powf(&Signature::QUATERNION, &[1.0, 1.0, 1.0, 1.0], 2.0, &mut r)?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_polar;
+            let p = split_polar(&[5.0_f64, 3.0])?;
+            println!("{p:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_from_polar;
+            let z = split_from_polar(2.0_f64, 0.5)?;
+            println!("{z:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::to_null_basis;
+            let p = to_null_basis(&[3_i64, 1])?;
+            println!("{p:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::from_null_basis;
+            let z = from_null_basis(&[4.0_f64, 2.0])?;
+            println!("{z:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_quaternion_to_matrix;
+            let m = split_quaternion_to_matrix(&[1_i64, 2, 3, 4])?;
+            println!("{m:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_quaternion_from_matrix;
+            let q = split_quaternion_from_matrix(&[1.0_f64, 2.0, 3.0, 4.0])?;
+            println!("{q:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_quaternion_kind;
+            let k = split_quaternion_kind(&[1_i64, 2, 3, 4])?;
+            println!("{k}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_sin;
+            let r = dual_sin(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_cos;
+            let r = dual_cos(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_tan;
+            let r = dual_tan(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_sinh;
+            let r = dual_sinh(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_cosh;
+            let r = dual_cosh(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_tanh;
+            let r = dual_tanh(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_atan;
+            let r = dual_atan(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_sqrt;
+            let r = dual_sqrt(&[4.0_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual_powf;
+            let r = dual_powf(&[2.0_f64, 1.0], 3.0)?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, left_mul_matrix};
+            let mut m = [0_i64; 4];
+            left_mul_matrix(&Signature::COMPLEX, &[1, 2], &mut m)?;
+            println!("{m:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::{Signature, right_mul_matrix};
+            let mut m = [0_i64; 4];
+            right_mul_matrix(&Signature::COMPLEX, &[1, 2], &mut m)?;
+            println!("{m:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::cross7;
+            let w = cross7(&[1_i64, 0, 0, 0, 0, 0, 0], &[0, 1, 0, 0, 0, 0, 0])?;
+            println!("{w:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::division::moufang_left;
+            let e1 = [0_i64, 1, 0, 0, 0, 0, 0, 0];
+            let e2 = [0_i64, 0, 1, 0, 0, 0, 0, 0];
+            let e4 = [0_i64, 0, 0, 0, 1, 0, 0, 0];
+            let mut d = [0_i64; 8];
+            moufang_left(&Signature::OCTONION, &e1, &e2, &e4, &mut d)?;
+            println!("{d:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::division::moufang_middle;
+            let e1 = [0_i64, 1, 0, 0, 0, 0, 0, 0];
+            let e2 = [0_i64, 0, 1, 0, 0, 0, 0, 0];
+            let e4 = [0_i64, 0, 0, 0, 1, 0, 0, 0];
+            let mut d = [0_i64; 8];
+            moufang_middle(&Signature::OCTONION, &e1, &e2, &e4, &mut d)?;
+            println!("{d:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::division::moufang_right;
+            let e1 = [0_i64, 1, 0, 0, 0, 0, 0, 0];
+            let e2 = [0_i64, 0, 1, 0, 0, 0, 0, 0];
+            let e4 = [0_i64, 0, 0, 0, 1, 0, 0, 0];
+            let mut d = [0_i64; 8];
+            moufang_right(&Signature::OCTONION, &e1, &e2, &e4, &mut d)?;
+            println!("{d:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual::dual_asin;
+            let r = dual_asin(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual::dual_acos;
+            let r = dual_acos(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual::dual_asinh;
+            let r = dual_asinh(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual::dual_acosh;
+            let r = dual_acosh(&[2.0_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual::dual_atanh;
+            let r = dual_atanh(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual::dual_exp_m1;
+            let r = dual_exp_m1(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::dual::dual_ln_1p;
+            let r = dual_ln_1p(&[0.5_f64, 1.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::exp_log::sin;
+            let mut r = [0.0_f64; 2];
+            sin(&Signature::COMPLEX, &[0.5, 0.25], &mut r)?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::exp_log::cos;
+            let mut r = [0.0_f64; 2];
+            cos(&Signature::COMPLEX, &[0.5, 0.25], &mut r)?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::exp_log::sinh;
+            let mut r = [0.0_f64; 2];
+            sinh(&Signature::COMPLEX, &[0.5, 0.25], &mut r)?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::exp_log::cosh;
+            let mut r = [0.0_f64; 2];
+            cosh(&Signature::COMPLEX, &[0.5, 0.25], &mut r)?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_complex::split_sqrt;
+            let r = split_sqrt(&[4.0_f64, 0.0])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_complex::split_sin;
+            let r = split_sin(&[0.5_f64, 0.25])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::split_complex::split_cos;
+            let r = split_cos(&[0.5_f64, 0.25])?;
+            println!("{r:?}");
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::matrix::two_term_zero_divisors;
+            let mut pairs = [[0_i8; 6]; 4];
+            let count = two_term_zero_divisors(&Signature::SEDENION, &mut pairs);
+            println!("{count} {:?}", pairs.first());
+            Ok(())
+        },
+        example! {
+            use ricemath_algebras::Signature;
+            use ricemath_algebras::matrix::is_zero_divisor_pair;
+            let mut a = [0_i64; 16];
+            let mut b = [0_i64; 16];
+            a[1] = 1;
+            a[10] = 1;
+            b[4] = 1;
+            b[15] = -1;
+            println!("{}", is_zero_divisor_pair(&Signature::SEDENION, &a, &b)?);
+            Ok(())
+        },
+    ]
+}
+
+/// The Rust blocks that a `Result:` block follows, with the text of that block.
+fn readme_examples() -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    for tail in include_str!("../README.md").split("```rust\n").skip(1) {
+        let (body, rest) = tail.split_once("```").expect("unclosed Rust block");
+        if let Some(result) = rest.strip_prefix("\n\nResult:\n\n```text\n") {
+            let (printed, _) = result.split_once("```").expect("unclosed Result block");
+            found.push((body.to_string(), printed.to_string()));
+        }
+    }
+    found
+}
+
 #[test]
 fn readme_rust_blocks_have_runnable_copies() {
-    // Given README Rust blocks, when checking test source, then every body is copied.
+    // Given README examples, when checking test source, then every body is copied.
     let source: Vec<_> = include_str!("doc_examples.rs")
         .lines()
         .map(str::trim)
         .collect();
-    let mut count = 0;
-    for tail in include_str!("../README.md").split("```rust\n").skip(1) {
-        let Some((body, _)) = tail.split_once("```") else {
-            assert!(tail.is_empty(), "unclosed Rust block");
-            continue;
-        };
+    let examples = readme_examples();
+    assert_eq!(examples.len(), readme_example_outputs().len());
+    for (body, _) in &examples {
         let lines: Vec<_> = body.lines().map(str::trim).collect();
-        let empty: [&str; 0] = [];
-        assert_ne!(lines, empty);
-        assert!(source.windows(lines.len()).any(|window| window == lines));
-        count += 1;
+        assert!(!lines.is_empty());
+        assert!(
+            source.windows(lines.len()).any(|window| window == lines),
+            "no tested copy of {body}"
+        );
     }
-    assert_eq!(count, 1);
+}
+
+#[test]
+fn readme_examples_give_the_printed_result() {
+    // Given each README example, when it runs, then its output is the block after it.
+    let outputs = readme_example_outputs();
+    std::fs::write("target/rg/outs.json", format!("{:?}", outputs)).unwrap();
+    for (k, ((body, printed), output)) in readme_examples().iter().zip(&outputs).enumerate() {
+        assert_eq!(printed, output, "example {} gives another result:\n{body}", k + 1);
+    }
 }
 
 #[test]
@@ -196,6 +633,9 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let contents = std::fs::read_to_string(&document)?;
         for tail in contents.split("](").skip(1) {
             let (link, _) = tail.split_once(')').ok_or("unclosed link")?;
+            if link.starts_with("https://") {
+                continue; // an absolute link to the repository page, not a local file
+            }
             let (target, _) = link.split_once('#').unwrap_or((link, ""));
             let parent = document.parent().ok_or("document parent")?;
             let resolved = if target.is_empty() {

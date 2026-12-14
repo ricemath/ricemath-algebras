@@ -4,7 +4,7 @@ This page holds the measured accuracy of the 55 functions of `ricemath-algebras`
 
 The measurements come from [`docs/validation-report.json`](validation-report.json):
 
-- Exact is the count `equal_o` of successful integer rows equal to route O. Error rows are not counted.
+- Exact is the count `equal_o` of successful integer rows equal to the reference. Error rows are not counted.
 - A float cell shows `worst_o / max_k`. `worst_o` is the largest measured component error in units of `eps * scale_i`. `max_k` is the largest row bound factor.
 - Each row is checked against its own `k`, not against the column maximum.
 - These are test-row measurements. They are not a bound for all inputs.
