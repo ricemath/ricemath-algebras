@@ -14,3 +14,4 @@ The retained review finding now has a product-code change in ada/src/ricemath_al
 - 2026-12-14T23:15:48Z launcher: no commit for 60 s; 461 s elapsed. Files changed so far: PROVENANCE.md, ada/LIBM-LICENSE.txt, ada/src/ricemath_algebras-real_types.adb, ada/src/ricemath_algebras-real_types.ads, ada/tests/algebras_tests.adb, ada/tests/algebras_tests.ads, ada/tests/fixture.adb, ada/tests/fixture.ads, ada/tests/fixture_tests.adb, ada/tests/replay.adb, ada/tests/replay.ads, docs/worker-notes/demand-859a86b3aee042aaac6df658ec5944bb.md.
 The full gate passed Rust std/no_std tests, documentation, and the embedded-target build. Waiting for language-binding checks before recording the final result.
 The full gate stopped at staticcheck because its default cache is read-only. Retrying the same gate with writable cache locations under target; no gate configuration changes.
+The gate retry is still running with writable caches; awaiting the final binding checks.
