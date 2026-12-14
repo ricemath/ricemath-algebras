@@ -1,5 +1,7 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
+with Replay;
+with Fixture;
 with Ricemath_Algebras;            use Ricemath_Algebras;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
@@ -96,10 +98,56 @@ package body Algebras_Tests is
          "Float rounds a Long_Float once");
    end Test_Float;
 
+   procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package F renames Ricemath_Algebras.Float_Types;
+      package D renames Ricemath_Algebras.Long_Float_Types;
+      package RF is new Replay (Float);
+      package RD is new Replay (Long_Float);
+      Inf : constant Long_Float := Fixture.Parse_Float ("inf");
+      Nan : constant Long_Float := Fixture.Parse_Float ("nan");
+   begin
+      --  Given both float types, scaling and exponent use the Rust results.
+      Assert (RF.Same_Bits (F.Scale2 (1.5, 3), 12.0), "Float scale2");
+      Assert (RD.Same_Bits (D.Scale2 (1.5, 3), 12.0), "Long scale2");
+      Assert (F.Exponent (12.0) = 3, "Float exponent");
+      Assert (D.Exponent (12.0) = 3, "Long_Float exponent");
+      Assert (F.Exponent (F.Min_Positive) = -126, "Float minimum");
+      Assert (D.Exponent (D.Min_Positive) = -1022, "Long_Float minimum");
+      Assert (F.Exponent (F.Scale2 (1.0, -149)) = -149, "Float subnormal");
+      Assert
+        (D.Exponent (D.Scale2 (1.0, -1074)) = -1074, "Long_Float subnormal");
+      Assert
+        (RF.Same_Bits (F.Scale2 (F.Min_Positive, 128), 4.0), "Float prescale");
+      Assert
+        (RD.Same_Bits (D.Scale2 (D.Min_Positive, 1024), 4.0), "Long prescale");
+      Assert (RF.Same_Bits (F.Scale2 (-0.0, 2000), -0.0), "Float -zero");
+      Assert (RD.Same_Bits (D.Scale2 (-0.0, -2000), -0.0), "Long -zero");
+      Assert (RF.Same_Bits (F.Scale2 (1.0, -150), 0.0), "Float tie");
+      Assert (RD.Same_Bits (D.Scale2 (1.0, -1075), 0.0), "Long tie");
+      Assert (not F.Is_Finite (F.Scale2 (F.Max, 1)), "Float overflow");
+      Assert (not D.Is_Finite (D.Scale2 (D.Max, 1)), "Long overflow");
+      Assert (D.Exponent (0.0) = Integer'First, "zero exponent");
+      Assert (D.Exponent (Inf) = Integer'Last, "infinite exponent");
+      Assert (D.Exponent (Nan) = Integer'First, "NaN exponent");
+      Assert (not D.Is_Finite (Nan), "NaN is not finite");
+      Assert (not D.Is_Finite (Inf), "infinity is not finite");
+      Assert (RF.Same_Bits (F.Abs_Value (-0.0), 0.0), "Float abs zero");
+      Assert (RD.Same_Bits (D.Abs_Value (-0.0), 0.0), "Long abs zero");
+      Assert (F.Is_Finite (F.Max), "Float finite");
+      Assert (D.Is_Finite (D.Max), "Long_Float finite");
+      Assert (RF.Same_Bits (F.Abs_Value (-2.0), 2.0), "Float abs");
+      Assert (RD.Same_Bits (D.Abs_Value (-2.0), 2.0), "Long_Float abs");
+      Assert (Integer'Image (F.Mantissa_Digits) = " 24", "Float digits");
+      Assert (Integer'Image (D.Mantissa_Digits) = " 53", "Long digits");
+   end Test_Float_Helpers;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "Error texts");
       Register_Routine (T, Test_Constants'Access, "Public constants");
