@@ -1,5 +1,6 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
+with Replay;
 with Ricemath_Algebras;            use Ricemath_Algebras;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
@@ -101,10 +102,12 @@ package body Algebras_Tests is
       pragma Unreferenced (T);
       package F renames Ricemath_Algebras.Float_Types;
       package D renames Ricemath_Algebras.Long_Float_Types;
+      package RF is new Replay (Float);
+      package RD is new Replay (Long_Float);
    begin
       --  Given both float types, scaling and exponent use the Rust results.
-      Assert (F.Scale2 (1.5, 3) = 12.0, "Float scale2");
-      Assert (D.Scale2 (1.5, 3) = 12.0, "Long_Float scale2");
+      Assert (RF.Same_Bits (F.Scale2 (1.5, 3), 12.0), "Float scale2");
+      Assert (RD.Same_Bits (D.Scale2 (1.5, 3), 12.0), "Long scale2");
       Assert (F.Exponent (12.0) = 3, "Float exponent");
       Assert (D.Exponent (12.0) = 3, "Long_Float exponent");
       Assert (F.Exponent (F.Min_Positive) = -126, "Float minimum");
@@ -114,6 +117,12 @@ package body Algebras_Tests is
         (D.Exponent (D.Scale2 (1.0, -1074)) = -1074, "Long_Float subnormal");
       Assert (F.Scale2 (F.Min_Positive, 128) = 4.0, "Float prescale");
       Assert (D.Scale2 (D.Min_Positive, 1024) = 4.0, "Long prescale");
+      Assert (RF.Same_Bits (F.Scale2 (-0.0, 2000), -0.0), "Float -zero");
+      Assert (RD.Same_Bits (D.Scale2 (-0.0, -2000), -0.0), "Long -zero");
+      Assert (RF.Same_Bits (F.Scale2 (1.0, -150), 0.0), "Float tie");
+      Assert (RD.Same_Bits (D.Scale2 (1.0, -1075), 0.0), "Long tie");
+      Assert (not F.Is_Finite (F.Scale2 (F.Max, 1)), "Float overflow");
+      Assert (not D.Is_Finite (D.Scale2 (D.Max, 1)), "Long overflow");
       Assert (F.Is_Finite (F.Max), "Float finite");
       Assert (D.Is_Finite (D.Max), "Long_Float finite");
       Assert (F.Abs_Value (-2.0) = 2.0, "Float abs");
