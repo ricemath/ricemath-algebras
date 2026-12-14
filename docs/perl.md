@@ -1,28 +1,26 @@
-# Perl
+# Math::RiceMath::Algebras, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
 
-`perl/` contains `Math::RiceMath::Algebras` version 0.1.1. It is not on CPAN.
-Nothing is published. The distribution includes the algebra API, checked scalar
-arithmetic, signature constructors, and typed errors.
+This library does arithmetic with numbers that have more than one part. A complex number has two parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual numbers to get the exact slope of a formula. The library gives you the product, the inverse, the exponential and more for all these numbers. For example, you can multiply two turns and get one turn that does both.
 
-## Why this route
+`Math::RiceMath::Algebras` is the Perl module of `ricemath-algebras`. It is written in pure Perl. It needs no compiler, no Rust and no C library.
 
-This is a pure-Perl port: no compiler, Rust library, C library, or foreign-function
-interface is needed. Runtime dependencies are Perl core modules only. The port
-uses the same Cayley-Dickson signatures and coefficient order as the
-[Rust guide](guide/index.md). The [C interface](c-api.md) and
-[Python interface](python.md) instead call the Rust implementation.
+## Install
 
-## Setup
+The module is in this repository. It is in no package registry (not on CPAN), so you use it from a checkout.
 
-Use Perl 5.20 or later. From the repository root, run the example directly:
+- Perl 5.20 or later.
+- Any platform where Perl runs. The module uses only core Perl modules. The tests run on Linux.
+- The tests need `Test2::V0`. The library itself needs nothing extra.
+
+Run a program straight from the checkout, from the repository root:
 
 ```sh
-perl -Iperl/lib perl/examples/example.pl
+perl -Iperl/lib your_program.pl
 ```
 
-For a local installation, use the usual MakeMaker workflow from `perl/`:
+Or install it with the usual MakeMaker steps, from the `perl/` folder:
 
 ```sh
 perl Makefile.PL
@@ -31,129 +29,2123 @@ make test
 make install
 ```
 
-Tests need `Test2::V0`; the library has no non-core runtime dependency.
-The documentation test needs the repository's `docs/perl.md`, so run the test
-suite from this checkout. `make distcheck` and `make dist` check the manifest and
-build a local archive; they do not publish it.
+The import line names each function you use. The module exports nothing by default:
 
-## API
+```perl
+use Math::RiceMath::Algebras qw(Signature mul inverse);
+```
 
-Import names explicitly with `use Math::RiceMath::Algebras qw(Signature mul);`.
-No names are exported by default. In the table, `sig` is a signature object,
-`a`, `b`, `c`, `x`, `y`, `z`, `u`, `v`, `m`, and `out` are array references,
-and `p`, `rho`, and `phi` are real scalars unless stated otherwise.
-Elements have exactly `sig->dim` coefficients, real coefficient first.
-All coefficients are dimensionless; angles are in radians.
+## Quick start
 
-`out` is caller-owned and must already hold at least `dim` slots, or `dim*dim`
-for a multiplication matrix. Functions that write `out` return no value;
-extra slots stay intact. Do not rely on output contents after an exception.
-Dual and split-number functions return new array references.
+This program multiplies the quaternions `i` and `j`. The result is `k`:
 
-An optional final scalar object `t = scalar_type('f64')` selects arithmetic for
-numeric functions except `basis_product`, the dual functions, and
-`two_term_zero_divisors`. The default is `f64`. Use `scalar_type('f32')` for
-rounding after each operation, or `scalar_type('i64')` for checked exact integer
-products, conjugates, norms, defects, matrices, cross products, null-basis
-conversion, and split-quaternion classification/matrix conversion. Inverses,
-quotients, elementary functions, and conversions involving halves need floats.
-Supply coefficients already converted to the chosen type, for example with
-`$t->from_f64($value)` for f32. Dual functions use native Perl floating arithmetic.
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Algebras qw(Signature mul);
 
-| Function | Arguments (optional final `t` as above) | Result |
+my $q = Signature()->QUATERNION;
+my @product = (0) x 4;
+mul( $q, [ 0, 1, 0, 0 ], [ 0, 0, 1, 0 ], \@product );
+print "i * j = [@product]\n";
+```
+
+```text
+i * j = [0 0 0 1]
+```
+
+This program asks for the inverse of zero. The call throws an error object, and `eval` catches it:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Algebras qw(Signature inverse);
+
+my $q = Signature()->QUATERNION;
+my @out = (0) x 4;
+my $ok = eval { inverse( $q, [ 0, 0, 0, 0 ], \@out ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    print ref($error), ': ', $error->message, "\n";
+}
+```
+
+```text
+Math::RiceMath::Algebras::Error::NoValue: no value: the element is 0
+```
+
+A signature object picks the algebra. An element is an array reference with `dim` numbers, real coefficient first. Functions that return an element write it into an array reference that you pass as `out`. Angles are in radians. All coefficients have no unit.
+
+## Functions
+
+Each name links to its section. `sig` is a signature object. `out` is an array reference that you own. It must hold at least `dim` slots (`dim * dim` for a matrix). A function that writes `out` returns no value. Do not rely on the content of `out` after an exception.
+
+| Function | Arguments (optional final `t`) | Result |
 |---|---|---|
-| `Signature` | none | Signature class name; use `Signature()->QUATERNION` or `Signature()->new(\@gammas)` |
-| `scalar_type` | kind: `i64`, `f32`, or `f64` | Checked scalar object |
-| `invalid` | argument name, reason strings | `Error::InvalidInput` object; does not throw until `->throw` |
-| `no_value` | reason string | `Error::NoValue` object; does not throw until `->throw` |
-| `fit` | scalar value or `undef` | Value, or throws `NoValue` for `undef` |
-| `basis_product` | sig, i, j (basis indices) | `[sign, index]` for the basis product |
-| `mul` | sig, a, b, out | Writes `a b` |
-| `conj` | sig, a, out | Writes conjugate `a*` |
-| `norm` | sig, a | Quadratic norm (may be zero or negative), not its square root |
-| `inverse` | sig, a, out | Writes `a*/N(a)`; requires nonzero norm |
-| `div_right` | sig, a, b, out | Writes `a inverse(b)` |
-| `div_left` | sig, a, b, out | Writes `inverse(b) a` |
-| `commutator` | sig, a, b, out | Writes `a b - b a` |
-| `associator` | sig, a, b, c, out | Writes `(a b) c - a (b c)` |
-| `moufang_left` | sig, x, y, z, out | Writes `z (x (z y)) - ((z x) z) y` |
-| `moufang_right` | sig, x, y, z, out | Writes `x (z (y z)) - ((x z) y) z` |
-| `moufang_middle` | sig, x, y, z, out | Writes `(z x) (y z) - (z (x y)) z` |
-| `exp` | sig, a, out | Writes element exponential |
-| `ln` | sig, a, out | Writes principal logarithm in its real domain |
-| `powf` | sig, a, p, out | Writes `exp(p ln(a))`, with logarithm domain even at `p=0` |
-| `sin` | sig, a, out | Writes element sine |
-| `cos` | sig, a, out | Writes element cosine |
-| `sinh` | sig, a, out | Writes element hyperbolic sine |
-| `cosh` | sig, a, out | Writes element hyperbolic cosine |
-| `dual_sin` | x = `[a,b]` | `[sin(a), b cos(a)]` |
-| `dual_cos` | x = `[a,b]` | `[cos(a), -b sin(a)]` |
-| `dual_tan` | x = `[a,b]` | `[tan(a), b (1+tan(a)^2)]`; excludes poles |
-| `dual_sinh` | x = `[a,b]` | `[sinh(a), b cosh(a)]` |
-| `dual_cosh` | x = `[a,b]` | `[cosh(a), b sinh(a)]` |
-| `dual_tanh` | x = `[a,b]` | `[tanh(a), b sech(a)^2]` |
-| `dual_atan` | x = `[a,b]` | `[atan(a), b/(1+a^2)]` |
-| `dual_sqrt` | x = `[a,b]`, a > 0 | `[sqrt(a), b/(2 sqrt(a))]` |
-| `dual_powf` | x = `[a,b]`, p; a > 0 | `[a^p, b p a^(p-1)]` |
-| `dual_asin` | x = `[a,b]`, abs(a) < 1 | `[asin(a), b/sqrt(1-a^2)]` |
-| `dual_acos` | x = `[a,b]`, abs(a) < 1 | `[acos(a), -b/sqrt(1-a^2)]` |
-| `dual_asinh` | x = `[a,b]` | `[asinh(a), b/sqrt(1+a^2)]` |
-| `dual_acosh` | x = `[a,b]`, a > 1 | `[acosh(a), b/sqrt(a^2-1)]` |
-| `dual_atanh` | x = `[a,b]`, abs(a) < 1 | `[atanh(a), b/(1-a^2)]` |
-| `dual_exp_m1` | x = `[a,b]` | `[exp(a)-1, b exp(a)]`, stable near zero |
-| `dual_ln_1p` | x = `[a,b]`, a > -1 | `[ln(1+a), b/(1+a)]`, stable near zero |
-| `left_mul_matrix` | sig, a, out | Writes row-major matrix of `x -> a x` |
-| `right_mul_matrix` | sig, a, out | Writes row-major matrix of `x -> x a` |
-| `cross7` | u, v (seven coefficients each) | Seven-component imaginary octonion product |
-| `is_zero_divisor_pair` | sig, a, b | Boolean: both nonzero and ordered product exactly zero |
-| `two_term_zero_divisors` | sig, out | Total count; writes `[i,j,s,k,l,t]` entries into available slots; truncated output still returns full count |
-| `is_commutative` | sig | Boolean: all elements commute |
-| `is_associative` | sig | Boolean: all elements associate |
-| `is_alternative` | sig | Boolean: both alternative laws hold |
-| `is_flexible` | sig | Boolean: flexible law holds |
-| `is_composition` | sig | Boolean: norm is multiplicative |
-| `split_polar` | z (two coefficients), z0 > abs(z1) | `[rho, phi]` in the right sector |
-| `split_from_polar` | rho >= 0, phi | `[rho cosh(phi), rho sinh(phi)]` |
-| `to_null_basis` | z = `[a,b]` | `[a+b, a-b]` |
-| `from_null_basis` | p (two null coordinates) | Half-sum and half-difference |
-| `split_sqrt` | z in the closed right sector | Principal split-complex square root |
-| `split_sin` | z (two coefficients) | Split-complex sine |
-| `split_cos` | z (two coefficients) | Split-complex cosine |
-| `split_quaternion_to_matrix` | q = `[r,e,h,m]` (four coefficients) | Row-major `[r+m, e+h, h-e, r-m]` |
-| `split_quaternion_from_matrix` | m (four row-major entries) | Four split-quaternion coefficients; float type required |
-| `split_quaternion_kind` | q (four coefficients) | `1` elliptic, `0` parabolic, `-1` hyperbolic, from vector norm sign |
+| [`Signature`](#signature) | none | Signature class name; use `Signature()->QUATERNION` or `Signature()->new(\@gammas)` |
+| [`scalar_type`](#scalar_type) | kind: `i64`, `f32`, or `f64` | Checked scalar object |
+| [`invalid`](#invalid) | argument name, reason strings | `Error::InvalidInput` object; does not throw until `->throw` |
+| [`no_value`](#no_value) | reason string | `Error::NoValue` object; does not throw until `->throw` |
+| [`fit`](#fit) | scalar value or `undef` | Value, or throws `NoValue` for `undef` |
+| [`basis_product`](#basis_product) | sig, i, j (basis indices) | `[sign, index]` for the basis product |
+| [`mul`](#mul) | sig, a, b, out | Writes `a b` |
+| [`conj`](#conj) | sig, a, out | Writes conjugate `a*` |
+| [`norm`](#norm) | sig, a | Quadratic norm (may be zero or negative), not its square root |
+| [`inverse`](#inverse) | sig, a, out | Writes `a*/N(a)`; requires nonzero norm |
+| [`div_right`](#div_right) | sig, a, b, out | Writes `a inverse(b)` |
+| [`div_left`](#div_left) | sig, a, b, out | Writes `inverse(b) a` |
+| [`commutator`](#commutator) | sig, a, b, out | Writes `a b - b a` |
+| [`associator`](#associator) | sig, a, b, c, out | Writes `(a b) c - a (b c)` |
+| [`moufang_left`](#moufang_left) | sig, x, y, z, out | Writes `z (x (z y)) - ((z x) z) y` |
+| [`moufang_right`](#moufang_right) | sig, x, y, z, out | Writes `x (z (y z)) - ((x z) y) z` |
+| [`moufang_middle`](#moufang_middle) | sig, x, y, z, out | Writes `(z x) (y z) - (z (x y)) z` |
+| [`exp`](#exp) | sig, a, out | Writes element exponential |
+| [`ln`](#ln) | sig, a, out | Writes principal logarithm in its real domain |
+| [`powf`](#powf) | sig, a, p, out | Writes `exp(p ln(a))`, with logarithm domain even at `p=0` |
+| [`sin`](#sin) | sig, a, out | Writes element sine |
+| [`cos`](#cos) | sig, a, out | Writes element cosine |
+| [`sinh`](#sinh) | sig, a, out | Writes element hyperbolic sine |
+| [`cosh`](#cosh) | sig, a, out | Writes element hyperbolic cosine |
+| [`dual_sin`](#dual_sin) | x = `[a,b]` | `[sin(a), b cos(a)]` |
+| [`dual_cos`](#dual_cos) | x = `[a,b]` | `[cos(a), -b sin(a)]` |
+| [`dual_tan`](#dual_tan) | x = `[a,b]` | `[tan(a), b (1+tan(a)^2)]`; excludes poles |
+| [`dual_sinh`](#dual_sinh) | x = `[a,b]` | `[sinh(a), b cosh(a)]` |
+| [`dual_cosh`](#dual_cosh) | x = `[a,b]` | `[cosh(a), b sinh(a)]` |
+| [`dual_tanh`](#dual_tanh) | x = `[a,b]` | `[tanh(a), b sech(a)^2]` |
+| [`dual_atan`](#dual_atan) | x = `[a,b]` | `[atan(a), b/(1+a^2)]` |
+| [`dual_sqrt`](#dual_sqrt) | x = `[a,b]`, a > 0 | `[sqrt(a), b/(2 sqrt(a))]` |
+| [`dual_powf`](#dual_powf) | x = `[a,b]`, p; a > 0 | `[a^p, b p a^(p-1)]` |
+| [`dual_asin`](#dual_asin) | x = `[a,b]`, abs(a) < 1 | `[asin(a), b/sqrt(1-a^2)]` |
+| [`dual_acos`](#dual_acos) | x = `[a,b]`, abs(a) < 1 | `[acos(a), -b/sqrt(1-a^2)]` |
+| [`dual_asinh`](#dual_asinh) | x = `[a,b]` | `[asinh(a), b/sqrt(1+a^2)]` |
+| [`dual_acosh`](#dual_acosh) | x = `[a,b]`, a > 1 | `[acosh(a), b/sqrt(a^2-1)]` |
+| [`dual_atanh`](#dual_atanh) | x = `[a,b]`, abs(a) < 1 | `[atanh(a), b/(1-a^2)]` |
+| [`dual_exp_m1`](#dual_exp_m1) | x = `[a,b]` | `[exp(a)-1, b exp(a)]`, stable near zero |
+| [`dual_ln_1p`](#dual_ln_1p) | x = `[a,b]`, a > -1 | `[ln(1+a), b/(1+a)]`, stable near zero |
+| [`left_mul_matrix`](#left_mul_matrix) | sig, a, out | Writes row-major matrix of `x -> a x` |
+| [`right_mul_matrix`](#right_mul_matrix) | sig, a, out | Writes row-major matrix of `x -> x a` |
+| [`cross7`](#cross7) | u, v (seven coefficients each) | Seven-component imaginary octonion product |
+| [`is_zero_divisor_pair`](#is_zero_divisor_pair) | sig, a, b | Boolean: both nonzero and ordered product exactly zero |
+| [`two_term_zero_divisors`](#two_term_zero_divisors) | sig, out | Total count; writes `[i,j,s,k,l,t]` entries into available slots; truncated output still returns full count |
+| [`is_commutative`](#is_commutative) | sig | Boolean: all elements commute |
+| [`is_associative`](#is_associative) | sig | Boolean: all elements associate |
+| [`is_alternative`](#is_alternative) | sig | Boolean: both alternative laws hold |
+| [`is_flexible`](#is_flexible) | sig | Boolean: flexible law holds |
+| [`is_composition`](#is_composition) | sig | Boolean: norm is multiplicative |
+| [`split_polar`](#split_polar) | z (two coefficients), z0 > abs(z1) | `[rho, phi]` in the right sector |
+| [`split_from_polar`](#split_from_polar) | rho >= 0, phi | `[rho cosh(phi), rho sinh(phi)]` |
+| [`to_null_basis`](#to_null_basis) | z = `[a,b]` | `[a+b, a-b]` |
+| [`from_null_basis`](#from_null_basis) | p (two null coordinates) | Half-sum and half-difference |
+| [`split_sqrt`](#split_sqrt) | z in the closed right sector | Principal split-complex square root |
+| [`split_sin`](#split_sin) | z (two coefficients) | Split-complex sine |
+| [`split_cos`](#split_cos) | z (two coefficients) | Split-complex cosine |
+| [`split_quaternion_to_matrix`](#split_quaternion_to_matrix) | q = `[r,e,h,m]` (four coefficients) | Row-major `[r+m, e+h, h-e, r-m]` |
+| [`split_quaternion_from_matrix`](#split_quaternion_from_matrix) | m (four row-major entries) | Four split-quaternion coefficients; float type required |
+| [`split_quaternion_kind`](#split_quaternion_kind) | q (four coefficients) | `1` elliptic, `0` parabolic, `-1` hyperbolic, from vector norm sign |
 
-The signature class has `new(\@gammas)`, `standard($levels)`, `gammas`, `levels`,
-`dim`, `gamma($index)`, and `weight($index)` methods. Each gamma is -1, 0, or 1;
-`MAX_LEVELS` is 6 and `MAX_DIM` is 64. Named constructors are `REAL`, `COMPLEX`,
-`QUATERNION`, `OCTONION`, `SEDENION`, `SPLIT_COMPLEX`, `DUAL`,
-`SPLIT_QUATERNION`, and `SPLIT_OCTONION`.
+### `Signature`
 
-Scalar objects expose `kind`, `zero`, `one`, `constant($name)`, conversions
-`from_f64`, `to_f64`, `from_sign`, checks `is_finite`, `is_valid`, and
-`checked_add`, `checked_sub`, `checked_mul`, `checked_neg` (value or `undef`).
-Their `add`, `sub_`, and `mul` methods throw on overflow; `exponent` and
-`elementary` supply the floating operations used by the port.
+- **In plain words:** Picks the algebra you work in. Every other function takes a signature as its first argument.
+- **Call:** `Signature()` gives the class name. Then `Signature()->QUATERNION` or `Signature()->new(\@gammas)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref of -1, 0 or 1 | none | One entry for each doubling. -1 gives complex-like, 1 split-like, 0 dual-like doubling. | 0 to 6 entries |
+
+- **Result:** A signature object. Methods: `dim`, `levels`, `gammas`, `gamma($index)`, `weight($index)`. Constants: `REAL`, `COMPLEX`, `QUATERNION`, `OCTONION`, `SEDENION`, `SPLIT_COMPLEX`, `DUAL`, `SPLIT_QUATERNION`, `SPLIT_OCTONION`.
+- **Errors:** `InvalidInput` when a gamma is not -1, 0 or 1, or when there are more than 6 entries. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature);
+
+  my $q = Signature()->QUATERNION;
+  print 'dim = ', $q->dim, "\n";
+  my $split = Signature()->new( [ 1 ] );
+  print 'dim = ', $split->dim, "\n";
+  ```
+
+  ```text
+  dim = 4
+  dim = 2
+  ```
+
+- **Method:** Stores the list of gammas that drives the Cayley-Dickson doubling rule.
+
+### `scalar_type`
+
+- **In plain words:** Picks the number type for a call: exact whole numbers, single precision or double precision.
+- **Call:** `scalar_type($kind)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `kind` | string | none | The number type. | `'i64'`, `'f32'` or `'f64'` |
+
+- **Result:** A scalar object. It has `kind`, `zero`, `one`, `from_f64`, `to_f64`, `is_finite` and checked arithmetic methods.
+- **Errors:** `InvalidInput` when `kind` is not one of the three names. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(scalar_type);
+
+  my $t = scalar_type('f32');
+  print $t->kind, "\n";
+  ```
+
+  ```text
+  f32
+  ```
+
+- **Method:** Returns an object that holds the rules of one number type.
+
+### `invalid`
+
+- **In plain words:** Builds an error object for a bad argument. Use it when you write code that wraps this library.
+- **Call:** `invalid($name, $reason)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `name` | string | none | The argument that is wrong. | Any text |
+  | `reason` | string | none | Why it is wrong. | Any text |
+
+- **Result:** An `InvalidInput` object. It does not throw until you call `->throw`.
+- **Errors:** None. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(invalid);
+
+  my $ok = eval { invalid( 'a', 'too short' )->throw; 1 };
+  print ref($@), ': ', $@->message, "\n";
+  ```
+
+  ```text
+  Math::RiceMath::Algebras::Error::InvalidInput: invalid input a: too short
+  ```
+
+- **Method:** Builds the error object that the library itself throws.
+
+### `no_value`
+
+- **In plain words:** Builds an error object for a result that does not exist. Use it when you write code that wraps this library.
+- **Call:** `no_value($reason)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `reason` | string | none | Why there is no value. | Any text |
+
+- **Result:** A `NoValue` object. It does not throw until you call `->throw`.
+- **Errors:** None. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(no_value);
+
+  my $ok = eval { no_value('overflow')->throw; 1 };
+  print ref($@), ': ', $@->message, "\n";
+  ```
+
+  ```text
+  Math::RiceMath::Algebras::Error::NoValue: no value: overflow
+  ```
+
+- **Method:** Builds the error object that the library itself throws.
+
+### `fit`
+
+- **In plain words:** Turns a missing value into a `NoValue` error and passes any other value through.
+- **Call:** `fit($value)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `value` | number or `undef` | none | A value that may be missing. | Any |
+
+- **Result:** The same value.
+- **Errors:** `NoValue` when `value` is `undef`. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(fit);
+
+  print fit(3.5), "\n";
+  my $ok = eval { fit(undef); 1 };
+  print ref($@), "\n";
+  ```
+
+  ```text
+  3.5
+  Math::RiceMath::Algebras::Error::NoValue
+  ```
+
+- **Method:** Passes a defined value through and throws for `undef`.
+
+### `basis_product`
+
+- **In plain words:** Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
+- **Call:** `basis_product($sig, $i, $j)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `i` | integer | none | Index of the first basis block. | 0 to `dim - 1` |
+  | `j` | integer | none | Index of the second basis block. | 0 to `dim - 1` |
+
+- **Result:** Array ref `[sign, index]`. The sign is 1, -1 or 0.
+- **Errors:** `i` or `j` is outside its range (`InvalidInput`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature basis_product);
+
+  my $q = Signature()->QUATERNION;
+  my $r = basis_product( $q, 1, 2 );
+  print "sign = $r->[0], index = $r->[1]\n";
+  ```
+
+  ```text
+  sign = 1, index = 3
+  ```
+
+- **Method:** Follows the doubling rule block by block.
+
+### `mul`
+
+- **In plain words:** Multiplies two elements of the same algebra. You need it to combine two rotations, two split numbers or any two elements.
+- **Call:** `mul($sig, \@a, \@b, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `b` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature mul);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  mul( $q, [ 0, 1, 0, 0 ], [ 0, 0, 1, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 0 0 1
+  ```
+
+- **Method:** Applies the Cayley-Dickson doubling rule level by level.
+
+### `conj`
+
+- **In plain words:** Flips the sign of every part of an element except its real part. You need it to find the partner that gives the squared size of an element.
+- **Call:** `conj($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); an `i64` part is the smallest `i64` and cannot change sign (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature conj);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  conj( $q, [ 1, 2, 3, 4 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  1 -2 -3 -4
+  ```
+
+- **Method:** Negates every coefficient except the real one.
+
+### `norm`
+
+- **In plain words:** Tells you the squared size of an element. It is the number that you divide by when you invert an element.
+- **Call:** `norm($sig, \@a [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** One number: the quadratic norm `a * conj(a)`, real part. It can be zero or negative in split algebras. It is not a square root.
+- **Errors:** `a` has the wrong length or holds NaN or infinity (`InvalidInput`); a square or a sum gets too big (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature norm);
+
+  my $q = Signature()->QUATERNION;
+  print norm( $q, [ 1, 2, 3, 4 ] ), "\n";
+  ```
+
+  ```text
+  30
+  ```
+
+- **Method:** Adds each part squared, weighted by the signature.
+
+### `inverse`
+
+- **In plain words:** Tells you the element that undoes `a`, the same as 1 divided by `a`. You need it to solve `a * x = 1`.
+- **Call:** `inverse($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** an input is invalid or `out` is too short (`InvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature inverse);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  inverse( $q, [ 0, 0, 0, 2 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 0 0 -0.5
+  ```
+
+- **Method:** Divides the conjugate by the norm.
+
+### `div_right`
+
+- **In plain words:** Divides `a` by `b` when `b` stands on the right. You need it to solve `x * b = a`.
+- **Call:** `div_right($sig, \@a, \@b, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `b` | array ref of numbers | none | The divisor. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature div_right);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  div_right( $q, [ 1, 2, 3, 4 ], [ 2, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0.5 1 1.5 2
+  ```
+
+- **Method:** Multiplies `a` by the inverse of `b`.
+
+### `div_left`
+
+- **In plain words:** Divides `a` by `b` when `b` stands on the left. You need it to solve `b * x = a`.
+- **Call:** `div_left($sig, \@a, \@b, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `b` | array ref of numbers | none | The divisor. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature div_left);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  div_left( $q, [ 1, 2, 3, 4 ], [ 2, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0.5 1 1.5 2
+  ```
+
+- **Method:** Multiplies the inverse of `b` by `a`.
+
+### `commutator`
+
+- **In plain words:** Tells you how much the order of two elements changes their product. The answer is zero when order does not matter.
+- **Call:** `commutator($sig, \@a, \@b, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `b` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature commutator);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  commutator( $q, [ 0, 1, 0, 0 ], [ 0, 0, 1, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 0 0 2
+  ```
+
+- **Method:** Computes both products and subtracts.
+
+### `associator`
+
+- **In plain words:** Tells you how much the grouping of three elements changes their product. The answer is zero when grouping does not matter.
+- **Call:** `associator($sig, \@a, \@b, \@c, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `b` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `c` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature associator);
+
+  my $o = Signature()->OCTONION;
+  my @out = (0) x 8;
+  associator( $o, [ 0, 1, 0, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 0, 0, 0, 0, 0 ], [ 0, 0, 0, 0, 1, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 0 0 0 0 0 0 2
+  ```
+
+- **Method:** Computes both groupings and subtracts.
+
+### `moufang_left`
+
+- **In plain words:** Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions.
+- **Call:** `moufang_left($sig, \@x, \@y, \@z, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `x` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `y` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `z` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature moufang_left);
+
+  my $o = Signature()->OCTONION;
+  my @out = (0) x 8;
+  moufang_left( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 0 0 0 0 0 0 0
+  ```
+
+- **Method:** Computes `z (x (z y)) - ((z x) z) y` with the product of the algebra.
+
+### `moufang_right`
+
+- **In plain words:** Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions.
+- **Call:** `moufang_right($sig, \@x, \@y, \@z, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `x` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `y` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `z` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature moufang_right);
+
+  my $o = Signature()->OCTONION;
+  my @out = (0) x 8;
+  moufang_right( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 0 0 0 0 0 0 0
+  ```
+
+- **Method:** Computes `x (z (y z)) - ((x z) y) z` with the product of the algebra.
+
+### `moufang_middle`
+
+- **In plain words:** Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions.
+- **Call:** `moufang_middle($sig, \@x, \@y, \@z, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `x` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `y` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `z` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature moufang_middle);
+
+  my $o = Signature()->OCTONION;
+  my @out = (0) x 8;
+  moufang_middle( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 0 0 0 0 0 0 0
+  ```
+
+- **Method:** Computes `(z x) (y z) - (z (x y)) z` with the product of the algebra.
+
+### `exp`
+
+- **In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
+- **Call:** `exp($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature exp);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  exp( $q, [ 1, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  2.71828182845905 0 0 0
+  ```
+
+- **Method:** Splits the element into its real and other parts and uses the series of each part.
+
+### `ln`
+
+- **In plain words:** Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
+- **Call:** `ln($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature ln);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  ln( $q, [ 2, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0.693147180559945 0 0 0
+  ```
+
+- **Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
+
+### `powf`
+
+- **In plain words:** Raises an element to a real power, such as 0.5 for a square root. You need it for smooth steps between two rotations.
+- **Call:** `powf($sig, \@a, $p, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `p` | number | none | The power. | Finite |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `a` or `p` is invalid, or `out` is too short (`InvalidInput`); `ln` fails for `a`, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature powf);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  powf( $q, [ 4, 0, 0, 0 ], 0.5, \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  2 0 0 0
+  ```
+
+- **Method:** Computes `exp(p * ln(a))`.
+
+### `sin`
+
+- **In plain words:** Gives the sine of an element, as a power series in the element. For a real element it equals the usual sine.
+- **Call:** `sin($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature sin);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  sin( $q, [ 1, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0.841470984807897 0 0 0
+  ```
+
+- **Method:** Sums the power series of the sine with the product of the algebra.
+
+### `cos`
+
+- **In plain words:** Gives the cosine of an element, as a power series in the element. For a real element it equals the usual cosine.
+- **Call:** `cos($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature cos);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  cos( $q, [ 1, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0.54030230586814 0 0 0
+  ```
+
+- **Method:** Sums the power series of the cosine with the product of the algebra.
+
+### `sinh`
+
+- **In plain words:** Gives the hyperbolic sine of an element, as a power series in the element. For a real element it equals the usual hyperbolic sine.
+- **Call:** `sinh($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature sinh);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  sinh( $q, [ 1, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  1.1752011936438 0 0 0
+  ```
+
+- **Method:** Sums the power series of the hyperbolic sine with the product of the algebra.
+
+### `cosh`
+
+- **In plain words:** Gives the hyperbolic cosine of an element, as a power series in the element. For a real element it equals the usual hyperbolic cosine.
+- **Call:** `cosh($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the answer. The function writes into it. | At least `$sig->dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The answer is written into `out`.
+- **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature cosh);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  cosh( $q, [ 1, 0, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  1.54308063481524 0 0 0
+  ```
+
+- **Method:** Sums the power series of the hyperbolic cosine with the product of the algebra.
+
+### `dual_sin`
+
+- **In plain words:** Gives the sine of a number and its slope. Use it when you need the sine and its derivative in one call.
+- **Call:** `dual_sin(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_sin);
+
+  my $r = dual_sin( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the rule that the slope of sine is cosine.
+
+### `dual_cos`
+
+- **In plain words:** Gives the cosine of a number and its slope.
+- **Call:** `dual_cos(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_cos);
+
+  my $r = dual_cos( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  1 0
+  ```
+
+- **Method:** Uses the rule that the slope of cosine is minus sine.
+
+### `dual_tan`
+
+- **In plain words:** Gives the tangent of a number and its slope.
+- **Call:** `dual_tan(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; the value is not a pole of tangent |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_tan);
+
+  my $r = dual_tan( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the rule that the slope of tangent is one plus tangent squared.
+
+### `dual_sinh`
+
+- **In plain words:** Gives the hyperbolic sine of a number and its slope.
+- **Call:** `dual_sinh(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_sinh);
+
+  my $r = dual_sinh( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the rule that the slope of sinh is cosh.
+
+### `dual_cosh`
+
+- **In plain words:** Gives the hyperbolic cosine of a number and its slope.
+- **Call:** `dual_cosh(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_cosh);
+
+  my $r = dual_cosh( [ 1, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  1.54308063481524 1.1752011936438
+  ```
+
+- **Method:** Uses the rule that the slope of cosh is sinh.
+
+### `dual_tanh`
+
+- **In plain words:** Gives the hyperbolic tangent of a number and its slope.
+- **Call:** `dual_tanh(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_tanh);
+
+  my $r = dual_tanh( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the rule that the slope of tanh is one minus tanh squared.
+
+### `dual_atan`
+
+- **In plain words:** Gives the angle whose tangent is the number, and its slope.
+- **Call:** `dual_atan(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_atan);
+
+  my $r = dual_atan( [ 1, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0.785398163397448 0.5
+  ```
+
+- **Method:** Uses the rule that the slope of arctangent is one over one plus the square.
+
+### `dual_sqrt`
+
+- **In plain words:** Gives the square root of a number and its slope. Use it for a positive value only.
+- **Call:** `dual_sqrt(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; value > 0 |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_sqrt);
+
+  my $r = dual_sqrt( [ 4, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  2 0.25
+  ```
+
+- **Method:** Uses the derivative rule of the square root function.
+
+### `dual_powf`
+
+- **In plain words:** Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number.
+- **Call:** `dual_powf(\@x, $p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; value > 0 |
+  | `p` | number | none | The power. | Finite |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_powf);
+
+  my $r = dual_powf( [ 2, 1 ], 3 );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  8 12
+  ```
+
+- **Method:** Uses the power rule for the slope.
+
+### `dual_asin`
+
+- **In plain words:** Gives the arcsine of a number and its slope. Use it when you need the value and its derivative in one call.
+- **Call:** `dual_asin(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; abs(value) < 1 |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_asin);
+
+  my $r = dual_asin( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the derivative rule of the arcsine function.
+
+### `dual_acos`
+
+- **In plain words:** Gives the arccosine of a number and its slope. Use it when you need the value and its derivative in one call.
+- **Call:** `dual_acos(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; abs(value) < 1 |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_acos);
+
+  my $r = dual_acos( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  1.5707963267949 -1
+  ```
+
+- **Method:** Uses the derivative rule of the arccosine function.
+
+### `dual_asinh`
+
+- **In plain words:** Gives the inverse hyperbolic sine of a number and its slope. Use it when you need the value and its derivative in one call.
+- **Call:** `dual_asinh(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_asinh);
+
+  my $r = dual_asinh( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the derivative rule of the inverse hyperbolic sine function.
+
+### `dual_acosh`
+
+- **In plain words:** Gives the inverse hyperbolic cosine of a number and its slope. Use it when you need the value and its derivative in one call.
+- **Call:** `dual_acosh(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; value > 1 |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_acosh);
+
+  my $r = dual_acosh( [ 2, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  1.31695789692482 0.577350269189626
+  ```
+
+- **Method:** Uses the derivative rule of the inverse hyperbolic cosine function.
+
+### `dual_atanh`
+
+- **In plain words:** Gives the inverse hyperbolic tangent of a number and its slope. Use it when you need the value and its derivative in one call.
+- **Call:** `dual_atanh(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; abs(value) < 1 |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_atanh);
+
+  my $r = dual_atanh( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the derivative rule of the inverse hyperbolic tangent function.
+
+### `dual_exp_m1`
+
+- **In plain words:** Gives the exp(x) - 1 of a number and its slope. Use it when you need the value and its derivative in one call.
+- **Call:** `dual_exp_m1(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_exp_m1);
+
+  my $r = dual_exp_m1( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the derivative rule of the exp(x) - 1 function.
+
+### `dual_ln_1p`
+
+- **In plain words:** Gives the ln(1 + x) of a number and its slope. Use it when you need the value and its derivative in one call.
+- **Call:** `dual_ln_1p(\@x)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; value > -1 |
+
+- **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
+- **Errors:** `InvalidInput` when an input is NaN or infinity or outside the limit. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(dual_ln_1p);
+
+  my $r = dual_ln_1p( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 1
+  ```
+
+- **Method:** Uses the derivative rule of the ln(1 + x) function.
+
+### `left_mul_matrix`
+
+- **In plain words:** Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
+- **Call:** `left_mul_matrix($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the matrix. | At least `dim * dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The row-major `dim * dim` matrix is written into `out`.
+- **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature left_mul_matrix);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 16;
+  left_mul_matrix( $q, [ 0, 1, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 -1 0 0 1 0 0 0 0 0 0 -1 0 0 1 0
+  ```
+
+- **Method:** Fills each column with the product of `a` and one basic block.
+
+### `right_mul_matrix`
+
+- **In plain words:** Gives the matrix that multiplies by `a` on the right.
+- **Call:** `right_mul_matrix($sig, \@a, \@out [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `out` | array ref | none | Room for the matrix. | At least `dim * dim` slots |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** Nothing. The row-major `dim * dim` matrix is written into `out`.
+- **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature right_mul_matrix);
+
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 16;
+  right_mul_matrix( $q, [ 0, 1, 0, 0 ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  0 -1 0 0 1 0 0 0 0 0 0 1 0 0 -1 0
+  ```
+
+- **Method:** Fills each column with the product of one basic block and `a`.
+
+### `cross7`
+
+- **In plain words:** Gives a vector at a right angle to two vectors in seven dimensions. You need it for the 7D cross product of the octonions.
+- **Call:** `cross7($u, $v [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | array ref of numbers | none | First vector. | Exactly 7 finite numbers |
+  | `v` | array ref of numbers | none | Second vector. | Exactly 7 finite numbers |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref of 7 numbers, no unit.
+- **Errors:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(cross7);
+
+  my $r = cross7( [ 1, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 0, 0, 0, 0, 0 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 0 1 0 0 0 0
+  ```
+
+- **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
+
+### `is_zero_divisor_pair`
+
+- **In plain words:** Tells you whether two nonzero elements multiply to exactly zero.
+- **Call:** `is_zero_divisor_pair($sig, \@a, \@b [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `a` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `b` | array ref of numbers | none | An element of the algebra. | Exactly `$sig->dim` finite numbers, real coefficient first |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** A boolean: true when both are nonzero and `a b` is exactly zero.
+- **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature is_zero_divisor_pair);
+
+  my $s = Signature()->SPLIT_COMPLEX;
+  print is_zero_divisor_pair( $s, [ 1, 1 ], [ 1, -1 ] ) ? 'yes' : 'no', "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+- **Method:** Multiplies the two elements and tests for the zero element.
+
+### `two_term_zero_divisors`
+
+- **In plain words:** Lists pairs of two-term elements that multiply to zero in an algebra such as the sedenions.
+- **Call:** `two_term_zero_divisors($sig, \@out)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `out` | array ref | none | Room for entries of 6 numbers `[i, j, s, k, l, t]`. | Any size; extra entries are counted but not stored |
+
+- **Result:** The total count of pairs. The entries that fit are written into `out`.
+- **Errors:** `InvalidInput` when the signature is invalid. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature two_term_zero_divisors);
+
+  my $s = Signature()->SEDENION;
+  my @out = (0) x 12;
+  print two_term_zero_divisors( $s, \@out ), "\n";
+  ```
+
+  ```text
+  336
+  ```
+
+- **Method:** Searches the sums of two basis blocks for products that are zero.
+
+### `is_commutative`
+
+- **In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
+- **Call:** `is_commutative($sig [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** A boolean: true when all elements commute.
+- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature is_commutative);
+
+  my $q = Signature()->QUATERNION;
+  print is_commutative( $q ) ? 'yes' : 'no', "\n";
+  ```
+
+  ```text
+  no
+  ```
+
+- **Method:** Checks every pair of basic blocks.
+
+### `is_associative`
+
+- **In plain words:** Tells you if the grouping of a product never matters in this algebra. The quaternions pass; the octonions do not.
+- **Call:** `is_associative($sig [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** A boolean: true when all elements associate.
+- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature is_associative);
+
+  my $q = Signature()->QUATERNION;
+  print is_associative( $q ) ? 'yes' : 'no', "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+- **Method:** Checks every triple of basic blocks.
+
+### `is_alternative`
+
+- **In plain words:** Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not.
+- **Call:** `is_alternative($sig [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** A boolean: true when both alternative laws hold.
+- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature is_alternative);
+
+  my $q = Signature()->QUATERNION;
+  print is_alternative( $q ) ? 'yes' : 'no', "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+- **Method:** Checks the alternative law on the basic blocks.
+
+### `is_flexible`
+
+- **In plain words:** Tells you if `(a*b)*a` equals `a*(b*a)` in this algebra.
+- **Call:** `is_flexible($sig [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** A boolean: true when the flexible law holds.
+- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature is_flexible);
+
+  my $q = Signature()->QUATERNION;
+  print is_flexible( $q ) ? 'yes' : 'no', "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+- **Method:** Checks the flexible law on the basic blocks.
+
+### `is_composition`
+
+- **In plain words:** Tells you if the size of a product always equals the product of the sizes in this algebra. You need it to know if the algebra keeps sizes under products.
+- **Call:** `is_composition($sig [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | From `Signature()`; `dim` is 1 to 64 |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** A boolean: true when the norm is multiplicative.
+- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature is_composition);
+
+  my $s = Signature()->SEDENION;
+  print is_composition( $s ) ? 'yes' : 'no', "\n";
+  ```
+
+  ```text
+  no
+  ```
+
+- **Method:** Checks the composition law on the basic blocks.
+
+### `split_polar`
+
+- **In plain words:** Turns a split-complex number into a radius and a boost size (rapidity). You need it to read how far and how fast something moves.
+- **Call:** `split_polar(\@z [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | array ref of numbers | none | A split-complex number `[x, y]`. | Two finite numbers with `x > abs(y)` |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref `[rho, phi]`: the radius (no unit) and the hyperbolic angle (no unit).
+- **Errors:** `z` holds NaN or infinity (`InvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_polar);
+
+  my $r = split_polar( [ 5, 3 ] );
+  printf "%.6f %.6f\n", @{$r};
+  ```
+
+  ```text
+  4.000000 0.693147
+  ```
+
+- **Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
+
+### `split_from_polar`
+
+- **In plain words:** Builds a split-complex number from a radius and a rapidity. It is the reverse of `split_polar`.
+- **Call:** `split_from_polar($rho, $phi [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | number | none | The radius. | At least 0 |
+  | `phi` | number | none | The hyperbolic angle. | Finite |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref `[rho cosh(phi), rho sinh(phi)]`.
+- **Errors:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`InvalidInput`); `phi` is so large that the result overflows (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_from_polar);
+
+  my $r = split_from_polar( 4, 0.693147 );
+  printf "%.4f %.4f\n", @{$r};
+  ```
+
+  ```text
+  5.0000 3.0000
+  ```
+
+- **Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
+
+### `to_null_basis`
+
+- **In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
+- **Call:** `to_null_basis(\@z [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | array ref of numbers | none | A split-complex number `[a, b]`. | Two finite numbers |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref `[a + b, a - b]`.
+- **Errors:** `z` holds NaN or infinity (`InvalidInput`); a sum gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(to_null_basis);
+
+  my $r = to_null_basis( [ 3, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  4 2
+  ```
+
+- **Method:** Adds and subtracts the two parts.
+
+### `from_null_basis`
+
+- **In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
+- **Call:** `from_null_basis(\@p [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | array ref of numbers | none | The two null coordinates. | Two finite numbers |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref: half the sum and half the difference.
+- **Errors:** `p` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(from_null_basis);
+
+  my $r = from_null_basis( [ 4, 2 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  3 1
+  ```
+
+- **Method:** Adds and subtracts the two parts, then halves them.
+
+### `split_sqrt`
+
+- **In plain words:** Gives the principal square root of a split-complex number in the right sector.
+- **Call:** `split_sqrt(\@z [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | array ref of numbers | none | A split-complex number `[x, y]`. | Two finite numbers with `x >= abs(y)` |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref: the principal split-complex square root.
+- **Errors:** `InvalidInput` when an input is NaN or infinity. `NoValue` when `z` is outside the right sector. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_sqrt);
+
+  my $r = split_sqrt( [ 5, 3 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  2.12132034355964 0.707106781186547
+  ```
+
+- **Method:** Takes the square root of each null coordinate and converts back.
+
+### `split_sin`
+
+- **In plain words:** Gives the sine of a split-complex number.
+- **Call:** `split_sin(\@z [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | array ref of numbers | none | A split-complex number. | Two finite numbers |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref: the split-complex sine.
+- **Errors:** `InvalidInput` when an input is NaN or infinity. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_sin);
+
+  my $r = split_sin( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0 0.841470984807897
+  ```
+
+- **Method:** Uses the sine series with split-complex products.
+
+### `split_cos`
+
+- **In plain words:** Gives the cosine of a split-complex number.
+- **Call:** `split_cos(\@z [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | array ref of numbers | none | A split-complex number. | Two finite numbers |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref: the split-complex cosine.
+- **Errors:** `InvalidInput` when an input is NaN or infinity. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_cos);
+
+  my $r = split_cos( [ 0, 1 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  0.54030230586814 0
+  ```
+
+- **Method:** Uses the cosine series with split-complex products.
+
+### `split_quaternion_to_matrix`
+
+- **In plain words:** Writes a split quaternion as a 2 by 2 matrix. You need it to use matrix tools on split quaternions.
+- **Call:** `split_quaternion_to_matrix(\@q [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | array ref of numbers | none | A split quaternion `[r, e, h, m]`. | Four finite numbers |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** New array ref of 4 numbers, the row-major 2 by 2 matrix `[r+m, e+h, h-e, r-m]`.
+- **Errors:** `q` holds NaN or infinity (`InvalidInput`); a sum or difference gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_quaternion_to_matrix);
+
+  my $r = split_quaternion_to_matrix( [ 1, 2, 3, 4 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  5 5 1 -3
+  ```
+
+- **Method:** Puts sums and differences of the four parts in the matrix cells.
+
+### `split_quaternion_from_matrix`
+
+- **In plain words:** Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of `split_quaternion_to_matrix`.
+- **Call:** `split_quaternion_from_matrix(\@m [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | array ref of numbers | none | A 2 by 2 matrix, row-major. | Four finite numbers |
+  | `t` | scalar object, optional | none | The number type. | A float type (`'f32'` or `'f64'`); `'i64'` is not allowed |
+
+- **Result:** New array ref of 4 split-quaternion coefficients.
+- **Errors:** `m` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_quaternion_from_matrix);
+
+  my $r = split_quaternion_from_matrix( [ 5, 5, 2, -3 ] );
+  print "@{$r}\n";
+  ```
+
+  ```text
+  1 1.5 3.5 4
+  ```
+
+- **Method:** Adds and subtracts matrix cells and halves them.
+
+### `split_quaternion_kind`
+
+- **In plain words:** Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic.
+- **Call:** `split_quaternion_kind(\@q [, $t])`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | array ref of numbers | none | A split quaternion. | Four finite numbers |
+  | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
+
+- **Result:** An integer: 1 elliptic, 0 parabolic, -1 hyperbolic, from the sign of the vector norm.
+- **Errors:** `q` holds NaN or infinity (`InvalidInput`); a square or a subtraction gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(split_quaternion_kind);
+
+  print split_quaternion_kind( [ 1, 2, 3, 4 ] ), "\n";
+  ```
+
+  ```text
+  -1
+  ```
+
+- **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
 
 ## Errors
 
-Calls throw objects derived from `Math::RiceMath::Algebras::Error`:
+A call throws an object that derives from `Math::RiceMath::Algebras::Error`. There are two kinds:
 
-- `Math::RiceMath::Algebras::Error::InvalidInput`: a bad argument, dimension,
-  output capacity, or nonfinite input. `name` identifies the argument.
-- `Math::RiceMath::Algebras::Error::NoValue`: arithmetic overflow, a nonfinite
-  intermediate or result, or an operation outside its domain.
+- `Math::RiceMath::Algebras::Error::InvalidInput`: an argument is wrong. The cause can be a wrong length, a NaN or infinity, an output that is too short or an unknown type. The field `name` names the argument.
+- `Math::RiceMath::Algebras::Error::NoValue`: the result does not exist. The cause can be an overflow, a step that gives no finite number or a value outside the domain of the function.
 
-Both have `kind`, `message`, stringification, and `throw`. Catch with `eval`,
-copy `$@` immediately, and test `ref($error)` and `->isa(...)` as in the example.
-Propagate unexpected errors. A zero-norm inverse has no value. The principal
-logarithm excludes zero and negative reals; a hyperbolic vector requires the real
-part to exceed its magnitude, and a null vector requires a positive real part.
-`powf` inherits this domain. Dual domain restrictions apply even when the
-infinitesimal coefficient is zero. Checked intermediate overflow can reject a
-computation whose mathematical result would fit after a rearrangement.
+Both kinds have the methods `kind`, `message` and `throw`. They also turn into text when you print them. Catch an error with `eval`. Copy `$@` at once, then test it with `ref` and `isa`:
 
-## Lint and tests
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Algebras qw(Signature inverse);
+
+my $q  = Signature()->QUATERNION;
+my @out = (0) x 4;
+my $ok = eval { inverse( $q, [ 0, 0, 0, 0 ], \@out ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    if ( ref $error && $error->isa('Math::RiceMath::Algebras::Error::NoValue') ) {
+        print 'no value: ', $error->message, "\n";
+    }
+    else {
+        die $error;
+    }
+}
+```
+
+Pass on errors that you do not expect. Some rules to know:
+
+- An element with zero norm has no inverse.
+- The principal logarithm excludes zero and negative reals. A hyperbolic vector needs a real part larger than its size. A null vector needs a positive real part. `powf` has the same domain.
+- A dual function checks its domain even when the slope is zero.
+- A checked step can overflow where a different order of steps would not.
+
+## Number types
+
+Each numeric function takes an optional last argument, a scalar object from `scalar_type`.
+
+- `scalar_type('f64')` is the default. It gives double precision.
+- `scalar_type('f32')` rounds after each step to single precision. Give coefficients that are already converted, for example `$t->from_f64($value)`.
+- `scalar_type('i64')` gives checked exact whole-number arithmetic for products, conjugates, norms, matrices, cross products, null-basis conversion and split-quaternion classification. It throws `NoValue` on overflow. Inverses, quotients, elementary functions and conversions that use halves need a float type.
+- `basis_product`, the dual functions and `two_term_zero_divisors` take no type argument. The dual functions use native Perl floating arithmetic.
+
+A scalar object has `kind`, `zero`, `one`, `from_f64`, `to_f64`, `from_sign`, `is_finite`, `is_valid`, `checked_add`, `checked_sub`, `checked_mul` and `checked_neg`. The checked methods give a value or `undef`.
+
+## Accuracy
+
+The Rust library is compared with exact and high-precision reference values. The report covers all 55 functions, with 1,453 exact rows, 1,244 single-precision rows and 1,255 double-precision rows. The largest errors found are 1.279 (single precision) and 1.898 (double precision), in units of `epsilon * scale`. These are measurements, not proofs for all inputs.
+
+The Perl module uses the same formulas and the same coefficient order as the Rust library. It has its own tests, which check the examples on this page and results that are known exactly. A separate error measurement for Perl does not exist.
+
+## Release notes
+
+- Perl, version 0.1.1: the module `Math::RiceMath::Algebras` is in this repository. It has the algebra functions, checked scalar arithmetic, signature constructors and typed errors. It is not on CPAN.
+
+The full list of changes for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-algebras/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-algebras/issues).
+
+## Technical notes
+
+### Why a pure-Perl port
+
+No compiler, Rust library, C library or foreign-function interface is needed. The runtime needs core Perl modules only. The port uses the same Cayley-Dickson signatures and coefficient order as the [Rust guide](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/index.md). The [C interface](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) and the [Python interface](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python.md) call the Rust implementation instead.
+
+### Lint and tests
 
 Run `tools/gate.sh` from the repository root. Its Perl steps are:
 
@@ -171,7 +2163,10 @@ manifest coverage, then runs `perl Makefile.PL`, `make distcheck`, and `make dis
 It checks that a nonempty tarball exists, cleans up the temporary copy, and skips
 with a reason when `make` is missing. It leaves no build products in the checkout.
 
-## Example
+
+`20-docs.t` also runs every example on this page. It takes each `perl` block that has a `text` block after it, runs the program with `perl -Iperl/lib` and compares its output with the `text` block.
+
+### Full example
 
 The following is the complete `perl/examples/example.pl`:
 
@@ -233,3 +2228,11 @@ split polar = [4.000000, 0.693147]
 quaternions commutative: no
 caught NoValue: no value: the element is 0
 ```
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
