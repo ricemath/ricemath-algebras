@@ -1,3 +1,4 @@
+with Interfaces; use type Interfaces.Unsigned_32;
 with Ricemath_Algebras.Real_Types;
 
 package body Ricemath_Algebras.Cd is
@@ -21,6 +22,8 @@ package body Ricemath_Algebras.Cd is
 
    procedure Check_Element
      (Sig : Signature; Name : Text; X : Element; Err : out Error);
+   function Xor_Index (I, J : Natural) return Natural
+   is (Natural (Interfaces.Unsigned_32 (I) xor Interfaces.Unsigned_32 (J)));
    function Checked (V : Real) return Boolean is (RT.Is_Finite (V));
    procedure Add_Signed
      (Acc : in out Real; S : Integer; V : Real; Err : out Error);
@@ -109,7 +112,7 @@ package body Ricemath_Algebras.Cd is
          Err := Invalid (Name_J'Access, Reason_Index'Access);
       else
          S := Sign (Sig, I, J);
-         K := Natural (Integer'(I) xor Integer'(J));
+         K := Xor_Index (I, J);
       end if;
    end Basis_Product;
 
@@ -164,7 +167,7 @@ package body Ricemath_Algebras.Cd is
                      Err := Overflow;
                      return;
                   end if;
-                  Add_Signed (Acc (I xor J), S, P, Err);
+                  Add_Signed (Acc (Xor_Index (I, J)), S, P, Err);
                   if Err.Kind /= No_Error then
                      return;
                   end if;
