@@ -12,8 +12,8 @@ my @DIR = ( dirname(__FILE__), '..', 'fixtures' );
 
 sub read_table {
     my ($name) = @_;
-    my $path = File::Spec->file_name_is_absolute($name)
-        ? $name : File::Spec->catfile( @DIR, $name );
+    my $path
+        = File::Spec->file_name_is_absolute($name) ? $name : File::Spec->catfile( @DIR, $name );
     open my $handle, '<', $path or croak "Cannot read $path: $!";
     my @lines = <$handle>;
     close $handle or croak "Cannot close $path: $!";

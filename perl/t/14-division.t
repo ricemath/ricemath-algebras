@@ -76,7 +76,8 @@ my %functions = map { ( $_ => 1 ) } qw(inverse div_right div_left commutator ass
     moufang_left moufang_right moufang_middle);
 for my $index ( 0 .. 3 ) {
     my $type = scalar_type( $kinds[$index] );
-    my @rows = grep { $functions{ $_->{function} } } @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $files[$index] ) ) };
+    my @rows = grep { $functions{ $_->{function} } }
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $files[$index] ) ) };
     push @counts, scalar @rows;
     for my $row (@rows) {
         my $label = "$files[$index] $row->{function} $row->{case} $row->{sig}";

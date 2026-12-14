@@ -51,18 +51,20 @@ my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
 if ( -f $cargo_path ) {
     my ($version) = read_file($cargo_path) =~ /^version\s*=\s*"([^"]+)"/xms;
     ok( defined $version, 'Cargo version found' );
-    is( version->parse($Math::RiceMath::Algebras::VERSION), version->parse("v$version"),
-        'module version matches Cargo.toml' );
+    is( version->parse($Math::RiceMath::Algebras::VERSION),
+        version->parse("v$version"),
+        'module version matches Cargo.toml'
+    );
 }
-my $fixtures = File::Spec->catdir( $dist, 't', 'fixtures' );
+my $fixtures  = File::Spec->catdir( $dist, 't',  'fixtures' );
 my $originals = File::Spec->catdir( $dist, '..', 'tests', 'fixtures' );
 if ( -d $originals ) {
-    for my $entry ( grep { m{\At/fixtures/}xms } @listed ) {
+    for my $entry ( grep {m{\At/fixtures/}xms} @listed ) {
         my ($name) = $entry =~ m{/([^/]+)\z}xms;
         my $source = File::Spec->catfile( $originals, $name );
         $source = File::Spec->catfile( $dist, '..', 'tests', 'data', $name ) if !-f $source;
-        is( read_file( File::Spec->catfile( $fixtures, $name ) ), read_file($source),
-            "bundled fixture matches its source: $name" );
+        is( read_file( File::Spec->catfile( $fixtures, $name ) ),
+            read_file($source), "bundled fixture matches its source: $name" );
     }
 }
 is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],

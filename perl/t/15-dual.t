@@ -66,7 +66,8 @@ my %functions = map { ( "dual_$_" => 1 ) } @all, 'powf';
 my @counts;
 for my $file (qw(values.tsv values_f32.tsv)) {
     my $type = scalar_type( $file eq 'values.tsv' ? 'f64' : 'f32' );
-    my @rows = grep { $functions{ $_->{function} } } @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) };
+    my @rows = grep { $functions{ $_->{function} } }
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) };
     push @counts, scalar @rows;
     for my $row (@rows) {
         my $label = "$file $row->{function} $row->{case}";

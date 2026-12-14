@@ -52,7 +52,9 @@ sub replay {
     my ($file) = @_;
     my $kind   = $file =~ /f32/xms ? 'f32' : $file =~ /exact/xms ? 'i64' : 'f64';
     my $type   = scalar_type($kind);
-    for my $r ( grep { $wanted{ $_->{function} } } @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) } ) {
+    for my $r ( grep { $wanted{ $_->{function} } }
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) } )
+    {
         $counts{$file}++;
         my $label = "$file $r->{function} $r->{case}";
         my ( undef, $gammas ) = split /:/xms, $r->{sig};

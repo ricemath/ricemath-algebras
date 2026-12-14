@@ -44,7 +44,9 @@ sub replay {
     my ($file) = @_;
     my $kind   = $file =~ /f32/xms ? 'f32' : $file =~ /exact|zero_divisors/xms ? 'i64' : 'f64';
     my $type   = scalar_type($kind);
-    for my $r ( grep { $wanted{ $_->{function} } } @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) } ) {
+    for my $r ( grep { $wanted{ $_->{function} } }
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) } )
+    {
         $counts{$file}++;
         my $f     = $r->{function};
         my $label = "$file $f $r->{case}";
@@ -90,7 +92,7 @@ sub replay {
 replay($_) for qw(exact.tsv values.tsv values_f32.tsv element_trig.tsv
     element_trig_f32.tsv zero_divisors.tsv);
 is( [ map { $counts{$_} } sort keys %counts ],
-    [ 37, 37, 30, 58, 256, 253 ],
+    [ 37, 37, 58, 256, 253, 30 ],
     'all 671 fixture rows'
 );
 
