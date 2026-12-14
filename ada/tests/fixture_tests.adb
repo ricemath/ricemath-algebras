@@ -95,6 +95,9 @@ package body Fixture_Tests is
         (not Replay_Long.Accepts
                (1.0 + 4.0 * Long_Float'Epsilon, 1.0, 2.0, 1.0),
          "outside the bound");
+      Assert
+        (not Replay_Short.Accepts (1.0, 1.0 + 2.0**(-25), 0.0, 1.0),
+         "the Float oracle stays binary64");
       Assert (not Replay_Short.Accepts (1.0, 1.0 + 1.0E-3, 4.0, 1.0), "Float");
    end Test_Replay;
 

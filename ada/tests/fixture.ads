@@ -7,7 +7,11 @@ with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Interfaces;
 
-package Fixture is
+package Fixture
+  with
+    SPARK_Mode => Off
+    --  The reader uses access values and float representations.
+is
 
    Fixture_Error : exception;
    --  The message names the file and the line.
@@ -16,7 +20,9 @@ package Fixture is
      Ada.Containers.Indefinite_Vectors (Positive, String);
    package Row_Vectors is new
      Ada.Containers.Vectors
-       (Positive, Field_Vectors.Vector, Field_Vectors."=");
+       (Positive,
+        Field_Vectors.Vector,
+        Field_Vectors."=");
 
    type Table is record
       Columns : Field_Vectors.Vector;
