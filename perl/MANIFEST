@@ -39,3 +39,4 @@ t/fixtures/split_functions_f32.tsv
 t/fixtures/values.tsv
 t/fixtures/values_f32.tsv
 t/fixtures/zero_divisors.tsv
+t/22-pod.t
