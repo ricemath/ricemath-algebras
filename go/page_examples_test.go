@@ -71,14 +71,24 @@ func TestDocsPageExamples(t *testing.T) {
 
 func runPageProgram(t *testing.T, source string) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "main.go")
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.go")
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	// The command and source path are fixed here; no shell evaluates page text.
-	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
+	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", "main.go")
+	cmd.Dir = dir
+	moduleDir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	module := fmt.Sprintf("module pageexample\n\ngo 1.24\nrequire ricemath.com/algebras v0.0.0\nreplace ricemath.com/algebras => %q\n", moduleDir)
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(module), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local", "GOMAXPROCS=2")
 	got, err := cmd.CombinedOutput()
 	if err != nil {
