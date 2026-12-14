@@ -2236,12 +2236,13 @@ Scale measures the size of the terms in the calculation.
 It accounts for cancellation, when large terms leave a small result.
 The factor k is at least 16 and depends on the function and input.
 
-The largest scaled errors recorded in the
-[core validation report](https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json)
-are 1.898 for float64 and 1.279 for float32.
+The largest scaled error printed by the Go reference tests for this page
+was 20.347130, including the extra high precision elementary-function checks.
 A scaled error is the absolute difference divided by `epsilon * scale`.
-These are core measurements, not a separate maximum measured for Go.
-Go tests use the same reference values and bounds.
+This is a measured test maximum, not a bound for all inputs.
+All checked results met the bound for their reference case.
+The [core validation report](https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json)
+records separate measurements for the Rust implementation.
 Go uses standard-library `math`; the core uses `libm`.
 Elementary results can differ in their last bits across languages and platforms.
 The bounds apply to the tested inputs, not to every possible input.
