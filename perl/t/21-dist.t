@@ -56,9 +56,10 @@ my $meta      = CPAN::Meta->load_file( File::Spec->catfile( $release, 'META.json
 my $data      = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'release metadata validates against meta-spec 2' );
-is( $data->{'meta-spec'}{version}, 2,                        'metadata uses spec 2' );
-is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
-is( $data->{license}, [qw(mit apache_2_0)],                  'metadata lists both licenses' );
+is( $data->{'meta-spec'}{version}, 2,                       'metadata uses spec 2' );
+is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+my %licenses = map { $_ => 1 } @{ $data->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata lists both licenses' );
 is( $data->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-algebras/blob/HEAD/docs/perl.md',
         repository => {

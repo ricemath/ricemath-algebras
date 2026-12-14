@@ -23,7 +23,8 @@ sub read_file {
     return $text;
 }
 
-my @listed = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @listed = map { ( split /\s+/xms, $_ )[0] }
+    split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
 @listed = grep { !/\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+)\z/xms } @listed;
 my @actual;
 find(
