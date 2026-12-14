@@ -15,18 +15,21 @@ package body Ricemath_Algebras.Real_Types is
      Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
 
    Fraction_Bits : constant Natural := Mantissa_Digits - 1;
-   Bias : constant Integer := (if Mantissa_Digits = 24 then 127 else 1023);
-   Max_Field : constant Unsigned_64 := Unsigned_64 (2 * Bias + 1);
+   Bias          : constant Integer :=
+     (if Mantissa_Digits = 24 then 127 else 1023);
+   Max_Field     : constant Unsigned_64 := Unsigned_64 (2 * Bias + 1);
 
    function Bits (X : Real) return Unsigned_64;
    function Value (B : Unsigned_64) return Real;
 
    function Bits (X : Real) return Unsigned_64
-   is (if Mantissa_Digits = 24 then Unsigned_64 (Short_Bits (Float (X)))
+   is (if Mantissa_Digits = 24
+       then Unsigned_64 (Short_Bits (Float (X)))
        else Long_Bits (Long_Float (X)));
 
    function Value (B : Unsigned_64) return Real
-   is (if Mantissa_Digits = 24 then Real (Short_Value (Unsigned_32 (B)))
+   is (if Mantissa_Digits = 24
+       then Real (Short_Value (Unsigned_32 (B)))
        else Real (Long_Value (B)));
 
    function Abs_Value (X : Real) return Real
@@ -36,11 +39,11 @@ package body Ricemath_Algebras.Real_Types is
    is ((Shift_Right (Bits (X), Fraction_Bits) and Max_Field) /= Max_Field);
 
    function Exponent (X : Real) return Integer is
-      B : constant Unsigned_64 := Bits (X);
-      E : constant Integer :=
+      B        : constant Unsigned_64 := Bits (X);
+      E        : constant Integer :=
         Integer (Shift_Right (B, Fraction_Bits) and Max_Field);
       Fraction : Unsigned_64 := B and (Shift_Left (1, Fraction_Bits) - 1);
-      Result : Integer := -Bias;
+      Result   : Integer := -Bias;
    begin
       if E = 0 then
          if Fraction = 0 then
@@ -58,14 +61,13 @@ package body Ricemath_Algebras.Real_Types is
    end Exponent;
 
    function Scale2 (X : Real; E : Integer) return Real is
-      Y : Real := X;
-      N : Integer := E;
-      Low : constant Integer := 1 - Bias;
-      High : constant Real :=
+      Y     : Real := X;
+      N     : Integer := E;
+      Low   : constant Integer := 1 - Bias;
+      High  : constant Real :=
         Value (Shift_Left (Unsigned_64 (2 * Bias), Fraction_Bits));
-      Small : constant Real :=
-        Min_Positive * Real (2.0 ** Mantissa_Digits);
-      Add : constant Integer := -Low - Mantissa_Digits;
+      Small : constant Real := Min_Positive * Real (2.0**Mantissa_Digits);
+      Add   : constant Integer := -Low - Mantissa_Digits;
    begin
       if N > Bias then
          Y := Y * High;

@@ -96,8 +96,7 @@ package body Algebras_Tests is
          "Float rounds a Long_Float once");
    end Test_Float;
 
-   procedure Test_Float_Helpers
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       package F renames Ricemath_Algebras.Float_Types;
@@ -112,8 +111,7 @@ package body Algebras_Tests is
       Assert (D.Exponent (D.Min_Positive) = -1022, "Long_Float minimum");
       Assert (F.Exponent (F.Scale2 (1.0, -149)) = -149, "Float subnormal");
       Assert
-        (D.Exponent (D.Scale2 (1.0, -1074)) = -1074,
-         "Long_Float subnormal");
+        (D.Exponent (D.Scale2 (1.0, -1074)) = -1074, "Long_Float subnormal");
       Assert (F.Scale2 (F.Min_Positive, 128) = 4.0, "Float prescale");
       Assert (D.Scale2 (D.Min_Positive, 1024) = 4.0, "Long prescale");
       Assert (F.Is_Finite (F.Max), "Float finite");

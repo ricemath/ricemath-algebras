@@ -8,8 +8,7 @@ package Algebras_Tests is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Error_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Float_Helpers
-     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Test_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
 
