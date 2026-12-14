@@ -50,7 +50,7 @@ is( [ manicheck() ],              [], 'all manifest entries exist in the copy' )
 is( [ filecheck() ],              [], 'all copied files are in the manifest' );
 is( system( $^X, 'Makefile.PL' ), 0,  'temporary distribution configures' );
 is( system( @make, 'distcheck' ), 0,  'temporary distribution passes distcheck' );
-is( system( @make, 'dist' ),      0,  'temporary distribution builds a tarball' );
+is( system( @make, 'distmeta' ),  0,  'temporary distribution builds metadata' );
 my $release   = 'Math-RiceMath-Algebras-v0.1.1';
 my $meta      = CPAN::Meta->load_file( File::Spec->catfile( $release, 'META.json' ) );
 my $data      = $meta->as_struct;
@@ -70,6 +70,7 @@ is( $data->{resources},
     },
     'metadata contains the public resources'
 );
+is( system( @make, 'dist' ), 0, 'temporary distribution builds a tarball' );
 my @archives = glob '*.tar.gz';
 is( \@archives, ['Math-RiceMath-Algebras-v0.1.1.tar.gz'], 'versioned tarball was created' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;

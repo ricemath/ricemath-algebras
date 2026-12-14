@@ -24,6 +24,7 @@ sub read_file {
 }
 
 my @listed = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+@listed = grep { !/\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+)\z/xms } @listed;
 my @actual;
 find(
     {   no_chdir => 1,
@@ -49,7 +50,7 @@ ok( version::is_strict($Math::RiceMath::Algebras::VERSION), 'distribution versio
 is( $Math::RiceMath::Algebras::VERSION, 'v0.1.1', 'distribution version is v0.1.1' );
 my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
 if ( -f $cargo_path ) {
-    my ($version) = read_file($cargo_path) =~ /^version\s*=\s*"([^"]+)"/xms;
+    my ($version) = read_file($cargo_path) =~ /^version\s*=\s*"v?([^"]+)"/xms;
     ok( defined $version, 'Cargo version found' );
     is( version->parse($Math::RiceMath::Algebras::VERSION),
         version->parse("v$version"),
