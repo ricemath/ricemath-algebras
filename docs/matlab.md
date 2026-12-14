@@ -71,6 +71,7 @@ fprintf('error: empty=%d kind=%s status=%d\n', isempty(out), err.kind_name, err.
 
 It prints this:
 
+<!-- expected output of matlab/examples/example.m -->
 ```text
 quaternion product: -60 12 30 24
 dual sqrt: 2 0.25
