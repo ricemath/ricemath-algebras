@@ -35,3 +35,4 @@ The final gate run passed Perl, C and WebAssembly checks and Python lint. It is 
 Final Python suite passed again: 3,345 passed, 2 skipped in 21.44 seconds; all 11 installed-wheel checks also passed. MATLAB integration checks are running next.
 Final run passed MATLAB and all 25 Excel runtime checks. It has reached XLL validation with the Wine runtime directory corrected.
 - 2026-12-14T00:52:56Z launcher: no commit for 60 s; 1842 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+Wine still selects the read-only /run/user/1000/wine directory even with XDG_RUNTIME_DIR overridden. All page, Python, wheel and other binding checks pass; checking one final environment-only option for the XLL harness.
