@@ -14,3 +14,4 @@ The gate passed no_std host tests, documentation builds and the microcontroller 
 The first gate run stopped at staticcheck because its default cache directory is read-only. Rerunning with XDG_CACHE_HOME in writable /tmp; project files and gate settings are unchanged.
 - 2026-12-14T00:34:38Z launcher: no commit for 61 s; 744 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 The rerun uses a writable cache and continues through Rust validation; page content and metadata are final. Waiting for the complete gate before handoff.
+Writable-cache rerun passed Go staticcheck, golangci-lint and race tests. Go cross-platform builds are next; the original cache failure is resolved.
