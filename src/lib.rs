@@ -121,12 +121,21 @@ mod tests {
             assert_eq!(
                 readme
                     .lines()
-                    .filter(|line| *line == format!("### `{name}`"))
+                    .filter(|line| {
+                        line.strip_prefix("### `")
+                            .and_then(|tail| tail.strip_suffix('`'))
+                            == Some(name)
+                    })
                     .count(),
                 1,
                 "report function missing or repeated in README sections: {name}"
             );
-            assert!(index.contains(&format!("[details](#{name})")));
+            assert!(index.lines().any(|line| {
+                line.split_once("[details](#")
+                    .and_then(|(_, tail)| tail.split_once(')'))
+                    .map(|(anchor, _)| anchor)
+                    == Some(name)
+            }));
         }
         assert!(readme.contains(
             "https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json"
