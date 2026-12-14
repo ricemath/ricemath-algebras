@@ -17,3 +17,4 @@ The rerun uses a writable cache and continues through Rust validation; page cont
 Writable-cache rerun passed Go staticcheck, golangci-lint and race tests. Go cross-platform builds are next; the original cache failure is resolved.
 The second run passed Go lint, race tests and cross builds, then stopped because the environment Git shim did not produce a tar archive. Checking the system Git for the gate's read-only archive command.
 System Git produces a valid read-only archive. Rerunning the unchanged gate with system Git first on PATH and the writable cache; no Git writes or repository configuration changes are involved.
+- 2026-12-14T00:38:17Z launcher: no commit for 60 s; 963 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
