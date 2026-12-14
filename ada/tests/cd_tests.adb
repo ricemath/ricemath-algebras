@@ -10,10 +10,11 @@ with Ricemath_Algebras.Cd;
 package body Cd_Tests is
 
    use AUnit.Assertions;
-   use Ada.Strings.Unbounded;
 
    package Cd_Long is new Ricemath_Algebras.Cd (Long_Float);
    package Cd_Short is new Ricemath_Algebras.Cd (Float);
+   package L renames Cd_Long;
+   use type L.Element;
    package Replay_Long is new Replay (Long_Float);
    package Replay_Short is new Replay (Float);
 
@@ -70,7 +71,13 @@ package body Cd_Tests is
    procedure Replay_Float (File : String; Func : String) is
       Table : constant Fixture.Table := Fixture.Read (Dir & File);
       Rows  : Natural := 0;
-      Bad   : Unbounded_String;
+      Bad   : Ada.Strings.Unbounded.Unbounded_String;
+
+      function To_Element (S : String) return C.Element;
+      function Check_Values
+        (Row   : Fixture.Field_Vectors.Vector;
+         Out_V : C.Element;
+         Count : Natural) return Boolean;
 
       function To_Element (S : String) return C.Element is
          V : constant Fixture.Field_Vectors.Vector := Fixture.Split (S, ';');
@@ -92,7 +99,7 @@ package body Cd_Tests is
       end To_Element;
 
       function Check_Values
-        (Row : Fixture.Field_Vectors.Vector;
+        (Row   : Fixture.Field_Vectors.Vector;
          Out_V : C.Element;
          Count : Natural) return Boolean
       is
@@ -165,14 +172,16 @@ package body Cd_Tests is
                   Ok := Check_Values (Row, Out_V, Count);
                end if;
                if not Ok then
-                  Append (Bad, " " & F ("case"));
+                  Ada.Strings.Unbounded.Append (Bad, " " & F ("case"));
                end if;
             end;
          end if;
       end loop;
       Assert (Rows > 0, File & " " & Func & ": no rows");
       Assert
-        (Length (Bad) = 0, File & " " & Func & " failed:" & To_String (Bad));
+        (Ada.Strings.Unbounded.Length (Bad) = 0,
+         File & " " & Func & " failed:"
+         & Ada.Strings.Unbounded.To_String (Bad));
    end Replay_Float;
 
    procedure Replay_Long_Float is new
@@ -245,9 +254,11 @@ package body Cd_Tests is
       K   : Natural;
       Err : Error;
 
+      procedure Check (I, J, Want_S, Want_K : Integer);
+
       procedure Check (I, J, Want_S, Want_K : Integer) is
       begin
-         Cd_Long.Basis_Product (Quaternion, I, J, S, K, Err);
+         L.Basis_Product (Quaternion, I, J, S, K, Err);
          Assert (Err.Kind = No_Error, "no error");
          Assert (S = Want_S and then K = Want_K, "basis product");
       end Check;
@@ -259,10 +270,10 @@ package body Cd_Tests is
       Check (2, 3, 1, 1);
       Check (3, 1, 1, 2);
       Check (3, 2, -1, 1);
-      Assert (Cd_Long.Sign (Dual, 1, 1) = 0, "dual e^2 = 0");
-      Cd_Long.Basis_Product (Quaternion, 4, 0, S, K, Err);
+      Assert (L.Sign (Dual, 1, 1) = 0, "dual e^2 = 0");
+      L.Basis_Product (Quaternion, 4, 0, S, K, Err);
       Assert (Matches ("InvalidInput:i", Err), "i out of range");
-      Cd_Long.Basis_Product (Quaternion, 0, 4, S, K, Err);
+      L.Basis_Product (Quaternion, 0, 4, S, K, Err);
       Assert (Matches ("InvalidInput:j", Err), "j out of range");
    end Test_Quaternion_Units;
 
@@ -272,44 +283,43 @@ package body Cd_Tests is
       pragma Unreferenced (T);
    begin
       for U in 1 .. 7 loop
-         Assert (Cd_Long.Sign (Octonion, U, U) = -1, "square");
-         Assert (Cd_Long.Sign (Octonion, 0, U) = 1, "left unit");
-         Assert (Cd_Long.Sign (Octonion, U, 0) = 1, "right unit");
+         Assert (L.Sign (Octonion, U, U) = -1, "square");
+         Assert (L.Sign (Octonion, 0, U) = 1, "left unit");
+         Assert (L.Sign (Octonion, U, 0) = 1, "right unit");
          for V in 1 .. 7 loop
             if U /= V then
                Assert
-                 (Cd_Long.Sign (Octonion, U, V)
-                  = -Cd_Long.Sign (Octonion, V, U),
+                 (L.Sign (Octonion, U, V)
+                  = -L.Sign (Octonion, V, U),
                   "anticommute");
             end if;
          end loop;
       end loop;
-      Assert (Cd_Long.Weight (Split_Quaternion, 2) = -1, "weight");
-      Assert (Cd_Long.Weight (Dual, 1) = 0, "dual weight");
+      Assert (L.Weight (Split_Quaternion, 2) = -1, "weight");
+      Assert (L.Weight (Dual, 1) = 0, "dual weight");
    end Test_Octonion_Units;
 
    procedure Test_Products (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Cd_Long;
       Err : Error;
-      Q   : Element (0 .. 3) := [others => 0.0];
-      C   : Element (0 .. 3) := [others => 0.0];
-      AA  : Element (0 .. 3) := [others => 0.0];
+      Q   : L.Element (0 .. 3) := [others => 0.0];
+      C   : L.Element (0 .. 3) := [others => 0.0];
+      AA  : L.Element (0 .. 3) := [others => 0.0];
       R   : Long_Float;
       F   : Cd_Short.Element (0 .. 1) := [0.0, 0.0];
    begin
-      Mul (Quaternion, [1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], Q, Err);
+      L.Mul (Quaternion, [1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], Q, Err);
       Assert
         (Err.Kind = No_Error and then Q = [-60.0, 12.0, 30.0, 24.0],
          "quaternion product");
-      Conj (Quaternion, [1.0, 2.0, 3.0, 4.0], C, Err);
-      Mul (Quaternion, [1.0, 2.0, 3.0, 4.0], C, AA, Err);
+      L.Conj (Quaternion, [1.0, 2.0, 3.0, 4.0], C, Err);
+      L.Mul (Quaternion, [1.0, 2.0, 3.0, 4.0], C, AA, Err);
       Assert (AA = [30.0, 0.0, 0.0, 0.0], "a a* = N(a)");
-      Norm (Quaternion, [1.0, 2.0, 3.0, 4.0], R, Err);
+      L.Norm (Quaternion, [1.0, 2.0, 3.0, 4.0], R, Err);
       Assert (R = 30.0, "norm");
-      Norm (Split_Quaternion, [1.0, 2.0, 3.0, 4.0], R, Err);
+      L.Norm (Split_Quaternion, [1.0, 2.0, 3.0, 4.0], R, Err);
       Assert (R = -20.0, "split norm");
-      Norm (Dual, [3.0, 99.0], R, Err);
+      L.Norm (Dual, [3.0, 99.0], R, Err);
       Assert (R = 9.0, "dual norm");
       Cd_Short.Mul (Complex, [0.0, 1.0], [0.0, 1.0], F, Err);
       Assert (Replay_Short.Same_Bits (F (0), -1.0), "i i = -1");
@@ -318,30 +328,29 @@ package body Cd_Tests is
 
    procedure Test_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Cd_Long;
       Err : Error;
-      Q   : Element (0 .. 3) := [others => 0.0];
-      C   : Element (0 .. 1) := [others => 0.0];
+      Q   : L.Element (0 .. 3) := [others => 0.0];
+      C   : L.Element (0 .. 1) := [others => 0.0];
       R   : Long_Float;
       Inf : constant Long_Float := Fixture.Parse_Float ("inf");
    begin
-      Mul (Quaternion, [1.0, 2.0, 3.0], [1.0, 2.0, 3.0, 4.0], Q, Err);
+      L.Mul (Quaternion, [1.0, 2.0, 3.0], [1.0, 2.0, 3.0, 4.0], Q, Err);
       Assert (Matches ("InvalidInput:a", Err), "short a");
-      Mul
+      L.Mul
         (Quaternion, [1.0, 2.0, 3.0, 4.0], [1.0, 2.0, 3.0, 4.0],
          Q (0 .. 2), Err);
       Assert (Matches ("InvalidInput:out", Err), "short out");
-      Mul (Quaternion, [1.0, 0.0, 0.0, 0.0], [Inf, 0.0, 0.0, 0.0], Q, Err);
+      L.Mul (Quaternion, [1.0, 0.0, 0.0, 0.0], [Inf, 0.0, 0.0, 0.0], Q, Err);
       Assert (Matches ("InvalidInput:b", Err), "infinite b");
-      Mul
+      L.Mul
         (Quaternion, [1.0E200, 0.0, 0.0, 0.0], [1.0E200, 0.0, 0.0, 0.0],
          Q, Err);
       Assert (Matches ("NoValue", Err), "product overflow");
-      Conj (Complex, [1.0, Inf], C, Err);
+      L.Conj (Complex, [1.0, Inf], C, Err);
       Assert (Matches ("InvalidInput:a", Err), "infinite a");
-      Conj (Complex, [1.0, 2.0], C (0 .. 0), Err);
+      L.Conj (Complex, [1.0, 2.0], C (0 .. 0), Err);
       Assert (Matches ("InvalidInput:out", Err), "short out of conj");
-      Norm (Complex, [1.0E200, 0.0], R, Err);
+      L.Norm (Complex, [1.0E200, 0.0], R, Err);
       Assert (Matches ("NoValue", Err), "norm overflow");
       Assert
         (Display (Err)
