@@ -1,5 +1,8 @@
 //! Checks that README.md, the crates.io page, is written for users of the crate.
 
+#[cfg(test)]
+mod common;
+
 const README: &str = include_str!("../README.md");
 
 fn heading_position(heading: &str) -> Option<usize> {
@@ -97,4 +100,14 @@ fn readme_has_no_repository_work_text() {
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
     }
+}
+
+#[test]
+fn readme_sources_link_to_recorded_read_status() {
+    // Given the Sources link, when its target is read, then citations state read status and locators.
+    let provenance = include_str!("../PROVENANCE.md");
+    assert!(README.contains("https://github.com/ricemath/ricemath-algebras/blob/main/PROVENANCE.md"));
+    assert!(provenance.contains("| Source | Locator | Read |"));
+    assert!(provenance.contains("| Schafer, An Introduction to Nonassociative Algebras | missing | none |"));
+    assert!(provenance.contains("| Baez, The Octonions | Sections 1.1, 2.1 and 2.2 | listing |"));
 }
