@@ -1,9 +1,7 @@
 package main;
-
 use 5.020;
 use strict;
 use warnings;
-
 use Test2::V0;
 use Carp           qw(croak);
 use Cwd            qw(abs_path);
@@ -12,7 +10,6 @@ use File::Find     qw(find);
 use File::Spec;
 use Pod::Checker;
 use Math::RiceMath::Algebras ();
-
 my $dist = abs_path( File::Spec->catdir( dirname(__FILE__), '..' ) );
 my $lib  = File::Spec->catdir( $dist, 'lib' );
 
@@ -48,8 +45,8 @@ for my $path ( sort @modules ) {
 }
 
 # Given the main POD, standard sections and all exported functions must be present.
-my $source   = read_file( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Algebras.pm' ) );
-my $pod      = ( split /^__END__\n/xms, $source, 2 )[1] // q{};
+my $pod = read_file( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Algebras.pm' ) );
+$pod = ( split /^__END__\n/xms, $pod, 2 )[1] // q{};
 my @sections = $pod =~ /^=head1[ ]([^\n]+)$/xmsg;
 is( \@sections,
     [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
@@ -88,7 +85,5 @@ like(
     qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
     'Changes mentions the current version'
 );
-
 done_testing;
-
 1;
