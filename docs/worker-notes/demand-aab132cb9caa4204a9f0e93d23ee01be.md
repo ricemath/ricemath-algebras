@@ -32,3 +32,4 @@ Final gate rerun passed standard Rust tests again. Validation now has writable c
 - 2026-12-14T00:48:06Z launcher: no commit for 60 s; 1552 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 The final run passed no_std, documentation and Go checks, including the isolated archive. Perl tests are running; no validation failures so far.
 The final gate run passed Perl, C and WebAssembly checks and Python lint. It is replaying the full Python suite before the installed-wheel and final binding checks.
+Final Python suite passed again: 3,345 passed, 2 skipped in 21.44 seconds; all 11 installed-wheel checks also passed. MATLAB integration checks are running next.
