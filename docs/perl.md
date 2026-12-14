@@ -216,7 +216,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `reason` | string | none | Why it is wrong. | Any text |
 
 - **Result:** An `InvalidInput` object. It does not throw until you call `->throw`.
-- **Errors:** None. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when None. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Example:**
 
   ```perl
@@ -245,7 +245,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `reason` | string | none | Why there is no value. | Any text |
 
 - **Result:** A `NoValue` object. It does not throw until you call `->throw`.
-- **Errors:** None. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when None. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Example:**
 
   ```perl
@@ -341,8 +341,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** Nothing. The answer is written into `out`.
-- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -377,7 +377,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); an `i64` part is the smallest `i64` and cannot change sign (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -411,7 +411,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** One number: the quadratic norm `a * conj(a)`, real part. It can be zero or negative in split algebras. It is not a square root.
 - **Errors:** `a` has the wrong length or holds NaN or infinity (`InvalidInput`); a square or a sum gets too big (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -443,8 +443,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** Nothing. The answer is written into `out`.
-- **Errors:** an input is invalid or `out` is too short (`InvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when an input is invalid or `out` is too short (`InvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -479,8 +479,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** Nothing. The answer is written into `out`.
-- **Errors:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -515,8 +515,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** Nothing. The answer is written into `out`.
-- **Errors:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -551,8 +551,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** Nothing. The answer is written into `out`.
-- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -588,8 +588,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** Nothing. The answer is written into `out`.
-- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -626,7 +626,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -663,7 +663,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -700,7 +700,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -734,8 +734,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** Nothing. The answer is written into `out`.
-- **Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -770,7 +770,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -806,7 +806,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `a` or `p` is invalid, or `out` is too short (`InvalidInput`); `ln` fails for `a`, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -841,7 +841,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -876,7 +876,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -911,7 +911,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -946,7 +946,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The answer is written into `out`.
 - **Errors:** `InvalidInput` when the input has the wrong length or holds NaN or infinity, or `out` is too short. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -977,7 +977,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1007,7 +1007,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1037,7 +1037,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers; the value is not a pole of tangent |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1067,7 +1067,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1097,7 +1097,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1127,7 +1127,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1157,7 +1157,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `x` | array ref `[value, slope]` | none | A dual number: a value and its slope. | Two finite numbers |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1218,7 +1218,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `p` | number | none | The power. | Finite |
 
 - **Result:** New array ref `[f(value), f'(value) * slope]`, two numbers, no unit.
-- **Errors:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Errors:** It fails when an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
 - **Single precision:** The dual functions use native Perl floating arithmetic (double precision). There is no `f32` mode.
 - **Example:**
 
@@ -1462,7 +1462,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The row-major `dim * dim` matrix is written into `out`.
 - **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1497,7 +1497,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** Nothing. The row-major `dim * dim` matrix is written into `out`.
 - **Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1531,7 +1531,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref of 7 numbers, no unit.
 - **Errors:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1564,7 +1564,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** A boolean: true when both are nonzero and `a b` is exactly zero.
 - **Errors:** `InvalidInput` when an input has the wrong length or holds NaN or infinity. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1625,8 +1625,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** A boolean: true when all elements commute.
-- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1656,8 +1656,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** A boolean: true when all elements associate.
-- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1687,8 +1687,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** A boolean: true when both alternative laws hold.
-- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1718,8 +1718,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** A boolean: true when the flexible law holds.
-- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1749,8 +1749,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   | `t` | scalar object, optional | none | The number type. It is the last argument. | `scalar_type('f64')` (default), `'f32'` or `'i64'` |
 
 - **Result:** A boolean: true when the norm is multiplicative.
-- **Errors:** it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Errors:** It fails when it never fails. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1781,7 +1781,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref `[rho, phi]`: the radius (no unit) and the hyperbolic angle (no unit).
 - **Errors:** `z` holds NaN or infinity (`InvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1813,7 +1813,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref `[rho cosh(phi), rho sinh(phi)]`.
 - **Errors:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`InvalidInput`); `phi` is so large that the result overflows (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1844,7 +1844,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref `[a + b, a - b]`.
 - **Errors:** `z` holds NaN or infinity (`InvalidInput`); a sum gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1875,7 +1875,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref: half the sum and half the difference.
 - **Errors:** `p` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1906,7 +1906,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref: the principal split-complex square root.
 - **Errors:** `InvalidInput` when an input is NaN or infinity. `NoValue` when `z` is outside the right sector. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1937,7 +1937,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref: the split-complex sine.
 - **Errors:** `InvalidInput` when an input is NaN or infinity. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1968,7 +1968,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref: the split-complex cosine.
 - **Errors:** `InvalidInput` when an input is NaN or infinity. `NoValue` when a step gives no finite number. The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -1999,7 +1999,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** New array ref of 4 numbers, the row-major 2 by 2 matrix `[r+m, e+h, h-e, r-m]`.
 - **Errors:** `q` holds NaN or infinity (`InvalidInput`); a sum or difference gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
@@ -2060,7 +2060,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Result:** An integer: 1 elliptic, 0 parabolic, -1 hyperbolic, from the sign of the vector norm.
 - **Errors:** `q` holds NaN or infinity (`InvalidInput`); a square or a subtraction gets too big for the type (`NoValue`). The error is an object: `NoValue` has `message`; `InvalidInput` also has `name`, the argument to correct. Correct that input and call again.
-- **Single precision:** Single precision: add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
+- **Single precision:** Add `scalar_type('f32')` as the last argument. Each step then rounds to 32 bits. Convert your inputs with `$t->from_f64($value)` first.
 - **Example:**
 
   ```perl
