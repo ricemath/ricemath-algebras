@@ -96,10 +96,38 @@ package body Algebras_Tests is
          "Float rounds a Long_Float once");
    end Test_Float;
 
+   procedure Test_Float_Helpers
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package F renames Ricemath_Algebras.Float_Types;
+      package D renames Ricemath_Algebras.Long_Float_Types;
+   begin
+      --  Given both float types, scaling and exponent use the Rust results.
+      Assert (F.Scale2 (1.5, 3) = 12.0, "Float scale2");
+      Assert (D.Scale2 (1.5, 3) = 12.0, "Long_Float scale2");
+      Assert (F.Exponent (12.0) = 3, "Float exponent");
+      Assert (D.Exponent (12.0) = 3, "Long_Float exponent");
+      Assert (F.Exponent (F.Min_Positive) = -126, "Float minimum");
+      Assert (D.Exponent (D.Min_Positive) = -1022, "Long_Float minimum");
+      Assert (F.Exponent (F.Scale2 (1.0, -149)) = -149, "Float subnormal");
+      Assert
+        (D.Exponent (D.Scale2 (1.0, -1074)) = -1074,
+         "Long_Float subnormal");
+      Assert (F.Scale2 (F.Min_Positive, 128) = 4.0, "Float prescale");
+      Assert (D.Scale2 (D.Min_Positive, 1024) = 4.0, "Long prescale");
+      Assert (F.Is_Finite (F.Max), "Float finite");
+      Assert (D.Is_Finite (D.Max), "Long_Float finite");
+      Assert (F.Abs_Value (-2.0) = 2.0, "Float abs");
+      Assert (D.Abs_Value (-2.0) = 2.0, "Long_Float abs");
+      Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53, "digits");
+   end Test_Float_Helpers;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "Error texts");
       Register_Routine (T, Test_Constants'Access, "Public constants");
