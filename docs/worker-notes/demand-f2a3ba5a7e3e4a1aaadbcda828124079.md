@@ -1,0 +1,1 @@
+- Plan: rewrite docs/perl.md as a user page; page text built by a script outside the repo; example outputs come from running perl; 20-docs.t gets a loop that runs each example block and compares the output block.
