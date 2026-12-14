@@ -25,3 +25,5 @@ Full Python gate suite: 3,345 passed and 2 skipped in 50.62 seconds, including a
 The wheel built successfully and all 11 installed-wheel checks pass. MATLAB lint checks also pass; the gate is running the remaining integration checks.
 - 2026-12-14T00:43:53Z launcher: no commit for 61 s; 1299 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 MATLAB replay checked 3,952 rows across 55 functions with zero differences. Excel type, lint, formatting and manifest checks pass; its runtime suite is in progress.
+All 25 Excel runtime checks passed and the add-in built. The gate has reached XLL cross-build and C lint checks, its last binding group.
+The gate passed every preceding binding check, then Wine could not create its runtime socket under read-only /run/user/1000. Running the unchanged gate again with XDG_RUNTIME_DIR in writable /tmp as well as the prior cache and Git fixes.
