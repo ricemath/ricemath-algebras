@@ -1,0 +1,14 @@
+with Algebras_Tests;
+
+package body Algebras_Suite is
+
+   Result : aliased AUnit.Test_Suites.Test_Suite;
+   Cases  : aliased Algebras_Tests.Test_Case;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+   begin
+      Result.Add_Test (Cases'Access);
+      return Result'Access;
+   end Suite;
+
+end Algebras_Suite;

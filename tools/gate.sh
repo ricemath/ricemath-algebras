@@ -265,12 +265,17 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if command -v go >/dev/null 2>&1; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  # Test the current module, including changes not yet committed.
+  cp -R go "$tmp/go"
   (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
     && test "$(go list -m)" = ricemath.com/algebras \
     && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
   rm -rf "$tmp"
 fi
+
+step "Ada: gate behavior tests"
+node --test ada/tests/gate.mjs
+source ada/gate.sh
 
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
