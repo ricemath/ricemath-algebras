@@ -46,7 +46,13 @@ def build() -> ModuleType:
         return sys.modules[NAME]
     if shutil.which("cargo") is None:
         pytest.skip("cargo is not installed")
-    env = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYO3_PYTHON=sys.executable)
+    # These tests import the cdylib; generating debugger symbols only slows a cold build.
+    env = dict(
+        os.environ,
+        CARGO_TARGET_DIR=str(TARGET),
+        CARGO_PROFILE_DEV_DEBUG="0",
+        PYO3_PYTHON=sys.executable,
+    )
     subprocess.run(
         ["/usr/bin/env", "cargo", "build", "--offline", "--locked", "-j2", "-q"],
         cwd=PACKAGE,
