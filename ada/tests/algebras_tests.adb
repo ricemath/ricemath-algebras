@@ -10,6 +10,8 @@ package body Algebras_Tests is
 
    use AUnit.Assertions;
 
+   function Cargo_Version return String;
+
    function Cargo_Version return String is
       --  The gate runs from the repository root.
       File : Ada.Text_IO.File_Type;
@@ -63,12 +65,11 @@ package body Algebras_Tests is
 
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Levels       : Integer;
       All_Standard : constant array (1 .. 5) of Signature :=
         [Real, Complex, Quaternion, Octonion, Sedenion];
    begin
-      Levels := Max_Levels;
-      Assert (Levels = 6 and then Max_Dim = 64, "MAX_LEVELS, MAX_DIM");
+      Assert (Integer'Image (Max_Levels) = " 6", "MAX_LEVELS");
+      Assert (Integer'Image (Max_Dim) = " 64", "MAX_DIM");
       for S of All_Standard loop
          Assert (Dim (S) = 2 ** S.Levels, "dimension");
       end loop;

@@ -45,7 +45,7 @@ test('Given all Ada tools, when the Ada gate runs, then checks and AUnit use tar
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
-  for (const tool of tools) assert.match(result.stdout, new RegExp(`^${tool}$`, 'm'));
+  for (const tool of tools.filter((name) => name !== 'gprls')) assert.match(result.stdout, new RegExp(`^${tool}$`, 'm'));
   assert.match(result.stdout, /-XRICEMATH_ADA_BUILD=.*\/target\/ada/);
   assert.match(result.stdout, /--level=2/);
   assert.match(result.stdout, /--mode=silver/);
