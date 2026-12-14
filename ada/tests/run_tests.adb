@@ -4,8 +4,8 @@ with Algebras_Suite;
 with Ada.Command_Line;
 
 procedure Run_Tests is
-   function Runner is new AUnit.Run.Test_Runner_With_Status
-     (Algebras_Suite.Suite);
+   function Runner is new
+     AUnit.Run.Test_Runner_With_Status (Algebras_Suite.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    Status   : AUnit.Status;
    use type AUnit.Status;

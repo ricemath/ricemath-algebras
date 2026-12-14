@@ -21,8 +21,7 @@ package body Algebras_Tests is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Line'Length > 11 and then Line (1 .. 11) = "version = """
-            then
+            if Line'Length > 11 and then Line (1 .. 11) = "version = """ then
                Ada.Text_IO.Close (File);
                return Line (12 .. Line'Last - 1);
             end if;
@@ -58,8 +57,9 @@ package body Algebras_Tests is
          = "invalid input levels: at most MAX_LEVELS (6)",
          "invalid input text, levels");
       Assert
-        (Display (Overflow) = "no value: the result or an intermediate "
-         & "value does not fit the scalar type",
+        (Display (Overflow)
+         = "no value: the result or an intermediate "
+           & "value does not fit the scalar type",
          "no value text");
    end Test_Error_Texts;
 
@@ -71,7 +71,7 @@ package body Algebras_Tests is
       Assert (Integer'Image (Max_Levels) = " 6", "MAX_LEVELS");
       Assert (Integer'Image (Max_Dim) = " 64", "MAX_DIM");
       for S of All_Standard loop
-         Assert (Dim (S) = 2 ** S.Levels, "dimension");
+         Assert (Dim (S) = 2**S.Levels, "dimension");
       end loop;
       Assert (Dim (Octonion) = 8, "octonion dimension");
       Assert (Dim (Dual) = 2, "dual dimension");
@@ -85,15 +85,19 @@ package body Algebras_Tests is
    procedure Test_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Ricemath_Algebras.Float_Types.From_C64 (0.5) = 0.5,
-              "Float, exact constant");
-      Assert (Ricemath_Algebras.Long_Float_Types.From_C64 (0.1) = 0.1,
-              "Long_Float, same bits");
-      Assert (Ricemath_Algebras.Float_Types.From_C64 (0.1) = Float (0.1),
-              "Float rounds a Long_Float once");
+      Assert
+        (Ricemath_Algebras.Float_Types.From_C64 (0.5) = 0.5,
+         "Float, exact constant");
+      Assert
+        (Ricemath_Algebras.Long_Float_Types.From_C64 (0.1) = 0.1,
+         "Long_Float, same bits");
+      Assert
+        (Ricemath_Algebras.Float_Types.From_C64 (0.1) = Float (0.1),
+         "Float rounds a Long_Float once");
    end Test_Float;
 
-   overriding procedure Register_Tests (T : in out Test_Case) is
+   overriding
+   procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
@@ -102,7 +106,8 @@ package body Algebras_Tests is
       Register_Routine (T, Test_Float'Access, "Float and Long_Float");
    end Register_Tests;
 
-   overriding function Name (T : Test_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Algebras");

@@ -4,7 +4,7 @@ ADA_BUILD="$PWD/target/ada"
 ADA_X="-XRICEMATH_ADA_BUILD=$ADA_BUILD"
 step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -p -q -P ada/ricemath_algebras.gpr "$ADA_X"
+  gprbuild -j2 -p -q -P ada/ricemath_algebras.gpr "$ADA_X"
 else
   echo "SKIPPED: gprbuild"
 fi
@@ -28,7 +28,7 @@ else
 fi
 step "Ada: AUnit tests (Float and Long_Float)"
 if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X" >/dev/null 2>&1; then
-  gprbuild -p -q -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X"
+  gprbuild -j2 -p -q -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X"
   "$ADA_BUILD/tests/run_tests"
 else
   echo "SKIPPED: aunit"

@@ -10,8 +10,9 @@ package Algebras_Tests is
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Float (T : in out AUnit.Test_Cases.Test_Case'Class);
 
-   overriding procedure Register_Tests (T : in out Test_Case);
-   overriding function Name (T : Test_Case)
-     return AUnit.Message_String;
+   overriding
+   procedure Register_Tests (T : in out Test_Case);
+   overriding
+   function Name (T : Test_Case) return AUnit.Message_String;
 
 end Algebras_Tests;

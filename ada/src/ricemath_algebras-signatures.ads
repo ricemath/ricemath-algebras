@@ -1,4 +1,5 @@
 --  The gammas of a Cayley-Dickson algebra, as in src/signature.rs.
+
 package Ricemath_Algebras.Signatures
   with SPARK_Mode => On
 is
@@ -12,7 +13,8 @@ is
       Levels : Level_Count;
    end record;
 
-   function Dim (S : Signature) return Positive is (2 ** S.Levels);
+   function Dim (S : Signature) return Positive
+   is (2**S.Levels);
 
    Real             : constant Signature := ([0, 0, 0, 0, 0, 0], 0);
    Complex          : constant Signature := ([-1, 0, 0, 0, 0, 0], 1);

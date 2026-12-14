@@ -1,4 +1,5 @@
 --  Root package of the Ricemath algebras library.
+
 package Ricemath_Algebras
   with SPARK_Mode => On, Pure
 is
@@ -9,7 +10,7 @@ is
    Max_Levels : constant := 6;
    --  The largest number of doublings.
 
-   Max_Dim : constant := 2 ** Max_Levels;
+   Max_Dim : constant := 2**Max_Levels;
    --  The largest dimension.
 
 end Ricemath_Algebras;
