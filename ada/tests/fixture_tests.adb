@@ -47,9 +47,9 @@ package body Fixture_Tests is
       Ada.Text_IO.Put_Line (File, "3");
       Ada.Text_IO.Close (File);
       declare
-         Unused : constant Fixture.Table := Fixture.Read (Path);
+         Unused : Fixture.Table;
       begin
-         null;
+         Unused := Fixture.Read (Path);
       exception
          when E : Fixture.Fixture_Error =>
             Seen := True;

@@ -120,7 +120,8 @@ package body Algebras_Tests is
       Assert (D.Is_Finite (D.Max), "Long_Float finite");
       Assert (F.Abs_Value (-2.0) = 2.0, "Float abs");
       Assert (D.Abs_Value (-2.0) = 2.0, "Long_Float abs");
-      Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53, "digits");
+      Assert (Integer'Image (F.Mantissa_Digits) = " 24", "Float digits");
+      Assert (Integer'Image (D.Mantissa_Digits) = " 53", "Long digits");
    end Test_Float_Helpers;
 
    overriding
