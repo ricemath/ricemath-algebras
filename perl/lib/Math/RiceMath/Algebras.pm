@@ -96,369 +96,429 @@ C<@Math::RiceMath::Algebras::EXPORT_OK> contains all names documented under L</F
 
 An optional argument is shown in square brackets. C<$t> is a scalar object from C<scalar_type>. Where supported, it is the last argument and defaults to C<scalar_type('f64')>. Supply coefficients already converted to the chosen type. See L</NUMBER TYPES AND ACCURACY>.
 
-Use a valid signature object from C<Signature()> wherever C<$sig> is required. An input element has exactly C<$sig-E<gt>dim> coefficients. A function with an output array writes into existing slots and returns no value. Extra output slots stay intact. An error can occur after some output slots have changed. Error names below refer to classes under C<Math::RiceMath::Algebras::Error>; see L</ERRORS>.
+Use a valid signature object from C<Signature()> wherever C<$sig> is required. An input element has exactly C<$sig-E<gt>dim> coefficients. Most functions with an output array write into existing slots and return no value. C<two_term_zero_divisors> returns a count. Extra output slots stay intact. An error can occur after some output slots have changed. Error names below refer to classes under C<Math::RiceMath::Algebras::Error>; see L</ERRORS>.
 
 Examples use the imports shown in each block. Add C<use strict;> and C<use warnings;> to each program.
 
 =head2 Signature
 
-Picks the algebra you work in. Every other function takes a signature as its first argument. Call: C<Signature()> gives the class name. Then C<Signature()-E<gt>QUATERNION> or C<Signature()-E<gt>new(\@gammas)>. Inputs: C<gammas>: array ref of -1, 0 or 1; One entry for each doubling. -1 gives complex-like, 1 split-like, 0 dual-like doubling. 0 to 6 entries. Returns: A signature object. Methods: C<dim>, C<levels>, C<gammas>, C<gamma($index)>, C<weight($index)>. Constants: C<REAL>, C<COMPLEX>, C<QUATERNION>, C<OCTONION>, C<SEDENION>, C<SPLIT_COMPLEX>, C<DUAL>, C<SPLIT_QUATERNION>, C<SPLIT_OCTONION>. Errors: C<InvalidInput> when a gamma is not -1, 0 or 1, or when there are more than 6 entries.
+Picks the algebra you work in. Functions on general algebra elements take a signature as their first argument. B<Call:> C<Signature()> gives the class name. Then C<Signature()-E<gt>QUATERNION> or C<Signature()-E<gt>new(\@gammas)>. B<Inputs:> C<gammas>: array ref of -1, 0 or 1; One entry for each doubling. -1 gives complex-like, 1 split-like, 0 dual-like doubling. 0 to 6 entries. B<Returns:> A signature object. Methods: C<dim>, C<levels>, C<gammas>, C<gamma($index)>, C<weight($index)>. Constants: C<REAL>, C<COMPLEX>, C<QUATERNION>, C<OCTONION>, C<SEDENION>, C<SPLIT_COMPLEX>, C<DUAL>, C<SPLIT_QUATERNION>, C<SPLIT_OCTONION>. B<Errors:> C<InvalidInput> when a gamma is not -1, 0 or 1, or when there are more than 6 entries.
 
-    use Math::RiceMath::Algebras qw(Signature); my $q = Signature()->QUATERNION; print 'dim = ', $q->dim, "\n"; my $split = Signature()->new( [ 1 ] ); print 'dim = ', $split->dim, "\n";
+    use Math::RiceMath::Algebras qw(Signature);
+    my $q = Signature()->QUATERNION; print 'dim = ', $q->dim, "\n"; my $split = Signature()->new( [ 1 ] ); print 'dim = ', $split->dim, "\n";
 
 =head2 scalar_type
 
-Picks the number type for a call: exact whole numbers, single precision or double precision. Call: C<scalar_type($kind)> Inputs: C<kind>: string; The number type. C<'i64'>, C<'f32'> or C<'f64'>. Returns: A scalar object. It has C<kind>, C<zero>, C<one>, C<from_f64>, C<to_f64>, C<is_finite> and checked arithmetic methods. Errors: C<InvalidInput> when C<kind> is not one of the three names.
+Picks the number type for a call: exact whole numbers, single precision or double precision. B<Call:> C<scalar_type($kind)> B<Inputs:> C<kind>: string; The number type. C<'i64'>, C<'f32'> or C<'f64'>. B<Returns:> A scalar object. It has C<kind>, C<zero>, C<one>, C<from_f64>, C<to_f64>, C<is_finite> and checked arithmetic methods. B<Errors:> C<InvalidInput> when C<kind> is not one of the three names.
 
-    use Math::RiceMath::Algebras qw(scalar_type); my $t = scalar_type('f32'); print $t->kind, "\n";
+    use Math::RiceMath::Algebras qw(scalar_type);
+    my $t = scalar_type('f32'); print $t->kind, "\n";
 
 =head2 invalid
 
-Builds an error object for a bad argument. Use it when you write code that wraps this library. Call: C<invalid($name, $reason)> Inputs: C<name>: string; The argument that is wrong. Any text. C<reason>: string; Why it is wrong. Any text. Returns: An C<InvalidInput> object. It does not throw until you call C<-E<gt>throw>. Errors: None. This function constructs an object.
+Builds an error object for a bad argument. Use it when you write code that wraps this library. B<Call:> C<invalid($name, $reason)> B<Inputs:> C<name>: string; The argument that is wrong. Any text. C<reason>: string; Why it is wrong. Any text. B<Returns:> An C<InvalidInput> object. It does not throw until you call C<-E<gt>throw>. B<Errors:> None. This function constructs an object.
 
-    use Math::RiceMath::Algebras qw(invalid); my $ok = eval { invalid( 'a', 'too short' )->throw; 1 }; print ref($@), ': ', $@->message, "\n";
+    use Math::RiceMath::Algebras qw(invalid);
+    my $ok = eval { invalid( 'a', 'too short' )->throw; 1 }; print ref($@), ': ', $@->message, "\n";
 
 =head2 no_value
 
-Builds an error object for a result that does not exist. Use it when you write code that wraps this library. Call: C<no_value($reason)> Inputs: C<reason>: string; Why there is no value. Any text. Returns: A C<NoValue> object. It does not throw until you call C<-E<gt>throw>. Errors: None. This function constructs an object.
+Builds an error object for a result that does not exist. Use it when you write code that wraps this library. B<Call:> C<no_value($reason)> B<Inputs:> C<reason>: string; Why there is no value. Any text. B<Returns:> A C<NoValue> object. It does not throw until you call C<-E<gt>throw>. B<Errors:> None. This function constructs an object.
 
-    use Math::RiceMath::Algebras qw(no_value); my $ok = eval { no_value('overflow')->throw; 1 }; print ref($@), ': ', $@->message, "\n";
+    use Math::RiceMath::Algebras qw(no_value);
+    my $ok = eval { no_value('overflow')->throw; 1 }; print ref($@), ': ', $@->message, "\n";
 
 =head2 fit
 
-Turns a missing value into a C<NoValue> error and passes any other value through. Call: C<fit($value)> Inputs: C<value>: number or C<undef>; A value that may be missing. Any. Returns: The same value. Errors: C<NoValue> when C<value> is C<undef>.
+Turns a missing value into a C<NoValue> error and passes any other value through. B<Call:> C<fit($value)> B<Inputs:> C<value>: number or C<undef>; A value that may be missing. Any. B<Returns:> The same value. B<Errors:> C<NoValue> when C<value> is C<undef>.
 
-    use Math::RiceMath::Algebras qw(fit); print fit(3.5), "\n"; my $ok = eval { fit(undef); 1 }; print ref($@), "\n";
+    use Math::RiceMath::Algebras qw(fit);
+    print fit(3.5), "\n"; my $ok = eval { fit(undef); 1 }; print ref($@), "\n";
 
 =head2 basis_product
 
-Tells you what you get when you multiply two basic building blocks of an algebra. Call: C<basis_product($sig, $i, $j)> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<i>: integer; Index of the first basis block. 0 to C<dim - 1>. C<j>: integer; Index of the second basis block. 0 to C<dim - 1>. Returns: Array ref C<[sign, index]>. The sign is 1, -1 or 0. Errors: C<i> or C<j> is outside its range (C<InvalidInput>).
+Tells you what you get when you multiply two basic building blocks of an algebra. B<Call:> C<basis_product($sig, $i, $j)> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<i>: integer; Index of the first basis block. 0 to C<dim - 1>. C<j>: integer; Index of the second basis block. 0 to C<dim - 1>. B<Returns:> Array ref C<[sign, index]>. The sign is 1, -1 or 0. B<Errors:> C<i> or C<j> is outside its range (C<InvalidInput>).
 
-    use Math::RiceMath::Algebras qw(Signature basis_product); my $q = Signature()->QUATERNION; my $r = basis_product( $q, 1, 2 ); print "sign = $r->[0], index = $r->[1]\n";
+    use Math::RiceMath::Algebras qw(Signature basis_product);
+    my $q = Signature()->QUATERNION; my $r = basis_product( $q, 1, 2 ); print "sign = $r->[0], index = $r->[1]\n";
 
 =head2 mul
 
-Multiplies two elements of the same algebra. Call: C<mul($sig, \@a, \@b, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The answer is written into C<out>. Errors: An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a number gets too big for the type, or a step gives no finite number (C<NoValue>).
+Multiplies two elements of the same algebra. B<Call:> C<mul($sig, \@a, \@b, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a number gets too big for the type, or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature mul); my $q = Signature()->QUATERNION; my @out = (0) x 4; mul( $q, [ 0, 1, 0, 0 ], [ 0, 0, 1, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature mul);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; mul( $q, [ 0, 1, 0, 0 ], [ 0, 0, 1, 0 ], \@out ); print "@out\n";
 
 =head2 conj
 
-Flips the sign of every part of an element except its real part. Call: C<conj($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The answer is written into C<out>. Errors: C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); an C<i64> part is the smallest C<i64> and cannot change sign (C<NoValue>).
+Flips the sign of every part of an element except its real part. B<Call:> C<conj($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); an C<i64> part is the smallest C<i64> and cannot change sign (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature conj); my $q = Signature()->QUATERNION; my @out = (0) x 4; conj( $q, [ 1, 2, 3, 4 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature conj);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; conj( $q, [ 1, 2, 3, 4 ], \@out ); print "@out\n";
 
 =head2 norm
 
-Tells you the squared size of an element. It is the number that you divide by when you invert an element. Call: C<norm($sig, \@a [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: One number: the quadratic norm C<a * conj(a)>, real part. It can be zero or negative in split algebras. It is not a square root. Errors: C<a> has the wrong length or holds NaN or infinity (C<InvalidInput>); a square or a sum gets too big (C<NoValue>).
+Tells you the squared size of an element. It is the number that you divide by when you invert an element. B<Call:> C<norm($sig, \@a [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> One number: the quadratic norm C<a * conj(a)>, real part. It can be zero or negative in split algebras. It is not a square root. B<Errors:> C<a> has the wrong length or holds NaN or infinity (C<InvalidInput>); a square or a sum gets too big (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature norm); my $q = Signature()->QUATERNION; print norm( $q, [ 1, 2, 3, 4 ] ), "\n";
+    use Math::RiceMath::Algebras qw(Signature norm);
+    my $q = Signature()->QUATERNION; print norm( $q, [ 1, 2, 3, 4 ] ), "\n";
 
 =head2 inverse
 
-Tells you the element that undoes C<a>, the same as 1 divided by C<a>. Call: C<inverse($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: An input is invalid or C<out> is too short (C<InvalidInput>); C<a> is zero, its norm is zero, or a step gives no finite number (C<NoValue>).
+Tells you the element that undoes C<a>, the same as 1 divided by C<a>. B<Call:> C<inverse($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> An input is invalid or C<out> is too short (C<InvalidInput>); C<a> is zero, its norm is zero, or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature inverse); my $q = Signature()->QUATERNION; my @out = (0) x 4; inverse( $q, [ 0, 0, 0, 2 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature inverse);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; inverse( $q, [ 0, 0, 0, 2 ], \@out ); print "@out\n";
 
 =head2 div_right
 
-Divides C<a> by C<b> when C<b> stands on the right. Call: C<div_right($sig, \@a, \@b, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; The divisor. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: An input is invalid or C<out> is too short (C<InvalidInput>); C<b> has no inverse or a step gives no finite number (C<NoValue>).
+Divides C<a> by C<b> when C<b> stands on the right. B<Call:> C<div_right($sig, \@a, \@b, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; The divisor. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> An input is invalid or C<out> is too short (C<InvalidInput>); C<b> has no inverse or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature div_right); my $q = Signature()->QUATERNION; my @out = (0) x 4; div_right( $q, [ 1, 2, 3, 4 ], [ 2, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature div_right);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; div_right( $q, [ 1, 2, 3, 4 ], [ 2, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 div_left
 
-Divides C<a> by C<b> when C<b> stands on the left. Call: C<div_left($sig, \@a, \@b, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; The divisor. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: An input is invalid or C<out> is too short (C<InvalidInput>); C<b> has no inverse or a step gives no finite number (C<NoValue>).
+Divides C<a> by C<b> when C<b> stands on the left. B<Call:> C<div_left($sig, \@a, \@b, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; The divisor. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> An input is invalid or C<out> is too short (C<InvalidInput>); C<b> has no inverse or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature div_left); my $q = Signature()->QUATERNION; my @out = (0) x 4; div_left( $q, [ 1, 2, 3, 4 ], [ 2, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature div_left);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; div_left( $q, [ 1, 2, 3, 4 ], [ 2, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 commutator
 
-Tells you how much the order of two elements changes their product. The answer is zero when order does not matter. Call: C<commutator($sig, \@a, \@b, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The answer is written into C<out>. Errors: An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a number gets too big for the type, or a step gives no finite number (C<NoValue>).
+Tells you how much the order of two elements changes their product. The answer is zero when order does not matter. B<Call:> C<commutator($sig, \@a, \@b, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a number gets too big for the type, or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature commutator); my $q = Signature()->QUATERNION; my @out = (0) x 4; commutator( $q, [ 0, 1, 0, 0 ], [ 0, 0, 1, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature commutator);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; commutator( $q, [ 0, 1, 0, 0 ], [ 0, 0, 1, 0 ], \@out ); print "@out\n";
 
 =head2 associator
 
-Tells you how much the grouping of three elements changes their product. The answer is zero when grouping does not matter. Call: C<associator($sig, \@a, \@b, \@c, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<c>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The answer is written into C<out>. Errors: An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a number gets too big for the type, or a step gives no finite number (C<NoValue>).
+Tells you how much the grouping of three elements changes their product. The answer is zero when grouping does not matter. B<Call:> C<associator($sig, \@a, \@b, \@c, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<c>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a number gets too big for the type, or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature associator); my $o = Signature()->OCTONION; my @out = (0) x 8; associator( $o, [ 0, 1, 0, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 0, 0, 0, 0, 0 ], [ 0, 0, 0, 0, 1, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature associator);
+    my $o = Signature()->OCTONION; my @out = (0) x 8; associator( $o, [ 0, 1, 0, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 0, 0, 0, 0, 0 ], [ 0, 0, 0, 0, 1, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 moufang_left
 
-Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions. Call: C<moufang_left($sig, \@x, \@y, \@z, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<x>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<y>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<z>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The answer is written into C<out>. Errors: C<InvalidInput> when an input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
+Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions. B<Call:> C<moufang_left($sig, \@x, \@y, \@z, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<x>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<y>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<z>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<InvalidInput> when an input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature moufang_left); my $o = Signature()->OCTONION; my @out = (0) x 8; moufang_left( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature moufang_left);
+    my $o = Signature()->OCTONION; my @out = (0) x 8; moufang_left( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 moufang_right
 
-Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions. Call: C<moufang_right($sig, \@x, \@y, \@z, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<x>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<y>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<z>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The answer is written into C<out>. Errors: C<InvalidInput> when an input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
+Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions. B<Call:> C<moufang_right($sig, \@x, \@y, \@z, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<x>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<y>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<z>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<InvalidInput> when an input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature moufang_right); my $o = Signature()->OCTONION; my @out = (0) x 8; moufang_right( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature moufang_right);
+    my $o = Signature()->OCTONION; my @out = (0) x 8; moufang_right( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 moufang_middle
 
-Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions. Call: C<moufang_middle($sig, \@x, \@y, \@z, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<x>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<y>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<z>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The answer is written into C<out>. Errors: C<InvalidInput> when an input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
+Measures how far three elements are from a Moufang identity. The result is the zero element in an alternative algebra, such as the octonions. B<Call:> C<moufang_middle($sig, \@x, \@y, \@z, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<x>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<y>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<z>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<InvalidInput> when an input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature moufang_middle); my $o = Signature()->OCTONION; my @out = (0) x 8; moufang_middle( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature moufang_middle);
+    my $o = Signature()->OCTONION; my @out = (0) x 8; moufang_middle( $o, [ 1, 2, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 3, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 1, 0, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 exp
 
-Gives C<e> raised to an element. Call: C<exp($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a step gives no finite number (C<NoValue>).
+Gives C<e> raised to an element. B<Call:> C<exp($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> An input has the wrong length, or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature exp); my $q = Signature()->QUATERNION; my @out = (0) x 4; exp( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature exp);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; exp( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 ln
 
-Gives the natural logarithm of an element, the opposite of C<exp>. Call: C<ln($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Logarithm domain: zero and negative real elements are excluded. A hyperbolic vector needs a real part larger than its size. A null vector needs a positive real part. Returns: Nothing. The answer is written into C<out>. Errors: C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); C<a> is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (C<NoValue>).
+Gives the natural logarithm of an element, the opposite of C<exp>. B<Call:> C<ln($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Logarithm domain: zero and negative real elements are excluded. A hyperbolic vector needs a real part larger than its size. A null vector needs a positive real part. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); C<a> is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature ln); my $q = Signature()->QUATERNION; my @out = (0) x 4; ln( $q, [ 2, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature ln);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; ln( $q, [ 2, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 powf
 
-Raises an element to a real power, such as 0.5 for a square root. Call: C<powf($sig, \@a, $p, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<p>: number; The power. Finite. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Logarithm domain: zero and negative real elements are excluded. A hyperbolic vector needs a real part larger than its size. A null vector needs a positive real part. This also applies when C<p = 0>. Returns: Nothing. The answer is written into C<out>. Errors: C<a> or C<p> is invalid, or C<out> is too short (C<InvalidInput>); C<ln> fails for C<a>, or a step gives no finite number (C<NoValue>).
+Raises an element to a real power, such as 0.5 for a square root. B<Call:> C<powf($sig, \@a, $p, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<p>: number; The power. Finite. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Logarithm domain: zero and negative real elements are excluded. A hyperbolic vector needs a real part larger than its size. A null vector needs a positive real part. This also applies when C<p = 0>. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<a> or C<p> is invalid, or C<out> is too short (C<InvalidInput>); C<ln> fails for C<a>, or a step gives no finite number (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature powf); my $q = Signature()->QUATERNION; my @out = (0) x 4; powf( $q, [ 4, 0, 0, 0 ], 0.5, \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature powf);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; powf( $q, [ 4, 0, 0, 0 ], 0.5, \@out ); print "@out\n";
 
 =head2 sin
 
-Gives the sine of an element, as a power series in the element. For a real element it equals the usual sine. Call: C<sin($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
+Gives the sine of an element, as a power series in the element. For a real element it equals the usual sine. B<Call:> C<sin($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature sin); my $q = Signature()->QUATERNION; my @out = (0) x 4; sin( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature sin);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; sin( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 cos
 
-Gives the cosine of an element, as a power series in the element. For a real element it equals the usual cosine. Call: C<cos($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
+Gives the cosine of an element, as a power series in the element. For a real element it equals the usual cosine. B<Call:> C<cos($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature cos); my $q = Signature()->QUATERNION; my @out = (0) x 4; cos( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature cos);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; cos( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 sinh
 
-Gives the hyperbolic sine of an element, as a power series in the element. For a real element it equals the usual hyperbolic sine. Call: C<sinh($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
+Gives the hyperbolic sine of an element, as a power series in the element. For a real element it equals the usual hyperbolic sine. B<Call:> C<sinh($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature sinh); my $q = Signature()->QUATERNION; my @out = (0) x 4; sinh( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature sinh);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; sinh( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 cosh
 
-Gives the hyperbolic cosine of an element, as a power series in the element. For a real element it equals the usual hyperbolic cosine. Call: C<cosh($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: Nothing. The answer is written into C<out>. Errors: C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
+Gives the hyperbolic cosine of an element, as a power series in the element. For a real element it equals the usual hyperbolic cosine. B<Call:> C<cosh($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the answer. The function writes into it. At least C<$sig-E<gt>dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> Nothing. The answer is written into C<out>. B<Errors:> C<InvalidInput> when the input has the wrong length or holds NaN or infinity, or C<out> is too short. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature cosh); my $q = Signature()->QUATERNION; my @out = (0) x 4; cosh( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature cosh);
+    my $q = Signature()->QUATERNION; my @out = (0) x 4; cosh( $q, [ 1, 0, 0, 0 ], \@out ); print "@out\n";
 
 =head2 dual_sin
 
-Gives the sine of a number and its slope. Use it when you need the sine and its derivative in one call. Call: C<dual_sin(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the sine of a number and its slope. Use it when you need the sine and its derivative in one call. B<Call:> C<dual_sin(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_sin); my $r = dual_sin( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_sin);
+    my $r = dual_sin( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_cos
 
-Gives the cosine of a number and its slope. Call: C<dual_cos(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the cosine of a number and its slope. B<Call:> C<dual_cos(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_cos); my $r = dual_cos( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_cos);
+    my $r = dual_cos( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_tan
 
-Gives the tangent of a number and its slope. Call: C<dual_tan(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; the value is not a pole of tangent. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the tangent of a number and its slope. B<Call:> C<dual_tan(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; the value is not a pole of tangent. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_tan); my $r = dual_tan( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_tan);
+    my $r = dual_tan( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_sinh
 
-Gives the hyperbolic sine of a number and its slope. Call: C<dual_sinh(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the hyperbolic sine of a number and its slope. B<Call:> C<dual_sinh(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_sinh); my $r = dual_sinh( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_sinh);
+    my $r = dual_sinh( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_cosh
 
-Gives the hyperbolic cosine of a number and its slope. Call: C<dual_cosh(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the hyperbolic cosine of a number and its slope. B<Call:> C<dual_cosh(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_cosh); my $r = dual_cosh( [ 1, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_cosh);
+    my $r = dual_cosh( [ 1, 1 ] ); print "@{$r}\n";
 
 =head2 dual_tanh
 
-Gives the hyperbolic tangent of a number and its slope. Call: C<dual_tanh(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the hyperbolic tangent of a number and its slope. B<Call:> C<dual_tanh(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_tanh); my $r = dual_tanh( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_tanh);
+    my $r = dual_tanh( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_atan
 
-Gives the angle whose tangent is the number, and its slope. Call: C<dual_atan(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the angle whose tangent is the number, and its slope. B<Call:> C<dual_atan(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_atan); my $r = dual_atan( [ 1, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_atan);
+    my $r = dual_atan( [ 1, 1 ] ); print "@{$r}\n";
 
 =head2 dual_sqrt
 
-Gives the square root of a number and its slope. Use it for a positive value only. Call: C<dual_sqrt(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > 0. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the square root of a number and its slope. Use it for a positive value only. B<Call:> C<dual_sqrt(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > 0. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_sqrt); my $r = dual_sqrt( [ 4, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_sqrt);
+    my $r = dual_sqrt( [ 4, 1 ] ); print "@{$r}\n";
 
 =head2 dual_powf
 
-Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number. Call: C<dual_powf(\@x, $p)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > 0. C<p>: number; The power. Finite. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient or exponent. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number. B<Call:> C<dual_powf(\@x, $p)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > 0. C<p>: number; The power. Finite. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient or exponent. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_powf); my $r = dual_powf( [ 2, 1 ], 3 ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_powf);
+    my $r = dual_powf( [ 2, 1 ], 3 ); print "@{$r}\n";
 
 =head2 dual_asin
 
-Gives the arcsine of a number and its slope. Use it when you need the value and its derivative in one call. Call: C<dual_asin(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; abs(value) < 1. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the arcsine of a number and its slope. Use it when you need the value and its derivative in one call. B<Call:> C<dual_asin(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; abs(value) < 1. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_asin); my $r = dual_asin( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_asin);
+    my $r = dual_asin( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_acos
 
-Gives the arccosine of a number and its slope. Use it when you need the value and its derivative in one call. Call: C<dual_acos(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; abs(value) < 1. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the arccosine of a number and its slope. Use it when you need the value and its derivative in one call. B<Call:> C<dual_acos(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; abs(value) < 1. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_acos); my $r = dual_acos( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_acos);
+    my $r = dual_acos( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_asinh
 
-Gives the inverse hyperbolic sine of a number and its slope. Use it when you need the value and its derivative in one call. Call: C<dual_asinh(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the inverse hyperbolic sine of a number and its slope. Use it when you need the value and its derivative in one call. B<Call:> C<dual_asinh(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_asinh); my $r = dual_asinh( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_asinh);
+    my $r = dual_asinh( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_acosh
 
-Gives the inverse hyperbolic cosine of a number and its slope. Use it when you need the value and its derivative in one call. Call: C<dual_acosh(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > 1. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the inverse hyperbolic cosine of a number and its slope. Use it when you need the value and its derivative in one call. B<Call:> C<dual_acosh(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > 1. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_acosh); my $r = dual_acosh( [ 2, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_acosh);
+    my $r = dual_acosh( [ 2, 1 ] ); print "@{$r}\n";
 
 =head2 dual_atanh
 
-Gives the inverse hyperbolic tangent of a number and its slope. Use it when you need the value and its derivative in one call. Call: C<dual_atanh(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; abs(value) < 1. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the inverse hyperbolic tangent of a number and its slope. Use it when you need the value and its derivative in one call. B<Call:> C<dual_atanh(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; abs(value) < 1. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_atanh); my $r = dual_atanh( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_atanh);
+    my $r = dual_atanh( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_exp_m1
 
-Gives the exp(x) - 1 of a number and its slope. Use it when you need the value and its derivative in one call. Call: C<dual_exp_m1(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the exp(x) - 1 of a number and its slope. Use it when you need the value and its derivative in one call. B<Call:> C<dual_exp_m1(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_exp_m1); my $r = dual_exp_m1( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_exp_m1);
+    my $r = dual_exp_m1( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 dual_ln_1p
 
-Gives the ln(1 + x) of a number and its slope. Use it when you need the value and its derivative in one call. Call: C<dual_ln_1p(\@x)> Inputs: C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > -1. Returns: New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. Errors: C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
+Gives the ln(1 + x) of a number and its slope. Use it when you need the value and its derivative in one call. B<Call:> C<dual_ln_1p(\@x)> B<Inputs:> C<x>: array ref C<[value, slope]>; A dual number: a value and its slope. Two finite numbers; value > -1. B<Returns:> New array ref C<[f(value), f'(value) * slope]>, two numbers, no unit. B<Errors:> C<InvalidInput> for a wrong length or a NaN or infinite coefficient. C<NoValue> outside the real domain or when a step or result is not finite. The domain applies even when the slope is zero.
 
-    use Math::RiceMath::Algebras qw(dual_ln_1p); my $r = dual_ln_1p( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(dual_ln_1p);
+    my $r = dual_ln_1p( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 left_mul_matrix
 
-Gives the matrix that multiplies by C<a> on the left. Call: C<left_mul_matrix($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the matrix. At least C<dim * dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The row-major C<dim * dim> matrix is written into C<out>. Errors: C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); a number gets too big for the type (C<NoValue>).
+Gives the matrix that multiplies by C<a> on the left. B<Call:> C<left_mul_matrix($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the matrix. At least C<dim * dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The row-major C<dim * dim> matrix is written into C<out>. B<Errors:> C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); a number gets too big for the type (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature left_mul_matrix); my $q = Signature()->QUATERNION; my @out = (0) x 16; left_mul_matrix( $q, [ 0, 1, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature left_mul_matrix);
+    my $q = Signature()->QUATERNION; my @out = (0) x 16; left_mul_matrix( $q, [ 0, 1, 0, 0 ], \@out ); print "@out\n";
 
 =head2 right_mul_matrix
 
-Gives the matrix that multiplies by C<a> on the right. Call: C<right_mul_matrix($sig, \@a, \@out [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the matrix. At least C<dim * dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: Nothing. The row-major C<dim * dim> matrix is written into C<out>. Errors: C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); a number gets too big for the type (C<NoValue>).
+Gives the matrix that multiplies by C<a> on the right. B<Call:> C<right_mul_matrix($sig, \@a, \@out [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<out>: array ref; Room for the matrix. At least C<dim * dim> slots. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> Nothing. The row-major C<dim * dim> matrix is written into C<out>. B<Errors:> C<a> has the wrong length or holds NaN or infinity, or C<out> is too short (C<InvalidInput>); a number gets too big for the type (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(Signature right_mul_matrix); my $q = Signature()->QUATERNION; my @out = (0) x 16; right_mul_matrix( $q, [ 0, 1, 0, 0 ], \@out ); print "@out\n";
+    use Math::RiceMath::Algebras qw(Signature right_mul_matrix);
+    my $q = Signature()->QUATERNION; my @out = (0) x 16; right_mul_matrix( $q, [ 0, 1, 0, 0 ], \@out ); print "@out\n";
 
 =head2 cross7
 
-Gives a vector at a right angle to two vectors in seven dimensions. Call: C<cross7($u, $v [, $t])> Inputs: C<u>: array ref of numbers; First vector. Exactly 7 finite numbers. C<v>: array ref of numbers; Second vector. Exactly 7 finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: New array ref of 7 numbers, no unit. Errors: C<InvalidInput> for wrong lengths or nonfinite coefficients. C<NoValue> for overflow in a product or sum.
+Gives a vector at a right angle to two vectors in seven dimensions. B<Call:> C<cross7($u, $v [, $t])> B<Inputs:> C<u>: array ref of numbers; First vector. Exactly 7 finite numbers. C<v>: array ref of numbers; Second vector. Exactly 7 finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> New array ref of 7 numbers, no unit. B<Errors:> C<InvalidInput> for wrong lengths or nonfinite coefficients. C<NoValue> for overflow in a product or sum.
 
-    use Math::RiceMath::Algebras qw(cross7); my $r = cross7( [ 1, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 0, 0, 0, 0, 0 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(cross7);
+    my $r = cross7( [ 1, 0, 0, 0, 0, 0, 0 ], [ 0, 1, 0, 0, 0, 0, 0 ] ); print "@{$r}\n";
 
 =head2 is_zero_divisor_pair
 
-Tells you whether two nonzero elements multiply to exactly zero. Call: C<is_zero_divisor_pair($sig, \@a, \@b [, $t])> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: A boolean: true when both are nonzero and C<a b> is exactly zero. Errors: C<InvalidInput> when an input has the wrong length or holds NaN or infinity. C<NoValue> when a step gives no finite number.
+Tells you whether two nonzero elements multiply to exactly zero. B<Call:> C<is_zero_divisor_pair($sig, \@a, \@b [, $t])> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<a>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<b>: array ref of numbers; An element of the algebra. Exactly C<$sig-E<gt>dim> finite numbers, real coefficient first. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> A boolean: true when both are nonzero and C<a b> is exactly zero. B<Errors:> C<InvalidInput> when an input has the wrong length or holds NaN or infinity. C<NoValue> when a step gives no finite number.
 
-    use Math::RiceMath::Algebras qw(Signature is_zero_divisor_pair); my $s = Signature()->SPLIT_COMPLEX; print is_zero_divisor_pair( $s, [ 1, 1 ], [ 1, -1 ] ) ? 'yes' : 'no', "\n";
+    use Math::RiceMath::Algebras qw(Signature is_zero_divisor_pair);
+    my $s = Signature()->SPLIT_COMPLEX; print is_zero_divisor_pair( $s, [ 1, 1 ], [ 1, -1 ] ) ? 'yes' : 'no', "\n";
 
 =head2 two_term_zero_divisors
 
-Lists pairs of two-term elements that multiply to zero in an algebra such as the sedenions. Call: C<two_term_zero_divisors($sig, \@out)> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<out>: array ref; Room for entries of 6 numbers C<[i, j, s, k, l, t]>. Any size; extra entries are counted but not stored. Returns: The total count of pairs. The entries that fit are written into C<out>. Each entry C<[i,j,s,k,l,t]> describes C<(e_i + s e_j)(e_k + t e_l) = 0>. Indices satisfy C<i E<lt> j> and C<k E<lt> l>. Signs are 1 or -1. The search follows i, j, s, k, l, t order. An empty output still gives the full count. Unused slots stay intact. Errors: No arithmetic errors for a valid signature and output array reference.
+Lists pairs of two-term elements that multiply to zero in an algebra such as the sedenions. B<Call:> C<two_term_zero_divisors($sig, \@out)> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. C<out>: array ref; Room for entries of 6 numbers C<[i, j, s, k, l, t]>. Any size; extra entries are counted but not stored. B<Returns:> The total count of pairs. The entries that fit are written into C<out>. Each entry C<[i,j,s,k,l,t]> describes C<(e_i + s e_j)(e_k + t e_l) = 0>. Indices satisfy C<i E<lt> j> and C<k E<lt> l>. Signs are 1 or -1. The search follows i, j, s, k, l, t order. An empty output still gives the full count. Unused slots stay intact. B<Errors:> No arithmetic errors for a valid signature and output array reference.
 
-    use Math::RiceMath::Algebras qw(Signature two_term_zero_divisors); my $s = Signature()->SEDENION; my @out = (0) x 12; print two_term_zero_divisors( $s, \@out ), "\n";
+    use Math::RiceMath::Algebras qw(Signature two_term_zero_divisors);
+    my $s = Signature()->SEDENION; my @out = (0) x 12; print two_term_zero_divisors( $s, \@out ), "\n";
 
 =head2 is_commutative
 
-Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not. Call: C<is_commutative($sig)> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. Returns: A boolean: true when all elements commute. Errors: None for a valid signature. The test uses exact basis signs and takes no scalar type.
+Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not. B<Call:> C<is_commutative($sig)> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. B<Returns:> A boolean: true when all elements commute. B<Errors:> None for a valid signature. The test uses exact basis signs and takes no scalar type.
 
-    use Math::RiceMath::Algebras qw(Signature is_commutative); my $q = Signature()->QUATERNION; print is_commutative( $q ) ? 'yes' : 'no', "\n";
+    use Math::RiceMath::Algebras qw(Signature is_commutative);
+    my $q = Signature()->QUATERNION; print is_commutative( $q ) ? 'yes' : 'no', "\n";
 
 =head2 is_associative
 
-Tells you if the grouping of a product never matters in this algebra. The quaternions pass; the octonions do not. Call: C<is_associative($sig)> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. Returns: A boolean: true when all elements associate. Errors: None for a valid signature. The test uses exact basis signs and takes no scalar type.
+Tells you if the grouping of a product never matters in this algebra. The quaternions pass; the octonions do not. B<Call:> C<is_associative($sig)> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. B<Returns:> A boolean: true when all elements associate. B<Errors:> None for a valid signature. The test uses exact basis signs and takes no scalar type.
 
-    use Math::RiceMath::Algebras qw(Signature is_associative); my $q = Signature()->QUATERNION; print is_associative( $q ) ? 'yes' : 'no', "\n";
+    use Math::RiceMath::Algebras qw(Signature is_associative);
+    my $q = Signature()->QUATERNION; print is_associative( $q ) ? 'yes' : 'no', "\n";
 
 =head2 is_alternative
 
-Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not. Call: C<is_alternative($sig)> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. Returns: A boolean: true when both alternative laws hold. Errors: None for a valid signature. The test uses exact basis signs and takes no scalar type.
+Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not. B<Call:> C<is_alternative($sig)> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. B<Returns:> A boolean: true when both alternative laws hold. B<Errors:> None for a valid signature. The test uses exact basis signs and takes no scalar type.
 
-    use Math::RiceMath::Algebras qw(Signature is_alternative); my $q = Signature()->QUATERNION; print is_alternative( $q ) ? 'yes' : 'no', "\n";
+    use Math::RiceMath::Algebras qw(Signature is_alternative);
+    my $q = Signature()->QUATERNION; print is_alternative( $q ) ? 'yes' : 'no', "\n";
 
 =head2 is_flexible
 
-Tells you if C<(a*b)*a> equals C<a*(b*a)> in this algebra. Call: C<is_flexible($sig)> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. Returns: A boolean: true when the flexible law holds. Errors: None for a valid signature. The test uses exact basis signs and takes no scalar type.
+Tells you if C<(a*b)*a> equals C<a*(b*a)> in this algebra. B<Call:> C<is_flexible($sig)> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. B<Returns:> A boolean: true when the flexible law holds. B<Errors:> None for a valid signature. The test uses exact basis signs and takes no scalar type.
 
-    use Math::RiceMath::Algebras qw(Signature is_flexible); my $q = Signature()->QUATERNION; print is_flexible( $q ) ? 'yes' : 'no', "\n";
+    use Math::RiceMath::Algebras qw(Signature is_flexible);
+    my $q = Signature()->QUATERNION; print is_flexible( $q ) ? 'yes' : 'no', "\n";
 
 =head2 is_composition
 
-Tells you if the size of a product always equals the product of the sizes in this algebra. Call: C<is_composition($sig)> Inputs: C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. Returns: A boolean: true when the norm is multiplicative. Errors: None for a valid signature. The test uses exact basis signs and takes no scalar type.
+Tells you if the size of a product always equals the product of the sizes in this algebra. B<Call:> C<is_composition($sig)> B<Inputs:> C<sig>: Signature object; The algebra. From C<Signature()>; C<dim> is 1 to 64. B<Returns:> A boolean: true when the norm is multiplicative. B<Errors:> None for a valid signature. The test uses exact basis signs and takes no scalar type.
 
-    use Math::RiceMath::Algebras qw(Signature is_composition); my $s = Signature()->SEDENION; print is_composition( $s ) ? 'yes' : 'no', "\n";
+    use Math::RiceMath::Algebras qw(Signature is_composition);
+    my $s = Signature()->SEDENION; print is_composition( $s ) ? 'yes' : 'no', "\n";
 
 =head2 split_polar
 
-Turns a split-complex number into a radius and a boost size (rapidity). Call: C<split_polar(\@z [, $t])> Inputs: C<z>: array ref of numbers; A split-complex number C<[x, y]>. Two finite numbers with C<x E<gt> abs(y)>. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: New array ref C<[rho, phi]>: the radius (no unit) and the hyperbolic angle (no unit). Errors: C<z> holds NaN or infinity (C<InvalidInput>); C<z0 E<lt>= |z1|>, or a step gives no finite number (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
+Turns a split-complex number into a radius and a boost size (rapidity). B<Call:> C<split_polar(\@z [, $t])> B<Inputs:> C<z>: array ref of numbers; A split-complex number C<[x, y]>. Two finite numbers with C<x E<gt> abs(y)>. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> New array ref C<[rho, phi]>: the radius (no unit) and the hyperbolic angle (no unit). B<Errors:> C<z> holds NaN or infinity (C<InvalidInput>); C<z0 E<lt>= |z1|>, or a step gives no finite number (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(split_polar); my $r = split_polar( [ 5, 3 ] ); printf "%.6f %.6f\n", @{$r};
+    use Math::RiceMath::Algebras qw(split_polar);
+    my $r = split_polar( [ 5, 3 ] ); printf "%.6f %.6f\n", @{$r};
 
 =head2 split_from_polar
 
-Builds a split-complex number from a radius and a rapidity. It is the reverse of C<split_polar>. Call: C<split_from_polar($rho, $phi [, $t])> Inputs: C<rho>: number; The radius. At least 0. C<phi>: number; The hyperbolic angle. Finite. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: New array ref C<[rho cosh(phi), rho sinh(phi)]>. Errors: C<rho> is negative, or C<rho> or C<phi> is NaN or infinity (C<InvalidInput>); C<phi> is so large that the result overflows (C<NoValue>).
+Builds a split-complex number from a radius and a rapidity. It is the reverse of C<split_polar>. B<Call:> C<split_from_polar($rho, $phi [, $t])> B<Inputs:> C<rho>: number; The radius. At least 0. C<phi>: number; The hyperbolic angle. Finite. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> New array ref C<[rho cosh(phi), rho sinh(phi)]>. B<Errors:> C<rho> is negative, or C<rho> or C<phi> is NaN or infinity (C<InvalidInput>); C<phi> is so large that the result overflows (C<NoValue>).
 
-    use Math::RiceMath::Algebras qw(split_from_polar); my $r = split_from_polar( 4, 0.693147 ); printf "%.4f %.4f\n", @{$r};
+    use Math::RiceMath::Algebras qw(split_from_polar);
+    my $r = split_from_polar( 4, 0.693147 ); printf "%.4f %.4f\n", @{$r};
 
 =head2 to_null_basis
 
-Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers. Call: C<to_null_basis(\@z [, $t])> Inputs: C<z>: array ref of numbers; A split-complex number C<[a, b]>. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: New array ref C<[a + b, a - b]>. Errors: C<z> holds NaN or infinity (C<InvalidInput>); a sum gets too big for the type (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
+Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers. B<Call:> C<to_null_basis(\@z [, $t])> B<Inputs:> C<z>: array ref of numbers; A split-complex number C<[a, b]>. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> New array ref C<[a + b, a - b]>. B<Errors:> C<z> holds NaN or infinity (C<InvalidInput>); a sum gets too big for the type (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(to_null_basis); my $r = to_null_basis( [ 3, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(to_null_basis);
+    my $r = to_null_basis( [ 3, 1 ] ); print "@{$r}\n";
 
 =head2 from_null_basis
 
-Turns the two light-like parts back into the usual two parts. It is the reverse of C<to_null_basis>. Call: C<from_null_basis(\@p [, $t])> Inputs: C<p>: array ref of numbers; The two null coordinates. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: New array ref: half the sum and half the difference. Errors: C<p> holds NaN or infinity (C<InvalidInput>); a step gives no finite number (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
+Turns the two light-like parts back into the usual two parts. It is the reverse of C<to_null_basis>. B<Call:> C<from_null_basis(\@p [, $t])> B<Inputs:> C<p>: array ref of numbers; The two null coordinates. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> New array ref: half the sum and half the difference. B<Errors:> C<p> holds NaN or infinity (C<InvalidInput>); a step gives no finite number (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(from_null_basis); my $r = from_null_basis( [ 4, 2 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(from_null_basis);
+    my $r = from_null_basis( [ 4, 2 ] ); print "@{$r}\n";
 
 =head2 split_sqrt
 
-Gives the principal square root of a split-complex number in the right sector. Call: C<split_sqrt(\@z [, $t])> Inputs: C<z>: array ref of numbers; A split-complex number C<[x, y]>. Two finite numbers with C<x E<gt>= abs(y)>. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: New array ref: the principal split-complex square root. Errors: C<InvalidInput> when an input is NaN or infinity. C<NoValue> when C<z> is outside the right sector. A wrong coefficient count throws C<InvalidInput>. A nonfinite step throws C<NoValue>.
+Gives the principal square root of a split-complex number in the right sector. B<Call:> C<split_sqrt(\@z [, $t])> B<Inputs:> C<z>: array ref of numbers; A split-complex number C<[x, y]>. Two finite numbers with C<x E<gt>= abs(y)>. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> New array ref: the principal split-complex square root. B<Errors:> C<InvalidInput> when an input is NaN or infinity. C<NoValue> when C<z> is outside the right sector. A wrong coefficient count throws C<InvalidInput>. A nonfinite step throws C<NoValue>.
 
-    use Math::RiceMath::Algebras qw(split_sqrt); my $r = split_sqrt( [ 5, 3 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(split_sqrt);
+    my $r = split_sqrt( [ 5, 3 ] ); print "@{$r}\n";
 
 =head2 split_sin
 
-Gives the sine of a split-complex number. Call: C<split_sin(\@z [, $t])> Inputs: C<z>: array ref of numbers; A split-complex number. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: New array ref: the split-complex sine. Errors: C<InvalidInput> when an input is NaN or infinity. C<NoValue> when a step gives no finite number. A wrong coefficient count throws C<InvalidInput>.
+Gives the sine of a split-complex number. B<Call:> C<split_sin(\@z [, $t])> B<Inputs:> C<z>: array ref of numbers; A split-complex number. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> New array ref: the split-complex sine. B<Errors:> C<InvalidInput> when an input is NaN or infinity. C<NoValue> when a step gives no finite number. A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(split_sin); my $r = split_sin( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(split_sin);
+    my $r = split_sin( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 split_cos
 
-Gives the cosine of a split-complex number. Call: C<split_cos(\@z [, $t])> Inputs: C<z>: array ref of numbers; A split-complex number. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. Returns: New array ref: the split-complex cosine. Errors: C<InvalidInput> when an input is NaN or infinity. C<NoValue> when a step gives no finite number. A wrong coefficient count throws C<InvalidInput>.
+Gives the cosine of a split-complex number. B<Call:> C<split_cos(\@z [, $t])> B<Inputs:> C<z>: array ref of numbers; A split-complex number. Two finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> New array ref: the split-complex cosine. B<Errors:> C<InvalidInput> when an input is NaN or infinity. C<NoValue> when a step gives no finite number. A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(split_cos); my $r = split_cos( [ 0, 1 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(split_cos);
+    my $r = split_cos( [ 0, 1 ] ); print "@{$r}\n";
 
 =head2 split_quaternion_to_matrix
 
-Writes a split quaternion as a 2 by 2 matrix. Call: C<split_quaternion_to_matrix(\@q [, $t])> Inputs: C<q>: array ref of numbers; A split quaternion C<[r, e, h, m]>. Four finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: New array ref of 4 numbers, the row-major 2 by 2 matrix C<[r+m, e+h, h-e, r-m]>. Errors: C<q> holds NaN or infinity (C<InvalidInput>); a sum or difference gets too big for the type (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
+Writes a split quaternion as a 2 by 2 matrix. B<Call:> C<split_quaternion_to_matrix(\@q [, $t])> B<Inputs:> C<q>: array ref of numbers; A split quaternion C<[r, e, h, m]>. Four finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> New array ref of 4 numbers, the row-major 2 by 2 matrix C<[r+m, e+h, h-e, r-m]>. B<Errors:> C<q> holds NaN or infinity (C<InvalidInput>); a sum or difference gets too big for the type (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(split_quaternion_to_matrix); my $r = split_quaternion_to_matrix( [ 1, 2, 3, 4 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(split_quaternion_to_matrix);
+    my $r = split_quaternion_to_matrix( [ 1, 2, 3, 4 ] ); print "@{$r}\n";
 
 =head2 split_quaternion_from_matrix
 
-Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of C<split_quaternion_to_matrix>. Call: C<split_quaternion_from_matrix(\@m [, $t])> Inputs: C<m>: array ref of numbers; A 2 by 2 matrix, row-major. Four finite numbers. C<t>: scalar object, optional; The number type. C<'f32'> or C<'f64'> (default). Use a float type. Returns: New array ref of 4 split-quaternion coefficients. Errors: C<m> holds NaN or infinity (C<InvalidInput>); a step gives no finite number (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
+Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of C<split_quaternion_to_matrix>. B<Call:> C<split_quaternion_from_matrix(\@m [, $t])> B<Inputs:> C<m>: array ref of numbers; A 2 by 2 matrix, row-major. Four finite numbers. C<t>: scalar object, optional; The number type. C<'f32'> or C<'f64'> (default). Use a float type. B<Returns:> New array ref of 4 split-quaternion coefficients. B<Errors:> C<m> holds NaN or infinity (C<InvalidInput>); a step gives no finite number (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(split_quaternion_from_matrix); my $r = split_quaternion_from_matrix( [ 5, 5, 2, -3 ] ); print "@{$r}\n";
+    use Math::RiceMath::Algebras qw(split_quaternion_from_matrix);
+    my $r = split_quaternion_from_matrix( [ 5, 5, 2, -3 ] ); print "@{$r}\n";
 
 =head2 split_quaternion_kind
 
-Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic. Call: C<split_quaternion_kind(\@q [, $t])> Inputs: C<q>: array ref of numbers; A split quaternion. Four finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. Returns: An integer: 1 elliptic, 0 parabolic, -1 hyperbolic, from the sign of the vector norm. Errors: C<q> holds NaN or infinity (C<InvalidInput>); a square or a subtraction gets too big for the type (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
+Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic. B<Call:> C<split_quaternion_kind(\@q [, $t])> B<Inputs:> C<q>: array ref of numbers; A split quaternion. Four finite numbers. C<t>: scalar object, optional; The number type. It is the last argument. C<scalar_type('f64')> (default), C<'f32'> or C<'i64'>. B<Returns:> An integer: 1 elliptic, 0 parabolic, -1 hyperbolic, from the sign of the vector norm. B<Errors:> C<q> holds NaN or infinity (C<InvalidInput>); a square or a subtraction gets too big for the type (C<NoValue>). A wrong coefficient count throws C<InvalidInput>.
 
-    use Math::RiceMath::Algebras qw(split_quaternion_kind); print split_quaternion_kind( [ 1, 2, 3, 4 ] ), "\n";
+    use Math::RiceMath::Algebras qw(split_quaternion_kind);
+    print split_quaternion_kind( [ 1, 2, 3, 4 ] ), "\n";
 
 =head1 ERRORS
 
