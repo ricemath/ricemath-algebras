@@ -3,3 +3,4 @@ I will preserve useful examples and document signatures, inputs, results, errors
 I will add executable page checks, update only the named package metadata, and run the gate.
 The new structure and coverage tests fail on the original page as expected; the C library build is running for generated example outputs.
 - 2026-12-14T00:25:16Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/tests/test_readme.py.
+- 2026-12-14T00:26:18Z launcher: no commit for 61 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/tests/test_readme.py.
