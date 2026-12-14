@@ -69,19 +69,11 @@ This library calculates products, norms, inverses and elementary functions in Ca
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later. Install with:
-
-    cpanm Math::RiceMath::Algebras
-
-Tests require C<Test2::V0>. The runtime uses only core modules.
+Use Perl 5.20 or later. Tests require C<Test2::V0>. Install with C<cpanm Math::RiceMath::Algebras>.
 
 =head1 EXPORTS
 
-Nothing is exported by default. Name the functions you need in the import list:
-
-    use Math::RiceMath::Algebras qw(Signature mul inverse);
-
-C<@Math::RiceMath::Algebras::EXPORT_OK> contains all names documented under L</FUNCTIONS>. Each name can be imported on request. There is no export tag for all functions.
+Nothing is exported by default. Import the functions you need with C<use Math::RiceMath::Algebras qw(Signature mul inverse);>. C<@Math::RiceMath::Algebras::EXPORT_OK> contains all names documented under L</FUNCTIONS>. Each name can be imported on request. There is no export tag for all functions.
 
 =head1 FUNCTIONS
 
@@ -330,7 +322,6 @@ Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 
 =head1 ERRORS
 
 Errors are objects derived from L<Math::RiceMath::Algebras::Error>. Catch a call with C<eval>. Copy C<$@> at once. Use C<ref> and C<isa> to check its class. Pass on errors you do not expect. C<Math::RiceMath::Algebras::Error::InvalidInput> stores C<name> and C<reason> fields. It reports a wrong length, a short output array, a nonfinite float input or an unknown scalar kind. C<name()> gives the argument name. C<kind()> returns C<InvalidInput>. C<message()> returns C<invalid input NAME: REASON>. C<Math::RiceMath::Algebras::Error::NoValue> stores a C<reason> field. It reports overflow, a nonfinite intermediate result or a value outside a function's real domain. A zero norm prevents inversion. C<kind()> returns C<NoValue>. C<message()> returns C<no value: REASON>. Both classes inherit C<new(%fields)> and C<throw(%fields)>. A class call to C<throw> constructs an object and dies with it. An object call dies with that object. Printing either object uses C<message>. The reason is a stored field; there is no C<reason()> accessor. A checked step can overflow even when a different order of steps would fit.
-
 
 =head1 NUMBER TYPES AND ACCURACY
 
