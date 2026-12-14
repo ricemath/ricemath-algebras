@@ -41,19 +41,20 @@ for my $path ( sort @modules ) {
     $checker->parse_from_file($path);
     is( $checker->num_errors,   0, "$path has no POD errors" );
     is( $checker->num_warnings, 0, "$path has no POD warnings" );
-    my $pod = ( split /^__END__\n/xms, read_file($path), 2 )[1] // q{};
+    my $pod      = ( split /^__END__\n/xms, read_file($path), 2 )[1] // q{};
     my @required = qw(NAME SYNOPSIS DESCRIPTION AUTHOR LICENSE);
     next if $path eq File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Algebras.pm' );
     like( $pod, qr/^=head1[ ]\Q$_\E$/xms, "$path has $_" ) for @required;
 }
 
 # Given the main POD, standard sections and all exported functions must be present.
-my $source = read_file( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Algebras.pm' ) );
-my $pod = ( split /^__END__\n/xms, $source, 2 )[1] // q{};
-my @sections = $pod =~ /^=head1[ ](.+)$/xmsg;
+my $source   = read_file( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Algebras.pm' ) );
+my $pod      = ( split /^__END__\n/xms, $source, 2 )[1] // q{};
+my @sections = $pod =~ /^=head1[ ]([^\n]+)$/xmsg;
 is( \@sections,
-    [   'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS', 'FUNCTIONS',
-        'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR',
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
         'COPYRIGHT AND LICENSE'
     ],
     'all 13 CPAN sections occur in order'
@@ -68,11 +69,11 @@ for my $name (@Math::RiceMath::Algebras::EXPORT_OK) {
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
 my $program = join q{}, ( $synopsis // q{} ) =~ /^([ \t]+[^\n]*\n)/xmsg;
 $program =~ s/^[ ]{4}//xmsg;
-like( $program, qr/use[ ]strict;/xms, 'SYNOPSIS enables strict' );
+like( $program, qr/use[ ]strict;/xms,   'SYNOPSIS enables strict' );
 like( $program, qr/use[ ]warnings;/xms, 'SYNOPSIS enables warnings' );
 unlike( $program, qr/\$VERSION/xms, 'SYNOPSIS does more than print the version' );
 open my $child, '-|', $^X, '-I', $lib, '-e', $program or croak "Cannot run SYNOPSIS: $!";
-my $output = do { local $/ = undef; <$child> };
+my $output  = do { local $/ = undef; <$child> };
 my $success = close $child;
 ok( $success, 'SYNOPSIS exits successfully' );
 like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints results' );
@@ -82,8 +83,11 @@ my $changes = File::Spec->catfile( $dist, 'Changes' );
 ok( -f $changes, 'Changes is included' );
 my $version = $Math::RiceMath::Algebras::VERSION;
 $version =~ s/\Av//xms;
-like( read_file($changes), qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
-    'Changes mentions the current version' );
+like(
+    read_file($changes),
+    qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
+    'Changes mentions the current version'
+);
 
 done_testing;
 
