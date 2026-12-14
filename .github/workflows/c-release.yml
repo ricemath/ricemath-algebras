@@ -22,11 +22,11 @@ jobs:
             shared: libricemath_algebras_capi.so
             static: libricemath_algebras_capi.a
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_algebras_capi.dylib
             static: libricemath_algebras_capi.a
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_algebras_capi.dylib
             static: libricemath_algebras_capi.a
           - target: x86_64-pc-windows-msvc
@@ -116,15 +116,39 @@ jobs:
           $env:PATH = "$PWD\$env:PACKAGE\lib;$env:PATH"
           & .\smoke.exe
           if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
-      - name: Pack the Unix archive
-        if: runner.os != 'Windows'
+      - name: Pack the archive with fixed metadata
         run: |
-          tar -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
-          tar -tzf "dist/$PACKAGE.tar.gz"
-      - name: Pack the Windows archive
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: Compress-Archive -Path $env:PACKAGE -DestinationPath "dist/$env:PACKAGE.zip"
+          python - <<'PY_PACK'
+          import gzip
+          import os
+          from pathlib import Path
+          import tarfile
+          import zipfile
+
+          package = Path(os.environ["PACKAGE"])
+          files = sorted(path for path in package.rglob("*") if path.is_file())
+          if os.environ["RUNNER_OS"] == "Windows":
+              with zipfile.ZipFile(f"dist/{package}.zip", "w") as archive:
+                  for path in files:
+                      info = zipfile.ZipInfo(path.as_posix(), (1980, 1, 1, 0, 0, 0))
+                      info.create_system = 3
+                      info.external_attr = 0o100644 << 16
+                      archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+              with zipfile.ZipFile(f"dist/{package}.zip") as archive:
+                  assert archive.testzip() is None
+          else:
+              with open(f"dist/{package}.tar.gz", "wb") as output:
+                  with gzip.GzipFile(filename="", mode="wb", fileobj=output, mtime=0) as compressed:
+                      with tarfile.open(fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+                          for path in files:
+                              info = tarfile.TarInfo(path.as_posix())
+                              info.size = path.stat().st_size
+                              info.mode = 0o644
+                              with path.open("rb") as source:
+                                  archive.addfile(info, source)
+              with tarfile.open(f"dist/{package}.tar.gz") as archive:
+                  assert archive.getnames() == [path.as_posix() for path in files]
+          PY_PACK
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}
