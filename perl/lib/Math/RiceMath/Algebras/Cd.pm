@@ -106,6 +106,11 @@ __END__
 
 Math::RiceMath::Algebras::Cd - checked Cayley-Dickson arithmetic
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras qw(Signature norm);
+    print norm( Signature()->COMPLEX, [ 3, 4 ] ), "\n";
+
 =head1 DESCRIPTION
 
 C<basis_product($sig,$i,$j)> returns C<[$sign,$index]> for two basis indices.
@@ -120,5 +125,13 @@ C<mul>, C<conj> and C<norm> accept an optional final C<scalar_type> object,
 defaulting to f64. Use C<scalar_type('i64')> for checked exact integers or
 C<scalar_type('f32')> for rounding after each operation. Supply coefficients
 already converted to that type. Degenerate zero-sign terms are skipped.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

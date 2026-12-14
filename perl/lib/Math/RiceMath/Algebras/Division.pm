@@ -130,6 +130,12 @@ __END__
 
 Math::RiceMath::Algebras::Division - checked division and identity defects
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras qw(Signature inverse);
+    my @out = (0) x 2;
+    inverse( Signature()->COMPLEX, [ 1, 0 ], \@out );
+
 =head1 DESCRIPTION
 
 C<inverse($sig,\@a,\@out)> writes the conjugate divided by the norm, using
@@ -153,5 +159,13 @@ already converted to the chosen type. Elements have exactly C<dim> finite
 coefficients; outputs have at least C<dim> slots. Validation follows argument
 order, then checks the output, throwing C<InvalidInput> with the argument name.
 Extra output slots remain intact. Products follow Rust's evaluation order.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

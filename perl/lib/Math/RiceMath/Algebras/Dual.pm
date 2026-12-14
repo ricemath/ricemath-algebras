@@ -216,4 +216,12 @@ value outside the domain (C<dual_sqrt> and C<dual_powf> need C<a E<gt> 0>;
 C<dual_asin>, C<dual_acos> and C<dual_atanh> need C<|a| E<lt> 1>; C<dual_acosh>
 needs C<a E<gt> 1>; C<dual_ln_1p> needs C<a E<gt> -1>) throws C<NoValue>.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
+
 =cut
