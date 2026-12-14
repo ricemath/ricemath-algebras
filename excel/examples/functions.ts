@@ -4,7 +4,8 @@ import { setEngine } from "../src/engine.ts";
 import * as fn from "../src/functions.ts";
 
 const modulePath = process.argv[2];
-if (!modulePath) throw new Error("Usage: node --experimental-strip-types functions.ts <module.wasm>");
+if (!modulePath)
+  throw new Error("Usage: node --experimental-strip-types functions.ts <module.wasm>");
 setEngine(await load(await readFile(modulePath)));
 
 type Arg = number | number[];
@@ -57,7 +58,14 @@ const examples: readonly [string, Arg[]][] = [
   ["RIGHT_MUL_MATRIX", [[-1], [1, 2]]],
   ["CROSS7", [unit(7, 0), unit(7, 1)]],
   ["TWO_TERM_ZERO_DIVISORS", [sed, 2]],
-  ["IS_ZERO_DIVISOR_PAIR", [sed, [...unit(16, 1).map((v, i): number => (i === 10 ? 1 : v))], [...unit(16, 4).map((v, i): number => (i === 15 ? -1 : v))]]],
+  [
+    "IS_ZERO_DIVISOR_PAIR",
+    [
+      sed,
+      [...unit(16, 1).map((v, i): number => (i === 10 ? 1 : v))],
+      [...unit(16, 4).map((v, i): number => (i === 15 ? -1 : v))],
+    ],
+  ],
   ["IS_COMMUTATIVE", [quat]],
   ["IS_ASSOCIATIVE", [quat]],
   ["IS_ALTERNATIVE", [octo]],

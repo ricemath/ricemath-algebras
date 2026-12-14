@@ -94,7 +94,11 @@ await test("Given each function section, when the example runs, then its output 
   assert.ok(wasm, "RICEMATH_ALGEBRAS_WASM must name the wasm module");
   const result = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", fileURLToPath(new URL("excel/examples/functions.ts", root)), wasm],
+    [
+      "--experimental-strip-types",
+      fileURLToPath(new URL("excel/examples/functions.ts", root)),
+      wasm,
+    ],
     { encoding: "utf8", timeout: 20000 },
   );
   assert.ifError(result.error);
@@ -112,7 +116,15 @@ await test("Given each function section, when the example runs, then its output 
     const expected = lines.find((line): boolean => line.startsWith(`=ALGEBRAS.${fn.id}(`));
     assert.ok(expected, `No example output for ${fn.id}`);
     assert.ok(section.includes("```text\n" + expected + "\n```"), `Example of ${fn.id} differs`);
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(section.includes(`**${label}:**`), `${fn.id} has no ${label}`);
     }
   }
