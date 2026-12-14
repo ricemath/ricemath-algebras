@@ -8,7 +8,7 @@ The C library is a thin C99 interface to the same core as the other languages. I
 
 ## Install
 
-The C library is in this repository only. It is in no package registry. You build it from a checkout.
+The C library is in no package registry. You can use a prebuilt archive or build it from a checkout.
 
 - **What you need:** a Rust toolchain (version 1.85 or later) with `cargo`, and a C99 compiler.
 - **Platforms:** the build and the tests run on Linux. Other platforms need their own linker flags and library name.
@@ -38,6 +38,44 @@ cc -std=c99 -I capi/include main.c target/release/libricemath_algebras_capi.a -l
 cc -std=c99 -I capi/include main.c -L target/release -lricemath_algebras_capi \
   -Wl,-rpath,"$PWD/target/release" -o main
 ```
+
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-algebras/releases).
+Each archive has the name `ricemath-algebras-capi-<version>-<target>.tar.gz`.
+Windows archives use `ricemath-algebras-capi-<version>-<target>.zip`.
+
+| Target | System | Libraries in `lib/` |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux x86-64 (GNU) | `.so` and `.a` |
+| `aarch64-unknown-linux-gnu` | Linux ARM64 (GNU) | `.so` and `.a` |
+| `x86_64-apple-darwin` | macOS Intel | `.dylib` and `.a` |
+| `aarch64-apple-darwin` | macOS Apple silicon | `.dylib` and `.a` |
+| `x86_64-pc-windows-msvc` | Windows x64 (MSVC) | `.dll` and `.dll.lib`; `.lib` when built |
+
+Each archive contains one folder with the same name as the archive, without its extension.
+The folder contains `include/ricemath_algebras.h`, `lib/`, `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+The Windows `.dll.lib` file is the DLL import library.
+The Windows `.lib` file is the static library.
+Linux archives are built on Ubuntu 24.04.
+They need a compatible GNU C library.
+
+Download `SHA256SUMS.txt` from the same release.
+Put it and all five archives in one folder.
+Run this command in that folder before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+The command fails if a file is absent or its checksum differs.
+Use a system with `sha256sum` to run this command.
+
+Tag pushes with `v<version>` or `c-v<version>` build and attach these files.
+The tag version must match the root and C library `Cargo.toml` versions.
+A manual workflow run builds workflow artifacts only.
+It does not attach files to a release.
 
 ## Quick start
 
