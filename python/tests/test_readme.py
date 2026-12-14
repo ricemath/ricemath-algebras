@@ -80,7 +80,9 @@ def test_readme_links_are_absolute() -> None:
     for link in links:
         verify(link.startswith(("https://", "#")), link)
         if link.startswith("#"):
-            verify(f"### {link[1:]}\n" in document, link)
+            headings = re.findall(r"^#{2,3} (.+)$", document, re.MULTILINE)
+            anchors = {heading.lower().replace(" ", "-") for heading in headings}
+            verify(link[1:] in anchors, link)
 
 
 def test_readme_has_no_repository_work_text() -> None:
