@@ -109,7 +109,7 @@ mod tests {
             entries.clone().count()
         );
         for entry in entries {
-            let name = entry.split('"').nth(1).expect("report function name");
+            let name = entry.split("\"").nth(1).expect("report function name");
             assert_eq!(
                 index
                     .lines()
