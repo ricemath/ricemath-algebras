@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -185,13 +186,14 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 func TestDocsLinksAreRelativeOrHTTPS(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		text := docsGoFile(t, name)
+		text = regexp.MustCompile("`[^`]*`").ReplaceAllString(text, "")
 		for _, part := range strings.Split(text, "](")[1:] {
 			target, _, _ := strings.Cut(part, ")")
 			target, _, _ = strings.Cut(target, "#")
 			if strings.HasPrefix(target, "https://") || target == "" {
 				continue
 			}
-			if _, err := os.Stat(target); err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
+			if _, err := os.Stat(target); name == "README.md" || err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
 				t.Errorf("%s: link %q is not https or a file in go/", name, target)
 			}
 		}

@@ -68,20 +68,20 @@ This complete program shows how to inspect an error.
 package main
 
 import (
- "errors"
- "fmt"
+	"errors"
+	"fmt"
 
- "ricemath.com/algebras"
+	"ricemath.com/algebras"
 )
 
 func main() {
- sig := new(algebras.Signature)
- _, _, err := algebras.BasisProduct(sig, 1, 0)
- fmt.Printf("invalid input: %t\n", errors.Is(err, algebras.ErrInvalidInput))
- var invalid *algebras.InvalidInputError
- if errors.As(err, &invalid) {
-  fmt.Printf("argument: %s\nreason: %s\n", invalid.Name, invalid.Reason)
- }
+	sig := new(algebras.Signature)
+	_, _, err := algebras.BasisProduct(sig, 1, 0)
+	fmt.Printf("invalid input: %t\n", errors.Is(err, algebras.ErrInvalidInput))
+	var invalid *algebras.InvalidInputError
+	if errors.As(err, &invalid) {
+		fmt.Printf("argument: %s\nreason: %s\n", invalid.Name, invalid.Reason)
+	}
 }
 ```
 
@@ -198,16 +198,20 @@ in a `main` function, as in Quick start.
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. `(a*b)*c - a*(b*c)`, written into `out`.
 
-**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Associator(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil { panic(err) }
+if err := algebras.Associator(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -233,15 +237,19 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `(s int8, k int, err error)`; unit 1 unless stated otherwise. A sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results.
 
-**Errors:** `i` or `j` is outside its range (`ErrInvalidInput`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `i` or `j` is outside its range (`ErrInvalidInput`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 sign, index, err := algebras.BasisProduct(sig, 1, 2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(sign, index)
 ```
 
@@ -268,16 +276,20 @@ fmt.Println(sign, index)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. `a*b - b*a`, written into `out`.
 
-**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Commutator(sig, a, []float64{1, -0.25}, out); err != nil { panic(err) }
+if err := algebras.Commutator(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -303,16 +315,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The conjugate, written into `out`.
 
-**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); an `int64` part is the smallest `int64` and cannot change sign (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); an `int64` part is the smallest `int64` and cannot change sign (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Conj(sig, a, out); err != nil { panic(err) }
+if err := algebras.Conj(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -338,16 +354,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Cos(sig, a, out); err != nil { panic(err) }
+if err := algebras.Cos(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -373,16 +393,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Cosh(sig, a, out); err != nil { panic(err) }
+if err := algebras.Cosh(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -407,13 +431,15 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `([7]T, error)`; unit 1 unless stated otherwise. Seven numbers, the cross product.
 
-**Errors:** `u` or `v` holds NaN or infinity (`ErrInvalidInput`); a product or sum gets too big for the type (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `u` or `v` holds NaN or infinity (`ErrInvalidInput`); a product or sum gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.Cross7([7]int64{1, 0, 0, 0, 0, 0, 0}, [7]int64{0, 1, 0, 0, 0, 0, 0})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(value)
 ```
 
@@ -440,16 +466,20 @@ fmt.Println(value)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The quotient, written into `out`.
 
-**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `b` has no inverse or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `b` has no inverse or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.DivLeft(sig, a, []float64{1, -0.25}, out); err != nil { panic(err) }
+if err := algebras.DivLeft(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -476,16 +506,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The quotient, written into `out`.
 
-**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `b` has no inverse or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `b` has no inverse or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.DivRight(sig, a, []float64{1, -0.25}, out); err != nil { panic(err) }
+if err := algebras.DivRight(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -509,13 +543,15 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]]. The value is in rad; the slope follows the derivative units.
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualAcos([2]float64{0.5, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -539,13 +575,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be greater than 1; otherwise `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be greater than 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualAcosh([2]float64{2, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -569,13 +607,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]]. The value is in rad; the slope follows the derivative units.
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualAsin([2]float64{0.5, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -599,13 +639,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualAsinh([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -629,13 +671,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`. The value is in rad; the slope follows the derivative units.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualAtan([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -659,13 +703,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualAtanh([2]float64{0.5, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -689,13 +735,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualCos([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -719,13 +767,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualCosh([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -749,13 +799,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualExpM1([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -779,13 +831,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be greater than -1; otherwise `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be greater than -1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualLn1p([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -810,13 +864,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[value^p, p * value^(p-1) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`); the value is 0 or less, or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`); the value is 0 or less, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualPowf([2]float64{4, 1}, 0.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -840,13 +896,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualSin([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -870,13 +928,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualSinh([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -900,13 +960,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`); the value is 0 or less, or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`); the value is 0 or less, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualSqrt([2]float64{4, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -930,13 +992,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualTan([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -960,13 +1024,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
 
-**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.DualTanh([2]float64{0.25, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -992,16 +1058,20 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The exponential, written into `out`.
 
-**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Exp(sig, a, out); err != nil { panic(err) }
+if err := algebras.Exp(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1025,13 +1095,15 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[(p0 + p1)/2, (p0 - p1)/2]`.
 
-**Errors:** `p` holds NaN or infinity (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `p` holds NaN or infinity (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.FromNullBasis([2]float64{8, 2})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1057,16 +1129,20 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The inverse, written into `out`.
 
-**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Inverse(sig, a, out); err != nil { panic(err) }
+if err := algebras.Inverse(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1096,7 +1172,9 @@ fmt.Printf("%.6f\n", out)
 
 ```go
 sig, err := algebras.SignatureStandard(3)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(algebras.IsAlternative(sig))
 ```
 
@@ -1126,7 +1204,9 @@ true
 
 ```go
 sig, err := algebras.SignatureStandard(3)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(algebras.IsAssociative(sig))
 ```
 
@@ -1156,7 +1236,9 @@ false
 
 ```go
 sig, err := algebras.SignatureStandard(3)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(algebras.IsCommutative(sig))
 ```
 
@@ -1186,7 +1268,9 @@ false
 
 ```go
 sig, err := algebras.SignatureStandard(3)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(algebras.IsComposition(sig))
 ```
 
@@ -1216,7 +1300,9 @@ true
 
 ```go
 sig, err := algebras.SignatureStandard(3)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(algebras.IsFlexible(sig))
 ```
 
@@ -1242,15 +1328,19 @@ true
 
 **Result:** `(bool, error)`; unit 1 unless stated otherwise. bool: true exactly when a and b are both nonzero and a*b is exactly zero. Float results use no tolerance.
 
-**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.NewSignature([]int8{1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 zero, err := algebras.IsZeroDivisorPair(sig, []int64{1, 1}, []int64{1, -1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(zero)
 ```
 
@@ -1276,16 +1366,20 @@ true
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The matrix in row order, written into `out`.
 
-**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); a number gets too big for the type (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); a number gets too big for the type (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 4)
-if err := algebras.LeftMulMatrix(sig, a, out); err != nil { panic(err) }
+if err := algebras.LeftMulMatrix(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1311,16 +1405,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The logarithm, written into `out`.
 
-**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`ErrNoValue`). For a = r+v, let q = Norm(v). When q <= 0, require r > sqrt(-q). Negative real inputs are excluded even in complex algebras. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`ErrNoValue`). For a = r+v, let q = Norm(v). When q <= 0, require r > sqrt(-q). Negative real inputs are excluded even in complex algebras. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Ln(sig, a, out); err != nil { panic(err) }
+if err := algebras.Ln(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1348,16 +1446,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The difference named above, in out, in basis order.
 
-**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.MoufangLeft(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil { panic(err) }
+if err := algebras.MoufangLeft(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1385,16 +1487,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The difference named above, in out, in basis order.
 
-**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.MoufangMiddle(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil { panic(err) }
+if err := algebras.MoufangMiddle(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1422,16 +1528,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The difference named above, in out, in basis order.
 
-**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.MoufangRight(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil { panic(err) }
+if err := algebras.MoufangRight(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1458,16 +1568,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The product, written into `out`.
 
-**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Mul(sig, a, []float64{1, -0.25}, out); err != nil { panic(err) }
+if err := algebras.Mul(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1491,13 +1605,15 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `(*Signature, error)`; unit 1 unless stated otherwise. *Signature, with a copy of the gammas; error is nil on success. Gammas() returns a copy ([]int8); Levels() returns the doubling count (int); Dim() returns 2^Levels() (int). All have unit 1 and no error.
 
-**Errors:** `ErrInvalidInput`: more than six gammas or a value outside -1, 0 and 1. Correct the gamma list. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `ErrInvalidInput`: more than six gammas or a value outside -1, 0 and 1. Correct the gamma list. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.NewSignature([]int8{-1, 1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(sig.Gammas(), sig.Levels(), sig.Dim())
 ```
 
@@ -1522,16 +1638,20 @@ fmt.Println(sig.Gammas(), sig.Levels(), sig.Dim())
 
 **Result:** `(T, error)`; unit 1 unless stated otherwise. One number, the norm of `a`.
 
-**Errors:** `a` has the wrong length or holds NaN or infinity (`ErrInvalidInput`); a square or a sum gets too big (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `a` has the wrong length or holds NaN or infinity (`ErrInvalidInput`); a square or a sum gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 value, err := algebras.Norm(sig, a)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1558,16 +1678,20 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. `a` to the power `p`, written into `out`.
 
-**Errors:** `a` or `p` is invalid, or `out` is too short (`ErrInvalidInput`); `ln` fails for `a`, or a step gives no finite number (`ErrNoValue`). For a = r+v, let q = Norm(v). When q <= 0, require r > sqrt(-q). Negative real inputs are excluded even in complex algebras. The logarithm domain also applies when p is zero. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `a` or `p` is invalid, or `out` is too short (`ErrInvalidInput`); `ln` fails for `a`, or a step gives no finite number (`ErrNoValue`). For a = r+v, let q = Norm(v). When q <= 0, require r > sqrt(-q). Negative real inputs are excluded even in complex algebras. The logarithm domain also applies when p is zero. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Powf(sig, a, 0.5, out); err != nil { panic(err) }
+if err := algebras.Powf(sig, a, 0.5, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1593,16 +1717,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The matrix in row order, written into `out`.
 
-**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); a number gets too big for the type (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); a number gets too big for the type (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 4)
-if err := algebras.RightMulMatrix(sig, a, out); err != nil { panic(err) }
+if err := algebras.RightMulMatrix(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1626,13 +1754,15 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `(*Signature, error)`; unit 1 unless stated otherwise. *Signature, with a copy of the gammas; error is nil on success. Gammas() returns a copy ([]int8); Levels() returns the doubling count (int); Dim() returns 2^Levels() (int). All have unit 1 and no error.
 
-**Errors:** `ErrInvalidInput`: levels outside 0 to 6. Correct the doubling count. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `ErrInvalidInput`: levels outside 0 to 6. Correct the doubling count. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(sig.Gammas(), sig.Dim())
 ```
 
@@ -1658,16 +1788,20 @@ fmt.Println(sig.Gammas(), sig.Dim())
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Sin(sig, a, out); err != nil { panic(err) }
+if err := algebras.Sin(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1693,16 +1827,20 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 sig, err := algebras.SignatureStandard(1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 a := []float64{2, 0.5}
 out := make([]float64, 2)
-if err := algebras.Sinh(sig, a, out); err != nil { panic(err) }
+if err := algebras.Sinh(sig, a, out); err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", out)
 ```
 
@@ -1726,13 +1864,15 @@ fmt.Printf("%.6f\n", out)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitCos([2]float64{0.5, 0.25})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1757,13 +1897,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[rho*cosh(phi), rho*sinh(phi)]`.
 
-**Errors:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`ErrInvalidInput`); `phi` is so large that the result overflows (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`ErrInvalidInput`); `phi` is so large that the result overflows (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitFromPolar(2.0, 0.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1787,13 +1929,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle). Index 0 is rho; index 1 is phi.
 
-**Errors:** `z` holds NaN or infinity (`ErrInvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `z` holds NaN or infinity (`ErrInvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitPolar([2]float64{5, 3})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1817,13 +1961,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([4]T, error)`; unit 1 unless stated otherwise. The four parts of the split quaternion. Parts are [q0, q1, q2, q3], real part first.
 
-**Errors:** `m` holds NaN or infinity (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `m` holds NaN or infinity (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitQuaternionFromMatrix([4]float64{5, 5, 1, -3})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1847,13 +1993,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `(int8, error)`; unit 1 unless stated otherwise. 1, 0 or -1. Elliptic means a negative vector square; hyperbolic means a positive vector square; parabolic means zero.
 
-**Errors:** `q` holds NaN or infinity (`ErrInvalidInput`); a square or a subtraction gets too big for the type (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `q` holds NaN or infinity (`ErrInvalidInput`); a square or a subtraction gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitQuaternionKind([4]int64{1, 2, 3, 4})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(value)
 ```
 
@@ -1877,13 +2025,15 @@ fmt.Println(value)
 
 **Result:** `([4]T, error)`; unit 1 unless stated otherwise. Four numbers, the matrix in row order. Entries are [m00, m01, m10, m11] = [q0+q3, q1+q2, q2-q1, q0-q3].
 
-**Errors:** `q` holds NaN or infinity (`ErrInvalidInput`); a sum or difference gets too big for the type (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `q` holds NaN or infinity (`ErrInvalidInput`); a sum or difference gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitQuaternionToMatrix([4]int64{1, 2, 3, 4})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(value)
 ```
 
@@ -1907,13 +2057,15 @@ fmt.Println(value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. 
 
-**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitSin([2]float64{0.5, 0.25})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1937,13 +2089,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. 
 
-**Errors:** `ErrInvalidInput`: a part is not finite. `ErrNoValue`: z[0] < |z[1]| or an arithmetic step overflows. Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `ErrInvalidInput`: a part is not finite. `ErrNoValue`: z[0] < |z[1]| or an arithmetic step overflows. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.SplitSqrt([2]float64{5, 3})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.6f\n", value)
 ```
 
@@ -1967,13 +2121,15 @@ fmt.Printf("%.6f\n", value)
 
 **Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[z0 + z1, z0 - z1]`.
 
-**Errors:** `z` holds NaN or infinity (`ErrInvalidInput`); a sum gets too big for the type (`ErrNoValue`). Correct the named input or provide enough output space. For a domain error, choose an input in the stated domain. For overflow, reduce the values or use a wider type.
+**Errors:** `z` holds NaN or infinity (`ErrInvalidInput`); a sum gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
 
 ```go
 value, err := algebras.ToNullBasis([2]int64{5, 3})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Println(value)
 ```
 
@@ -2004,7 +2160,9 @@ fmt.Println(value)
 
 ```go
 sig, err := algebras.NewSignature([]int8{1})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 pairs := make([][6]int8, 2)
 count := algebras.TwoTermZeroDivisors(sig, pairs)
 fmt.Println(count, pairs)
