@@ -15,7 +15,8 @@ package Fixture is
    package Field_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
    package Row_Vectors is new
-     Ada.Containers.Vectors (Positive, Field_Vectors.Vector, Field_Vectors."=");
+     Ada.Containers.Vectors
+       (Positive, Field_Vectors.Vector, Field_Vectors."=");
 
    type Table is record
       Columns : Field_Vectors.Vector;
@@ -34,7 +35,8 @@ package Fixture is
    is (Field = "-");
    --  An empty field of the fixture is written "-".
 
-   function Bits_To_Long_Float (Bits : Interfaces.Unsigned_64) return Long_Float;
+   function Bits_To_Long_Float
+     (Bits : Interfaces.Unsigned_64) return Long_Float;
    --  The Long_Float with the given 64 bits.
 
    function Parse_Float (Field : String) return Long_Float;
