@@ -6,3 +6,5 @@ Registered the permissive locked libm source after its licence check. Added floa
 The new tests failed on the missing product API as expected. Implemented the generic ilogb/scalbn ports and fixed a retained malformed-row test whose exception escaped its handler.
 All nine focused AUnit tests passed. Fixed the replay helper to retain binary64 oracle precision for Float rows; added a rounding regression and started the full gate.
 The precision regression passes. Expanded scale2 checks to signed zeros, subnormal ties, and overflow; full gate is compiling the Rust test targets.
+Fixed formatting in the retained fixture reader. Remaining scope requires separate faithful libm ports for sqrt, hypot, exp, expm1, log, log1p, pow, trigonometric and hyperbolic functions in both precisions, with bit tests; these cannot fit the remaining 800-line row allowance.
+Float helper edge cases pass, including libm exponent sentinels for zero, infinity, and NaN. The full gate is passing the Rust integration tests; no fixtures or task plan changed.

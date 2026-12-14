@@ -58,8 +58,12 @@ package body Fixture is
                      Ada.Text_IO.Close (File);
                      raise Fixture_Error
                        with
-                         Fail & " line " & Image (Number) & ": got "
-                         & Image (Natural (Row.Length)) & " fields, want "
+                         Fail
+                         & " line "
+                         & Image (Number)
+                         & ": got "
+                         & Image (Natural (Row.Length))
+                         & " fields, want "
                          & Image (Natural (Result.Columns.Length));
                   end if;
                   Result.Rows.Append (Row);

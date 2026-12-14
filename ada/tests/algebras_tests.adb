@@ -1,6 +1,7 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Replay;
+with Fixture;
 with Ricemath_Algebras;            use Ricemath_Algebras;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
@@ -104,6 +105,8 @@ package body Algebras_Tests is
       package D renames Ricemath_Algebras.Long_Float_Types;
       package RF is new Replay (Float);
       package RD is new Replay (Long_Float);
+      Inf : constant Long_Float := Fixture.Parse_Float ("inf");
+      Nan : constant Long_Float := Fixture.Parse_Float ("nan");
    begin
       --  Given both float types, scaling and exponent use the Rust results.
       Assert (RF.Same_Bits (F.Scale2 (1.5, 3), 12.0), "Float scale2");
@@ -123,6 +126,13 @@ package body Algebras_Tests is
       Assert (RD.Same_Bits (D.Scale2 (1.0, -1075), 0.0), "Long tie");
       Assert (not F.Is_Finite (F.Scale2 (F.Max, 1)), "Float overflow");
       Assert (not D.Is_Finite (D.Scale2 (D.Max, 1)), "Long overflow");
+      Assert (D.Exponent (0.0) = Integer'First, "zero exponent");
+      Assert (D.Exponent (Inf) = Integer'Last, "infinite exponent");
+      Assert (D.Exponent (Nan) = Integer'First, "NaN exponent");
+      Assert (not D.Is_Finite (Nan), "NaN is not finite");
+      Assert (not D.Is_Finite (Inf), "infinity is not finite");
+      Assert (RF.Same_Bits (F.Abs_Value (-0.0), 0.0), "Float abs zero");
+      Assert (RD.Same_Bits (D.Abs_Value (-0.0), 0.0), "Long abs zero");
       Assert (F.Is_Finite (F.Max), "Float finite");
       Assert (D.Is_Finite (D.Max), "Long_Float finite");
       Assert (F.Abs_Value (-2.0) = 2.0, "Float abs");
