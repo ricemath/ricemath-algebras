@@ -118,8 +118,10 @@ package body Algebras_Tests is
       Assert (F.Exponent (F.Scale2 (1.0, -149)) = -149, "Float subnormal");
       Assert
         (D.Exponent (D.Scale2 (1.0, -1074)) = -1074, "Long_Float subnormal");
-      Assert (F.Scale2 (F.Min_Positive, 128) = 4.0, "Float prescale");
-      Assert (D.Scale2 (D.Min_Positive, 1024) = 4.0, "Long prescale");
+      Assert
+        (RF.Same_Bits (F.Scale2 (F.Min_Positive, 128), 4.0), "Float prescale");
+      Assert
+        (RD.Same_Bits (D.Scale2 (D.Min_Positive, 1024), 4.0), "Long prescale");
       Assert (RF.Same_Bits (F.Scale2 (-0.0, 2000), -0.0), "Float -zero");
       Assert (RD.Same_Bits (D.Scale2 (-0.0, -2000), -0.0), "Long -zero");
       Assert (RF.Same_Bits (F.Scale2 (1.0, -150), 0.0), "Float tie");
@@ -135,8 +137,8 @@ package body Algebras_Tests is
       Assert (RD.Same_Bits (D.Abs_Value (-0.0), 0.0), "Long abs zero");
       Assert (F.Is_Finite (F.Max), "Float finite");
       Assert (D.Is_Finite (D.Max), "Long_Float finite");
-      Assert (F.Abs_Value (-2.0) = 2.0, "Float abs");
-      Assert (D.Abs_Value (-2.0) = 2.0, "Long_Float abs");
+      Assert (RF.Same_Bits (F.Abs_Value (-2.0), 2.0), "Float abs");
+      Assert (RD.Same_Bits (D.Abs_Value (-2.0), 2.0), "Long_Float abs");
       Assert (Integer'Image (F.Mantissa_Digits) = " 24", "Float digits");
       Assert (Integer'Image (D.Mantissa_Digits) = " 53", "Long digits");
    end Test_Float_Helpers;

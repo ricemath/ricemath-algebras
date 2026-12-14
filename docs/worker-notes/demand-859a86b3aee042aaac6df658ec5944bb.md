@@ -29,3 +29,4 @@ The final gate retry is running with writable cache and runtime directories; no 
 The final gate retry is running with writable cache and runtime directories; no product changes since the passing Ada tests.
 Made SPARK_Mode => Off explicit on the two float test units. Re-ran the Ada gate after this annotation-only change.
 The final gate continues through the remaining binding checks. The explicit SPARK test annotations passed the focused Ada gate.
+Converted the remaining new numeric equality assertions to bit comparisons. The focused Ada gate passed after the stricter assertions.

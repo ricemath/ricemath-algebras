@@ -67,14 +67,18 @@ package body Fixture_Tests is
       Inf : constant Long_Float := Fixture.Parse_Float ("inf");
       Nan : constant Long_Float := Fixture.Parse_Float ("nan");
    begin
-      Assert (Fixture.Parse_Float ("-1.5") = -1.5, "decimal");
+      Assert
+        (Replay_Long.Same_Bits (Fixture.Parse_Float ("-1.5"), -1.5),
+         "decimal");
       Assert (Inf > Long_Float'Last, "inf");
       Assert (Fixture.Parse_Float ("-inf") < -Long_Float'Last, "-inf");
       Assert (Nan /= Nan, "nan");
       Assert (Fixture.Is_Absent ("-"), "absent field");
       Assert (Natural (Fixture.Split ("a;b;;c", ';').Length) = 4, "split");
       begin
-         Assert (Fixture.Parse_Float ("x1") = 0.0, "unreachable");
+         Assert
+           (Replay_Long.Same_Bits (Fixture.Parse_Float ("x1"), 0.0),
+            "unreachable");
       exception
          when Fixture.Fixture_Error =>
             null;
