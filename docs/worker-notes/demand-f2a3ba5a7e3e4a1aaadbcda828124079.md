@@ -1,1 +1,2 @@
 - Plan: rewrite docs/perl.md as a user page; page text built by a script outside the repo; example outputs come from running perl; 20-docs.t gets a loop that runs each example block and compares the output block.
+- 2026-12-14T01:02:10Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-f2a3ba5a7e3e4a1aaadbcda828124079.md.
