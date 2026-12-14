@@ -202,9 +202,7 @@ Math::RiceMath::Algebras::Dual - elementary functions of dual numbers
 
 =head1 DESCRIPTION
 
-A dual number C<a + b e> with C<e**2 = 0> is the array reference C<[a, b]>. Each function returns a new array reference C<[f(a), b f'(a)]> and follows the operation order of the Rust module. The functions are C<dual_sin>, C<dual_cos>, C<dual_tan>, C<dual_sinh>, C<dual_cosh>, C<dual_tanh>, C<dual_atan>, C<dual_sqrt>, C<dual_asin>, C<dual_acos>, C<dual_asinh>, C<dual_acosh>, C<dual_atanh>, C<dual_exp_m1>, C<dual_ln_1p> (argument C<x>) and C<dual_powf(x, p)>.
-
-A NaN or infinite coefficient, or a NaN or infinite C<p>, throws C<InvalidInput> with the name C<x> or C<p>. A result or intermediate value that is not finite, a value outside the domain (C<dual_sqrt> and C<dual_powf> need C<a E<gt> 0>; C<dual_asin>, C<dual_acos> and C<dual_atanh> need C<|a| E<lt> 1>; C<dual_acosh> needs C<a E<gt> 1>; C<dual_ln_1p> needs C<a E<gt> -1>) throws C<NoValue>.
+A dual number C<a + b e> with C<e**2 = 0> is the array reference C<[a, b]>. Each function returns a new array reference C<[f(a), b f'(a)]> and follows the operation order of the Rust module. The functions are C<dual_sin>, C<dual_cos>, C<dual_tan>, C<dual_sinh>, C<dual_cosh>, C<dual_tanh>, C<dual_atan>, C<dual_sqrt>, C<dual_asin>, C<dual_acos>, C<dual_asinh>, C<dual_acosh>, C<dual_atanh>, C<dual_exp_m1>, C<dual_ln_1p> (argument C<x>) and C<dual_powf(x, p)>. A NaN or infinite coefficient, or a NaN or infinite C<p>, throws C<InvalidInput> with the name C<x> or C<p>. A result or intermediate value that is not finite, a value outside the domain (C<dual_sqrt> and C<dual_powf> need C<a E<gt> 0>; C<dual_asin>, C<dual_acos> and C<dual_atanh> need C<|a| E<lt> 1>; C<dual_acosh> needs C<a E<gt> 1>; C<dual_ln_1p> needs C<a E<gt> -1>) throws C<NoValue>.
 
 =head1 AUTHOR
 

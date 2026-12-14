@@ -114,9 +114,7 @@ Math::RiceMath::Algebras::SplitComplex - split-complex functions
 
 =head1 DESCRIPTION
 
-Each function takes a two-coefficient array reference (C<z> or C<p>) and an optional C<scalar_type> object (default f64), and returns a new array reference. Operations are checked as in the Rust crate: overflow throws C<NoValue>, a NaN or infinite input throws C<InvalidInput>.
-
-C<split_polar($z)> returns C<[rho, phi]> for C<z> in the right sector. C<split_from_polar($rho, $phi)> is its inverse. C<to_null_basis($z)> returns C<[a+b, a-b]> and C<from_null_basis($p)> reverses it. C<split_sqrt($z)> is the principal root in the closed right sector. C<split_sin($z)> and C<split_cos($z)> use the null-basis product formulas.
+Each function takes a two-coefficient array reference (C<z> or C<p>) and an optional C<scalar_type> object (default f64), and returns a new array reference. Operations are checked as in the Rust crate: overflow throws C<NoValue>, a NaN or infinite input throws C<InvalidInput>. C<split_polar($z)> returns C<[rho, phi]> for C<z> in the right sector. C<split_from_polar($rho, $phi)> is its inverse. C<to_null_basis($z)> returns C<[a+b, a-b]> and C<from_null_basis($p)> reverses it. C<split_sqrt($z)> is the principal root in the closed right sector. C<split_sin($z)> and C<split_cos($z)> use the null-basis product formulas.
 
 =head1 AUTHOR
 

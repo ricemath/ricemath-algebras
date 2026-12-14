@@ -112,9 +112,7 @@ Math::RiceMath::Algebras::Cd - checked Cayley-Dickson arithmetic
 
 =head1 DESCRIPTION
 
-C<basis_product($sig,$i,$j)> returns C<[$sign,$index]> for two basis indices. C<mul($sig,\@a,\@b,\@out)> writes their product in ascending i, j order. C<conj($sig,\@a,\@out)> retains the real coefficient and negates the rest. C<norm($sig,\@a)> returns the weighted sum of squares (not its square root). Inputs have exactly C<dim> coefficients; outputs have at least C<dim> slots. Extra output slots remain intact. Invalid inputs throw C<InvalidInput>; intermediate overflow throws C<NoValue>.
-
-C<mul>, C<conj> and C<norm> accept an optional final C<scalar_type> object, defaulting to f64. Use C<scalar_type('i64')> for checked exact integers or C<scalar_type('f32')> for rounding after each operation. Supply coefficients already converted to that type. Degenerate zero-sign terms are skipped.
+C<basis_product($sig,$i,$j)> returns C<[$sign,$index]> for two basis indices. C<mul($sig,\@a,\@b,\@out)> writes their product in ascending i, j order. C<conj($sig,\@a,\@out)> retains the real coefficient and negates the rest. C<norm($sig,\@a)> returns the weighted sum of squares (not its square root). Inputs have exactly C<dim> coefficients; outputs have at least C<dim> slots. Extra output slots remain intact. Invalid inputs throw C<InvalidInput>; intermediate overflow throws C<NoValue>. C<mul>, C<conj> and C<norm> accept an optional final C<scalar_type> object, defaulting to f64. Use C<scalar_type('i64')> for checked exact integers or C<scalar_type('f32')> for rounding after each operation. Supply coefficients already converted to that type. Degenerate zero-sign terms are skipped.
 
 =head1 AUTHOR
 
