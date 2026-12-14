@@ -191,9 +191,9 @@ in a `main` function, as in Quick start.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
-| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
-| `c` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `c` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. `(a*b)*c - a*(b*c)`, written into `out`.
@@ -270,8 +270,8 @@ fmt.Println(sign, index)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
-| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. `a*b - b*a`, written into `out`.
@@ -310,7 +310,7 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The conjugate, written into `out`.
@@ -460,8 +460,8 @@ fmt.Println(value)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
-| `b` | `[]T` | 1 | an element that can be inverted, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element that can be inverted, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The quotient, written into `out`.
@@ -500,8 +500,8 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
-| `b` | `[]T` | 1 | an element that can be inverted, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element that can be inverted, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The quotient, written into `out`.
@@ -1053,7 +1053,7 @@ fmt.Printf("%.6f\n", value)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The exponential, written into `out`.
@@ -1124,7 +1124,7 @@ fmt.Printf("%.6f\n", value)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element that is not zero and has a norm that is not zero (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element that is not zero and has a norm that is not zero (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The inverse, written into `out`.
@@ -1361,7 +1361,7 @@ true
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim()*sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The matrix in row order, written into `out`.
@@ -1400,7 +1400,7 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element that has a logarithm, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element that has a logarithm, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The logarithm, written into `out`.
@@ -1439,7 +1439,7 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `x` | `[]T` | 1 | Dual value and input slope | Exactly sig.Dim() entries; finite |
+| `x` | `[]T` | 1 | First element in basis order | Exactly sig.Dim() entries; finite |
 | `y` | `[]T` | 1 | Second element | Exactly sig.Dim() entries; finite |
 | `z` | `[]T` | 1 | Third element | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
@@ -1480,7 +1480,7 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `x` | `[]T` | 1 | Dual value and input slope | Exactly sig.Dim() entries; finite |
+| `x` | `[]T` | 1 | First element in basis order | Exactly sig.Dim() entries; finite |
 | `y` | `[]T` | 1 | Second element | Exactly sig.Dim() entries; finite |
 | `z` | `[]T` | 1 | Third element | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
@@ -1521,7 +1521,7 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `x` | `[]T` | 1 | Dual value and input slope | Exactly sig.Dim() entries; finite |
+| `x` | `[]T` | 1 | First element in basis order | Exactly sig.Dim() entries; finite |
 | `y` | `[]T` | 1 | Second element | Exactly sig.Dim() entries; finite |
 | `z` | `[]T` | 1 | Third element | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
@@ -1562,8 +1562,8 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
-| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The product, written into `out`.
@@ -1634,7 +1634,7 @@ fmt.Println(sig.Gammas(), sig.Levels(), sig.Dim())
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 
 **Result:** `(T, error)`; unit 1 unless stated otherwise. One number, the norm of `a`.
 
@@ -1672,7 +1672,7 @@ fmt.Printf("%.6f\n", value)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element that has a logarithm, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element that has a logarithm, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `p` | `T` | 1 | the power, one finite real number (no unit) | Finite numbers |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
 
@@ -1712,7 +1712,7 @@ fmt.Printf("%.6f\n", out)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
-| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit; `int64`, `float32` or `float64`) | Exactly sig.Dim() entries; finite |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
 | `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim()*sig.Dim() |
 
 **Result:** `out []T; error`; unit 1 unless stated otherwise. The matrix in row order, written into `out`.
