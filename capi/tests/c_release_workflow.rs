@@ -1,7 +1,5 @@
 //! Checks the C archive workflow and rejects unsafe release edits without network access.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
+#![cfg(test)]
 
 use std::path::Path;
 
