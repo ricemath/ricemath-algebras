@@ -33,3 +33,4 @@ Final gate rerun passed standard Rust tests again. Validation now has writable c
 The final run passed no_std, documentation and Go checks, including the isolated archive. Perl tests are running; no validation failures so far.
 The final gate run passed Perl, C and WebAssembly checks and Python lint. It is replaying the full Python suite before the installed-wheel and final binding checks.
 Final Python suite passed again: 3,345 passed, 2 skipped in 21.44 seconds; all 11 installed-wheel checks also passed. MATLAB integration checks are running next.
+Final run passed MATLAB and all 25 Excel runtime checks. It has reached XLL validation with the Wine runtime directory corrected.
