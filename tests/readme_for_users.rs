@@ -14,29 +14,68 @@ fn heading_position(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn readme_starts_with_crate_name_and_description() {
-    // Given the README, when reading the start, then the crate name and a description come first.
+fn readme_starts_with_crate_name_languages_and_description() {
+    // Given the README, when reading the start, then the name, the Languages line and a description come before Install.
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-algebras"));
     assert_eq!(lines.next(), Some(""));
-    let description = lines.next().unwrap_or("");
-    assert!(!description.is_empty() && !description.starts_with('#'));
-    assert!(description.contains("calculates"));
+    assert!(lines.next().unwrap_or("").starts_with("**Languages:**"));
+    let install = heading_position("## Install").expect("## Install");
+    let description = README.find("This library does arithmetic").expect("description");
+    assert!(description < install);
 }
 
 #[test]
 fn readme_sections_come_in_user_order() {
-    // Given the README, when finding the main headings, then Install, Example and Citations follow in order.
-    let install = heading_position("## Install").expect("## Install");
-    let example = heading_position("## Example").expect("## Example");
-    let citations = heading_position("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
+    // Given the README, when finding the main headings, then they follow in the order of the page.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut previous = 0;
+    for heading in order {
+        let at = heading_position(heading).unwrap_or_else(|| panic!("missing {heading}"));
+        assert!(at > previous, "{heading} is out of order");
+        previous = at;
+    }
     let command = README
         .find("cargo add ricemath-algebras")
         .expect("cargo add line");
-    assert!(install < command && command < example);
-    if let Some(languages) = heading_position("## Other languages") {
-        assert!(example < languages && languages < citations);
+    assert!(heading_position("## Install").expect("install") < command);
+    assert!(heading_position("## Other languages").is_none());
+    assert!(README.ends_with("<!-- user-page -->\n"));
+}
+
+#[test]
+fn readme_has_a_full_section_for_each_function() {
+    // Given the README, when reading each function section, then it has the seven parts in order.
+    let starts: Vec<usize> = README.match_indices("\n### `").map(|(at, _)| at).collect();
+    assert_eq!(starts.len(), 55);
+    for (k, &start) in starts.iter().enumerate() {
+        let end = starts.get(k + 1).copied().unwrap_or(README.len());
+        let section = &README[start..end];
+        let mut at = 0;
+        for label in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            let found = section[at..]
+                .find(label)
+                .unwrap_or_else(|| panic!("{label} missing or out of order in {}", &section[..40]));
+            at += found;
+        }
     }
 }
 
@@ -58,40 +97,3 @@ fn readme_has_no_repository_work_text() {
     }
 }
 
-#[test]
-fn readme_lists_each_language_with_status_and_document() {
-    // Given the README, when reading Other languages, then each language has a header, a status and a link.
-    let start = heading_position("## Other languages").expect("## Other languages");
-    let section = &README[start..];
-    let section = section[3..]
-        .find("\n## ")
-        .map_or(section, |end| &section[..end + 3]);
-    let mut previous = 0;
-    for (header, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let at = section
-            .find(&format!("\n{header}\n"))
-            .unwrap_or_else(|| panic!("missing {header}"));
-        assert!(at >= previous, "{header} is out of order");
-        previous = at;
-        let body = &section[at + header.len() + 2..];
-        let body = body.find("\n###").map_or(body, |end| &body[..end]);
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("[{document}]({document})")),
-            "{header} has no link"
-        );
-    }
-}

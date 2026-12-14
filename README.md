@@ -64,6 +64,9 @@ Ok(())
 Result:
 
 ```text
+i j = [0, 0, 0, 1]
+norm = 1
+split-complex null: 0
 ```
 
 The block is a function body. It returns `Result<(), ricemath_algebras::Error>`.
@@ -83,6 +86,7 @@ Ok(())
 Result:
 
 ```text
+error: no value: the element is 0
 ```
 
 ## Functions
@@ -210,6 +214,7 @@ Ok(())
 Result:
 
 ```text
+sign 1, index 3
 ```
 
 - **Method:** Follows the doubling rule block by block.
@@ -256,6 +261,7 @@ Ok(())
 Result:
 
 ```text
+[0, 0, 0, 1]
 ```
 
 - **Method:** Applies the Cayley-Dickson doubling rule level by level.
@@ -301,6 +307,7 @@ Ok(())
 Result:
 
 ```text
+[1.0, -2.0, -3.0, -4.0]
 ```
 
 - **Method:** Negates every part except the first.
@@ -343,6 +350,7 @@ Ok(())
 Result:
 
 ```text
+30
 ```
 
 - **Method:** Adds each part squared, weighted by the signature.
@@ -387,6 +395,7 @@ Ok(())
 Result:
 
 ```text
+[0.03333333333333333, -0.06666666666666667, -0.1, -0.13333333333333333]
 ```
 
 - **Method:** Divides the conjugate by the norm.
@@ -432,6 +441,7 @@ Ok(())
 Result:
 
 ```text
+[2.0, -1.0, -4.0, 3.0]
 ```
 
 - **Method:** Multiplies `a` by the inverse of `b`.
@@ -477,6 +487,7 @@ Ok(())
 Result:
 
 ```text
+[2.0, -1.0, 4.0, -3.0]
 ```
 
 - **Method:** Multiplies the inverse of `b` by `a`.
@@ -522,6 +533,7 @@ Ok(())
 Result:
 
 ```text
+[0, 0, 0, 2]
 ```
 
 - **Method:** Computes both products and subtracts.
@@ -571,6 +583,7 @@ Ok(())
 Result:
 
 ```text
+[0, 0, 0, 0, 0, 0, 0, 2]
 ```
 
 - **Method:** Computes both groupings and subtracts.
@@ -611,6 +624,8 @@ Ok(())
 Result:
 
 ```text
+false
+true
 ```
 
 - **Method:** Checks every pair of basic blocks.
@@ -651,6 +666,8 @@ Ok(())
 Result:
 
 ```text
+true
+false
 ```
 
 - **Method:** Checks every triple of basic blocks.
@@ -691,6 +708,8 @@ Ok(())
 Result:
 
 ```text
+true
+false
 ```
 
 - **Method:** Checks the alternative law on the basic blocks.
@@ -731,6 +750,8 @@ Ok(())
 Result:
 
 ```text
+true
+true
 ```
 
 - **Method:** Checks the flexible law on the basic blocks.
@@ -771,6 +792,8 @@ Ok(())
 Result:
 
 ```text
+true
+false
 ```
 
 - **Method:** Checks the composition law on the basic blocks.
@@ -815,6 +838,7 @@ Ok(())
 Result:
 
 ```text
+[0.5403023058681398, 0.8414709848078965, 0.0, 0.0]
 ```
 
 - **Method:** Splits the element into its real and other parts and uses the series of each part.
@@ -859,6 +883,7 @@ Ok(())
 Result:
 
 ```text
+[0.6931471805599453, 0.6045997880780726, 0.6045997880780726, 0.6045997880780726]
 ```
 
 - **Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
@@ -904,6 +929,7 @@ Ok(())
 Result:
 
 ```text
+[-1.9999999999999991, 2.0000000000000004, 2.0000000000000004, 2.0000000000000004]
 ```
 
 - **Method:** Computes `exp(p * ln(a))`.
@@ -945,6 +971,7 @@ Ok(())
 Result:
 
 ```text
+[4.000000000000001, 0.6931471805599453]
 ```
 
 - **Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
@@ -987,6 +1014,7 @@ Ok(())
 Result:
 
 ```text
+[2.2552519304127614, 1.0421906109874948]
 ```
 
 - **Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
@@ -1028,6 +1056,7 @@ Ok(())
 Result:
 
 ```text
+[4, 2]
 ```
 
 - **Method:** Adds and subtracts the two parts.
@@ -1069,6 +1098,7 @@ Ok(())
 Result:
 
 ```text
+[3.0, 1.0]
 ```
 
 - **Method:** Adds and subtracts the two parts, then halves them.
@@ -1110,6 +1140,7 @@ Ok(())
 Result:
 
 ```text
+[5, 5, 1, -3]
 ```
 
 - **Method:** Puts sums and differences of the four parts in the matrix cells.
@@ -1151,6 +1182,7 @@ Ok(())
 Result:
 
 ```text
+[2.5, -0.5, 2.5, -1.5]
 ```
 
 - **Method:** Adds and subtracts matrix cells and halves them.
@@ -1192,6 +1224,7 @@ Ok(())
 Result:
 
 ```text
+-1
 ```
 
 - **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
@@ -1233,6 +1266,7 @@ Ok(())
 Result:
 
 ```text
+[0.479425538604203, 0.8775825618903728]
 ```
 
 - **Method:** Uses the rule that the slope of sine is cosine.
@@ -1274,6 +1308,7 @@ Ok(())
 Result:
 
 ```text
+[0.8775825618903728, -0.479425538604203]
 ```
 
 - **Method:** Uses the rule that the slope of cosine is minus sine.
@@ -1315,6 +1350,7 @@ Ok(())
 Result:
 
 ```text
+[0.5463024898437905, 1.2984464104095248]
 ```
 
 - **Method:** Uses the rule that the slope of tangent is one plus tangent squared.
@@ -1356,6 +1392,7 @@ Ok(())
 Result:
 
 ```text
+[0.5210953054937474, 1.1276259652063807]
 ```
 
 - **Method:** Uses the rule that the slope of sinh is cosh.
@@ -1397,6 +1434,7 @@ Ok(())
 Result:
 
 ```text
+[1.1276259652063807, 0.5210953054937474]
 ```
 
 - **Method:** Uses the rule that the slope of cosh is sinh.
@@ -1438,6 +1476,7 @@ Ok(())
 Result:
 
 ```text
+[0.46211715726000974, 0.7864477329659276]
 ```
 
 - **Method:** Uses the rule that the slope of tanh is one minus tanh squared.
@@ -1479,6 +1518,7 @@ Ok(())
 Result:
 
 ```text
+[0.4636476090008061, 0.8]
 ```
 
 - **Method:** Uses the rule that the slope of arctangent is one over one plus the square.
@@ -1520,6 +1560,7 @@ Ok(())
 Result:
 
 ```text
+[2.0, 0.25]
 ```
 
 - **Method:** Uses the rule that the slope of the square root is one over twice the root.
@@ -1562,6 +1603,7 @@ Ok(())
 Result:
 
 ```text
+[8.0, 12.0]
 ```
 
 - **Method:** Uses the power rule for the slope.
@@ -1606,6 +1648,7 @@ Ok(())
 Result:
 
 ```text
+[1, -2, 2, 1]
 ```
 
 - **Method:** Fills each column with the product of `a` and one basic block.
@@ -1650,6 +1693,7 @@ Ok(())
 Result:
 
 ```text
+[1, -2, 2, 1]
 ```
 
 - **Method:** Fills each column with the product of one basic block and `a`.
@@ -1692,6 +1736,7 @@ Ok(())
 Result:
 
 ```text
+[0, 0, 1, 0, 0, 0, 0]
 ```
 
 - **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
@@ -1748,6 +1793,7 @@ Ok(())
 Result:
 
 ```text
+[0, 0, 0, 0, 0, 0, 0, 0]
 ```
 
 - **Method:** Computes both sides of the left Moufang identity with `mul` and subtracts them.
@@ -1797,6 +1843,7 @@ Ok(())
 Result:
 
 ```text
+[0, 0, 0, 0, 0, 0, 0, 0]
 ```
 
 - **Method:** Computes both sides of the middle Moufang identity with `mul` and subtracts them.
@@ -1846,6 +1893,7 @@ Ok(())
 Result:
 
 ```text
+[0, 0, 0, 0, 0, 0, 0, 0]
 ```
 
 - **Method:** Computes both sides of the right Moufang identity with `mul` and subtracts them.
@@ -1887,6 +1935,7 @@ Ok(())
 Result:
 
 ```text
+[0.5235987755982989, 1.1547005383792517]
 ```
 
 - **Method:** Uses the formula `b / sqrt(1 - a^2)` for the slope part.
@@ -1928,6 +1977,7 @@ Ok(())
 Result:
 
 ```text
+[1.0471975511965976, -1.1547005383792517]
 ```
 
 - **Method:** Uses the formula `-b / sqrt(1 - a^2)` for the slope part.
@@ -1969,6 +2019,7 @@ Ok(())
 Result:
 
 ```text
+[0.48121182505960347, 0.8944271909999159]
 ```
 
 - **Method:** Uses the formula `b / sqrt(a^2 + 1)` for the slope part.
@@ -2010,6 +2061,7 @@ Ok(())
 Result:
 
 ```text
+[1.3169578969248166, 0.5773502691896258]
 ```
 
 - **Method:** Uses the formula `b / sqrt(a^2 - 1)` for the slope part.
@@ -2051,6 +2103,7 @@ Ok(())
 Result:
 
 ```text
+[0.5493061443340548, 1.3333333333333333]
 ```
 
 - **Method:** Uses the formula `b / (1 - a^2)` for the slope part.
@@ -2092,6 +2145,7 @@ Ok(())
 Result:
 
 ```text
+[0.6487212707001282, 1.6487212707001282]
 ```
 
 - **Method:** Uses the formula `b exp(a)` for the slope part.
@@ -2133,6 +2187,7 @@ Ok(())
 Result:
 
 ```text
+[0.4054651081081644, 0.6666666666666666]
 ```
 
 - **Method:** Uses the formula `b / (1 + a)` for the slope part.
@@ -2177,6 +2232,7 @@ Ok(())
 Result:
 
 ```text
+[0.494485780933195, 0.22168816414957482]
 ```
 
 - **Method:** Splits the element into its real and other parts and uses the sine formulas with the size of the other parts.
@@ -2221,6 +2277,7 @@ Ok(())
 Result:
 
 ```text
+[0.9051501505596068, -0.12110879604381165]
 ```
 
 - **Method:** Splits the element into its real and other parts and uses the cosine formulas with the size of the other parts.
@@ -2265,6 +2322,7 @@ Ok(())
 Result:
 
 ```text
+[0.504895714387995, 0.2789791283502615]
 ```
 
 - **Method:** Splits the element into its real and other parts and uses the hyperbolic sine formulas with the size of the other parts.
@@ -2309,6 +2367,7 @@ Ok(())
 Result:
 
 ```text
+[1.0925708047319176, 0.12892104172809826]
 ```
 
 - **Method:** Splits the element into its real and other parts and uses the hyperbolic cosine formulas with the size of the other parts.
@@ -2350,6 +2409,7 @@ Ok(())
 Result:
 
 ```text
+[2.0, 0.0]
 ```
 
 - **Method:** Uses the null coordinates, where the square root is component by component.
@@ -2391,6 +2451,7 @@ Ok(())
 Result:
 
 ```text
+[0.46452135963892854, 0.21711740038440563]
 ```
 
 - **Method:** Uses the addition formula for the sine with the hyperbolic functions.
@@ -2432,6 +2493,7 @@ Ok(())
 Result:
 
 ```text
+[0.8503006452922328, -0.11861177641841196]
 ```
 
 - **Method:** Uses the addition formula for the cosine with the hyperbolic functions.
@@ -2475,6 +2537,7 @@ Ok(())
 Result:
 
 ```text
+336 Some([1, 10, 1, 4, 15, -1])
 ```
 
 - **Method:** Tests all ordered pairs of two-term combinations of basis blocks.
@@ -2523,6 +2586,7 @@ Ok(())
 Result:
 
 ```text
+true
 ```
 
 - **Method:** Multiplies the two elements with `mul` and tests each coefficient for zero.

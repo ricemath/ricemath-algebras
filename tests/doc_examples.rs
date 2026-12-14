@@ -495,7 +495,6 @@ fn readme_rust_blocks_have_runnable_copies() {
 fn readme_examples_give_the_printed_result() {
     // Given each README example, when it runs, then its output is the block after it.
     let outputs = readme_example_outputs();
-    std::fs::write("target/rg/outs.json", format!("{:?}", outputs)).unwrap();
     for (k, ((body, printed), output)) in readme_examples().iter().zip(&outputs).enumerate() {
         assert_eq!(printed, output, "example {} gives another result:\n{body}", k + 1);
     }
