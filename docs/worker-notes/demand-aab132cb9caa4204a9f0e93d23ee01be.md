@@ -22,3 +22,4 @@ Third gate run is progressing with both environment issues corrected. The final 
 The gate now passes the standalone Go archive check and has reached Perl tests. Both validation-environment failures are resolved without project changes.
 Perl's 18,069 checks and C smoke tests pass; WebAssembly built and its type surface matches. The gate is continuing toward Python validation and the remaining bindings.
 Full Python gate suite: 3,345 passed and 2 skipped in 50.62 seconds, including all new page checks. The gate is now building and testing the installed wheel.
+The wheel built successfully and all 11 installed-wheel checks pass. MATLAB lint checks also pass; the gate is running the remaining integration checks.
