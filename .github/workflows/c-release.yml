@@ -1,0 +1,179 @@
+# Build C archives on tags and manual runs. Only a tag push can upload release assets.
+name: C release
+on:
+  push:
+    tags: ['v*', 'c-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: libricemath_algebras_capi.so
+            static: libricemath_algebras_capi.a
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: libricemath_algebras_capi.so
+            static: libricemath_algebras_capi.a
+          - target: x86_64-apple-darwin
+            os: macos-14
+            shared: libricemath_algebras_capi.dylib
+            static: libricemath_algebras_capi.a
+          - target: aarch64-apple-darwin
+            os: macos-14
+            shared: libricemath_algebras_capi.dylib
+            static: libricemath_algebras_capi.a
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            shared: ricemath_algebras_capi.dll
+            static: ricemath_algebras_capi.dll.lib
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.1
+      CARGO_BUILD_JOBS: 2
+      TARGET: ${{ matrix.target }}
+      SHARED: ${{ matrix.shared }}
+      STATIC: ${{ matrix.static }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the fixed Rust toolchain and target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target "$TARGET"
+          rustup target add "$TARGET"
+      - name: Build the C libraries
+        run: cargo build --locked --release --target "$TARGET" -p ricemath-algebras-capi
+      - name: Stage the archive contents
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' capi/Cargo.toml)
+          test -n "$version"
+          package="ricemath-algebras-capi-${version}-${TARGET}"
+          echo "PACKAGE=$package" >> "$GITHUB_ENV"
+          mkdir -p "$package/include" "$package/lib" dist
+          cp capi/include/ricemath_algebras.h "$package/include/"
+          cp "target/$TARGET/release/$SHARED" "target/$TARGET/release/$STATIC" "$package/lib/"
+          if [ "$RUNNER_OS" = Windows ] && [ -f "target/$TARGET/release/ricemath_algebras_capi.lib" ]; then
+            cp "target/$TARGET/release/ricemath_algebras_capi.lib" "$package/lib/"
+          fi
+          cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
+      - name: Compile and link C99 against both Unix libraries
+        if: runner.os != 'Windows'
+        run: |
+          set -euo pipefail
+          cat > smoke.c <<'C'
+          #include "ricemath_algebras.h"
+          int main(void) {
+              return rm_algebras_error_kind(RM_ALGEBRAS_OK) != RM_ALGEBRAS_OK
+                  || rm_algebras_version() == NULL;
+          }
+          C
+          flags=()
+          system_libs=()
+          if [ "$RUNNER_OS" = macOS ]; then
+            case "$TARGET" in
+              x86_64-*) flags=(-arch x86_64) ;;
+              aarch64-*) flags=(-arch arm64) ;;
+            esac
+          else
+            system_libs=(-ldl -lpthread -lm)
+          fi
+          cc -std=c99 "${flags[@]}" -I "$PACKAGE/include" smoke.c \
+            "$PACKAGE/lib/$STATIC" "${system_libs[@]}" -o smoke-static
+          cc -std=c99 "${flags[@]}" -I "$PACKAGE/include" smoke.c \
+            -L "$PACKAGE/lib" -lricemath_algebras_capi \
+            -Wl,-rpath,"$PWD/$PACKAGE/lib" -o smoke-shared
+          # Cross-compiled Intel macOS binaries need no execution on the ARM host.
+          if [ "$TARGET" = "$(rustc -vV | sed -n 's/^host: //p')" ]; then
+            ./smoke-static
+            ./smoke-shared
+          fi
+      - name: Compile and run against the Windows DLL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          #include "ricemath_algebras.h"
+          int main(void) {
+              return rm_algebras_error_kind(RM_ALGEBRAS_OK) != RM_ALGEBRAS_OK
+                  || rm_algebras_version() == NULL;
+          }
+          '@ | Set-Content smoke.c
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $devcmd = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          $compile = "`"$devcmd`" -arch=x64 && cl /nologo /W4 /WX /TC /I `"$env:PACKAGE\include`" smoke.c `"$env:PACKAGE\lib\$env:STATIC`" /Fe:smoke.exe"
+          & cmd /d /s /c $compile
+          if ($LASTEXITCODE -ne 0) { throw 'C compile/link failed' }
+          $env:PATH = "$PWD\$env:PACKAGE\lib;$env:PATH"
+          & .\smoke.exe
+          if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
+      - name: Pack the Unix archive
+        if: runner.os != 'Windows'
+        run: |
+          tar -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
+          tar -tzf "dist/$PACKAGE.tar.gz"
+      - name: Pack the Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path $env:PACKAGE -DestinationPath "dist/$env:PACKAGE.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c-archive-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          capi_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' capi/Cargo.toml)
+          tag_version=${TAG#c-}
+          tag_version=${tag_version#v}
+          test "$tag_version" = "$version"
+          test "$tag_version" = "$capi_version"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: c-archive-*
+          merge-multiple: true
+          path: dist
+      - name: Generate and verify checksums
+        working-directory: dist
+        shell: bash
+        run: |
+          set -euo pipefail
+          archives=(*.tar.gz *.zip)
+          test "${#archives[@]}" -eq 5
+          sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Attach the verified archives to the release
+        working-directory: dist
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG"; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes "Prebuilt C libraries. Verify the archives with SHA256SUMS.txt."
+          fi
+          gh release upload "$TAG" --clobber -- *.tar.gz *.zip SHA256SUMS.txt
