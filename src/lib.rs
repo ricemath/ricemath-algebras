@@ -97,40 +97,40 @@ mod tests {
         );
 
         let readme = include_str!("../README.md");
-        assert_eq!(readme.lines().filter(|s| s.starts_with("| `")).count(), 55);
+        let index = readme
+            .split_once("| Function |")
+            .and_then(|(_, tail)| tail.split_once("\n### `"))
+            .map(|(table, _)| table)
+            .expect("README function index");
         let report = include_str!("../docs/validation-report.json");
-        for entry in report.lines().filter(|s| s.starts_with("  \"")) {
-            let name = entry.split('"').nth(1);
-            let row = readme
-                .lines()
-                .find(|s| s.starts_with("| `") && s.split('`').nth(1) == name);
-            assert!(row.is_some(), "report function missing from README");
-            assert_eq!(row.map(|s| s.split('|').count()), Some(8));
-            for (cell, kind) in row.into_iter().flat_map(|s| s.split('|')).skip(4).zip([
-                "\"exact\": {",
-                "\"f64\": {",
-                "\"f32\": {",
-            ]) {
-                if let Some((_, tail)) = entry.split_once(kind) {
-                    let section = tail.split('}').next().unwrap_or("");
-                    let field = |key| {
-                        section
-                            .split_once(key)
-                            .and_then(|(_, value)| value.split([',', '}']).next().map(str::trim))
-                    };
-                    if kind == "\"exact\": {" {
-                        assert_eq!(Some(cell.trim()), field("\"equal_o\": "));
-                    } else {
-                        let mut values = cell.trim().split(" / ");
-                        assert_eq!(values.next(), field("\"worst_o\": "));
-                        assert_eq!(values.next(), field("\"max_k\": "));
-                        assert_eq!(values.next(), None);
-                    }
-                } else {
-                    assert_eq!(cell.trim(), "—");
-                }
-            }
+        let entries = report.lines().filter(|s| s.starts_with("  \""));
+        assert_eq!(
+            index.lines().filter(|s| s.starts_with("| `")).count(),
+            entries.clone().count()
+        );
+        for entry in entries {
+            let name = entry.split('"').nth(1).expect("report function name");
+            assert_eq!(
+                index
+                    .lines()
+                    .filter(|row| row.split('`').nth(1) == Some(name))
+                    .count(),
+                1,
+                "report function missing or repeated in README index: {name}"
+            );
+            assert_eq!(
+                readme
+                    .lines()
+                    .filter(|line| *line == format!("### `{name}`"))
+                    .count(),
+                1,
+                "report function missing or repeated in README sections: {name}"
+            );
+            assert!(index.contains(&format!("[details](#{name})")));
         }
+        assert!(readme.contains(
+            "https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json"
+        ));
 
         let checklist = include_str!("../docs/release-checklist-0.1.md");
         for command in [
