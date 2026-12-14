@@ -55,9 +55,9 @@ package body Algebras_Tests is
               and then Dim (Sedenion) = 16 and then Dim (Dual) = 2,
               "dimensions");
       Assert (Split_Complex.Gammas (1) = 1, "split complex gamma");
-      Assert (Split_Quaternion.Gammas (1 .. 2) = (-1, 1), "split quaternion");
-      Assert (Split_Octonion.Gammas (1 .. 3) = (-1, -1, 1), "split octonion");
-      Assert (Sedenion.Gammas (1 .. 4) = (-1, -1, -1, -1), "sedenion");
+      Assert (Split_Quaternion.Gammas (1 .. 2) = [-1, 1], "split quaternion");
+      Assert (Split_Octonion.Gammas (1 .. 3) = [-1, -1, 1], "split octonion");
+      Assert (Sedenion.Gammas (1 .. 4) = [-1, -1, -1, -1], "sedenion");
       Assert (Dual.Gammas (1) = 0 and then Dual.Levels = 1, "dual");
    end Test_Constants;
 
