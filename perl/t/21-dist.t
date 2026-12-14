@@ -7,6 +7,8 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use Config;
+use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Cwd            qw(abs_path getcwd);
 use File::Basename qw(dirname);
 use File::Copy     qw(copy);
@@ -49,6 +51,25 @@ is( [ filecheck() ],              [], 'all copied files are in the manifest' );
 is( system( $^X, 'Makefile.PL' ), 0,  'temporary distribution configures' );
 is( system( @make, 'distcheck' ), 0,  'temporary distribution passes distcheck' );
 is( system( @make, 'dist' ),      0,  'temporary distribution builds a tarball' );
+my $release   = 'Math-RiceMath-Algebras-v0.1.1';
+my $meta      = CPAN::Meta->load_file( File::Spec->catfile( $release, 'META.json' ) );
+my $data      = $meta->as_struct;
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid, 'release metadata validates against meta-spec 2' );
+is( $data->{'meta-spec'}{version}, 2,                        'metadata uses spec 2' );
+is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+is( $data->{license}, [qw(mit apache_2_0)],                  'metadata lists both licenses' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-algebras/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-algebras.git',
+            web  => 'https://github.com/ricemath/ricemath-algebras',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-algebras/issues' },
+    },
+    'metadata contains the public resources'
+);
 my @archives = glob '*.tar.gz';
 is( \@archives, ['Math-RiceMath-Algebras-v0.1.1.tar.gz'], 'versioned tarball was created' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
