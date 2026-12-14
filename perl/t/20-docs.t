@@ -51,7 +51,10 @@ for my $name (@Math::RiceMath::Algebras::EXPORT_OK) {
 # Every example on the page: a perl block, then a text block with its output.
 my $examples = 0;
 my $body     = ( split /^\#\#[ ]Technical[ ]notes/xms, $doc, 2 )[0];
-while ( $body =~ /^[ ]*```perl\n((?:(?!```).)*?)^[ ]*```\n\n[ ]*```text\n(.*?)^[ ]*```/xmsg ) {
+my $fence    = qr/^[ ]*```/xms;
+my $perl_blk = qr/${fence}perl\n((?:(?!```).)*?)${fence}\n\n/xms;
+my $text_blk = qr/[ ]*```text\n(.*?)${fence}/xms;
+while ( $body =~ /$perl_blk$text_blk/xmsg ) {
     my ( $program, $shown ) = ( $1, $2 );
     $examples++;
     $program =~ s/^[ ]{2}//xmsg;
