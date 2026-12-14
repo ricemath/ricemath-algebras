@@ -19,3 +19,4 @@ The second run passed Go lint, race tests and cross builds, then stopped because
 System Git produces a valid read-only archive. Rerunning the unchanged gate with system Git first on PATH and the writable cache; no Git writes or repository configuration changes are involved.
 - 2026-12-14T00:38:17Z launcher: no commit for 60 s; 963 s elapsed. Files changed so far: docs/worker-notes/demand-aab132cb9caa4204a9f0e93d23ee01be.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 Third gate run is progressing with both environment issues corrected. The final page still has 55 function sections and 58 executable examples; focused checks remain green.
+The gate now passes the standalone Go archive check and has reached Perl tests. Both validation-environment failures are resolved without project changes.
