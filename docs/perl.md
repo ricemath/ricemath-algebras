@@ -8,7 +8,15 @@ This library does arithmetic with numbers that have more than one part. A comple
 
 ## Install
 
-The module is in this repository. It is in no package registry (not on CPAN), so you use it from a checkout.
+Install the module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Algebras
+```
+
+The CPAN page is at <https://metacpan.org/pod/Math::RiceMath::Algebras>.
+
+You can also use the module from a checkout of this repository, as described below.
 
 - Perl 5.20 or later.
 - Any platform where Perl runs. The module uses only core Perl modules. The tests run on Linux.

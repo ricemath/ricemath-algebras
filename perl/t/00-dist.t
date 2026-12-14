@@ -83,6 +83,21 @@ is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
     'export list holds exactly the public names'
 );
 
+my $workflow_path = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
+if ( -f $workflow_path ) {
+    my $workflow = read_file($workflow_path);
+    ok( $workflow =~ /tags:\s*\[\s*'perl-v\*'\s*,\s*'v\*'\s*\]/xms, 'cpan workflow triggers on perl-v* and v* tags' );
+    ok( $workflow =~ /^\s*workflow_dispatch:/xms, 'cpan workflow has a manual trigger' );
+    ok( $workflow =~ /environment:\s*cpan\b/xms, 'cpan workflow publishes from environment cpan' );
+    ok( $workflow =~ /github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)\)/xms,
+        'cpan publish job runs only on a tag push' );
+    ok( $workflow =~ m{fastapi\.metacpan\.org/v1/release/}xms, 'cpan workflow checks MetaCPAN for a duplicate release' );
+    ok( $workflow =~ /cpan-upload\s+-u\s+"\$PAUSE_USER"/xms, 'cpan-upload step uses the PAUSE user secret' );
+}
+else {
+    pass('not a clone: cpan workflow check skipped');
+}
+
 done_testing;
 
 1;

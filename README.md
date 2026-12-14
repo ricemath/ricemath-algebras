@@ -42,7 +42,8 @@ The Languages line at the top of this page links to the page of each language.
 - Python: PyPI package `pyrmathalgebras`, release 0.1.1 (2026-12-09). Run `pip install pyrmathalgebras`.
 - JavaScript and TypeScript: npm package `@ricemath/algebras`, release 0.1.1 (2026-12-12). Run `npm install @ricemath/algebras` (Node 22 or later).
 - Go: no release today, and `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/go.md) shows.
-- C, Perl, MATLAB and Octave, Excel: in the repository, in no package registry. Build from a checkout. See [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md).
+- Perl: run `cpanm Math::RiceMath::Algebras`. See [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md).
+- C, MATLAB and Octave, Excel: in the repository, in no package registry. Build from a checkout. See [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md).
 
 ## Quick start
 
