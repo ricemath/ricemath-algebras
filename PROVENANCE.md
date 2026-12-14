@@ -27,4 +27,18 @@ other GPL or LGPL code. Their existence may be named; their text and code may no
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
 of Numerical Recipes, or of nalgebra, quaternion, num-dual or clifford while writing this repository.
-Nothing was downloaded. Books and papers are cited with `read: none`.
+No books or papers were downloaded or read in the seed session. A later session read
+Baez as recorded above. Schafer was not read.
+
+## Citation read status
+
+Permission to read a source is separate from the record of what was read. The specs
+retain `none` for text that was not read when their formulas were written.
+`listing` refers to the later repository listing named below.
+
+| Source | Locator | Read | Use |
+|---|---|---|---|
+| Schafer, An Introduction to Nonassociative Algebras | missing | none | Cited in the seed specs; no source text was read. |
+| Baez, The Octonions | missing | none | Cited in the seed specs; no source text was read in that session. |
+| Baez, The Octonions | Sections 1.1, 2.1 and 2.2 | listing | A later session read these sections. The record is [docs/sources/baez-octonions-listing.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/sources/baez-octonions-listing.md). |
+| mpmath, numpy, scipy and sympy | Generator routes in tools/oracle/formulas.py | none | Package values and versions only; no source text was read for the formulas. |

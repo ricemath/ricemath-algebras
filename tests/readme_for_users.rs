@@ -106,8 +106,13 @@ fn readme_has_no_repository_work_text() {
 fn readme_sources_link_to_recorded_read_status() {
     // Given the Sources link, when its target is read, then citations state read status and locators.
     let provenance = include_str!("../PROVENANCE.md");
-    assert!(README.contains("https://github.com/ricemath/ricemath-algebras/blob/main/PROVENANCE.md"));
+    assert!(
+        README.contains("https://github.com/ricemath/ricemath-algebras/blob/main/PROVENANCE.md")
+    );
     assert!(provenance.contains("| Source | Locator | Read |"));
-    assert!(provenance.contains("| Schafer, An Introduction to Nonassociative Algebras | missing | none |"));
+    assert!(
+        provenance
+            .contains("| Schafer, An Introduction to Nonassociative Algebras | missing | none |")
+    );
     assert!(provenance.contains("| Baez, The Octonions | Sections 1.1, 2.1 and 2.2 | listing |"));
 }
