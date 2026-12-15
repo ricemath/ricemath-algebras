@@ -60,6 +60,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Q    : SQ.Quad;
          Got  : SC.Result;
          GotQ : SQ.Result;
+         GotK : SQ.Kind_Result;
          Item : array (1 .. 4) of Real := [others => 0.0];
          Err  : Error;
       begin
@@ -81,12 +82,19 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             for I in 1 .. 4 loop
                Q (I) := Real (Num (Row (4), I));
             end loop;
-            GotQ :=
+            if Name = "split_quaternion_kind" then
+               GotK := SQ.Kind (Q);
+            else
+               GotQ :=
               (if Name = "split_quaternion_to_matrix"
                then SQ.To_Matrix (Q)
                else SQ.From_Matrix (Q));
+            end if;
          end if;
-         if N = 2 then
+         if Name = "split_quaternion_kind" then
+            Err := GotK.Err;
+            Item (1) := Real (GotK.Class);
+         elsif N = 2 then
             Err := Got.Err;
             Item (1 .. 2) := [Got.Item (1), Got.Item (2)];
          else
@@ -196,8 +204,11 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                   if Is_Exact then
                      Exact (Row);
                      Seen := Seen + 1;
-                  elsif Name /= "split_quaternion_kind" then
-                     Floats (Row, (if Name = "to_null_basis" then 2 else 4));
+                  else
+                     Floats
+                       (Row, (if Name = "to_null_basis" then 2
+                              elsif Name = "split_quaternion_kind" then 1
+                              else 4));
                      Seen := Seen + 1;
                   end if;
                elsif Name in "split_polar" | "split_from_polar"
@@ -219,7 +230,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    begin
       Rows ("tests/fixtures/exact.tsv", True);
       Rows ("tests/fixtures/values" & Suffix, False);
-      Assert (Seen > 250, "fixture rows replayed:" & Seen'Image);
+      Assert (Seen = 729, "fixture rows replayed:" & Seen'Image);
       --  The doc examples of the Rust modules.
       Y := SC.Split_Polar ([4.0, 0.0]);
       Assert (R.Same_Bits (Y.Item (1), 4.0), "polar rho");
