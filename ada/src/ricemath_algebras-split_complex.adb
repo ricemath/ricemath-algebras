@@ -38,6 +38,7 @@ package body Ricemath_Algebras.Split_Complex is
    is (F.Is_Finite (Z (1)) and then F.Is_Finite (Z (2)));
 
    --  ln(1+x) as in Dual: log(y) x / (y - 1) with y = 1 + x.
+   function Log1p (X : Real) return Real;
    function Log1p (X : Real) return Real is
       Y : constant Real := Add (1.0, X);
    begin

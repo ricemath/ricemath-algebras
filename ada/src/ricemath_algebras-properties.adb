@@ -23,7 +23,7 @@ package body Ricemath_Algebras.Properties is
    begin
       for I in 0 .. Dim (Sg) - 1 loop
          for J in 0 .. Dim (Sg) - 1 loop
-            if S (Sg, I, J) /= S (Sg, J, I) then
+            if S (Sg, I, J) /= S (Sg, I => J, J => I) then
                return False;
             end if;
          end loop;
@@ -50,8 +50,11 @@ package body Ricemath_Algebras.Properties is
       for I in 0 .. Dim (Sg) - 1 loop
          for J in 0 .. Dim (Sg) - 1 loop
             for K in 0 .. Dim (Sg) - 1 loop
-               if Assoc (Sg, I, J, K) + Assoc (Sg, J, I, K) /= 0
-                 and then Assoc (Sg, K, I, J) + Assoc (Sg, K, J, I) /= 0
+               if Assoc (Sg, I, J, K) + Assoc (Sg, I => J, J => I, K => K)
+                 /= 0
+                 and then Assoc (Sg, I => K, J => I, K => J)
+                          + Assoc (Sg, I => K, J => J, K => I)
+                          /= 0
                then
                   return False;
                end if;
@@ -66,7 +69,9 @@ package body Ricemath_Algebras.Properties is
       for I in 0 .. Dim (Sg) - 1 loop
          for J in 0 .. Dim (Sg) - 1 loop
             for K in 0 .. Dim (Sg) - 1 loop
-               if Assoc (Sg, I, J, K) + Assoc (Sg, K, J, I) /= 0 then
+               if Assoc (Sg, I, J, K) + Assoc (Sg, I => K, J => J, K => I)
+                 /= 0
+               then
                   return False;
                end if;
             end loop;
