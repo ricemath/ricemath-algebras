@@ -33,10 +33,13 @@ is
    --  [(p0+p1)*0.5, (p0-p1)*0.5]; units of p; No_Value if a sum overflows.
    function From_Null_Basis (P : Pair) return Result;
    --  Principal root, z0 >= |z1|: r = sqrt(s)+sqrt(d), [r*0.5, z1/r].
-   --  Units: root of z. No_Value outside the closed right sector.
+   --  Units: root of z. No_Value outside the closed right sector or on
+   --  overflow; Invalid_Input z for a nonfinite coefficient.
    function Split_Sqrt (Z : Pair) return Result;
    --  [sin z0 cos z1, cos z0 sin z1]; angles in radians; no units.
+   --  Invalid_Input z for nonfinite input; No_Value on overflow.
    function Split_Sin (Z : Pair) return Result;
    --  [cos z0 cos z1, -(sin z0 sin z1)]; angles in radians; no units.
+   --  Invalid_Input z for nonfinite input; No_Value on overflow.
    function Split_Cos (Z : Pair) return Result;
 end Ricemath_Algebras.Split_Complex;

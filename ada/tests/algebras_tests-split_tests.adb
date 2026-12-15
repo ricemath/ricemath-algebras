@@ -132,6 +132,9 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Want : constant String := Row (6);
          V    : Boolean;
       begin
+         Assert
+           (Row (7) = "-" or else Row (7) = Want,
+            Name & ":" & Row (2) & " exact route X");
          if Starts (Name, "is_") then
             declare
                Sg : constant Signature := Sig_Of (Row (3));
@@ -156,6 +159,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                if Row (5) /= "-" then
                   Assert (Err_Ok (Row (5), Y.Err), Name & " error");
                else
+                  Assert (Y.Err.Kind = No_Error, Name & " succeeds");
                   Assert
                     (Y.Item (1) = Int (Want, 1)
                      and then Y.Item (2) = Int (Want, 2),
@@ -174,6 +178,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                if Row (5) /= "-" then
                   Assert (Err_Ok (Row (5), Y.Err), Name & " error");
                else
+                  Assert (Y.Err.Kind = No_Error, Name & " succeeds");
                   for I in 1 .. 4 loop
                      Assert (Y.Item (I) = Int (Want, I), Row (2));
                   end loop;
@@ -192,6 +197,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                if Row (5) /= "-" then
                   Assert (Err_Ok (Row (5), Y.Err), Name & " error");
                else
+                  Assert (Y.Err.Kind = No_Error, Name & " succeeds");
                   Assert
                     (Long_Long_Integer (Y.Class) = Int (Want, 1), Row (2));
                end if;

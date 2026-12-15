@@ -19,7 +19,7 @@ is
    end record;
    type Kind_Result is record
       Class : Integer range -1 .. 1 := 0;
-      Err  : Error;
+      Err   : Error;
    end record;
    --  Errors: Invalid_Input names q (or m) for a nonfinite coefficient;
    --  No_Value when a sum, difference or product does not fit.
@@ -29,9 +29,11 @@ is
    function To_Matrix (Q : Int_Quad) return Int_Result;
    --  q from the matrix: [(a+d)/2, (b-c)/2, (b+c)/2, (a-d)/2] with
    --  each sum or difference taken before the product by 0.5.
+   --  Units of m; Invalid_Input m for nonfinite input, No_Value on overflow.
    function From_Matrix (M : Quad) return Result;
    --  Sign of e^2 - h^2 - m^2 (the last three coefficients): 1, -1 or 0.
-   --  Units: squared units of q; only the sign is returned.
+   --  The result is unitless. No_Value on intermediate overflow.
+   --  Invalid_Input q for a nonfinite input in the float form.
    function Kind (Q : Int_Quad) return Kind_Result;
    function Kind (Q : Quad) return Kind_Result;
 end Ricemath_Algebras.Split_Quaternion;
