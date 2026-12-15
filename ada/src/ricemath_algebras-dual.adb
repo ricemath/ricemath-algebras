@@ -94,7 +94,7 @@ package body Ricemath_Algebras.Dual is
       then
          raise Domain_Failure;
       end if;
-      --  Elementary values use Ada math; derivatives retain Rust operation order.
+      --  Ada gives values; derivatives keep the Rust operation order.
       V :=
         Checked
           ((case Op is

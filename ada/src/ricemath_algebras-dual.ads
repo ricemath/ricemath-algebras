@@ -17,36 +17,30 @@ is
    --  Powf then checks finite p: Invalid_Input p.
    --  A strict domain failure gives No_Value with the Rust domain text.
    --  Every nonfinite intermediate or output gives No_Value (Overflow).
-   --  [sin(a), b*cos(a)]; a in radians.
-   function Dual_Sin (X : Pair) return Result;
-   --  [cos(a), -(b*sin(a))]; a in radians.
-   function Dual_Cos (X : Pair) return Result;
-   --  t=tan(a); [t, b*(1+t*t)]; a in radians.
-   function Dual_Tan (X : Pair) return Result;
-   --  [sinh(a), b*cosh(a)]; dimensionless.
-   function Dual_Sinh (X : Pair) return Result;
-   --  [cosh(a), b*sinh(a)]; dimensionless.
-   function Dual_Cosh (X : Pair) return Result;
-   --  h=1/cosh(a), zero on overflow; [tanh(a), b*h*h]; dimensionless.
+   function Dual_Sin (X : Pair) return Result; -- sin(a),b*cos(a); rad
+   function Dual_Cos (X : Pair) return Result; -- cos(a),-(b*sin(a)); rad
+   function Dual_Tan (X : Pair) return Result; -- t=tan(a): t,b*(1+t*t); rad
+   function Dual_Sinh (X : Pair) return Result; -- sinh(a),b*cosh(a); unitless
+   function Dual_Cosh (X : Pair) return Result; -- cosh(a),b*sinh(a); unitless
    function Dual_Tanh (X : Pair) return Result;
-   --  [atan(a), b/(1+a*a)], reciprocal scaling for |a|>1; radians.
-   function Dual_Atan (X : Pair) return Result;
-   --  s=sqrt(a); [s, b/(2*s)]; dimensionless; requires a>0.
+   --  h=1/cosh(a): tanh(a),b*h*h; unitless
+   function Dual_Atan (X : Pair) return Result; -- atan(a),b/(1+a*a); rad
    function Dual_Sqrt (X : Pair) return Result;
-   --  v=a**p; [v, b*(p*(v/a))]; dimensionless; requires a>0.
+   --  s=sqrt(a): s,b/(2*s); a>0; unitless
    function Dual_Powf (X : Pair; P : Real) return Result;
-   --  r=sqrt((1-a)*(1+a)); [atan2(a,r), b/r]; radians; |a|<1.
+   --  v=a**p: v,b*(p*(v/a)); a>0; unitless
    function Dual_Asin (X : Pair) return Result;
-   --  r=sqrt((1-a)*(1+a)); [atan2(r,a), -(b/r)]; radians; |a|<1.
+   --  r=sqrt((1-a)*(1+a)): asin(a),b/r; rad
    function Dual_Acos (X : Pair) return Result;
-   --  h=hypot(1,|a|); [asinh(a), b/h]; dimensionless.
+   --  acos(a),-b/r; r as above; rad
    function Dual_Asinh (X : Pair) return Result;
-   --  [acosh(a), b/(sqrt(a-1)*sqrt(a+1))]; dimensionless; a>1.
+   --  asinh(a),b/hypot(1,a); unitless
    function Dual_Acosh (X : Pair) return Result;
-   --  [atanh(a), (b/(1+|a|))/(1-|a|)]; dimensionless; |a|<1.
+   --  acosh(a),b/sqrt(a*a-1); a>1; unitless
    function Dual_Atanh (X : Pair) return Result;
-   --  [expm1(a), b*exp(a)]; dimensionless.
+   --  atanh(a),(b/(1+abs(a)))/(1-abs(a)); unitless
    function Dual_Exp_M1 (X : Pair) return Result;
-   --  [ln1p(a), b/(1+a)]; dimensionless; a>-1.
+   --  expm1(a),b*exp(a); unitless
    function Dual_Ln_1p (X : Pair) return Result;
+   --  ln1p(a),b/(1+a); a>-1; unitless
 end Ricemath_Algebras.Dual;
