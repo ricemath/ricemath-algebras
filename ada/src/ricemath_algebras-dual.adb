@@ -13,7 +13,8 @@ package body Ricemath_Algebras.Dual is
      "must be finite";
    Domain_Text                        : aliased constant String :=
      "the derivative does not exist or the power is not real";
-   type Operation is (Sin, Cos, Tan, Sh, Ch, Th, At, Sq, Pow, Asn, Acs, Ash, Ach, Ath, Em1, L1p);
+   type Operation is
+     (Si, Co, Ta, Sh, Ch, Th, Ar, Sq, Pw, As, Ac, Ah, Av, Ap, Em, Lp);
    function Log1p (X : Real) return Real;
    function Expm1 (X : Real) return Real;
    function Sech (A : Real) return Real;
@@ -68,10 +69,10 @@ package body Ricemath_Algebras.Dual is
       V, D, S, T, R : Real;
    begin
       T := abs A;
-      if (Op in Sq | Pow and then A <= 0.0)
-        or else (Op in Asn | Acs | Ath and then Sub (1.0, T) <= 0.0)
-        or else (Op = Ach and then Sub (A, 1.0) <= 0.0)
-        or else (Op = L1p and then Add (1.0, A) <= 0.0)
+      if (Op in Sq | Pw and then A <= 0.0)
+        or else (Op in As | Ac | Ap and then Sub (1.0, T) <= 0.0)
+        or else (Op = Av and then Sub (A, 1.0) <= 0.0)
+        or else (Op = Lp and then Add (1.0, A) <= 0.0)
       then
          raise Domain_Failure;
       end if;
@@ -79,34 +80,34 @@ package body Ricemath_Algebras.Dual is
       V :=
         Checked
           ((case Op is
-              when Sin    => M.Sin (A),
-              when Cos    => M.Cos (A),
-              when Tan    => M.Tan (A),
-              when Sh   => M.Sinh (A),
-              when Ch   => M.Cosh (A),
-              when Th   => M.Tanh (A),
-              when At   => M.Arctan (A),
-              when Sq   => M.Sqrt (A),
-              when Pow   => M."**" (A, P),
-              when Asn   => M.Arcsin (A),
-              when Acs   => M.Arccos (A),
-              when Ash  => M.Arcsinh (A),
-              when Ach  => M.Arccosh (A),
-              when Ath  => M.Arctanh (A),
-              when Em1 => Expm1 (A),
-              when L1p  => Log1p (A)));
+              when Si => M.Sin (A),
+              when Co => M.Cos (A),
+              when Ta => M.Tan (A),
+              when Sh => M.Sinh (A),
+              when Ch => M.Cosh (A),
+              when Th => M.Tanh (A),
+              when Ar => M.Arctan (A),
+              when Sq => M.Sqrt (A),
+              when Pw => M."**" (A, P),
+              when As => M.Arcsin (A),
+              when Ac => M.Arccos (A),
+              when Ah => M.Arcsinh (A),
+              when Av => M.Arccosh (A),
+              when Ap => M.Arctanh (A),
+              when Em => Expm1 (A),
+              when Lp => Log1p (A)));
       case Op is
-         when At   =>
+         when Ar     =>
             S := (if T <= 1.0 then A else Quot (1.0, A));
             R := Mul (S, S);
             D := Mul (B, Quot ((if T <= 1.0 then 1.0 else R), Add (1.0, R)));
 
-         when Ash  =>
+         when Ah     =>
             S := (if T <= 1.0 then T else Quot (1.0, T));
             R := Checked (M.Sqrt (Add (1.0, Mul (S, S))));
             D := Quot (B, (if T <= 1.0 then R else Mul (T, R)));
 
-         when Ach  =>
+         when Av     =>
             if A > Quot (1.0, M.Sqrt (F.Epsilon)) then
                S := Quot (1.0, A);
                R := Checked (M.Sqrt (Mul (Sub (1.0, S), Add (1.0, S))));
@@ -120,25 +121,25 @@ package body Ricemath_Algebras.Dual is
 
          when others =>
             S :=
-              (if Op in Asn | Acs
+              (if Op in As | Ac
                then Checked (M.Sqrt (Mul (Sub (1.0, A), Add (1.0, A))))
                elsif Op = Th
                then Sech (A)
                else 1.0);
             D :=
               (case Op is
-                 when Sin    => Mul (B, M.Cos (A)),
-                 when Cos    => Checked (-Mul (B, M.Sin (A))),
-                 when Tan    => Mul (B, Add (1.0, Mul (V, V))),
-                 when Sh   => Mul (B, Checked (M.Cosh (A))),
-                 when Ch   => Mul (B, Checked (M.Sinh (A))),
-                 when Th   => Mul (B, Mul (S, S)),
-                 when Sq   => Quot (B, Mul (2.0, V)),
-                 when Pow   => Mul (B, Mul (P, Quot (V, A))),
-                 when Asn   => Quot (B, S),
-                 when Acs   => Checked (-Quot (B, S)),
-                 when Ath  => Quot (Quot (B, Add (1.0, T)), Sub (1.0, T)),
-                 when Em1 => Mul (B, Checked (M.Exp (A))),
+                 when Si     => Mul (B, M.Cos (A)),
+                 when Co     => Checked (-Mul (B, M.Sin (A))),
+                 when Ta     => Mul (B, Add (1.0, Mul (V, V))),
+                 when Sh     => Mul (B, Checked (M.Cosh (A))),
+                 when Ch     => Mul (B, Checked (M.Sinh (A))),
+                 when Th     => Mul (B, Mul (S, S)),
+                 when Sq     => Quot (B, Mul (2.0, V)),
+                 when Pw     => Mul (B, Mul (P, Quot (V, A))),
+                 when As     => Quot (B, S),
+                 when Ac     => Checked (-Quot (B, S)),
+                 when Ap     => Quot (Quot (B, Add (1.0, T)), Sub (1.0, T)),
+                 when Em     => Mul (B, Checked (M.Exp (A))),
                  when others => Quot (B, Add (1.0, A)));
       end case;
       return [V, D];
@@ -149,11 +150,11 @@ package body Ricemath_Algebras.Dual is
       if not F.Is_Finite (X (1)) or else not F.Is_Finite (X (2)) then
          return (Err => Invalid (Name_X'Access, Bad_X'Access), others => <>);
       end if;
-      if Op = Pow and then not F.Is_Finite (P) then
+      if Op = Pw and then not F.Is_Finite (P) then
          return (Err => Invalid (Name_P'Access, Bad_P'Access), others => <>);
       end if;
-      return (Item => Evaluate (Op, X (1), X (2), P),
-              Err => (Kind => No_Error));
+      return
+        (Item => Evaluate (Op, X (1), X (2), P), Err => (Kind => No_Error));
    exception
       when Domain_Failure =>
          return (Err => No_Value_Error (Domain_Text'Access), others => <>);
@@ -161,11 +162,11 @@ package body Ricemath_Algebras.Dual is
          return (Err => Overflow, others => <>);
    end Execute;
    function Dual_Sin (X : Pair) return Result
-   is (Execute (Sin, X));
+   is (Execute (Si, X));
    function Dual_Cos (X : Pair) return Result
-   is (Execute (Cos, X));
+   is (Execute (Co, X));
    function Dual_Tan (X : Pair) return Result
-   is (Execute (Tan, X));
+   is (Execute (Ta, X));
    function Dual_Sinh (X : Pair) return Result
    is (Execute (Sh, X));
    function Dual_Cosh (X : Pair) return Result
@@ -173,23 +174,23 @@ package body Ricemath_Algebras.Dual is
    function Dual_Tanh (X : Pair) return Result
    is (Execute (Th, X));
    function Dual_Atan (X : Pair) return Result
-   is (Execute (At, X));
+   is (Execute (Ar, X));
    function Dual_Sqrt (X : Pair) return Result
    is (Execute (Sq, X));
    function Dual_Powf (X : Pair; P : Real) return Result
-   is (Execute (Pow, X, P));
+   is (Execute (Pw, X, P));
    function Dual_Asin (X : Pair) return Result
-   is (Execute (Asn, X));
+   is (Execute (As, X));
    function Dual_Acos (X : Pair) return Result
-   is (Execute (Acs, X));
+   is (Execute (Ac, X));
    function Dual_Asinh (X : Pair) return Result
-   is (Execute (Ash, X));
+   is (Execute (Ah, X));
    function Dual_Acosh (X : Pair) return Result
-   is (Execute (Ach, X));
+   is (Execute (Av, X));
    function Dual_Atanh (X : Pair) return Result
-   is (Execute (Ath, X));
+   is (Execute (Ap, X));
    function Dual_Exp_M1 (X : Pair) return Result
-   is (Execute (Em1, X));
+   is (Execute (Em, X));
    function Dual_Ln_1p (X : Pair) return Result
-   is (Execute (L1p, X));
+   is (Execute (Lp, X));
 end Ricemath_Algebras.Dual;

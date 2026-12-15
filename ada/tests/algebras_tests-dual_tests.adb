@@ -8,6 +8,8 @@ with Ricemath_Algebras.Dual;
 separate (Algebras_Tests)
 procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
+   package Dual32 is new Ricemath_Algebras.Dual (Float);
+   package Dual64 is new Ricemath_Algebras.Dual (Long_Float);
    generic
       type Real is digits <>;
       with package D is new Ricemath_Algebras.Dual (Real);
@@ -66,8 +68,8 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Near;
       procedure Rows (Path : String; Inverse : Boolean);
       procedure Rows (Path : String; Inverse : Boolean) is
-         Table        : Fixture.Table := Fixture.Read (Path);
-         Seen : Natural := 0;
+         Table : Fixture.Table := Fixture.Read (Path);
+         Seen  : Natural := 0;
          procedure Check (Row : Fixture.Field_Vectors.Vector);
          procedure Check (Row : Fixture.Field_Vectors.Vector) is
             function Number (S : String; I : Positive) return Long_Float
@@ -119,11 +121,9 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                Check (Row);
             end if;
          end loop;
-         Assert
-           (Seen = (if Inverse then 208 else 77),
-            "fixture counts");
+         Assert (Seen = (if Inverse then 208 else 77), "fixture counts");
       end Rows;
-      Suffix : constant String :=
+      Suffix                     : constant String :=
         (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
       Samples                    : constant array (1 .. 5) of Pair :=
         [[0.5, 0.25], [1.0, -0.5], [2.0, 1.5], [0.25, 3.0], [4.0, -1.0]];
