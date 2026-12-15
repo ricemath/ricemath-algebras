@@ -13,12 +13,11 @@ is
    --  e_i e_j = S e_K, K = I xor J. Units: dimensionless.
    --  Invalid_Input checks i, then j, against the signature dimension.
    procedure Basis_Product
-     (Sig : Signature;
-      I   : Integer;
-      J   : Integer;
-      S   : out Integer;
-      K   : out Natural;
-      Err : out Error);
+     (Sig  : Signature;
+      I, J : Integer;
+      S    : out Integer;
+      K    : out Natural;
+      Err  : out Error);
    --  Basis sign S in {-1,0,1}; dimensionless; I,J below Dim; no errors.
    function Sign (Sig : Signature; I, J : Natural) return Integer;
    --  w_i = product(-gamma_k) over set bits; dimensionless; no errors.

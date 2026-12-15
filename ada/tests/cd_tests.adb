@@ -94,14 +94,10 @@ package body Cd_Tests is
             for I in 1 .. N loop
                declare
                   O     : constant Long_Float := Number ("o", I);
-                  Scale : constant Long_Float :=
-                    (if N = 2 and then F ("function") = "basis_product"
-                     then 0.0
-                     else Number ("scale", I));
                   Bound : constant Long_Float :=
-                    (if Scale = 0.0
+                    (if File = "exact.tsv"
                      then 0.0
-                     else R.Bound_Of (Number ("k"), Scale));
+                     else R.Bound_Of (Number ("k"), Number ("scale", I)));
                begin
                   Assert
                     (R.Within (abs (Long_Float (V (I)) - O), Bound),
@@ -193,9 +189,6 @@ package body Cd_Tests is
       Register_Routine (T, Check_F64'Access, "cd f64 fixtures and units");
    end Register_Tests;
    overriding
-   function Name (T : Test_Case) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Cd");
-   end Name;
+   function Name (T : Test_Case) return AUnit.Message_String
+   is (AUnit.Format ("Cd"));
 end Cd_Tests;

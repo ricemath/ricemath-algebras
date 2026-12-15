@@ -19,21 +19,14 @@ package body Ricemath_Algebras.Cd is
      "must hold at least the dimension of the signature";
    function Xor_Index (I, J : Natural) return Natural
    is (Natural (Interfaces.Unsigned_32 (I) xor Interfaces.Unsigned_32 (J)));
-   function Check (Sig : Signature; Name : Text; A : Element) return Error;
+   function Check (Sig : Signature; Name : Text; A : Element) return Error
+   is (if A'Length /= Dim (Sig)
+       then Invalid (Name, Length_Reason'Access)
+       elsif (for some V of A => not RT.Is_Finite (V))
+       then Invalid (Name, Finite_Reason'Access)
+       else (Kind => No_Error));
    procedure Accumulate
      (Acc : in out Real; S : Integer; A, B : Real; Err : out Error);
-   function Check (Sig : Signature; Name : Text; A : Element) return Error is
-   begin
-      if A'Length /= Dim (Sig) then
-         return Invalid (Name, Length_Reason'Access);
-      end if;
-      for V of A loop
-         if not RT.Is_Finite (V) then
-            return Invalid (Name, Finite_Reason'Access);
-         end if;
-      end loop;
-      return (Kind => No_Error);
-   end Check;
    function Sign (Sig : Signature; I, J : Natural) return Integer is
       X : Natural := I;
       Y : Natural := J;
@@ -49,12 +42,10 @@ package body Ricemath_Algebras.Cd is
             X := X mod H;
             Y := Y mod H;
             if XH then
-               if YH then
-                  S := S * Sig.Gammas (K);
-               end if;
-               if Y /= 0 then
-                  S := -S;
-               end if;
+               S :=
+                 S
+                 * (if YH then Sig.Gammas (K) else 1)
+                 * (if Y /= 0 then -1 else 1);
             end if;
             if YH then
                T := X;
@@ -69,12 +60,11 @@ package body Ricemath_Algebras.Cd is
    function Weight (Sig : Signature; I : Natural) return Integer
    is (if I = 0 then 1 else -Sign (Sig, I, I));
    procedure Basis_Product
-     (Sig : Signature;
-      I   : Integer;
-      J   : Integer;
-      S   : out Integer;
-      K   : out Natural;
-      Err : out Error) is
+     (Sig  : Signature;
+      I, J : Integer;
+      S    : out Integer;
+      K    : out Natural;
+      Err  : out Error) is
    begin
       S := 0;
       K := 0;
