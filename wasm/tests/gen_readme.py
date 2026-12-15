@@ -873,14 +873,16 @@ RENAMED = {
 }
 
 
-def plain_for(f):
+def plain_for(f: dict) -> str:
+    """Return the plain-words text of a function entry."""
     if f.get("plain"):
         return "**In plain words:** " + f["plain"]
     key = cp.norm(RENAMED.get(f["js"]) or f["snake"] or f["js"])
     return plain_all[key]
 
 
-def run_blocks(blocks, wasm):
+def run_blocks(blocks: list[str], wasm: pathlib.Path) -> list[str]:
+    """Run each code block under Node with the built module and return the printed output."""
     d = pathlib.Path(tempfile.mkdtemp())
     shutil.copy(ROOT / "wasm/js/algebras.js", d / "algebras.js")
     shutil.copy(wasm, d / "algebras.wasm")
@@ -899,7 +901,7 @@ def run_blocks(blocks, wasm):
         if extension == "mts":
             subprocess.run(
                 [
-                    "tsc",
+                    TSC,
                     "--strict",
                     "--skipLibCheck",
                     "--module",
@@ -910,7 +912,9 @@ def run_blocks(blocks, wasm):
                 ],
                 check=True,
             )
-        r = subprocess.run(["node", str(d / f"b{i}.mjs")], capture_output=True, text=True)
+        r = subprocess.run(
+            [NODE, str(d / f"b{i}.mjs")], capture_output=True, text=True, check=False
+        )
         if r.returncode:
             print("FAIL", code, r.stderr)
             sys.exit(1)
