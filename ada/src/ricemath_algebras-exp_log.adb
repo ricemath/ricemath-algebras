@@ -17,7 +17,7 @@ package body Ricemath_Algebras.Exp_Log is
    Null_Text : aliased constant String :=
      "a null vector requires a positive real part";
    Ln2_C64   : constant Long_Float := 0.69314718055994530942;
-   type Code is (Ex, Lo, Si, Co, Sh, Ch);
+   type Code is (Ex, Lo);
    function Checked (X : Real) return Real
    is (if F.Is_Finite (X) then X else raise Failed);
    function Add (X, Y : Real) return Real
@@ -169,7 +169,7 @@ package body Ricemath_Algebras.Exp_Log is
       O  : in out Element;
       E  : out Error)
    is
-      First, Derivative, FC, FS, SR, CR, X : Real;
+      First, Derivative, FC, FS, X : Real;
       Power                                : Integer := 0;
    begin
       E := C.Check (Sg, Name_A'Access, A);
@@ -189,19 +189,6 @@ package body Ricemath_Algebras.Exp_Log is
          Factors (Sg, A, True, FC, FS);
          Derivative := Checked (M.Exp (A (A'First)));
          First := Mul (Derivative, FC);
-      else
-         if Op in Sh | Ch then
-            SR := Checked (M.Sinh (A (A'First)));
-            CR := Checked (M.Cosh (A (A'First)));
-         else
-            SR := Checked (M.Sin (A (A'First)));
-            CR := Checked (M.Cos (A (A'First)));
-         end if;
-         First := (if Op in Si | Sh then SR else CR);
-         Derivative :=
-           (if Op in Si | Sh then CR elsif Op = Co then Checked (-SR) else SR);
-         Factors (Sg, A, Op in Sh | Ch, FC, FS);
-         First := Mul (First, FC);
       end if;
       O (O'First) := First;
       for I in 1 .. A'Length - 1 loop
@@ -229,26 +216,6 @@ package body Ricemath_Algebras.Exp_Log is
    begin
       Apply (Lo, Sg, A, O, E);
    end Ln;
-   procedure Sin
-     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
-   begin
-      Apply (Si, Sg, A, O, E);
-   end Sin;
-   procedure Cos
-     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
-   begin
-      Apply (Co, Sg, A, O, E);
-   end Cos;
-   procedure Sinh
-     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
-   begin
-      Apply (Sh, Sg, A, O, E);
-   end Sinh;
-   procedure Cosh
-     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
-   begin
-      Apply (Ch, Sg, A, O, E);
-   end Cosh;
    procedure Powf
      (Sg : Signature; A : Element; P : Real; O : in out Element; E : out Error)
    is
