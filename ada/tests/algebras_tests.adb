@@ -1,3 +1,4 @@
+with Ricemath_Algebras.Cd;
 with Ricemath_Algebras.Exp_Log;
 with Ricemath_Algebras.Matrix;
 with Ricemath_Algebras.Dual;
@@ -17,16 +18,18 @@ package body Algebras_Tests is
 
    use AUnit.Assertions;
    Dual             : Signature renames Ricemath_Algebras.Signatures.Dual;
-   Split_Complex    : Signature
-   renames Ricemath_Algebras.Signatures.Split_Complex;
-   Split_Quaternion : Signature
-   renames Ricemath_Algebras.Signatures.Split_Quaternion;
+   Split_Complex    : Signature renames
+     Ricemath_Algebras.Signatures.Split_Complex;
+   Split_Quaternion : Signature renames
+     Ricemath_Algebras.Signatures.Split_Quaternion;
    package Dual32 is new Ricemath_Algebras.Dual (Float);
    package Dual64 is new Ricemath_Algebras.Dual (Long_Float);
    procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
 
+   package Cd32 is new Ricemath_Algebras.Cd (Float);
+   package Cd64 is new Ricemath_Algebras.Cd (Long_Float);
    package SC32 is new Ricemath_Algebras.Split_Complex (Float);
    package SC64 is new Ricemath_Algebras.Split_Complex (Long_Float);
    package SQ32 is new Ricemath_Algebras.Split_Quaternion (Float);

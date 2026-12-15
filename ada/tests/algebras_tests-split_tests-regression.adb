@@ -1,9 +1,7 @@
 with Ada.Numerics.Generic_Elementary_Functions;
-with Ricemath_Algebras.Cd;
 
 separate (Algebras_Tests.Split_Tests)
 procedure Regression is
-   package C is new Ricemath_Algebras.Cd (Real);
    package R is new Replay (Real);
    package M is new Ada.Numerics.Generic_Elementary_Functions (Real);
    Eps : constant Real := Real'Model_Epsilon;

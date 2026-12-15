@@ -40,6 +40,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
 
    generic
       type Real is digits <>;
+      with package C is new Ricemath_Algebras.Cd (Real);
       with package SC is new Ricemath_Algebras.Split_Complex (Real);
       with package SQ is new Ricemath_Algebras.Split_Quaternion (Real);
    procedure Regression;
@@ -273,8 +274,8 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          = "rho",
          "rho before phi");
    end Run;
-   procedure Regression32 is new Regression (Float, SC32, SQ32);
-   procedure Regression64 is new Regression (Long_Float, SC64, SQ64);
+   procedure Regression32 is new Regression (Float, Cd32, SC32, SQ32);
+   procedure Regression64 is new Regression (Long_Float, Cd64, SC64, SQ64);
    procedure Run32 is new Run (Float, SC32, SQ32);
    procedure Run64 is new Run (Long_Float, SC64, SQ64);
    procedure Structural_Properties;
