@@ -1,6 +1,3 @@
-with Fixture;
-with Ricemath_Algebras.Errors;
-with Ricemath_Algebras.Signatures;
 --  Comparison rules of the replay helpers of tests/common/.
 --  A result passes when its bits equal the wanted bits, or when
 --  |y - o| <= k * eps * scale (a NaN never passes the bound).
@@ -24,24 +21,4 @@ is
    function Accepts (Got : Real; Want, K, Scale : Long_Float) return Boolean;
    --  Equal bits, or the error is inside the bound of the row.
 
-   function Signature_Of
-     (S : String) return Ricemath_Algebras.Signatures.Signature;
-   function Matches
-     (S : String; E : Ricemath_Algebras.Errors.Error) return Boolean;
-   generic
-      type Element is array (Natural range <>) of Real;
-      with function Selected (Name : String) return Boolean;
-      with
-        procedure Evaluate
-          (Name : String;
-           Sig  : Ricemath_Algebras.Signatures.Signature;
-           Args : Fixture.Field_Vectors.Vector;
-           V    : in out Element;
-           N    : in out Natural;
-           E    : out Ricemath_Algebras.Errors.Error);
-   procedure Fixtures
-     (Path : String; Expected : Natural; Exact : Boolean := False);
-   generic
-      type Element is array (Natural range <>) of Real;
-   function Values (S : String) return Element;
 end Replay;

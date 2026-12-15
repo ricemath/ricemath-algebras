@@ -1,3 +1,4 @@
+with Cd_Tests;
 with AUnit.Assertions;             use AUnit.Assertions;
 with Fixture;
 with Replay;
@@ -13,36 +14,32 @@ package body Division_Tests is
       with package D is new Ricemath_Algebras.Division (Real);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
       package R is new Replay (Real);
       subtype Element is D.Element;
-      function Values is new R.Values (Element);
-      function Selected (Name : String) return Boolean
-      is (Name
-          in "inverse"
-           | "div_right"
-           | "div_left"
-           | "commutator"
-           | "associator"
-           | "moufang_left"
-           | "moufang_right"
-           | "moufang_middle");
+      function Values (Text : String) return Element;
+      function Values (Text : String) return Element is
+         Parts : constant Fixture.Field_Vectors.Vector :=
+           Fixture.Split (Text, ';');
+         V     : Element (1 .. Natural (Parts.Length));
+      begin
+         for I in V'Range loop
+            V (I) := Real (Fixture.Parse_Float (Parts (I)));
+         end loop;
+         return V;
+      end Values;
       procedure Evaluate
         (Name : String;
          Sig  : Signature;
          Args : Fixture.Field_Vectors.Vector;
          V    : in out Element;
-         N    : in out Natural;
          E    : out Error);
       procedure Evaluate
         (Name : String;
          Sig  : Signature;
          Args : Fixture.Field_Vectors.Vector;
          V    : in out Element;
-         N    : in out Natural;
          E    : out Error)
       is
-         pragma Unreferenced (N);
          A      : constant Element := Values (Args (1));
          B      : constant Element :=
            (if Args.Last_Index >= 2 then Values (Args (2)) else A);
@@ -85,16 +82,10 @@ package body Division_Tests is
             D.Moufang_Middle (Sig, A, B, C, V, E);
          end if;
       end Evaluate;
-      procedure Replay_File is new R.Fixtures (Element, Selected, Evaluate);
+      procedure Run is new Cd_Tests.Run (Real, D.C, Evaluate, True);
    begin
-      --  Given division fixtures, when replayed, then values/errors pass.
-      Replay_File
-        ((if Real'Digits = Float'Digits
-          then "tests/fixtures/values_f32.tsv"
-          else "tests/fixtures/values.tsv"),
-         (if Real'Digits = Float'Digits then 337 else 345));
-      Replay_File ("tests/fixtures/exact.tsv", 78, True);
-      Replay_File ("tests/data/moufang.tsv", 33, True);
+      --  Given division rows, when replayed, then values and errors pass.
+      Run (T);
    end Check_All;
    procedure Check32 is new Check_All (Float, D32);
    procedure Check64 is new Check_All (Long_Float, D64);

@@ -153,22 +153,22 @@ package body Ricemath_Algebras.Division is
       Left  : constant Natural :=
         (if Op = Comm then 3 elsif Op = Assoc then 4 else 5);
    begin
-      declare
-         type Names is array (0 .. 2) of Text;
-         Labels : constant Names :=
-           (if Op in ML .. MM
-            then [Name_X'Access, Name_Y'Access, Name_Z'Access]
-            else [Name_A'Access, Name_B'Access, Name_C'Access]);
-      begin
-         --  Check before copying: input bounds and lengths may differ.
-         E := Check (Sig, Labels (0), A);
-         if E.Kind = No_Error then
-            E := Check (Sig, Labels (1), B);
+      for I in 0 .. (if Op = Comm then 1 else 2) loop
+         E :=
+           Check
+             (Sig,
+              (case I is
+                 when 0      =>
+                   (if Op in ML .. MM then Name_X'Access else Name_A'Access),
+                 when 1      =>
+                   (if Op in ML .. MM then Name_Y'Access else Name_B'Access),
+                 when others =>
+                   (if Op in ML .. MM then Name_Z'Access else Name_C'Access)),
+              (if I = 0 then A elsif I = 1 then B else Third));
+         if E.Kind /= No_Error then
+            return;
          end if;
-         if E.Kind = No_Error and then Op /= Comm then
-            E := Check (Sig, Labels (2), Third);
-         end if;
-      end;
+      end loop;
       if E.Kind = No_Error then
          E := Check_Out (Sig, O);
       end if;
