@@ -44,7 +44,7 @@ procedure Regression is
       for Seed in -7 .. 7 loop
          A := [Real (Seed), Real (4 - Seed)];
          B := [Real (5 - Seed), Real (Seed - 2)];
-         C.Mul (Split_Complex, A, B, Product, E);
+         C.Mul (Ricemath_Algebras.Signatures.Split_Complex, A, B, Product, E);
          Assert (E.Kind = No_Error, "split product");
          NA := SC.To_Null_Basis ([A (0), A (1)]);
          NB := SC.To_Null_Basis ([B (0), B (1)]);
@@ -72,6 +72,10 @@ procedure Regression is
       Polar, Back          : SC.Result;
       Dr, Dp, F, Df, Bound : Real;
    begin
+      --  The quotient can round to -1 although the input is in the sector.
+      Assert
+        (SC.Split_Polar ([1.0 + Eps, -1.0]).Err.Kind = No_Value,
+         "rounded logarithm endpoint is an error value");
       --  Given the right sector, polar conversion and its inverse agree.
       for Z of Cases loop
          Polar := SC.Split_Polar (Z);
@@ -120,7 +124,11 @@ procedure Regression is
          Q := Element (Seed);
          Other := Element (9 - Seed);
          C.Mul
-           (Split_Quaternion, C.Element (Q), C.Element (Other), Product, E);
+           (Ricemath_Algebras.Signatures.Split_Quaternion,
+            C.Element (Q),
+            C.Element (Other),
+            Product,
+            E);
          Assert (E.Kind = No_Error, "quaternion product");
          A := SQ.To_Matrix (Q).Item;
          B := SQ.To_Matrix (Other).Item;
@@ -138,7 +146,11 @@ procedure Regression is
             Close (Got.Item (I), Want (I), abs Want (I), "matrix product");
             Assert (R.Same_Bits (Back.Item (I), Q (I)), "matrix inverse");
          end loop;
-         C.Norm (Split_Quaternion, C.Element (Q), Norm, E);
+         C.Norm
+           (Ricemath_Algebras.Signatures.Split_Quaternion,
+            C.Element (Q),
+            Norm,
+            E);
          Assert (E.Kind = No_Error, "norm succeeds");
          Close
            (A (1) * A (4) - A (2) * A (3),
@@ -249,7 +261,7 @@ procedure Regression is
                   Row (1) & Row (2) & " oracle");
             end loop;
             C.Mul
-              (Split_Complex,
+              (Ricemath_Algebras.Signatures.Split_Complex,
                C.Element (Y.Item),
                C.Element (Y.Item),
                Square,
@@ -260,14 +272,14 @@ procedure Regression is
             if Row (1) /= "split_sqrt" then
                Y := SC.Split_Sin (Z);
                C.Mul
-                 (Split_Complex,
+                 (Ricemath_Algebras.Signatures.Split_Complex,
                   C.Element (Y.Item),
                   C.Element (Y.Item),
                   Square,
                   E);
                Y := SC.Split_Cos (Z);
                C.Mul
-                 (Split_Complex,
+                 (Ricemath_Algebras.Signatures.Split_Complex,
                   C.Element (Y.Item),
                   C.Element (Y.Item),
                   Other,
