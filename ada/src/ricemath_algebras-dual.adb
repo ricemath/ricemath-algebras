@@ -12,13 +12,13 @@ package body Ricemath_Algebras.Dual is
    Bad_P       : aliased constant String := "must be finite";
    Domain_Text : aliased constant String :=
      "the derivative does not exist or the power is not real";
-   type Operation is
+   type Code is
      (Si, Co, Ta, Sh, Ch, Th, Ar, Sq, Pw, As, Ac, Ah, Av, Ap, Em, Lp);
    function Log1p (X : Real) return Real;
    function Expm1 (X : Real) return Real;
    function Sech (A : Real) return Real;
-   function Evaluate (Op : Operation; A, B, P : Real) return Pair;
-   function Apply (Op : Operation; X : Pair; P : Real := 1.0) return Result;
+   function Evaluate (Op : Code; A, B, P : Real) return Pair;
+   function Apply (Op : Code; X : Pair; P : Real := 1.0) return Result;
    function Checked (X : Real) return Real
    is (if F.Is_Finite (X) then X else raise Arithmetic_Failure);
    function Add (X, Y : Real) return Real
@@ -58,7 +58,7 @@ package body Ricemath_Algebras.Dual is
       when Constraint_Error =>
          return 0.0;
    end Sech;
-   function Elementary (Op : Operation; A, P : Real) return Real
+   function Elementary (Op : Code; A, P : Real) return Real
    is (case Op is
          when Si => M.Sin (A),
          when Co => M.Cos (A),
@@ -76,7 +76,7 @@ package body Ricemath_Algebras.Dual is
          when Ap => M.Arctanh (A),
          when Em => Expm1 (A),
          when Lp => Log1p (A));
-   function Slope (Op : Operation; A, B, P, V, S : Real) return Real
+   function Slope (Op : Code; A, B, P, V, S : Real) return Real
    is (case Op is
          when Si     => Mul (B, M.Cos (A)),
          when Co     => Checked (-Mul (B, M.Sin (A))),
@@ -91,7 +91,7 @@ package body Ricemath_Algebras.Dual is
          when Ap     => Quot (Quot (B, Add (1.0, abs A)), Sub (1.0, abs A)),
          when Em     => Mul (B, Checked (M.Exp (A))),
          when others => Quot (B, Add (1.0, A)));
-   function Evaluate (Op : Operation; A, B, P : Real) return Pair is
+   function Evaluate (Op : Code; A, B, P : Real) return Pair is
       V, D, S, T, R : Real;
    begin
       T := abs A;
@@ -137,7 +137,7 @@ package body Ricemath_Algebras.Dual is
       end case;
       return [V, D];
    end Evaluate;
-   function Apply (Op : Operation; X : Pair; P : Real := 1.0) return Result is
+   function Apply (Op : Code; X : Pair; P : Real := 1.0) return Result is
    begin
       if not F.Is_Finite (X (1)) or else not F.Is_Finite (X (2)) then
          return (Err => Invalid (Name_X'Access, Bad_X'Access), others => <>);

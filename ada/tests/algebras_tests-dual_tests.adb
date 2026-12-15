@@ -1,4 +1,3 @@
---  Both precisions replay dual fixtures and forward derivative identities.
 with Ada.Strings.Fixed;
 with AUnit.Test_Cases;
 with Fixture;
