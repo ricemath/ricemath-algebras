@@ -1,6 +1,4 @@
 with Cd_Tests;
-with AUnit.Assertions;             use AUnit.Assertions;
-with Fixture;
 with Ricemath_Algebras.Division;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
@@ -14,35 +12,18 @@ package body Division_Tests is
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
       subtype Element is D.Element;
-      function Values (Text : String) return Element;
-      function Values (Text : String) return Element is
-         Parts : constant Fixture.Field_Vectors.Vector :=
-           Fixture.Split (Text, ';');
-         V     : Element (1 .. Natural (Parts.Length));
-      begin
-         for I in V'Range loop
-            V (I) := Real (Fixture.Parse_Float (Parts (I)));
-         end loop;
-         return V;
-      end Values;
       procedure Evaluate
-        (Name : String;
-         Sig  : Signature;
-         Args : Fixture.Field_Vectors.Vector;
-         V    : in out Element;
-         E    : out Error);
+        (Name    : String;
+         Sig     : Signature;
+         A, B, C : Element;
+         V       : in out Element;
+         E       : out Error);
       procedure Evaluate
-        (Name : String;
-         Sig  : Signature;
-         Args : Fixture.Field_Vectors.Vector;
-         V    : in out Element;
-         E    : out Error)
-      is
-         A : constant Element := Values (Args (1));
-         B : constant Element :=
-           (if Args.Last_Index >= 2 then Values (Args (2)) else A);
-         C : constant Element :=
-           (if Args.Last_Index >= 3 then Values (Args (3)) else A);
+        (Name    : String;
+         Sig     : Signature;
+         A, B, C : Element;
+         V       : in out Element;
+         E       : out Error) is
       begin
          if Name = "inverse" then
             D.Inverse (Sig, A, V, E);

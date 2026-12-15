@@ -2,18 +2,23 @@ with Ricemath_Algebras.Real_Types;
 
 package body Ricemath_Algebras.Division is
    package RT is new Ricemath_Algebras.Real_Types (Real);
-   type Name_List is array (0 .. 5) of aliased String (1 .. 1);
-   Names       : constant Name_List := ["a", "b", "c", "x", "y", "z"];
+   Name_A      : aliased constant String := "a";
+   Name_B      : aliased constant String := "b";
+   Name_C      : aliased constant String := "c";
+   Name_X      : aliased constant String := "x";
+   Name_Y      : aliased constant String := "y";
+   Name_Z      : aliased constant String := "z";
+   Names       : constant array (0 .. 5) of Text :=
+     [Name_A'Access,
+      Name_B'Access,
+      Name_C'Access,
+      Name_X'Access,
+      Name_Y'Access,
+      Name_Z'Access];
    Zero_Reason : aliased constant String := "the element is 0";
    Norm_Reason : aliased constant String := "the norm is 0";
-   function Check (Sig : Signature; Name : Text; A : Element) return Error;
-   function Check (Sig : Signature; Name : Text; A : Element) return Error is
-      Copy : Element (0 .. Dim (Sig) - 1);
-      E    : Error;
-   begin
-      C.Conj (Sig, A, Copy, E);
-      return (if E.Kind = Invalid_Input then Invalid (Name, E.Reason) else E);
-   end Check;
+   function Check (Sig : Signature; Name : Text; A : Element) return Error
+   renames C.Check;
    function Check_Out (Sig : Signature; V : Element) return Error;
    function Check_Out (Sig : Signature; V : Element) return Error is
       Copy : Element (V'Range);
@@ -43,7 +48,7 @@ package body Ricemath_Algebras.Division is
       Power : Integer;
       Y     : Element (0 .. Dim (Sig) - 1);
    begin
-      E := Check (Sig, Names (0)'Access, A);
+      E := Check (Sig, Names (0), A);
       if E.Kind = No_Error then
          E := Check_Out (Sig, O);
       end if;
@@ -92,9 +97,9 @@ package body Ricemath_Algebras.Division is
    is
       Inv : Element (0 .. Dim (Sig) - 1);
    begin
-      E := Check (Sig, Names (0)'Access, A);
+      E := Check (Sig, Names (0), A);
       if E.Kind = No_Error then
-         E := Check (Sig, Names (1)'Access, B);
+         E := Check (Sig, Names (1), B);
       end if;
       if E.Kind = No_Error then
          E := Check_Out (Sig, O);
@@ -146,7 +151,7 @@ package body Ricemath_Algebras.Division is
          E :=
            Check
              (Sig,
-              Names (I + (if Op in ML .. MM then 3 else 0))'Access,
+              Names (I + (if Op in ML .. MM then 3 else 0)),
               (if I = 0 then A elsif I = 1 then B else Third));
          if E.Kind /= No_Error then
             return;

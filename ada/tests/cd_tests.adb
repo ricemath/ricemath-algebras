@@ -1,3 +1,4 @@
+with Fixture;
 with Ada.Strings.Fixed;
 with AUnit.Assertions;             use AUnit.Assertions;
 with Replay;
@@ -67,7 +68,18 @@ package body Cd_Tests is
             E    : Error;
          begin
             if Division_Mode then
-               Extra (F ("function"), Sig, Args, V, E);
+               Extra
+                 (F ("function"),
+                  Sig,
+                  Values (Args (1)),
+                  (if Args.Last_Index >= 2
+                   then Values (Args (2))
+                   else Values (Args (1))),
+                  (if Args.Last_Index >= 3
+                   then Values (Args (3))
+                   else Values (Args (1))),
+                  V,
+                  E);
             elsif F ("function") = "basis_product" then
                C.Basis_Product
                  (Sig,
