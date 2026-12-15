@@ -17,8 +17,6 @@ package body Ricemath_Algebras.Division is
       Name_Z'Access];
    Zero_Reason : aliased constant String := "the element is 0";
    Norm_Reason : aliased constant String := "the norm is 0";
-   function Check (Sig : Signature; Name : Text; A : Element) return Error
-   renames C.Check;
    function Check_Out (Sig : Signature; V : Element) return Error;
    function Check_Out (Sig : Signature; V : Element) return Error is
       Copy : Element (V'Range);
