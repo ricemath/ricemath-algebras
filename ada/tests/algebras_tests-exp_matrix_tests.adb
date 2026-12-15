@@ -44,121 +44,113 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       EL.Cos'Access,
       EL.Sinh'Access,
       EL.Cosh'Access];
-   procedure Call
-     (F : String;
-      S : Signature;
-      A : Vec;
-      P : Real;
-      V : in out Vec;
-      E : out Error);
-   procedure Call
-     (F : String;
-      S : Signature;
-      A : Vec;
-      P : Real;
-      V : in out Vec;
-      E : out Error) is
-   begin
-      if F = "powf" then
-         EL.Powf (S, A, P, V, E);
-      else
-         Calls (Op'Value (F)).all (S, A, V, E);
-      end if;
-   end Call;
    type Integer_Array is array (Positive range <>) of Integer;
    function Number (S : String; I : Positive := 1) return Long_Float
    is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
+   procedure Evaluate
+     (Row : Fixture.Field_Vectors.Vector;
+      V   : in out Vec;
+      N   : out Natural;
+      E   : out Error);
+   procedure Evaluate
+     (Row : Fixture.Field_Vectors.Vector;
+      V   : in out Vec;
+      N   : out Natural;
+      E   : out Error)
+   is
+      F     : constant String := Row (1);
+      S     : constant Signature := Sig_Of (Row (3));
+      Args  : constant Fixture.Field_Vectors.Vector :=
+        Fixture.Split (Row (4), '|');
+      B     : Boolean;
+      Pairs : MX.Pair_List (1 .. 4);
+      Count : Natural;
+   begin
+      N := Dim (S);
+      if F = "two_term_zero_divisors" then
+         MX.Two_Term_Zero_Divisors (S, Pairs, Count);
+         V (1) := Real (Count);
+         N := 1 + 6 * Natural'Min (Count, 4);
+         for I in 1 .. Natural'Min (Count, 4) loop
+            for J in 1 .. 6 loop
+               V (1 + (I - 1) * 6 + J) := Real (Pairs (I) (J));
+            end loop;
+         end loop;
+      elsif F = "is_zero_divisor_pair" then
+         MX.Is_Zero_Divisor_Pair
+           (S,
+            MX.Element (Values (Args (1))),
+            MX.Element (Values (Args (2))),
+            B,
+            E);
+         V (1) := (if B then 1.0 else 0.0);
+         N := 1;
+      elsif F = "cross7" then
+         MX.Cross7
+           (MX.Element (Values (Args (1))),
+            MX.Element (Values (Args (2))),
+            MX.Element (V (1 .. 7)),
+            E);
+         N := 7;
+      elsif F in "left_mul_matrix" | "right_mul_matrix" then
+         N := N * N;
+         if F = "left_mul_matrix" then
+            MX.Left_Mul_Matrix
+              (S, MX.Element (Values (Args (1))), MX.Element (V (1 .. N)), E);
+         else
+            MX.Right_Mul_Matrix
+              (S, MX.Element (Values (Args (1))), MX.Element (V (1 .. N)), E);
+         end if;
+      else
+         if F = "powf" then
+            EL.Powf
+              (S, Values (Args (1)), Values (Args (2)) (1), V (1 .. N), E);
+         else
+            Calls (Op'Value (F)).all
+              (S,
+               Values (Args (1)),
+               V (1 .. (if Row (2) = "out" then 1 else N)),
+               E);
+         end if;
+      end if;
+   end Evaluate;
+   procedure Check (Row : Fixture.Field_Vectors.Vector);
+   procedure Check (Row : Fixture.Field_Vectors.Vector) is
+      F : constant String := Row (1);
+      V : Vec (1 .. 4096) := [others => 9.0];
+      N : Natural;
+      E : Error;
+   begin
+      Evaluate (Row, V, N, E);
+      Assert
+        ((Row (5) = "-" and then E.Kind = No_Error)
+         or else (Row (5) = "NoValue" and then E.Kind = No_Value)
+         or else (E.Kind = Invalid_Input
+                  and then Row (5) = "InvalidInput:" & E.Name.all),
+         F & ":" & Row (2) & Display (E));
+      if E.Kind /= No_Error then
+         return;
+      end if;
+      for I in 1 .. N loop
+         for Col of Integer_Array'([6, Row.Last_Index]) loop
+            if Row (Col) /= "-" then
+               Assert
+                 (R.Within
+                    (abs (Long_Float (V (I)) - Number (Row (Col), I)),
+                     (if Row.Last_Index = 7
+                      then 0.0
+                      else
+                        R.Bound_Of (Number (Row (8)), Number (Row (7), I)))),
+                  F & ":" & Row (2) & I'Image);
+            end if;
+         end loop;
+      end loop;
+   end Check;
    procedure Rows (Path : String; Expected : Natural);
    procedure Rows (Path : String; Expected : Natural) is
       Table : constant Fixture.Table := Fixture.Read (Path);
       Seen  : Natural := 0;
-      procedure Check (Row : Fixture.Field_Vectors.Vector);
-      procedure Check (Row : Fixture.Field_Vectors.Vector) is
-         F     : constant String := Row (1);
-         S     : constant Signature := Sig_Of (Row (3));
-         Args  : constant Fixture.Field_Vectors.Vector :=
-           Fixture.Split (Row (4), '|');
-         V     : Vec (1 .. 4096) := [others => 9.0];
-         N     : Natural := Dim (S);
-         E     : Error;
-         B     : Boolean;
-         Pairs : MX.Pair_List (1 .. 4);
-         Count : Natural;
-      begin
-         if F = "two_term_zero_divisors" then
-            MX.Two_Term_Zero_Divisors (S, Pairs, Count);
-            V (1) := Real (Count);
-            N := 1 + 6 * Natural'Min (Count, 4);
-            for I in 1 .. Natural'Min (Count, 4) loop
-               for J in 1 .. 6 loop
-                  V (1 + (I - 1) * 6 + J) := Real (Pairs (I) (J));
-               end loop;
-            end loop;
-         elsif F = "is_zero_divisor_pair" then
-            MX.Is_Zero_Divisor_Pair
-              (S,
-               MX.Element (Values (Args (1))),
-               MX.Element (Values (Args (2))),
-               B,
-               E);
-            V (1) := (if B then 1.0 else 0.0);
-            N := 1;
-         elsif F = "cross7" then
-            MX.Cross7
-              (MX.Element (Values (Args (1))),
-               MX.Element (Values (Args (2))),
-               MX.Element (V (1 .. 7)),
-               E);
-            N := 7;
-         elsif F in "left_mul_matrix" | "right_mul_matrix" then
-            N := N * N;
-            if F = "left_mul_matrix" then
-               MX.Left_Mul_Matrix
-                 (S,
-                  MX.Element (Values (Args (1))),
-                  MX.Element (V (1 .. N)),
-                  E);
-            else
-               MX.Right_Mul_Matrix
-                 (S,
-                  MX.Element (Values (Args (1))),
-                  MX.Element (V (1 .. N)),
-                  E);
-            end if;
-         else
-            Call
-              (F,
-               S,
-               Values (Args (1)),
-               (if Args.Last_Index = 2 then Values (Args (2)) (1) else 1.0),
-               V (1 .. (if Row (2) = "out" then 1 else N)),
-               E);
-         end if;
-         Assert
-           ((Row (5) = "-" and then E.Kind = No_Error)
-            or else (Row (5) = "NoValue" and then E.Kind = No_Value)
-            or else (E.Kind = Invalid_Input
-                     and then Row (5) = "InvalidInput:" & E.Name.all),
-            F & ":" & Row (2) & Display (E));
-         if E.Kind /= No_Error then
-            return;
-         end if;
-         for I in 1 .. N loop
-            for Col of Integer_Array'([6, Row.Last_Index]) loop
-               if Row (Col) /= "-" then
-                  Assert
-                    (R.Within
-                       (abs (Long_Float (V (I)) - Number (Row (Col), I)),
-                        (if Row.Last_Index = 7
-                         then 0.0
-                         else
-                           R.Bound_Of
-                             (Number (Row (8)), Number (Row (7), I)))),
-                     F & ":" & Row (2) & I'Image);
-               end if;
-            end loop;
-         end loop;
-      end Check;
+
    begin
       for Row of Table.Rows loop
          if Row (1)
@@ -194,6 +186,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    begin
       --  Given positive inputs, exp(ln(a)) and powf(a,2) agree with a and a*a.
       for S of Samples loop
+         Mat := [others => 99.0];
          N := Dim (S);
          V := [others => 0.1];
          V (0) := 2.0;
