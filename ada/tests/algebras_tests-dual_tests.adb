@@ -56,11 +56,10 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       begin
          for I in A'Range loop
             Assert
-              (R.Accepts
-                 (A (I),
-                  Long_Float (B (I)),
-                  64.0,
-                  Long_Float'Max (1.0, abs Long_Float (B (I)))),
+              (R.Within
+                 (abs (Long_Float (A (I)) - Long_Float (B (I))),
+                  R.Bound_Of
+                    (64.0, Long_Float'Max (1.0, abs Long_Float (B (I))))),
                "identity");
          end loop;
       end Near;
