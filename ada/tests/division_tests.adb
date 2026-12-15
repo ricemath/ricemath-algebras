@@ -53,6 +53,11 @@ package body Division_Tests is
             when ML      => "moufang_left",
             when MR      => "moufang_right",
             when MM      => "moufang_middle");
+      procedure Require (P : Boolean);
+      procedure Require (P : Boolean) is
+      begin
+         Assert (P, "division property");
+      end Require;
       procedure Call
         (Op      : Operation;
          Sig     : Signature;
@@ -216,35 +221,34 @@ package body Division_Tests is
                   A (0) := 4.0;
                   B (0) := 2.0;
                   D.Inverse (Sig, A, V, E);
-                  Assert (E.Kind = No_Error, "inverse identity");
+                  Require (E.Kind = No_Error);
                   for Left in Boolean loop
                      if Left then
                         D.C.Mul (Sig, V, A, P, E);
                      else
                         D.C.Mul (Sig, A, V, P, E);
                      end if;
-                     Assert (E.Kind = No_Error, "product identity");
+                     Require (E.Kind = No_Error);
                      for I in P'Range loop
-                        Assert
+                        Require
                           (R.Accepts
-                             (P (I), (if I = 0 then 1.0 else 0.0), 64.0, 1.0),
-                           "unit");
+                             (P (I), (if I = 0 then 1.0 else 0.0), 64.0, 1.0));
                      end loop;
                   end loop;
                   if Sig = Octonion then
                      for Op in Right_Q .. Left_Q loop
                         Call (Op, Sig, A, B, A, V, E);
-                        Assert (E.Kind = No_Error, "quotient identity");
+                        Require (E.Kind = No_Error);
                         if Op = Right_Q then
                            D.C.Mul (Sig, V, B, P, E);
                         else
                            D.C.Mul (Sig, B, V, P, E);
                         end if;
-                        Assert (E.Kind = No_Error, "quotient product");
+                        Require (E.Kind = No_Error);
                         for I in P'Range loop
-                           Assert
-                             (R.Accepts (P (I), Long_Float (A (I)), 64.0, 4.0),
-                              "quotient recovery");
+                           Require
+                             (R.Accepts
+                                (P (I), Long_Float (A (I)), 64.0, 4.0));
                         end loop;
                      end loop;
                   end if;
@@ -273,31 +277,26 @@ package body Division_Tests is
                      C (I) := Real ((3 * (I + Seed - 2) + 1) rem 5 - 2);
                   end loop;
                   D.Commutator (Sig, A, B, V, E);
-                  Assert (E.Kind = No_Error, "commutator");
+                  Require (E.Kind = No_Error);
                   D.Commutator (Sig, B, A, W, E);
-                  Assert (E.Kind = No_Error, "reverse commutator");
+                  Require (E.Kind = No_Error);
                   for I in V'Range loop
-                     Assert
-                       (R.Within (Long_Float (abs (V (I) + W (I))), 0.0),
-                        "skew symmetry");
+                     Require
+                       (R.Within (Long_Float (abs (V (I) + W (I))), 0.0));
                      if Dim (Sig) = 2 then
-                        Assert
-                          (R.Within (Long_Float (abs V (I)), 0.0),
-                           "commutative");
+                        Require (R.Within (Long_Float (abs V (I)), 0.0));
                      end if;
                   end loop;
                   D.Associator (Sig, A, A, B, V, E);
-                  Assert (E.Kind = No_Error, "repeated associator");
+                  Require (E.Kind = No_Error);
                   for X of V loop
-                     Assert
-                       (R.Within (Long_Float (abs X), 0.0), "alternative");
+                     Require (R.Within (Long_Float (abs X), 0.0));
                   end loop;
                   if Dim (Sig) <= 4 then
                      D.Associator (Sig, A, B, C, V, E);
-                     Assert (E.Kind = No_Error, "associator");
+                     Require (E.Kind = No_Error);
                      for X of V loop
-                        Assert
-                          (R.Within (Long_Float (abs X), 0.0), "associative");
+                        Require (R.Within (Long_Float (abs X), 0.0));
                      end loop;
                   end if;
                   for I in A'Range loop
@@ -311,11 +310,9 @@ package body Division_Tests is
                   Bound := R.Bound_Of (1024.0, Sum_A * Sum_B * Sum_C * Sum_C);
                   for Op in ML .. MM loop
                      Call (Op, Sig, A, B, C, V, E);
-                     Assert (E.Kind = No_Error, "Moufang arithmetic");
+                     Require (E.Kind = No_Error);
                      for X of V loop
-                        Assert
-                          (R.Within (Long_Float (abs X), Bound),
-                           "Moufang identity");
+                        Require (R.Within (Long_Float (abs X), Bound));
                      end loop;
                   end loop;
                end;
@@ -332,41 +329,35 @@ package body Division_Tests is
          --  Given bad arguments, when called, then checks follow input order.
          for Op in Operation loop
             Call (Op, S, Empty, Empty, Empty, V (1 .. 0), E);
-            Assert (Matches (Bad_Name (Op, 1), E), "first argument");
+            Require (Matches (Bad_Name (Op, 1), E));
             if Op /= Inv then
                Call (Op, S, One, Empty, Empty, V (1 .. 0), E);
-               Assert (Matches (Bad_Name (Op, 2), E), "second argument");
+               Require (Matches (Bad_Name (Op, 2), E));
             end if;
             if Op in Assoc .. MM then
                Call (Op, S, One, One, Empty, V (1 .. 0), E);
-               Assert (Matches (Bad_Name (Op, 3), E), "third argument");
+               Require (Matches (Bad_Name (Op, 3), E));
             end if;
             Call (Op, S, One, One, One, V (1 .. 0), E);
-            Assert (Matches ("InvalidInput:out", E), "short output");
+            Require (Matches ("InvalidInput:out", E));
             Call (Op, S, One, One, One, V, E);
-            Assert
-              (E.Kind = No_Error and then R.Same_Bits (V (2), 7.0),
-               "real and output tail");
+            Require (E.Kind = No_Error and then R.Same_Bits (V (2), 7.0));
          end loop;
          D.Inverse (Complex, [Real'Last / 4.0, Real'Last / 4.0], V, E);
-         Assert
-           (E.Kind = No_Error and then V (1) > 0.0 and then V (2) < 0.0,
-            "large inverse");
+         Require (E.Kind = No_Error and then V (1) > 0.0 and then V (2) < 0.0);
          D.Inverse (Split_Complex, [1.0, 1.0], V, E);
-         Assert
-           (E.Kind = No_Value and then E.No_Value_Reason.all = "the norm is 0",
-            "null norm");
-         D.Inverse (Complex, [0.0, 0.0], V, E);
-         Assert
+         Require
            (E.Kind = No_Value
-            and then E.No_Value_Reason.all = "the element is 0",
-            "zero element");
+            and then E.No_Value_Reason.all = "the norm is 0");
+         D.Inverse (Complex, [0.0, 0.0], V, E);
+         Require
+           (E.Kind = No_Value
+            and then E.No_Value_Reason.all = "the element is 0");
          for Op in Comm .. MM loop
             Call (Op, Complex, [Real'Last, 1.0], [2.0, 1.0], [2.0, 1.0], V, E);
-            Assert
+            Require
               (E.Kind = No_Value
-               and then E.No_Value_Reason.all = Overflow_Reason,
-               "overflow");
+               and then E.No_Value_Reason.all = Overflow_Reason);
          end loop;
       end Checks;
       procedure Nonfinite_Checks is
@@ -380,17 +371,15 @@ package body Division_Tests is
          --  invalid input wins and has the Rust finite-coefficient reason.
          for Op in Operation loop
             Call (Op, S, Bad, Bad, Bad, V, E);
-            Assert (Matches (Bad_Name (Op, 1), E), "NaN first");
-            Assert
-              (E.Reason.all = "a coefficient is NaN or infinite",
-               "finite reason");
+            Require (Matches (Bad_Name (Op, 1), E));
+            Require (E.Reason.all = "a coefficient is NaN or infinite");
             if Op /= Inv then
                Call (Op, S, One, Bad, Bad, V, E);
-               Assert (Matches (Bad_Name (Op, 2), E), "NaN second");
+               Require (Matches (Bad_Name (Op, 2), E));
             end if;
             if Op in Assoc .. MM then
                Call (Op, S, One, One, Bad, V, E);
-               Assert (Matches (Bad_Name (Op, 3), E), "NaN third");
+               Require (Matches (Bad_Name (Op, 3), E));
             end if;
          end loop;
       end Nonfinite_Checks;
