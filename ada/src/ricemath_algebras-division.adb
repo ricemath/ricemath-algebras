@@ -48,7 +48,7 @@ package body Ricemath_Algebras.Division is
       Power : Integer;
       Y     : Element (0 .. Dim (Sig) - 1);
    begin
-      E := Check (Sig, Names (0), A);
+      E := C.Check (Sig, Names (0), A);
       if E.Kind = No_Error then
          E := Check_Out (Sig, O);
       end if;
@@ -97,9 +97,9 @@ package body Ricemath_Algebras.Division is
    is
       Inv : Element (0 .. Dim (Sig) - 1);
    begin
-      E := Check (Sig, Names (0), A);
+      E := C.Check (Sig, Names (0), A);
       if E.Kind = No_Error then
-         E := Check (Sig, Names (1), B);
+         E := C.Check (Sig, Names (1), B);
       end if;
       if E.Kind = No_Error then
          E := Check_Out (Sig, O);
@@ -149,7 +149,7 @@ package body Ricemath_Algebras.Division is
    begin
       for I in 0 .. (if Op = Comm then 1 else 2) loop
          E :=
-           Check
+           C.Check
              (Sig,
               Names (I + (if Op in ML .. MM then 3 else 0)),
               (if I = 0 then A elsif I = 1 then B else Third));
