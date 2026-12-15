@@ -117,36 +117,18 @@ package body Ricemath_Algebras.Matrix is
       Result := E.Kind = No_Error and then (for all X of Product => X = 0.0);
    end Is_Zero_Divisor_Pair;
    type Sign_Table is array (0 .. 63, 0 .. 63) of Integer;
-   function Is_Zero
-     (Signs : Sign_Table; I, J, K, L : Natural; S, T : Integer) return Boolean;
+   --  With i/=j and k/=l, only opposite terms can share an index.
    function Is_Zero
      (Signs : Sign_Table; I, J, K, L : Natural; S, T : Integer) return Boolean
-   is
-      Indices : constant array (1 .. 4) of Natural :=
-        [Xor_Index (I, K),
-         Xor_Index (I, L),
-         Xor_Index (J, K),
-         Xor_Index (J, L)];
-      Terms   : constant array (1 .. 4) of Integer :=
-        [Signs (I, K),
-         T * Signs (I, L),
-         S * Signs (J, K),
-         S * T * Signs (J, L)];
-      Sum     : Integer;
-   begin
-      for Index of Indices loop
-         Sum := 0;
-         for N in Terms'Range loop
-            if Indices (N) = Index then
-               Sum := Sum + Terms (N);
-            end if;
-         end loop;
-         if Sum /= 0 then
-            return False;
-         end if;
-      end loop;
-      return True;
-   end Is_Zero;
+   is (if Xor_Index (I, K) = Xor_Index (J, L)
+       then
+         Signs (I, K) + S * T * Signs (J, L) = 0
+         and then T * Signs (I, L) + S * Signs (J, K) = 0
+       else
+         Signs (I, K) = 0
+         and then Signs (I, L) = 0
+         and then Signs (J, K) = 0
+         and then Signs (J, L) = 0);
    procedure Two_Term_Zero_Divisors
      (Sg : Signature; O : in out Pair_List; Count : out Natural)
    is

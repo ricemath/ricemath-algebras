@@ -167,6 +167,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
              | "two_term_zero_divisors"
              | "is_zero_divisor_pair"
          then
+            --  Exact NoValue rows test i64 overflow, not float overflow.
             if not (Row.Last_Index = 7 and then Row (5) = "NoValue") then
                Seen := Seen + 1;
                Check (Row);
@@ -234,6 +235,26 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       EL.Ln (Split_Octonion, Vec'(0 .. 7 => 1.0), Back, E);
       Assert (E.Kind = No_Value, "hyperbolic null boundary");
    end Properties;
+   function Dot (A, B : MX.Element) return Real
+   is (MX.Element'[for I in A'Range => A (I) * B (I)]'Reduce ("+", 0.0));
+   procedure Cross_Properties;
+   procedure Cross_Properties is
+      U      : constant MX.Element := [1.0, -2.0, 3.0, 0.0, 2.0, 1.0, -1.0];
+      V      : constant MX.Element := [2.0, 1.0, -1.0, 3.0, 0.0, -2.0, 1.0];
+      UV, VU : MX.Element (1 .. 7);
+      E      : Error;
+   begin
+      MX.Cross7 (U, V, UV, E);
+      MX.Cross7 (V, U, VU, E);
+      for I in UV'Range loop
+         Assert (R.Same_Bits (UV (I), -VU (I)), "alternating");
+      end loop;
+      Assert (R.Same_Bits (Dot (UV, U), 0.0), "orthogonal u");
+      Assert (R.Same_Bits (Dot (UV, V), 0.0), "orthogonal v");
+      Assert
+        (R.Same_Bits (Dot (UV, UV), Dot (U, U) * Dot (V, V) - Dot (U, V)**2),
+         "Lagrange norm");
+   end Cross_Properties;
    Suffix : constant String :=
      (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
 begin
@@ -245,4 +266,5 @@ begin
    Rows ("tests/data/zero_divisors.tsv", 28);
    Rows ("tests/fixtures/exact.tsv", 46);
    Properties;
+   Cross_Properties;
 end Exp_Matrix_Tests;
