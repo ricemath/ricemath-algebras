@@ -9,18 +9,11 @@ package body Ricemath_Algebras.Matrix is
    Name_Out : aliased constant String := "out";
    Bad_Out  : aliased constant String :=
      "must hold at least the dimension of the signature";
-   function Xor_Index (I, J : Natural) return Natural;
    function Xor_Index (I, J : Natural) return Natural is
       use Interfaces;
    begin
       return Natural (Unsigned_32 (I) xor Unsigned_32 (J));
    end Xor_Index;
-   procedure Fill
-     (Sg   : Signature;
-      A    : Element;
-      O    : in out Element;
-      Left : Boolean;
-      E    : out Error);
    procedure Fill
      (Sg   : Signature;
       A    : Element;

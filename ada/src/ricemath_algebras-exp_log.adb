@@ -30,7 +30,6 @@ package body Ricemath_Algebras.Exp_Log is
    is (if O'Length < Dim (Sg)
        then Invalid (Name_Out'Access, Bad_Out'Access)
        else (Kind => No_Error));
-   function Max_Abs (A : Element) return Real;
    function Max_Abs (A : Element) return Real is
       V : Real := 0.0;
    begin
@@ -39,8 +38,6 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return V;
    end Max_Abs;
-   function Vector_Q
-     (Sg : Signature; A : Element; Power : Integer) return Real;
    function Vector_Q (Sg : Signature; A : Element; Power : Integer) return Real
    is
       Q, U, Square, Term : Real := 0.0;
@@ -53,8 +50,6 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return Q;
    end Vector_Q;
-   function Positive
-     (Sg : Signature; A : Element; Power : Integer) return Boolean;
    function Positive
      (Sg : Signature; A : Element; Power : Integer) return Boolean
    is
@@ -71,8 +66,6 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return Sums (1) > Sums (-1);
    end Positive;
-   procedure Factors
-     (Sg : Signature; A : Element; Hyper : Boolean; First, Second : out Real);
    procedure Factors
      (Sg : Signature; A : Element; Hyper : Boolean; First, Second : out Real)
    is
@@ -99,12 +92,6 @@ package body Ricemath_Algebras.Exp_Log is
          Second := Quot (Checked (M.Sinh (T)), T);
       end if;
    end Factors;
-   procedure Log_Parts
-     (Sg            : Signature;
-      A             : Element;
-      First, Second : out Real;
-      Power         : out Integer;
-      E             : out Error);
    procedure Log_Parts
      (Sg            : Signature;
       A             : Element;
@@ -151,12 +138,6 @@ package body Ricemath_Algebras.Exp_Log is
       end if;
       First := Add (First, Shift);
    end Log_Parts;
-   procedure Apply
-     (Op : Code;
-      Sg : Signature;
-      A  : Element;
-      O  : in out Element;
-      E  : out Error);
    procedure Apply
      (Op : Code;
       Sg : Signature;
