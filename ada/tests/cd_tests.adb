@@ -159,8 +159,11 @@ package body Cd_Tests is
             begin
                if Func = "mul" then
                   C.Mul
-                    (Sig, To_Element (Args (1)), To_Element (Args (2)),
-                     Out_V, Err);
+                    (Sig,
+                     To_Element (Args (1)),
+                     To_Element (Args (2)),
+                     Out_V,
+                     Err);
                elsif Func = "conj" then
                   C.Conj (Sig, To_Element (Args (1)), Out_V, Err);
                else
@@ -180,7 +183,10 @@ package body Cd_Tests is
       Assert (Rows > 0, File & " " & Func & ": no rows");
       Assert
         (Ada.Strings.Unbounded.Length (Bad) = 0,
-         File & " " & Func & " failed:"
+         File
+         & " "
+         & Func
+         & " failed:"
          & Ada.Strings.Unbounded.To_String (Bad));
    end Replay_Float;
 
@@ -226,8 +232,12 @@ package body Cd_Tests is
                Err  : Error;
             begin
                Cd_Long.Basis_Product
-                 (Sig, Integer'Value (Args (1)), Integer'Value (Args (2)),
-                  S, K, Err);
+                 (Sig,
+                  Integer'Value (Args (1)),
+                  Integer'Value (Args (2)),
+                  S,
+                  K,
+                  Err);
                Assert (Matches (Want, Err), "basis_product error kind");
                if Want = "-" then
                   declare
@@ -277,8 +287,7 @@ package body Cd_Tests is
       Assert (Matches ("InvalidInput:j", Err), "j out of range");
    end Test_Quaternion_Units;
 
-   procedure Test_Octonion_Units
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Octonion_Units (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
    begin
@@ -289,8 +298,7 @@ package body Cd_Tests is
          for V in 1 .. 7 loop
             if U /= V then
                Assert
-                 (L.Sign (Octonion, U, V)
-                  = -L.Sign (Octonion, V, U),
+                 (L.Sign (Octonion, U, V) = -L.Sign (Octonion, V, U),
                   "anticommute");
             end if;
          end loop;
@@ -337,14 +345,20 @@ package body Cd_Tests is
       L.Mul (Quaternion, [1.0, 2.0, 3.0], [1.0, 2.0, 3.0, 4.0], Q, Err);
       Assert (Matches ("InvalidInput:a", Err), "short a");
       L.Mul
-        (Quaternion, [1.0, 2.0, 3.0, 4.0], [1.0, 2.0, 3.0, 4.0],
-         Q (0 .. 2), Err);
+        (Quaternion,
+         [1.0, 2.0, 3.0, 4.0],
+         [1.0, 2.0, 3.0, 4.0],
+         Q (0 .. 2),
+         Err);
       Assert (Matches ("InvalidInput:out", Err), "short out");
       L.Mul (Quaternion, [1.0, 0.0, 0.0, 0.0], [Inf, 0.0, 0.0, 0.0], Q, Err);
       Assert (Matches ("InvalidInput:b", Err), "infinite b");
       L.Mul
-        (Quaternion, [1.0E200, 0.0, 0.0, 0.0], [1.0E200, 0.0, 0.0, 0.0],
-         Q, Err);
+        (Quaternion,
+         [1.0E200, 0.0, 0.0, 0.0],
+         [1.0E200, 0.0, 0.0, 0.0],
+         Q,
+         Err);
       Assert (Matches ("NoValue", Err), "product overflow");
       L.Conj (Complex, [1.0, Inf], C, Err);
       Assert (Matches ("InvalidInput:a", Err), "infinite a");

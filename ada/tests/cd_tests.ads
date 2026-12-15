@@ -13,8 +13,7 @@ is
    procedure Test_Replay_Basis (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quaternion_Units
      (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Octonion_Units
-     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Octonion_Units (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Products (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Errors (T : in out AUnit.Test_Cases.Test_Case'Class);
 

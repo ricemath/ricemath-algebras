@@ -10,8 +10,7 @@ with Ricemath_Algebras.Signatures;
 
 generic
    type Real is digits <>;
-package Ricemath_Algebras.Cd
-  with
+package Ricemath_Algebras.Cd with
     SPARK_Mode => Off
     --  The unit does float arithmetic and uses access values.
 is
@@ -41,11 +40,11 @@ is
    --  k - 1 of I (Rust: Signature::weight).
 
    procedure Mul
-     (Sig : Signature;
-      A   : Element;
-      B   : Element;
+     (Sig  : Signature;
+      A    : Element;
+      B    : Element;
       Item : in out Element;
-      Err : out Error);
+      Err  : out Error);
    --  Item = A B: (ab)_(i xor j) += s(i, j) a_i b_j, i outer and j inner,
    --  ascending, each product and sum checked to be finite. Units: product
    --  of the coefficient units. Item keeps its values after an error.
@@ -54,19 +53,13 @@ is
    --  a product or sum is not finite.
 
    procedure Conj
-     (Sig : Signature;
-      A   : Element;
-      Item : in out Element;
-      Err : out Error);
+     (Sig : Signature; A : Element; Item : in out Element; Err : out Error);
    --  Item = a*: e_0 is kept, every other coefficient changes its sign.
    --  Units: those of the coefficients.
    --  Errors: Invalid_Input "a" (length or non-finite value), then "out".
 
    procedure Norm
-     (Sig    : Signature;
-      A      : Element;
-      Result : out Real;
-      Err    : out Error);
+     (Sig : Signature; A : Element; Result : out Real; Err : out Error);
    --  N(a) = a a* = sum_i w_i a_i^2, i ascending, terms with w_i /= 0 only,
    --  each operation checked. The squared modulus, in squared coefficient
    --  units; indefinite in split algebras, zero-prone when a gamma is 0.

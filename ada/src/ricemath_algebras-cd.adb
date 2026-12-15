@@ -1,4 +1,5 @@
-with Interfaces; use type Interfaces.Unsigned_32;
+with Interfaces;
+use type Interfaces.Unsigned_32;
 with Ricemath_Algebras.Real_Types;
 
 package body Ricemath_Algebras.Cd is
@@ -24,7 +25,8 @@ package body Ricemath_Algebras.Cd is
      (Sig : Signature; Name : Text; X : Element; Err : out Error);
    function Xor_Index (I, J : Natural) return Natural
    is (Natural (Interfaces.Unsigned_32 (I) xor Interfaces.Unsigned_32 (J)));
-   function Checked (V : Real) return Boolean is (RT.Is_Finite (V));
+   function Checked (V : Real) return Boolean
+   is (RT.Is_Finite (V));
    procedure Add_Signed
      (Acc : in out Real; S : Integer; V : Real; Err : out Error);
 
@@ -134,11 +136,11 @@ package body Ricemath_Algebras.Cd is
    end Add_Signed;
 
    procedure Mul
-     (Sig : Signature;
-      A   : Element;
-      B   : Element;
+     (Sig  : Signature;
+      A    : Element;
+      B    : Element;
       Item : in out Element;
-      Err : out Error)
+      Err  : out Error)
    is
       N   : constant Positive := Dim (Sig);
       Acc : array (0 .. Max_Dim - 1) of Real := [others => 0.0];
@@ -181,10 +183,7 @@ package body Ricemath_Algebras.Cd is
    end Mul;
 
    procedure Conj
-     (Sig : Signature;
-      A   : Element;
-      Item : in out Element;
-      Err : out Error) is
+     (Sig : Signature; A : Element; Item : in out Element; Err : out Error) is
    begin
       Check_Element (Sig, Name_A'Access, A, Err);
       if Err.Kind /= No_Error then
@@ -201,10 +200,7 @@ package body Ricemath_Algebras.Cd is
    end Conj;
 
    procedure Norm
-     (Sig    : Signature;
-      A      : Element;
-      Result : out Real;
-      Err    : out Error)
+     (Sig : Signature; A : Element; Result : out Real; Err : out Error)
    is
       Acc : Real := 0.0;
    begin
