@@ -24,7 +24,8 @@ procedure Regression is
          [3.25, -7.5],
          [-1.0, 1.0],
          [2.0, 2.0],
-         [Real'Model_Small, 2.0 * Real'Model_Small]];
+         [Real (Large_C64), -2.0 * Real (Large_C64)],
+         [Real (Small_C64), 2.0 * Real (Small_C64)]];
       A, B, Product : C.Element (0 .. 1);
       E             : Error;
       N, NA, NB     : SC.Result;
