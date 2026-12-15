@@ -1,8 +1,7 @@
+with Fixture;
 with Ada.Strings.Fixed;
 with AUnit.Assertions;             use AUnit.Assertions;
-with Fixture;
 with Replay;
-with Ricemath_Algebras.Cd;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
 
@@ -29,18 +28,18 @@ package body Cd_Tests is
       end loop;
       return Sig;
    end Parse_Sig;
-   generic
-      type Real is digits <>;
-      with package C is new Ricemath_Algebras.Cd (Real);
-   procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package R is new Replay (Real);
       procedure Replay_File (File : String);
       procedure Units;
       procedure Replay_File (File : String) is
          Table : constant Fixture.Table :=
-           Fixture.Read ("tests/fixtures/" & File);
+           Fixture.Read
+             ((if File = "moufang.tsv"
+               then "tests/data/"
+               else "tests/fixtures/")
+              & File);
          Rows  : Natural := 0;
          procedure Check_Row (Row : Fixture.Field_Vectors.Vector);
          procedure Check_Row (Row : Fixture.Field_Vectors.Vector) is
@@ -68,7 +67,20 @@ package body Cd_Tests is
             K    : Natural;
             E    : Error;
          begin
-            if F ("function") = "basis_product" then
+            if Division_Mode then
+               Extra
+                 (F ("function"),
+                  Sig,
+                  Values (Args (1)),
+                  (if Args.Last_Index >= 2
+                   then Values (Args (2))
+                   else Values (Args (1))),
+                  (if Args.Last_Index >= 3
+                   then Values (Args (3))
+                   else Values (Args (1))),
+                  V,
+                  E);
+            elsif F ("function") = "basis_product" then
                C.Basis_Product
                  (Sig,
                   Integer'Value (Args (1)),
@@ -94,7 +106,7 @@ package body Cd_Tests is
                declare
                   O : constant Long_Float := Num ("o", I);
                   B : constant Long_Float :=
-                    (if File = "exact.tsv"
+                    (if File in "exact.tsv" | "moufang.tsv"
                      then 0.0
                      else R.Bound_Of (Num ("k"), Num ("scale", I)));
                begin
@@ -119,9 +131,26 @@ package body Cd_Tests is
             declare
                F : constant String := Row (Fixture.Col (Table, "function"));
             begin
-               if F = "basis_product"
-                 or else (File /= "exact.tsv"
-                          and then F in "mul" | "conj" | "norm")
+               if (Division_Mode
+                   and then F
+                            in "inverse"
+                             | "div_right"
+                             | "div_left"
+                             | "commutator"
+                             | "associator"
+                             | "moufang_left"
+                             | "moufang_right"
+                             | "moufang_middle"
+                   and then (File not in "exact.tsv" | "moufang.tsv"
+                             or else Row (Fixture.Col (Table, "error"))
+                                     /= "NoValue"))
+                 or else (not Division_Mode
+                          and then (F = "basis_product"
+                                    or else (File /= "exact.tsv"
+                                             and then F
+                                                      in "mul"
+                                                       | "conj"
+                                                       | "norm")))
                then
                   Rows := Rows + 1;
                   Check_Row (Row);
@@ -129,7 +158,16 @@ package body Cd_Tests is
             end;
          end loop;
          Assert
-           (Rows = (if File = "exact.tsv" then 311 else 247),
+           (Rows
+            = (if not Division_Mode
+               then (if File = "exact.tsv" then 311 else 247)
+               elsif File = "exact.tsv"
+               then 78
+               elsif File = "moufang.tsv"
+               then 33
+               elsif Real'Digits = Float'Digits
+               then 337
+               else 345),
             File & " row count");
       end Replay_File;
       procedure Units is
@@ -168,10 +206,13 @@ package body Cd_Tests is
          then "values_f32.tsv"
          else "values.tsv");
       Replay_File ("exact.tsv");
+      if Division_Mode then
+         Replay_File ("moufang.tsv");
+      end if;
       Units;
-   end Check_All;
-   procedure Check_F32 is new Check_All (Float, C32);
-   procedure Check_F64 is new Check_All (Long_Float, C64);
+   end Run;
+   procedure Check_F32 is new Run (Float, C32);
+   procedure Check_F64 is new Run (Long_Float, C64);
    overriding
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;

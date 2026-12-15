@@ -4,7 +4,7 @@ package Ricemath_Algebras
   with SPARK_Mode => On, Pure
 is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
    --  Equals the version in Cargo.toml.
 
    Max_Levels : constant := 6;
