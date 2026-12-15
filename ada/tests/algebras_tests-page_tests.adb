@@ -5,7 +5,9 @@ procedure Page_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
    use Ada.Text_IO;
    Doc, Actual : File_Type;
-   Line : Natural := 0;
+   Line        : Natural := 0;
+   function Next return String;
+   procedure Check_Block (Marker, Path : String);
    function Next return String is
    begin
       Line := Line + 1;
@@ -23,7 +25,7 @@ procedure Page_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       while not End_Of_File (Actual) loop
          declare
             Expected : constant String := Next;
-            Got : constant String := Get_Line (Actual);
+            Got      : constant String := Get_Line (Actual);
          begin
             Assert (Expected = Got, "docs/ada.md: line" & Line'Image);
          end;
