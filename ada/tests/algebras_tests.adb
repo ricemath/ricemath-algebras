@@ -1,3 +1,4 @@
+with Ricemath_Algebras.Dual;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Replay;
@@ -11,6 +12,12 @@ with Ricemath_Algebras.Long_Float_Types;
 package body Algebras_Tests is
 
    use AUnit.Assertions;
+   Dual : Signature renames Ricemath_Algebras.Signatures.Dual;
+   package Dual32 is new Ricemath_Algebras.Dual (Float);
+   package Dual64 is new Ricemath_Algebras.Dual (Long_Float);
+   procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is separate;
 
    function Cargo_Version return String;
 
@@ -147,6 +154,7 @@ package body Algebras_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Dual_Tests'Access, "dual fixtures and properties");
       Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "Error texts");
