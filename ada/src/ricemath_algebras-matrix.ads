@@ -24,7 +24,7 @@ package Ricemath_Algebras.Matrix with SPARK_Mode => Off is
    --  Invalid_Input: a,b; No_Value: nonfinite product arithmetic.
    procedure Is_Zero_Divisor_Pair
      (Sg : Signature; A, B : Element; Result : out Boolean; E : out Error);
-   type Pair is array (1 .. 6) of Integer range -1 .. 63;
+   type Pair is array (1 .. 6) of Integer range -128 .. 127;
    type Pair_List is array (Natural range <>) of Pair;
    --  (e_i+s*e_j)(e_k+t*e_l)=0; dimensionless, no errors.
    --  Enumerate i,j,s,k,l,t, signs +1,-1; total count and available prefix.

@@ -5,6 +5,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
    package R is new Replay (Real);
    subtype Vec is EL.Element;
+   use type MX.Pair;
    function Values (S : String) return Vec;
    function Values (S : String) return Vec is
       Parts : constant Fixture.Field_Vectors.Vector := Fixture.Split (S, ';');
@@ -61,12 +62,16 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Args  : constant Fixture.Field_Vectors.Vector :=
         Fixture.Split (Row (4), '|');
       B     : Boolean;
-      Pairs : MX.Pair_List (1 .. 4);
+      Pairs : MX.Pair_List (1 .. 4) := [others => [others => 99]];
       Count : Natural;
    begin
       N := Dim (S);
       if F = "two_term_zero_divisors" then
          MX.Two_Term_Zero_Divisors (S, Pairs, Count);
+         Assert
+           ((for all I in Count + 1 .. Pairs'Last =>
+               Pairs (I) = MX.Pair'[others => 99]),
+            "unused pair slots");
          V (1) := Real (Count);
          N := 1 + 6 * Natural'Min (Count, 4);
          for I in 1 .. Natural'Min (Count, 4) loop
