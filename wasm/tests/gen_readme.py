@@ -41,20 +41,32 @@ def num(n, what, lim="Finite"):
     return (n, "`number`", "none", what, lim)
 
 
-E_SIG = "`INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN or infinity. Correct the input."
+E_SIG = (
+    "`INVALID_INPUT`: `sig` is not valid, a list has the wrong length, or a number is NaN "
+    "or infinity. Correct the input."
+)
 E_NV = (
     "`NO_VALUE`: a result is too big or has no finite value. Use smaller numbers or another input."
 )
 E_ELEM = [E_SIG, E_NV]
 E_NONE = ["`INVALID_INPUT`: `sig` is not valid. Use a list of 0 to 6 values that are -1, 0 or 1."]
 E_DUAL = [
-    "`INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass `[value, slope]` with finite numbers.",
-    "`NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite number. Use a `value` inside the domain.",
+    (
+        "`INVALID_INPUT`: `x` does not have 2 numbers, or a number is NaN or infinity. Pass "
+        "`[value, slope]` with finite numbers."
+    ),
+    (
+        "`NO_VALUE`: `value` is outside the domain of the function, or a step gives no finite "
+        "number. Use a `value` inside the domain."
+    ),
 ]
 Q = "[-1, -1]"
 O = "[-1, -1, -1]"
 S16 = "[-1, -1, -1, -1]"
-dualres = "An object `{ value, derivative }`: the value of the function and its slope times the input slope. No unit."
+dualres = (
+    "An object `{ value, derivative }`: the value of the function and its slope times "
+    "the input slope. No unit."
+)
 
 
 def dual(js, snake, domain, ex, method, extra=()):
@@ -62,7 +74,16 @@ def dual(js, snake, domain, ex, method, extra=()):
         "js": js,
         "snake": snake,
         "call": f"m.f64.{js}(x{''.join(', ' + e[0] for e in extra)})",
-        "inputs": [("x", "`number[]`", "none", "A dual number `[value, slope]`.", "2 finite numbers" + ("; " + domain if domain else "")), *list(extra)],
+        "inputs": [
+            (
+                "x",
+                "`number[]`",
+                "none",
+                "A dual number `[value, slope]`.",
+                "2 finite numbers" + ("; " + domain if domain else ""),
+            ),
+            *list(extra),
+        ],
         "result": dualres,
         "errors": E_DUAL,
         "ex": ex,
@@ -81,7 +102,10 @@ def matf(js, snake, ex):
         "snake": snake,
         "call": f"m.f64.{js}(sig, a)",
         "inputs": [SIG, el("a")],
-        "result": "`number[]`: the matrix in row order, `n * n` numbers with `n = 2 ** sig.length`. Frozen array.",
+        "result": (
+            "`number[]`: the matrix in row order, `n * n` numbers with `n = 2 ** "
+            "sig.length`. Frozen array."
+        ),
         "errors": E_ELEM,
         "ex": ex,
         "method": side,
@@ -147,9 +171,15 @@ F = [
             ),
             ("j", "`number`", "none", "Number of the second basic block.", "Same as `i`"),
         ],
-        "result": "An object `{ sign, index }`: `sign` is 1, -1 or 0 (0 when the algebra has a zero square) and `index` is the number of the resulting block. No unit.",
+        "result": (
+            "An object `{ sign, index }`: `sign` is 1, -1 or 0 (0 when the algebra has "
+            "a zero square) and `index` is the number of the resulting block. No unit."
+        ),
         "errors": [
-            "`INVALID_INPUT`: `i` or `j` is outside its range, or `sig` is not valid. Pass block numbers below `2 ** sig.length`."
+            (
+                "`INVALID_INPUT`: `i` or `j` is outside its range, or `sig` is not valid. Pass "
+                "block numbers below `2 ** sig.length`."
+            )
         ],
         "ex": [f"console.log(m.f64.basisProduct({Q}, 1, 2));"],
         "method": "Follows the doubling rule block by block.",
@@ -193,7 +223,10 @@ F = [
         "the inverse of `a`.",
         [f"console.log(m.f64.divisionInverse({Q}, [1, 2, 3, 4]));"],
         "Divides the conjugate by the norm.",
-        nv="`NO_VALUE`: `a` is zero, its norm is zero, or a step gives no finite number. Pass an element with a norm that is not zero.",
+        nv=(
+            "`NO_VALUE`: `a` is zero, its norm is zero, or a step gives no finite number. Pass "
+            "an element with a norm that is not zero."
+        ),
     ),
     {
         "js": "divisionDivRight",
@@ -203,7 +236,10 @@ F = [
         "result": "`number[]`: the answer `x` of `x * b = a`. Frozen array.",
         "errors": [
             E_SIG,
-            "`NO_VALUE`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` with a norm that is not zero.",
+            (
+                "`NO_VALUE`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` "
+                "with a norm that is not zero."
+            ),
         ],
         "ex": [f"console.log(m.f64.divisionDivRight({Q}, [1, 2, 3, 4], [0, 1, 0, 0]));"],
         "method": "Multiplies `a` by the inverse of `b` on the right side.",
@@ -216,7 +252,10 @@ F = [
         "result": "`number[]`: the answer `x` of `b * x = a`. Frozen array.",
         "errors": [
             E_SIG,
-            "`NO_VALUE`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` with a norm that is not zero.",
+            (
+                "`NO_VALUE`: `b` has a norm of zero, or a step gives no finite number. Pass a `b` "
+                "with a norm that is not zero."
+            ),
         ],
         "ex": [f"console.log(m.f64.divisionDivLeft({Q}, [1, 2, 3, 4], [0, 1, 0, 0]));"],
         "method": "Multiplies the inverse of `b` by `a` on the left side.",
@@ -298,7 +337,10 @@ F += [
         "the natural logarithm of `a`.",
         ["console.log(m.f64.ln([-1], [0, 1]));"],
         "Uses the logarithm of the size and the angle of the other parts.",
-        nv="`NO_VALUE`: `a` has no logarithm (for example it is zero), or a step gives no finite number. Pass an element that has a logarithm.",
+        nv=(
+            "`NO_VALUE`: `a` has no logarithm (for example it is zero), or a step gives no "
+            "finite number. Pass an element that has a logarithm."
+        ),
     ),
     elf(
         "powf",
@@ -307,7 +349,10 @@ F += [
         [f"console.log(m.f64.powf({Q}, [0, 1, 0, 0], 2));"],
         "Computes `exp(p * ln(a))`.",
         extra=[num("p", "The power.")],
-        nv="`NO_VALUE`: `ln` fails for `a`, or a step gives no finite number. Pass an `a` that has a logarithm.",
+        nv=(
+            "`NO_VALUE`: `ln` fails for `a`, or a step gives no finite number. Pass an `a` "
+            "that has a logarithm."
+        ),
     ),
     elf(
         "sin",
@@ -315,7 +360,10 @@ F += [
         "the sine of `a`.",
         ["console.log(m.f64.sin([-1], [0, 1]));"],
         "Uses the quadratic relation of the element and the norm of its other parts.",
-        plain="Gives the sine of an element. It works for complex numbers, quaternions and larger algebras.",
+        plain=(
+            "Gives the sine of an element. It works for complex numbers, quaternions and "
+            "larger algebras."
+        ),
     ),
     elf(
         "cos",
@@ -361,7 +409,10 @@ F += [
         ],
         "result": "`number[]`: the cross product, 7 numbers. Frozen array.",
         "errors": [
-            "`INVALID_INPUT`: `u` or `v` does not have 7 numbers, or a number is NaN or infinity. Pass 7 finite numbers.",
+            (
+                "`INVALID_INPUT`: `u` or `v` does not have 7 numbers, or a number is NaN or "
+                "infinity. Pass 7 finite numbers."
+            ),
             E_NV,
         ],
         "ex": ["console.log(m.f64.cross7([1, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0]));"],
@@ -370,7 +421,10 @@ F += [
     {
         "js": "twoTermZeroDivisors",
         "snake": "",
-        "plain": "Finds pairs of two-term elements whose product is zero. You need it to see where an algebra cannot divide.",
+        "plain": (
+            "Finds pairs of two-term elements whose product is zero. You need it to see "
+            "where an algebra cannot divide."
+        ),
         "call": "m.f64.twoTermZeroDivisors(sig, capacity)",
         "inputs": [
             SIG,
@@ -382,7 +436,11 @@ F += [
                 "Whole number, 0 to 2796202; 0 returns only the total",
             ),
         ],
-        "result": "An object `{ total, pairs }`: `total` is the number of pairs found and `pairs` is a list of at most `capacity` objects `{ i, j, s, k, l, t }`. Each object holds basic block numbers and signs. No unit.",
+        "result": (
+            "An object `{ total, pairs }`: `total` is the number of pairs found and "
+            "`pairs` is a list of at most `capacity` objects `{ i, j, s, k, l, t }`. "
+            "Each object holds basic block numbers and signs. No unit."
+        ),
         "errors": [
             "`INVALID_INPUT`: `sig` is not valid. Correct the signature.",
             "`BAD_CALL`: `capacity` is not a whole number in range. Use 0 to 2796202.",
@@ -397,7 +455,10 @@ F += [
     {
         "js": "isZeroDivisorPair",
         "snake": "",
-        "plain": "Tells you if two elements multiply to zero. You need it to test a pair of zero divisors.",
+        "plain": (
+            "Tells you if two elements multiply to zero. You need it to test a pair of "
+            "zero divisors."
+        ),
         "call": "m.f64.isZeroDivisorPair(sig, a, b)",
         "inputs": [SIG, el("a"), el("b")],
         "result": "`boolean`: `true` when `a * b` is zero.",
@@ -421,13 +482,22 @@ F += [
                 "2 finite numbers; `z0` greater than `|z1|`",
             )
         ],
-        "result": "`number[]`: `[rho, phi]`. `rho` is the radius (unit of `z`). `phi` is the rapidity (no unit).",
+        "result": (
+            "`number[]`: `[rho, phi]`. `rho` is the radius (unit of `z`). `phi` is the "
+            "rapidity (no unit)."
+        ),
         "errors": [
-            "`INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.",
+            (
+                "`INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite "
+                "numbers."
+            ),
             "`NO_VALUE`: `z0 <= |z1|`. Pass a `z` with `z0 > |z1|`.",
         ],
         "ex": ["console.log(m.f64.splitPolar([2, 1]));"],
-        "method": "`rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.",
+        "method": (
+            "`rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse "
+            "hyperbolic tangent of `z1 / z0`."
+        ),
     },
     {
         "js": "splitFromPolar",
@@ -457,7 +527,10 @@ F += [
         ],
         "result": "`number[]`: the two light-like parts, same unit as `z`.",
         "errors": [
-            "`INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.",
+            (
+                "`INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite "
+                "numbers."
+            ),
             E_NV,
         ],
         "ex": ["console.log(m.f64.toNullBasis([2, 1]));"],
@@ -472,7 +545,10 @@ F += [
         ],
         "result": "`number[]`: the usual two parts, same unit as `p`.",
         "errors": [
-            "`INVALID_INPUT`: `p` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.",
+            (
+                "`INVALID_INPUT`: `p` has a wrong length or holds NaN or infinity. Pass 2 finite "
+                "numbers."
+            ),
             E_NV,
         ],
         "ex": ["console.log(m.f64.fromNullBasis([3, 1]));"],
@@ -499,7 +575,10 @@ for js, w in [("splitSqrt", "square root"), ("splitSin", "sine"), ("splitCos", "
             ],
             "result": f"`number[]`: the {w}, 2 numbers.",
             "errors": [
-                "`INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 finite numbers.",
+                (
+                    "`INVALID_INPUT`: `z` has a wrong length or holds NaN or infinity. Pass 2 "
+                    "finite numbers."
+                ),
                 "`NO_VALUE`: the answer does not exist or is not finite. Use another `z`.",
             ],
             "ex": [f"console.log(m.f64.{js}([4, 0]));"],
@@ -522,7 +601,10 @@ F += [
         ],
         "result": "`number[]`: 4 numbers, the 2 by 2 matrix in row order.",
         "errors": [
-            "`INVALID_INPUT`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.",
+            (
+                "`INVALID_INPUT`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite "
+                "numbers."
+            ),
             E_NV,
         ],
         "ex": ["console.log(m.f64.splitQuaternionToMatrix([1, 2, 3, 4]));"],
@@ -532,10 +614,15 @@ F += [
         "js": "splitQuaternionFromMatrix",
         "snake": "split_quaternion_from_matrix",
         "call": "m.f64.splitQuaternionFromMatrix(mat)",
-        "inputs": [("mat", "`number[]`", "none", "A 2 by 2 matrix in row order.", "4 finite numbers")],
+        "inputs": [
+            ("mat", "`number[]`", "none", "A 2 by 2 matrix in row order.", "4 finite numbers")
+        ],
         "result": "`number[]`: the 4 parts of the split quaternion.",
         "errors": [
-            "`INVALID_INPUT`: `mat` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.",
+            (
+                "`INVALID_INPUT`: `mat` has a wrong length or holds NaN or infinity. Pass 4 "
+                "finite numbers."
+            ),
             E_NV,
         ],
         "ex": ["console.log(m.f64.splitQuaternionFromMatrix([1, 2, 3, 4]));"],
@@ -556,7 +643,10 @@ F += [
         ],
         "result": "`number`: 1 (elliptic), 0 (parabolic) or -1 (hyperbolic).",
         "errors": [
-            "`INVALID_INPUT`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite numbers.",
+            (
+                "`INVALID_INPUT`: `q` has a wrong length or holds NaN or infinity. Pass 4 finite "
+                "numbers."
+            ),
             E_NV,
         ],
         "ex": [
@@ -630,21 +720,30 @@ P = [
         "",
         "",
         "[0.5, 1]",
-        "Uses the rule that the slope of inverse hyperbolic sine is 1 divided by the root of the square plus 1.",
+        (
+            "Uses the rule that the slope of inverse hyperbolic sine is 1 divided by the root of "
+            "the square plus 1."
+        ),
     ),
     (
         "Acosh",
         "",
         "`value` greater than 1",
         "[2, 1]",
-        "Uses the rule that the slope of inverse hyperbolic cosine is 1 divided by the root of the square minus 1.",
+        (
+            "Uses the rule that the slope of inverse hyperbolic cosine is 1 divided by the root "
+            "of the square minus 1."
+        ),
     ),
     (
         "Atanh",
         "",
         "`value` between -1 and 1",
         "[0.5, 1]",
-        "Uses the rule that the slope of inverse hyperbolic tangent is 1 divided by 1 minus the square.",
+        (
+            "Uses the rule that the slope of inverse hyperbolic tangent is 1 divided by 1 minus "
+            "the square."
+        ),
     ),
     (
         "ExpM1",
@@ -701,12 +800,20 @@ for f in F:
         for e in f["errors"]
     ]
     f["errors"] += [
-        "`bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.",
-        "`TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.",
+        (
+            "`bad_call`: a length, index or count does not fit the call format. Check the limits "
+            "in the input table."
+        ),
+        (
+            "`TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the "
+            "input table."
+        ),
     ]
     if f["js"].startswith("dual"):
         f["result"] = (
-            "`Dual`: a frozen object. `value` is the function value. `derivative` is its slope times the input slope. No unit, except angles as stated in the input table."
+            "`Dual`: a frozen object. `value` is the function value. `derivative` is its "
+            "slope times the input slope. No unit, except angles as stated in the input "
+            "table."
         )
     if f["js"] == "cdConj":
         f["errors"] = [e for e in f["errors"] if not e.startswith("`no_value`")]
@@ -724,15 +831,21 @@ for f in F:
         f["result"] += " The value is an angle in radians."
     if f["js"] == "twoTermZeroDivisors":
         f["result"] = (
-            "`ZeroDivisors`: a frozen object. `total` is the number of pairs found. `pairs` is a read-only array with at most `capacity` entries. Each `ZeroDivisorPair` has block indices `i`, `j`, `k`, `l` and signs `s`, `t` (1 or -1). The elements are `e_i + s*e_j` and `e_k + t*e_l`. No unit."
+            "`ZeroDivisors`: a frozen object. `total` is the number of pairs found. `pairs` "
+            "is a read-only array with at most `capacity` entries. Each `ZeroDivisorPair` has "
+            "block indices `i`, `j`, `k`, `l` and signs `s`, `t` (1 or -1). The elements are "
+            "`e_i + s*e_j` and `e_k + t*e_l`. No unit."
         )
     if f["js"] == "basisProduct":
         f["result"] = (
-            "`BasisProduct`: a frozen object. `sign` is 1, -1 or 0 (0 for a zero product). `index` is the index of the resulting block, from 0 to `2 ** sig.length - 1`. No unit."
+            "`BasisProduct`: a frozen object. `sign` is 1, -1 or 0 (0 for a zero product). "
+            "`index` is the index of the resulting block, from 0 to `2 ** sig.length - 1`. No "
+            "unit."
         )
     if f["js"] == "splitPolar":
         f["errors"][1] = (
-            "`no_value`: `z0 <= |z1|`, or a step has no finite result. Use `z0 > |z1|` and smaller values."
+            "`no_value`: `z0 <= |z1|`, or a step has no finite result. Use `z0 > |z1|` and "
+            "smaller values."
         )
     if f["js"] in ("divisionDivRight", "divisionDivLeft"):
         f["result"] = (
