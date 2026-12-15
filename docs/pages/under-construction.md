@@ -14,12 +14,6 @@ Under construction. The package will give a user of R an R package that wraps th
 
 Under construction. The package will give a user of Java a Java package that wraps the library, with the same functions as the other languages. Use the [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) page now.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The package will give a user of Ada an Ada package that wraps the library, with the same functions as the other languages. Use the [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) page now.
-
 <a id="kotlin"></a>
 
 ## Kotlin

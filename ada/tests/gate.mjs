@@ -74,7 +74,8 @@ test('Given the Ada page, when public declarations are read, then each has a cal
   for (const file of specs.stdout.trim().split('\n')) {
     const source = readFileSync(join(root, file), 'utf8');
     for (const [, name] of source.matchAll(/^\s*(?:function|procedure) (\w+)/gm)) {
-      const section = page.split(new RegExp(`^### ${name}\\s*$`, 'mi'))[1]?.split(/^### /m)[0];
+      const heading = ({ To_Matrix: 'split_quaternion_to_matrix', From_Matrix: 'split_quaternion_from_matrix', Kind: 'split_quaternion_kind' })[name] ?? name;
+      const section = page.split(new RegExp(`^### ${heading}\\s*$`, 'mi'))[1]?.split(/^### /m)[0];
       assert.ok(section, `${file}: missing section ${name}`);
       for (const label of ['Call', 'Units', 'Errors', 'Example']) assert.ok(section.includes(`**${label}:**`), `${name}: missing ${label}`);
     }
