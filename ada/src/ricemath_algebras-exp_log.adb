@@ -30,39 +30,6 @@ package body Ricemath_Algebras.Exp_Log is
    is (if O'Length < Dim (Sg)
        then Invalid (Name_Out'Access, Bad_Out'Access)
        else (Kind => No_Error));
-   --  Scale first, then sum in basis order. Keep both norm sides for
-   --  the logarithm cone check before signed cancellation.
-   procedure Norm_Parts
-     (Sg                    : Signature;
-      A                     : Element;
-      Power                 : Integer;
-      Q, Positive, Negative : out Real);
-   procedure Norm_Parts
-     (Sg                    : Signature;
-      A                     : Element;
-      Power                 : Integer;
-      Q, Positive, Negative : out Real)
-   is
-      U, Square : Real;
-      W         : Integer;
-   begin
-      Q := 0.0;
-      Positive := 0.0;
-      Negative := 0.0;
-      for I in 0 .. A'Length - 1 loop
-         U := Checked (F.Scale2 (A (A'First + I), -Power));
-         Square := Mul (U, U);
-         W := C.Weight (Sg, I);
-         if I /= 0 then
-            Q := Add (Q, Mul (Real (W), Square));
-         end if;
-         if W > 0 then
-            Positive := Add (Positive, Square);
-         elsif W < 0 then
-            Negative := Add (Negative, Square);
-         end if;
-      end loop;
-   end Norm_Parts;
    function Max_Abs (A : Element) return Real;
    function Max_Abs (A : Element) return Real is
       V : Real := 0.0;
@@ -72,16 +39,46 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return V;
    end Max_Abs;
+   function Vector_Q
+     (Sg : Signature; A : Element; Power : Integer) return Real;
+   function Vector_Q (Sg : Signature; A : Element; Power : Integer) return Real
+   is
+      Q, U, Square, Term : Real := 0.0;
+   begin
+      for I in 1 .. A'Length - 1 loop
+         U := Checked (F.Scale2 (A (A'First + I), -Power));
+         Square := Mul (U, U);
+         Term := Mul (Real (C.Weight (Sg, I)), Square);
+         Q := Add (Q, Term);
+      end loop;
+      return Q;
+   end Vector_Q;
+   function Positive
+     (Sg : Signature; A : Element; Power : Integer) return Boolean;
+   function Positive
+     (Sg : Signature; A : Element; Power : Integer) return Boolean
+   is
+      Sums : array (-1 .. 1) of Real := [others => 0.0];
+      U    : Real;
+      W    : Integer;
+   begin
+      for I in 0 .. A'Length - 1 loop
+         U := Checked (F.Scale2 (A (A'First + I), -Power));
+         W := C.Weight (Sg, I);
+         if W /= 0 then
+            Sums (W) := Add (Sums (W), Mul (U, U));
+         end if;
+      end loop;
+      return Sums (1) > Sums (-1);
+   end Positive;
    procedure Factors
      (Sg : Signature; A : Element; Hyper : Boolean; First, Second : out Real);
    procedure Factors
      (Sg : Signature; A : Element; Hyper : Boolean; First, Second : out Real)
    is
-      V                        : constant Real :=
-        Max_Abs (A (A'First + 1 .. A'Last));
-      Q, T, Positive, Negative : Real;
-      pragma Unreferenced (Positive, Negative);
-      Power                    : Integer;
+      V     : constant Real := Max_Abs (A (A'First + 1 .. A'Last));
+      Q, T  : Real;
+      Power : Integer;
    begin
       First := 1.0;
       Second := 1.0;
@@ -89,13 +86,7 @@ package body Ricemath_Algebras.Exp_Log is
          return;
       end if;
       Power := F.Exponent (V);
-      Norm_Parts
-        (Sg,
-         Element'(0 => 0.0) & A (A'First + 1 .. A'Last),
-         Power,
-         Q,
-         Positive,
-         Negative);
+      Q := Vector_Q (Sg, A, Power);
       if Q = 0.0 then
          return;
       end if;
@@ -121,9 +112,8 @@ package body Ricemath_Algebras.Exp_Log is
       Power         : out Integer;
       E             : out Error)
    is
-      V                                               : constant Real :=
-        Max_Abs (A);
-      R, Q, T, Shift, Minus, Plus, Positive, Negative : Real;
+      V                           : constant Real := Max_Abs (A);
+      R, Q, T, Shift, Minus, Plus : Real;
    begin
       E := (Kind => No_Error);
       First := 0.0;
@@ -135,7 +125,7 @@ package body Ricemath_Algebras.Exp_Log is
       end if;
       Power := F.Exponent (V);
       R := Checked (F.Scale2 (A (A'First), -Power));
-      Norm_Parts (Sg, A, Power, Q, Positive, Negative);
+      Q := Vector_Q (Sg, A, Power);
       Shift := Mul (Real (Power), Real (Ln2_C64));
       if Q > 0.0 then
          T := Checked (M.Sqrt (Q));
@@ -143,7 +133,7 @@ package body Ricemath_Algebras.Exp_Log is
          Second := Quot (M.Arctan (T, R), T);
       elsif Q < 0.0 then
          T := Checked (M.Sqrt (Checked (-Q)));
-         if R <= T or else Positive <= Negative then
+         if R <= T or else not Positive (Sg, A, Power) then
             E := No_Value_Error (Cone_Text'Access);
             return;
          end if;
