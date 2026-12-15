@@ -51,6 +51,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
           else raise Program_Error);
       function Product (A, B : Pair) return Pair
       is ([A (1) * B (1), A (1) * B (2) + A (2) * B (1)]);
+      Inf        : constant Real := Real (Fixture.Parse_Float ("inf"));
       procedure Near (A, B : Pair);
       procedure Near (A, B : Pair) is
       begin

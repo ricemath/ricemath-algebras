@@ -12,8 +12,7 @@ is
       Item : Pair := [others => 0.0];
       Err  : Error;
    end record;
-   --  x=[a,b] represents a+b*e, e*e=0, with b the tangent seed.
-   --  Check finite x, then finite p for powf: Invalid_Input x or p.
+   --  a+b*e, e*e=0. Check finite x then p (powf): Invalid_Input x/p.
    --  Strict domain errors and nonfinite arithmetic give No_Value.
    --  All units are 1, except circular angles in radians.
    --  Domains: sqrt/powf a>0; asin/acos/atanh |a|<1; acosh a>1; ln1p a>-1.
@@ -25,8 +24,7 @@ is
    function Dual_Tanh (X : Pair) return Result; -- h=1/cosh(a): tanh(a),b*h*h
    function Dual_Atan (X : Pair) return Result; -- atan(a),b/(1+a*a)
    function Dual_Sqrt (X : Pair) return Result; -- sqrt(a),b/(2*sqrt(a))
-   function Dual_Powf
-     (X : Pair; P : Real) return Result; -- a**p,b*(p*(a**p/a))
+   function Dual_Powf (X : Pair; P : Real) return Result; -- v=a**p,b*p*v/a
    function Dual_Asin (X : Pair) return Result; -- asin(a),b/sqrt(1-a*a)
    function Dual_Acos (X : Pair) return Result; -- acos(a),-b/sqrt(1-a*a)
    function Dual_Asinh (X : Pair) return Result; -- asinh(a),b/hypot(1,a)
