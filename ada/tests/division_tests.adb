@@ -11,36 +11,29 @@ package body Division_Tests is
       with package D is new Ricemath_Algebras.Division (Real);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      subtype Element is D.Element;
+      subtype Vec is D.Element;
+      subtype Sig is Signature;
       procedure Evaluate
-        (Name    : String;
-         Sig     : Signature;
-         A, B, C : Element;
-         V       : in out Element;
-         E       : out Error);
+        (F : String; S : Sig; A, B, C : Vec; V : in out Vec; E : out Error);
       procedure Evaluate
-        (Name    : String;
-         Sig     : Signature;
-         A, B, C : Element;
-         V       : in out Element;
-         E       : out Error) is
+        (F : String; S : Sig; A, B, C : Vec; V : in out Vec; E : out Error) is
       begin
-         if Name = "inverse" then
-            D.Inverse (Sig, A, V, E);
-         elsif Name = "div_right" then
-            D.Div_Right (Sig, A, B, V, E);
-         elsif Name = "div_left" then
-            D.Div_Left (Sig, A, B, V, E);
-         elsif Name = "commutator" then
-            D.Commutator (Sig, A, B, V, E);
-         elsif Name = "associator" then
-            D.Associator (Sig, A, B, C, V, E);
-         elsif Name = "moufang_left" then
-            D.Moufang_Left (Sig, A, B, C, V, E);
-         elsif Name = "moufang_right" then
-            D.Moufang_Right (Sig, A, B, C, V, E);
+         if F = "inverse" then
+            D.Inverse (S, A, V, E);
+         elsif F = "div_right" then
+            D.Div_Right (S, A, B, V, E);
+         elsif F = "div_left" then
+            D.Div_Left (S, A, B, V, E);
+         elsif F = "commutator" then
+            D.Commutator (S, A, B, V, E);
+         elsif F = "associator" then
+            D.Associator (S, A, B, C, V, E);
+         elsif F = "moufang_left" then
+            D.Moufang_Left (S, A, B, C, V, E);
+         elsif F = "moufang_right" then
+            D.Moufang_Right (S, A, B, C, V, E);
          else
-            D.Moufang_Middle (Sig, A, B, C, V, E);
+            D.Moufang_Middle (S, A, B, C, V, E);
          end if;
       end Evaluate;
       procedure Run is new Cd_Tests.Run (Real, D.C, Evaluate, True);

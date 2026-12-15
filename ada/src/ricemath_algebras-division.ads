@@ -25,20 +25,17 @@ is
    --  a b - b a; squared units. Errors: invalid a,b,out; nonfinite arithmetic.
    procedure Commutator
      (Sig : Signature; A, B : Element; O : in out Element; E : out Error);
-   --  (a b) c - a (b c); cubed coefficient units.
-   --  Invalid_Input: a,b,c,out. No_Value: nonfinite arithmetic.
+   --  (a b) c - a (b c); cubed units. Errors: invalid a,b,c,out; nonfinite.
    procedure Associator
      (Sig : Signature; A, B, C : Element; O : in out Element; E : out Error);
-   --  z (x (z y)) - ((z x) z) y; fourth-power coefficient units.
-   --  Invalid_Input: x,y,z,out. No_Value: nonfinite arithmetic.
+   --  Moufang units: fourth power. Errors: invalid x,y,z,out; nonfinite.
+   --  z (x (z y)) - ((z x) z) y.
    procedure Moufang_Left
      (Sig : Signature; X, Y, Z : Element; O : in out Element; E : out Error);
-   --  x (z (y z)) - ((x z) y) z; fourth-power coefficient units.
-   --  Invalid_Input: x,y,z,out. No_Value: nonfinite arithmetic.
+   --  x (z (y z)) - ((x z) y) z; same units and errors as Moufang_Left.
    procedure Moufang_Right
      (Sig : Signature; X, Y, Z : Element; O : in out Element; E : out Error);
-   --  (z x) (y z) - (z (x y)) z; fourth-power coefficient units.
-   --  Invalid_Input: x,y,z,out. No_Value: nonfinite arithmetic.
+   --  (z x) (y z) - (z (x y)) z; same units and errors as Moufang_Left.
    procedure Moufang_Middle
      (Sig : Signature; X, Y, Z : Element; O : in out Element; E : out Error);
 end Ricemath_Algebras.Division;
