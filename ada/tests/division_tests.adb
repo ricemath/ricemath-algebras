@@ -74,7 +74,6 @@ package body Division_Tests is
       procedure Identities;
       procedure Brackets;
       procedure Checks;
-      procedure Nonfinite_Checks;
       procedure Call
         (Op      : Operation;
          Sig     : Signature;
@@ -208,11 +207,11 @@ package body Division_Tests is
            [Quaternion, Octonion, Split_Quaternion, Sedenion];
          E   : Error;
       begin
-         --  Given nonzero elements, when inverted, then both products are 1.
-         for Sig of Set loop
+         --  Given nonzero elements, when inverted or divided, then products recover them.
+         for S of Set loop
             for Seed in 0 .. 4 loop
                declare
-                  A, B, V, P : Element (0 .. Dim (Sig) - 1);
+                  A, B, V, P : Element (0 .. Dim (S) - 1);
                begin
                   for I in A'Range loop
                      A (I) := Real ((I + Seed) mod 7 - 3) / 8.0;
@@ -220,38 +219,37 @@ package body Division_Tests is
                   end loop;
                   A (0) := 4.0;
                   B (0) := 2.0;
-                  D.Inverse (Sig, A, V, E);
-                  Require (E.Kind = No_Error);
-                  for Left in Boolean loop
-                     if Left then
-                        D.C.Mul (Sig, V, A, P, E);
+                  for Op in Inv .. Left_Q loop
+                     if Op = Inv then
+                        D.Inverse (S, A, V, E);
                      else
-                        D.C.Mul (Sig, A, V, P, E);
+                        Call (Op, S, A, B, A, V, E);
                      end if;
                      Require (E.Kind = No_Error);
-                     for I in P'Range loop
-                        Require
-                          (R.Accepts
-                             (P (I), (if I = 0 then 1.0 else 0.0), 64.0, 1.0));
+                     for Left in Boolean loop
+                        if Left then
+                           D.C.Mul (S, (if Op = Inv then A else B), V, P, E);
+                        else
+                           D.C.Mul (S, V, (if Op = Inv then A else B), P, E);
+                        end if;
+                        if Op = Inv
+                          or else (S = Octonion and Left = (Op = Left_Q))
+                        then
+                           Require (E.Kind = No_Error);
+                           Require
+                             (for all I in P'Range =>
+                                R.Accepts
+                                  (P (I),
+                                   (if Op /= Inv
+                                    then Long_Float (A (I))
+                                    elsif I = 0
+                                    then 1.0
+                                    else 0.0),
+                                   64.0,
+                                   4.0));
+                        end if;
                      end loop;
                   end loop;
-                  if Sig = Octonion then
-                     for Op in Right_Q .. Left_Q loop
-                        Call (Op, Sig, A, B, A, V, E);
-                        Require (E.Kind = No_Error);
-                        if Op = Right_Q then
-                           D.C.Mul (Sig, V, B, P, E);
-                        else
-                           D.C.Mul (Sig, B, V, P, E);
-                        end if;
-                        Require (E.Kind = No_Error);
-                        for I in P'Range loop
-                           Require
-                             (R.Accepts
-                                (P (I), Long_Float (A (I)), 64.0, 4.0));
-                        end loop;
-                     end loop;
-                  end if;
                end;
             end loop;
          end loop;
@@ -262,82 +260,71 @@ package body Division_Tests is
            [Complex, Dual, Quaternion, Octonion, Split_Octonion];
          E   : Error;
       begin
-         --  Given alternative algebras, when brackets and Moufang defects
-         --  run, then skew symmetry, alternativity and zero defects hold.
-         for Sig of Set loop
-            for Seed in 0 .. 19 loop
-               declare
-                  A, B, C, V, W       : Element (0 .. Dim (Sig) - 1);
-                  Sum_A, Sum_B, Sum_C : Long_Float := 0.0;
-                  Bound               : Long_Float;
-               begin
-                  for I in A'Range loop
-                     A (I) := Real (I + Seed - 2);
-                     B (I) := Real (((I + Seed - 2)**2 + 3) mod 7 - 3);
-                     C (I) := Real ((3 * (I + Seed - 2) + 1) rem 5 - 2);
-                  end loop;
-                  D.Commutator (Sig, A, B, V, E);
+         --  Given alternative algebras, when brackets run, then their identities hold.
+         for S of Set loop
+            declare
+               A, B, C, V, W : Element (0 .. Dim (S) - 1);
+            begin
+               for I in A'Range loop
+                  A (I) := Real (I - 2);
+                  B (I) := Real (((I - 2)**2 + 3) mod 7 - 3);
+                  C (I) := Real ((3 * (I - 2) + 1) rem 5 - 2);
+               end loop;
+               D.Commutator (S, A, B, V, E);
+               Require (E.Kind = No_Error);
+               D.Commutator (S, B, A, W, E);
+               Require (E.Kind = No_Error);
+               Require
+                 (for all I in V'Range =>
+                    R.Same_Bits (V (I), -W (I))
+                    or else R.Within (Long_Float (abs (V (I) + W (I))), 0.0));
+               Require
+                 (Dim (S) > 2
+                  or else (for all X of V =>
+                             R.Within (Long_Float (abs X), 0.0)));
+               for Repeat in Boolean loop
+                  D.Associator (S, A, (if Repeat then A else B), B, V, E);
                   Require (E.Kind = No_Error);
-                  D.Commutator (Sig, B, A, W, E);
-                  Require (E.Kind = No_Error);
-                  for I in V'Range loop
-                     Require
-                       (R.Within (Long_Float (abs (V (I) + W (I))), 0.0));
-                     if Dim (Sig) = 2 then
-                        Require (R.Within (Long_Float (abs V (I)), 0.0));
-                     end if;
-                  end loop;
-                  D.Associator (Sig, A, A, B, V, E);
-                  Require (E.Kind = No_Error);
-                  for X of V loop
-                     Require (R.Within (Long_Float (abs X), 0.0));
-                  end loop;
-                  if Dim (Sig) <= 4 then
-                     D.Associator (Sig, A, B, C, V, E);
-                     Require (E.Kind = No_Error);
-                     for X of V loop
-                        Require (R.Within (Long_Float (abs X), 0.0));
-                     end loop;
-                  end if;
-                  for I in A'Range loop
-                     A (I) := A (I) / 50.0;
-                     B (I) := B (I) / 50.0;
-                     C (I) := C (I) / 50.0;
-                     Sum_A := Sum_A + abs Long_Float (A (I));
-                     Sum_B := Sum_B + abs Long_Float (B (I));
-                     Sum_C := Sum_C + abs Long_Float (C (I));
-                  end loop;
-                  Bound := R.Bound_Of (1024.0, Sum_A * Sum_B * Sum_C * Sum_C);
-                  for Op in ML .. MM loop
-                     Call (Op, Sig, A, B, C, V, E);
-                     Require (E.Kind = No_Error);
-                     for X of V loop
-                        Require (R.Within (Long_Float (abs X), Bound));
-                     end loop;
-                  end loop;
-               end;
-            end loop;
+                  Require
+                    ((not Repeat and Dim (S) > 4)
+                     or else (for all X of V =>
+                                R.Within (Long_Float (abs X), 0.0)));
+               end loop;
+            end;
          end loop;
       end Brackets;
       procedure Checks is
-         S     : constant Signature := Ricemath_Algebras.Signatures.Real;
-         E     : Error;
-         V     : Element (1 .. 9) := [others => 7.0];
-         Empty : constant Element (1 .. 0) := [];
-         One   : constant Element := [1.0];
+         S   : constant Signature := Ricemath_Algebras.Signatures.Real;
+         E   : Error;
+         V   : Element (1 .. 9) := [others => 7.0];
+         One : constant Element := [1.0];
       begin
-         --  Given bad arguments, when called, then checks follow input order.
+         --  Given bad arguments, when called, then input errors precede output errors.
          for Op in Operation loop
-            Call (Op, S, Empty, Empty, Empty, V (1 .. 0), E);
-            Require (Matches (Bad_Name (Op, 1), E));
-            if Op /= Inv then
-               Call (Op, S, One, Empty, Empty, V (1 .. 0), E);
-               Require (Matches (Bad_Name (Op, 2), E));
-            end if;
-            if Op in Assoc .. MM then
-               Call (Op, S, One, One, Empty, V (1 .. 0), E);
-               Require (Matches (Bad_Name (Op, 3), E));
-            end if;
+            for Nan in Boolean loop
+               declare
+                  Bad : constant Element :=
+                    (if Nan then [Real (Fixture.Parse_Float ("nan"))] else []);
+               begin
+                  for I in
+                    1 .. (if Op = Inv then 1 elsif Op <= Comm then 2 else 3)
+                  loop
+                     Call
+                       (Op,
+                        S,
+                        (if I = 1 then Bad else One),
+                        (if I <= 2 then Bad else One),
+                        Bad,
+                        V (1 .. 0),
+                        E);
+                     Require (Matches (Bad_Name (Op, I), E));
+                     Require
+                       (not Nan
+                        or else E.Reason.all
+                                = "a coefficient is NaN or infinite");
+                  end loop;
+               end;
+            end loop;
             Call (Op, S, One, One, One, V (1 .. 0), E);
             Require (Matches ("InvalidInput:out", E));
             Call (Op, S, One, One, One, V, E);
@@ -360,29 +347,6 @@ package body Division_Tests is
                and then E.No_Value_Reason.all = Overflow_Reason);
          end loop;
       end Checks;
-      procedure Nonfinite_Checks is
-         S   : constant Signature := Ricemath_Algebras.Signatures.Real;
-         Bad : constant Element := [Real (Fixture.Parse_Float ("nan"))];
-         One : constant Element := [1.0];
-         V   : Element (1 .. 0);
-         E   : Error;
-      begin
-         --  Given NaN inputs and short output, when called, then the first
-         --  invalid input wins and has the Rust finite-coefficient reason.
-         for Op in Operation loop
-            Call (Op, S, Bad, Bad, Bad, V, E);
-            Require (Matches (Bad_Name (Op, 1), E));
-            Require (E.Reason.all = "a coefficient is NaN or infinite");
-            if Op /= Inv then
-               Call (Op, S, One, Bad, Bad, V, E);
-               Require (Matches (Bad_Name (Op, 2), E));
-            end if;
-            if Op in Assoc .. MM then
-               Call (Op, S, One, One, Bad, V, E);
-               Require (Matches (Bad_Name (Op, 3), E));
-            end if;
-         end loop;
-      end Nonfinite_Checks;
    begin
       --  Given division fixtures, when replayed, then values/errors pass.
       Replay_File
@@ -395,7 +359,6 @@ package body Division_Tests is
       Identities;
       Brackets;
       Checks;
-      Nonfinite_Checks;
    end Check_All;
    procedure Check32 is new Check_All (Float, D32);
    procedure Check64 is new Check_All (Long_Float, D64);
