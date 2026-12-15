@@ -31,9 +31,7 @@ package body Ricemath_Algebras.Split_Quaternion is
    function Sub_Fits (A, B : Long_Long_Integer) return Boolean
    is (if B < 0 then A <= Hi + B else A >= Lo + B);
    function Mul_Fits (A, B : Long_Long_Integer) return Boolean
-   is (A = 0
-       or else B = 0
-       or else (abs A <= Hi and then abs B <= Hi / abs A));
+   is (A = 0 or else B = 0 or else (abs A <= Hi and then abs B <= Hi / abs A));
    --  abs of Long_Long_Integer'First is excluded by the range test:
    --  the first value would raise, so it is handled apart.
 
@@ -43,10 +41,11 @@ package body Ricemath_Algebras.Split_Quaternion is
          return Bad (Name_Q'Access);
       end if;
       return
-        (Item => [Add (Q (1), Q (4)),
-                  Add (Q (2), Q (3)),
-                  Sub (Q (3), Q (2)),
-                  Sub (Q (1), Q (4))],
+        (Item =>
+           [Add (Q (1), Q (4)),
+            Add (Q (2), Q (3)),
+            Sub (Q (3), Q (2)),
+            Sub (Q (1), Q (4))],
          Err  => (Kind => No_Error));
    exception
       when Arithmetic_Failure =>
@@ -74,10 +73,11 @@ package body Ricemath_Algebras.Split_Quaternion is
          return Bad (Name_M'Access);
       end if;
       return
-        (Item => [Mul (Add (M (1), M (4)), 0.5),
-                  Mul (Sub (M (2), M (3)), 0.5),
-                  Mul (Add (M (2), M (3)), 0.5),
-                  Mul (Sub (M (1), M (4)), 0.5)],
+        (Item =>
+           [Mul (Add (M (1), M (4)), 0.5),
+            Mul (Sub (M (2), M (3)), 0.5),
+            Mul (Add (M (2), M (3)), 0.5),
+            Mul (Sub (M (1), M (4)), 0.5)],
          Err  => (Kind => No_Error));
    exception
       when Arithmetic_Failure =>
@@ -106,22 +106,24 @@ package body Ricemath_Algebras.Split_Quaternion is
       begin
          return
            (Class => (if Norm > 0 then 1 elsif Norm < 0 then -1 else 0),
-            Err  => (Kind => No_Error));
+            Err   => (Kind => No_Error));
       end;
    end Kind;
 
    function Kind (Q : Quad) return Kind_Result is
-      Norm : Real;
+      Positive_Part, Negative_Part, Mixed_Square, Norm : Real;
    begin
       if not Finite (Q) then
          return
            (Class => 0, Err => Invalid (Name_Q'Access, Bad_Finite'Access));
       end if;
-      Norm := Sub (Sub (Mul (Q (2), Q (2)), Mul (Q (3), Q (3))),
-                   Mul (Q (4), Q (4)));
+      Positive_Part := Mul (Q (2), Q (2));
+      Negative_Part := Mul (Q (3), Q (3));
+      Mixed_Square := Mul (Q (4), Q (4));
+      Norm := Sub (Sub (Positive_Part, Negative_Part), Mixed_Square);
       return
         (Class => (if Norm > 0.0 then 1 elsif Norm < 0.0 then -1 else 0),
-         Err  => (Kind => No_Error));
+         Err   => (Kind => No_Error));
    exception
       when Arithmetic_Failure =>
          return (Class => 0, Err => Overflow);

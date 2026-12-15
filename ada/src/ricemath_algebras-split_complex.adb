@@ -42,6 +42,11 @@ package body Ricemath_Algebras.Split_Complex is
    function Log1p (X : Real) return Real is
       Y : constant Real := Add (1.0, X);
    begin
+      --  Rounding in the polar quotient can give X = -1. Rust's
+      --  logarithm is then nonfinite; report the same error value.
+      if Y <= 0.0 then
+         raise Arithmetic_Failure;
+      end if;
       return
         (if Y = 1.0
          then X
