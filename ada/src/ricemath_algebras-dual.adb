@@ -30,13 +30,19 @@ package body Ricemath_Algebras.Dual is
       Atanh,
       Exp_M1,
       Ln_1p);
-   function Checked (X : Real) return Real is
-   begin
-      if not F.Is_Finite (X) then
-         raise Arithmetic_Failure;
-      end if;
-      return X;
-   end Checked;
+   procedure Positive (X : Real);
+   function Log1p (X : Real) return Real;
+   function Expm1 (X : Real) return Real;
+   function Circular_Root (A : Real) return Real;
+   function Sech (A : Real) return Real;
+   function Arc_Tangent (A, B : Real) return Pair;
+   function Arc_Sinh (A, B : Real) return Pair;
+   function Arc_Cosh (A, B : Real) return Pair;
+   function Inverse_Function (Op : Operation; A, B : Real) return Pair;
+   function Evaluate (Op : Operation; A, B, P : Real) return Pair;
+   function Execute (Op : Operation; X : Pair; P : Real := 1.0) return Result;
+   function Checked (X : Real) return Real
+   is (if F.Is_Finite (X) then X else raise Arithmetic_Failure);
    function Add (X, Y : Real) return Real
    is (Checked (X + Y));
    function Sub (X, Y : Real) return Real

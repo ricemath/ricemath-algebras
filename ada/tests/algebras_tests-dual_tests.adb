@@ -36,6 +36,10 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Ln_1p);
       type Real_Array is array (Positive range <>) of Real;
       type Counts is array (Op) of Natural;
+      Totals    : constant Counts :=
+        [8, 8, 8, 9, 8, 8, 8, 10, 10, 31, 31, 31, 28, 31, 28, 28];
+      Failures  : constant Counts :=
+        [1, 1, 1, 2, 1, 1, 1, 3, 4, 10, 10, 4, 10, 10, 4, 7];
       function Square (X : Pair) return Result
       is (Dual_Powf (X, 2.0));
       type Unary is access function (X : Pair) return Result;
@@ -121,14 +125,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                            Number (N, I),
                            Number (8, 1),
                            Number (7, I)),
-                        Field (1)
-                        & " "
-                        & Field (2)
-                        & " "
-                        & N'Image
-                        & I'Image
-                        & " got"
-                        & Y.Item (I)'Image);
+                        Field (1) & ":" & Field (2) & I'Image);
                   end if;
                end loop;
             end loop;
@@ -153,24 +150,8 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          for F in Op loop
             if (F >= Asin) = Inverse then
                Assert
-                 (Seen (F)
-                  = (case F is
-                       when Sinh                        => 9,
-                       when Sqrt | Powf                 => 10,
-                       when Asin | Acos | Asinh | Atanh => 31,
-                       when Acosh | Exp_M1 | Ln_1p      => 28,
-                       when others                      => 8),
-                  F'Image & " row count");
-               Assert
-                 (Errors (F)
-                  = (case F is
-                       when Sinh                        => 2,
-                       when Sqrt                        => 3,
-                       when Powf | Asinh | Exp_M1       => 4,
-                       when Asin | Acos | Acosh | Atanh => 10,
-                       when Ln_1p                       => 7,
-                       when others                      => 1),
-                  F'Image & " error count");
+                 (Seen (F) = Totals (F) and then Errors (F) = Failures (F),
+                  F'Image & " row and error counts");
             end if;
          end loop;
       end Rows;
