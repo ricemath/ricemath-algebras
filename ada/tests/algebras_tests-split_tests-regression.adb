@@ -19,6 +19,10 @@ procedure Regression is
 
    procedure Null_Identities;
    procedure Null_Identities is
+      Large_C64     : constant Long_Float :=
+        (if Real'Digits = Float'Digits then 1.0E18 else 1.0E100);
+      Small_C64     : constant Long_Float :=
+        (if Real'Digits = Float'Digits then 1.0E-18 else 1.0E-100);
       Cases         : constant Pairs :=
         [[0.0, 0.0],
          [3.25, -7.5],
