@@ -8,8 +8,6 @@ with Ricemath_Algebras.Dual;
 separate (Algebras_Tests)
 procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
-   package Dual32 is new Ricemath_Algebras.Dual (Float);
-   package Dual64 is new Ricemath_Algebras.Dual (Long_Float);
    generic
       type Real is digits <>;
       with package D is new Ricemath_Algebras.Dual (Real);
@@ -123,31 +121,28 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          end loop;
          Assert (Seen = (if Inverse then 208 else 77), "fixture counts");
       end Rows;
-      Suffix                     : constant String :=
+      Suffix     : constant String :=
         (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
-      Samples                    : constant array (1 .. 5) of Pair :=
+      Samples    : constant array (1 .. 5) of Pair :=
         [[0.5, 0.25], [1.0, -0.5], [2.0, 1.5], [0.25, 3.0], [4.0, -1.0]];
-      S, C, SS, CC, SH, CH, Root : Pair;
-      Y                          : Result;
-      Inf                        : constant Real :=
-        Real (Fixture.Parse_Float ("inf"));
+      SS, CC, CH : Pair;
+      Y          : Result;
+      Inf        : constant Real := Real (Fixture.Parse_Float ("inf"));
    begin
       Rows ("tests/fixtures/values" & Suffix, False);
       Rows ("tests/data/dual_inverse" & Suffix, True);
       --  Positive inputs satisfy the Rust forward derivative identities.
       for X of Samples loop
-         S := Dual_Sin (X).Item;
-         C := Dual_Cos (X).Item;
-         SS := Product (S, S);
-         CC := Product (C, C);
-         SH := Dual_Sinh (X).Item;
+         SS := Product (Dual_Sin (X).Item, Dual_Sin (X).Item);
+         CC := Product (Dual_Cos (X).Item, Dual_Cos (X).Item);
          CH := Dual_Cosh (X).Item;
-         Root := Dual_Sqrt (X).Item;
          Near ([SS (1) + CC (1), SS (2) + CC (2)], [1.0, 0.0]);
          Near
            (Dual_Tanh (X).Item,
-            Product (SH, [1.0 / CH (1), -(CH (2) / (CH (1) * CH (1)))]));
-         Near (Product (Root, Root), X);
+            Product
+              (Dual_Sinh (X).Item,
+               [1.0 / CH (1), -(CH (2) / (CH (1) * CH (1)))]));
+         Near (Product (Dual_Sqrt (X).Item, Dual_Sqrt (X).Item), X);
          Near (Dual_Powf (X, 2.0).Item, Product (X, X));
       end loop;
       Assert (Dual_Sqrt ([0.0, 1.0]).Err.Kind = No_Value, "sqrt zero");

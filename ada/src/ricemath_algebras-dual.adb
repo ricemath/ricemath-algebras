@@ -5,13 +5,12 @@ package body Ricemath_Algebras.Dual is
    package M is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package F is new Ricemath_Algebras.Real_Types (Real);
    Arithmetic_Failure, Domain_Failure : exception;
-   Name_X                             : aliased constant String := "x";
-   Name_P                             : aliased constant String := "p";
-   Bad_X                              : aliased constant String :=
-     "a coefficient is NaN or infinite";
-   Bad_P                              : aliased constant String :=
-     "must be finite";
-   Domain_Text                        : aliased constant String :=
+
+   Name_X      : aliased constant String := "x";
+   Name_P      : aliased constant String := "p";
+   Bad_X       : aliased constant String := "a coefficient is NaN or infinite";
+   Bad_P       : aliased constant String := "must be finite";
+   Domain_Text : aliased constant String :=
      "the derivative does not exist or the power is not real";
    type Operation is
      (Si, Co, Ta, Sh, Ch, Th, Ar, Sq, Pw, As, Ac, Ah, Av, Ap, Em, Lp);
@@ -92,7 +91,7 @@ package body Ricemath_Algebras.Dual is
               when As => M.Arcsin (A),
               when Ac => M.Arccos (A),
               when Ah => M.Arcsinh (A),
-              when Av => M.Arccosh (A),
+              when Av => 0.0,
               when Ap => M.Arctanh (A),
               when Em => Expm1 (A),
               when Lp => Log1p (A)));

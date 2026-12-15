@@ -13,12 +13,10 @@ is
       Err  : Error;
    end record;
    --  x=[a,b] represents a+b*e, e*e=0, with b the tangent seed.
-   --  All functions check finite x first: Invalid_Input x.
-   --  Powf then checks finite p: Invalid_Input p.
+   --  Check finite x, then finite p for powf: Invalid_Input x or p.
    --  A strict domain failure gives No_Value with the Rust domain text.
    --  Every nonfinite intermediate or output gives No_Value (Overflow).
-   --  Inputs are dimensionless, except sin/cos/tan angles in radians.
-   --  Inverse circular values are in radians; all other values are dimensionless.
+   --  All units are 1, except circular angles in radians.
    --  Domains: sqrt/powf a>0; asin/acos/atanh |a|<1; acosh a>1; ln1p a>-1.
    function Dual_Sin (X : Pair) return Result; -- sin(a),b*cos(a)
    function Dual_Cos (X : Pair) return Result; -- cos(a),-(b*sin(a))
