@@ -233,8 +233,15 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       EL.Ln (Split_Octonion, Vec'(0 .. 7 => 1.0), Back, E);
       Assert (E.Kind = No_Value, "hyperbolic null boundary");
    end Properties;
-   function Dot (A, B : MX.Element) return Real
-   is ([for I in A'Range => A (I) * B (I)]'Reduce ("+", 0.0));
+   function Dot (A, B : MX.Element) return Real;
+   function Dot (A, B : MX.Element) return Real is
+      Sum : Real := 0.0;
+   begin
+      for I in A'Range loop
+         Sum := Sum + A (I) * B (I);
+      end loop;
+      return Sum;
+   end Dot;
    procedure Cross_Properties;
    procedure Cross_Properties is
       U      : constant MX.Element := [1.0, -2.0, 3.0, 0.0, 2.0, 1.0, -1.0];
