@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
+use FindBin;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Fixture                  qw(read_table num within_bound eps);
 use Math::RiceMath::Algebras qw(Signature scalar_type is_commutative is_associative
@@ -51,7 +52,9 @@ sub replay {
     my ($file) = @_;
     my $kind   = $file =~ /f32/xms ? 'f32' : $file =~ /exact/xms ? 'i64' : 'f64';
     my $type   = scalar_type($kind);
-    for my $r ( grep { $wanted{ $_->{function} } } @{ read_table($file) } ) {
+    for my $r ( grep { $wanted{ $_->{function} } }
+        @{ read_table( File::Spec->catfile( $FindBin::Bin, 'fixtures', $file ) ) } )
+    {
         $counts{$file}++;
         my $label = "$file $r->{function} $r->{case}";
         my ( undef, $gammas ) = split /:/xms, $r->{sig};
@@ -75,8 +78,8 @@ sub replay {
     }
     return;
 }
-my @files = qw(exact.tsv values.tsv values_f32.tsv ../data/split_functions.tsv
-    ../data/split_functions_f32.tsv);
+my @files = qw(exact.tsv values.tsv values_f32.tsv split_functions.tsv
+    split_functions_f32.tsv);
 replay($_) for @files;
 is( [ map { $counts{$_} } @files ], [ 672, 57, 57, 28, 28 ], 'all 842 fixture rows' );
 

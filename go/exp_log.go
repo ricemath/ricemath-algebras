@@ -31,7 +31,7 @@ func elementMax[T float32 | float64](a []T) T {
 	return m
 }
 
-func vectorFactors[T float32 | float64](d *dualEval[T], sig *Signature, a []T, hyper bool) (T, T) {
+func vectorFactors[T float32 | float64](d *dualEval[T], sig *Signature, a []T, hyper bool) (first, second T) {
 	m := elementMax(a[1:])
 	if m == 0 {
 		return 1, 1
@@ -59,7 +59,7 @@ func Exp[T float32 | float64](sig *Signature, a, out []T) error {
 	return elementOutput(d, a, out, d.mul(scale, c), func(x T) T { return d.mul(scale, d.mul(s, x)) })
 }
 
-func logarithmParts[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e int, r, q T) (T, T) {
+func logarithmParts[T float32 | float64](d *dualEval[T], sig *Signature, a []T, e int, r, q T) (first, second T) {
 	if q > 0 {
 		t := d.real(d.Sqrt(q))
 		norm := d.add(d.mul(r, r), q)

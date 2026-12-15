@@ -5,7 +5,7 @@ use warnings;
 use Exporter                         qw(import);
 use Math::RiceMath::Algebras::Error  qw(invalid no_value fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(split_polar split_from_polar to_null_basis from_null_basis split_sqrt
     split_sin split_cos);
 
@@ -107,17 +107,21 @@ __END__
 
 Math::RiceMath::Algebras::SplitComplex - split-complex functions
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras::SplitComplex qw(to_null_basis); my $p = to_null_basis( [ 3, 1 ] );
+    print "@{$p}\n";
+
 =head1 DESCRIPTION
 
-Each function takes a two-coefficient array reference (C<z> or C<p>) and an
-optional C<scalar_type> object (default f64), and returns a new array reference.
-Operations are checked as in the Rust crate: overflow throws C<NoValue>, a
-NaN or infinite input throws C<InvalidInput>.
+Each function takes a two-coefficient array reference (C<z> or C<p>) and an optional C<scalar_type> object (default f64), and returns a new array reference. Operations are checked as in the Rust crate: overflow throws C<NoValue>, a NaN or infinite input throws C<InvalidInput>. C<split_polar($z)> returns C<[rho, phi]> for C<z> in the right sector. C<split_from_polar($rho, $phi)> is its inverse. C<to_null_basis($z)> returns C<[a+b, a-b]> and C<from_null_basis($p)> reverses it. C<split_sqrt($z)> is the principal root in the closed right sector. C<split_sin($z)> and C<split_cos($z)> use the null-basis product formulas.
 
-C<split_polar($z)> returns C<[rho, phi]> for C<z> in the right sector.
-C<split_from_polar($rho, $phi)> is its inverse. C<to_null_basis($z)> returns
-C<[a+b, a-b]> and C<from_null_basis($p)> reverses it. C<split_sqrt($z)> is the
-principal root in the closed right sector. C<split_sin($z)> and C<split_cos($z)>
-use the null-basis product formulas.
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

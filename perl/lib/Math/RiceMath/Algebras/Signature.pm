@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Math::RiceMath::Algebras::Error qw(invalid);
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 sub MAX_LEVELS { return 6 }
 sub MAX_DIM    { return 64 }
 
@@ -58,15 +58,21 @@ __END__
 
 Math::RiceMath::Algebras::Signature - Cayley-Dickson doubling parameters
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras::Signature (); my $q = Math::RiceMath::Algebras::Signature->QUATERNION;
+    print $q->dim, "\n";
+
 =head1 DESCRIPTION
 
-C<new(\@gammas)> copies up to C<MAX_LEVELS> (six) values, each -1, 0 or 1.
-C<standard($levels)> selects all -1. Invalid inputs throw C<InvalidInput>.
-C<gammas> returns a copy; C<levels> counts doublings; C<dim> is 2**levels,
-up to C<MAX_DIM> (64). C<gamma($k)> reads a one-based level (zero outside);
-C<weight($i)> gives the product of negative gammas over set bits of i.
-C<REAL>, C<COMPLEX>, C<QUATERNION>, C<OCTONION>, C<SEDENION>,
-C<SPLIT_COMPLEX>, C<DUAL>, C<SPLIT_QUATERNION> and C<SPLIT_OCTONION>
-construct the corresponding named signatures.
+C<new(\@gammas)> copies up to C<MAX_LEVELS> (six) values, each -1, 0 or 1. C<standard($levels)> selects all -1. Invalid inputs throw C<InvalidInput>. C<gammas> returns a copy; C<levels> counts doublings; C<dim> is 2**levels, up to C<MAX_DIM> (64). C<gamma($k)> reads a one-based level (zero outside); C<weight($i)> gives the product of negative gammas over set bits of i. C<REAL>, C<COMPLEX>, C<QUATERNION>, C<OCTONION>, C<SEDENION>, C<SPLIT_COMPLEX>, C<DUAL>, C<SPLIT_QUATERNION> and C<SPLIT_OCTONION> construct the corresponding named signatures.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

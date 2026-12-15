@@ -127,3 +127,10 @@
 4. Write order: the null checks, the core call, the outputs (success only), then `detail` once.
 5. Field rule: `field` is the argument name, `reason` the text, cut at 31 and 127 bytes; the rest is 0.
 6. No state is stored: no thread-local, no stored error, no allocation.
+
+## Ada library (ada/)
+
+1. An Ada row edits only `ada/` (its units in `ada/src/`, its tests in `ada/tests/`) and its spec file. `tools/gate.sh` already holds every Ada step; do not edit it.
+2. Build files and proof files go to `target/ada` (the external variable `RICEMATH_ADA_BUILD`). Nothing is built under `ada/`.
+3. A unit with float arithmetic or access values has `SPARK_Mode => Off` with a one-line reason comment. Other units use `On`.
+4. A lint exception is `pragma Warnings (Off, "<text>", Reason => "<why>")` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<why>")` on the smallest span, closed at once. Never switch a rule off in `ada/gnatcheck.rules` or a warning in the project file.

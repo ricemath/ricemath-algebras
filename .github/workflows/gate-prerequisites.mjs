@@ -275,6 +275,22 @@ test('Given runner setup, when read, then it covers gate tools and extra Cargo m
   }
 });
 
+test('Given every tool of the gate, when the setup is read, then it installs it or the runner image has it', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'node', 'perl', 'prove', 'python3', 'go', 'nm', 'tsc']);
+  const installedBy = {
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
+    'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+    mkoctfile: 'liboctave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+    ruff: 'ruff==', staticcheck: 'staticcheck@v',
+  };
+  for (const tool of tools) {
+    if (image.has(tool)) continue;
+    const needle = installedBy[tool];
+    assert.ok(needle !== undefined && setup.includes(needle), `setup does not install tool ${tool}`);
+  }
+});
+
 // Exercise the actual XLL gate block without installing optional Windows tools.
 for (const missing of ['compiler', 'target', 'wine']) {
   test(`Given no XLL ${missing}, when the gate block runs, then it skips and ends green`, () => {
@@ -378,28 +394,27 @@ test('Given a cargo that exits 1, when checked, then the package step fails', ()
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given the release workflow, when read, then tag trigger, OIDC job and pins hold', () => {
+test('Given the release workflow, when read, then tag trigger, organization token job and pins hold', () => {
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|secrets\./);
-  assert.match(workflow, /^# This file has never run\./);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action|has never run/);
   const [check, publish] = workflow.split(/^  publish-crate:$/m);
   assert.ok(publish, 'job publish-crate exists');
-  assert.doesNotMatch(check, /id-token/);
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-algebras/);
-  assert.match(publish, /crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   const ciUses = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8')
     .split('\n').filter((line) => line.includes('uses:')).map((line) => line.trim());
   const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
-  assert.equal(actions.length, 5);
+  assert.equal(actions.length, 4);
   for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\S+$/);
   for (const line of ciUses) assert.ok(check.includes(line), line);
 });

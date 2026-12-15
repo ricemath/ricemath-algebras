@@ -1,28 +1,40 @@
-# Changelog
+# Release notes
+
+This file lists what is new for a user of `ricemath-algebras`, release by release.
+Each package has its own version. The Python and JavaScript packages follow the Rust crate.
 
 ## Unreleased
 
-- `python/`: unpublished ctypes package with fixture bit replay, concurrent-call tests and a checked example in [docs/python.md](docs/python.md).
+- C library: 55 numeric and property functions, three utilities and a checked example. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
 
-- `capi/`: unpublished C99 library with 55 numeric and property functions, three utilities, caller-owned error details, tests and a checked example in [docs/c-api.md](docs/c-api.md).
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
-## 0.1.0
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-- Shared API: `Signature` (gammas in {-1, 0, 1}, at most 6 levels), sealed `Scalar`
-  (`i64`, `f32`, `f64`; checked operations) and `Float` (`f32`, `f64`, `libm`) traits, `Error`.
-- `cd`: `basis_product`, `mul`, `conj`, `norm`.
-- `properties`: `is_commutative`, `is_associative`, `is_alternative`, `is_flexible`,
-  `is_composition`.
-- `division`: `inverse`, `div_right`, `div_left`, `commutator`, `associator`.
-- `exp_log`: `exp`, `ln`, `powf`.
-- `split_complex`: `split_polar`, `split_from_polar`, `to_null_basis`, `from_null_basis`.
-- `split_quaternion`: `split_quaternion_to_matrix`, `split_quaternion_from_matrix`,
-  `split_quaternion_kind`.
-- `dual`: `dual_sin`, `dual_cos`, `dual_tan`, `dual_sinh`, `dual_cosh`, `dual_tanh`,
-  `dual_atan`, `dual_sqrt`, `dual_powf`.
-- `matrix`: `left_mul_matrix`, `right_mul_matrix`, `cross7`.
-- All 36 functions re-exported at the crate root; no allocation or unsafe code; `no_std`
-  without default features; `libm` is the only dependency.
-- Oracle fixtures, exact and bounded float replay, independent identities, validation report
-  and README measurements; fixture, spec and lint standard v1 checks in the offline gate.
-- Release dry run and owner checklist; `publish = false` retained. Nothing published.
+## JavaScript 0.1.1 (2026-12-12)
+
+- First release of the npm package `@ricemath/algebras`, a WebAssembly build for JavaScript and TypeScript.
+
+## Python 0.1.1 (2026-12-09)
+
+- First release of the PyPI package `pyrmathalgebras`, a Python package for the same functions.
+- Results are bit for bit the same as in Rust. A checked example is in [docs/python.md](docs/python.md).
+
+## Rust 0.1.1 (2026-12-08)
+
+- The README of the crate is now written for users: what the crate does, how to install it and an example.
+
+## Rust 0.1.0 (2026-12-07)
+
+- First release of the crate `ricemath-algebras` on crates.io.
+- Algebras: `Signature` picks an algebra with up to 6 doublings (up to 64 parts). The coefficient types are `i64`, `f32` and `f64`, with checked operations.
+- Products and norms: `basis_product`, `mul`, `conj`, `norm`.
+- Algebra tests: `is_commutative`, `is_associative`, `is_alternative`, `is_flexible`, `is_composition`.
+- Division: `inverse`, `div_right`, `div_left`, `commutator`, `associator`.
+- Exponentials: `exp`, `ln`, `powf`.
+- Split-complex numbers: `split_polar`, `split_from_polar`, `to_null_basis`, `from_null_basis`.
+- Split quaternions: `split_quaternion_to_matrix`, `split_quaternion_from_matrix`, `split_quaternion_kind`.
+- Dual numbers (exact derivatives): `dual_sin`, `dual_cos`, `dual_tan`, `dual_sinh`, `dual_cosh`, `dual_tanh`, `dual_atan`, `dual_sqrt`, `dual_powf`.
+- Matrices and cross product: `left_mul_matrix`, `right_mul_matrix`, `cross7`.
+- All 36 functions are at the crate root. The crate has no allocation and no unsafe code. It works with `no_std`. `libm` is the only dependency.

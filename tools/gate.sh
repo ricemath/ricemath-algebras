@@ -175,6 +175,10 @@ PY_PACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
+python3 -I tools/check_pages.py
+python3 -I tools/check_pages.py --self-test
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -261,12 +265,17 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if command -v go >/dev/null 2>&1; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  # Test the current module, including changes not yet committed.
+  cp -R go "$tmp/go"
   (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
     && test "$(go list -m)" = ricemath.com/algebras \
     && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
   rm -rf "$tmp"
 fi
+
+step "Ada: gate behavior tests"
+node --test ada/tests/gate.mjs
+source ada/gate.sh
 
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
@@ -298,6 +307,37 @@ for f in "${PERL_FILES[@]}"; do
 done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PY_CPAN'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+
+def run(*args, cwd):
+    subprocess.run(["nice", "-n", "10", *args], cwd=cwd, check=True)
+
+
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-", dir="/tmp") as temporary:
+    base = Path(temporary)
+    source = base / "source"
+    unpack = base / "unpack"
+    shutil.copytree("perl", source)
+    unpack.mkdir()
+    run("perl", "Makefile.PL", cwd=source)
+    run("make", "-j", "2", "distcheck", cwd=source)
+    run("make", "-j", "2", "dist", cwd=source)
+    archive = source / "Math-RiceMath-Algebras-v0.1.2.tar.gz"
+    run("tar", "-xzf", str(archive), "-C", str(unpack), cwd=base)
+    release = unpack / "Math-RiceMath-Algebras-v0.1.2"
+    # Do not let a repository module satisfy the standalone test imports.
+    os.environ.pop("PERL5OPT", None)
+    run("perl", "Makefile.PL", cwd=release)
+    run("make", "-j", "2", "test", cwd=release)
+PY_CPAN
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -370,8 +410,8 @@ if command -v maturin >/dev/null 2>&1; then
   CARGO_TARGET_DIR="$PWD/target/pyo3-wheel" CARGO_BUILD_JOBS=2 PYO3_PYTHON=python3 \
     maturin build --quiet --release --offline --locked --interpreter python3 --compatibility linux \
     --manifest-path python/pyo3/Cargo.toml --out "$W_DIR"
-  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmathalgebras-0.1.1-cp311-abi3-*.whl')
-  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathalgebras-0.1.1-cp311-abi3-*.whl, found: $W_FILES"
+  W_FILES=$(find "$W_DIR" -maxdepth 1 -name 'pyrmathalgebras-0.1.2-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$W_FILES" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathalgebras-0.1.2-cp311-abi3-*.whl, found: $W_FILES"
   case "$W_FILES" in *-any.whl) fail "the wheel is not platform specific: $W_FILES" ;; esac
   W_LIST=$(python3 -m zipfile -l "$W_FILES")
   grep -q 'pyrmathalgebras/_lib/libricemath_algebras_capi.so' <<< "$W_LIST" || fail "the wheel holds no pyrmathalgebras/_lib/ C library"

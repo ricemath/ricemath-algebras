@@ -1,0 +1,7 @@
+name = "ricemath_algebras"
+version = "0.1.2"
+description = "Cayley-Dickson and related algebras, with errors as values"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_algebras.gpr"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = ["kevinjrice"]

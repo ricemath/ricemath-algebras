@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -24,8 +25,7 @@ func docsBlocks(text, language string) []string {
 	return blocks
 }
 
-func docsExampleParts(source string) ([]string, []string) {
-	var code, output []string
+func docsExampleParts(source string) (code, output []string) {
 	for _, part := range strings.Split(source, "// docs:start\n")[1:] {
 		body, _, ok := strings.Cut(part, "// docs:end")
 		if !ok {
@@ -127,7 +127,7 @@ func docsGoFile(t *testing.T, name string) string {
 func TestDocsReadmeSections(t *testing.T) {
 	doc := docsGoFile(t, "README.md")
 	last := -1
-	for _, heading := range []string{"# algebras\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n"} {
+	for _, heading := range []string{"# algebras\n", "\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n", "\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n"} {
 		at := strings.Index(doc, heading)
 		scalarRequire(t, at > last, "missing or misplaced section "+strings.TrimSpace(heading))
 		last = at
@@ -186,13 +186,14 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 func TestDocsLinksAreRelativeOrHTTPS(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		text := docsGoFile(t, name)
+		text = regexp.MustCompile("`[^`]*`").ReplaceAllString(text, "")
 		for _, part := range strings.Split(text, "](")[1:] {
 			target, _, _ := strings.Cut(part, ")")
 			target, _, _ = strings.Cut(target, "#")
 			if strings.HasPrefix(target, "https://") || target == "" {
 				continue
 			}
-			if _, err := os.Stat(target); err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
+			if _, err := os.Stat(target); name == "README.md" || err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
 				t.Errorf("%s: link %q is not https or a file in go/", name, target)
 			}
 		}

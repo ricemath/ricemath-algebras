@@ -5,7 +5,7 @@ use warnings;
 use Exporter                         qw(import);
 use Math::RiceMath::Algebras::Error  qw(invalid fit);
 use Math::RiceMath::Algebras::Scalar qw(scalar_type);
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(basis_product mul conj norm);
 
 sub basis_product {
@@ -106,19 +106,20 @@ __END__
 
 Math::RiceMath::Algebras::Cd - checked Cayley-Dickson arithmetic
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras qw(Signature norm); print norm( Signature()->COMPLEX, [ 3, 4 ] ), "\n";
+
 =head1 DESCRIPTION
 
-C<basis_product($sig,$i,$j)> returns C<[$sign,$index]> for two basis indices.
-C<mul($sig,\@a,\@b,\@out)> writes their product in ascending i, j order.
-C<conj($sig,\@a,\@out)> retains the real coefficient and negates the rest.
-C<norm($sig,\@a)> returns the weighted sum of squares (not its square root).
-Inputs have exactly C<dim> coefficients; outputs have at least C<dim> slots.
-Extra output slots remain intact. Invalid inputs throw C<InvalidInput>;
-intermediate overflow throws C<NoValue>.
+C<basis_product($sig,$i,$j)> returns C<[$sign,$index]> for two basis indices. C<mul($sig,\@a,\@b,\@out)> writes their product in ascending i, j order. C<conj($sig,\@a,\@out)> retains the real coefficient and negates the rest. C<norm($sig,\@a)> returns the weighted sum of squares (not its square root). Inputs have exactly C<dim> coefficients; outputs have at least C<dim> slots. Extra output slots remain intact. Invalid inputs throw C<InvalidInput>; intermediate overflow throws C<NoValue>. C<mul>, C<conj> and C<norm> accept an optional final C<scalar_type> object, defaulting to f64. Use C<scalar_type('i64')> for checked exact integers or C<scalar_type('f32')> for rounding after each operation. Supply coefficients already converted to that type. Degenerate zero-sign terms are skipped.
 
-C<mul>, C<conj> and C<norm> accept an optional final C<scalar_type> object,
-defaulting to f64. Use C<scalar_type('i64')> for checked exact integers or
-C<scalar_type('f32')> for rounding after each operation. Supply coefficients
-already converted to that type. Degenerate zero-sign terms are skipped.
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

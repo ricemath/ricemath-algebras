@@ -6,7 +6,7 @@ use Exporter qw(import);
 use Math::BigInt;
 use POSIX                           ();
 use Math::RiceMath::Algebras::Error qw(invalid fit);
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(scalar_type);
 my $I64_MIN  = Math::BigInt->new('-9223372036854775808');
 my $I64_MAX  = Math::BigInt->new('9223372036854775807');
@@ -117,13 +117,21 @@ __END__
 
 Math::RiceMath::Algebras::Scalar - the coefficient types i64, f32 and f64
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras::Scalar qw(scalar_type); my $t = scalar_type("i64");
+    print $t->mul( 6, 7 ), "\n";
+
 =head1 DESCRIPTION
 
-C<scalar_type> and C<new> construct a hash-based scalar type; C<kind>, C<zero>,
-C<one> and C<constant> read its properties. Invalid kinds throw C<InvalidInput>.
-C<from_f64>, C<to_f64>, C<from_sign>, C<is_finite>, C<is_valid>, C<exponent> and
-C<elementary> provide the conversions and floating operations of Rust's traits.
-C<checked_add>, C<checked_sub>, C<checked_mul> and C<checked_neg> return a value
-or C<undef> on overflow. C<add>, C<sub_> and C<mul> throw C<NoValue> instead.
+C<scalar_type> and C<new> construct a hash-based scalar type; C<kind>, C<zero>, C<one> and C<constant> read its properties. Invalid kinds throw C<InvalidInput>. C<from_f64>, C<to_f64>, C<from_sign>, C<is_finite>, C<is_valid>, C<exponent> and C<elementary> provide the conversions and floating operations of Rust's traits. C<checked_add>, C<checked_sub>, C<checked_mul> and C<checked_neg> return a value or C<undef> on overflow. C<add>, C<sub_> and C<mul> throw C<NoValue> instead.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

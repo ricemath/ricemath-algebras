@@ -1,0 +1,93 @@
+# Publishes Math::RiceMath::Algebras (perl/) to CPAN through PAUSE.
+# A tag v<version> or perl-v<version> runs the test job, then the publish job in GitHub environment cpan.
+# The publish job uploads only on a tag push, and only when MetaCPAN does not already have the release.
+# A manual run (workflow_dispatch) builds and tests the standalone tarball. It never uploads.
+# The test job unpacks the tarball into a clean directory outside the repository and tests it there.
+# Action pins: same pins as npm.yml and wheels.yml.
+name: cpan
+on:
+  push:
+    tags: ['perl-v*', 'v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install cpanminus and Test2::V0
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          sudo cpanm --notest Test2::V0
+      - name: Build the standalone tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack the tarball into a clean directory outside the repository
+        run: |
+          mkdir "$RUNNER_TEMP/cpan-unpack"
+          tar -xzf perl/Math-RiceMath-Algebras-*.tar.gz -C "$RUNNER_TEMP/cpan-unpack"
+      - name: Test the unpacked tarball
+        working-directory: ${{ runner.temp }}/cpan-unpack/Math-RiceMath-Algebras-v0.1.2
+        run: |
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball for the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Algebras-*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-latest
+    environment: cpan
+    steps:
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-tarball
+          path: cpan-tarball
+      - name: Install cpanminus and CPAN::Uploader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          sudo cpanm --notest CPAN::Uploader
+      - name: Tag and tarball version check
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag_version="${REF_NAME#perl-}"
+          tag_version="${tag_version#v}"
+          archive="$(ls cpan-tarball/Math-RiceMath-Algebras-*.tar.gz)"
+          archive_version="$(basename "$archive" .tar.gz)"
+          archive_version="${archive_version#Math-RiceMath-Algebras-}"
+          archive_version="${archive_version#v}"
+          if [ "$tag_version" != "$archive_version" ]; then
+            echo "Tag version $tag_version does not match tarball version $archive_version" >&2
+            exit 1
+          fi
+          echo "release=Math-RiceMath-Algebras-v$archive_version" >> "$GITHUB_ENV"
+      - name: Skip when MetaCPAN already has this release
+        id: metacpan
+        run: |
+          code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/$release")"
+          if [ "$code" = "200" ]; then
+            echo "$release is already on MetaCPAN. Nothing to upload."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload to PAUSE
+        if: steps.metacpan.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          archive="$(ls cpan-tarball/Math-RiceMath-Algebras-*.tar.gz)"
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$archive"

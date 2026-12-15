@@ -1,7 +1,7 @@
 package algebras
 
 // BasisProduct returns dimensionless s,k with e_i*e_j=s*e_k, k=i xor j; InvalidInput checks i then j.
-func BasisProduct(sig *Signature, i, j int) (int8, int, error) {
+func BasisProduct(sig *Signature, i, j int) (s int8, k int, err error) {
 	for n, v := range []int{i, j} {
 		if v < 0 || v >= sig.Dim() {
 			return 0, 0, &InvalidInputError{Name: []string{"i", "j"}[n], Reason: "must be below the dimension of the signature"}

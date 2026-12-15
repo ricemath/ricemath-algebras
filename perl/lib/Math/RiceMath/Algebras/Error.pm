@@ -6,7 +6,7 @@ use Exporter qw(import);
 use overload
     q{""}    => sub { return $_[0]->message },
     fallback => 1;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(invalid no_value fit);
 sub new { my ( $class, %fields ) = @_; return bless {%fields}, $class }
 
@@ -51,11 +51,20 @@ __END__
 
 Math::RiceMath::Algebras::Error - Rust-compatible error classes
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras::Error qw(no_value); print no_value("zero norm"), "\n";
+
 =head1 DESCRIPTION
 
-C<new> stores variant fields; C<kind>, C<message> and stringification expose the
-Rust variant and Display text. C<InvalidInput> adds C<name>.
-C<throw> dies with the object. C<invalid> and C<no_value> construct the variants;
-C<fit> returns a defined value or throws C<NoValue> on overflow.
+C<new> stores variant fields; C<kind>, C<message> and stringification expose the Rust variant and Display text. C<InvalidInput> adds C<name>. C<throw> dies with the object. C<invalid> and C<no_value> construct the variants; C<fit> returns a defined value or throws C<NoValue> on overflow.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

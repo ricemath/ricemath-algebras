@@ -2,13 +2,13 @@
 
 ## Status
 
-The XLL is a 64-bit Excel for Windows add-in. It is not signed and not published. It is a thin binding of the C library (see [c-api.md](c-api.md)); every number is made by the C functions. 32-bit Excel is not supported.
+The XLL is a 64-bit Excel for Windows add-in. It is not signed and not published. It is a thin binding of the C library (see [c-api.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md)); every number is made by the C functions. 32-bit Excel is not supported.
 
 ## Which route
 
 Two routes give the same functions under the same names `ALGEBRAS.<ID>`:
 
-- The Office.js add-in ([excel.md](excel.md)) works where Office.js exists: Excel on the web, on the Mac and on Windows.
+- The Office.js add-in ([excel.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md)) works where Office.js exists: Excel on the web, on the Mac and on Windows.
 - The XLL works in Windows desktop Excel only. It needs no web server and is faster on large sheets.
 
 Load only one of the two. Both register the same names, so a second one makes the names clash.
@@ -66,7 +66,7 @@ Each UDF takes cell ranges (one row or one column) and numbers, and returns a ro
 
 ## Errors
 
-The XLL returns an Excel error value, never a crash. `#NUM!` means the input is invalid or the function has no value for it (a pole, a zero divisor, a range of the wrong size, a text cell, a number that is not finite). `#VALUE!` means the C library reported another kind of error (see [c-api.md](c-api.md)).
+The XLL returns an Excel error value, never a crash. `#NUM!` means the input is invalid or the function has no value for it (a pole, a zero divisor, a range of the wrong size, a text cell, a number that is not finite). `#VALUE!` means the C library reported another kind of error (see [c-api.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md)).
 
 ## Build
 

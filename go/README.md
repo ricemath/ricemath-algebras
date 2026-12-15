@@ -1,18 +1,43 @@
 # algebras
 
-[![Go Reference](https://pkg.go.dev/badge/ricemath.com/algebras.svg)](https://pkg.go.dev/ricemath.com/algebras)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
 
-Package `algebras` calculates in Cayley-Dickson algebras: the real numbers, the complex numbers, the quaternions, the octonions and the sedenions, and their split and degenerate forms. It is a port of the Rust crate `ricemath-algebras` of the repository https://github.com/ricemath/ricemath-algebras.
+This library does arithmetic with numbers that have more than one part. A complex number has two parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual numbers to get the exact slope of a formula. The library gives you the product, the inverse, the exponential and more for all these numbers. For example, you can multiply two turns and get one turn that does both.
+
+Package `algebras` calculates in Cayley-Dickson algebras.
+The Cayley-Dickson rule doubles the number of parts at each step.
+It covers real, complex, quaternion, octonion and sedenion numbers.
+It also covers split and dual forms.
 
 ## Install
 
+The Go module is not released as of 2026-12-13.
+`go get ricemath.com/algebras` does not work yet.
+Build from a checkout instead:
+
 ```sh
-go get ricemath.com/algebras@latest
+git clone https://github.com/ricemath/ricemath-algebras
+cd ricemath-algebras/go
+go build ./...
+go test ./...
 ```
 
-The module needs Go 1.24 or later. It is pure Go and uses the standard library only. It needs no cgo and no other module. See [INSTALL.md](INSTALL.md).
+Use Go 1.24 or later.
+The package uses only the Go standard library.
+It needs no C compiler and no cgo.
+Builds are checked for linux/amd64, linux/arm64, darwin/arm64,
+windows/amd64, js/wasm and linux/s390x.
+These build checks do not promise runtime tests on every platform.
+The module path is `ricemath.com/algebras`.
+The import line is `import "ricemath.com/algebras"`.
 
-## Example
+To run the programs below, save one as `go/cmd/demo/main.go` in the checkout.
+From `go/`, run `go run ./cmd/demo`.
+
+## Quick start
+
+This complete program calculates a product of basis elements.
+A basis element is one building block of an algebra.
 
 ```go
 package main
@@ -37,96 +62,2224 @@ func main() {
 e0 * e0 = 1 e0
 ```
 
+This complete program shows how to inspect an error.
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	"ricemath.com/algebras"
+)
+
+func main() {
+	sig := new(algebras.Signature)
+	_, _, err := algebras.BasisProduct(sig, 1, 0)
+	fmt.Printf("invalid input: %t\n", errors.Is(err, algebras.ErrInvalidInput))
+	var invalid *algebras.InvalidInputError
+	if errors.As(err, &invalid) {
+		fmt.Printf("argument: %s\nreason: %s\n", invalid.Name, invalid.Reason)
+	}
+}
+```
+
+```text
+invalid input: true
+argument: i
+reason: must be below the dimension of the signature
+```
+
 ## Functions
 
-The package has 55 free functions. Each one has the same name as the Rust function, in Go case.
+An element is a list of coefficients, with the real part first.
+A coefficient is one number in that list.
+A signature selects the algebra with up to six values from -1, 0 and 1.
+Its dimension is `sig.Dim()`, from 1 to 64.
+Use a non-nil `*Signature` in every call.
+The zero value of `Signature` selects the real numbers.
+
+Unit `1` means no physical unit. Unit `rad` means radians.
+A radian measures an ordinary angle.
+Rapidity measures a hyperbolic angle and has unit `1`.
+A dual number `[a, b]` stores a value and a slope.
+Its result is `[f(a), f'(a)*b]`, where `f'` is the derivative (rate of change).
+The slope has the output unit per input unit, multiplied by the seed `b`.
+All examples below use coefficients with no physical unit.
+A matrix in row order lists one complete row before the next.
+
+The following index lists the 55 numeric and property functions.
+The [NewSignature](#newsignature) and [SignatureStandard](#signaturestandard)
+sections explain how to select an algebra.
 
 | Go function | Rust function | Units |
 |---|---|---|
-| `Associator` | `associator` | 1 |
-| `BasisProduct` | `basis_product` | 1 |
-| `Commutator` | `commutator` | 1 |
-| `Conj` | `conj` | 1 |
-| `Cos` | `cos` | input angles rad; output 1 |
-| `Cosh` | `cosh` | 1 |
-| `Cross7` | `cross7` | 1 |
-| `DivLeft` | `div_left` | 1 |
-| `DivRight` | `div_right` | 1 |
-| `DualAcos` | `dual_acos` | input 1; circular result rad |
-| `DualAcosh` | `dual_acosh` | 1 |
-| `DualAsin` | `dual_asin` | input 1; circular result rad |
-| `DualAsinh` | `dual_asinh` | 1 |
-| `DualAtan` | `dual_atan` | input 1; circular result rad |
-| `DualAtanh` | `dual_atanh` | 1 |
-| `DualCos` | `dual_cos` | input angles rad; output 1 |
-| `DualCosh` | `dual_cosh` | 1 |
-| `DualExpM1` | `dual_exp_m1` | 1 |
-| `DualLn1p` | `dual_ln_1p` | 1 |
-| `DualPowf` | `dual_powf` | 1 |
-| `DualSin` | `dual_sin` | input angles rad; output 1 |
-| `DualSinh` | `dual_sinh` | 1 |
-| `DualSqrt` | `dual_sqrt` | 1 |
-| `DualTan` | `dual_tan` | input angles rad; output 1 |
-| `DualTanh` | `dual_tanh` | 1 |
-| `Exp` | `exp` | 1 |
-| `FromNullBasis` | `from_null_basis` | 1 |
-| `Inverse` | `inverse` | 1 |
-| `IsAlternative` | `is_alternative` | 1 |
-| `IsAssociative` | `is_associative` | 1 |
-| `IsCommutative` | `is_commutative` | 1 |
-| `IsComposition` | `is_composition` | 1 |
-| `IsFlexible` | `is_flexible` | 1 |
-| `IsZeroDivisorPair` | `is_zero_divisor_pair` | 1 |
-| `LeftMulMatrix` | `left_mul_matrix` | 1 |
-| `Ln` | `ln` | 1 |
-| `MoufangLeft` | `moufang_left` | 1 |
-| `MoufangMiddle` | `moufang_middle` | 1 |
-| `MoufangRight` | `moufang_right` | 1 |
-| `Mul` | `mul` | 1 |
-| `Norm` | `norm` | 1 |
-| `Powf` | `powf` | 1 |
-| `RightMulMatrix` | `right_mul_matrix` | 1 |
-| `Sin` | `sin` | input angles rad; output 1 |
-| `Sinh` | `sinh` | 1 |
-| `SplitCos` | `split_cos` | input angles rad; output 1 |
-| `SplitFromPolar` | `split_from_polar` | 1 |
-| `SplitPolar` | `split_polar` | 1 |
-| `SplitQuaternionFromMatrix` | `split_quaternion_from_matrix` | 1 |
-| `SplitQuaternionKind` | `split_quaternion_kind` | 1 |
-| `SplitQuaternionToMatrix` | `split_quaternion_to_matrix` | 1 |
-| `SplitSin` | `split_sin` | input angles rad; output 1 |
-| `SplitSqrt` | `split_sqrt` | 1 |
-| `ToNullBasis` | `to_null_basis` | 1 |
-| `TwoTermZeroDivisors` | `two_term_zero_divisors` | 1 |
+| [`Associator`](#associator) | `associator` | 1 |
+| [`BasisProduct`](#basisproduct) | `basis_product` | 1 |
+| [`Commutator`](#commutator) | `commutator` | 1 |
+| [`Conj`](#conj) | `conj` | 1 |
+| [`Cos`](#cos) | `cos` | input angles rad; output 1 |
+| [`Cosh`](#cosh) | `cosh` | 1 |
+| [`Cross7`](#cross7) | `cross7` | 1 |
+| [`DivLeft`](#divleft) | `div_left` | 1 |
+| [`DivRight`](#divright) | `div_right` | 1 |
+| [`DualAcos`](#dualacos) | `dual_acos` | input 1; circular result rad |
+| [`DualAcosh`](#dualacosh) | `dual_acosh` | 1 |
+| [`DualAsin`](#dualasin) | `dual_asin` | input 1; circular result rad |
+| [`DualAsinh`](#dualasinh) | `dual_asinh` | 1 |
+| [`DualAtan`](#dualatan) | `dual_atan` | input 1; circular result rad |
+| [`DualAtanh`](#dualatanh) | `dual_atanh` | 1 |
+| [`DualCos`](#dualcos) | `dual_cos` | input angles rad; output 1 |
+| [`DualCosh`](#dualcosh) | `dual_cosh` | 1 |
+| [`DualExpM1`](#dualexpm1) | `dual_exp_m1` | 1 |
+| [`DualLn1p`](#dualln1p) | `dual_ln_1p` | 1 |
+| [`DualPowf`](#dualpowf) | `dual_powf` | 1 |
+| [`DualSin`](#dualsin) | `dual_sin` | input angles rad; output 1 |
+| [`DualSinh`](#dualsinh) | `dual_sinh` | 1 |
+| [`DualSqrt`](#dualsqrt) | `dual_sqrt` | 1 |
+| [`DualTan`](#dualtan) | `dual_tan` | input angles rad; output 1 |
+| [`DualTanh`](#dualtanh) | `dual_tanh` | 1 |
+| [`Exp`](#exp) | `exp` | 1 |
+| [`FromNullBasis`](#fromnullbasis) | `from_null_basis` | 1 |
+| [`Inverse`](#inverse) | `inverse` | 1 |
+| [`IsAlternative`](#isalternative) | `is_alternative` | 1 |
+| [`IsAssociative`](#isassociative) | `is_associative` | 1 |
+| [`IsCommutative`](#iscommutative) | `is_commutative` | 1 |
+| [`IsComposition`](#iscomposition) | `is_composition` | 1 |
+| [`IsFlexible`](#isflexible) | `is_flexible` | 1 |
+| [`IsZeroDivisorPair`](#iszerodivisorpair) | `is_zero_divisor_pair` | 1 |
+| [`LeftMulMatrix`](#leftmulmatrix) | `left_mul_matrix` | 1 |
+| [`Ln`](#ln) | `ln` | 1 |
+| [`MoufangLeft`](#moufangleft) | `moufang_left` | 1 |
+| [`MoufangMiddle`](#moufangmiddle) | `moufang_middle` | 1 |
+| [`MoufangRight`](#moufangright) | `moufang_right` | 1 |
+| [`Mul`](#mul) | `mul` | 1 |
+| [`Norm`](#norm) | `norm` | 1 |
+| [`Powf`](#powf) | `powf` | 1 |
+| [`RightMulMatrix`](#rightmulmatrix) | `right_mul_matrix` | 1 |
+| [`Sin`](#sin) | `sin` | input angles rad; output 1 |
+| [`Sinh`](#sinh) | `sinh` | 1 |
+| [`SplitCos`](#splitcos) | `split_cos` | input angles rad; output 1 |
+| [`SplitFromPolar`](#splitfrompolar) | `split_from_polar` | 1 |
+| [`SplitPolar`](#splitpolar) | `split_polar` | 1 |
+| [`SplitQuaternionFromMatrix`](#splitquaternionfrommatrix) | `split_quaternion_from_matrix` | 1 |
+| [`SplitQuaternionKind`](#splitquaternionkind) | `split_quaternion_kind` | 1 |
+| [`SplitQuaternionToMatrix`](#splitquaterniontomatrix) | `split_quaternion_to_matrix` | 1 |
+| [`SplitSin`](#splitsin) | `split_sin` | input angles rad; output 1 |
+| [`SplitSqrt`](#splitsqrt) | `split_sqrt` | 1 |
+| [`ToNullBasis`](#tonullbasis) | `to_null_basis` | 1 |
+| [`TwoTermZeroDivisors`](#twotermzerodivisors) | `two_term_zero_divisors` | 1 |
 
-These types and errors support the functions:
 
-| Go name | Meaning |
-|---|---|
-| `Signature` | The algebra: up to six gammas in {-1, 0, 1}, dimension at most 64 |
-| `NewSignature`, `SignatureStandard` | Make a `Signature`; both return `(*Signature, error)` |
-| `Scalar[T]`, `Arithmetic[T]` | Checked `int64`, `float32` and `float64` coefficient arithmetic |
-| `FloatArithmetic[T]` | `float32` and `float64` elementary arithmetic |
-| `InvalidInputError`, `ErrInvalidInput` | An argument is not valid |
-| `NoValueError`, `ErrNoValue` | The arithmetic or the mathematics gives no result |
+Generic calls show their full Go declarations.
+`T` is the coefficient type in the brackets.
+Use `float32` for single precision or `float64` for double precision in the same call.
+The types must agree for all arguments.
+Examples use `float64` unless a different type is shown.
+For short examples, use the imports `fmt` and `ricemath.com/algebras`
+in a `main` function, as in Quick start.
+
+### Associator
+
+**In plain words:** Tells you how much the grouping of three elements changes their product. The answer is zero when grouping does not matter.
+
+**Call:** `func Associator[T int64 | float32 | float64](sig *Signature, a, b, c, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `c` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. `(a*b)*c - a*(b*c)`, written into `out`.
+
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Associator(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[0.000000 0.000000]
+```
+
+**Method:** Computes both groupings and subtracts.
+
+### BasisProduct
+
+**In plain words:** Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
+
+**Call:** `func BasisProduct(sig *Signature, i, j int) (s int8, k int, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `i` | `int` | 1 | Basis index | 0 <= index < sig.Dim() |
+| `j` | `int` | 1 | Basis index | 0 <= index < sig.Dim() |
+
+**Result:** `(s int8, k int, err error)`; unit 1 unless stated otherwise. A sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results.
+
+**Errors:** `i` or `j` is outside its range (`ErrInvalidInput`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(2)
+if err != nil {
+	panic(err)
+}
+sign, index, err := algebras.BasisProduct(sig, 1, 2)
+if err != nil {
+	panic(err)
+}
+fmt.Println(sign, index)
+```
+
+```text
+1 3
+```
+
+**Method:** Follows the doubling rule block by block.
+
+### Commutator
+
+**In plain words:** Tells you how much the order of two elements changes their product. The answer is zero when order does not matter.
+
+**Call:** `func Commutator[T int64 | float32 | float64](sig *Signature, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. `a*b - b*a`, written into `out`.
+
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Commutator(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[0.000000 0.000000]
+```
+
+**Method:** Computes both products and subtracts.
+
+### Conj
+
+**In plain words:** Flips the sign of every part of an element except its real part. You need it to find the partner that gives the squared size of an element.
+
+**Call:** `func Conj[T int64 | float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The conjugate, written into `out`.
+
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); an `int64` part is the smallest `int64` and cannot change sign (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Conj(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[2.000000 -0.500000]
+```
+
+**Method:** Negates every part except the first.
+
+### Cos
+
+**In plain words:** Gives the cosine of an element, including all its parts.
+
+**Call:** `func Cos[T float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | rad | Element in basis order | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. 
+
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Cos(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[-0.469258 -0.473831]
+```
+
+**Method:** Splits the real and vector parts and uses circular or hyperbolic cosine factors.
+
+### Cosh
+
+**In plain words:** Gives the hyperbolic cosine of an element, including all its parts.
+
+**Call:** `func Cosh[T float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | Element in basis order | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. 
+
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Cosh(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[3.301637 1.738810]
+```
+
+**Method:** Splits the real and vector parts and uses hyperbolic or circular cosine factors.
+
+### Cross7
+
+**In plain words:** Gives a vector at a right angle to two vectors in seven dimensions. You need it for the 7D cross product of the octonions.
+
+**Call:** `func Cross7[T int64 | float32 | float64](u, v [7]T) ([7]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[7]T` | 1 | First vector | Finite numbers |
+| `v` | `[7]T` | 1 | Second vector | Finite numbers |
+
+**Result:** `([7]T, error)`; unit 1 unless stated otherwise. Seven numbers, the cross product.
+
+**Errors:** `u` or `v` holds NaN or infinity (`ErrInvalidInput`); a product or sum gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.Cross7([7]int64{1, 0, 0, 0, 0, 0, 0}, [7]int64{0, 1, 0, 0, 0, 0, 0})
+if err != nil {
+	panic(err)
+}
+fmt.Println(value)
+```
+
+```text
+[0 0 1 0 0 0 0]
+```
+
+**Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
+
+### DivLeft
+
+**In plain words:** Divides `a` by `b` when `b` stands on the left. You need it to solve `b * x = a`.
+
+**Call:** `func DivLeft[T float32 | float64](sig *Signature, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element that can be inverted, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The quotient, written into `out`.
+
+**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `b` has no inverse or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.DivLeft(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[1.764706 0.941176]
+```
+
+**Method:** Multiplies the inverse of `b` by `a`.
+
+### DivRight
+
+**In plain words:** Divides `a` by `b` when `b` stands on the right. You need it to solve `x * b = a`.
+
+**Call:** `func DivRight[T float32 | float64](sig *Signature, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element that can be inverted, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The quotient, written into `out`.
+
+**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `b` has no inverse or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.DivRight(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[1.764706 0.941176]
+```
+
+**Method:** Multiplies `a` by the inverse of `b`.
+
+### DualAcos
+
+**In plain words:** Gives the angle whose cosine is the value and its slope.
+
+**Call:** `func DualAcos[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | Dual value and input slope | Finite numbers; -1 < x[0] < 1 |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]]. The value is in rad; the slope follows the derivative units.
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualAcos([2]float64{0.5, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[1.047198 -1.154701]
+```
+
+**Method:** Uses the inverse cosine derivative -1/sqrt(1-a*a), with stable forms for large or small inputs.
+
+### DualAcosh
+
+**In plain words:** Gives the inverse hyperbolic cosine and its slope.
+
+**Call:** `func DualAcosh[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | Dual value and input slope | Finite numbers; x[0] > 1 |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be greater than 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualAcosh([2]float64{2, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[1.316958 0.577350]
+```
+
+**Method:** Uses the derivative 1/sqrt(a*a-1), with stable forms for large or small inputs.
+
+### DualAsin
+
+**In plain words:** Gives the angle whose sine is the value and its slope.
+
+**Call:** `func DualAsin[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | Dual value and input slope | Finite numbers; -1 < x[0] < 1 |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]]. The value is in rad; the slope follows the derivative units.
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualAsin([2]float64{0.5, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.523599 1.154701]
+```
+
+**Method:** Uses the inverse sine derivative 1/sqrt(1-a*a), with stable forms for large or small inputs.
+
+### DualAsinh
+
+**In plain words:** Gives the inverse hyperbolic sine and its slope.
+
+**Call:** `func DualAsinh[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | Dual value and input slope | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualAsinh([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.247466 0.970143]
+```
+
+**Method:** Uses the derivative 1/hypot(1,a), with stable forms for large or small inputs.
+
+### DualAtan
+
+**In plain words:** Gives the angle whose tangent is the number, and its slope.
+
+**Call:** `func DualAtan[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`. The value is in rad; the slope follows the derivative units.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualAtan([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.244979 0.941176]
+```
+
+**Method:** Uses the rule that the slope of arctangent is one over one plus the square.
+
+### DualAtanh
+
+**In plain words:** Gives the inverse hyperbolic tangent and its slope.
+
+**Call:** `func DualAtanh[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | Dual value and input slope | Finite numbers; -1 < x[0] < 1 |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be strictly between -1 and 1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualAtanh([2]float64{0.5, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.549306 1.333333]
+```
+
+**Method:** Uses the derivative 1/(1-a*a), with stable forms for large or small inputs.
+
+### DualCos
+
+**In plain words:** Gives the cosine of a number and its slope.
+
+**Call:** `func DualCos[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | rad | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualCos([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.968912 -0.247404]
+```
+
+**Method:** Uses the rule that the slope of cosine is minus sine.
+
+### DualCosh
+
+**In plain words:** Gives the hyperbolic cosine of a number and its slope.
+
+**Call:** `func DualCosh[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualCosh([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[1.031413 0.252612]
+```
+
+**Method:** Uses the rule that the slope of cosh is sinh.
+
+### DualExpM1
+
+**In plain words:** Gives the exponential minus one and its slope.
+
+**Call:** `func DualExpM1[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | Dual value and input slope | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualExpM1([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.284025 1.284025]
+```
+
+**Method:** Uses expm1(a) and the derivative exp(a), with stable forms for large or small inputs.
+
+### DualLn1p
+
+**In plain words:** Gives the natural logarithm of one plus the value and its slope.
+
+**Call:** `func DualLn1p[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | Dual value and input slope | Finite numbers; x[0] > -1 |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual pair [f(x[0]), f'(x[0])*x[1]].
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. The first part must be greater than -1; otherwise `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualLn1p([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.223144 0.800000]
+```
+
+**Method:** Uses log1p(a) and the derivative 1/(1+a), with stable forms for large or small inputs.
+
+### DualPowf
+
+**In plain words:** Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number.
+
+**Call:** `func DualPowf[T float32 | float64](x [2]T, p T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | a dual number `[value, slope]`, two finite numbers (no unit); the value must be greater than 0 | Finite numbers; x[0] > 0 |
+| `p` | `T` | 1 | the power, one finite real number | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[value^p, p * value^(p-1) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`); the value is 0 or less, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualPowf([2]float64{4, 1}, 0.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[2.000000 0.250000]
+```
+
+**Method:** Uses the power rule for the slope.
+
+### DualSin
+
+**In plain words:** Gives the sine of a number and its slope. Use it when you need the sine and its derivative in one call.
+
+**Call:** `func DualSin[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | rad | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualSin([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.247404 0.968912]
+```
+
+**Method:** Uses the rule that the slope of sine is cosine.
+
+### DualSinh
+
+**In plain words:** Gives the hyperbolic sine of a number and its slope.
+
+**Call:** `func DualSinh[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualSinh([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.252612 1.031413]
+```
+
+**Method:** Uses the rule that the slope of sinh is cosh.
+
+### DualSqrt
+
+**In plain words:** Gives the square root of a number and its slope. Use it for a positive value only.
+
+**Call:** `func DualSqrt[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers; x[0] > 0 |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`); the value is 0 or less, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualSqrt([2]float64{4, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[2.000000 0.250000]
+```
+
+**Method:** Uses the rule that the slope of the square root is one over twice the root.
+
+### DualTan
+
+**In plain words:** Gives the tangent of a number and its slope.
+
+**Call:** `func DualTan[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | rad | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualTan([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.255342 1.065199]
+```
+
+**Method:** Uses the rule that the slope of tangent is one plus tangent squared.
+
+### DualTanh
+
+**In plain words:** Gives the hyperbolic tangent of a number and its slope.
+
+**Call:** `func DualTanh[T float32 | float64](x [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[2]T` | 1 | a dual number `[value, slope]`, two finite numbers (no unit) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. A dual number `[f(value), f'(value) * slope]`.
+
+**Errors:** an input is NaN or infinity (`ErrInvalidInput`), or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.DualTanh([2]float64{0.25, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.244919 0.940015]
+```
+
+**Method:** Uses the rule that the slope of tanh is one minus tanh squared.
+
+### Exp
+
+**In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
+
+**Call:** `func Exp[T float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The exponential, written into `out`.
+
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Exp(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[6.484507 3.542502]
+```
+
+**Method:** Splits the element into its real and other parts and uses the series of each part.
+
+### FromNullBasis
+
+**In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
+
+**Call:** `func FromNullBasis[T float32 | float64](p [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `[2]T` | 1 | `[p0, p1]`, two finite numbers (`float32` or `float64`) | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[(p0 + p1)/2, (p0 - p1)/2]`.
+
+**Errors:** `p` holds NaN or infinity (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.FromNullBasis([2]float64{8, 2})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[5.000000 3.000000]
+```
+
+**Method:** Adds and subtracts the two parts, then halves them.
+
+### Inverse
+
+**In plain words:** Tells you the element that undoes `a`, the same as 1 divided by `a`. You need it to solve `a * x = 1`.
+
+**Call:** `func Inverse[T float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element that is not zero and has a norm that is not zero (`float32` or `float64`), a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The inverse, written into `out`.
+
+**Errors:** an input is invalid or `out` is too short (`ErrInvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Inverse(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[0.470588 -0.117647]
+```
+
+**Method:** Divides the conjugate by the norm.
+
+### IsAlternative
+
+**In plain words:** Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not.
+
+**Call:** `func IsAlternative(sig *Signature) bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+
+**Result:** `bool`; unit 1 unless stated otherwise. `true` or `false`.
+
+**Errors:** None for a non-nil signature.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(3)
+if err != nil {
+	panic(err)
+}
+fmt.Println(algebras.IsAlternative(sig))
+```
+
+```text
+true
+```
+
+**Method:** Checks the alternative law on the basic blocks.
+
+### IsAssociative
+
+**In plain words:** Tells you if the grouping of a product never matters in this algebra. The quaternions pass; the octonions do not.
+
+**Call:** `func IsAssociative(sig *Signature) bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+
+**Result:** `bool`; unit 1 unless stated otherwise. `true` or `false`.
+
+**Errors:** None for a non-nil signature.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(3)
+if err != nil {
+	panic(err)
+}
+fmt.Println(algebras.IsAssociative(sig))
+```
+
+```text
+false
+```
+
+**Method:** Checks every triple of basic blocks.
+
+### IsCommutative
+
+**In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
+
+**Call:** `func IsCommutative(sig *Signature) bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+
+**Result:** `bool`; unit 1 unless stated otherwise. `true` or `false`.
+
+**Errors:** None for a non-nil signature.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(3)
+if err != nil {
+	panic(err)
+}
+fmt.Println(algebras.IsCommutative(sig))
+```
+
+```text
+false
+```
+
+**Method:** Checks every pair of basic blocks.
+
+### IsComposition
+
+**In plain words:** Tells you if the size of a product always equals the product of the sizes in this algebra. You need it to know if the algebra keeps sizes under products.
+
+**Call:** `func IsComposition(sig *Signature) bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+
+**Result:** `bool`; unit 1 unless stated otherwise. `true` or `false`.
+
+**Errors:** None for a non-nil signature.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(3)
+if err != nil {
+	panic(err)
+}
+fmt.Println(algebras.IsComposition(sig))
+```
+
+```text
+true
+```
+
+**Method:** Checks the composition law on the basic blocks.
+
+### IsFlexible
+
+**In plain words:** Tells you if `(a*b)*a` equals `a*(b*a)` in this algebra.
+
+**Call:** `func IsFlexible(sig *Signature) bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+
+**Result:** `bool`; unit 1 unless stated otherwise. `true` or `false`.
+
+**Errors:** None for a non-nil signature.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(3)
+if err != nil {
+	panic(err)
+}
+fmt.Println(algebras.IsFlexible(sig))
+```
+
+```text
+true
+```
+
+**Method:** Checks the flexible law on the basic blocks.
+
+### IsZeroDivisorPair
+
+**In plain words:** Tests whether two nonzero elements multiply to zero. Such a pair shows that division can fail in this algebra.
+
+**Call:** `func IsZeroDivisorPair[T int64 | float32 | float64](sig *Signature, a, b []T) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | Element in basis order | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | Element in basis order | Exactly sig.Dim() entries; finite |
+
+**Result:** `(bool, error)`; unit 1 unless stated otherwise. bool: true exactly when a and b are both nonzero and a*b is exactly zero. Float results use no tolerance.
+
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.NewSignature([]int8{1})
+if err != nil {
+	panic(err)
+}
+zero, err := algebras.IsZeroDivisorPair(sig, []int64{1, 1}, []int64{1, -1})
+if err != nil {
+	panic(err)
+}
+fmt.Println(zero)
+```
+
+```text
+true
+```
+
+**Method:** Checks that both elements are nonzero and their ordered product is exactly zero.
+
+### LeftMulMatrix
+
+**In plain words:** Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
+
+**Call:** `func LeftMulMatrix[T int64 | float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim()*sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The matrix in row order, written into `out`.
+
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); a number gets too big for the type (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 4)
+if err := algebras.LeftMulMatrix(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[2.000000 -0.500000 0.500000 2.000000]
+```
+
+**Method:** Fills each column with the product of `a` and one basic block.
+
+### Ln
+
+**In plain words:** Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
+
+**Call:** `func Ln[T float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element that has a logarithm, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The logarithm, written into `out`.
+
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`ErrNoValue`). For a = r+v, let q = Norm(v). When q <= 0, require r > sqrt(-q). Negative real inputs are excluded even in complex algebras. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Ln(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[0.723459 0.244979]
+```
+
+**Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
+
+### MoufangLeft
+
+**In plain words:** Measures the difference between z*(x*(z*y)) and ((z*x)*z)*y. Zero means this identity holds for these inputs.
+
+**Call:** `func MoufangLeft[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `x` | `[]T` | 1 | First element in basis order | Exactly sig.Dim() entries; finite |
+| `y` | `[]T` | 1 | Second element | Exactly sig.Dim() entries; finite |
+| `z` | `[]T` | 1 | Third element | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The difference named above, in out, in basis order.
+
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.MoufangLeft(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[0.000000 0.000000]
+```
+
+**Method:** Computes both grouped products and subtracts.
+
+### MoufangMiddle
+
+**In plain words:** Measures the difference between (z*x)*(y*z) and (z*(x*y))*z. Zero means this identity holds for these inputs.
+
+**Call:** `func MoufangMiddle[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `x` | `[]T` | 1 | First element in basis order | Exactly sig.Dim() entries; finite |
+| `y` | `[]T` | 1 | Second element | Exactly sig.Dim() entries; finite |
+| `z` | `[]T` | 1 | Third element | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The difference named above, in out, in basis order.
+
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.MoufangMiddle(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[0.000000 0.000000]
+```
+
+**Method:** Computes both grouped products and subtracts.
+
+### MoufangRight
+
+**In plain words:** Measures the difference between x*(z*(y*z)) and ((x*z)*y)*z. Zero means this identity holds for these inputs.
+
+**Call:** `func MoufangRight[T int64 | float32 | float64](sig *Signature, x, y, z, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `x` | `[]T` | 1 | First element in basis order | Exactly sig.Dim() entries; finite |
+| `y` | `[]T` | 1 | Second element | Exactly sig.Dim() entries; finite |
+| `z` | `[]T` | 1 | Third element | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The difference named above, in out, in basis order.
+
+**Errors:** `ErrInvalidInput`: an input has the wrong length or a nonfinite number, or `out` is too short when present. `ErrNoValue`: an arithmetic step overflows. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.MoufangRight(sig, a, []float64{1, -0.25}, []float64{0.5, 1}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[0.000000 0.000000]
+```
+
+**Method:** Computes both grouped products and subtracts.
+
+### Mul
+
+**In plain words:** Multiplies two elements of the same algebra. You need it to combine two rotations, two split numbers or any two elements.
+
+**Call:** `func Mul[T int64 | float32 | float64](sig *Signature, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `b` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The product, written into `out`.
+
+**Errors:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); or a number gets too big for the type, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Mul(sig, a, []float64{1, -0.25}, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[2.125000 0.000000]
+```
+
+**Method:** Applies the Cayley-Dickson doubling rule level by level.
+
+### NewSignature
+
+**In plain words:** Makes an algebra from a list of -1, 0 and 1. Use it to choose standard, split or dual numbers.
+
+**Call:** `func NewSignature(gammas []int8) (*Signature, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Doubling parameters | At most 6 entries; each -1, 0 or 1 |
+
+**Result:** `(*Signature, error)`; unit 1 unless stated otherwise. *Signature, with a copy of the gammas; error is nil on success. Gammas() returns a copy ([]int8); Levels() returns the doubling count (int); Dim() returns 2^Levels() (int). All have unit 1 and no error.
+
+**Errors:** `ErrInvalidInput`: more than six gammas or a value outside -1, 0 and 1. Correct the gamma list. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.NewSignature([]int8{-1, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Println(sig.Gammas(), sig.Levels(), sig.Dim())
+```
+
+```text
+[-1 1] 2 4
+```
+
+**Method:** Copies the checked list of doubling parameters.
+
+### Norm
+
+**In plain words:** Tells you the squared size of an element. It is the number that you divide by when you invert an element.
+
+**Call:** `func Norm[T int64 | float32 | float64](sig *Signature, a []T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+
+**Result:** `(T, error)`; unit 1 unless stated otherwise. One number, the norm of `a`.
+
+**Errors:** `a` has the wrong length or holds NaN or infinity (`ErrInvalidInput`); a square or a sum gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+value, err := algebras.Norm(sig, a)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+4.250000
+```
+
+**Method:** Adds each part squared, weighted by the signature.
+
+### Powf
+
+**In plain words:** Raises an element to a real power, such as 0.5 for a square root. You need it for smooth steps between two rotations.
+
+**Call:** `func Powf[T float32 | float64](sig *Signature, a []T, p T, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element that has a logarithm, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `p` | `T` | 1 | the power, one finite real number (no unit) | Finite numbers |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. `a` to the power `p`, written into `out`.
+
+**Errors:** `a` or `p` is invalid, or `out` is too short (`ErrInvalidInput`); `ln` fails for `a`, or a step gives no finite number (`ErrNoValue`). For a = r+v, let q = Norm(v). When q <= 0, require r > sqrt(-q). Negative real inputs are excluded even in complex algebras. The logarithm domain also applies when p is zero. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Powf(sig, a, 0.5, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[1.425053 0.175432]
+```
+
+**Method:** Computes `exp(p * ln(a))`.
+
+### RightMulMatrix
+
+**In plain words:** Gives the matrix that multiplies by `a` on the right.
+
+**Call:** `func RightMulMatrix[T int64 | float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | an element, a list of exactly `sig.Dim()` finite numbers (no unit) | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim()*sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. The matrix in row order, written into `out`.
+
+**Errors:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`ErrInvalidInput`); a number gets too big for the type (`ErrNoValue`). Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 4)
+if err := algebras.RightMulMatrix(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[2.000000 -0.500000 0.500000 2.000000]
+```
+
+**Method:** Fills each column with the product of one basic block and `a`.
+
+### SignatureStandard
+
+**In plain words:** Makes the standard algebra for a given number of doublings. Use 1 for complex numbers, 2 for quaternions and 3 for octonions.
+
+**Call:** `func SignatureStandard(levels int) (*Signature, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | Number of doublings | 0 to 6 |
+
+**Result:** `(*Signature, error)`; unit 1 unless stated otherwise. *Signature, with a copy of the gammas; error is nil on success. Gammas() returns a copy ([]int8); Levels() returns the doubling count (int); Dim() returns 2^Levels() (int). All have unit 1 and no error.
+
+**Errors:** `ErrInvalidInput`: levels outside 0 to 6. Correct the doubling count. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(2)
+if err != nil {
+	panic(err)
+}
+fmt.Println(sig.Gammas(), sig.Dim())
+```
+
+```text
+[-1 -1] 4
+```
+
+**Method:** Sets every doubling parameter to -1.
+
+### Sin
+
+**In plain words:** Gives the sine of an element, including all its parts.
+
+**Call:** `func Sin[T float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | rad | Element in basis order | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. 
+
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Sin(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[1.025347 -0.216852]
+```
+
+**Method:** Splits the real and vector parts and uses circular or hyperbolic sine factors.
+
+### Sinh
+
+**In plain words:** Gives the hyperbolic sine of an element, including all its parts.
+
+**Call:** `func Sinh[T float32 | float64](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]T` | 1 | Element in basis order | Exactly sig.Dim() entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | Length at least sig.Dim() |
+
+**Result:** `out []T; error`; unit 1 unless stated otherwise. 
+
+**Errors:** A wrong input length, NaN, infinity, or an output slice shorter than sig.Dim() gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs and provide the stated output size. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+sig, err := algebras.SignatureStandard(1)
+if err != nil {
+	panic(err)
+}
+a := []float64{2, 0.5}
+out := make([]float64, 2)
+if err := algebras.Sinh(sig, a, out); err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", out)
+```
+
+```text
+[3.182869 1.803693]
+```
+
+**Method:** Splits the real and vector parts and uses hyperbolic or circular sine factors.
+
+### SplitCos
+
+**In plain words:** Gives the cosine of a split-complex number.
+
+**Call:** `func SplitCos[T float32 | float64](z [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `[2]T` | rad | Split-complex value | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. 
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitCos([2]float64{0.5, 0.25})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.850301 -0.118612]
+```
+
+**Method:** Uses [cos(a)*cos(b), -sin(a)*sin(b)].
+
+### SplitFromPolar
+
+**In plain words:** Builds a split-complex number from a radius and a rapidity. It is the reverse of `split_polar`.
+
+**Call:** `func SplitFromPolar[T float32 | float64](rho, phi T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rho` | `T` | 1 | radius, finite, 0 or more | Finite; >= 0 |
+| `phi` | `T` | 1 | rapidity, finite, no unit | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[rho*cosh(phi), rho*sinh(phi)]`.
+
+**Errors:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`ErrInvalidInput`); `phi` is so large that the result overflows (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitFromPolar(2.0, 0.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[2.255252 1.042191]
+```
+
+**Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
+
+### SplitPolar
+
+**In plain words:** Turns a split-complex number into a radius and a boost size (rapidity). You need it to read how far and how fast something moves.
+
+**Call:** `func SplitPolar[T float32 | float64](z [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `[2]T` | 1 | `[z0, z1]`, two finite numbers with the same unit; `z0` must be greater than `&#124;z1&#124;` | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle). Index 0 is rho; index 1 is phi.
+
+**Errors:** `z` holds NaN or infinity (`ErrInvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitPolar([2]float64{5, 3})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[4.000000 0.693147]
+```
+
+**Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
+
+### SplitQuaternionFromMatrix
+
+**In plain words:** Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of `split_quaternion_to_matrix`.
+
+**Call:** `func SplitQuaternionFromMatrix[T float32 | float64](m [4]T) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `[4]T` | 1 | four finite numbers, a matrix in row order (`float32` or `float64`) | Finite numbers |
+
+**Result:** `([4]T, error)`; unit 1 unless stated otherwise. The four parts of the split quaternion. Parts are [q0, q1, q2, q3], real part first.
+
+**Errors:** `m` holds NaN or infinity (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitQuaternionFromMatrix([4]float64{5, 5, 1, -3})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[1.000000 2.000000 3.000000 4.000000]
+```
+
+**Method:** Adds and subtracts matrix cells and halves them.
+
+### SplitQuaternionKind
+
+**In plain words:** Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic.
+
+**Call:** `func SplitQuaternionKind[T int64 | float32 | float64](q [4]T) (int8, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | `[q0, q1, q2, q3]`, four finite numbers; `q0` does not change the answer | Finite numbers |
+
+**Result:** `(int8, error)`; unit 1 unless stated otherwise. 1, 0 or -1. Elliptic means a negative vector square; hyperbolic means a positive vector square; parabolic means zero.
+
+**Errors:** `q` holds NaN or infinity (`ErrInvalidInput`); a square or a subtraction gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitQuaternionKind([4]int64{1, 2, 3, 4})
+if err != nil {
+	panic(err)
+}
+fmt.Println(value)
+```
+
+```text
+-1
+```
+
+**Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
+
+### SplitQuaternionToMatrix
+
+**In plain words:** Writes a split quaternion as a 2 by 2 matrix. You need it to use matrix tools on split quaternions.
+
+**Call:** `func SplitQuaternionToMatrix[T int64 | float32 | float64](q [4]T) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | `[q0, q1, q2, q3]`, four finite numbers (no unit) | Finite numbers |
+
+**Result:** `([4]T, error)`; unit 1 unless stated otherwise. Four numbers, the matrix in row order. Entries are [m00, m01, m10, m11] = [q0+q3, q1+q2, q2-q1, q0-q3].
+
+**Errors:** `q` holds NaN or infinity (`ErrInvalidInput`); a sum or difference gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitQuaternionToMatrix([4]int64{1, 2, 3, 4})
+if err != nil {
+	panic(err)
+}
+fmt.Println(value)
+```
+
+```text
+[5 5 1 -3]
+```
+
+**Method:** Puts sums and differences of the four parts in the matrix cells.
+
+### SplitSin
+
+**In plain words:** Gives the sine of a split-complex number.
+
+**Call:** `func SplitSin[T float32 | float64](z [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `[2]T` | rad | Split-complex value | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. 
+
+**Errors:** NaN or infinity gives `ErrInvalidInput`. A step with no finite result gives `ErrNoValue`. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitSin([2]float64{0.5, 0.25})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[0.464521 0.217117]
+```
+
+**Method:** Uses [sin(a)*cos(b), cos(a)*sin(b)].
+
+### SplitSqrt
+
+**In plain words:** Gives the square root of a split-complex number in the closed positive cone.
+
+**Call:** `func SplitSqrt[T float32 | float64](z [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `[2]T` | 1 | Split-complex value | Finite numbers; z[0] >= &#124;z[1]&#124; |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. 
+
+**Errors:** `ErrInvalidInput`: a part is not finite. `ErrNoValue`: z[0] < |z[1]| or an arithmetic step overflows. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.SplitSqrt([2]float64{5, 3})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+[2.121320 0.707107]
+```
+
+**Method:** Uses the square roots of a+b and a-b to avoid cancellation.
+
+### ToNullBasis
+
+**In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
+
+**Call:** `func ToNullBasis[T int64 | float32 | float64](z [2]T) ([2]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `[2]T` | 1 | `[z0, z1]`, two finite numbers | Finite numbers |
+
+**Result:** `([2]T, error)`; unit 1 unless stated otherwise. `[z0 + z1, z0 - z1]`.
+
+**Errors:** `z` holds NaN or infinity (`ErrInvalidInput`); a sum gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+value, err := algebras.ToNullBasis([2]int64{5, 3})
+if err != nil {
+	panic(err)
+}
+fmt.Println(value)
+```
+
+```text
+[8 2]
+```
+
+**Method:** Adds and subtracts the two parts.
+
+### TwoTermZeroDivisors
+
+**In plain words:** Finds pairs of elements with two nonzero parts whose product is zero. Returns the total count and saves as many pairs as the output can hold.
+
+**Call:** `func TwoTermZeroDivisors(sig *Signature, out [][6]int8) int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `out` | `[][6]int8` | 1 | Caller storage for the result | Any length, including nil; stores only the available prefix |
+
+**Result:** `int`; unit 1 unless stated otherwise. Total count as int. Each saved [6]int8 is [i,j,s,k,l,t], for (e_i+s*e_j)*(e_k+t*e_l)=0. Unused output slots stay unchanged.
+
+**Errors:** None for a non-nil signature.
+
+**Example:**
+
+```go
+sig, err := algebras.NewSignature([]int8{1})
+if err != nil {
+	panic(err)
+}
+pairs := make([][6]int8, 2)
+count := algebras.TwoTermZeroDivisors(sig, pairs)
+fmt.Println(count, pairs)
+```
+
+```text
+2 [[0 1 1 0 1 -1] [0 1 -1 0 1 1]]
+```
+
+**Method:** Enumerates (e_i+s*e_j)*(e_k+t*e_l) with i<j, k<l and signs +1 then -1.
 
 ## Errors
 
-A function that can fail returns an `error`. Use `errors.Is(err, algebras.ErrInvalidInput)` or `errors.Is(err, algebras.ErrNoValue)` to find the kind. Use `errors.As` with a `*algebras.InvalidInputError` or a `*algebras.NoValueError` to read the fields. Invalid lengths, too small an output slice and nonfinite inputs are invalid input. Integer overflow, nonfinite results and missing mathematical results give no value. Do not use the output after an error.
+A function that can fail returns an `error` as its last result.
+A nil error means success.
+Use `errors.Is(err, algebras.ErrInvalidInput)` for a bad argument.
+Use `errors.Is(err, algebras.ErrNoValue)` for a domain or arithmetic failure.
+Both checks also work with errors wrapped with `fmt.Errorf("context: %w", err)`.
+The error program in Quick start shows `errors.As`.
+`*algebras.InvalidInputError` has `Name` and `Reason` string fields.
+`*algebras.NoValueError` has a `Reason` string field.
+
+Inputs are checked in argument order.
+NaN means not a number. NaN and infinity are invalid inputs.
+Integer overflow and a nonfinite arithmetic result give `ErrNoValue`.
+A domain is the set of inputs for which a function has a result.
+An input outside the stated domain gives `ErrNoValue`.
+Do not use results or output storage after an error.
+
+## Number types
+
+- `int64`: exact signed 64-bit integers. Every arithmetic step is checked.
+- `float32`: single precision, about seven decimal digits.
+- `float64`: double precision, about sixteen decimal digits.
+
+A generic declaration states which types a function accepts.
+Division and elementary functions accept only `float32` and `float64`.
+There is no arbitrary precision coefficient type.
+`Scalar[T]` and `Arithmetic[T]` provide checked arithmetic.
+`FloatArithmetic[T]` also provides elementary functions.
+Products that feed sums round at the coefficient precision.
+
+For signatures, use `NewSignature([]int8{...})`:
+
+| Algebra | Gammas |
+|---|---|
+| Real | empty list (or the zero value of Signature) |
+| Complex | -1 |
+| Quaternion | -1, -1 |
+| Octonion | -1, -1, -1 |
+| Sedenion | -1, -1, -1, -1 |
+| Split-complex | 1 |
+| Dual | 0 |
+| Split quaternion | -1, 1 |
+| Split octonion | -1, -1, 1 |
+
+Use distinct input and output storage.
+Output slices need at least `sig.Dim()` entries.
+Multiplication matrices need at least `sig.Dim()*sig.Dim()` entries.
+Extra output entries stay unchanged on success.
+Fixed size functions use Go arrays with 2, 4 or 7 entries.
 
 ## Accuracy
 
-The Go tests replay the generated fixture rows of the Rust tests. Integer results compare exactly. Float results compare with the bound of each row. The Go package uses the `math` package of the standard library, and the Rust crate uses `libm`. For this reason the package does not promise bitwise equality with Rust for transcendental results. Float32 results are rounded back to float32.
+Go tests compare integer results exactly with independent reference values.
+Float tests compare each coefficient with a bound from the reference calculation.
+The references use exact rational arithmetic and high precision arithmetic.
+The error bound is `k * epsilon * scale`.
+Here epsilon is the spacing above 1 for the coefficient type.
+Scale measures the size of the terms in the calculation.
+It accounts for cancellation, when large terms leave a small result.
+The factor k is at least 16 and depends on the function and input.
 
-## Versions
+The largest scaled error printed by the Go reference tests for this page
+was 20.347130, including the extra high precision elementary-function checks.
+A scaled error is the absolute difference divided by `epsilon * scale`.
+This is a measured test maximum, not a bound for all inputs.
+All checked results met the bound for their reference case.
+The [core validation report](https://github.com/ricemath/ricemath-algebras/blob/main/docs/validation-report.json)
+records separate measurements for the Rust implementation.
+Go uses standard-library `math`; the core uses `libm`.
+Elementary results can differ in their last bits across languages and platforms.
+The bounds apply to the tested inputs, not to every possible input.
 
-The version of the module is the version of the Rust crate. The git tag has the form `go/vX.Y.Z`, for example `go/v0.1.1`. Version 0 makes no promise of stability. See [CHANGELOG.md](CHANGELOG.md).
+## Release notes
 
-## Documentation
+### Unreleased
 
-- https://pkg.go.dev/ricemath.com/algebras
-- https://github.com/ricemath/ricemath-algebras/blob/HEAD/docs/go.md
+- Plain-language descriptions explain the library and each function.
+- The Go module is available from a checkout. It has no registry release as of 2026-12-13.
 
-## Licence
+See the [full release notes](https://github.com/ricemath/ricemath-algebras/blob/main/CHANGELOG.md).
+The module version follows the Rust crate version.
+Go release tags have the form `go/vX.Y.Z`, such as `go/v0.1.2`.
+A tag form does not mean that the module has been released.
+Version 0 makes no promise of a stable API.
 
-MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+## Help
+
+Report a problem on the [issues page](https://github.com/ricemath/ricemath-algebras/issues).
+
+## Technical notes
+
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/algebras.svg)](https://pkg.go.dev/ricemath.com/algebras)
+
+The package is a pure Go port of the Rust crate of the same version.
+The checked operation order and scaling methods follow the core.
+The Go tests replay the generated fixture rows of the Rust tests.
+They also check algebra identities and error handling.
+The page examples are extracted, run together, and compared with every displayed output.
+See the [Go technical guide](https://github.com/ricemath/ricemath-algebras/blob/main/docs/go.md),
+the [package reference](https://pkg.go.dev/ricemath.com/algebras),
+and the [contribution guide](https://github.com/ricemath/ricemath-algebras/blob/main/go/CONTRIBUTING.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

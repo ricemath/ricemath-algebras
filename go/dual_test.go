@@ -56,7 +56,7 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 	rows := strings.Split(strings.TrimSpace(string(must(repoFile(t, file), error(nil)))), "\n")
 	wantRows, wantErrors := []int{31, 31, 31, 28, 31, 28, 28}, []int{10, 10, 4, 10, 10, 4, 7}
 	for i, f := range dualFunctions[T]()[9:] {
-		count, errors := 0, 0
+		count, errCount := 0, 0
 		for _, line := range rows {
 			if strings.HasPrefix(line, "#") {
 				continue
@@ -69,7 +69,7 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 			count++
 			y, err := f.call([2]T(floatArgs[T](v[3])[0]))
 			if v[4] != "-" {
-				errors++
+				errCount++
 				scalarRequire(t, errorOK(v[4], err), fmt.Sprintf("%s %s: got %v, want %s", f.name, v[1], err, v[4]))
 				continue
 			}
@@ -81,8 +81,8 @@ func dualInverseReplay[T float32 | float64](t *testing.T, file string) {
 				}
 			}
 		}
-		scalarRequire(t, count == wantRows[i] && errors == wantErrors[i], f.name+": wrong row/error counts")
-		t.Logf("%s %s: rows=%d errors=%d", file, f.name, count, errors)
+		scalarRequire(t, count == wantRows[i] && errCount == wantErrors[i], f.name+": wrong row/error counts")
+		t.Logf("%s %s: rows=%d errors=%d", file, f.name, count, errCount)
 	}
 }
 
