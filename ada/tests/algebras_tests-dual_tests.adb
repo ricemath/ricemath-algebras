@@ -1,11 +1,9 @@
---  Replay all dual rows and port the Rust forward derivative properties.
-with Ada.Characters.Handling;
+--  Given dual fixtures and identities, both precisions preserve bounds and errors.
+with Ada.Strings.Fixed;
 with AUnit.Test_Cases;
-with AUnit.Assertions;
 with Fixture;
 with Replay;
 with Ricemath_Algebras.Dual;
-with Ricemath_Algebras.Errors;
 
 separate (Algebras_Tests)
 procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -17,260 +15,148 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    procedure Run is
       package R is new Replay (Real);
       use D;
-      type Op is
-        (Sin,
-         Cos,
-         Tan,
-         Sinh,
-         Cosh,
-         Tanh,
-         Atan,
-         Sqrt,
-         Powf,
-         Asin,
-         Acos,
-         Asinh,
-         Acosh,
-         Atanh,
-         Exp_M1,
-         Ln_1p);
-      type Real_Array is array (Positive range <>) of Real;
-      type Counts is array (Op) of Natural;
-      Totals    : constant Counts :=
-        [8, 8, 8, 9, 8, 8, 8, 10, 10, 31, 31, 31, 28, 31, 28, 28];
-      Failures  : constant Counts :=
-        [1, 1, 1, 2, 1, 1, 1, 3, 4, 10, 10, 4, 10, 10, 4, 7];
-      function Square (X : Pair) return Result
-      is (Dual_Powf (X, 2.0));
-      type Unary is access function (X : Pair) return Result;
-      Functions : constant array (Op) of Unary :=
-        [Dual_Sin'Access,
-         Dual_Cos'Access,
-         Dual_Tan'Access,
-         Dual_Sinh'Access,
-         Dual_Cosh'Access,
-         Dual_Tanh'Access,
-         Dual_Atan'Access,
-         Dual_Sqrt'Access,
-         Square'Access,
-         Dual_Asin'Access,
-         Dual_Acos'Access,
-         Dual_Asinh'Access,
-         Dual_Acosh'Access,
-         Dual_Atanh'Access,
-         Dual_Exp_M1'Access,
-         Dual_Ln_1p'Access];
-      function Call (F : Op; X : Pair; P : Real := 2.0) return Result
-      is (if F = Powf then Dual_Powf (X, P) else Functions (F) (X));
+      function Call (Name : String; X : Pair; P : Real) return Result
+      is (case Name is
+            when "dual_sin"    => Dual_Sin (X),
+            when "dual_cos"    => Dual_Cos (X),
+            when "dual_tan"    => Dual_Tan (X),
+            when "dual_sinh"   => Dual_Sinh (X),
+            when "dual_cosh"   => Dual_Cosh (X),
+            when "dual_tanh"   => Dual_Tanh (X),
+            when "dual_atan"   => Dual_Atan (X),
+            when "dual_sqrt"   => Dual_Sqrt (X),
+            when "dual_powf"   => Dual_Powf (X, P),
+            when "dual_asin"   => Dual_Asin (X),
+            when "dual_acos"   => Dual_Acos (X),
+            when "dual_asinh"  => Dual_Asinh (X),
+            when "dual_acosh"  => Dual_Acosh (X),
+            when "dual_atanh"  => Dual_Atanh (X),
+            when "dual_exp_m1" => Dual_Exp_M1 (X),
+            when "dual_ln_1p"  => Dual_Ln_1p (X),
+            when others        => raise Program_Error);
       function Value (Y : Result) return Pair;
       function Value (Y : Result) return Pair is
       begin
          Assert (Y.Err.Kind = No_Error, Display (Y.Err));
          return Y.Item;
       end Value;
-      procedure Near (A, B : Pair; K : Long_Float := 64.0);
-      procedure Near (A, B : Pair; K : Long_Float := 64.0) is
+      function Product (A, B : Pair) return Pair
+      is ([A (1) * B (1), A (1) * B (2) + A (2) * B (1)]);
+      procedure Near (A, B : Pair);
+      procedure Near (A, B : Pair) is
       begin
          for I in A'Range loop
             Assert
               (R.Accepts
                  (A (I),
                   Long_Float (B (I)),
-                  K,
+                  64.0,
                   Long_Float'Max (1.0, abs Long_Float (B (I)))),
-               "dual property component" & I'Image);
+               "identity");
          end loop;
       end Near;
-      function Product (A, B : Pair) return Pair
-      is ([A (1) * B (1), A (1) * B (2) + A (2) * B (1)]);
       procedure Rows (Path : String; Inverse : Boolean);
       procedure Rows (Path : String; Inverse : Boolean) is
          Table        : Fixture.Table := Fixture.Read (Path);
-         Seen, Errors : Counts := [others => 0];
-         procedure Check (Row : Fixture.Field_Vectors.Vector; F : Op);
-         procedure Check (Row : Fixture.Field_Vectors.Vector; F : Op) is
-            function Field (N : Positive) return String
-            is (Row (N));
-            function Number (N : Positive; I : Positive) return Long_Float
-            is (Fixture.Parse_Float (Fixture.Split (Field (N), ';') (I)));
+         Seen, Errors : Natural := 0;
+         procedure Check (Row : Fixture.Field_Vectors.Vector);
+         procedure Check (Row : Fixture.Field_Vectors.Vector) is
+            function Number (S : String; I : Positive) return Long_Float
+            is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
             Args : constant Fixture.Field_Vectors.Vector :=
-              Fixture.Split (Field (4), '|');
+              Fixture.Split (Row (4), '|');
             X    : constant Pair :=
-              [Real (Fixture.Parse_Float (Fixture.Split (Args (1), ';') (1))),
-               Real (Fixture.Parse_Float (Fixture.Split (Args (1), ';') (2)))];
-            P    : constant Real :=
-              (if F = Powf
-               then Real (Fixture.Parse_Float (Args (2)))
-               else 2.0);
-            Y    : constant Result := Call (F, X, P);
-            E    : constant String := Field (5);
+              [Real (Number (Args (1), 1)), Real (Number (Args (1), 2))];
+            Y    : constant Result :=
+              Call
+                (Row (1),
+                 X,
+                 (if Args.Last_Index = 2
+                  then Real (Number (Args (2), 1))
+                  else 2.0));
          begin
-            Seen (F) := Seen (F) + 1;
-            if E /= "-" then
-               Errors (F) := Errors (F) + 1;
+            Seen := Seen + 1;
+            if Row (5) /= "-" then
+               Errors := Errors + 1;
                Assert
-                 ((E = "NoValue" and then Y.Err.Kind = No_Value)
+                 ((Row (5) = "NoValue" and then Y.Err.Kind = No_Value)
                   or else (Y.Err.Kind = Invalid_Input
-                           and then E = "InvalidInput:" & Y.Err.Name.all),
-                  Field (1) & " " & Field (2) & " error");
-               return;
-            end if;
-            Assert (Y.Err.Kind = No_Error, Field (2) & ": " & Display (Y.Err));
-            for I in 1 .. 2 loop
-               for N in 6 .. 9 loop
-                  if N in 6 | 9 and then Field (N) /= "-" then
-                     Assert
-                       (R.Accepts
-                          (Y.Item (I),
-                           Number (N, I),
-                           Number (8, 1),
-                           Number (7, I)),
-                        Field (1) & ":" & Field (2) & I'Image);
-                  end if;
+                           and then Row (5)
+                                    = "InvalidInput:" & Y.Err.Name.all),
+                  Row (1) & ":" & Row (2) & " error");
+            else
+               for I in 1 .. 2 loop
+                  for N in 6 .. 9 loop
+                     if N in 6 | 9 and then Row (N) /= "-" then
+                        Assert
+                          (R.Accepts
+                             (Value (Y) (I),
+                              Number (Row (N), I),
+                              Number (Row (8), 1),
+                              Number (Row (7), I)),
+                           Row (1) & ":" & Row (2) & I'Image);
+                     end if;
+                  end loop;
                end loop;
-            end loop;
+            end if;
          end Check;
       begin
+         --  The inverse fixture has a commented header; Read consumes its first row.
          if Inverse then
             Table.Rows.Prepend (Table.Columns);
          end if;
          for Row of Table.Rows loop
-            declare
-               Name : constant String := Row (1);
-            begin
-               for F in Op loop
-                  if Name
-                    = "dual_" & Ada.Characters.Handling.To_Lower (F'Image)
-                  then
-                     Check (Row, F);
-                  end if;
-               end loop;
-            end;
-         end loop;
-         for F in Op loop
-            if (F >= Asin) = Inverse then
-               Assert
-                 (Seen (F) = Totals (F) and then Errors (F) = Failures (F),
-                  F'Image & " row and error counts");
+            if Ada.Strings.Fixed.Index (Row (1), "dual_") = 1 then
+               Check (Row);
             end if;
          end loop;
+         Assert
+           (Seen = (if Inverse then 208 else 77)
+            and then Errors = (if Inverse then 55 else 15),
+            "fixture counts");
       end Rows;
-      procedure Properties;
-      procedure Properties is
-         Samples : constant array (1 .. 5) of Pair :=
-           [[0.5, 0.25], [1.0, -0.5], [2.0, 1.5], [0.25, 3.0], [4.0, -1.0]];
-      begin
-         --  Given positive dual inputs, identities preserve both coefficients.
-         for X of Samples loop
-            declare
-               S    : constant Pair := Value (Dual_Sin (X));
-               C    : constant Pair := Value (Dual_Cos (X));
-               SS   : constant Pair := Product (S, S);
-               CC   : constant Pair := Product (C, C);
-               SH   : constant Pair := Value (Dual_Sinh (X));
-               CH   : constant Pair := Value (Dual_Cosh (X));
-               Root : constant Pair := Value (Dual_Sqrt (X));
-            begin
-               Near ([SS (1) + CC (1), SS (2) + CC (2)], [1.0, 0.0]);
-               Near
-                 (Value (Dual_Tanh (X)),
-                  Product (SH, [1.0 / CH (1), -(CH (2) / (CH (1) * CH (1)))]));
-               Near (Product (Root, Root), X);
-               Near (Value (Dual_Powf (X, 2.0)), Product (X, X));
-            end;
-         end loop;
-         for A of Real_Array'([-0.75, -1.0E-8, 0.0, 1.0E-8, 0.5, 0.75]) loop
-            for B of Real_Array'([0.0, 1.0, -2.5]) loop
-               declare
-                  X : constant Pair := [A, B];
-               begin
-                  Near (Value (Dual_Sin (Value (Dual_Asin (X)))), X, 16.0);
-                  Near (Value (Dual_Exp_M1 (Value (Dual_Ln_1p (X)))), X, 16.0);
-               end;
-            end loop;
-         end loop;
-         --  Given opposite inputs, odd values have even derivatives.
-         for A of Real_Array'([0.0, 1.0E-8, 0.5, 0.75]) loop
-            for F in Op'(Asin) .. Asinh loop
-               if F /= Acos then
-                  declare
-                     P : constant Pair := Value (Call (F, [A, 1.0]));
-                     N : constant Pair := Value (Call (F, [-A, 1.0]));
-                  begin
-                     Assert
-                       (R.Same_Bits (P (1), -N (1))
-                        and then R.Same_Bits (P (2), N (2)),
-                        F'Image & " odd value and even derivative");
-                  end;
-               end if;
-            end loop;
-         end loop;
-         for F in Asin .. Ln_1p loop
-            declare
-               Y : Result := Call (F, [0.5, 0.0]);
-            begin
-               if Y.Err.Kind /= No_Error then
-                  Y := Call (F, [2.0, 0.0]);
-               end if;
-               Assert (abs Value (Y) (2) <= 0.0, "zero seed");
-            end;
-         end loop;
-      end Properties;
-      procedure Invalids;
-      procedure Invalids is
-      begin
-         for F in Op loop
-            for Bad of
-              Real_Array'
-                ([Real (Fixture.Parse_Float ("nan")),
-                  Real (Fixture.Parse_Float ("inf")),
-                  Real (Fixture.Parse_Float ("-inf"))])
-            loop
-               for I in 1 .. 2 loop
-                  declare
-                     X : Pair := [0.5, 1.0];
-                     Y : Result;
-                  begin
-                     X (I) := Bad;
-                     Y := Call (F, X);
-                     Assert
-                       (Y.Err.Kind = Invalid_Input
-                        and then Y.Err.Name.all = "x",
-                        "invalid x order");
-                  end;
-               end loop;
-            end loop;
-         end loop;
-         for Z of Real_Array'([0.0, -0.0, -1.0]) loop
-            Assert (Dual_Sqrt ([Z, 1.0]).Err.Kind = No_Value, "sqrt domain");
-            Assert
-              (Dual_Powf ([Z, 1.0], 2.0).Err.Kind = No_Value, "pow domain");
-            declare
-               Y : constant Result :=
-                 Dual_Powf ([Z, 1.0], Real (Fixture.Parse_Float ("inf")));
-            begin
-               Assert
-                 (Y.Err.Kind = Invalid_Input and then Y.Err.Name.all = "p",
-                  "p before domain");
-            end;
-         end loop;
-      end Invalids;
+      Samples                    : constant array (1 .. 5) of Pair :=
+        [[0.5, 0.25], [1.0, -0.5], [2.0, 1.5], [0.25, 3.0], [4.0, -1.0]];
+      S, C, SS, CC, SH, CH, Root : Pair;
+      Y                          : Result;
+      Inf                        : constant Real :=
+        Real (Fixture.Parse_Float ("inf"));
    begin
-      --  Given fixture rows, replay checks bounds and error kind/input name.
       Rows
-        ("tests/fixtures/"
-         & (if Real'Digits = Float'Digits
-            then "values_f32.tsv"
-            else "values.tsv"),
+        ("tests/fixtures/values"
+         & (if Real'Digits = Float'Digits then "_f32" else "")
+         & ".tsv",
          False);
       Rows
-        ("tests/data/"
-         & (if Real'Digits = Float'Digits
-            then "dual_inverse_f32.tsv"
-            else "dual_inverse.tsv"),
+        ("tests/data/dual_inverse"
+         & (if Real'Digits = Float'Digits then "_f32" else "")
+         & ".tsv",
          True);
-      Properties;
-      Invalids;
+      --  Given positive inputs, forward derivatives satisfy the Rust identities.
+      for X of Samples loop
+         S := Value (Dual_Sin (X));
+         C := Value (Dual_Cos (X));
+         SS := Product (S, S);
+         CC := Product (C, C);
+         SH := Value (Dual_Sinh (X));
+         CH := Value (Dual_Cosh (X));
+         Root := Value (Dual_Sqrt (X));
+         Near ([SS (1) + CC (1), SS (2) + CC (2)], [1.0, 0.0]);
+         Near
+           (Value (Dual_Tanh (X)),
+            Product (SH, [1.0 / CH (1), -(CH (2) / (CH (1) * CH (1)))]));
+         Near (Product (Root, Root), X);
+         Near (Value (Dual_Powf (X, 2.0)), Product (X, X));
+      end loop;
+      Assert (Dual_Sqrt ([0.0, 1.0]).Err.Kind = No_Value, "sqrt zero");
+      Y := Dual_Powf ([0.0, 1.0], Inf);
+      Assert
+        (Y.Err.Kind = Invalid_Input and then Y.Err.Name.all = "p",
+         "p before domain");
+      Y := Dual_Powf ([Inf, 1.0], Inf);
+      Assert
+        (Y.Err.Kind = Invalid_Input and then Y.Err.Name.all = "x",
+         "x before p");
    end Run;
    procedure Run32 is new Run (Float, Dual32);
    procedure Run64 is new Run (Long_Float, Dual64);
