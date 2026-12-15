@@ -170,7 +170,9 @@ package body Ricemath_Algebras.Dual is
       case Op is
          when Asin   =>
             R := Circular_Root (A);
-            return [Checked (M.Arctan (A, R)), Quot (B, R)];
+            return
+              [(if A = 0.0 then A else Checked (M.Arctan (A, R))),
+               Quot (B, R)];
 
          when Acos   =>
             R := Circular_Root (A);
