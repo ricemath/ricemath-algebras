@@ -12,7 +12,7 @@ is
       Item : Pair := [others => 0.0];
       Err  : Error;
    end record;
-   --  Invalid_Input x/p: nonfinite inputs (x first); No_Value: domain/overflow.
+   --  Invalid_Input x/p: nonfinite (x first); No_Value: domain/overflow.
    --  All units are 1, except circular angles in radians.
    --  Domains: sqrt/powf a>0; asin/acos/atanh |a|<1; acosh a>1; ln1p a>-1.
    function Dual_Sin (X : Pair) return Result; -- sin(a),b*cos(a)

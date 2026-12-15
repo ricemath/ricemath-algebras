@@ -129,7 +129,6 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    begin
       Rows ("tests/fixtures/values" & Suffix, False);
       Rows ("tests/data/dual_inverse" & Suffix, True);
-      --  Positive inputs satisfy the Rust forward derivative identities.
       for X of Samples loop
          SS := Product (Dual_Sin (X).Item, Dual_Sin (X).Item);
          CC := Product (Dual_Cos (X).Item, Dual_Cos (X).Item);
