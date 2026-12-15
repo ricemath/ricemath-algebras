@@ -18,7 +18,7 @@ is
       Err  : Error;
    end record;
    type Kind_Result is record
-      Kind : Integer range -1 .. 1 := 0;
+      Class : Integer range -1 .. 1 := 0;
       Err  : Error;
    end record;
    --  Errors: Invalid_Input names q (or m) for a nonfinite coefficient;
