@@ -36,7 +36,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    type Unary is
      access procedure (S : Signature; A : Vec; O : in out Vec; E : out Error);
    type Op is (Exp, Ln);
-   Calls : constant array (Op) of Unary := [EL.Exp'Access, EL.Ln'Access];
+   Calls  : constant array (Op) of Unary := [EL.Exp'Access, EL.Ln'Access];
    type Integer_Array is array (Positive range <>) of Integer;
    function Number (S : String; I : Positive := 1) return Long_Float
    is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
