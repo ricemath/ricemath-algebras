@@ -116,10 +116,11 @@ package body Ricemath_Algebras.Matrix is
       C.Mul (Sig, A, B, Product, E);
       Result := E.Kind = No_Error and then (for all X of Product => X = 0.0);
    end Is_Zero_Divisor_Pair;
+   type Sign_Table is array (0 .. 63, 0 .. 63) of Integer;
    function Is_Zero
-     (Sig : Signature; I, J, K, L : Natural; S, T : Integer) return Boolean;
+     (Signs : Sign_Table; I, J, K, L : Natural; S, T : Integer) return Boolean;
    function Is_Zero
-     (Sig : Signature; I, J, K, L : Natural; S, T : Integer) return Boolean
+     (Signs : Sign_Table; I, J, K, L : Natural; S, T : Integer) return Boolean
    is
       Indices : constant array (1 .. 4) of Natural :=
         [Xor_Index (I, K),
@@ -127,10 +128,10 @@ package body Ricemath_Algebras.Matrix is
          Xor_Index (J, K),
          Xor_Index (J, L)];
       Terms   : constant array (1 .. 4) of Integer :=
-        [C.Sign (Sig, I, K),
-         T * C.Sign (Sig, I, L),
-         S * C.Sign (Sig, J, K),
-         S * T * C.Sign (Sig, J, L)];
+        [Signs (I, K),
+         T * Signs (I, L),
+         S * Signs (J, K),
+         S * T * Signs (J, L)];
       Sum     : Integer;
    begin
       for Index of Indices loop
@@ -150,15 +151,21 @@ package body Ricemath_Algebras.Matrix is
      (Sig : Signature; O : in out Pair_List; Count : out Natural)
    is
       Signs : constant array (1 .. 2) of Integer := [1, -1];
+      Table : Sign_Table := [others => [others => 0]];
    begin
       Count := 0;
+      for I in 0 .. Dim (Sig) - 1 loop
+         for J in 0 .. Dim (Sig) - 1 loop
+            Table (I, J) := C.Sign (Sig, I, J);
+         end loop;
+      end loop;
       for I in 0 .. Dim (Sig) - 1 loop
          for J in I + 1 .. Dim (Sig) - 1 loop
             for S of Signs loop
                for K in 0 .. Dim (Sig) - 1 loop
                   for L in K + 1 .. Dim (Sig) - 1 loop
                      for T of Signs loop
-                        if Is_Zero (Sig, I, J, K, L, S, T) then
+                        if Is_Zero (Table, I, J, K, L, S, T) then
                            if Count < O'Length then
                               O (O'First + Count) := [I, J, S, K, L, T];
                            end if;
