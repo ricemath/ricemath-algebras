@@ -40,11 +40,12 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
 
    generic
       type Real is digits <>;
+      with package SC is new Ricemath_Algebras.Split_Complex (Real);
+      with package SQ is new Ricemath_Algebras.Split_Quaternion (Real);
    procedure Run;
    procedure Run is
       package R is new Replay (Real);
-      package SC is new Ricemath_Algebras.Split_Complex (Real);
-      package SQ is new Ricemath_Algebras.Split_Quaternion (Real);
+      use SC, SQ;
       function Num (S : String; I : Positive) return Long_Float
       is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
       function Int (S : String; I : Positive) return Long_Long_Integer
@@ -141,7 +142,8 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                   Assert (Err_Ok (Row (5), Y.Err), Row (2) & " error");
                else
                   Assert
-                    (Y.Item (1) = Int (Want, 1) and then Y.Item (2) = Int (Want, 2),
+                    (Y.Item (1) = Int (Want, 1)
+                     and then Y.Item (2) = Int (Want, 2),
                      Row (2));
                end if;
             end;
@@ -171,7 +173,8 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                if Row (5) /= "-" then
                   Assert (Err_Ok (Row (5), Y.Err), Row (2) & " error");
                else
-                  Assert (Long_Long_Integer (Y.Class) = Int (Want, 1), Row (2));
+                  Assert
+                    (Long_Long_Integer (Y.Class) = Int (Want, 1), Row (2));
                end if;
             end;
          end if;
@@ -226,7 +229,10 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
               "from null 0");
       Assert (R.Same_Bits (SC.From_Null_Basis ([5.0, 1.0]).Item (2), 2.0),
               "from null 1");
-      Assert (SC.To_Null_Basis ([3, 2]).Item = [5, 1], "to null");
+      Assert
+        (SC.To_Null_Basis ([3, 2]).Item (1) = 5
+         and then SC.To_Null_Basis ([3, 2]).Item (2) = 1,
+         "to null");
       Assert (R.Same_Bits (SC.Split_Sqrt ([4.0, 0.0]).Item (1), 2.0), "sqrt");
       Assert (R.Same_Bits (SC.Split_Sin ([0.0, 0.0]).Item (1), 0.0), "sin");
       Assert (R.Same_Bits (SC.Split_Cos ([0.0, 0.0]).Item (1), 1.0), "cos");

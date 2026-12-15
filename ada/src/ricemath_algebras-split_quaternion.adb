@@ -114,7 +114,8 @@ package body Ricemath_Algebras.Split_Quaternion is
       Norm : Real;
    begin
       if not Finite (Q) then
-         return (Class => 0, Err => Invalid (Name_Q'Access, Bad_Finite'Access));
+         return
+           (Class => 0, Err => Invalid (Name_Q'Access, Bad_Finite'Access));
       end if;
       Norm := Sub (Sub (Mul (Q (2), Q (2)), Mul (Q (3), Q (3))),
                    Mul (Q (4), Q (4)));

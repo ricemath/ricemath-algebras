@@ -177,7 +177,7 @@ package body Algebras_Tests is
       Register_Routine (T, Exp_Matrix32'Access, "exp and matrix f32");
       Register_Routine (T, Exp_Matrix64'Access, "exp and matrix f64");
       Register_Routine (T, Dual_Tests'Access, "dual fixtures and properties");
-      Register_Routine (T, Split_Tests'Access, "split fixtures and properties");
+      Register_Routine (T, Split_Tests'Access, "split fixtures");
       Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "Error texts");
