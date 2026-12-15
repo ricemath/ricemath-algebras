@@ -2,6 +2,7 @@ with Interfaces;
 with Ricemath_Algebras.Real_Types;
 
 package body Ricemath_Algebras.Matrix is
+   use type C.Element;
    package F is new Ricemath_Algebras.Real_Types (Real);
    Name_A   : aliased constant String := "a";
    Name_B   : aliased constant String := "b";
@@ -10,11 +11,18 @@ package body Ricemath_Algebras.Matrix is
    Name_Out : aliased constant String := "out";
    Bad_Out  : aliased constant String :=
      "must hold at least the dimension of the signature";
+   function Xor_Index (I, J : Natural) return Natural;
    function Xor_Index (I, J : Natural) return Natural is
       use Interfaces;
    begin
       return Natural (Unsigned_32 (I) xor Unsigned_32 (J));
    end Xor_Index;
+   procedure Fill
+     (Sig  : Signature;
+      A    : Element;
+      O    : in out Element;
+      Left : Boolean;
+      E    : out Error);
    procedure Fill
      (Sig  : Signature;
       A    : Element;
@@ -37,7 +45,10 @@ package body Ricemath_Algebras.Matrix is
       for K in 0 .. N - 1 loop
          for J in 0 .. N - 1 loop
             I := Xor_Index (K, J);
-            S := (if Left then C.Sign (Sig, I, J) else C.Sign (Sig, J, I));
+            S :=
+              (if Left
+               then C.Sign (Sig, I, J)
+               else C.Sign (Sig => Sig, I => J, J => I));
             V := A (A'First + I) * Real (S);
             if not F.Is_Finite (V) then
                E := Overflow;
@@ -105,6 +116,8 @@ package body Ricemath_Algebras.Matrix is
       C.Mul (Sig, A, B, Product, E);
       Result := E.Kind = No_Error and then (for all X of Product => X = 0.0);
    end Is_Zero_Divisor_Pair;
+   function Is_Zero
+     (Sig : Signature; I, J, K, L : Natural; S, T : Integer) return Boolean;
    function Is_Zero
      (Sig : Signature; I, J, K, L : Natural; S, T : Integer) return Boolean
    is

@@ -13,6 +13,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package MX is new Ricemath_Algebras.Matrix (Real);
       package R is new Replay (Real);
       subtype Vec is EL.Element;
+      function Values (S : String) return Vec;
       function Values (S : String) return Vec is
          Parts : constant Fixture.Field_Vectors.Vector :=
            Fixture.Split (S, ';');
@@ -23,6 +24,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          end loop;
          return V;
       end Values;
+      function Sig_Of (S : String) return Signature;
       function Sig_Of (S : String) return Signature is
          Sig : Signature := ([others => 0], 0);
       begin
@@ -40,6 +42,13 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          end loop;
          return Sig;
       end Sig_Of;
+      procedure Call
+        (F : String;
+         S : Signature;
+         A : Vec;
+         P : Real;
+         V : in out Vec;
+         E : out Error);
       procedure Call
         (F : String;
          S : Signature;
@@ -64,9 +73,11 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             EL.Cosh (S, A, V, E);
          end if;
       end Call;
+      procedure Rows (Path : String; Expected : Natural);
       procedure Rows (Path : String; Expected : Natural) is
          Table : constant Fixture.Table := Fixture.Read (Path);
          Seen  : Natural := 0;
+         procedure Check (Row : Fixture.Field_Vectors.Vector);
          procedure Check (Row : Fixture.Field_Vectors.Vector) is
             F     : constant String := Row (1);
             S     : constant Signature := Sig_Of (Row (3));

@@ -31,6 +31,7 @@ package body Ricemath_Algebras.Exp_Log is
    is (if O'Length < Dim (Sig)
        then Invalid (Name_Out'Access, Bad_Out'Access)
        else (Kind => No_Error));
+   function Maximum (A : Element) return Real;
    function Maximum (A : Element) return Real is
       V : Real := 0.0;
    begin
@@ -39,6 +40,8 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return V;
    end Maximum;
+   function Vector_Norm
+     (Sig : Signature; A : Element; Power : Integer) return Real;
    function Vector_Norm
      (Sig : Signature; A : Element; Power : Integer) return Real
    is
@@ -52,6 +55,8 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return Q;
    end Vector_Norm;
+   function Positive_Norm
+     (Sig : Signature; A : Element; Power : Integer) return Boolean;
    function Positive_Norm
      (Sig : Signature; A : Element; Power : Integer) return Boolean
    is
@@ -73,6 +78,8 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return Positive_Sum > Negative_Sum;
    end Positive_Norm;
+   procedure Factors
+     (Sig : Signature; A : Element; Hyper : Boolean; First, Second : out Real);
    procedure Factors
      (Sig : Signature; A : Element; Hyper : Boolean; First, Second : out Real)
    is
@@ -99,6 +106,12 @@ package body Ricemath_Algebras.Exp_Log is
          Second := Quot (Checked (M.Sinh (T)), T);
       end if;
    end Factors;
+   procedure Log_Parts
+     (Sig           : Signature;
+      A             : Element;
+      First, Second : out Real;
+      Power         : out Integer;
+      E             : out Error);
    procedure Log_Parts
      (Sig           : Signature;
       A             : Element;
@@ -145,6 +158,12 @@ package body Ricemath_Algebras.Exp_Log is
       end if;
       First := Add (First, Shift);
    end Log_Parts;
+   procedure Apply
+     (Op  : Code;
+      Sig : Signature;
+      A   : Element;
+      O   : in out Element;
+      E   : out Error);
    procedure Apply
      (Op  : Code;
       Sig : Signature;
