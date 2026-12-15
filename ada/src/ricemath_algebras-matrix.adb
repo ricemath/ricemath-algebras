@@ -1,0 +1,145 @@
+with Interfaces;
+
+package body Ricemath_Algebras.Matrix is
+   use type C.Element;
+   Name_A   : aliased constant String := "a";
+   Name_B   : aliased constant String := "b";
+   Name_U   : aliased constant String := "u";
+   Name_V   : aliased constant String := "v";
+   Name_Out : aliased constant String := "out";
+   Bad_Out  : aliased constant String :=
+     "must hold at least the dimension of the signature";
+   use type Interfaces.Unsigned_32;
+   function Xor_Index (I, J : Natural) return Natural
+   is (Natural (Interfaces.Unsigned_32 (I) xor Interfaces.Unsigned_32 (J)));
+   procedure Fill
+     (Sg   : Signature;
+      A    : Element;
+      O    : in out Element;
+      Left : Boolean;
+      E    : out Error);
+   procedure Fill
+     (Sg   : Signature;
+      A    : Element;
+      O    : in out Element;
+      Left : Boolean;
+      E    : out Error)
+   is
+      N    : constant Positive := Dim (Sg);
+      I, S : Integer;
+   begin
+      E := C.Check (Sg, Name_A'Access, A);
+      if E.Kind /= No_Error then
+         return;
+      end if;
+      if O'Length < N * N then
+         E := Invalid (Name_Out'Access, Bad_Out'Access);
+         return;
+      end if;
+      for K in 0 .. N - 1 loop
+         for J in 0 .. N - 1 loop
+            I := Xor_Index (K, J);
+            S :=
+              (if Left
+               then C.Sign (Sg, I, J)
+               else C.Sign (Sig => Sg, I => J, J => I));
+            --  A is finite and S is -1, 0 or 1, so this product fits.
+            O (O'First + K * N + J) := A (A'First + I) * Real (S);
+         end loop;
+      end loop;
+   end Fill;
+   procedure Left_Mul_Matrix
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Fill (Sg, A, O, True, E);
+   end Left_Mul_Matrix;
+   procedure Right_Mul_Matrix
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Fill (Sg, A, O, False, E);
+   end Right_Mul_Matrix;
+   procedure Cross7 (U, V : Element; O : in out Element; E : out Error) is
+      A, B, Product : Element (0 .. 7) := [others => 0.0];
+   begin
+      E := C.Check (Octonion, Name_U'Access, Element'(0 => 0.0) & U);
+      if E.Kind = No_Error then
+         E := C.Check (Octonion, Name_V'Access, Element'(0 => 0.0) & V);
+      end if;
+      if E.Kind /= No_Error then
+         return;
+      end if;
+      if O'Length < 7 then
+         E := Invalid (Name_Out'Access, Bad_Out'Access);
+         return;
+      end if;
+      A (1 .. 7) := U;
+      B (1 .. 7) := V;
+      C.Mul (Octonion, A, B, Product, E);
+      if E.Kind = No_Error then
+         O (O'First .. O'First + 6) := Product (1 .. 7);
+      end if;
+   end Cross7;
+   procedure Is_Zero_Divisor_Pair
+     (Sg : Signature; A, B : Element; Result : out Boolean; E : out Error)
+   is
+      Product : Element (0 .. Dim (Sg) - 1);
+   begin
+      Result := False;
+      E := C.Check (Sg, Name_A'Access, A);
+      if E.Kind = No_Error then
+         E := C.Check (Sg, Name_B'Access, B);
+      end if;
+      if E.Kind /= No_Error
+        or else (for all X of A => X = 0.0)
+        or else (for all X of B => X = 0.0)
+      then
+         return;
+      end if;
+      C.Mul (Sg, A, B, Product, E);
+      Result := E.Kind = No_Error and then (for all X of Product => X = 0.0);
+   end Is_Zero_Divisor_Pair;
+   type Sign_Table is array (0 .. 63, 0 .. 63) of Integer;
+   --  With i/=j and k/=l, only opposite terms can share an index.
+   function Is_Zero
+     (Signs : Sign_Table; I, J, K, L : Natural; S, T : Integer) return Boolean
+   is (if Xor_Index (I, K) = Xor_Index (J, L)
+       then
+         Signs (I, K) + S * T * Signs (J, L) = 0
+         and then T * Signs (I, L) + S * Signs (J, K) = 0
+       else
+         Signs (I, K) = 0
+         and then Signs (I, L) = 0
+         and then Signs (J, K) = 0
+         and then Signs (J, L) = 0);
+   procedure Two_Term_Zero_Divisors
+     (Sg : Signature; O : in out Pair_List; Count : out Natural)
+   is
+      Signs : constant array (1 .. 2) of Integer := [1, -1];
+      Table : Sign_Table := [others => [others => 0]];
+   begin
+      Count := 0;
+      for I in 0 .. Dim (Sg) - 1 loop
+         for J in 0 .. Dim (Sg) - 1 loop
+            Table (I, J) := C.Sign (Sg, I, J);
+         end loop;
+      end loop;
+      for I in 0 .. Dim (Sg) - 1 loop
+         for J in I + 1 .. Dim (Sg) - 1 loop
+            for S of Signs loop
+               for K in 0 .. Dim (Sg) - 1 loop
+                  for L in K + 1 .. Dim (Sg) - 1 loop
+                     for T of Signs loop
+                        if Is_Zero (Table, I, J, K, L, S, T) then
+                           if Count < O'Length then
+                              O (O'First + Count) := [I, J, S, K, L, T];
+                           end if;
+                           Count := Count + 1;
+                        end if;
+                     end loop;
+                  end loop;
+               end loop;
+            end loop;
+         end loop;
+      end loop;
+   end Two_Term_Zero_Divisors;
+end Ricemath_Algebras.Matrix;

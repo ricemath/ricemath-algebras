@@ -1,3 +1,5 @@
+with Ricemath_Algebras.Exp_Log;
+with Ricemath_Algebras.Matrix;
 with Ricemath_Algebras.Dual;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -18,6 +20,20 @@ package body Algebras_Tests is
    procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
+
+   package EL32 is new Ricemath_Algebras.Exp_Log (Float);
+   package EL64 is new Ricemath_Algebras.Exp_Log (Long_Float);
+   package MX32 is new Ricemath_Algebras.Matrix (Float);
+   package MX64 is new Ricemath_Algebras.Matrix (Long_Float);
+   generic
+      type Real is digits <>;
+      with package EL is new Ricemath_Algebras.Exp_Log (Real);
+      with package MX is new Ricemath_Algebras.Matrix (Real);
+   procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is separate;
+   procedure Exp_Matrix32 is new Exp_Matrix_Tests (Float, EL32, MX32);
+   procedure Exp_Matrix64 is new Exp_Matrix_Tests (Long_Float, EL64, MX64);
 
    function Cargo_Version return String;
 
@@ -154,6 +170,8 @@ package body Algebras_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Exp_Matrix32'Access, "exp and matrix f32");
+      Register_Routine (T, Exp_Matrix64'Access, "exp and matrix f64");
       Register_Routine (T, Dual_Tests'Access, "dual fixtures and properties");
       Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
