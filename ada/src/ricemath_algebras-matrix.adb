@@ -1,9 +1,7 @@
 with Interfaces;
-with Ricemath_Algebras.Real_Types;
 
 package body Ricemath_Algebras.Matrix is
    use type C.Element;
-   package F is new Ricemath_Algebras.Real_Types (Real);
    Name_A   : aliased constant String := "a";
    Name_B   : aliased constant String := "b";
    Name_U   : aliased constant String := "u";
@@ -49,11 +47,8 @@ package body Ricemath_Algebras.Matrix is
               (if Left
                then C.Sign (Sg, I, J)
                else C.Sign (Sig => Sg, I => J, J => I));
+            --  A is finite and S is -1, 0 or 1, so this product fits.
             V := A (A'First + I) * Real (S);
-            if not F.Is_Finite (V) then
-               E := Overflow;
-               return;
-            end if;
             O (O'First + K * N + J) := V;
          end loop;
       end loop;

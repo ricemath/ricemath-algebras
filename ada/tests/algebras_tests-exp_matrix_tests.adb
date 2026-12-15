@@ -35,8 +35,14 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    end Sig_Of;
    type Unary is
      access procedure (S : Signature; A : Vec; O : in out Vec; E : out Error);
-   type Op is (Exp, Ln);
-   Calls  : constant array (Op) of Unary := [EL.Exp'Access, EL.Ln'Access];
+   type Op is (Exp, Ln, Sin, Cos, Sinh, Cosh);
+   Calls  : constant array (Op) of Unary :=
+     [EL.Exp'Access,
+      EL.Ln'Access,
+      EL.Sin'Access,
+      EL.Cos'Access,
+      EL.Sinh'Access,
+      EL.Cosh'Access];
    type Integer_Array is array (Positive range <>) of Integer;
    function Number (S : String; I : Positive := 1) return Long_Float
    is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
@@ -154,6 +160,10 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             in "exp"
              | "ln"
              | "powf"
+             | "sin"
+             | "cos"
+             | "sinh"
+             | "cosh"
              | "left_mul_matrix"
              | "right_mul_matrix"
              | "cross7"
@@ -254,6 +264,7 @@ begin
    Rows
      ("tests/fixtures/values" & Suffix,
       (if Real'Digits = Float'Digits then 253 else 256));
+   Rows ("tests/data/element_trig" & Suffix, 37);
    Rows ("tests/data/zero_divisors.tsv", 28);
    Rows ("tests/fixtures/exact.tsv", 46);
    Properties;

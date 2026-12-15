@@ -26,4 +26,16 @@ package Ricemath_Algebras.Exp_Log with SPARK_Mode => Off is
       P  : Real;
       O  : in out Element;
       E  : out Error);
+   --  sin(r+v)=sin(r)C+cos(r)S*v; common units and errors above.
+   procedure Sin
+     (Sg : Signature; A : Element; O : in out Element; E : out Error);
+   --  cos(r+v)=cos(r)C-sin(r)S*v; common units and errors above.
+   procedure Cos
+     (Sg : Signature; A : Element; O : in out Element; E : out Error);
+   --  sinh(r+v)=sinh(r)C+cosh(r)S*v; common units and errors above.
+   procedure Sinh
+     (Sg : Signature; A : Element; O : in out Element; E : out Error);
+   --  cosh(r+v)=cosh(r)C+sinh(r)S*v; common units and errors above.
+   procedure Cosh
+     (Sg : Signature; A : Element; O : in out Element; E : out Error);
 end Ricemath_Algebras.Exp_Log;

@@ -17,6 +17,7 @@ package body Ricemath_Algebras.Exp_Log is
    Null_Text : aliased constant String :=
      "a null vector requires a positive real part";
    Ln2_C64   : constant Long_Float := 0.69314718055994530942;
+   type Code is (Ex, Lo, Si, Co, Sh, Ch);
    function Checked (X : Real) return Real
    is (if F.Is_Finite (X) then X else raise Failed);
    function Add (X, Y : Real) return Real
@@ -70,6 +71,34 @@ package body Ricemath_Algebras.Exp_Log is
       end loop;
       return Sums (1) > Sums (-1);
    end Positive;
+   procedure Factors
+     (Sg : Signature; A : Element; Hyper : Boolean; First, Second : out Real);
+   procedure Factors
+     (Sg : Signature; A : Element; Hyper : Boolean; First, Second : out Real)
+   is
+      V     : constant Real := Max_Abs (A (A'First + 1 .. A'Last));
+      Q, T  : Real;
+      Power : Integer;
+   begin
+      First := 1.0;
+      Second := 1.0;
+      if V = 0.0 then
+         return;
+      end if;
+      Power := F.Exponent (V);
+      Q := Vector_Q (Sg, A, Power);
+      if Q = 0.0 then
+         return;
+      end if;
+      T := Checked (F.Scale2 (Checked (M.Sqrt (abs Q)), Power));
+      if (Q > 0.0) = Hyper then
+         First := Checked (M.Cos (T));
+         Second := Quot (M.Sin (T), T);
+      else
+         First := Checked (M.Cosh (T));
+         Second := Quot (Checked (M.Sinh (T)), T);
+      end if;
+   end Factors;
    procedure Log_Parts
      (Sg            : Signature;
       A             : Element;
@@ -122,12 +151,21 @@ package body Ricemath_Algebras.Exp_Log is
       end if;
       First := Add (First, Shift);
    end Log_Parts;
-   procedure Exp
-     (Sg : Signature; A : Element; O : in out Element; E : out Error)
+   procedure Apply
+     (Op : Code;
+      Sg : Signature;
+      A  : Element;
+      O  : in out Element;
+      E  : out Error);
+   procedure Apply
+     (Op : Code;
+      Sg : Signature;
+      A  : Element;
+      O  : in out Element;
+      E  : out Error)
    is
-      V                        : Real;
-      Q, T, FC, FS, Derivative : Real := 1.0;
-      Power                    : Integer;
+      First, Derivative, FC, FS, SR, CR, X : Real;
+      Power                                : Integer := 0;
    begin
       E := C.Check (Sg, Name_A'Access, A);
       if E.Kind = No_Error then
@@ -136,52 +174,76 @@ package body Ricemath_Algebras.Exp_Log is
       if E.Kind /= No_Error then
          return;
       end if;
-      V := Max_Abs (A (A'First + 1 .. A'Last));
-      if V /= 0.0 then
-         Power := F.Exponent (V);
-         Q := Vector_Q (Sg, A, Power);
-         if Q /= 0.0 then
-            T := Checked (F.Scale2 (Checked (M.Sqrt (abs Q)), Power));
-            FC := Checked ((if Q > 0.0 then M.Cos (T) else M.Cosh (T)));
-            FS :=
-              Quot (Checked ((if Q > 0.0 then M.Sin (T) else M.Sinh (T))), T);
+      if Op = Lo then
+         Log_Parts (Sg, A, First, FS, Power, E);
+         if E.Kind /= No_Error then
+            return;
          end if;
-      end if;
-      Derivative := Checked (M.Exp (A (A'First)));
-      O (O'First) := Mul (Derivative, FC);
-      for I in 1 .. A'Length - 1 loop
-         O (O'First + I) := Mul (Derivative, Mul (FS, A (A'First + I)));
-      end loop;
-   exception
-      when Failed | Constraint_Error | Ada.Numerics.Argument_Error =>
-         E := Overflow;
-   end Exp;
-   procedure Ln
-     (Sg : Signature; A : Element; O : in out Element; E : out Error)
-   is
-      First, FS : Real;
-      Power     : Integer;
-   begin
-      E := C.Check (Sg, Name_A'Access, A);
-      if E.Kind = No_Error then
-         E := Check_Out (Sg, O);
-      end if;
-      if E.Kind /= No_Error then
-         return;
-      end if;
-      Log_Parts (Sg, A, First, FS, Power, E);
-      if E.Kind /= No_Error then
-         return;
+         Derivative := 1.0;
+      elsif Op = Ex then
+         Factors (Sg, A, True, FC, FS);
+         Derivative := Checked (M.Exp (A (A'First)));
+         First := Mul (Derivative, FC);
+      else
+         if Op in Sh | Ch then
+            SR := Checked (M.Sinh (A (A'First)));
+            CR := Checked (M.Cosh (A (A'First)));
+         else
+            SR := Checked (M.Sin (A (A'First)));
+            CR := Checked (M.Cos (A (A'First)));
+         end if;
+         First := (if Op in Si | Sh then SR else CR);
+         Derivative :=
+           (if Op in Si | Sh then CR elsif Op = Co then Checked (-SR) else SR);
+         Factors (Sg, A, Op in Sh | Ch, FC, FS);
+         First := Mul (First, FC);
       end if;
       O (O'First) := First;
       for I in 1 .. A'Length - 1 loop
-         O (O'First + I) :=
-           Mul (FS, Checked (F.Scale2 (A (A'First + I), -Power)));
+         X := A (A'First + I);
+         if Op = Lo then
+            X := Checked (F.Scale2 (X, -Power));
+         end if;
+         X := Mul (FS, X);
+         if Op /= Lo then
+            X := Mul (Derivative, X);
+         end if;
+         O (O'First + I) := X;
       end loop;
    exception
       when Failed | Constraint_Error | Ada.Numerics.Argument_Error =>
          E := Overflow;
+   end Apply;
+   procedure Exp
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Apply (Ex, Sg, A, O, E);
+   end Exp;
+   procedure Ln
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Apply (Lo, Sg, A, O, E);
    end Ln;
+   procedure Sin
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Apply (Si, Sg, A, O, E);
+   end Sin;
+   procedure Cos
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Apply (Co, Sg, A, O, E);
+   end Cos;
+   procedure Sinh
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Apply (Sh, Sg, A, O, E);
+   end Sinh;
+   procedure Cosh
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
+   begin
+      Apply (Ch, Sg, A, O, E);
+   end Cosh;
    procedure Powf
      (Sg : Signature; A : Element; P : Real; O : in out Element; E : out Error)
    is
