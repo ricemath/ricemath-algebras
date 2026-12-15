@@ -1,0 +1,6 @@
+Ada part 7: properties, split_complex, split_quaternion units and fixture replay test
+
+Builds with warnings as errors. gnatformat --check lists six files as not formatted;
+gnatformat could not be run here (approval needed). The Ada tests were not run.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
