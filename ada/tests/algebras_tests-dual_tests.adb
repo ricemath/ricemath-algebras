@@ -127,7 +127,6 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Samples    : constant array (1 .. 5) of Pair :=
         [[0.5, 0.25], [1.0, -0.5], [2.0, 1.5], [0.25, 3.0], [4.0, -1.0]];
       SS, CC, CH : Pair;
-      Inf        : constant Real := Real (Fixture.Parse_Float ("inf"));
    begin
       Rows ("tests/fixtures/values" & Suffix, False);
       Rows ("tests/data/dual_inverse" & Suffix, True);

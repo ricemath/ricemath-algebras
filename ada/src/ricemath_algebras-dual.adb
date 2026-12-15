@@ -58,6 +58,39 @@ package body Ricemath_Algebras.Dual is
       when Constraint_Error =>
          return 0.0;
    end Sech;
+   function Elementary (Op : Operation; A, P : Real) return Real
+   is (case Op is
+         when Si => M.Sin (A),
+         when Co => M.Cos (A),
+         when Ta => M.Tan (A),
+         when Sh => M.Sinh (A),
+         when Ch => M.Cosh (A),
+         when Th => M.Tanh (A),
+         when Ar => M.Arctan (A),
+         when Sq => M.Sqrt (A),
+         when Pw => M."**" (A, P),
+         when As => M.Arcsin (A),
+         when Ac => M.Arccos (A),
+         when Ah => M.Arcsinh (A),
+         when Av => 0.0,
+         when Ap => M.Arctanh (A),
+         when Em => Expm1 (A),
+         when Lp => Log1p (A));
+   function Slope (Op : Operation; A, B, P, V, S : Real) return Real
+   is (case Op is
+         when Si     => Mul (B, M.Cos (A)),
+         when Co     => Checked (-Mul (B, M.Sin (A))),
+         when Ta     => Mul (B, Add (1.0, Mul (V, V))),
+         when Sh     => Mul (B, Checked (M.Cosh (A))),
+         when Ch     => Mul (B, Checked (M.Sinh (A))),
+         when Th     => Mul (B, Mul (S, S)),
+         when Sq     => Quot (B, Mul (2.0, V)),
+         when Pw     => Mul (B, Mul (P, Quot (V, A))),
+         when As     => Quot (B, S),
+         when Ac     => Checked (-Quot (B, S)),
+         when Ap     => Quot (Quot (B, Add (1.0, abs A)), Sub (1.0, abs A)),
+         when Em     => Mul (B, Checked (M.Exp (A))),
+         when others => Quot (B, Add (1.0, A)));
    function Evaluate (Op : Operation; A, B, P : Real) return Pair is
       V, D, S, T, R : Real;
    begin
@@ -69,24 +102,7 @@ package body Ricemath_Algebras.Dual is
       then
          raise Domain_Failure;
       end if;
-      V :=
-        (case Op is
-           when Si => Checked (M.Sin (A)),
-           when Co => Checked (M.Cos (A)),
-           when Ta => Checked (M.Tan (A)),
-           when Sh => Checked (M.Sinh (A)),
-           when Ch => Checked (M.Cosh (A)),
-           when Th => Checked (M.Tanh (A)),
-           when Ar => Checked (M.Arctan (A)),
-           when Sq => Checked (M.Sqrt (A)),
-           when Pw => Checked (M."**" (A, P)),
-           when As => Checked (M.Arcsin (A)),
-           when Ac => Checked (M.Arccos (A)),
-           when Ah => Checked (M.Arcsinh (A)),
-           when Av => Checked (0.0),
-           when Ap => Checked (M.Arctanh (A)),
-           when Em => Checked (Expm1 (A)),
-           when Lp => Checked (Log1p (A)));
+      V := Checked (Elementary (Op, A, P));
       case Op is
          when Ar     =>
             S := (if T <= 1.0 then A else Quot (1.0, A));
@@ -117,21 +133,7 @@ package body Ricemath_Algebras.Dual is
                elsif Op = Th
                then Sech (A)
                else 1.0);
-            D :=
-              (case Op is
-                 when Si     => Mul (B, M.Cos (A)),
-                 when Co     => Checked (-Mul (B, M.Sin (A))),
-                 when Ta     => Mul (B, Add (1.0, Mul (V, V))),
-                 when Sh     => Mul (B, Checked (M.Cosh (A))),
-                 when Ch     => Mul (B, Checked (M.Sinh (A))),
-                 when Th     => Mul (B, Mul (S, S)),
-                 when Sq     => Quot (B, Mul (2.0, V)),
-                 when Pw     => Mul (B, Mul (P, Quot (V, A))),
-                 when As     => Quot (B, S),
-                 when Ac     => Checked (-Quot (B, S)),
-                 when Ap     => Quot (Quot (B, Add (1.0, T)), Sub (1.0, T)),
-                 when Em     => Mul (B, Checked (M.Exp (A))),
-                 when others => Quot (B, Add (1.0, A)));
+            D := Slope (Op, A, B, P, V, S);
       end case;
       return [V, D];
    end Evaluate;
