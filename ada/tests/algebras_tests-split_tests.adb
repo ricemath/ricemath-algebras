@@ -45,7 +45,6 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    procedure Run;
    procedure Run is
       package R is new Replay (Real);
-      use SC, SQ;
       function Num (S : String; I : Positive) return Long_Float
       is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
       function Int (S : String; I : Positive) return Long_Long_Integer
@@ -243,8 +242,8 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
            .Err.Name.all = "rho",
          "rho before phi");
    end Run;
-   procedure Run32 is new Run (Float);
-   procedure Run64 is new Run (Long_Float);
+   procedure Run32 is new Run (Float, SC32, SQ32);
+   procedure Run64 is new Run (Long_Float, SC64, SQ64);
 begin
    Run32;
    Run64;
