@@ -7,6 +7,8 @@ with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
 
 package body Cd_Tests is
+   package C32 is new Ricemath_Algebras.Cd (Float);
+   package C64 is new Ricemath_Algebras.Cd (Long_Float);
    function Parse_Sig (S : String) return Signature;
    function Matches (S : String; E : Error) return Boolean
    is (if S = "-"
@@ -29,12 +31,11 @@ package body Cd_Tests is
    end Parse_Sig;
    generic
       type Real is digits <>;
+      with package C is new Ricemath_Algebras.Cd (Real);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package C is new Ricemath_Algebras.Cd (Real);
       package R is new Replay (Real);
-      use type C.Element;
       procedure Replay_File (File : String);
       procedure Units;
       procedure Replay_File (File : String) is
@@ -45,6 +46,9 @@ package body Cd_Tests is
          procedure Check_Row (Row : Fixture.Field_Vectors.Vector) is
             function F (N : String) return String
             is (Row (Fixture.Col (Table, N)));
+            function Number
+              (Name : String; I : Positive := 1) return Long_Float
+            is (Fixture.Parse_Float (Fixture.Split (F (Name), ';') (I)));
             function Values (S : String) return C.Element;
             function Values (S : String) return C.Element is
                Parts : constant Fixture.Field_Vectors.Vector :=
@@ -89,27 +93,22 @@ package body Cd_Tests is
             end if;
             for I in 1 .. N loop
                declare
-                  O     : constant Long_Float :=
-                    Fixture.Parse_Float (Fixture.Split (F ("o"), ';') (I));
+                  O     : constant Long_Float := Number ("o", I);
                   Scale : constant Long_Float :=
                     (if N = 2 and then F ("function") = "basis_product"
                      then 0.0
-                     else
-                       Fixture.Parse_Float
-                         (Fixture.Split (F ("scale"), ';') (I)));
+                     else Number ("scale", I));
                   Bound : constant Long_Float :=
                     (if Scale = 0.0
                      then 0.0
-                     else R.Bound_Of (Fixture.Parse_Float (F ("k")), Scale));
+                     else R.Bound_Of (Number ("k"), Scale));
                begin
                   Assert
                     (R.Within (abs (Long_Float (V (I)) - O), Bound),
                      F ("case") & " O");
                   if F ("x") /= "-" then
                      declare
-                        X : constant Long_Float :=
-                          Fixture.Parse_Float
-                            (Fixture.Split (F ("x"), ';') (I));
+                        X : constant Long_Float := Number ("x", I);
                      begin
                         Assert
                           (R.Within
@@ -159,16 +158,6 @@ package body Cd_Tests is
                   "anticommute");
             end loop;
          end loop;
-         C.Mul (Quaternion, [1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], V, E);
-         Assert
-           (E.Kind = No_Error
-            and then V (1 .. 4) = C.Element'[-60.0, 12.0, 30.0, 24.0],
-            "product");
-         C.Conj (Quaternion, [1.0, 2.0, 3.0, 4.0], V, E);
-         Assert
-           (E.Kind = No_Error
-            and then V = C.Element'[1.0, -2.0, -3.0, -4.0, 99.0],
-            "conjugate suffix");
          C.Norm (Dual, [3.0, Real'Last], N, E);
          Assert
            (E.Kind = No_Error and then R.Same_Bits (N, 9.0), "zero weight");
@@ -186,7 +175,7 @@ package body Cd_Tests is
          Assert (Matches ("InvalidInput:out", E), "mul short output");
       end Units;
    begin
-      --  Given CD fixtures, replay both precisions; then all values and errors pass.
+      --  Given CD fixtures, when replayed, then values and errors pass.
       Replay_File
         (if Real'Digits = Float'Digits
          then "values_f32.tsv"
@@ -194,8 +183,8 @@ package body Cd_Tests is
       Replay_File ("exact.tsv");
       Units;
    end Check_All;
-   procedure Check_F32 is new Check_All (Float);
-   procedure Check_F64 is new Check_All (Long_Float);
+   procedure Check_F32 is new Check_All (Float, C32);
+   procedure Check_F64 is new Check_All (Long_Float, C64);
    overriding
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;

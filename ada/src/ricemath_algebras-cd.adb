@@ -66,16 +66,8 @@ package body Ricemath_Algebras.Cd is
       end loop;
       return S;
    end Sign;
-   function Weight (Sig : Signature; I : Natural) return Integer is
-      W : Integer := 1;
-   begin
-      for K in 1 .. Sig.Levels loop
-         if (I / 2**(K - 1)) mod 2 = 1 then
-            W := W * (-Sig.Gammas (K));
-         end if;
-      end loop;
-      return W;
-   end Weight;
+   function Weight (Sig : Signature; I : Natural) return Integer
+   is (if I = 0 then 1 else -Sign (Sig, I, I));
    procedure Basis_Product
      (Sig : Signature;
       I   : Integer;
