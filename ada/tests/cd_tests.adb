@@ -1,8 +1,6 @@
 with Ada.Strings.Fixed;
 with AUnit.Assertions;             use AUnit.Assertions;
-with Fixture;
 with Replay;
-with Ricemath_Algebras.Cd;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
 
