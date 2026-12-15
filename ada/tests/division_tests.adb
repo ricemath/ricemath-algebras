@@ -40,6 +40,10 @@ package body Division_Tests is
       subtype Element is D.Element;
       type Operation is (Inv, Right_Q, Left_Q, Comm, Assoc, ML, MR, MM);
       type Counts is array (Operation) of Natural;
+      Input_Names : constant String := "abcxyz";
+      function Bad_Name (Op : Operation; I : Positive) return String
+      is ("InvalidInput:"
+          & Input_Names (I + (if Op in ML .. MM then 3 else 0)));
       function Op_Name (Op : Operation) return String
       is (case Op is
             when Inv     => "inverse",
@@ -50,6 +54,23 @@ package body Division_Tests is
             when ML      => "moufang_left",
             when MR      => "moufang_right",
             when MM      => "moufang_middle");
+      procedure Call
+        (Op      : Operation;
+         Sig     : Signature;
+         A, B, C : Element;
+         V       : in out Element;
+         E       : out Error);
+      procedure Check_Row
+        (Table        : Fixture.Table;
+         Row          : Fixture.Field_Vectors.Vector;
+         Op           : Operation;
+         Exact        : Boolean;
+         Seen, Errors : in out Counts);
+      procedure Replay_File (Path : String; Exact : Boolean);
+      procedure Identities;
+      procedure Brackets;
+      procedure Checks;
+      procedure Nonfinite_Checks;
       procedure Call
         (Op      : Operation;
          Sig     : Signature;
@@ -304,32 +325,14 @@ package body Division_Tests is
          --  Given bad arguments, when called, then checks follow input order.
          for Op in Operation loop
             Call (Op, S, Empty, Empty, Empty, V (1 .. 0), E);
-            Assert
-              (Matches
-                 ((if Op in ML .. MM
-                   then "InvalidInput:x"
-                   else "InvalidInput:a"),
-                  E),
-               "first argument");
+            Assert (Matches (Bad_Name (Op, 1), E), "first argument");
             if Op /= Inv then
                Call (Op, S, One, Empty, Empty, V (1 .. 0), E);
-               Assert
-                 (Matches
-                    ((if Op in ML .. MM
-                      then "InvalidInput:y"
-                      else "InvalidInput:b"),
-                     E),
-                  "second argument");
+               Assert (Matches (Bad_Name (Op, 2), E), "second argument");
             end if;
             if Op in Assoc .. MM then
                Call (Op, S, One, One, Empty, V (1 .. 0), E);
-               Assert
-                 (Matches
-                    ((if Op in ML .. MM
-                      then "InvalidInput:z"
-                      else "InvalidInput:c"),
-                     E),
-                  "third argument");
+               Assert (Matches (Bad_Name (Op, 3), E), "third argument");
             end if;
             Call (Op, S, One, One, One, V (1 .. 0), E);
             Assert (Matches ("InvalidInput:out", E), "short output");
@@ -370,35 +373,17 @@ package body Division_Tests is
          --  invalid input wins and has the Rust finite-coefficient reason.
          for Op in Operation loop
             Call (Op, S, Bad, Bad, Bad, V, E);
-            Assert
-              (Matches
-                 ((if Op in ML .. MM
-                   then "InvalidInput:x"
-                   else "InvalidInput:a"),
-                  E),
-               "NaN first");
+            Assert (Matches (Bad_Name (Op, 1), E), "NaN first");
             Assert
               (E.Reason.all = "a coefficient is NaN or infinite",
                "finite reason");
             if Op /= Inv then
                Call (Op, S, One, Bad, Bad, V, E);
-               Assert
-                 (Matches
-                    ((if Op in ML .. MM
-                      then "InvalidInput:y"
-                      else "InvalidInput:b"),
-                     E),
-                  "NaN second");
+               Assert (Matches (Bad_Name (Op, 2), E), "NaN second");
             end if;
             if Op in Assoc .. MM then
                Call (Op, S, One, One, Bad, V, E);
-               Assert
-                 (Matches
-                    ((if Op in ML .. MM
-                      then "InvalidInput:z"
-                      else "InvalidInput:c"),
-                     E),
-                  "NaN third");
+               Assert (Matches (Bad_Name (Op, 3), E), "NaN third");
             end if;
          end loop;
       end Nonfinite_Checks;
