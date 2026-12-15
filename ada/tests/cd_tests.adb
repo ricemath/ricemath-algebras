@@ -133,20 +133,20 @@ package body Cd_Tests is
             File & " row count");
       end Replay_File;
       procedure Units is
+         O : Signature renames Octonion;
          E : Error;
          V : C.Element (1 .. 5) := [others => 99.0];
          N : Real;
       begin
          for I in 1 .. 7 loop
             Assert
-              (C.Sign (Octonion, I, I) = -1
-               and then C.Sign (Octonion, 0, I) = 1
-               and then C.Sign (Octonion, I, 0) = 1,
+              (C.Sign (O, I, I) = -1
+               and then C.Sign (O, 0, I) = 1
+               and then C.Sign (O, I, 0) = 1,
                "unit");
             for J in 1 .. 7 loop
                Assert
-                 (I = J
-                  or else C.Sign (Octonion, I, J) = -C.Sign (Octonion, J, I),
+                 (I = J or else C.Sign (O, I, J) = -C.Sign (O, J, I),
                   "anticommute");
             end loop;
          end loop;
