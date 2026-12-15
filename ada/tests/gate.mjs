@@ -66,3 +66,30 @@ test('Given the project gate, when read, then it runs Ada behavior tests and che
   assert.match(gate, /node --test ada\/tests\/gate\.mjs\nsource ada\/gate\.sh/);
   assert.ok(gate.indexOf('source ada/gate.sh') > gate.indexOf('Go: the module alone'));
 });
+
+test('Given the Ada page, when public declarations are read, then each has a call, units, errors and example', () => {
+  const page = readFileSync(join(root, 'docs/ada.md'), 'utf8');
+  const specs = spawnSync('rg', ['--files', 'ada/src', '-g', '*.ads'], { cwd: root, encoding: 'utf8', timeout: 1000 });
+  assert.equal(specs.status, 0, specs.stderr);
+  for (const file of specs.stdout.trim().split('\n')) {
+    const source = readFileSync(join(root, file), 'utf8');
+    for (const [, name] of source.matchAll(/^\s*(?:function|procedure) (\w+)/gm)) {
+      const section = page.split(new RegExp(`^### ${name}\\s*$`, 'mi'))[1]?.split(/^### /m)[0];
+      assert.ok(section, `${file}: missing section ${name}`);
+      for (const label of ['Call', 'Units', 'Errors', 'Example']) assert.ok(section.includes(`**${label}:**`), `${name}: missing ${label}`);
+    }
+  }
+});
+
+test('Given the Alire manifest, when read, then all index fields have the owner values', () => {
+  const manifest = readFileSync(join(root, 'ada/alire.toml'), 'utf8');
+  const field = (key) => manifest.match(new RegExp(`^${key} = (.+)$`, 'm'))?.[1];
+  assert.ok(JSON.parse(field('description')).length <= 72);
+  for (const [key, value] of Object.entries({
+    authors: ['Kevin J. Rice'], maintainers: ['Kevin J. Rice <info@ricemath.com>'],
+    'maintainers-logins': ['justanyone'], licenses: 'MIT OR Apache-2.0',
+    website: 'https://ricemath.com/algebras',
+  })) assert.deepEqual(JSON.parse(field(key)), value, key);
+  assert.ok(JSON.parse(field('tags')).length > 0);
+  assert.match(manifest, /long-description = '''[\s\S]*https:\/\/ricemath.com\/algebras[\s\S]*'''/);
+});
