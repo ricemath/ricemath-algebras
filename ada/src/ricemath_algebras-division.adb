@@ -2,12 +2,8 @@ with Ricemath_Algebras.Real_Types;
 
 package body Ricemath_Algebras.Division is
    package RT is new Ricemath_Algebras.Real_Types (Real);
-   Name_A      : aliased constant String := "a";
-   Name_B      : aliased constant String := "b";
-   Name_C      : aliased constant String := "c";
-   Name_X      : aliased constant String := "x";
-   Name_Y      : aliased constant String := "y";
-   Name_Z      : aliased constant String := "z";
+   type Name_List is array (0 .. 5) of aliased String (1 .. 1);
+   Names       : constant Name_List := ["a", "b", "c", "x", "y", "z"];
    Zero_Reason : aliased constant String := "the element is 0";
    Norm_Reason : aliased constant String := "the norm is 0";
    function Check (Sig : Signature; Name : Text; A : Element) return Error;
@@ -47,7 +43,7 @@ package body Ricemath_Algebras.Division is
       Power : Integer;
       Y     : Element (0 .. Dim (Sig) - 1);
    begin
-      E := Check (Sig, Name_A'Access, A);
+      E := Check (Sig, Names (0)'Access, A);
       if E.Kind = No_Error then
          E := Check_Out (Sig, O);
       end if;
@@ -78,11 +74,7 @@ package body Ricemath_Algebras.Division is
             Q     : constant Real := V / N;
             Value : Real;
          begin
-            if not RT.Is_Finite (Q) then
-               E := Overflow;
-               return;
-            end if;
-            Value := RT.Scale2 (Q, Power);
+            Value := (if RT.Is_Finite (Q) then RT.Scale2 (Q, Power) else Q);
             if not RT.Is_Finite (Value) then
                E := Overflow;
                return;
@@ -100,9 +92,9 @@ package body Ricemath_Algebras.Division is
    is
       Inv : Element (0 .. Dim (Sig) - 1);
    begin
-      E := Check (Sig, Name_A'Access, A);
+      E := Check (Sig, Names (0)'Access, A);
       if E.Kind = No_Error then
-         E := Check (Sig, Name_B'Access, B);
+         E := Check (Sig, Names (1)'Access, B);
       end if;
       if E.Kind = No_Error then
          E := Check_Out (Sig, O);
@@ -112,11 +104,8 @@ package body Ricemath_Algebras.Division is
       end if;
       Inverse (Sig, B, Inv, E);
       if E.Kind = No_Error then
-         if Left then
-            C.Mul (Sig, Inv, A, O, E);
-         else
-            C.Mul (Sig, A, Inv, O, E);
-         end if;
+         C.Mul
+           (Sig, (if Left then Inv else A), (if Left then A else Inv), O, E);
       end if;
    end Quotient;
    procedure Div_Right
@@ -157,21 +146,13 @@ package body Ricemath_Algebras.Division is
          E :=
            Check
              (Sig,
-              (case I is
-                 when 0      =>
-                   (if Op in ML .. MM then Name_X'Access else Name_A'Access),
-                 when 1      =>
-                   (if Op in ML .. MM then Name_Y'Access else Name_B'Access),
-                 when others =>
-                   (if Op in ML .. MM then Name_Z'Access else Name_C'Access)),
+              Names (I + (if Op in ML .. MM then 3 else 0))'Access,
               (if I = 0 then A elsif I = 1 then B else Third));
          if E.Kind /= No_Error then
             return;
          end if;
       end loop;
-      if E.Kind = No_Error then
-         E := Check_Out (Sig, O);
-      end if;
+      E := Check_Out (Sig, O);
       if E.Kind /= No_Error then
          return;
       end if;

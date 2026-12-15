@@ -13,19 +13,16 @@ is
    package C is new Ricemath_Algebras.Cd (Real);
    subtype Element is C.Element;
    --  a*/N(a), with power-of-two scaling; reciprocal coefficient units.
-   --  Invalid_Input: a,out in order. No_Value: zero element/norm, overflow.
+   --  Errors: invalid a,out; zero element/norm; nonfinite arithmetic.
    procedure Inverse
      (Sig : Signature; A : Element; O : in out Element; E : out Error);
-   --  a inverse(b); ratio units. Invalid_Input: a,b,out in order.
-   --  No_Value: failed inverse or nonfinite product or sum.
+   --  a inverse(b); ratio units. Errors: invalid a,b,out; inverse/arithmetic.
    procedure Div_Right
      (Sig : Signature; A, B : Element; O : in out Element; E : out Error);
-   --  inverse(b) a; ratio units. Invalid_Input: a,b,out in order.
-   --  No_Value: failed inverse or nonfinite product or sum.
+   --  inverse(b) a; ratio units. Errors: invalid a,b,out; inverse/arithmetic.
    procedure Div_Left
      (Sig : Signature; A, B : Element; O : in out Element; E : out Error);
-   --  a b - b a; squared coefficient units. Invalid_Input: a,b,out.
-   --  No_Value: nonfinite product, sum or difference.
+   --  a b - b a; squared units. Errors: invalid a,b,out; nonfinite arithmetic.
    procedure Commutator
      (Sig : Signature; A, B : Element; O : in out Element; E : out Error);
    --  (a b) c - a (b c); cubed coefficient units.
