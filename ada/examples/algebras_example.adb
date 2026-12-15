@@ -1,16 +1,11 @@
 with Ada.Text_IO;                  use Ada.Text_IO;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
-with Ricemath_Algebras.Division;
-with Ricemath_Algebras.Dual;
-with Ricemath_Algebras.Exp_Log;
+with Example_Types;                use Example_Types;
 with Ricemath_Algebras.Properties;
 
 procedure Algebras_Example with SPARK_Mode => Off is
    --  The example uses float arithmetic and text output.
-   package D is new Ricemath_Algebras.Division (Long_Float);
-   package U is new Ricemath_Algebras.Dual (Long_Float);
-   package L is new Ricemath_Algebras.Exp_Log (Long_Float);
    O : D.Element (0 .. 3) := [others => 0.0];
    V : L.Element (0 .. 1) := [others => 0.0];
    E : Error;
