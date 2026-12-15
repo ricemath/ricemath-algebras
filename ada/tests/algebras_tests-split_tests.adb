@@ -33,10 +33,17 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    function Err_Ok (Want : String; E : Error) return Boolean
    is (if Want = "NoValue"
        then E.Kind = No_Value
-       else E.Kind = Invalid_Input
-            and then Want = "InvalidInput:" & E.Name.all);
+       else
+         E.Kind = Invalid_Input and then Want = "InvalidInput:" & E.Name.all);
    function Starts (S, Prefix : String) return Boolean
    is (Ada.Strings.Fixed.Index (S, Prefix) = 1);
+
+   generic
+      type Real is digits <>;
+      with package SC is new Ricemath_Algebras.Split_Complex (Real);
+      with package SQ is new Ricemath_Algebras.Split_Quaternion (Real);
+   procedure Regression;
+   procedure Regression is separate;
 
    generic
       type Real is digits <>;
@@ -86,9 +93,9 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                GotK := SQ.Kind (Q);
             else
                GotQ :=
-              (if Name = "split_quaternion_to_matrix"
-               then SQ.To_Matrix (Q)
-               else SQ.From_Matrix (Q));
+                 (if Name = "split_quaternion_to_matrix"
+                  then SQ.To_Matrix (Q)
+                  else SQ.From_Matrix (Q));
             end if;
          end if;
          if Name = "split_quaternion_kind" then
@@ -99,8 +106,8 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Item (1 .. 2) := [Got.Item (1), Got.Item (2)];
          else
             Err := GotQ.Err;
-            Item := [GotQ.Item (1), GotQ.Item (2), GotQ.Item (3),
-                     GotQ.Item (4)];
+            Item :=
+              [GotQ.Item (1), GotQ.Item (2), GotQ.Item (3), GotQ.Item (4)];
          end if;
          if Row (5) /= "-" then
             Assert (Err_Ok (Row (5), Err), Name & ":" & Row (2) & " error");
@@ -109,7 +116,9 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             for I in 1 .. N loop
                Assert
                  (R.Accepts
-                    (Item (I), Num (Row (6), I), Num (Row (8), 1),
+                    (Item (I),
+                     Num (Row (6), I),
+                     Num (Row (8), 1),
                      Num (Row (7), I)),
                   Name & ":" & Row (2) & I'Image);
             end loop;
@@ -136,9 +145,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                   elsif Name = "is_flexible"
                   then P.Is_Flexible (Sg)
                   else P.Is_Composition (Sg));
-               Assert
-                 ((if V then "1" else "0") = Want,
-                  Name & ":" & Row (2));
+               Assert ((if V then "1" else "0") = Want, Name & ":" & Row (2));
             end;
          elsif Name = "to_null_basis" then
             declare
@@ -158,7 +165,9 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             declare
                Y : constant SQ.Int_Result :=
                  SQ.To_Matrix
-                   ([Int (Row (4), 1), Int (Row (4), 2), Int (Row (4), 3),
+                   ([Int (Row (4), 1),
+                     Int (Row (4), 2),
+                     Int (Row (4), 3),
                      Int (Row (4), 4)]);
             begin
                if Row (5) /= "-" then
@@ -174,7 +183,9 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                Y : constant SQ.Kind_Result :=
                  SQ.Kind
                    (SQ.Int_Quad'
-                      [Int (Row (4), 1), Int (Row (4), 2), Int (Row (4), 3),
+                      [Int (Row (4), 1),
+                       Int (Row (4), 2),
+                       Int (Row (4), 3),
                        Int (Row (4), 4)]);
             begin
                if Row (5) /= "-" then
@@ -198,21 +209,26 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                if Starts (Name, "is_") and then Is_Exact then
                   Exact (Row);
                   Seen := Seen + 1;
-               elsif Name in "to_null_basis" | "split_quaternion_to_matrix"
-                 | "split_quaternion_kind"
+               elsif Name
+                     in "to_null_basis"
+                      | "split_quaternion_to_matrix"
+                      | "split_quaternion_kind"
                then
                   if Is_Exact then
                      Exact (Row);
                      Seen := Seen + 1;
                   else
                      Floats
-                       (Row, (if Name = "to_null_basis" then 2
-                              elsif Name = "split_quaternion_kind" then 1
-                              else 4));
+                       (Row,
+                        (if Name = "to_null_basis"
+                         then 2
+                         elsif Name = "split_quaternion_kind"
+                         then 1
+                         else 4));
                      Seen := Seen + 1;
                   end if;
-               elsif Name in "split_polar" | "split_from_polar"
-                 | "from_null_basis"
+               elsif Name
+                     in "split_polar" | "split_from_polar" | "from_null_basis"
                then
                   Floats (Row, 2);
                   Seen := Seen + 1;
@@ -235,10 +251,12 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Y := SC.Split_Polar ([4.0, 0.0]);
       Assert (R.Same_Bits (Y.Item (1), 4.0), "polar rho");
       Assert (R.Same_Bits (Y.Item (2), 0.0), "polar phi");
-      Assert (R.Same_Bits (SC.From_Null_Basis ([5.0, 1.0]).Item (1), 3.0),
-              "from null 0");
-      Assert (R.Same_Bits (SC.From_Null_Basis ([5.0, 1.0]).Item (2), 2.0),
-              "from null 1");
+      Assert
+        (R.Same_Bits (SC.From_Null_Basis ([5.0, 1.0]).Item (1), 3.0),
+         "from null 0");
+      Assert
+        (R.Same_Bits (SC.From_Null_Basis ([5.0, 1.0]).Item (2), 2.0),
+         "from null 1");
       Assert
         (SC.To_Null_Basis ([3, 2]).Item (1) = 5
          and then SC.To_Null_Basis ([3, 2]).Item (2) = 1,
@@ -250,14 +268,68 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Assert (SC.Split_Polar ([1.0, 1.0]).Err.Kind = No_Value, "null line");
       Assert
         (SC.Split_From_Polar (-1.0, Real (Fixture.Parse_Float ("nan")))
-           .Err.Name.all = "rho",
+           .Err
+           .Name.all
+         = "rho",
          "rho before phi");
    end Run;
+   procedure Regression32 is new Regression (Float, SC32, SQ32);
+   procedure Regression64 is new Regression (Long_Float, SC64, SQ64);
    procedure Run32 is new Run (Float, SC32, SQ32);
    procedure Run64 is new Run (Long_Float, SC64, SQ64);
+   procedure Structural_Properties;
+   procedure Structural_Properties is
+      Sg                                 : Signature;
+      Code                               : Natural;
+      Associative, Alternative, Flexible : Boolean;
+      type Signatures is array (Positive range <>) of Signature;
+      Named                              : constant Signatures :=
+        [Ricemath_Algebras.Signatures.Real,
+         Complex,
+         Dual,
+         Quaternion,
+         Octonion,
+         Split_Complex,
+         Split_Quaternion,
+         Split_Octonion];
+   begin
+      --  Given every signature through four levels, the implications hold.
+      for Levels in 0 .. 4 loop
+         for Index in 0 .. 3**Levels - 1 loop
+            Sg := ([others => 0], Levels);
+            Code := Index;
+            for I in 1 .. Levels loop
+               Sg.Gammas (I) := Integer (Code rem 3) - 1;
+               Code := Code / 3;
+            end loop;
+            Associative := P.Is_Associative (Sg);
+            Alternative := P.Is_Alternative (Sg);
+            Flexible := P.Is_Flexible (Sg);
+            Assert
+              (not Associative or else Alternative,
+               "associative implies alternative");
+            Assert
+              (not Alternative or else Flexible,
+               "alternative implies flexible");
+            Assert (Flexible, "every small signature is flexible");
+            if Levels >= 2 then
+               Assert (not P.Is_Commutative (Sg), "two levels do not commute");
+            end if;
+         end loop;
+      end loop;
+      for S of Named loop
+         Assert (P.Is_Composition (S), "named algebra composition");
+      end loop;
+      Sg := ([others => -1], 6);
+      Assert (P.Is_Flexible (Sg), "maximum standard algebra flexible");
+      Assert (not P.Is_Alternative (Sg), "maximum algebra not alternative");
+   end Structural_Properties;
 begin
    Run32;
    Run64;
+   Regression32;
+   Regression64;
+   Structural_Properties;
    --  The expected properties of the standard algebras.
    Assert (P.Is_Associative (Quaternion), "quaternion associative");
    Assert (not P.Is_Commutative (Quaternion), "quaternion not commutative");
