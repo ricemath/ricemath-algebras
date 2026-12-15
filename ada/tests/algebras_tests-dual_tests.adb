@@ -116,7 +116,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             end if;
          end Check;
       begin
-         --  Read consumes the first data row of the headerless inverse fixture.
+         --  Restore the first row of the headerless inverse fixture.
          if Inverse then
             Table.Rows.Prepend (Table.Columns);
          end if;

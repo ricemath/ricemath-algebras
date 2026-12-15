@@ -30,15 +30,9 @@ package body Ricemath_Algebras.Dual is
       Atanh,
       Exp_M1,
       Ln_1p);
-   procedure Positive (X : Real);
    function Log1p (X : Real) return Real;
    function Expm1 (X : Real) return Real;
-   function Circular_Root (A : Real) return Real;
    function Sech (A : Real) return Real;
-   function Arc_Tangent (A, B : Real) return Pair;
-   function Arc_Sinh (A, B : Real) return Pair;
-   function Arc_Cosh (A, B : Real) return Pair;
-   function Inverse_Function (Op : Operation; A, B : Real) return Pair;
    function Evaluate (Op : Operation; A, B, P : Real) return Pair;
    function Execute (Op : Operation; X : Pair; P : Real := 1.0) return Result;
    function Checked (X : Real) return Real
@@ -51,12 +45,6 @@ package body Ricemath_Algebras.Dual is
    is (Checked (X * Y));
    function Quot (X, Y : Real) return Real
    is (Checked (X / Y));
-   procedure Positive (X : Real) is
-   begin
-      if X <= 0.0 then
-         raise Domain_Failure;
-      end if;
-   end Positive;
    --  Correct the rounding of 1+x before applying the elementary log.
    function Log1p (X : Real) return Real is
       Y : constant Real := Add (1.0, X);
@@ -83,11 +71,6 @@ package body Ricemath_Algebras.Dual is
       end loop;
       return Sum;
    end Expm1;
-   function Circular_Root (A : Real) return Real is
-   begin
-      Positive (Sub (1.0, abs A));
-      return Checked (M.Sqrt (Mul (Sub (1.0, A), Add (1.0, A))));
-   end Circular_Root;
    function Sech (A : Real) return Real is
       H : Real;
    begin
@@ -100,84 +83,18 @@ package body Ricemath_Algebras.Dual is
       when Constraint_Error =>
          return 0.0;
    end Sech;
-   function Arc_Tangent (A, B : Real) return Pair is
-      S, SQ, D : Real;
-   begin
-      if abs A <= 1.0 then
-         D := Quot (1.0, Add (1.0, Mul (A, A)));
-      else
-         S := Quot (1.0, A);
-         SQ := Mul (S, S);
-         D := Quot (SQ, Add (1.0, SQ));
-      end if;
-      return [Checked (M.Arctan (A)), Mul (B, D)];
-   end Arc_Tangent;
-   function Arc_Sinh (A, B : Real) return Pair is
-      T : constant Real := abs A;
-      S : constant Real := (if T <= 1.0 then T else Quot (1.0, T));
-      H : constant Real := Checked (M.Sqrt (Add (1.0, Mul (S, S))));
-   begin
-      return
-        [Checked (M.Arcsinh (A)),
-         Quot (B, (if T <= 1.0 then H else Mul (T, H)))];
-   end Arc_Sinh;
-   function Arc_Cosh (A, B : Real) return Pair is
-      S, R, D : Real;
-   begin
-      Positive (Sub (A, 1.0));
-      if A > Quot (1.0, M.Sqrt (F.Epsilon)) then
-         S := Quot (1.0, A);
-         R := Circular_Root (S);
-         D := Quot (Quot (B, A), R);
-      else
-         R := Mul (M.Sqrt (Sub (A, 1.0)), M.Sqrt (Add (A, 1.0)));
-         D := Quot (B, R);
-      end if;
-      return [Checked (M.Arccosh (A)), D];
-   end Arc_Cosh;
-   function Inverse_Function (Op : Operation; A, B : Real) return Pair is
-      R : Real;
-   begin
-      case Op is
-         when Asin | Acos =>
-            R := Circular_Root (A);
-            return
-              (if Op = Asin
-               then
-                 [(if A = 0.0 then A else Checked (M.Arctan (A, R))),
-                  Quot (B, R)]
-               else [Checked (M.Arctan (R, A)), Checked (-Quot (B, R))]);
-
-         when Asinh       =>
-            return Arc_Sinh (A, B);
-
-         when Acosh       =>
-            return Arc_Cosh (A, B);
-
-         when Atanh       =>
-            Positive (Sub (1.0, abs A));
-            return
-              [Checked (M.Arctanh (A)),
-               Quot (Quot (B, Add (1.0, abs A)), Sub (1.0, abs A))];
-
-         when Exp_M1      =>
-            return [Expm1 (A), Mul (B, Checked (M.Exp (A)))];
-
-         when others      =>
-            Positive (Add (1.0, A));
-            return [Log1p (A), Quot (B, Add (1.0, A))];
-      end case;
-   end Inverse_Function;
    function Evaluate (Op : Operation; A, B, P : Real) return Pair is
-      V, D : Real;
+      V, D, S, T, R : Real;
    begin
-      if Op >= Asin then
-         return Inverse_Function (Op, A, B);
-      elsif Op = Atan then
-         return Arc_Tangent (A, B);
-      elsif Op in Sqrt | Powf then
-         Positive (A);
+      T := abs A;
+      if (Op in Sqrt | Powf and then A <= 0.0)
+        or else (Op in Asin | Acos | Atanh and then Sub (1.0, T) <= 0.0)
+        or else (Op = Acosh and then Sub (A, 1.0) <= 0.0)
+        or else (Op = Ln_1p and then Add (1.0, A) <= 0.0)
+      then
+         raise Domain_Failure;
       end if;
+      --  Elementary values use Ada math; derivatives retain Rust operation order.
       V :=
         Checked
           ((case Op is
@@ -187,18 +104,60 @@ package body Ricemath_Algebras.Dual is
               when Sinh   => M.Sinh (A),
               when Cosh   => M.Cosh (A),
               when Tanh   => M.Tanh (A),
+              when Atan   => M.Arctan (A),
               when Sqrt   => M.Sqrt (A),
-              when others => M."**" (A, P)));
-      D :=
-        (case Op is
-           when Sin    => Mul (B, M.Cos (A)),
-           when Cos    => Checked (-Mul (B, M.Sin (A))),
-           when Tan    => Mul (B, Add (1.0, Mul (V, V))),
-           when Sinh   => Mul (B, Checked (M.Cosh (A))),
-           when Cosh   => Mul (B, Checked (M.Sinh (A))),
-           when Tanh   => Mul (B, Mul (Sech (A), Sech (A))),
-           when Sqrt   => Quot (B, Mul (2.0, V)),
-           when others => Mul (B, Mul (P, Quot (V, A))));
+              when Powf   => M."**" (A, P),
+              when Asin   => M.Arcsin (A),
+              when Acos   => M.Arccos (A),
+              when Asinh  => M.Arcsinh (A),
+              when Acosh  => M.Arccosh (A),
+              when Atanh  => M.Arctanh (A),
+              when Exp_M1 => Expm1 (A),
+              when Ln_1p  => Log1p (A)));
+      case Op is
+         when Atan   =>
+            S := (if T <= 1.0 then A else Quot (1.0, A));
+            R := Mul (S, S);
+            D := Mul (B, Quot ((if T <= 1.0 then 1.0 else R), Add (1.0, R)));
+
+         when Asinh  =>
+            S := (if T <= 1.0 then T else Quot (1.0, T));
+            R := Checked (M.Sqrt (Add (1.0, Mul (S, S))));
+            D := Quot (B, (if T <= 1.0 then R else Mul (T, R)));
+
+         when Acosh  =>
+            if A > Quot (1.0, M.Sqrt (F.Epsilon)) then
+               S := Quot (1.0, A);
+               R := Checked (M.Sqrt (Mul (Sub (1.0, S), Add (1.0, S))));
+               D := Quot (Quot (B, A), R);
+            else
+               R := Mul (M.Sqrt (Sub (A, 1.0)), M.Sqrt (Add (A, 1.0)));
+               D := Quot (B, R);
+            end if;
+
+         when others =>
+            S :=
+              (if Op in Asin | Acos
+               then Checked (M.Sqrt (Mul (Sub (1.0, A), Add (1.0, A))))
+               elsif Op = Tanh
+               then Sech (A)
+               else 1.0);
+            D :=
+              (case Op is
+                 when Sin    => Mul (B, M.Cos (A)),
+                 when Cos    => Checked (-Mul (B, M.Sin (A))),
+                 when Tan    => Mul (B, Add (1.0, Mul (V, V))),
+                 when Sinh   => Mul (B, Checked (M.Cosh (A))),
+                 when Cosh   => Mul (B, Checked (M.Sinh (A))),
+                 when Tanh   => Mul (B, Mul (S, S)),
+                 when Sqrt   => Quot (B, Mul (2.0, V)),
+                 when Powf   => Mul (B, Mul (P, Quot (V, A))),
+                 when Asin   => Quot (B, S),
+                 when Acos   => Checked (-Quot (B, S)),
+                 when Atanh  => Quot (Quot (B, Add (1.0, T)), Sub (1.0, T)),
+                 when Exp_M1 => Mul (B, Checked (M.Exp (A))),
+                 when others => Quot (B, Add (1.0, A)));
+      end case;
       return [V, D];
    end Evaluate;
    function Execute (Op : Operation; X : Pair; P : Real := 1.0) return Result
@@ -212,11 +171,6 @@ package body Ricemath_Algebras.Dual is
          return (Err => Invalid (Name_P'Access, Bad_P'Access), others => <>);
       end if;
       Y := Evaluate (Op, X (1), X (2), P);
-      for V of Y loop
-         if not F.Is_Finite (V) then
-            return (Err => Overflow, others => <>);
-         end if;
-      end loop;
       return (Item => Y, Err => (Kind => No_Error));
    exception
       when Domain_Failure =>
