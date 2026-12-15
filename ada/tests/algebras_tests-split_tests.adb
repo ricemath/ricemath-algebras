@@ -138,7 +138,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  SC.To_Null_Basis ([Int (Row (4), 1), Int (Row (4), 2)]);
             begin
                if Row (5) /= "-" then
-                  Assert (Err_Ok (Row (5), Y.Err), Row (2) & " error");
+                  Assert (Err_Ok (Row (5), Y.Err), Name & " error");
                else
                   Assert
                     (Y.Item (1) = Int (Want, 1)
@@ -154,7 +154,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                      Int (Row (4), 4)]);
             begin
                if Row (5) /= "-" then
-                  Assert (Err_Ok (Row (5), Y.Err), Row (2) & " error");
+                  Assert (Err_Ok (Row (5), Y.Err), Name & " error");
                else
                   for I in 1 .. 4 loop
                      Assert (Y.Item (I) = Int (Want, I), Row (2));
@@ -170,7 +170,7 @@ procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                        Int (Row (4), 4)]);
             begin
                if Row (5) /= "-" then
-                  Assert (Err_Ok (Row (5), Y.Err), Row (2) & " error");
+                  Assert (Err_Ok (Row (5), Y.Err), Name & " error");
                else
                   Assert
                     (Long_Long_Integer (Y.Class) = Int (Want, 1), Row (2));
