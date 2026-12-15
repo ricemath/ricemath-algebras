@@ -33,15 +33,14 @@ package body Ricemath_Algebras.Dual is
    function Log1p (X : Real) return Real is
       Y : constant Real := Add (1.0, X);
    begin
-      if Y = 1.0 then
-         return X;
-      end if;
-      return Mul (Checked (M.Log (Y)), Quot (X, Sub (Y, 1.0)));
+      return
+        (if Y = 1.0
+         then X
+         else Mul (Checked (M.Log (Y)), Quot (X, Sub (Y, 1.0))));
    end Log1p;
    --  The local series avoids cancellation in exp(x)-1 near zero.
    function Expm1 (X : Real) return Real is
-      Term : Real := X;
-      Sum  : Real := X;
+      Term, Sum : Real := X;
    begin
       if abs X >= 0.5 then
          return Sub (Checked (M.Exp (X)), 1.0);
@@ -56,10 +55,7 @@ package body Ricemath_Algebras.Dual is
       H : Real;
    begin
       H := M.Cosh (A);
-      if not F.Is_Finite (H) then
-         return 0.0;
-      end if;
-      return Quot (1.0, H);
+      return (if F.Is_Finite (H) then Quot (1.0, H) else 0.0);
    exception
       when Constraint_Error =>
          return 0.0;

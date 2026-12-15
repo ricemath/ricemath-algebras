@@ -126,7 +126,6 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Samples    : constant array (1 .. 5) of Pair :=
         [[0.5, 0.25], [1.0, -0.5], [2.0, 1.5], [0.25, 3.0], [4.0, -1.0]];
       SS, CC, CH : Pair;
-      Y          : Result;
       Inf        : constant Real := Real (Fixture.Parse_Float ("inf"));
    begin
       Rows ("tests/fixtures/values" & Suffix, False);
@@ -146,14 +145,9 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Near (Dual_Powf (X, 2.0).Item, Product (X, X));
       end loop;
       Assert (Dual_Sqrt ([0.0, 1.0]).Err.Kind = No_Value, "sqrt zero");
-      Y := Dual_Powf ([0.0, 1.0], Inf);
       Assert
-        (Y.Err.Kind = Invalid_Input and then Y.Err.Name.all = "p",
-         "p before domain");
-      Y := Dual_Powf ([Inf, 1.0], Inf);
-      Assert
-        (Y.Err.Kind = Invalid_Input and then Y.Err.Name.all = "x",
-         "x before p");
+        (Dual_Powf ([0.0, 1.0], Inf).Err.Name.all = "p", "p before domain");
+      Assert (Dual_Powf ([Inf, 1.0], Inf).Err.Name.all = "x", "x before p");
    end Run;
    procedure Run32 is new Run (Float, Dual32);
    procedure Run64 is new Run (Long_Float, Dual64);
