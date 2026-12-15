@@ -113,124 +113,93 @@ package body Ricemath_Algebras.Dual is
       return [Checked (M.Arctan (A)), Mul (B, D)];
    end Arc_Tangent;
    function Arc_Sinh (A, B : Real) return Pair is
-      T       : constant Real := abs A;
-      H, S, V : Real;
+      T : constant Real := abs A;
+      S : constant Real := (if T <= 1.0 then T else Quot (1.0, T));
+      H : constant Real := Checked (M.Sqrt (Add (1.0, Mul (S, S))));
    begin
-      --  Scaled hypot(1,t) avoids an overflowing square.
-      if T <= 1.0 then
-         H := Checked (M.Sqrt (Add (1.0, Mul (T, T))));
-      else
-         S := Quot (1.0, T);
-         H := Mul (T, Checked (M.Sqrt (Add (1.0, Mul (S, S)))));
-      end if;
-      if T > Quot (1.0, M.Sqrt (F.Epsilon)) then
-         V := Add (Checked (M.Log (T)), Checked (M.Log (2.0)));
-      else
-         S := Quot (T, Add (1.0, H));
-         V := Checked (Log1p (Add (T, Mul (T, S))));
-      end if;
-      if T <= 0.0 then
-         V := A;
-      elsif A < 0.0 then
-         V := Checked (-V);
-      end if;
-      return [V, Quot (B, H)];
+      return
+        [Checked (M.Arcsinh (A)),
+         Quot (B, (if T <= 1.0 then H else Mul (T, H)))];
    end Arc_Sinh;
    function Arc_Cosh (A, B : Real) return Pair is
-      U, S, R, V, D : Real;
+      S, R, D : Real;
    begin
       Positive (Sub (A, 1.0));
       if A > Quot (1.0, M.Sqrt (F.Epsilon)) then
          S := Quot (1.0, A);
          R := Circular_Root (S);
-         V := Add (Checked (M.Log (A)), Checked (M.Log (2.0)));
          D := Quot (Quot (B, A), R);
       else
-         U := Sub (A, 1.0);
-         R := Mul (M.Sqrt (U), M.Sqrt (Add (A, 1.0)));
-         V := Checked (Log1p (Add (U, R)));
+         R := Mul (M.Sqrt (Sub (A, 1.0)), M.Sqrt (Add (A, 1.0)));
          D := Quot (B, R);
       end if;
-      return [V, D];
+      return [Checked (M.Arccosh (A)), D];
    end Arc_Cosh;
    function Inverse_Function (Op : Operation; A, B : Real) return Pair is
-      R, D, T : Real;
+      R : Real;
    begin
       case Op is
-         when Asin   =>
+         when Asin | Acos =>
             R := Circular_Root (A);
             return
-              [(if A = 0.0 then A else Checked (M.Arctan (A, R))),
-               Quot (B, R)];
+              (if Op = Asin
+               then
+                 [(if A = 0.0 then A else Checked (M.Arctan (A, R))),
+                  Quot (B, R)]
+               else [Checked (M.Arctan (R, A)), Checked (-Quot (B, R))]);
 
-         when Acos   =>
-            R := Circular_Root (A);
-            return [Checked (M.Arctan (R, A)), Checked (-Quot (B, R))];
-
-         when Asinh  =>
+         when Asinh       =>
             return Arc_Sinh (A, B);
 
-         when Acosh  =>
+         when Acosh       =>
             return Arc_Cosh (A, B);
 
-         when Atanh  =>
-            T := abs A;
-            Positive (Sub (1.0, T));
-            D := Quot (Quot (B, Add (1.0, T)), Sub (1.0, T));
-            return [Checked (M.Arctanh (A)), D];
+         when Atanh       =>
+            Positive (Sub (1.0, abs A));
+            return
+              [Checked (M.Arctanh (A)),
+               Quot (Quot (B, Add (1.0, abs A)), Sub (1.0, abs A))];
 
-         when Exp_M1 =>
-            return [Checked (Expm1 (A)), Mul (B, Checked (M.Exp (A)))];
+         when Exp_M1      =>
+            return [Expm1 (A), Mul (B, Checked (M.Exp (A)))];
 
-         when others =>
-            D := Add (1.0, A);
-            Positive (D);
-            return [Checked (Log1p (A)), Quot (B, D)];
+         when others      =>
+            Positive (Add (1.0, A));
+            return [Log1p (A), Quot (B, Add (1.0, A))];
       end case;
    end Inverse_Function;
    function Evaluate (Op : Operation; A, B, P : Real) return Pair is
-      T, H, V : Real;
+      V, D : Real;
    begin
-      case Op is
-         when Sin    =>
-            return [M.Sin (A), Mul (B, M.Cos (A))];
-
-         when Cos    =>
-            return [M.Cos (A), Checked (-Mul (B, M.Sin (A)))];
-
-         when Tan    =>
-            T := Checked (M.Tan (A));
-            return [T, Mul (B, Add (1.0, Mul (T, T)))];
-
-         when Sinh   =>
-            V := Checked (M.Sinh (A));
-            return [V, Mul (B, Checked (M.Cosh (A)))];
-
-         when Cosh   =>
-            V := Checked (M.Cosh (A));
-            return [V, Mul (B, Checked (M.Sinh (A)))];
-
-         when Tanh   =>
-            H := Sech (A);
-            V := Checked (M.Tanh (A));
-            return [V, Mul (B, Mul (H, H))];
-
-         when Atan   =>
-            return Arc_Tangent (A, B);
-
-         when Sqrt   =>
-            Positive (A);
-            T := Checked (M.Sqrt (A));
-            return [T, Quot (B, Mul (2.0, T))];
-
-         when Powf   =>
-            Positive (A);
-            V := Checked (M."**" (A, P));
-            return [V, Mul (B, Mul (P, Quot (V, A)))];
-
-         when others =>
-            return Inverse_Function (Op, A, B);
-      end case;
+      if Op >= Asin then
+         return Inverse_Function (Op, A, B);
+      elsif Op = Atan then
+         return Arc_Tangent (A, B);
+      elsif Op in Sqrt | Powf then
+         Positive (A);
+      end if;
+      V :=
+        Checked
+          ((case Op is
+              when Sin    => M.Sin (A),
+              when Cos    => M.Cos (A),
+              when Tan    => M.Tan (A),
+              when Sinh   => M.Sinh (A),
+              when Cosh   => M.Cosh (A),
+              when Tanh   => M.Tanh (A),
+              when Sqrt   => M.Sqrt (A),
+              when others => M."**" (A, P)));
+      D :=
+        (case Op is
+           when Sin    => Mul (B, M.Cos (A)),
+           when Cos    => Checked (-Mul (B, M.Sin (A))),
+           when Tan    => Mul (B, Add (1.0, Mul (V, V))),
+           when Sinh   => Mul (B, Checked (M.Cosh (A))),
+           when Cosh   => Mul (B, Checked (M.Sinh (A))),
+           when Tanh   => Mul (B, Mul (Sech (A), Sech (A))),
+           when Sqrt   => Quot (B, Mul (2.0, V)),
+           when others => Mul (B, Mul (P, Quot (V, A))));
+      return [V, D];
    end Evaluate;
    function Execute (Op : Operation; X : Pair; P : Real := 1.0) return Result
    is

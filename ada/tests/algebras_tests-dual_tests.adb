@@ -1,4 +1,4 @@
---  Given dual fixtures and identities, both precisions preserve bounds and errors.
+--  Both precisions replay dual fixtures and forward derivative identities.
 with Ada.Strings.Fixed;
 with AUnit.Test_Cases;
 with Fixture;
@@ -47,7 +47,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
           elsif Name = "dual_exp_m1"
           then Dual_Exp_M1 (X)
           elsif Name = "dual_ln_1p"
-          then Dual_Ln_1P (X)
+          then Dual_Ln_1p (X)
           else raise Program_Error);
       function Value (Y : Result) return Pair;
       function Value (Y : Result) return Pair is
@@ -116,7 +116,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             end if;
          end Check;
       begin
-         --  The inverse fixture has a commented header; Read consumes its first row.
+         --  Read consumes the first data row of the headerless inverse fixture.
          if Inverse then
             Table.Rows.Prepend (Table.Columns);
          end if;
@@ -147,7 +147,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          & (if Real'Digits = Float'Digits then "_f32" else "")
          & ".tsv",
          True);
-      --  Given positive inputs, forward derivatives satisfy the Rust identities.
+      --  Positive inputs satisfy the Rust forward derivative identities.
       for X of Samples loop
          S := Value (Dual_Sin (X));
          C := Value (Dual_Cos (X));
