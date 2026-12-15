@@ -59,7 +59,10 @@ let mut product = [0_i64; 4];
 mul(&sig, &i, &j, &mut product)?;
 println!("i j = {product:?}");
 println!("norm = {}", norm(&sig, &product)?);
-println!("split-complex null: {}", norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?);
+println!(
+    "split-complex null: {}",
+    norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?,
+);
 Ok(())
 ```
 
@@ -182,7 +185,11 @@ This table is the index. The measured accuracy of each function is in [docs/func
 - **Call:**
 
 ```rust
-pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error>
+pub fn basis_product(
+    sig: &Signature,
+    i: usize,
+    j: usize,
+) -> Result<(i8, usize), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::basis_product`). The function has no number type.
@@ -226,7 +233,12 @@ sign 1, index 3
 - **Call:**
 
 ```rust
-pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn mul<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::mul`). Here `S` is `i64`, `f32` or `f64`.
@@ -271,7 +283,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn conj<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::conj`). Here `S` is `i64`, `f32` or `f64`.
@@ -356,7 +372,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn inverse<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::inverse`). Here `T` is `f32` or `f64`.
@@ -399,7 +419,12 @@ Result:
 - **Call:**
 
 ```rust
-pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn div_right<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    b: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::div_right`). Here `T` is `f32` or `f64`.
@@ -423,7 +448,12 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 ```rust
 use ricemath_algebras::{Signature, div_right};
 let mut q = [0.0_f64; 4];
-div_right(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+div_right(
+    &Signature::QUATERNION,
+    &[1.0, 2.0, 3.0, 4.0],
+    &[0.0, 1.0, 0.0, 0.0],
+    &mut q,
+)?;
 println!("{q:?}");
 Ok(())
 ```
@@ -443,7 +473,12 @@ Result:
 - **Call:**
 
 ```rust
-pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn div_left<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    b: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::div_left`). Here `T` is `f32` or `f64`.
@@ -467,7 +502,12 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 ```rust
 use ricemath_algebras::{Signature, div_left};
 let mut q = [0.0_f64; 4];
-div_left(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+div_left(
+    &Signature::QUATERNION,
+    &[1.0, 2.0, 3.0, 4.0],
+    &[0.0, 1.0, 0.0, 0.0],
+    &mut q,
+)?;
 println!("{q:?}");
 Ok(())
 ```
@@ -487,7 +527,12 @@ Result:
 - **Call:**
 
 ```rust
-pub fn commutator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn commutator<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::commutator`). Here `S` is `i64`, `f32` or `f64`.
@@ -511,7 +556,12 @@ pub fn commutator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -
 ```rust
 use ricemath_algebras::{Signature, commutator};
 let mut c = [0_i64; 4];
-commutator(&Signature::QUATERNION, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut c)?;
+commutator(
+    &Signature::QUATERNION,
+    &[0, 1, 0, 0],
+    &[0, 0, 1, 0],
+    &mut c,
+)?;
 println!("{c:?}");
 Ok(())
 ```
@@ -531,7 +581,13 @@ Result:
 - **Call:**
 
 ```rust
-pub fn associator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], c: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn associator<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    c: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::associator`). Here `S` is `i64`, `f32` or `f64`.
@@ -779,7 +835,11 @@ false
 - **Call:**
 
 ```rust
-pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn exp<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::exp`). Here `T` is `f32` or `f64`.
@@ -822,7 +882,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn ln<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::ln`). Here `T` is `f32` or `f64`.
@@ -865,7 +929,12 @@ Result:
 - **Call:**
 
 ```rust
-pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
+pub fn powf<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    p: T,
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::powf`). Here `T` is `f32` or `f64`.
@@ -949,7 +1018,10 @@ Result:
 - **Call:**
 
 ```rust
-pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error>
+pub fn split_from_polar<T: Float>(
+    rho: T,
+    phi: T,
+) -> Result<[T; 2], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::split_from_polar`). Here `T` is `f32` or `f64`.
@@ -1070,7 +1142,9 @@ Result:
 - **Call:**
 
 ```rust
-pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error>
+pub fn split_quaternion_to_matrix<S: Scalar>(
+    q: &[S; 4],
+) -> Result<[S; 4], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::split_quaternion_to_matrix`). Here `S` is `i64`, `f32` or `f64`.
@@ -1110,7 +1184,9 @@ Result:
 - **Call:**
 
 ```rust
-pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Error>
+pub fn split_quaternion_from_matrix<T: Float>(
+    m: &[T; 4],
+) -> Result<[T; 4], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::split_quaternion_from_matrix`). Here `T` is `f32` or `f64`.
@@ -1551,7 +1627,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn left_mul_matrix<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::left_mul_matrix`). Here `S` is `i64`, `f32` or `f64`.
@@ -1594,7 +1674,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn right_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn right_mul_matrix<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::right_mul_matrix`). Here `S` is `i64`, `f32` or `f64`.
@@ -1637,7 +1721,10 @@ Result:
 - **Call:**
 
 ```rust
-pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error>
+pub fn cross7<S: Scalar>(
+    u: &[S; 7],
+    v: &[S; 7],
+) -> Result<[S; 7], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::cross7`). Here `S` is `i64`, `f32` or `f64`.
@@ -1685,7 +1772,13 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Call:**
 
 ```rust
-pub fn moufang_left<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn moufang_left<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is in the module `division` (`ricemath_algebras::division::moufang_left`). Here `S` is `i64`, `f32` or `f64`.
@@ -1733,7 +1826,13 @@ Result:
 - **Call:**
 
 ```rust
-pub fn moufang_middle<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn moufang_middle<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is in the module `division` (`ricemath_algebras::division::moufang_middle`). Here `S` is `i64`, `f32` or `f64`.
@@ -1781,7 +1880,13 @@ Result:
 - **Call:**
 
 ```rust
-pub fn moufang_right<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn moufang_right<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is in the module `division` (`ricemath_algebras::division::moufang_right`). Here `S` is `i64`, `f32` or `f64`.
@@ -2109,7 +2214,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn sin<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::sin`). Here `T` is `f32` or `f64`.
@@ -2152,7 +2261,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn cos<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::cos`). Here `T` is `f32` or `f64`.
@@ -2195,7 +2308,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn sinh<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::sinh`). Here `T` is `f32` or `f64`.
@@ -2238,7 +2355,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn cosh<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::cosh`). Here `T` is `f32` or `f64`.
@@ -2401,7 +2522,10 @@ Result:
 - **Call:**
 
 ```rust
-pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize
+pub fn two_term_zero_divisors(
+    sig: &Signature,
+    out: &mut [[i8; 6]],
+) -> usize
 ```
 
   The function is in the module `matrix` (`ricemath_algebras::matrix::two_term_zero_divisors`). The function has no number type.
@@ -2443,7 +2567,11 @@ Result:
 - **Call:**
 
 ```rust
-pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error>
+pub fn is_zero_divisor_pair<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+) -> Result<bool, Error>
 ```
 
   The function is in the module `matrix` (`ricemath_algebras::matrix::is_zero_divisor_pair`). Here `S` is `i64`, `f32` or `f64`.
