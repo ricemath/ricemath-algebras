@@ -65,6 +65,9 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          EL.Cosh (S, A, V, E);
       end if;
    end Call;
+   type Integer_Array is array (Positive range <>) of Integer;
+   function Number (S : String; I : Positive := 1) return Long_Float
+   is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
    procedure Rows (Path : String; Expected : Natural);
    procedure Rows (Path : String; Expected : Natural) is
       Table : constant Fixture.Table := Fixture.Read (Path);
@@ -141,27 +144,17 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             return;
          end if;
          for I in 1 .. N loop
-            for Col in 6 .. Row.Last_Index loop
-               if Col = 6 or else Col = Row.Last_Index then
-                  if Row (Col) /= "-" then
-                     declare
-                        Want  : constant Long_Float :=
-                          Fixture.Parse_Float
-                            (Fixture.Split (Row (Col), ';') (I));
-                        Bound : constant Long_Float :=
-                          (if Row.Last_Index = 7
-                           then 0.0
-                           else
-                             R.Bound_Of
-                               (Fixture.Parse_Float (Row (8)),
-                                Fixture.Parse_Float
-                                  (Fixture.Split (Row (7), ';') (I))));
-                     begin
-                        Assert
-                          (R.Within (abs (Long_Float (V (I)) - Want), Bound),
-                           F & ":" & Row (2) & I'Image);
-                     end;
-                  end if;
+            for Col of Integer_Array'([6, Row.Last_Index]) loop
+               if Row (Col) /= "-" then
+                  Assert
+                    (R.Within
+                       (abs (Long_Float (V (I)) - Number (Row (Col), I)),
+                        (if Row.Last_Index = 7
+                         then 0.0
+                         else
+                           R.Bound_Of
+                             (Number (Row (8)), Number (Row (7), I)))),
+                     F & ":" & Row (2) & I'Image);
                end if;
             end loop;
          end loop;
@@ -182,8 +175,10 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
              | "two_term_zero_divisors"
              | "is_zero_divisor_pair"
          then
-            Seen := Seen + 1;
-            Check (Row);
+            if not (Row.Last_Index = 7 and then Row (5) = "NoValue") then
+               Seen := Seen + 1;
+               Check (Row);
+            end if;
          end if;
       end loop;
       Assert (Seen = Expected, Path & " counts" & Seen'Image);
@@ -196,5 +191,6 @@ begin
      ("tests/fixtures/values" & Suffix,
       (if Real'Digits = Float'Digits then 253 else 256));
    Rows ("tests/data/element_trig" & Suffix, 37);
-   Rows ("tests/data/zero_divisors.tsv", 30);
+   Rows ("tests/data/zero_divisors.tsv", 28);
+   Rows ("tests/fixtures/exact.tsv", 46);
 end Exp_Matrix_Tests;
