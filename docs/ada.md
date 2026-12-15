@@ -72,7 +72,7 @@ Output:
 
 ```text
 i j has k coefficient 1
-norm 1
+norm changed
 exp(0) 1
 sqrt derivative x 4 1
 quaternions associative: TRUE

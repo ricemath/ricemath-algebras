@@ -1,7 +1,7 @@
 // Exercise the Ada gate with isolated tools; no compiler is needed for these tests.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,15 +69,13 @@ test('Given the project gate, when read, then it runs Ada behavior tests and che
 
 test('Given the Ada page, when public declarations are read, then each has a call, units, errors and example', () => {
   const page = readFileSync(join(root, 'docs/ada.md'), 'utf8');
-  const specs = spawnSync('rg', ['--files', 'ada/src', '-g', '*.ads'], { cwd: root, encoding: 'utf8', timeout: 1000 });
-  assert.equal(specs.status, 0, specs.stderr);
-  for (const file of specs.stdout.trim().split('\n')) {
+  for (const file of readdirSync(join(root, 'ada/src')).filter((name) => name.endsWith('.ads')).map((name) => `ada/src/${name}`)) {
     const source = readFileSync(join(root, file), 'utf8');
     for (const [, name] of source.matchAll(/^\s*(?:function|procedure) (\w+)/gm)) {
       const heading = ({ To_Matrix: 'split_quaternion_to_matrix', From_Matrix: 'split_quaternion_from_matrix', Kind: 'split_quaternion_kind' })[name] ?? name;
       const section = page.split(new RegExp(`^### ${heading}\\s*$`, 'mi'))[1]?.split(/^### /m)[0];
       assert.ok(section, `${file}: missing section ${name}`);
-      for (const label of ['Call', 'Units', 'Errors', 'Example']) assert.ok(section.includes(`**${label}:**`), `${name}: missing ${label}`);
+      for (const label of ['Call', 'Units', 'Limits', 'Errors', 'Example']) assert.ok(section.includes(`**${label}:**`), `${name}: missing ${label}`);
     }
   }
 });
