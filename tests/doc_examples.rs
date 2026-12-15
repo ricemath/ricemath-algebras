@@ -63,7 +63,10 @@ fn example_1() -> String {
         mul(&sig, &i, &j, &mut product)?;
         println!("i j = {product:?}");
         println!("norm = {}", norm(&sig, &product)?);
-        println!("split-complex null: {}", norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?);
+        println!(
+            "split-complex null: {}",
+            norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?,
+        );
         Ok(())
     }
 }
@@ -135,7 +138,12 @@ fn example_8() -> String {
     example! {
         use ricemath_algebras::{Signature, div_right};
         let mut q = [0.0_f64; 4];
-        div_right(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+        div_right(
+            &Signature::QUATERNION,
+            &[1.0, 2.0, 3.0, 4.0],
+            &[0.0, 1.0, 0.0, 0.0],
+            &mut q,
+        )?;
         println!("{q:?}");
         Ok(())
     }
@@ -145,7 +153,12 @@ fn example_9() -> String {
     example! {
         use ricemath_algebras::{Signature, div_left};
         let mut q = [0.0_f64; 4];
-        div_left(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+        div_left(
+            &Signature::QUATERNION,
+            &[1.0, 2.0, 3.0, 4.0],
+            &[0.0, 1.0, 0.0, 0.0],
+            &mut q,
+        )?;
         println!("{q:?}");
         Ok(())
     }
@@ -155,7 +168,12 @@ fn example_10() -> String {
     example! {
         use ricemath_algebras::{Signature, commutator};
         let mut c = [0_i64; 4];
-        commutator(&Signature::QUATERNION, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut c)?;
+        commutator(
+            &Signature::QUATERNION,
+            &[0, 1, 0, 0],
+            &[0, 0, 1, 0],
+            &mut c,
+        )?;
         println!("{c:?}");
         Ok(())
     }
