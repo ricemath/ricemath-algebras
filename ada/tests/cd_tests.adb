@@ -1,5 +1,4 @@
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture;
 with Replay;
@@ -19,9 +18,6 @@ package body Cd_Tests is
    package Replay_Short is new Replay (Float);
 
    Dir : constant String := "tests/fixtures/";
-
-   function Parse_Sig (Text : String) return Signature;
-   function Matches (Want : String; E : Error) return Boolean;
 
    function Parse_Sig (Text : String) return Signature is
       Result : Signature := ([others => 0], 0);
@@ -71,13 +67,7 @@ package body Cd_Tests is
    procedure Replay_Float (File : String; Func : String) is
       Table : constant Fixture.Table := Fixture.Read (Dir & File);
       Rows  : Natural := 0;
-      Bad   : Ada.Strings.Unbounded.Unbounded_String;
 
-      function To_Element (S : String) return C.Element;
-      function Check_Values
-        (Row   : Fixture.Field_Vectors.Vector;
-         Out_V : C.Element;
-         Count : Natural) return Boolean;
 
       function To_Element (S : String) return C.Element is
          V : constant Fixture.Field_Vectors.Vector := Fixture.Split (S, ';');
@@ -87,12 +77,7 @@ package body Cd_Tests is
             declare
                L : constant Long_Float := Fixture.Parse_Float (V (I + 1));
             begin
-               E (I) :=
-                 (if L > Long_Float (Real'Last)
-                  then Real'Last * 2.0
-                  elsif L < -Long_Float (Real'Last)
-                  then -Real'Last * 2.0
-                  else Real (L));
+               E (I) := Real (L);
             end;
          end loop;
          return E;
@@ -112,7 +97,7 @@ package body Cd_Tests is
          X  : constant Fixture.Field_Vectors.Vector :=
            Fixture.Split (F ("x"), ';');
          K  : constant Long_Float := Fixture.Parse_Float (F ("k"));
-         Ok : Boolean := True;
+
       begin
          for I in 0 .. Count - 1 loop
             declare
@@ -121,25 +106,20 @@ package body Cd_Tests is
                  Fixture.Parse_Float
                    (Sc (if I < Natural (Sc.Length) then I + 1 else 1));
             begin
-               if not R.Accepts (Out_V (I), Ov, K, Sv) then
-                  Ok := False;
-               end if;
+               Assert (R.Accepts (Out_V (I), Ov, K, Sv), "route O");
                if F ("x") /= "-" then
                   declare
                      Xv : constant Long_Float :=
                        Fixture.Parse_Float (X (I + 1));
                   begin
-                     if not R.Within
-                              (abs (Long_Float (Out_V (I)) - Xv),
-                               R.Bound_Of (K, Sv) + abs (Xv - Ov))
-                     then
-                        Ok := False;
-                     end if;
+                     Assert
+                       (R.Within (abs (Long_Float (Out_V (I)) - Xv),
+                          R.Bound_Of (K, Sv) + abs (Xv - Ov)), "route X");
                   end;
                end if;
             end;
          end loop;
-         return Ok;
+         return True;
       end Check_Values;
    begin
       for Row of Table.Rows loop
@@ -174,20 +154,11 @@ package body Cd_Tests is
                if Ok and then Want = "-" then
                   Ok := Check_Values (Row, Out_V, Count);
                end if;
-               if not Ok then
-                  Ada.Strings.Unbounded.Append (Bad, " " & F ("case"));
-               end if;
+               Assert (Ok, File & " " & Func & " " & F ("case"));
             end;
          end if;
       end loop;
       Assert (Rows > 0, File & " " & Func & ": no rows");
-      Assert
-        (Ada.Strings.Unbounded.Length (Bad) = 0,
-         File
-         & " "
-         & Func
-         & " failed:"
-         & Ada.Strings.Unbounded.To_String (Bad));
    end Replay_Float;
 
    procedure Replay_Long_Float is new
@@ -263,8 +234,6 @@ package body Cd_Tests is
       S   : Integer;
       K   : Natural;
       Err : Error;
-
-      procedure Check (I, J, Want_S, Want_K : Integer);
 
       procedure Check (I, J, Want_S, Want_K : Integer) is
       begin
