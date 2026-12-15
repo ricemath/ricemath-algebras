@@ -4,15 +4,19 @@ separate (Algebras_Tests)
 procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
    package R is new Replay (Real);
+   subtype Fields is Fixture.Field_Vectors.Vector;
+   function Split (S : String; Sep : Character) return Fields
+   renames Fixture.Split;
+   function Parse (S : String) return Long_Float renames Fixture.Parse_Float;
    subtype Vec is EL.Element;
    use type MX.Pair;
    function Values (S : String) return Vec;
    function Values (S : String) return Vec is
-      Parts : constant Fixture.Field_Vectors.Vector := Fixture.Split (S, ';');
+      Parts : constant Fields := Split (S, ';');
       V     : Vec (1 .. Natural (Parts.Length));
    begin
       for I in V'Range loop
-         V (I) := Real (Fixture.Parse_Float (Parts (I)));
+         V (I) := Real (Parse (Parts (I)));
       end loop;
       return V;
    end Values;
@@ -23,8 +27,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       if S = "-" then
          return Octonion;
       end if;
-      for P of
-        Fixture.Split (S (Ada.Strings.Fixed.Index (S, ":") + 1 .. S'Last), ',')
+      for P of Split (S (Ada.Strings.Fixed.Index (S, ":") + 1 .. S'Last), ',')
       loop
          if P /= "" then
             Sig.Levels := Sig.Levels + 1;
@@ -45,33 +48,31 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       EL.Cosh'Access];
    type Integer_Array is array (Positive range <>) of Integer;
    function Number (S : String; I : Positive := 1) return Long_Float
-   is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
+   is (Parse (Split (S, ';') (I)));
    procedure Evaluate
-     (Row : Fixture.Field_Vectors.Vector;
-      V   : in out Vec;
-      N   : out Natural;
-      E   : out Error);
+     (Row : Fields; V : in out Vec; N : out Natural; E : out Error);
    procedure Evaluate
-     (Row : Fixture.Field_Vectors.Vector;
-      V   : in out Vec;
-      N   : out Natural;
-      E   : out Error)
+     (Row : Fields; V : in out Vec; N : out Natural; E : out Error)
    is
       F     : constant String := Row (1);
       S     : constant Signature := Sig_Of (Row (3));
-      Args  : constant Fixture.Field_Vectors.Vector :=
-        Fixture.Split (Row (4), '|');
-      B     : Boolean;
+      Args  : constant Fields := Split (Row (4), '|');
+      A     : constant Vec :=
+        (if Args (1) = "-" then Vec'(1 .. 0 => 0.0) else Values (Args (1)));
+      B     : constant Vec :=
+        (if Args.Last_Index < 2 then A else Values (Args (2)));
       Pairs : MX.Pair_List (1 .. 4) := [others => [others => 99]];
       Count : Natural;
+      Zero  : Boolean;
    begin
       N := Dim (S);
+      E := (Kind => No_Error);
       if F = "two_term_zero_divisors" then
          MX.Two_Term_Zero_Divisors (S, Pairs, Count);
          Assert
            ((for all I in Count + 1 .. Pairs'Last =>
                Pairs (I) = MX.Pair'[others => 99]),
-            "unused pair slots");
+            "unused slots");
          V (1) := Real (Count);
          N := 1 + 6 * Natural'Min (Count, 4);
          for I in 1 .. Natural'Min (Count, 4) loop
@@ -80,45 +81,30 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             end loop;
          end loop;
       elsif F = "is_zero_divisor_pair" then
-         MX.Is_Zero_Divisor_Pair
-           (S,
-            MX.Element (Values (Args (1))),
-            MX.Element (Values (Args (2))),
-            B,
-            E);
-         V (1) := (if B then 1.0 else 0.0);
+         MX.Is_Zero_Divisor_Pair (S, MX.Element (A), MX.Element (B), Zero, E);
+         V (1) := (if Zero then 1.0 else 0.0);
          N := 1;
       elsif F = "cross7" then
          MX.Cross7
-           (MX.Element (Values (Args (1))),
-            MX.Element (Values (Args (2))),
-            MX.Element (V (1 .. 7)),
-            E);
+           (MX.Element (A), MX.Element (B), MX.Element (V (1 .. 7)), E);
          N := 7;
       elsif F in "left_mul_matrix" | "right_mul_matrix" then
          N := N * N;
          if F = "left_mul_matrix" then
-            MX.Left_Mul_Matrix
-              (S, MX.Element (Values (Args (1))), MX.Element (V (1 .. N)), E);
+            MX.Left_Mul_Matrix (S, MX.Element (A), MX.Element (V (1 .. N)), E);
          else
             MX.Right_Mul_Matrix
-              (S, MX.Element (Values (Args (1))), MX.Element (V (1 .. N)), E);
+              (S, MX.Element (A), MX.Element (V (1 .. N)), E);
          end if;
+      elsif F = "powf" then
+         EL.Powf (S, A, B (1), V (1 .. N), E);
       else
-         if F = "powf" then
-            EL.Powf
-              (S, Values (Args (1)), Values (Args (2)) (1), V (1 .. N), E);
-         else
-            Calls (Op'Value (F)).all
-              (S,
-               Values (Args (1)),
-               V (1 .. (if Row (2) = "out" then 1 else N)),
-               E);
-         end if;
+         Calls (Op'Value (F)).all
+           (S, A, V (1 .. (if Row (2) = "out" then 1 else N)), E);
       end if;
    end Evaluate;
-   procedure Check (Row : Fixture.Field_Vectors.Vector);
-   procedure Check (Row : Fixture.Field_Vectors.Vector) is
+   procedure Check (Row : Fields);
+   procedure Check (Row : Fields) is
       F : constant String := Row (1);
       V : Vec (1 .. 4096) := [others => 9.0];
       N : Natural;
@@ -187,7 +173,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Samples        : constant array (1 .. 5) of Signature :=
         [Complex, Quaternion, Split_Complex, Dual, Octonion];
       N              : Positive;
-      Nan            : constant Real := Real (Fixture.Parse_Float ("nan"));
+      Nan            : constant Real := Real (Parse ("nan"));
    begin
       --  Given positive inputs, exp(ln(a)) and powf(a,2) agree with a and a*a.
       for S of Samples loop
