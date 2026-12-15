@@ -282,6 +282,22 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                end;
             end loop;
          end loop;
+         --  Given opposite inputs, odd values have even derivatives.
+         for A of Real_Array'([0.0, 1.0E-8, 0.5, 0.75]) loop
+            for F in Op'(Asin) .. Asinh loop
+               if F /= Acos then
+                  declare
+                     P : constant Pair := Value (Call (F, [A, 1.0]));
+                     N : constant Pair := Value (Call (F, [-A, 1.0]));
+                  begin
+                     Assert
+                       (R.Same_Bits (P (1), -N (1))
+                        and then R.Same_Bits (P (2), N (2)),
+                        F'Image & " odd value and even derivative");
+                  end;
+               end if;
+            end loop;
+         end loop;
          for F in Asin .. Ln_1p loop
             declare
                Y : Result := Call (F, [0.5, 0.0]);
