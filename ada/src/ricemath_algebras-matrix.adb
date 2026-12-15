@@ -48,7 +48,7 @@ package body Ricemath_Algebras.Matrix is
             S :=
               (if Left
                then C.Sign (Sg, I, J)
-               else C.Sign (Sg => Sg, I => J, J => I));
+               else C.Sign (Sig => Sg, I => J, J => I));
             V := A (A'First + I) * Real (S);
             if not F.Is_Finite (V) then
                E := Overflow;
