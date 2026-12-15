@@ -14,8 +14,7 @@ is
    end record;
    --  x=[a,b] represents a+b*e, e*e=0, with b the tangent seed.
    --  Check finite x, then finite p for powf: Invalid_Input x or p.
-   --  A strict domain failure gives No_Value with the Rust domain text.
-   --  Every nonfinite intermediate or output gives No_Value (Overflow).
+   --  Strict domain errors and nonfinite arithmetic give No_Value.
    --  All units are 1, except circular angles in radians.
    --  Domains: sqrt/powf a>0; asin/acos/atanh |a|<1; acosh a>1; ln1p a>-1.
    function Dual_Sin (X : Pair) return Result; -- sin(a),b*cos(a)

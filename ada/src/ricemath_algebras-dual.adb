@@ -29,7 +29,6 @@ package body Ricemath_Algebras.Dual is
    is (Checked (X * Y));
    function Quot (X, Y : Real) return Real
    is (Checked (X / Y));
-   --  Correct the rounding of 1+x before applying the elementary log.
    function Log1p (X : Real) return Real is
       Y : constant Real := Add (1.0, X);
    begin
@@ -38,7 +37,6 @@ package body Ricemath_Algebras.Dual is
          then X
          else Mul (Checked (M.Log (Y)), Quot (X, Sub (Y, 1.0))));
    end Log1p;
-   --  The local series avoids cancellation in exp(x)-1 near zero.
    function Expm1 (X : Real) return Real is
       Term, Sum : Real := X;
    begin
@@ -71,26 +69,24 @@ package body Ricemath_Algebras.Dual is
       then
          raise Domain_Failure;
       end if;
-      --  Ada gives values; derivatives keep the Rust operation order.
       V :=
-        Checked
-          ((case Op is
-              when Si => M.Sin (A),
-              when Co => M.Cos (A),
-              when Ta => M.Tan (A),
-              when Sh => M.Sinh (A),
-              when Ch => M.Cosh (A),
-              when Th => M.Tanh (A),
-              when Ar => M.Arctan (A),
-              when Sq => M.Sqrt (A),
-              when Pw => M."**" (A, P),
-              when As => M.Arcsin (A),
-              when Ac => M.Arccos (A),
-              when Ah => M.Arcsinh (A),
-              when Av => 0.0,
-              when Ap => M.Arctanh (A),
-              when Em => Expm1 (A),
-              when Lp => Log1p (A)));
+        (case Op is
+           when Si => Checked (M.Sin (A)),
+           when Co => Checked (M.Cos (A)),
+           when Ta => Checked (M.Tan (A)),
+           when Sh => Checked (M.Sinh (A)),
+           when Ch => Checked (M.Cosh (A)),
+           when Th => Checked (M.Tanh (A)),
+           when Ar => Checked (M.Arctan (A)),
+           when Sq => Checked (M.Sqrt (A)),
+           when Pw => Checked (M."**" (A, P)),
+           when As => Checked (M.Arcsin (A)),
+           when Ac => Checked (M.Arccos (A)),
+           when Ah => Checked (M.Arcsinh (A)),
+           when Av => Checked (0.0),
+           when Ap => Checked (M.Arctanh (A)),
+           when Em => Checked (Expm1 (A)),
+           when Lp => Checked (Log1p (A)));
       case Op is
          when Ar     =>
             S := (if T <= 1.0 then A else Quot (1.0, A));
