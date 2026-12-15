@@ -1,44 +1,28 @@
 # Ada library ricemath_algebras
-
 **Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
-
 This native Ada 2022 library works with complex numbers, quaternions, octonions, split numbers and dual numbers. It computes products, inverses, elementary functions and slopes. A signature selects up to six doublings, or 64 coefficients.
-
 ## Install
-
 The Ada package version is 0.1.1. The owner will publish it later. After it enters the Alire index, use `alr with ricemath_algebras` in your application. Add `with "ricemath_algebras";` to your GPR project. AUnit is needed only for the tests.
-
 To use a clone now, clone `https://github.com/ricemath/ricemath-algebras`, then run from the repository root:
-
 ```sh
 gprbuild -j2 -p -P ada/ricemath_algebras.gpr -XRICEMATH_ADA_BUILD="$PWD/target/ada"
 gprbuild -j2 -p -P ada/tests/ricemath_algebras_tests.gpr -XRICEMATH_ADA_BUILD="$PWD/target/ada"
 target/ada/tests/run_tests
 ```
-
 In your application project, import `ada/ricemath_algebras.gpr` by its path. Set `RICEMATH_ADA_BUILD` to an absolute build folder outside `ada/`. Use an Ada 2022 compiler and GPRbuild. This library has no C wrapper or run-time package dependency.
-
 ## Types, units and limits
-
 Instantiate each numeric package at library level so that its error texts remain alive. Use `Float` or `Long_Float`. Below, `Cd`, `D`, `L`, `U`, `M`, `SC` and `SQ` mean instances of `Ricemath_Algebras.Cd`, `Division`, `Exp_Log`, `Dual`, `Matrix`, `Split_Complex` and `Split_Quaternion`. `P` means `Ricemath_Algebras.Properties`; `F` means `Ricemath_Algebras.Long_Float_Types`. Use `Ricemath_Algebras.Signatures` and `Ricemath_Algebras.Errors` for the shared types.
-
 `Real` is the chosen float type. Each package has its own array types. `Element` is indexed by any `Natural` range. Its length is `Dim (Sig)`, with the real part first. Output arrays need at least that length; matrix outputs need `Dim (Sig)**2` slots. Extra output slots stay unchanged. `Pair` has indices 1 .. 2; `Quad` has indices 1 .. 4. `Int_Pair` and `Int_Quad` use checked `Long_Long_Integer` coefficients. `Result` has `Item` and `Err`; `Kind_Result` has `Class` and `Err`. Read results only on success.
-
 A `Signature` has `Gammas : Gamma_Array` (six entries, each -1 .. 1) and `Levels : Level_Count` (0 .. 6). Only the first `Levels` entries are used. Named constants are `Real`, `Complex`, `Quaternion`, `Octonion`, `Sedenion`, `Split_Complex`, `Dual`, `Split_Quaternion` and `Split_Octonion`. Coefficients have unit 1. Circular angles use radians; rapidities have unit 1.
-
 `Error.Kind` is `No_Error`, `Invalid_Input` or `No_Value`. Inputs are checked in argument order. Wrong lengths, short output arrays and nonfinite inputs give `Invalid_Input`. Overflow or a missing mathematical answer gives `No_Value`. Never use an output after an error. An Ada subtype constraint can raise `Constraint_Error` before a call.
-
 ## Checked example
-
 Use the library-level instances in `ada/examples/example_types.ads`. Save this program as `algebras_example.adb`. The AUnit project includes `ada/examples/`. To build it as a main program, run `gprbuild -j2 -p -P ada/tests/ricemath_algebras_tests.gpr -XRICEMATH_ADA_BUILD="$PWD/target/ada" algebras_example.adb`, then `target/ada/tests/algebras_example`. The AUnit test checks the source and each output line below.
-
 ```ada
 with Ada.Text_IO;                  use Ada.Text_IO;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
 with Example_Types;                use Example_Types;
 with Ricemath_Algebras.Properties;
-
 procedure Algebras_Example with SPARK_Mode => Off is
    --  The example uses float arithmetic and text output.
    O : D.Element (0 .. 3) := [others => 0.0];
@@ -67,9 +51,7 @@ begin
    Put_Line (Display (E));
 end Algebras_Example;
 ```
-
 Output:
-
 ```text
 i j has k coefficient 1
 norm 1
@@ -78,9 +60,7 @@ sqrt derivative x 4 1
 quaternions associative: TRUE
 no value: the element is 0
 ```
-
 ## Functions
-
 Calls show parameter types and result types. Examples are Ada statements. Declare each result with the type in the call. Element outputs use the instance's `Element (0 .. 3)` initialized to zero, unless stated otherwise. Use `E : Error`, `N : Real`, `Sign : Integer`, `Index : Natural`, `Flag : Boolean`, `Pairs : M.Pair_List (0 .. 1)` and `Count : Natural` where named. Error constructors take library-level aliased text references. `Value` has the declared return type.
 ### Check
 **In plain words:** Checks the length and finite coefficients of an element. **Call:** `Cd.Check (Sig : Signature; Name : Text; A : Element) return Error`. **Units:** 1. **Limits:** Finite coefficients; dimension 1 .. 64. **Errors:** Invalid_Input names Name for a wrong length or nonfinite coefficient. **Example:** `E := Cd.Check (Quaternion, Name, [1.0, 0.0, 0.0, 0.0]);`
