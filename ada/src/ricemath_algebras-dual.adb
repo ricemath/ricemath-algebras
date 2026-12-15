@@ -18,7 +18,7 @@ package body Ricemath_Algebras.Dual is
    function Expm1 (X : Real) return Real;
    function Sech (A : Real) return Real;
    function Evaluate (Op : Operation; A, B, P : Real) return Pair;
-   function Execute (Op : Operation; X : Pair; P : Real := 1.0) return Result;
+   function Apply (Op : Operation; X : Pair; P : Real := 1.0) return Result;
    function Checked (X : Real) return Real
    is (if F.Is_Finite (X) then X else raise Arithmetic_Failure);
    function Add (X, Y : Real) return Real
@@ -137,8 +137,7 @@ package body Ricemath_Algebras.Dual is
       end case;
       return [V, D];
    end Evaluate;
-   function Execute (Op : Operation; X : Pair; P : Real := 1.0) return Result
-   is
+   function Apply (Op : Operation; X : Pair; P : Real := 1.0) return Result is
    begin
       if not F.Is_Finite (X (1)) or else not F.Is_Finite (X (2)) then
          return (Err => Invalid (Name_X'Access, Bad_X'Access), others => <>);
@@ -153,37 +152,37 @@ package body Ricemath_Algebras.Dual is
          return (Err => No_Value_Error (Domain_Text'Access), others => <>);
       when Arithmetic_Failure | Constraint_Error =>
          return (Err => Overflow, others => <>);
-   end Execute;
+   end Apply;
    function Dual_Sin (X : Pair) return Result
-   is (Execute (Si, X));
+   is (Apply (Si, X));
    function Dual_Cos (X : Pair) return Result
-   is (Execute (Co, X));
+   is (Apply (Co, X));
    function Dual_Tan (X : Pair) return Result
-   is (Execute (Ta, X));
+   is (Apply (Ta, X));
    function Dual_Sinh (X : Pair) return Result
-   is (Execute (Sh, X));
+   is (Apply (Sh, X));
    function Dual_Cosh (X : Pair) return Result
-   is (Execute (Ch, X));
+   is (Apply (Ch, X));
    function Dual_Tanh (X : Pair) return Result
-   is (Execute (Th, X));
+   is (Apply (Th, X));
    function Dual_Atan (X : Pair) return Result
-   is (Execute (Ar, X));
+   is (Apply (Ar, X));
    function Dual_Sqrt (X : Pair) return Result
-   is (Execute (Sq, X));
+   is (Apply (Sq, X));
    function Dual_Powf (X : Pair; P : Real) return Result
-   is (Execute (Pw, X, P));
+   is (Apply (Pw, X, P));
    function Dual_Asin (X : Pair) return Result
-   is (Execute (As, X));
+   is (Apply (As, X));
    function Dual_Acos (X : Pair) return Result
-   is (Execute (Ac, X));
+   is (Apply (Ac, X));
    function Dual_Asinh (X : Pair) return Result
-   is (Execute (Ah, X));
+   is (Apply (Ah, X));
    function Dual_Acosh (X : Pair) return Result
-   is (Execute (Av, X));
+   is (Apply (Av, X));
    function Dual_Atanh (X : Pair) return Result
-   is (Execute (Ap, X));
+   is (Apply (Ap, X));
    function Dual_Exp_M1 (X : Pair) return Result
-   is (Execute (Em, X));
+   is (Apply (Em, X));
    function Dual_Ln_1p (X : Pair) return Result
-   is (Execute (Lp, X));
+   is (Apply (Lp, X));
 end Ricemath_Algebras.Dual;
