@@ -21,6 +21,10 @@ package body Algebras_Tests is
    procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
 
+   procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Split_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is separate;
+
    package EL32 is new Ricemath_Algebras.Exp_Log (Float);
    package EL64 is new Ricemath_Algebras.Exp_Log (Long_Float);
    package MX32 is new Ricemath_Algebras.Matrix (Float);
@@ -173,6 +177,7 @@ package body Algebras_Tests is
       Register_Routine (T, Exp_Matrix32'Access, "exp and matrix f32");
       Register_Routine (T, Exp_Matrix64'Access, "exp and matrix f64");
       Register_Routine (T, Dual_Tests'Access, "dual fixtures and properties");
+      Register_Routine (T, Split_Tests'Access, "split fixtures and properties");
       Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "Error texts");
