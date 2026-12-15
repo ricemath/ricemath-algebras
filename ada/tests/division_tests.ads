@@ -1,6 +1,7 @@
 with AUnit.Test_Cases;
 
-package Division_Tests with
+package Division_Tests
+  with
     SPARK_Mode => Off
     --  The tests use access values and float arithmetic.
 is

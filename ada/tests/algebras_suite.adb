@@ -10,7 +10,7 @@ package body Algebras_Suite is
    Fixed  : aliased Fixture_Tests.Test_Case;
    Cdc    : aliased Cd_Tests.Test_Case;
 
-   Divs   : aliased Division_Tests.Test_Case;
+   Divs : aliased Division_Tests.Test_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
    begin
