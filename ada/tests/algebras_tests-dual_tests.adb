@@ -64,8 +64,8 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                "identity");
          end loop;
       end Near;
-      procedure Rows (Path : String; Inverse : Boolean);
-      procedure Rows (Path : String; Inverse : Boolean) is
+      procedure Rows (Path : String; Headerless : Boolean);
+      procedure Rows (Path : String; Headerless : Boolean) is
          Table : Fixture.Table := Fixture.Read (Path);
          Seen  : Natural := 0;
          procedure Check (Row : Fixture.Field_Vectors.Vector);
@@ -110,8 +110,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             end if;
          end Check;
       begin
-         --  Restore the first row of the headerless inverse fixture.
-         if Inverse then
+         if Headerless then
             Table.Rows.Prepend (Table.Columns);
          end if;
          for Row of Table.Rows loop
@@ -119,7 +118,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                Check (Row);
             end if;
          end loop;
-         Assert (Seen = (if Inverse then 208 else 77), "fixture counts");
+         Assert (Seen = (if Headerless then 208 else 77), "fixture counts");
       end Rows;
       Suffix     : constant String :=
         (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
