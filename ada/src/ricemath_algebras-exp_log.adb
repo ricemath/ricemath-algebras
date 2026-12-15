@@ -29,8 +29,15 @@ package body Ricemath_Algebras.Exp_Log is
    is (if O'Length < Dim (Sg)
        then Invalid (Name_Out'Access, Bad_Out'Access)
        else (Kind => No_Error));
-   function Max_Abs (A : Element) return Real
-   is ([for X of A => abs X]'Reduce (Real'Max, 0.0));
+   function Max_Abs (A : Element) return Real;
+   function Max_Abs (A : Element) return Real is
+      V : Real := 0.0;
+   begin
+      for X of A loop
+         V := Real'Max (V, abs X);
+      end loop;
+      return V;
+   end Max_Abs;
    function Vector_Q
      (Sg : Signature; A : Element; Power : Integer) return Real;
    function Vector_Q (Sg : Signature; A : Element; Power : Integer) return Real
