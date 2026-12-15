@@ -110,9 +110,50 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Near;
       function Product (A, B : Pair) return Pair
       is ([A (1) * B (1), A (1) * B (2) + A (2) * B (1)]);
+      function Load (Path : String; Inverse : Boolean) return Fixture.Table;
+      function Load (Path : String; Inverse : Boolean) return Fixture.Table is
+         File  : Ada.Text_IO.File_Type;
+         Table : Fixture.Table;
+      begin
+         if not Inverse then
+            return Fixture.Read (Path);
+         end if;
+         Table.Columns :=
+           Fixture.Split
+             ("function"
+              & ASCII.HT
+              & "case"
+              & ASCII.HT
+              & "sig"
+              & ASCII.HT
+              & "args"
+              & ASCII.HT
+              & "error"
+              & ASCII.HT
+              & "o"
+              & ASCII.HT
+              & "scale"
+              & ASCII.HT
+              & "k"
+              & ASCII.HT
+              & "x",
+              ASCII.HT);
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+            begin
+               if Line'Length > 0 and then Line (Line'First) /= '#' then
+                  Table.Rows.Append (Fixture.Split (Line, ASCII.HT));
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         return Table;
+      end Load;
       procedure Rows (Path : String; Inverse : Boolean);
       procedure Rows (Path : String; Inverse : Boolean) is
-         Table        : constant Fixture.Table := Fixture.Read (Path);
+         Table        : constant Fixture.Table := Load (Path, Inverse);
          Seen, Errors : Counts := [others => 0];
          procedure Check (Row : Fixture.Field_Vectors.Vector; F : Op);
          procedure Check (Row : Fixture.Field_Vectors.Vector; F : Op) is
