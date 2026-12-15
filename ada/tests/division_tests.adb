@@ -78,14 +78,29 @@ package body Division_Tests is
          E       : out Error) is
       begin
          case Op is
-            when Inv => D.Inverse (Sig, A, V, E);
-            when Right_Q => D.Div_Right (Sig, A, B, V, E);
-            when Left_Q => D.Div_Left (Sig, A, B, V, E);
-            when Comm => D.Commutator (Sig, A, B, V, E);
-            when Assoc => D.Associator (Sig, A, B, C, V, E);
-            when ML => D.Moufang_Left (Sig, A, B, C, V, E);
-            when MR => D.Moufang_Right (Sig, A, B, C, V, E);
-            when MM => D.Moufang_Middle (Sig, A, B, C, V, E);
+            when Inv     =>
+               D.Inverse (Sig, A, V, E);
+
+            when Right_Q =>
+               D.Div_Right (Sig, A, B, V, E);
+
+            when Left_Q  =>
+               D.Div_Left (Sig, A, B, V, E);
+
+            when Comm    =>
+               D.Commutator (Sig, A, B, V, E);
+
+            when Assoc   =>
+               D.Associator (Sig, A, B, C, V, E);
+
+            when ML      =>
+               D.Moufang_Left (Sig, A, B, C, V, E);
+
+            when MR      =>
+               D.Moufang_Right (Sig, A, B, C, V, E);
+
+            when MM      =>
+               D.Moufang_Middle (Sig, A, B, C, V, E);
          end case;
       end Call;
       procedure Check_Row
@@ -382,8 +397,10 @@ package body Division_Tests is
    begin
       --  Given division fixtures, when replayed, then values/errors pass.
       Replay_File
-        ((if Real'Digits = Float'Digits then "tests/fixtures/values_f32.tsv"
-          else "tests/fixtures/values.tsv"), False);
+        ((if Real'Digits = Float'Digits
+          then "tests/fixtures/values_f32.tsv"
+          else "tests/fixtures/values.tsv"),
+         False);
       Replay_File ("tests/fixtures/exact.tsv", True);
       Replay_File ("tests/data/moufang.tsv", True);
       Identities;
@@ -397,10 +414,8 @@ package body Division_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine
-        (T, Check32'Access, "division f32 fixtures and units");
-      Register_Routine
-        (T, Check64'Access, "division f64 fixtures and units");
+      Register_Routine (T, Check32'Access, "division f32 fixtures and units");
+      Register_Routine (T, Check64'Access, "division f64 fixtures and units");
    end Register_Tests;
    overriding
    function Name (T : Test_Case) return AUnit.Message_String

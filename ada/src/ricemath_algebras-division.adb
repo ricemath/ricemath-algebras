@@ -2,74 +2,74 @@ with Ricemath_Algebras.Real_Types;
 
 package body Ricemath_Algebras.Division is
    package RT is new Ricemath_Algebras.Real_Types (Real);
-   Name_A        : aliased constant String := "a";
-   Name_B        : aliased constant String := "b";
-   Name_C        : aliased constant String := "c";
-   Name_X        : aliased constant String := "x";
-   Name_Y        : aliased constant String := "y";
-   Name_Z        : aliased constant String := "z";
-   Name_Out      : aliased constant String := "out";
+   Name_A      : aliased constant String := "a";
+   Name_B      : aliased constant String := "b";
+   Name_C      : aliased constant String := "c";
+   Name_X      : aliased constant String := "x";
+   Name_Y      : aliased constant String := "y";
+   Name_Z      : aliased constant String := "z";
    Zero_Reason : aliased constant String := "the element is 0";
    Norm_Reason : aliased constant String := "the norm is 0";
+   function Check (Sig : Signature; Name : Text; A : Element) return Error;
    function Check (Sig : Signature; Name : Text; A : Element) return Error is
       Copy : Element (0 .. Dim (Sig) - 1);
-      Err : Error;
+      E    : Error;
    begin
-      C.Conj (Sig, A, Copy, Err);
-      return (if Err.Kind = Invalid_Input then Invalid (Name, Err.Reason)
-              else Err);
+      C.Conj (Sig, A, Copy, E);
+      return (if E.Kind = Invalid_Input then Invalid (Name, E.Reason) else E);
    end Check;
-   function Check_Out (Sig : Signature; Item : Element) return Error is
-      Copy : Element (Item'Range);
-      Err : Error;
+   function Check_Out (Sig : Signature; V : Element) return Error;
+   function Check_Out (Sig : Signature; V : Element) return Error is
+      Copy : Element (V'Range);
+      E    : Error;
    begin
-      C.Conj (Sig, Element'(0 .. Dim (Sig) - 1 => 0.0), Copy, Err);
-      return Err;
+      C.Conj (Sig, Element'(0 .. Dim (Sig) - 1 => 0.0), Copy, E);
+      return E;
    end Check_Out;
    procedure Quotient
      (Sig  : Signature;
       A, B : Element;
       Left : Boolean;
-      Item : in out Element;
-      Err  : out Error);
+      V    : in out Element;
+      E    : out Error);
    type Defect_Kind is (Comm, Assoc, ML, MR, MM);
    procedure Defect
      (Op          : Defect_Kind;
       Sig         : Signature;
       A, B, Third : Element;
-      Item        : in out Element;
-      Err         : out Error);
+      V           : in out Element;
+      E           : out Error);
    procedure Inverse
-     (Sig : Signature; A : Element; Item : in out Element; Err : out Error)
+     (Sig : Signature; A : Element; V : in out Element; E : out Error)
    is
       M     : Real := 0.0;
       N     : Real;
       Power : Integer;
       Y     : Element (0 .. Dim (Sig) - 1);
    begin
-      Err := Check (Sig, Name_A'Access, A);
-      if Err.Kind = No_Error then
-         Err := Check_Out (Sig, Item);
+      E := Check (Sig, Name_A'Access, A);
+      if E.Kind = No_Error then
+         E := Check_Out (Sig, V);
       end if;
-      if Err.Kind /= No_Error then
+      if E.Kind /= No_Error then
          return;
       end if;
       for V of A loop
          M := Real'Max (M, RT.Abs_Value (V));
       end loop;
       if M = 0.0 then
-         Err := No_Value_Error (Zero_Reason'Access);
+         E := No_Value_Error (Zero_Reason'Access);
          return;
       end if;
       Power := -RT.Exponent (M);
       for I in Y'Range loop
          Y (I) := RT.Scale2 (A (A'First + I), Power);
       end loop;
-      C.Norm (Sig, Y, N, Err);
-      if Err.Kind /= No_Error then
+      C.Norm (Sig, Y, N, E);
+      if E.Kind /= No_Error then
          return;
       elsif N = 0.0 then
-         Err := No_Value_Error (Norm_Reason'Access);
+         E := No_Value_Error (Norm_Reason'Access);
          return;
       end if;
       for I in Y'Range loop
@@ -79,15 +79,15 @@ package body Ricemath_Algebras.Division is
             Value : Real;
          begin
             if not RT.Is_Finite (Q) then
-               Err := Overflow;
+               E := Overflow;
                return;
             end if;
             Value := RT.Scale2 (Q, Power);
             if not RT.Is_Finite (Value) then
-               Err := Overflow;
+               E := Overflow;
                return;
             end if;
-            Item (Item'First + I) := Value;
+            V (V'First + I) := Value;
          end;
       end loop;
    end Inverse;
@@ -95,47 +95,45 @@ package body Ricemath_Algebras.Division is
      (Sig  : Signature;
       A, B : Element;
       Left : Boolean;
-      Item : in out Element;
-      Err  : out Error)
+      V    : in out Element;
+      E    : out Error)
    is
       Inv : Element (0 .. Dim (Sig) - 1);
    begin
-      Err := Check (Sig, Name_A'Access, A);
-      if Err.Kind = No_Error then
-         Err := Check (Sig, Name_B'Access, B);
+      E := Check (Sig, Name_A'Access, A);
+      if E.Kind = No_Error then
+         E := Check (Sig, Name_B'Access, B);
       end if;
-      if Err.Kind = No_Error then
-         Err := Check_Out (Sig, Item);
+      if E.Kind = No_Error then
+         E := Check_Out (Sig, V);
       end if;
-      if Err.Kind /= No_Error then
+      if E.Kind /= No_Error then
          return;
       end if;
-      Inverse (Sig, B, Inv, Err);
-      if Err.Kind = No_Error then
+      Inverse (Sig, B, Inv, E);
+      if E.Kind = No_Error then
          if Left then
-            C.Mul (Sig, Inv, A, Item, Err);
+            C.Mul (Sig, Inv, A, V, E);
          else
-            C.Mul (Sig, A, Inv, Item, Err);
+            C.Mul (Sig, A, Inv, V, E);
          end if;
       end if;
    end Quotient;
    procedure Div_Right
-     (Sig : Signature; A, B : Element; Item : in out Element; Err : out Error)
-   is
+     (Sig : Signature; A, B : Element; V : in out Element; E : out Error) is
    begin
-      Quotient (Sig, A, B, False, Item, Err);
+      Quotient (Sig, A, B, False, V, E);
    end Div_Right;
    procedure Div_Left
-     (Sig : Signature; A, B : Element; Item : in out Element; Err : out Error)
-   is
+     (Sig : Signature; A, B : Element; V : in out Element; E : out Error) is
    begin
-      Quotient (Sig, A, B, True, Item, Err);
+      Quotient (Sig, A, B, True, V, E);
    end Div_Left;
    --  Product references 0,1,2 name inputs; 3..8 name earlier products.
    --  Each plan preserves the Rust order, including failure on either side.
    type Pair is array (1 .. 2) of Natural;
    type Plan is array (0 .. 5) of Pair;
-   Plans         : constant array (Defect_Kind) of Plan :=
+   Plans       : constant array (Defect_Kind) of Plan :=
      [Comm  => [[0, 1], [1, 0], others => [0, 0]],
       Assoc => [[0, 1], [3, 2], [1, 2], [0, 5], others => [0, 0]],
       ML    => [[2, 1], [0, 3], [2, 4], [2, 0], [6, 2], [7, 1]],
@@ -145,8 +143,8 @@ package body Ricemath_Algebras.Division is
      (Op          : Defect_Kind;
       Sig         : Signature;
       A, B, Third : Element;
-      Item        : in out Element;
-      Err         : out Error)
+      V           : in out Element;
+      E           : out Error)
    is
       type Storage is array (0 .. 8) of Element (0 .. Dim (Sig) - 1);
       V     : Storage;
@@ -158,22 +156,23 @@ package body Ricemath_Algebras.Division is
       declare
          type Names is array (0 .. 2) of Text;
          Labels : constant Names :=
-           (if Op in ML .. MM then [Name_X'Access, Name_Y'Access, Name_Z'Access]
+           (if Op in ML .. MM
+            then [Name_X'Access, Name_Y'Access, Name_Z'Access]
             else [Name_A'Access, Name_B'Access, Name_C'Access]);
       begin
          --  Check before copying: input bounds and lengths may differ.
-         Err := Check (Sig, Labels (0), A);
-         if Err.Kind = No_Error then
-            Err := Check (Sig, Labels (1), B);
+         E := Check (Sig, Labels (0), A);
+         if E.Kind = No_Error then
+            E := Check (Sig, Labels (1), B);
          end if;
-         if Err.Kind = No_Error and then Op /= Comm then
-            Err := Check (Sig, Labels (2), Third);
+         if E.Kind = No_Error and then Op /= Comm then
+            E := Check (Sig, Labels (2), Third);
          end if;
       end;
-      if Err.Kind = No_Error then
-         Err := Check_Out (Sig, Item);
+      if E.Kind = No_Error then
+         E := Check_Out (Sig, V);
       end if;
-      if Err.Kind /= No_Error then
+      if E.Kind /= No_Error then
          return;
       end if;
       V (0) := A;
@@ -183,12 +182,8 @@ package body Ricemath_Algebras.Division is
       end if;
       for I in 0 .. Steps - 1 loop
          C.Mul
-           (Sig,
-            V (Plans (Op) (I) (1)),
-            V (Plans (Op) (I) (2)),
-            V (I + 3),
-            Err);
-         if Err.Kind /= No_Error then
+           (Sig, V (Plans (Op) (I) (1)), V (Plans (Op) (I) (2)), V (I + 3), E);
+         if E.Kind /= No_Error then
             return;
          end if;
       end loop;
@@ -197,37 +192,36 @@ package body Ricemath_Algebras.Division is
             Value : constant Real := V (Left) (I) - V (Steps + 2) (I);
          begin
             if not RT.Is_Finite (Value) then
-               Err := Overflow;
+               E := Overflow;
                return;
             end if;
-            Item (Item'First + I) := Value;
+            V (V'First + I) := Value;
          end;
       end loop;
    end Defect;
    procedure Commutator
-     (Sig : Signature; A, B : Element; Item : in out Element; Err : out Error)
-   is
+     (Sig : Signature; A, B : Element; V : in out Element; E : out Error) is
    begin
-      Defect (Comm, Sig, A, B, A, Item, Err);
+      Defect (Comm, Sig, A, B, A, V, E);
    end Commutator;
    procedure Associator
-     (Sig : Signature; A, B, C : Element; Item : in out Element; Err : out Error) is
+     (Sig : Signature; A, B, C : Element; V : in out Element; E : out Error) is
    begin
-      Defect (Assoc, Sig, A, B, C, Item, Err);
+      Defect (Assoc, Sig, A, B, C, V, E);
    end Associator;
    procedure Moufang_Left
-     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error) is
+     (Sig : Signature; X, Y, Z : Element; V : in out Element; E : out Error) is
    begin
-      Defect (ML, Sig, X, Y, Z, Item, Err);
+      Defect (ML, Sig, X, Y, Z, V, E);
    end Moufang_Left;
    procedure Moufang_Right
-     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error) is
+     (Sig : Signature; X, Y, Z : Element; V : in out Element; E : out Error) is
    begin
-      Defect (MR, Sig, X, Y, Z, Item, Err);
+      Defect (MR, Sig, X, Y, Z, V, E);
    end Moufang_Right;
    procedure Moufang_Middle
-     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error) is
+     (Sig : Signature; X, Y, Z : Element; V : in out Element; E : out Error) is
    begin
-      Defect (MM, Sig, X, Y, Z, Item, Err);
+      Defect (MM, Sig, X, Y, Z, V, E);
    end Moufang_Middle;
 end Ricemath_Algebras.Division;
