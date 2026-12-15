@@ -1,0 +1,41 @@
+with Ricemath_Algebras.Cd;
+with Ricemath_Algebras.Errors;
+with Ricemath_Algebras.Signatures;
+
+generic
+   type Real is digits <>;
+package Ricemath_Algebras.Division with
+    SPARK_Mode => Off
+    --  The unit does float arithmetic and uses access values.
+is
+   use Ricemath_Algebras.Errors;
+   use Ricemath_Algebras.Signatures;
+   package C is new Ricemath_Algebras.Cd (Real);
+   subtype Element is C.Element;
+   --  a*/N(a), with power-of-two scaling; reciprocal coefficient units.
+   --  Errors: invalid a,out; zero element/norm; nonfinite arithmetic.
+   procedure Inverse
+     (Sig : Signature; A : Element; O : in out Element; E : out Error);
+   --  a inverse(b); ratio units. Errors: invalid a,b,out; inverse/arithmetic.
+   procedure Div_Right
+     (Sig : Signature; A, B : Element; O : in out Element; E : out Error);
+   --  inverse(b) a; ratio units. Errors: invalid a,b,out; inverse/arithmetic.
+   procedure Div_Left
+     (Sig : Signature; A, B : Element; O : in out Element; E : out Error);
+   --  a b - b a; squared units. Errors: invalid a,b,out; nonfinite arithmetic.
+   procedure Commutator
+     (Sig : Signature; A, B : Element; O : in out Element; E : out Error);
+   --  (a b) c - a (b c); cubed units. Errors: invalid a,b,c,out; nonfinite.
+   procedure Associator
+     (Sig : Signature; A, B, C : Element; O : in out Element; E : out Error);
+   --  Moufang units: fourth power. Errors: invalid x,y,z,out; nonfinite.
+   --  z (x (z y)) - ((z x) z) y.
+   procedure Moufang_Left
+     (Sig : Signature; X, Y, Z : Element; O : in out Element; E : out Error);
+   --  x (z (y z)) - ((x z) y) z; same units and errors as Moufang_Left.
+   procedure Moufang_Right
+     (Sig : Signature; X, Y, Z : Element; O : in out Element; E : out Error);
+   --  (z x) (y z) - (z (x y)) z; same units and errors as Moufang_Left.
+   procedure Moufang_Middle
+     (Sig : Signature; X, Y, Z : Element; O : in out Element; E : out Error);
+end Ricemath_Algebras.Division;

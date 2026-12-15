@@ -10,6 +10,8 @@ is
    use Ricemath_Algebras.Errors;
    use Ricemath_Algebras.Signatures;
    type Element is array (Natural range <>) of Real;
+   --  Validate a: length=dim, finite; units unchanged; Invalid_Input(name).
+   function Check (Sig : Signature; Name : Text; A : Element) return Error;
    --  e_i e_j = S e_K, K = I xor J. Units: dimensionless.
    --  Invalid_Input checks i, then j, against the signature dimension.
    procedure Basis_Product
