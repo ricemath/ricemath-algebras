@@ -55,12 +55,6 @@ package body Division_Tests is
          Sig     : Signature;
          A, B, C : Element;
          V       : in out Element;
-         E       : out Error);
-      procedure Call
-        (Op      : Operation;
-         Sig     : Signature;
-         A, B, C : Element;
-         V       : in out Element;
          E       : out Error) is
       begin
          if Op = Inv then
@@ -81,12 +75,6 @@ package body Division_Tests is
             D.Moufang_Middle (Sig, A, B, C, V, E);
          end if;
       end Call;
-      procedure Check_Row
-        (Table        : Fixture.Table;
-         Row          : Fixture.Field_Vectors.Vector;
-         Op           : Operation;
-         Exact        : Boolean;
-         Seen, Errors : in out Counts);
       procedure Check_Row
         (Table        : Fixture.Table;
          Row          : Fixture.Field_Vectors.Vector;
