@@ -19,6 +19,10 @@ package body Algebras_Tests is
    procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
 
+   procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is separate;
+
    function Cargo_Version return String;
 
    function Cargo_Version return String is
@@ -154,6 +158,7 @@ package body Algebras_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Exp_Matrix_Tests'Access, "exp and matrix replays");
       Register_Routine (T, Dual_Tests'Access, "dual fixtures and properties");
       Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
