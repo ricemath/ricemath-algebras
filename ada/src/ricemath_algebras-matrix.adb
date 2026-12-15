@@ -71,17 +71,9 @@ package body Ricemath_Algebras.Matrix is
    procedure Cross7 (U, V : Element; O : in out Element; E : out Error) is
       A, B, Product : Element (0 .. 7) := [others => 0.0];
    begin
-      E :=
-        C.Check
-          (Signature'([others => 0], 3),
-           Name_U'Access,
-           Element'(0 => 0.0) & U);
+      E := C.Check (Octonion, Name_U'Access, Element'(0 => 0.0) & U);
       if E.Kind = No_Error then
-         E :=
-           C.Check
-             (Signature'([others => 0], 3),
-              Name_V'Access,
-              Element'(0 => 0.0) & V);
+         E := C.Check (Octonion, Name_V'Access, Element'(0 => 0.0) & V);
       end if;
       if E.Kind /= No_Error then
          return;

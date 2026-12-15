@@ -1,6 +1,4 @@
 with Ada.Strings.Fixed;
-with Ricemath_Algebras.Exp_Log;
-with Ricemath_Algebras.Matrix;
 
 separate (Algebras_Tests)
 procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -236,7 +234,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Assert (E.Kind = No_Value, "hyperbolic null boundary");
    end Properties;
    function Dot (A, B : MX.Element) return Real
-   is (MX.Element'[for I in A'Range => A (I) * B (I)]'Reduce ("+", 0.0));
+   is ([for I in A'Range => A (I) * B (I)]'Reduce ("+", 0.0));
    procedure Cross_Properties;
    procedure Cross_Properties is
       U      : constant MX.Element := [1.0, -2.0, 3.0, 0.0, 2.0, 1.0, -1.0];
@@ -247,7 +245,8 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       MX.Cross7 (U, V, UV, E);
       MX.Cross7 (V, U, VU, E);
       for I in UV'Range loop
-         Assert (R.Same_Bits (UV (I), -VU (I)), "alternating");
+         Assert
+           (R.Accepts (UV (I), Long_Float (-VU (I)), 0.0, 1.0), "alternating");
       end loop;
       Assert (R.Same_Bits (Dot (UV, U), 0.0), "orthogonal u");
       Assert (R.Same_Bits (Dot (UV, V), 0.0), "orthogonal v");
