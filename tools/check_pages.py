@@ -26,6 +26,9 @@ _LANGS = [
     ("Visual Basic (under construction)", U + "vb"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
+ADA_LANGUAGES = LANGUAGES.replace(
+    f"[Ada (under construction)]({U}ada)", f"[Ada]({B}docs/ada.md)"
+)
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -102,7 +105,7 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
     if MARK not in text:
         return []
     errors: list[str] = []
-    if LANGUAGES not in text:
+    if LANGUAGES not in text and ADA_LANGUAGES not in text:
         errors.append(f"{label}: the Languages line is missing")
     if FOOTER not in text:
         errors.append(f"{label}: the footer text is missing")
@@ -169,6 +172,7 @@ def self_test() -> int:
     failed = [k for k, t in bad.items() if not check_page("p.md", t, paras)]
     ok = {
         "good page rejected": good,
+        "Ada page link rejected": good.replace(LANGUAGES, ADA_LANGUAGES),
         "Not in this language line ignored": bad["missing function"]
         + "\nNot in this language: norm",
         "Technical notes not exempt": bad["banned text"].replace(

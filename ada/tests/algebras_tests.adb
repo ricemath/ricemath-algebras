@@ -52,6 +52,10 @@ package body Algebras_Tests is
    procedure Exp_Matrix32 is new Exp_Matrix_Tests (Float, EL32, MX32);
    procedure Exp_Matrix64 is new Exp_Matrix_Tests (Long_Float, EL64, MX64);
 
+   procedure Page_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Page_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is separate;
+
    function Cargo_Version return String;
 
    function Cargo_Version return String is
@@ -187,6 +191,7 @@ package body Algebras_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Page_Tests'Access, "Ada page example");
       Register_Routine (T, Exp_Matrix32'Access, "exp and matrix f32");
       Register_Routine (T, Exp_Matrix64'Access, "exp and matrix f64");
       Register_Routine (T, Dual_Tests'Access, "dual fixtures and properties");
