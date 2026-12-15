@@ -181,12 +181,13 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    end Rows;
    procedure Properties;
    procedure Properties is
-      V, L, Back, Square : Vec (0 .. 7) := [others => 0.0];
-      Mat                : MX.Element (0 .. 64) := [others => 99.0];
-      E                  : Error;
-      Samples            : constant array (1 .. 5) of Signature :=
+      V, L, Back, Sq : Vec (0 .. 7) := [others => 0.0];
+      Mat            : MX.Element (0 .. 64) := [others => 99.0];
+      E              : Error;
+      Samples        : constant array (1 .. 5) of Signature :=
         [Complex, Quaternion, Split_Complex, Dual, Octonion];
-      N                  : Positive;
+      N              : Positive;
+      Nan            : constant Real := Real (Fixture.Parse_Float ("nan"));
    begin
       --  Given positive inputs, exp(ln(a)) and powf(a,2) agree with a and a*a.
       for S of Samples loop
@@ -202,11 +203,10 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
               (R.Accepts (Back (I), Long_Float (V (I)), 256.0, 1.0), "exp ln");
          end loop;
          EL.Powf (S, V (0 .. N - 1), 2.0, Back, E);
-         EL.C.Mul (S, V (0 .. N - 1), V (0 .. N - 1), Square, E);
+         EL.C.Mul (S, V (0 .. N - 1), V (0 .. N - 1), Sq, E);
          for I in 0 .. N - 1 loop
             Assert
-              (R.Accepts (Back (I), Long_Float (Square (I)), 256.0, 4.0),
-               "power");
+              (R.Accepts (Back (I), Long_Float (Sq (I)), 256.0, 4.0), "power");
          end loop;
          MX.Left_Mul_Matrix (S, MX.Element (V (0 .. N - 1)), Mat, E);
          for K in 0 .. N - 1 loop
@@ -215,26 +215,17 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                L (K) := L (K) + Mat (K * N + J) * V (J);
             end loop;
             Assert
-              (R.Accepts (L (K), Long_Float (Square (K)), 32.0, 4.0),
+              (R.Accepts (L (K), Long_Float (Sq (K)), 32.0, 4.0),
                "matrix action");
          end loop;
          Assert (R.Same_Bits (Mat (N * N), 99.0), "matrix tail");
       end loop;
-      EL.Powf
-        (Complex, [1.0], Real (Fixture.Parse_Float ("nan")), Back (1 .. 0), E);
+      EL.Powf (Complex, [1.0], Nan, Back (1 .. 0), E);
       Assert (E.Kind = Invalid_Input and then E.Name.all = "a", "a before p");
-      EL.Powf
-        (Complex,
-         [1.0, 0.0],
-         Real (Fixture.Parse_Float ("nan")),
-         Back (1 .. 0),
-         E);
-      Assert
-        (E.Kind = Invalid_Input and then E.Name.all = "p", "p before out");
+      EL.Powf (Complex, [1.0, 0.0], Nan, Back (1 .. 0), E);
+      Assert (E.Kind = Invalid_Input and then E.Name.all = "p", "p order");
       EL.Powf (Complex, [1.0, 0.0], 1.0, Back (1 .. 0), E);
-      Assert
-        (E.Kind = Invalid_Input and then E.Name.all = "out",
-         "out before domain");
+      Assert (E.Kind = Invalid_Input and then E.Name.all = "out", "out order");
       EL.Ln (Split_Octonion, Vec'(0 .. 7 => 1.0), Back, E);
       Assert (E.Kind = No_Value, "hyperbolic null boundary");
    end Properties;
