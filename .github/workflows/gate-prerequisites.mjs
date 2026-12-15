@@ -428,8 +428,8 @@ test('Given the release workflow, when checked, then tag trigger, organization t
 const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
 for (const [name, edit] of [
   ['job level', (workflow) => workflow.replace(tokenEnv, '').replace(
-    '    environment: crates-io\n',
-    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n',
+    '    permissions:\n      contents: read\n    env:\n',
+    '    permissions:\n      contents: read\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n',
   )],
   ['second step', (workflow) => workflow.replace(tokenEnv, '')
     + '      - run: echo misplaced\n' + tokenEnv],
