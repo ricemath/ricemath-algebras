@@ -1,3 +1,4 @@
+with Dual_Tests;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Replay;
@@ -147,6 +148,7 @@ package body Algebras_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Dual_Tests'Access, "dual fixtures and properties");
       Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "Error texts");
