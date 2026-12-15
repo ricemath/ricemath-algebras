@@ -56,11 +56,6 @@ package body Division_Tests is
          A, B, C : Element;
          V       : in out Element;
          E       : out Error);
-      procedure Replay_File (Path : String; Exact : Boolean);
-      procedure Identities;
-      procedure Brackets;
-      procedure Checks;
-      procedure Nonfinite_Checks;
       procedure Call
         (Op      : Operation;
          Sig     : Signature;
