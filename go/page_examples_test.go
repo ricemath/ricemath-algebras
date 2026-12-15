@@ -86,7 +86,8 @@ func runPageProgram(t *testing.T, source string) string {
 		t.Fatal(err)
 	}
 	module := fmt.Sprintf("module pageexample\n\ngo 1.24\nrequire ricemath.com/algebras v0.0.0\nreplace ricemath.com/algebras => %q\n", moduleDir)
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(module), 0o600); err != nil {
+	err = os.WriteFile(filepath.Join(dir, "go.mod"), []byte(module), 0o600)
+	if err != nil {
 		t.Fatal(err)
 	}
 	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local", "GOMAXPROCS=2")
