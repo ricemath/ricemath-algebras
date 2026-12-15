@@ -9,24 +9,23 @@ package body Ricemath_Algebras.Division is
    Name_Y        : aliased constant String := "y";
    Name_Z        : aliased constant String := "z";
    Name_Out      : aliased constant String := "out";
-   Length_Reason : aliased constant String :=
-     "the length must be the dimension of the signature";
-   Finite_Reason : aliased constant String :=
-     "a coefficient is NaN or infinite";
-   Out_Reason    : aliased constant String :=
-     "must hold at least the dimension of the signature";
-   Zero_Reason   : aliased constant String := "the element is 0";
-   Norm_Reason   : aliased constant String := "the norm is 0";
-   function Check (Sig : Signature; Name : Text; A : Element) return Error
-   is (if A'Length /= Dim (Sig)
-       then Invalid (Name, Length_Reason'Access)
-       elsif (for some V of A => not RT.Is_Finite (V))
-       then Invalid (Name, Finite_Reason'Access)
-       else (Kind => No_Error));
-   function Check_Out (Sig : Signature; Item : Element) return Error
-   is (if Item'Length < Dim (Sig)
-       then Invalid (Name_Out'Access, Out_Reason'Access)
-       else (Kind => No_Error));
+   Zero_Reason : aliased constant String := "the element is 0";
+   Norm_Reason : aliased constant String := "the norm is 0";
+   function Check (Sig : Signature; Name : Text; A : Element) return Error is
+      Copy : Element (0 .. Dim (Sig) - 1);
+      Err : Error;
+   begin
+      C.Conj (Sig, A, Copy, Err);
+      return (if Err.Kind = Invalid_Input then Invalid (Name, Err.Reason)
+              else Err);
+   end Check;
+   function Check_Out (Sig : Signature; Item : Element) return Error is
+      Copy : Element (Item'Range);
+      Err : Error;
+   begin
+      C.Conj (Sig, Element'(0 .. Dim (Sig) - 1 => 0.0), Copy, Err);
+      return Err;
+   end Check_Out;
    procedure Quotient
      (Sig  : Signature;
       A, B : Element;
@@ -156,23 +155,21 @@ package body Ricemath_Algebras.Division is
       Left  : constant Natural :=
         (if Op = Comm then 3 elsif Op = Assoc then 4 else 5);
    begin
-      Err :=
-        Check
-          (Sig, (if Op in ML .. MM then Name_X'Access else Name_A'Access), A);
-      if Err.Kind = No_Error then
-         Err :=
-           Check
-             (Sig,
-              (if Op in ML .. MM then Name_Y'Access else Name_B'Access),
-              B);
-      end if;
-      if Err.Kind = No_Error and then Op /= Comm then
-         Err :=
-           Check
-             (Sig,
-              (if Op in ML .. MM then Name_Z'Access else Name_C'Access),
-              Third);
-      end if;
+      declare
+         type Names is array (0 .. 2) of Text;
+         Labels : constant Names :=
+           (if Op in ML .. MM then [Name_X'Access, Name_Y'Access, Name_Z'Access]
+            else [Name_A'Access, Name_B'Access, Name_C'Access]);
+      begin
+         --  Check before copying: input bounds and lengths may differ.
+         Err := Check (Sig, Labels (0), A);
+         if Err.Kind = No_Error then
+            Err := Check (Sig, Labels (1), B);
+         end if;
+         if Err.Kind = No_Error and then Op /= Comm then
+            Err := Check (Sig, Labels (2), Third);
+         end if;
+      end;
       if Err.Kind = No_Error then
          Err := Check_Out (Sig, Item);
       end if;
@@ -214,34 +211,22 @@ package body Ricemath_Algebras.Division is
       Defect (Comm, Sig, A, B, A, Item, Err);
    end Commutator;
    procedure Associator
-     (Sig     : Signature;
-      A, B, C : Element;
-      Item    : in out Element;
-      Err     : out Error) is
+     (Sig : Signature; A, B, C : Element; Item : in out Element; Err : out Error) is
    begin
       Defect (Assoc, Sig, A, B, C, Item, Err);
    end Associator;
    procedure Moufang_Left
-     (Sig     : Signature;
-      X, Y, Z : Element;
-      Item    : in out Element;
-      Err     : out Error) is
+     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error) is
    begin
       Defect (ML, Sig, X, Y, Z, Item, Err);
    end Moufang_Left;
    procedure Moufang_Right
-     (Sig     : Signature;
-      X, Y, Z : Element;
-      Item    : in out Element;
-      Err     : out Error) is
+     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error) is
    begin
       Defect (MR, Sig, X, Y, Z, Item, Err);
    end Moufang_Right;
    procedure Moufang_Middle
-     (Sig     : Signature;
-      X, Y, Z : Element;
-      Item    : in out Element;
-      Err     : out Error) is
+     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error) is
    begin
       Defect (MM, Sig, X, Y, Z, Item, Err);
    end Moufang_Middle;

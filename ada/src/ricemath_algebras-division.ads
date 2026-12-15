@@ -31,29 +31,17 @@ is
    --  (a b) c - a (b c); cubed coefficient units.
    --  Invalid_Input: a,b,c,out. No_Value: nonfinite arithmetic.
    procedure Associator
-     (Sig     : Signature;
-      A, B, C : Element;
-      Item    : in out Element;
-      Err     : out Error);
+     (Sig : Signature; A, B, C : Element; Item : in out Element; Err : out Error);
    --  z (x (z y)) - ((z x) z) y; fourth-power coefficient units.
    --  Invalid_Input: x,y,z,out. No_Value: nonfinite arithmetic.
    procedure Moufang_Left
-     (Sig     : Signature;
-      X, Y, Z : Element;
-      Item    : in out Element;
-      Err     : out Error);
+     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error);
    --  x (z (y z)) - ((x z) y) z; fourth-power coefficient units.
    --  Invalid_Input: x,y,z,out. No_Value: nonfinite arithmetic.
    procedure Moufang_Right
-     (Sig     : Signature;
-      X, Y, Z : Element;
-      Item    : in out Element;
-      Err     : out Error);
+     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error);
    --  (z x) (y z) - (z (x y)) z; fourth-power coefficient units.
    --  Invalid_Input: x,y,z,out. No_Value: nonfinite arithmetic.
    procedure Moufang_Middle
-     (Sig     : Signature;
-      X, Y, Z : Element;
-      Item    : in out Element;
-      Err     : out Error);
+     (Sig : Signature; X, Y, Z : Element; Item : in out Element; Err : out Error);
 end Ricemath_Algebras.Division;
