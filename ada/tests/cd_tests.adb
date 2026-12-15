@@ -139,11 +139,9 @@ package body Cd_Tests is
          N : Real;
       begin
          for I in 1 .. 7 loop
-            Assert
-              (C.Sign (O, I, I) = -1
-               and then C.Sign (O, 0, I) = 1
-               and then C.Sign (O, I, 0) = 1,
-               "unit");
+            Assert (C.Sign (O, I, I) = -1, "square");
+            Assert (C.Sign (O, 0, I) = 1, "left unit");
+            Assert (C.Sign (O, I, 0) = 1, "right unit");
             for J in 1 .. 7 loop
                Assert
                  (I = J or else C.Sign (O, I, J) = -C.Sign (O, J, I),

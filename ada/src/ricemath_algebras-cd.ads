@@ -22,9 +22,8 @@ is
    function Sign (Sig : Signature; I, J : Natural) return Integer;
    --  w_i = product(-gamma_k) over set bits; dimensionless; no errors.
    function Weight (Sig : Signature; I : Natural) return Integer;
-   --  Item_(i xor j) += s(i,j) A_i B_j, ascending i then j.
-   --  Units: coefficient products. Invalid_Input checks a,b,out in order.
-   --  No_Value on a nonfinite product or sum; output stays intact on error.
+   --  Item_(i xor j) += s(i,j) A_i B_j, i then j; coefficient products.
+   --  Invalid_Input: a,b,out in order; No_Value: nonfinite products or sums.
    procedure Mul
      (Sig : Signature; A, B : Element; Item : in out Element; Err : out Error);
    --  a* = (a_0,-a_1,...); coefficient units. Invalid_Input checks a,out.
