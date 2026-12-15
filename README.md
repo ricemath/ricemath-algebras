@@ -189,11 +189,9 @@ pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize),
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `i` | `usize` | none | Number of the first basis block. | 0 up to n - 1 |
-| `j` | `usize` | none | Number of the second basis block. | 0 up to n - 1 |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `i`: type `usize`; unit none. Number of the first basis block. Limits: 0 up to n - 1.
+- `j`: type `usize`; unit none. Number of the second basis block. Limits: 0 up to n - 1.
 
 - **Result:** type `Result<(i8, usize), Error>`, unit 1 (no unit). A sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results. The tuple has the sign (`i8`) first and the index (`usize`) second.
 
@@ -235,12 +233,10 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The product, written into `out`.
 
@@ -282,11 +278,9 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The conjugate, written into `out`.
 
@@ -328,10 +322,8 @@ pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
 
 - **Result:** type `Result<S, Error>`, unit 1 (no unit). One number, the norm of `a`.
 
@@ -371,11 +363,9 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element with a norm that is not zero. | Exactly n finite numbers. The norm is not zero. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element with a norm that is not zero. Limits: Exactly n finite numbers. The norm is not zero.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The inverse, written into `out`.
 
@@ -416,12 +406,10 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[T]` | 1 (no unit) | The divisor. | Exactly n finite numbers. The norm is not zero. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[T]`; unit 1 (no unit). The divisor. Limits: Exactly n finite numbers. The norm is not zero.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The quotient, written into `out`.
 
@@ -462,12 +450,10 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[T]` | 1 (no unit) | The divisor. | Exactly n finite numbers. The norm is not zero. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[T]`; unit 1 (no unit). The divisor. Limits: Exactly n finite numbers. The norm is not zero.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The quotient, written into `out`.
 
@@ -508,12 +494,10 @@ pub fn commutator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). `a*b - b*a`, written into `out`.
 
@@ -554,13 +538,11 @@ pub fn associator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], c: &[S], out: &m
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `c` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `c`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). `(a*b)*c - a*(b*c)`, written into `out`.
 
@@ -604,9 +586,7 @@ pub fn is_commutative(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -646,9 +626,7 @@ pub fn is_associative(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -688,9 +666,7 @@ pub fn is_alternative(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -730,9 +706,7 @@ pub fn is_flexible(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -772,9 +746,7 @@ pub fn is_composition(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -814,11 +786,9 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The exponential, written into `out`.
 
@@ -859,11 +829,9 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element that has a logarithm. | Exactly n finite numbers. Zero and negative real elements have no logarithm. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element that has a logarithm. Limits: Exactly n finite numbers. Zero and negative real elements have no logarithm.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The logarithm, written into `out`.
 
@@ -904,12 +872,10 @@ pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `p` | `T` | 1 (no unit) | The real exponent. | Finite. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `p`: type `T`; unit 1 (no unit). The real exponent. Limits: Finite.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). `a` to the power `p`, written into `out`.
 
@@ -950,9 +916,7 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. `z0 > abs(z1)`. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite. `z0 > abs(z1)`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit) for `rho`; the hyperbolic angle `phi` has no unit. `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle).
 
@@ -992,10 +956,8 @@ pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `T` | 1 (no unit) | The radius. | Finite. `rho >= 0`. |
-| `phi` | `T` | rad (hyperbolic angle) | The hyperbolic angle. | Finite. |
+- `rho`: type `T`; unit 1 (no unit). The radius. Limits: Finite. `rho >= 0`.
+- `phi`: type `T`; unit rad (hyperbolic angle). The hyperbolic angle. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). `[rho*cosh(phi), rho*sinh(phi)]`.
 
@@ -1035,9 +997,7 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[S; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. |
+- `z`: type `&[S; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite.
 
 - **Result:** type `Result<[S; 2], Error>`, unit 1 (no unit). `[z0 + z1, z0 - z1]`.
 
@@ -1077,9 +1037,7 @@ pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `&[T; 2]` | 1 (no unit) | The two null coordinates. | Finite. |
+- `p`: type `&[T; 2]`; unit 1 (no unit). The two null coordinates. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). `[(p0 + p1)/2, (p0 - p1)/2]`.
 
@@ -1119,9 +1077,7 @@ pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q` | `&[S; 4]` | 1 (no unit) | A split quaternion. | Finite. |
+- `q`: type `&[S; 4]`; unit 1 (no unit). A split quaternion. Limits: Finite.
 
 - **Result:** type `Result<[S; 4], Error>`, unit 1 (no unit). Four numbers, the matrix in row order.
 
@@ -1161,9 +1117,7 @@ pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Erro
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `&[T; 4]` | 1 (no unit) | The 2 by 2 real matrix, row by row. | Finite. |
+- `m`: type `&[T; 4]`; unit 1 (no unit). The 2 by 2 real matrix, row by row. Limits: Finite.
 
 - **Result:** type `Result<[T; 4], Error>`, unit 1 (no unit). The four parts of the split quaternion.
 
@@ -1203,9 +1157,7 @@ pub fn split_quaternion_kind<S: Scalar>(q: &[S; 4]) -> Result<i8, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q` | `&[S; 4]` | 1 (no unit) | A split quaternion. | Finite. |
+- `q`: type `&[S; 4]`; unit 1 (no unit). A split quaternion. Limits: Finite.
 
 - **Result:** type `Result<i8, Error>`, unit 1 (no unit). 1, 0 or -1.
 
@@ -1245,9 +1197,7 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | a in rad; b has no unit | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit a in rad; b has no unit. A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1287,9 +1237,7 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | a in rad; b has no unit | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit a in rad; b has no unit. A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1329,9 +1277,7 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | a in rad; b has no unit | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a` is not a pole. |
+- `x`: type `&[T; 2]`; unit a in rad; b has no unit. A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a` is not a pole.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1371,9 +1317,7 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1413,9 +1357,7 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1455,9 +1397,7 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1497,9 +1437,7 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit rad for the value of `dual_atan`; 1 (no unit) for the slope. A dual number `[f(value), f'(value) * slope]`.
 
@@ -1539,9 +1477,7 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > 0`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > 0`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1581,10 +1517,8 @@ pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > 0`. |
-| `p` | `T` | 1 (no unit) | The real exponent. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > 0`.
+- `p`: type `T`; unit 1 (no unit). The real exponent. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[value^p, p * value^(p-1) * slope]`.
 
@@ -1624,11 +1558,9 @@ pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Re
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n * n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n * n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The matrix in row order, written into `out`.
 
@@ -1669,11 +1601,9 @@ pub fn right_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> R
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n * n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n * n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The matrix in row order, written into `out`.
 
@@ -1714,10 +1644,8 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `&[S; 7]` | 1 (no unit) | The first vector. | Finite. |
-| `v` | `&[S; 7]` | 1 (no unit) | The second vector. | Finite. |
+- `u`: type `&[S; 7]`; unit 1 (no unit). The first vector. Limits: Finite.
+- `v`: type `&[S; 7]`; unit 1 (no unit). The second vector. Limits: Finite.
 
 - **Result:** type `Result<[S; 7], Error>`, unit 1 (no unit). Seven numbers, the cross product.
 
@@ -1764,13 +1692,11 @@ pub fn moufang_left<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: 
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `x` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `y` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `z` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `x`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `y`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `z`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The defect of the identity, written into `out`.
 
@@ -1814,13 +1740,11 @@ pub fn moufang_middle<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `x` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `y` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `z` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `x`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `y`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `z`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The defect of the identity, written into `out`.
 
@@ -1864,13 +1788,11 @@ pub fn moufang_right<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out:
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `x` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `y` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `z` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `x`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `y`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `z`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The defect of the identity, written into `out`.
 
@@ -1914,9 +1836,7 @@ pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `abs(a) < 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `abs(a) < 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -1956,9 +1876,7 @@ pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `abs(a) < 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `abs(a) < 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -1998,9 +1916,7 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2040,9 +1956,7 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2082,9 +1996,7 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `abs(a) < 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `abs(a) < 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2124,9 +2036,7 @@ pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2166,9 +2076,7 @@ pub fn dual_ln_1p<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > -1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > -1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2208,11 +2116,9 @@ pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The sine, written into `out`.
 
@@ -2253,11 +2159,9 @@ pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The cosine, written into `out`.
 
@@ -2298,11 +2202,9 @@ pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The hyperbolic sine, written into `out`.
 
@@ -2343,11 +2245,9 @@ pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The hyperbolic cosine, written into `out`.
 
@@ -2388,9 +2288,7 @@ pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. `z0 >= abs(z1)`. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite. `z0 >= abs(z1)`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The square root `[s0, s1]`.
 
@@ -2430,9 +2328,7 @@ pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The sine `[s0, s1]`.
 
@@ -2472,9 +2368,7 @@ pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The cosine `[c0, c1]`.
 
@@ -2514,10 +2408,8 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `out` | `&mut [[i8; 6]]` | none | Room for the pairs. | Any length. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `out`: type `&mut [[i8; 6]]`; unit none. Room for the pairs. Limits: Any length.
 
 - **Result:** type `usize`, unit 1 (no unit). The count of pairs. It writes the pairs that fit into `out`.
 
@@ -2558,11 +2450,9 @@ pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Res
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
 
 - **Result:** type `Result<bool, Error>`, unit 1 (no unit). `true` when both elements are non-zero and their product is zero.
 
