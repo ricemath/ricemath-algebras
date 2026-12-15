@@ -1,6 +1,8 @@
 with Ricemath_Algebras.Signatures;
 
-package Ricemath_Algebras.Properties with SPARK_Mode => Off is
+package Ricemath_Algebras.Properties
+  with SPARK_Mode => Off
+is
    --  The unit uses an instance of a unit with float arithmetic.
    use Ricemath_Algebras.Signatures;
    --  Exact integer sign arithmetic on the basis; no units, no errors.

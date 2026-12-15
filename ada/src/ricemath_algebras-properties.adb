@@ -16,7 +16,8 @@ package body Ricemath_Algebras.Properties is
 
    --  The associator coefficient; the result is in -2 .. 2.
    function Assoc (Sg : Signature; I, J, K : Natural) return Integer
-   is (S (Sg, I, J) * S (Sg, Xor_Index (I, J), K)
+   is (S (Sg, I, J)
+       * S (Sg, Xor_Index (I, J), K)
        - S (Sg, J, K) * S (Sg, I, Xor_Index (J, K)));
 
    function Is_Commutative (Sg : Signature) return Boolean is
@@ -50,8 +51,7 @@ package body Ricemath_Algebras.Properties is
       for I in 0 .. Dim (Sg) - 1 loop
          for J in 0 .. Dim (Sg) - 1 loop
             for K in 0 .. Dim (Sg) - 1 loop
-               if Assoc (Sg, I, J, K) + Assoc (Sg, I => J, J => I, K => K)
-                 /= 0
+               if Assoc (Sg, I, J, K) + Assoc (Sg, I => J, J => I, K => K) /= 0
                  and then Assoc (Sg, I => K, J => I, K => J)
                           + Assoc (Sg, I => K, J => J, K => I)
                           /= 0
@@ -69,8 +69,7 @@ package body Ricemath_Algebras.Properties is
       for I in 0 .. Dim (Sg) - 1 loop
          for J in 0 .. Dim (Sg) - 1 loop
             for K in 0 .. Dim (Sg) - 1 loop
-               if Assoc (Sg, I, J, K) + Assoc (Sg, I => K, J => J, K => I)
-                 /= 0
+               if Assoc (Sg, I, J, K) + Assoc (Sg, I => K, J => J, K => I) /= 0
                then
                   return False;
                end if;
@@ -99,9 +98,11 @@ package body Ricemath_Algebras.Properties is
                --  The xor constraint fixes J2; it stays below N.
                J2 := Xor_Index (Xor_Index (I, I2), J);
                if J < J2
-                 and then W (Sg, Xor_Index (I, J)) * S (Sg, I, J)
+                 and then W (Sg, Xor_Index (I, J))
+                          * S (Sg, I, J)
                           * S (Sg, I2, J2)
-                          + W (Sg, Xor_Index (I, J2)) * S (Sg, I, J2)
+                          + W (Sg, Xor_Index (I, J2))
+                            * S (Sg, I, J2)
                             * S (Sg, I2, J)
                           /= 0
                then
