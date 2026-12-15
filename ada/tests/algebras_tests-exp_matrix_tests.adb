@@ -238,7 +238,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Sum : Real := 0.0;
    begin
       for I in A'Range loop
-         Sum := Sum + A (I) * B (I);
+         Sum := Sum + A (I) * B (B'First + I - A'First);
       end loop;
       return Sum;
    end Dot;
