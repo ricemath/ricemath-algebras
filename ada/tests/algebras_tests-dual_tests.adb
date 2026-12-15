@@ -36,59 +36,28 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Ln_1p);
       type Real_Array is array (Positive range <>) of Real;
       type Counts is array (Op) of Natural;
-      function Call (F : Op; X : Pair; P : Real := 2.0) return Result;
-      function Call (F : Op; X : Pair; P : Real := 2.0) return Result is
-      begin
-         case F is
-            when Sin    =>
-               return Dual_Sin (X);
-
-            when Cos    =>
-               return Dual_Cos (X);
-
-            when Tan    =>
-               return Dual_Tan (X);
-
-            when Sinh   =>
-               return Dual_Sinh (X);
-
-            when Cosh   =>
-               return Dual_Cosh (X);
-
-            when Tanh   =>
-               return Dual_Tanh (X);
-
-            when Atan   =>
-               return Dual_Atan (X);
-
-            when Sqrt   =>
-               return Dual_Sqrt (X);
-
-            when Powf   =>
-               return Dual_Powf (X, P);
-
-            when Asin   =>
-               return Dual_Asin (X);
-
-            when Acos   =>
-               return Dual_Acos (X);
-
-            when Asinh  =>
-               return Dual_Asinh (X);
-
-            when Acosh  =>
-               return Dual_Acosh (X);
-
-            when Atanh  =>
-               return Dual_Atanh (X);
-
-            when Exp_M1 =>
-               return Dual_Exp_M1 (X);
-
-            when Ln_1p  =>
-               return Dual_Ln_1p (X);
-         end case;
-      end Call;
+      function Square (X : Pair) return Result
+      is (Dual_Powf (X, 2.0));
+      type Unary is access function (X : Pair) return Result;
+      Functions : constant array (Op) of Unary :=
+        [Dual_Sin'Access,
+         Dual_Cos'Access,
+         Dual_Tan'Access,
+         Dual_Sinh'Access,
+         Dual_Cosh'Access,
+         Dual_Tanh'Access,
+         Dual_Atan'Access,
+         Dual_Sqrt'Access,
+         Square'Access,
+         Dual_Asin'Access,
+         Dual_Acos'Access,
+         Dual_Asinh'Access,
+         Dual_Acosh'Access,
+         Dual_Atanh'Access,
+         Dual_Exp_M1'Access,
+         Dual_Ln_1p'Access];
+      function Call (F : Op; X : Pair; P : Real := 2.0) return Result
+      is (if F = Powf then Dual_Powf (X, P) else Functions (F) (X));
       function Value (Y : Result) return Pair;
       function Value (Y : Result) return Pair is
       begin
@@ -110,59 +79,18 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Near;
       function Product (A, B : Pair) return Pair
       is ([A (1) * B (1), A (1) * B (2) + A (2) * B (1)]);
-      function Load (Path : String; Inverse : Boolean) return Fixture.Table;
-      function Load (Path : String; Inverse : Boolean) return Fixture.Table is
-         File  : Ada.Text_IO.File_Type;
-         Table : Fixture.Table;
-      begin
-         if not Inverse then
-            return Fixture.Read (Path);
-         end if;
-         Table.Columns :=
-           Fixture.Split
-             ("function"
-              & ASCII.HT
-              & "case"
-              & ASCII.HT
-              & "sig"
-              & ASCII.HT
-              & "args"
-              & ASCII.HT
-              & "error"
-              & ASCII.HT
-              & "o"
-              & ASCII.HT
-              & "scale"
-              & ASCII.HT
-              & "k"
-              & ASCII.HT
-              & "x",
-              ASCII.HT);
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-         while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
-            begin
-               if Line'Length > 0 and then Line (Line'First) /= '#' then
-                  Table.Rows.Append (Fixture.Split (Line, ASCII.HT));
-               end if;
-            end;
-         end loop;
-         Ada.Text_IO.Close (File);
-         return Table;
-      end Load;
       procedure Rows (Path : String; Inverse : Boolean);
       procedure Rows (Path : String; Inverse : Boolean) is
-         Table        : constant Fixture.Table := Load (Path, Inverse);
+         Table        : Fixture.Table := Fixture.Read (Path);
          Seen, Errors : Counts := [others => 0];
          procedure Check (Row : Fixture.Field_Vectors.Vector; F : Op);
          procedure Check (Row : Fixture.Field_Vectors.Vector; F : Op) is
-            function Field (N : String) return String
-            is (Row (Fixture.Col (Table, N)));
-            function Number (N : String; I : Positive) return Long_Float
+            function Field (N : Positive) return String
+            is (Row (N));
+            function Number (N : Positive; I : Positive) return Long_Float
             is (Fixture.Parse_Float (Fixture.Split (Field (N), ';') (I)));
             Args : constant Fixture.Field_Vectors.Vector :=
-              Fixture.Split (Field ("args"), '|');
+              Fixture.Split (Field (4), '|');
             X    : constant Pair :=
               [Real (Fixture.Parse_Float (Fixture.Split (Args (1), ';') (1))),
                Real (Fixture.Parse_Float (Fixture.Split (Args (1), ';') (2)))];
@@ -171,7 +99,7 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                then Real (Fixture.Parse_Float (Args (2)))
                else 2.0);
             Y    : constant Result := Call (F, X, P);
-            E    : constant String := Field ("error");
+            E    : constant String := Field (5);
          begin
             Seen (F) := Seen (F) + 1;
             if E /= "-" then
@@ -180,40 +108,38 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  ((E = "NoValue" and then Y.Err.Kind = No_Value)
                   or else (Y.Err.Kind = Invalid_Input
                            and then E = "InvalidInput:" & Y.Err.Name.all),
-                  Field ("function") & " " & Field ("case") & " error");
+                  Field (1) & " " & Field (2) & " error");
                return;
             end if;
-            Assert
-              (Y.Err.Kind = No_Error, Field ("case") & ": " & Display (Y.Err));
+            Assert (Y.Err.Kind = No_Error, Field (2) & ": " & Display (Y.Err));
             for I in 1 .. 2 loop
-               for Column in 1 .. 2 loop
-                  declare
-                     N : constant String := (if Column = 1 then "o" else "x");
-                  begin
-                     if Field (N) /= "-" then
-                        Assert
-                          (R.Accepts
-                             (Y.Item (I),
-                              Number (N, I),
-                              Number ("k", 1),
-                              Number ("scale", I)),
-                           Field ("function")
-                           & " "
-                           & Field ("case")
-                           & " "
-                           & N
-                           & I'Image
-                           & " got"
-                           & Y.Item (I)'Image);
-                     end if;
-                  end;
+               for N in 6 .. 9 loop
+                  if N in 6 | 9 and then Field (N) /= "-" then
+                     Assert
+                       (R.Accepts
+                          (Y.Item (I),
+                           Number (N, I),
+                           Number (8, 1),
+                           Number (7, I)),
+                        Field (1)
+                        & " "
+                        & Field (2)
+                        & " "
+                        & N'Image
+                        & I'Image
+                        & " got"
+                        & Y.Item (I)'Image);
+                  end if;
                end loop;
             end loop;
          end Check;
       begin
+         if Inverse then
+            Table.Rows.Prepend (Table.Columns);
+         end if;
          for Row of Table.Rows loop
             declare
-               Name : constant String := Row (Fixture.Col (Table, "function"));
+               Name : constant String := Row (1);
             begin
                for F in Op loop
                   if Name
