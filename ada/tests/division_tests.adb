@@ -1,4 +1,3 @@
-with Ada.Strings.Fixed;
 with AUnit.Assertions;             use AUnit.Assertions;
 with Fixture;
 with Replay;
@@ -9,26 +8,6 @@ with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
 package body Division_Tests is
    package D32 is new Ricemath_Algebras.Division (Float);
    package D64 is new Ricemath_Algebras.Division (Long_Float);
-   function Matches (S : String; E : Error) return Boolean
-   is (if S = "-"
-       then E.Kind = No_Error
-       elsif S = "NoValue"
-       then E.Kind = No_Value
-       else E.Kind = Invalid_Input and then S = "InvalidInput:" & E.Name.all);
-   function Parse_Sig (S : String) return Signature;
-   function Parse_Sig (S : String) return Signature is
-      Sig : Signature := ([others => 0], 0);
-   begin
-      for P of
-        Fixture.Split (S (Ada.Strings.Fixed.Index (S, ":") + 1 .. S'Last), ',')
-      loop
-         if P /= "" then
-            Sig.Levels := Sig.Levels + 1;
-            Sig.Gammas (Sig.Levels) := Integer'Value (P);
-         end if;
-      end loop;
-      return Sig;
-   end Parse_Sig;
    generic
       type Real is digits <>;
       with package D is new Ricemath_Algebras.Division (Real);
@@ -38,21 +17,13 @@ package body Division_Tests is
       package R is new Replay (Real);
       subtype Element is D.Element;
       type Operation is (Inv, Right_Q, Left_Q, Comm, Assoc, ML, MR, MM);
-      type Counts is array (Operation) of Natural;
+      function Matches (S : String; E : Error) return Boolean
+      renames R.Matches;
+      function Values is new R.Values (Element);
       Input_Names : constant String := "abcxyz";
       function Bad_Name (Op : Operation; I : Positive) return String
       is ("InvalidInput:"
           & Input_Names (I + (if Op in ML .. MM then 3 else 0)));
-      function Op_Name (Op : Operation) return String
-      is (case Op is
-            when Inv     => "inverse",
-            when Right_Q => "div_right",
-            when Left_Q  => "div_left",
-            when Comm    => "commutator",
-            when Assoc   => "associator",
-            when ML      => "moufang_left",
-            when MR      => "moufang_right",
-            when MM      => "moufang_middle");
       procedure Require (P : Boolean);
       procedure Require (P : Boolean) is
       begin
@@ -64,13 +35,6 @@ package body Division_Tests is
          A, B, C : Element;
          V       : in out Element;
          E       : out Error);
-      procedure Check_Row
-        (Table        : Fixture.Table;
-         Row          : Fixture.Field_Vectors.Vector;
-         Op           : Operation;
-         Exact        : Boolean;
-         Seen, Errors : in out Counts);
-      procedure Replay_File (Path : String; Exact : Boolean);
       procedure Identities;
       procedure Brackets;
       procedure Checks;
@@ -107,107 +71,67 @@ package body Division_Tests is
                D.Moufang_Middle (Sig, A, B, C, V, E);
          end case;
       end Call;
-      procedure Check_Row
-        (Table        : Fixture.Table;
-         Row          : Fixture.Field_Vectors.Vector;
-         Op           : Operation;
-         Exact        : Boolean;
-         Seen, Errors : in out Counts)
+      function Selected (Name : String) return Boolean
+      is (Name
+          in "inverse"
+           | "div_right"
+           | "div_left"
+           | "commutator"
+           | "associator"
+           | "moufang_left"
+           | "moufang_right"
+           | "moufang_middle");
+      procedure Evaluate
+        (Name : String;
+         Sig  : Signature;
+         Args : Fixture.Field_Vectors.Vector;
+         V    : in out Element;
+         N    : in out Natural;
+         E    : out Error);
+      procedure Evaluate
+        (Name : String;
+         Sig  : Signature;
+         Args : Fixture.Field_Vectors.Vector;
+         V    : in out Element;
+         N    : in out Natural;
+         E    : out Error)
       is
-         function F (N : String) return String
-         is (Row (Fixture.Col (Table, N)));
-         function Num (N : String; I : Positive) return Long_Float
-         is (Fixture.Parse_Float (Fixture.Split (F (N), ';') (I)));
-         Args : constant Fixture.Field_Vectors.Vector :=
-           Fixture.Split (F ("args"), '|');
-         function Values (I : Positive) return Element;
-         function Values (I : Positive) return Element is
-            Parts : constant Fixture.Field_Vectors.Vector :=
-              Fixture.Split (Args (I), ';');
-            V     : Element (1 .. Natural (Parts.Length));
-         begin
-            for J in V'Range loop
-               V (J) := Real (Fixture.Parse_Float (Parts (J)));
-            end loop;
-            return V;
-         end Values;
-         Sig  : constant Signature := Parse_Sig (F ("sig"));
-         A    : constant Element := Values (1);
-         B    : constant Element :=
-           (if Natural (Args.Length) >= 2 then Values (2) else A);
-         C    : constant Element :=
-           (if Natural (Args.Length) >= 3 then Values (3) else A);
-         V    : Element (3 .. Dim (Sig) + 3) := [others => 99.0];
-         E    : Error;
+         pragma Unreferenced (N);
+         Op : constant Operation :=
+           (if Name = "inverse"
+            then Inv
+            elsif Name = "div_right"
+            then Right_Q
+            elsif Name = "div_left"
+            then Left_Q
+            elsif Name = "commutator"
+            then Comm
+            elsif Name = "associator"
+            then Assoc
+            elsif Name = "moufang_left"
+            then ML
+            elsif Name = "moufang_right"
+            then MR
+            else MM);
+         A  : constant Element := Values (Args (1));
       begin
-         Call (Op, Sig, A, B, C, V, E);
-         Seen (Op) := Seen (Op) + 1;
-         Assert
-           (Matches (F ("error"), E),
-            F ("function") & F ("case") & " error " & Display (E));
-         if E.Kind /= No_Error then
-            Errors (Op) := Errors (Op) + 1;
-            return;
-         end if;
-         Assert (R.Same_Bits (V (V'Last), 99.0), "output tail");
-         for I in 1 .. Dim (Sig) loop
-            declare
-               O     : constant Long_Float := Num ("o", I);
-               Bound : constant Long_Float :=
-                 (if Exact
-                  then 0.0
-                  else R.Bound_Of (Num ("k", 1), Num ("scale", I)));
-            begin
-               Assert
-                 (R.Within (abs (Long_Float (V (I + 2)) - O), Bound),
-                  F ("function") & F ("case") & " O");
-               if F ("x") /= "-" then
-                  Assert
-                    (R.Within
-                       (abs (Long_Float (V (I + 2)) - Num ("x", I)),
-                        Bound + abs (Num ("x", I) - O)),
-                     F ("case") & " X");
-               end if;
-            end;
-         end loop;
-      end Check_Row;
-      procedure Replay_File (Path : String; Exact : Boolean) is
-         Table        : constant Fixture.Table := Fixture.Read (Path);
-         Seen, Errors : Counts := [others => 0];
-      begin
-         for Row of Table.Rows loop
-            for Op in Operation loop
-               if Row (Fixture.Col (Table, "function")) = Op_Name (Op)
-                 and then (not Exact
-                           or else Row (Fixture.Col (Table, "error"))
-                                   /= "NoValue")
-               then
-                  --  Integer overflow rows do not describe float arithmetic.
-                  Check_Row (Table, Row, Op, Exact, Seen, Errors);
-               end if;
-            end loop;
-         end loop;
-         if not Exact then
-            Assert
-              (Seen
-               = (if Real'Digits = Float'Digits
-                  then [88, 53, 53, 78, 65, 0, 0, 0]
-                  else [94, 54, 54, 78, 65, 0, 0, 0]),
-               "float row counts");
-            Assert (Errors = [30, 16, 16, 13, 13, 0, 0, 0], "error counts");
-         elsif Ada.Strings.Fixed.Index (Path, "moufang") /= 0 then
-            Assert (Seen = [0, 0, 0, 0, 0, 11, 11, 11], "Moufang counts");
-         else
-            Assert (Seen = [0, 0, 0, 39, 39, 0, 0, 0], "exact counts");
-         end if;
-      end Replay_File;
+         Call
+           (Op,
+            Sig,
+            A,
+            (if Args.Last_Index >= 2 then Values (Args (2)) else A),
+            (if Args.Last_Index >= 3 then Values (Args (3)) else A),
+            V,
+            E);
+      end Evaluate;
+      procedure Replay_File is new R.Fixtures (Element, Selected, Evaluate);
       procedure Identities is
          type Sigs is array (Positive range <>) of Signature;
          Set : constant Sigs :=
            [Quaternion, Octonion, Split_Quaternion, Sedenion];
          E   : Error;
       begin
-         --  Given nonzero elements, when inverted or divided, then products recover them.
+         --  Given nonzero inputs, when divided, then products recover them.
          for S of Set loop
             for Seed in 0 .. 4 loop
                declare
@@ -260,7 +184,7 @@ package body Division_Tests is
            [Complex, Dual, Quaternion, Octonion, Split_Octonion];
          E   : Error;
       begin
-         --  Given alternative algebras, when brackets run, then their identities hold.
+         --  Given alternative algebras, when brackets run, then identities hold.
          for S of Set loop
             declare
                A, B, C, V, W : Element (0 .. Dim (S) - 1);
@@ -299,7 +223,7 @@ package body Division_Tests is
          V   : Element (1 .. 9) := [others => 7.0];
          One : constant Element := [1.0];
       begin
-         --  Given bad arguments, when called, then input errors precede output errors.
+         --  Given bad inputs, when called, then input errors come first.
          for Op in Operation loop
             for Nan in Boolean loop
                declare
@@ -354,8 +278,8 @@ package body Division_Tests is
           then "tests/fixtures/values_f32.tsv"
           else "tests/fixtures/values.tsv"),
          False);
-      Replay_File ("tests/fixtures/exact.tsv", True);
-      Replay_File ("tests/data/moufang.tsv", True);
+      Replay_File ("tests/fixtures/exact.tsv", 78, True);
+      Replay_File ("tests/data/moufang.tsv", 33, True);
       Identities;
       Brackets;
       Checks;
