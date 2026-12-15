@@ -26,11 +26,7 @@ is
    --  Units: coefficient products. Invalid_Input checks a,b,out in order.
    --  No_Value on a nonfinite product or sum; output stays intact on error.
    procedure Mul
-     (Sig  : Signature;
-      A    : Element;
-      B    : Element;
-      Item : in out Element;
-      Err  : out Error);
+     (Sig : Signature; A, B : Element; Item : in out Element; Err : out Error);
    --  a* = (a_0,-a_1,...); coefficient units. Invalid_Input checks a,out.
    procedure Conj
      (Sig : Signature; A : Element; Item : in out Element; Err : out Error);

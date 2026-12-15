@@ -92,11 +92,7 @@ package body Ricemath_Algebras.Cd is
       end if;
    end Accumulate;
    procedure Mul
-     (Sig  : Signature;
-      A    : Element;
-      B    : Element;
-      Item : in out Element;
-      Err  : out Error)
+     (Sig : Signature; A, B : Element; Item : in out Element; Err : out Error)
    is
       Acc : Element (0 .. Max_Dim - 1) := [others => 0.0];
    begin

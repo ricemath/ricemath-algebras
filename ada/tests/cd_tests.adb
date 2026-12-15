@@ -46,9 +46,8 @@ package body Cd_Tests is
          procedure Check_Row (Row : Fixture.Field_Vectors.Vector) is
             function F (N : String) return String
             is (Row (Fixture.Col (Table, N)));
-            function Number
-              (Name : String; I : Positive := 1) return Long_Float
-            is (Fixture.Parse_Float (Fixture.Split (F (Name), ';') (I)));
+            function Num (N : String; I : Positive := 1) return Long_Float
+            is (Fixture.Parse_Float (Fixture.Split (F (N), ';') (I)));
             function Values (S : String) return C.Element;
             function Values (S : String) return C.Element is
                Parts : constant Fixture.Field_Vectors.Vector :=
@@ -71,12 +70,7 @@ package body Cd_Tests is
          begin
             if F ("function") = "basis_product" then
                C.Basis_Product
-                 (Sig,
-                  Integer'Value (Args (1)),
-                  Integer'Value (Args (2)),
-                  S,
-                  K,
-                  E);
+                 (Sig, Integer'Value (Args (1)), Integer'Value (Args (2)), S, K, E);
                V (1 .. 2) := [Real (S), Real (K)];
                N := 2;
             elsif F ("function") = "mul" then
@@ -93,24 +87,22 @@ package body Cd_Tests is
             end if;
             for I in 1 .. N loop
                declare
-                  O     : constant Long_Float := Number ("o", I);
-                  Bound : constant Long_Float :=
+                  O : constant Long_Float := Num ("o", I);
+                  B : constant Long_Float :=
                     (if File = "exact.tsv"
                      then 0.0
-                     else R.Bound_Of (Number ("k"), Number ("scale", I)));
+                     else R.Bound_Of (Num ("k"), Num ("scale", I)));
                begin
                   Assert
-                    (R.Within (abs (Long_Float (V (I)) - O), Bound),
+                    (R.Within (abs (Long_Float (V (I)) - O), B),
                      F ("case") & " O");
                   if F ("x") /= "-" then
                      declare
-                        X : constant Long_Float := Number ("x", I);
+                        X : constant Long_Float := Num ("x", I);
                      begin
                         Assert
-                          (R.Within
-                             (abs (Long_Float (V (I)) - X),
-                              Bound + abs (X - O)),
-                           F ("case") & " X");
+                          (R.Within (abs (Long_Float (V (I)) - X),
+                             B + abs (X - O)), F ("case") & " X");
                      end;
                   end if;
                end;
