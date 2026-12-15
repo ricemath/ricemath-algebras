@@ -1,19 +1,20 @@
 --  Replay all dual rows and port the Rust forward derivative properties.
 with Ada.Characters.Handling;
 with AUnit.Test_Cases;
-with AUnit.Assertions;         use AUnit.Assertions;
+with AUnit.Assertions;
 with Fixture;
 with Replay;
 with Ricemath_Algebras.Dual;
-with Ricemath_Algebras.Errors; use Ricemath_Algebras.Errors;
+with Ricemath_Algebras.Errors;
 
+separate (Algebras_Tests)
 procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
    generic
       type Real is digits <>;
+      with package D is new Ricemath_Algebras.Dual (Real);
    procedure Run;
    procedure Run is
-      package D is new Ricemath_Algebras.Dual (Real);
       package R is new Replay (Real);
       use D;
       type Op is
@@ -307,8 +308,8 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Properties;
       Invalids;
    end Run;
-   procedure Run32 is new Run (Float);
-   procedure Run64 is new Run (Long_Float);
+   procedure Run32 is new Run (Float, Dual32);
+   procedure Run64 is new Run (Long_Float, Dual64);
 begin
    Run32;
    Run64;

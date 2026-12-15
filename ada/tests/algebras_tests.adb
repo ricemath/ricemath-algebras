@@ -1,4 +1,4 @@
-with Dual_Tests;
+with Ricemath_Algebras.Dual;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Replay;
@@ -12,6 +12,10 @@ with Ricemath_Algebras.Long_Float_Types;
 package body Algebras_Tests is
 
    use AUnit.Assertions;
+   package Dual32 is new Ricemath_Algebras.Dual (Float);
+   package Dual64 is new Ricemath_Algebras.Dual (Long_Float);
+   procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is separate;
 
    function Cargo_Version return String;
 
@@ -77,12 +81,15 @@ package body Algebras_Tests is
          Assert (Dim (S) = 2**S.Levels, "dimension");
       end loop;
       Assert (Dim (Octonion) = 8, "octonion dimension");
-      Assert (Dim (Dual) = 2, "dual dimension");
+      Assert (Dim (Ricemath_Algebras.Signatures.Dual) = 2, "dual dimension");
       Assert (Split_Complex.Gammas (1) = 1, "split complex gamma");
       Assert (Split_Quaternion.Gammas (1 .. 2) = [-1, 1], "split quat");
       Assert (Split_Octonion.Gammas (1 .. 3) = [-1, -1, 1], "split oct");
       Assert (Sedenion.Gammas (1 .. 4) = [-1, -1, -1, -1], "sedenion");
-      Assert (Dual.Gammas (1) = 0 and then Dual.Levels = 1, "dual");
+      Assert
+        (Ricemath_Algebras.Signatures.Dual.Gammas (1) = 0
+         and then Ricemath_Algebras.Signatures.Dual.Levels = 1,
+         "dual");
    end Test_Constants;
 
    procedure Test_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
