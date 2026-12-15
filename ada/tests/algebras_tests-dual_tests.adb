@@ -16,24 +16,39 @@ procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package R is new Replay (Real);
       use D;
       function Call (Name : String; X : Pair; P : Real) return Result
-      is (case Name is
-            when "dual_sin"    => Dual_Sin (X),
-            when "dual_cos"    => Dual_Cos (X),
-            when "dual_tan"    => Dual_Tan (X),
-            when "dual_sinh"   => Dual_Sinh (X),
-            when "dual_cosh"   => Dual_Cosh (X),
-            when "dual_tanh"   => Dual_Tanh (X),
-            when "dual_atan"   => Dual_Atan (X),
-            when "dual_sqrt"   => Dual_Sqrt (X),
-            when "dual_powf"   => Dual_Powf (X, P),
-            when "dual_asin"   => Dual_Asin (X),
-            when "dual_acos"   => Dual_Acos (X),
-            when "dual_asinh"  => Dual_Asinh (X),
-            when "dual_acosh"  => Dual_Acosh (X),
-            when "dual_atanh"  => Dual_Atanh (X),
-            when "dual_exp_m1" => Dual_Exp_M1 (X),
-            when "dual_ln_1p"  => Dual_Ln_1p (X),
-            when others        => raise Program_Error);
+      is (if Name = "dual_sin"
+          then Dual_Sin (X)
+          elsif Name = "dual_cos"
+          then Dual_Cos (X)
+          elsif Name = "dual_tan"
+          then Dual_Tan (X)
+          elsif Name = "dual_sinh"
+          then Dual_Sinh (X)
+          elsif Name = "dual_cosh"
+          then Dual_Cosh (X)
+          elsif Name = "dual_tanh"
+          then Dual_Tanh (X)
+          elsif Name = "dual_atan"
+          then Dual_Atan (X)
+          elsif Name = "dual_sqrt"
+          then Dual_Sqrt (X)
+          elsif Name = "dual_powf"
+          then Dual_Powf (X, P)
+          elsif Name = "dual_asin"
+          then Dual_Asin (X)
+          elsif Name = "dual_acos"
+          then Dual_Acos (X)
+          elsif Name = "dual_asinh"
+          then Dual_Asinh (X)
+          elsif Name = "dual_acosh"
+          then Dual_Acosh (X)
+          elsif Name = "dual_atanh"
+          then Dual_Atanh (X)
+          elsif Name = "dual_exp_m1"
+          then Dual_Exp_M1 (X)
+          elsif Name = "dual_ln_1p"
+          then Dual_Ln_1P (X)
+          else raise Program_Error);
       function Value (Y : Result) return Pair;
       function Value (Y : Result) return Pair is
       begin
