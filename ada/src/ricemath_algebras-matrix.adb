@@ -18,23 +18,23 @@ package body Ricemath_Algebras.Matrix is
       return Natural (Unsigned_32 (I) xor Unsigned_32 (J));
    end Xor_Index;
    procedure Fill
-     (Sig  : Signature;
+     (Sg   : Signature;
       A    : Element;
       O    : in out Element;
       Left : Boolean;
       E    : out Error);
    procedure Fill
-     (Sig  : Signature;
+     (Sg   : Signature;
       A    : Element;
       O    : in out Element;
       Left : Boolean;
       E    : out Error)
    is
-      N    : constant Positive := Dim (Sig);
+      N    : constant Positive := Dim (Sg);
       I, S : Integer;
       V    : Real;
    begin
-      E := C.Check (Sig, Name_A'Access, A);
+      E := C.Check (Sg, Name_A'Access, A);
       if E.Kind /= No_Error then
          return;
       end if;
@@ -47,8 +47,8 @@ package body Ricemath_Algebras.Matrix is
             I := Xor_Index (K, J);
             S :=
               (if Left
-               then C.Sign (Sig, I, J)
-               else C.Sign (Sig => Sig, I => J, J => I));
+               then C.Sign (Sg, I, J)
+               else C.Sign (Sg => Sg, I => J, J => I));
             V := A (A'First + I) * Real (S);
             if not F.Is_Finite (V) then
                E := Overflow;
@@ -59,14 +59,14 @@ package body Ricemath_Algebras.Matrix is
       end loop;
    end Fill;
    procedure Left_Mul_Matrix
-     (Sig : Signature; A : Element; O : in out Element; E : out Error) is
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
    begin
-      Fill (Sig, A, O, True, E);
+      Fill (Sg, A, O, True, E);
    end Left_Mul_Matrix;
    procedure Right_Mul_Matrix
-     (Sig : Signature; A : Element; O : in out Element; E : out Error) is
+     (Sg : Signature; A : Element; O : in out Element; E : out Error) is
    begin
-      Fill (Sig, A, O, False, E);
+      Fill (Sg, A, O, False, E);
    end Right_Mul_Matrix;
    procedure Cross7 (U, V : Element; O : in out Element; E : out Error) is
       A, B, Product : Element (0 .. 7) := [others => 0.0];
@@ -98,14 +98,14 @@ package body Ricemath_Algebras.Matrix is
       end if;
    end Cross7;
    procedure Is_Zero_Divisor_Pair
-     (Sig : Signature; A, B : Element; Result : out Boolean; E : out Error)
+     (Sg : Signature; A, B : Element; Result : out Boolean; E : out Error)
    is
-      Product : Element (0 .. Dim (Sig) - 1);
+      Product : Element (0 .. Dim (Sg) - 1);
    begin
       Result := False;
-      E := C.Check (Sig, Name_A'Access, A);
+      E := C.Check (Sg, Name_A'Access, A);
       if E.Kind = No_Error then
-         E := C.Check (Sig, Name_B'Access, B);
+         E := C.Check (Sg, Name_B'Access, B);
       end if;
       if E.Kind /= No_Error
         or else (for all X of A => X = 0.0)
@@ -113,7 +113,7 @@ package body Ricemath_Algebras.Matrix is
       then
          return;
       end if;
-      C.Mul (Sig, A, B, Product, E);
+      C.Mul (Sg, A, B, Product, E);
       Result := E.Kind = No_Error and then (for all X of Product => X = 0.0);
    end Is_Zero_Divisor_Pair;
    type Sign_Table is array (0 .. 63, 0 .. 63) of Integer;
@@ -148,22 +148,22 @@ package body Ricemath_Algebras.Matrix is
       return True;
    end Is_Zero;
    procedure Two_Term_Zero_Divisors
-     (Sig : Signature; O : in out Pair_List; Count : out Natural)
+     (Sg : Signature; O : in out Pair_List; Count : out Natural)
    is
       Signs : constant array (1 .. 2) of Integer := [1, -1];
       Table : Sign_Table := [others => [others => 0]];
    begin
       Count := 0;
-      for I in 0 .. Dim (Sig) - 1 loop
-         for J in 0 .. Dim (Sig) - 1 loop
-            Table (I, J) := C.Sign (Sig, I, J);
+      for I in 0 .. Dim (Sg) - 1 loop
+         for J in 0 .. Dim (Sg) - 1 loop
+            Table (I, J) := C.Sign (Sg, I, J);
          end loop;
       end loop;
-      for I in 0 .. Dim (Sig) - 1 loop
-         for J in I + 1 .. Dim (Sig) - 1 loop
+      for I in 0 .. Dim (Sg) - 1 loop
+         for J in I + 1 .. Dim (Sg) - 1 loop
             for S of Signs loop
-               for K in 0 .. Dim (Sig) - 1 loop
-                  for L in K + 1 .. Dim (Sig) - 1 loop
+               for K in 0 .. Dim (Sg) - 1 loop
+                  for L in K + 1 .. Dim (Sg) - 1 loop
                      for T of Signs loop
                         if Is_Zero (Table, I, J, K, L, S, T) then
                            if Count < O'Length then

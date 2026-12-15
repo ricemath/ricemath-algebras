@@ -34,6 +34,16 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       return Sig;
    end Sig_Of;
+   type Unary is
+     access procedure (S : Signature; A : Vec; O : in out Vec; E : out Error);
+   type Op is (Exp, Ln, Sin, Cos, Sinh, Cosh);
+   Calls  : constant array (Op) of Unary :=
+     [EL.Exp'Access,
+      EL.Ln'Access,
+      EL.Sin'Access,
+      EL.Cos'Access,
+      EL.Sinh'Access,
+      EL.Cosh'Access];
    procedure Call
      (F : String;
       S : Signature;
@@ -49,20 +59,10 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       V : in out Vec;
       E : out Error) is
    begin
-      if F = "exp" then
-         EL.Exp (S, A, V, E);
-      elsif F = "ln" then
-         EL.Ln (S, A, V, E);
-      elsif F = "powf" then
+      if F = "powf" then
          EL.Powf (S, A, P, V, E);
-      elsif F = "sin" then
-         EL.Sin (S, A, V, E);
-      elsif F = "cos" then
-         EL.Cos (S, A, V, E);
-      elsif F = "sinh" then
-         EL.Sinh (S, A, V, E);
       else
-         EL.Cosh (S, A, V, E);
+         Calls (Op'Value (F)).all (S, A, V, E);
       end if;
    end Call;
    type Integer_Array is array (Positive range <>) of Integer;
