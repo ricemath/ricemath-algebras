@@ -60,6 +60,7 @@ package body Division_Tests is
       procedure Identities;
       procedure Brackets;
       procedure Checks;
+      procedure Nonfinite_Checks;
       procedure Call
         (Op      : Operation;
          Sig     : Signature;
@@ -383,6 +384,49 @@ package body Division_Tests is
                "overflow");
          end loop;
       end Checks;
+      procedure Nonfinite_Checks is
+         S   : constant Signature := Ricemath_Algebras.Signatures.Real;
+         Bad : constant Element := [Real (Fixture.Parse_Float ("nan"))];
+         One : constant Element := [1.0];
+         V   : Element (1 .. 0);
+         E   : Error;
+      begin
+         --  Given NaN inputs and short output, when called, then the first
+         --  invalid input wins and has the Rust finite-coefficient reason.
+         for Op in Operation loop
+            Call (Op, S, Bad, Bad, Bad, V, E);
+            Assert
+              (Matches
+                 ((if Op in ML .. MM
+                   then "InvalidInput:x"
+                   else "InvalidInput:a"),
+                  E),
+               "NaN first");
+            Assert
+              (E.Reason.all = "a coefficient is NaN or infinite",
+               "finite reason");
+            if Op /= Inv then
+               Call (Op, S, One, Bad, Bad, V, E);
+               Assert
+                 (Matches
+                    ((if Op in ML .. MM
+                      then "InvalidInput:y"
+                      else "InvalidInput:b"),
+                     E),
+                  "NaN second");
+            end if;
+            if Op in Assoc .. MM then
+               Call (Op, S, One, One, Bad, V, E);
+               Assert
+                 (Matches
+                    ((if Op in ML .. MM
+                      then "InvalidInput:z"
+                      else "InvalidInput:c"),
+                     E),
+                  "NaN third");
+            end if;
+         end loop;
+      end Nonfinite_Checks;
       procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
       begin
@@ -397,6 +441,7 @@ package body Division_Tests is
          Identities;
          Brackets;
          Checks;
+         Nonfinite_Checks;
       end Check_All;
    end Test_For;
    package Test32 is new Test_For (Float, D32);
