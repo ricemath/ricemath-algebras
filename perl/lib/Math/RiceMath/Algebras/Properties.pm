@@ -114,15 +114,20 @@ __END__
 
 Math::RiceMath::Algebras::Properties - exact properties of the algebra of a signature
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras qw(Signature is_associative); print is_associative( Signature()->QUATERNION ), "\n";
+
 =head1 DESCRIPTION
 
-Each function takes a signature object and returns 1 or 0. The checks run on the
-basis with integer signs, so they are exact and unitless, and they stop at the
-first failure.
+Each function takes a signature object and returns 1 or 0. The checks run on the basis with integer signs, so they are exact and unitless, and they stop at the first failure. C<is_commutative($sig)> tests C<xy = yx>. C<is_associative($sig)> tests C<(xy)z = x(yz)>. C<is_alternative($sig)> tests both repeated-factor identities. C<is_flexible($sig)> tests C<(xy)x = x(yx)>. C<is_composition($sig)> tests C<N(xy) = N(x)N(y)> for the norm weights of the signature.
 
-C<is_commutative($sig)> tests C<xy = yx>. C<is_associative($sig)> tests
-C<(xy)z = x(yz)>. C<is_alternative($sig)> tests both repeated-factor identities.
-C<is_flexible($sig)> tests C<(xy)x = x(yx)>. C<is_composition($sig)> tests
-C<N(xy) = N(x)N(y)> for the norm weights of the signature.
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut
