@@ -991,8 +991,8 @@ import.meta.url)));\n"
 blocks = [QS1, QS2, ERRX] + ["\n".join(f["ex"]) + "\n" for f in F]
 outs = run_blocks(blocks, ROOT / "target/wasm/ricemath_algebras_wasm.wasm")
 browser_out = run_blocks([BROWSER_REPLAY], ROOT / "target/wasm/ricemath_algebras_wasm.wasm")[0]
-for f, o in zip(F, outs[3:]):
-    f["out"] = o
+for f, printed in zip(F, outs[3:], strict=False):
+    f["out"] = printed
 
 
 def slug(h: str) -> str:
