@@ -6,6 +6,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    package R is new Replay (Real);
    subtype Vec is EL.Element;
    use type MX.Pair;
+   function Values (S : String) return Vec;
    function Values (S : String) return Vec is
       Parts : constant Fixture.Field_Vectors.Vector := Fixture.Split (S, ';');
       V     : Vec (1 .. Natural (Parts.Length));
@@ -15,6 +16,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       return V;
    end Values;
+   function Sig_Of (S : String) return Signature;
    function Sig_Of (S : String) return Signature is
       Sig : Signature := ([others => 0], 0);
    begin
@@ -44,6 +46,11 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    type Integer_Array is array (Positive range <>) of Integer;
    function Number (S : String; I : Positive := 1) return Long_Float
    is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
+   procedure Evaluate
+     (Row : Fixture.Field_Vectors.Vector;
+      V   : in out Vec;
+      N   : out Natural;
+      E   : out Error);
    procedure Evaluate
      (Row : Fixture.Field_Vectors.Vector;
       V   : in out Vec;
@@ -110,6 +117,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          end if;
       end if;
    end Evaluate;
+   procedure Check (Row : Fixture.Field_Vectors.Vector);
    procedure Check (Row : Fixture.Field_Vectors.Vector) is
       F : constant String := Row (1);
       V : Vec (1 .. 4096) := [others => 9.0];
@@ -141,6 +149,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          end loop;
       end loop;
    end Check;
+   procedure Rows (Path : String; Expected : Natural);
    procedure Rows (Path : String; Expected : Natural) is
       Table : constant Fixture.Table := Fixture.Read (Path);
       Seen  : Natural := 0;
@@ -170,6 +179,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       Assert (Seen = Expected, Path & " counts" & Seen'Image);
    end Rows;
+   procedure Properties;
    procedure Properties is
       V, L, Back, Sq : Vec (0 .. 7) := [others => 0.0];
       Mat            : MX.Element (0 .. 64) := [others => 99.0];
@@ -219,6 +229,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       EL.Ln (Split_Octonion, Vec'(0 .. 7 => 1.0), Back, E);
       Assert (E.Kind = No_Value, "hyperbolic null boundary");
    end Properties;
+   function Dot (A, B : MX.Element) return Real;
    function Dot (A, B : MX.Element) return Real is
       Sum : Real := 0.0;
    begin
@@ -227,6 +238,7 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       return Sum;
    end Dot;
+   procedure Cross_Properties;
    procedure Cross_Properties is
       U      : constant MX.Element := [1.0, -2.0, 3.0, 0.0, 2.0, 1.0, -1.0];
       V      : constant MX.Element := [2.0, 1.0, -1.0, 3.0, 0.0, -2.0, 1.0];

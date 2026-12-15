@@ -9,11 +9,15 @@ package body Ricemath_Algebras.Matrix is
    Name_Out : aliased constant String := "out";
    Bad_Out  : aliased constant String :=
      "must hold at least the dimension of the signature";
-   function Xor_Index (I, J : Natural) return Natural is
-      use Interfaces;
-   begin
-      return Natural (Unsigned_32 (I) xor Unsigned_32 (J));
-   end Xor_Index;
+   use type Interfaces.Unsigned_32;
+   function Xor_Index (I, J : Natural) return Natural
+   is (Natural (Interfaces.Unsigned_32 (I) xor Interfaces.Unsigned_32 (J)));
+   procedure Fill
+     (Sg   : Signature;
+      A    : Element;
+      O    : in out Element;
+      Left : Boolean;
+      E    : out Error);
    procedure Fill
      (Sg   : Signature;
       A    : Element;
@@ -23,7 +27,6 @@ package body Ricemath_Algebras.Matrix is
    is
       N    : constant Positive := Dim (Sg);
       I, S : Integer;
-      V    : Real;
    begin
       E := C.Check (Sg, Name_A'Access, A);
       if E.Kind /= No_Error then
@@ -41,8 +44,7 @@ package body Ricemath_Algebras.Matrix is
                then C.Sign (Sg, I, J)
                else C.Sign (Sig => Sg, I => J, J => I));
             --  A is finite and S is -1, 0 or 1, so this product fits.
-            V := A (A'First + I) * Real (S);
-            O (O'First + K * N + J) := V;
+            O (O'First + K * N + J) := A (A'First + I) * Real (S);
          end loop;
       end loop;
    end Fill;
