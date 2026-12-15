@@ -57,6 +57,7 @@ package body Division_Tests is
          E       : out Error);
       procedure Replay_File (Path : String; Exact : Boolean);
       procedure Identities;
+      procedure Brackets;
       procedure Checks;
       procedure Call
         (Op      : Operation;
@@ -238,6 +239,76 @@ package body Division_Tests is
             end loop;
          end loop;
       end Identities;
+      procedure Brackets is
+         type Sigs is array (Positive range <>) of Signature;
+         Set : constant Sigs :=
+           [Complex, Dual, Quaternion, Octonion, Split_Octonion];
+         E   : Error;
+      begin
+         --  Given alternative algebras, when brackets and Moufang defects
+         --  run, then skew symmetry, alternativity and zero defects hold.
+         for Sig of Set loop
+            for Seed in 0 .. 19 loop
+               declare
+                  A, B, C, V, W       : Element (0 .. Dim (Sig) - 1);
+                  Sum_A, Sum_B, Sum_C : Long_Float := 0.0;
+                  Bound               : Long_Float;
+               begin
+                  for I in A'Range loop
+                     A (I) := Real (I + Seed - 2);
+                     B (I) := Real (((I + Seed - 2)**2 + 3) mod 7 - 3);
+                     C (I) := Real ((3 * (I + Seed - 2) + 1) rem 5 - 2);
+                  end loop;
+                  D.Commutator (Sig, A, B, V, E);
+                  Assert (E.Kind = No_Error, "commutator");
+                  D.Commutator (Sig, B, A, W, E);
+                  Assert (E.Kind = No_Error, "reverse commutator");
+                  for I in V'Range loop
+                     Assert
+                       (R.Within (Long_Float (abs (V (I) + W (I))), 0.0),
+                        "skew symmetry");
+                     if Dim (Sig) = 2 then
+                        Assert
+                          (R.Within (Long_Float (abs V (I)), 0.0),
+                           "commutative");
+                     end if;
+                  end loop;
+                  D.Associator (Sig, A, A, B, V, E);
+                  Assert (E.Kind = No_Error, "repeated associator");
+                  for X of V loop
+                     Assert
+                       (R.Within (Long_Float (abs X), 0.0), "alternative");
+                  end loop;
+                  if Dim (Sig) <= 4 then
+                     D.Associator (Sig, A, B, C, V, E);
+                     Assert (E.Kind = No_Error, "associator");
+                     for X of V loop
+                        Assert
+                          (R.Within (Long_Float (abs X), 0.0), "associative");
+                     end loop;
+                  end if;
+                  for I in A'Range loop
+                     A (I) := A (I) / 50.0;
+                     B (I) := B (I) / 50.0;
+                     C (I) := C (I) / 50.0;
+                     Sum_A := Sum_A + abs Long_Float (A (I));
+                     Sum_B := Sum_B + abs Long_Float (B (I));
+                     Sum_C := Sum_C + abs Long_Float (C (I));
+                  end loop;
+                  Bound := R.Bound_Of (1024.0, Sum_A * Sum_B * Sum_C * Sum_C);
+                  for Op in ML .. MM loop
+                     Call (Op, Sig, A, B, C, V, E);
+                     Assert (E.Kind = No_Error, "Moufang arithmetic");
+                     for X of V loop
+                        Assert
+                          (R.Within (Long_Float (abs X), Bound),
+                           "Moufang identity");
+                     end loop;
+                  end loop;
+               end;
+            end loop;
+         end loop;
+      end Brackets;
       procedure Checks is
          E     : Error;
          V     : Element (1 .. 9) := [others => 7.0];
@@ -340,6 +411,7 @@ package body Division_Tests is
       Replay_File ("tests/fixtures/exact.tsv", True);
       Replay_File ("tests/data/moufang.tsv", True);
       Identities;
+      Brackets;
       Checks;
    end Check_All;
    procedure Check_F32 is new Check_All (Float, D32);
