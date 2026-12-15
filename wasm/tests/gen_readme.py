@@ -25,6 +25,9 @@ for sec_name, sec in cp.sections(fx).items():
         plain_all[sec_name] = found.group(0).strip()
 desc = re.search(r"## In plain words\n\n(.*?)\n\n", fx, re.DOTALL).group(1)
 
+TSC = shutil.which("tsc") or "tsc"
+NODE = shutil.which("node") or "node"
+
 SIG = (
     "sig",
     "`number[]`",
@@ -34,11 +37,13 @@ SIG = (
 )
 
 
-def el(n, what="An element."):
+def el(n: str, what: str = "An element.") -> tuple[str, ...]:
+    """Return the input row of an element."""
     return (n, "`number[]`", "none", what, "Exactly `2 ** sig.length` finite numbers")
 
 
-def num(n, what, lim="Finite"):
+def num(n: str, what: str, lim: str = "Finite") -> tuple[str, ...]:
+    """Return the input row of a number."""
     return (n, "`number`", "none", what, lim)
 
 
@@ -70,7 +75,13 @@ dualres = (
 )
 
 
-def dual(js, snake, domain, ex, method, extra=()):
+def dual(
+    js: str, snake: str, domain: str, ex: list[str], method: str, **opts: object
+) -> dict[str, object]:
+    """Describe a function of one dual number; `opts` may hold `extra`."""
+    extra = opts.pop("extra", ())
+    if opts:
+        raise TypeError(sorted(opts))
     return {
         "js": js,
         "snake": snake,
@@ -92,7 +103,8 @@ def dual(js, snake, domain, ex, method, extra=()):
     }
 
 
-def matf(js, snake, ex):
+def matf(js: str, snake: str, ex: list[str]) -> dict[str, object]:
+    """Describe a function that returns a matrix."""
     side = (
         "Fills each column with the product of `a` and one basic block."
         if "left" in js.lower()
@@ -113,7 +125,15 @@ def matf(js, snake, ex):
     }
 
 
-def elf(js, snake, what_ret, ex, method, extra=(), plain=None, nv=E_NV):
+def elf(
+    js: str, snake: str, what_ret: str, ex: list[str], method: str, **opts: object
+) -> dict[str, object]:
+    """Describe a function of one element; `opts` may hold `extra`, `plain` and `nv`."""
+    extra = opts.pop("extra", ())
+    plain = opts.pop("plain", None)
+    nv = opts.pop("nv", E_NV)
+    if opts:
+        raise TypeError(sorted(opts))
     ins = [SIG, el("a"), *list(extra)]
     return {
         "js": js,
@@ -128,7 +148,8 @@ def elf(js, snake, what_ret, ex, method, extra=(), plain=None, nv=E_NV):
     }
 
 
-def prop(js, snake, ex, method):
+def prop(js: str, snake: str, ex: list[str], method: str) -> dict[str, object]:
+    """Describe a function that tests a property of the algebra."""
     return {
         "js": js,
         "snake": snake,
@@ -141,7 +162,8 @@ def prop(js, snake, ex, method):
     }
 
 
-def three(js, ex, method, plain, what):
+def three(js: str, ex: list[str], method: str, plain: str, what: str) -> dict[str, object]:
+    """Describe a function of three elements."""
     return {
         "js": js,
         "snake": "",
@@ -922,7 +944,8 @@ def run_blocks(blocks: list[str], wasm: pathlib.Path) -> list[str]:
     return outs
 
 
-def tbl(rows):
+def tbl(rows: list[tuple[str, ...]]) -> str:
+    """Return a Markdown table of input rows."""
     s = "| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n"
     return s + "".join(
         "| `{}` | {} | {} | {} | {} |\n".format(*tuple(cell.replace("|", "\\|") for cell in r))
@@ -972,11 +995,13 @@ for f, o in zip(F, outs[3:]):
     f["out"] = o
 
 
-def slug(h):
+def slug(h: str) -> str:
+    """Return the Markdown anchor of a heading."""
     return re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-")
 
 
-def heading(f):
+def heading(f: dict) -> str:
+    """Return the heading text of a function entry."""
     return f"`{RENAMED[f['js']]}` (called `{f['js']}`)" if f["js"] in RENAMED else f"`{f['js']}`"
 
 
