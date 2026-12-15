@@ -7,10 +7,10 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
    generic
       type Real is digits <>;
+      with package EL is new Ricemath_Algebras.Exp_Log (Real);
+      with package MX is new Ricemath_Algebras.Matrix (Real);
    procedure Run;
    procedure Run is
-      package EL is new Ricemath_Algebras.Exp_Log (Real);
-      package MX is new Ricemath_Algebras.Matrix (Real);
       package R is new Replay (Real);
       subtype Vec is EL.Element;
       function Values (S : String) return Vec;
@@ -207,8 +207,8 @@ procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Rows ("tests/data/element_trig" & Suffix, 37);
       Rows ("tests/data/zero_divisors.tsv", 30);
    end Run;
-   procedure Run32 is new Run (Float);
-   procedure Run64 is new Run (Long_Float);
+   procedure Run32 is new Run (Float, EL32, MX32);
+   procedure Run64 is new Run (Long_Float, EL64, MX64);
 begin
    Run32;
    Run64;

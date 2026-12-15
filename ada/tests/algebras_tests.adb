@@ -1,3 +1,5 @@
+with Ricemath_Algebras.Exp_Log;
+with Ricemath_Algebras.Matrix;
 with Ricemath_Algebras.Dual;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -19,6 +21,10 @@ package body Algebras_Tests is
    procedure Dual_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
 
+   package EL32 is new Ricemath_Algebras.Exp_Log (Float);
+   package EL64 is new Ricemath_Algebras.Exp_Log (Long_Float);
+   package MX32 is new Ricemath_Algebras.Matrix (Float);
+   package MX64 is new Ricemath_Algebras.Matrix (Long_Float);
    procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Exp_Matrix_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
