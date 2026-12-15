@@ -221,18 +221,49 @@ procedure Regression is
          "kind intermediate overflow");
    end Invalid_Inputs;
 
+   procedure Function_Identity (Z : SC.Pair; Root : SC.Result; Name : String);
+   procedure Function_Identity (Z : SC.Pair; Root : SC.Result; Name : String)
+   is
+      Sg            : constant Signature :=
+        Ricemath_Algebras.Signatures.Split_Complex;
+      Y             : SC.Result := Root;
+      Square, Other : C.Element (0 .. 1);
+      Want          : SC.Pair := Z;
+      Scale         : Real := abs Z (1) + abs Z (2);
+      E             : Error;
+   begin
+      C.Mul (Sg, C.Element (Y.Item), C.Element (Y.Item), Square, E);
+      Assert (E.Kind = No_Error, "square succeeds");
+      if Name /= "split_sqrt" then
+         Y := SC.Split_Sin (Z);
+         C.Mul (Sg, C.Element (Y.Item), C.Element (Y.Item), Square, E);
+         Assert (E.Kind = No_Error, "sine square succeeds");
+         Y := SC.Split_Cos (Z);
+         C.Mul (Sg, C.Element (Y.Item), C.Element (Y.Item), Other, E);
+         Assert (E.Kind = No_Error, "cosine square succeeds");
+         Square := [Square (0) + Other (0), Square (1) + Other (1)];
+         Want := [1.0, 0.0];
+         Scale := 1.0;
+      end if;
+      for I in Want'Range loop
+         Close (Square (I - 1), Want (I), Scale, "function identity");
+      end loop;
+      if abs Z (1) <= 4.0 and then abs Z (2) <= 4.0 then
+         Y := SC.To_Null_Basis (SC.Split_Sin (Z).Item);
+         Assert (Y.Err.Kind = No_Error, "sine in null basis");
+         Close (Y.Item (1), M.Sin (Z (1) + Z (2)), 1.0, "null sine plus");
+         Close (Y.Item (2), M.Sin (Z (1) - Z (2)), 1.0, "null sine minus");
+      end if;
+   end Function_Identity;
+
    procedure Function_Rows;
    procedure Function_Rows is
-      Suffix        : constant String :=
+      Suffix : constant String :=
         (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
-      Table         : constant Fixture.Table :=
+      Table  : constant Fixture.Table :=
         Fixture.Read ("tests/data/split_functions" & Suffix);
-      Z             : SC.Pair;
-      Y             : SC.Result;
-      Square, Other : C.Element (0 .. 1);
-      Want          : SC.Pair;
-      Scale         : Real;
-      E             : Error;
+      Z      : SC.Pair;
+      Y      : SC.Result;
       function Num (S : String; I : Positive) return Long_Float
       is (Fixture.Parse_Float (Fixture.Split (S, ';') (I)));
    begin
@@ -257,38 +288,14 @@ procedure Regression is
                      Num (Row (8), 1),
                      Num (Row (7), I)),
                   Row (1) & Row (2) & " oracle");
+               Assert
+                 (R.Within
+                    (abs (Long_Float (Y.Item (I)) - Num (Row (9), I)),
+                     R.Bound_Of (Num (Row (8), 1), Num (Row (7), I))
+                     + abs (Num (Row (9), I) - Num (Row (6), I))),
+                  Row (1) & Row (2) & " route X");
             end loop;
-            C.Mul
-              (Ricemath_Algebras.Signatures.Split_Complex,
-               C.Element (Y.Item),
-               C.Element (Y.Item),
-               Square,
-               E);
-            Assert (E.Kind = No_Error, "square succeeds");
-            Want := Z;
-            Scale := abs Z (1) + abs Z (2);
-            if Row (1) /= "split_sqrt" then
-               Y := SC.Split_Sin (Z);
-               C.Mul
-                 (Ricemath_Algebras.Signatures.Split_Complex,
-                  C.Element (Y.Item),
-                  C.Element (Y.Item),
-                  Square,
-                  E);
-               Y := SC.Split_Cos (Z);
-               C.Mul
-                 (Ricemath_Algebras.Signatures.Split_Complex,
-                  C.Element (Y.Item),
-                  C.Element (Y.Item),
-                  Other,
-                  E);
-               Square := [Square (0) + Other (0), Square (1) + Other (1)];
-               Want := [1.0, 0.0];
-               Scale := 1.0;
-            end if;
-            for I in Want'Range loop
-               Close (Square (I - 1), Want (I), Scale, "function identity");
-            end loop;
+            Function_Identity (Z, Y, Row (1));
          end if;
       end loop;
    end Function_Rows;
