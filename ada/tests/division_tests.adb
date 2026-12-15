@@ -68,31 +68,23 @@ package body Division_Tests is
          V       : in out Element;
          E       : out Error) is
       begin
-         case Op is
-            when Inv     =>
-               D.Inverse (Sig, A, V, E);
-
-            when Right_Q =>
-               D.Div_Right (Sig, A, B, V, E);
-
-            when Left_Q  =>
-               D.Div_Left (Sig, A, B, V, E);
-
-            when Comm    =>
-               D.Commutator (Sig, A, B, V, E);
-
-            when Assoc   =>
-               D.Associator (Sig, A, B, C, V, E);
-
-            when ML      =>
-               D.Moufang_Left (Sig, A, B, C, V, E);
-
-            when MR      =>
-               D.Moufang_Right (Sig, A, B, C, V, E);
-
-            when MM      =>
-               D.Moufang_Middle (Sig, A, B, C, V, E);
-         end case;
+         if Op = Inv then
+            D.Inverse (Sig, A, V, E);
+         elsif Op = Right_Q then
+            D.Div_Right (Sig, A, B, V, E);
+         elsif Op = Left_Q then
+            D.Div_Left (Sig, A, B, V, E);
+         elsif Op = Comm then
+            D.Commutator (Sig, A, B, V, E);
+         elsif Op = Assoc then
+            D.Associator (Sig, A, B, C, V, E);
+         elsif Op = ML then
+            D.Moufang_Left (Sig, A, B, C, V, E);
+         elsif Op = MR then
+            D.Moufang_Right (Sig, A, B, C, V, E);
+         else
+            D.Moufang_Middle (Sig, A, B, C, V, E);
+         end if;
       end Call;
       procedure Check_Row
         (Table        : Fixture.Table;
