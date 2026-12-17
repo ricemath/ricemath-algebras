@@ -437,6 +437,11 @@ RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" LD_LIBRARY_P
   fpm test -C fortran --build-dir "$PWD/target/fortran/build" \
   --flag "-Wall -Wextra -Werror -Wno-compare-reals -Wno-maybe-uninitialized -fimplicit-none" \
   --link-flag "-L$PWD/target/release"
+step "Fortran: the example of fortran/README.md prints the output shown there"
+LD_LIBRARY_PATH="$PWD/target/release" fpm run -C fortran --build-dir "$PWD/target/fortran/build" \
+  --link-flag "-L$PWD/target/release" --example quaternions > target/fortran/example.txt
+diff <(awk '$0 == "Output:" { m = 1; next } m && $0 == "```" { if (c) exit; c = 1; next } c' fortran/README.md) \
+  <(grep -E '^(product|inverse)' target/fortran/example.txt)
 
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
