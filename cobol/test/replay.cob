@@ -302,7 +302,9 @@
            MOVE WH TO A-LEN
            COMPUTE POS = POS + 1 + WH
            IF A-OFF + WH - 1 > SLOT-N
-               COMPUTE A-LEN = SLOT-N - A-OFF + 1
+               COMPUTE WH-N = SLOT-N - A-OFF + 1
+               PERFORM CLIP
+               MOVE WH-N TO A-LEN
            END-IF.
        TAKE-B.
            COMPUTE I = POS + 1
@@ -311,18 +313,30 @@
            MOVE WH TO B-LEN
            COMPUTE POS = POS + 1 + WH
            IF B-OFF + WH - 1 > SLOT-N
-               COMPUTE B-LEN = SLOT-N - B-OFF + 1
+               COMPUTE WH-N = SLOT-N - B-OFF + 1
+               PERFORM CLIP
+               MOVE WH-N TO B-LEN
            END-IF.
       *> The rest of the slots.
+       CLIP.
+           IF WH-N < 0
+               MOVE 0 TO WH-N
+           END-IF.
        REST-A.
            COMPUTE A-OFF = POS + 1
-           COMPUTE A-LEN = SLOT-N - POS.
+           COMPUTE WH-N = SLOT-N - POS
+           PERFORM CLIP
+           MOVE WH-N TO A-LEN.
        REST-B.
            COMPUTE B-OFF = POS + 1
-           COMPUTE B-LEN = SLOT-N - POS.
+           COMPUTE WH-N = SLOT-N - POS
+           PERFORM CLIP
+           MOVE WH-N TO B-LEN.
        REST-C.
            COMPUTE C-OFF = POS + 1
-           COMPUTE C-LEN = SLOT-N - POS.
+           COMPUTE WH-N = SLOT-N - POS
+           PERFORM CLIP
+           MOVE WH-N TO C-LEN.
 
        RUN-FUNCTION.
            MOVE 0 TO GOT-N
@@ -706,7 +720,7 @@
       *> The functions of the form f(sig, a, out) with a the rest of the slots.
        RUN-UNARY.
            PERFORM REST-A
-           IF NAME-TXT(5:7) = "mul_mat" OR NAME-TXT(6:7) = "mul_mat"
+           IF NAME-TXT(6:3) = "mul" OR NAME-TXT(7:3) = "mul"
                COMPUTE OUT-LEN = 4 ** LEVELS
            END-IF
            MOVE OUT-LEN TO GOT-N
