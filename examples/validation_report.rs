@@ -1,10 +1,6 @@
 //! Deterministic validation of all 55 public functions against the generated fixture rows.
 #[expect(
     dead_code,
-    clippy::panic,
-    clippy::unwrap_used,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
     reason = "shared test helper reused by the validation report example"
 )]
 #[path = "../tests/common/mod.rs"]
