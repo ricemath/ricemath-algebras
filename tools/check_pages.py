@@ -52,7 +52,14 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "fortran/README.md"]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "fortran/README.md",
+]
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 NOT_IN = re.compile(r"^Not in this language:\s*(.+)$", re.MULTILINE)
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[^\n]*(?:\n(?!\n)[^\n]*)*", re.MULTILINE)
