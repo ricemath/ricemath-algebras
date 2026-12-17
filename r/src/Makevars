@@ -1,0 +1,5 @@
+# The C library of capi/ is built first (cargo build --release -p ricemath-algebras-capi).
+# RICEMATH_CAPI_DIR is the directory that holds capi/ and target/ (default: the repository root).
+RICEMATH_CAPI_DIR ?= ../..
+PKG_CPPFLAGS = -I$(RICEMATH_CAPI_DIR)/capi/include
+PKG_LIBS = $(RICEMATH_CAPI_DIR)/target/release/libricemath_algebras_capi.a -ldl -lpthread -lm
