@@ -29,7 +29,8 @@ for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofump
   perltidy prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
-cobc --version | head -n 1 | grep -qE "GnuCOBOL\) [3-9]\." || fail "required tool cobc must be GnuCOBOL 3 or later"
+cobc_re='GnuCOBOL\) [3-9]\.'
+[[ "$(cobc --version 2>&1)" =~ $cobc_re ]] || fail "required tool cobc must be GnuCOBOL 3 or later"
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"

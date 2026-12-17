@@ -9,7 +9,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic',
   'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
@@ -40,6 +40,8 @@ if [[ "\${ALLOW_COMPONENTS:-}" == 1 && "$2" == --version ]]; then
 fi
 printf 'unexpected cargo invocation\\n' >&2
 exit 73`;
+      } else if (tool === 'cobc') {
+        body = "printf 'cobc (GnuCOBOL) 3.2.0\\n'";
       } else if (tool === 'rustup') {
         body = `
 [[ "$*" == 'target list --installed' ]] || exit 8
