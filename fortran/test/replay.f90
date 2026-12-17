@@ -6,7 +6,7 @@ program replay
   use, intrinsic :: iso_fortran_env, only: int64, iostat_end
   use ricemath_algebras
   implicit none
-  integer, parameter :: DP = c_double, LINE_MAX = 65536, FUNCTIONS = 55
+  integer, parameter :: DP = c_double, LINE_MAX = 1048576, FUNCTIONS = 55
   character(len=LINE_MAX) :: line
   character(len=4096) :: path
   character(len=64) :: name, field
@@ -25,7 +25,10 @@ program replay
   do
     read (unit, '(a)', iostat=io) line
     if (io == iostat_end) exit
-    if (io /= 0 .or. line(LINE_MAX:) /= ' ') error stop 'replay: cannot read a row'
+    if (io /= 0 .or. line(LINE_MAX:) /= ' ') then
+      print *, 'replay: cannot read a row', io, rows
+      error stop
+    end if
     if (line(1:4) == 'END ') then
       read (line(5:), *) expected_rows
       cycle
