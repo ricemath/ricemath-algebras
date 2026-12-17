@@ -43,6 +43,10 @@ end
 
 %!test
 %! % Given gen_mex.py --list, the document names every function.
+%! if system('python3 -I -c "pass"') ~= 0
+%!   disp('SKIPPED: python3 is missing; the document name check needs tools/matlab/gen_mex.py');
+%!   return;
+%! end
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
 %! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
@@ -53,6 +57,10 @@ end
 
 %!test
 %! % Given each function section, its example runs and prints the text block after it.
+%! if system('python3 -I -c "pass"') ~= 0
+%!   disp('SKIPPED: python3 is missing; the document example check needs tools/matlab/gen_mex.py');
+%!   return;
+%! end
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
 %! pat = '- \*\*Example:\*\*\s*```matlab\n(.*?)```\s*```text\n(.*?)```';
 %! found = regexp(doc, ['(?s)', pat], 'tokens');

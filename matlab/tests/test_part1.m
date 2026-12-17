@@ -60,6 +60,10 @@ end
 
 %!test
 %! % Every name of gen_mex.py --list has a wrapper; the gateway lists the same functions.
+%! if system('python3 -I -c "pass"') ~= 0
+%!   disp('SKIPPED: python3 is missing; the generated wrapper check needs tools/matlab/gen_mex.py');
+%!   return;
+%! end
 %! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
