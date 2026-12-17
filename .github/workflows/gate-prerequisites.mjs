@@ -9,7 +9,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic',
   'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',

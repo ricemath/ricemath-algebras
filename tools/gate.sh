@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -24,7 +24,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic \
   perltidy prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
@@ -428,6 +428,15 @@ if command -v maturin >/dev/null 2>&1; then
       "$W_VENV/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else echo "SKIPPED: setuptools or wheel is not installed"; fi
+
+step "Fortran: build with warnings as errors and tests under fpm (fortran/)"
+mkdir -p target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --c-api > target/fortran/fixture_results.tsv
+# The two -Wno flags: the tests compare bits on purpose; gfortran warns wrongly on allocatables.
+RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" LD_LIBRARY_PATH="$PWD/target/release" \
+  fpm test -C fortran --build-dir "$PWD/target/fortran/build" \
+  --flag "-Wall -Wextra -Werror -Wno-compare-reals -Wno-maybe-uninitialized -fimplicit-none" \
+  --link-flag "-L$PWD/target/release"
 
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
