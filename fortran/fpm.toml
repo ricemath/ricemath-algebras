@@ -1,0 +1,17 @@
+name = "ricemath-algebras"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Cayley-Dickson algebras, dual and split numbers: Fortran module over the C library"
+
+[library]
+source-dir = "src"
+
+# The C library of capi/. Give its folder with: fpm --link-flag "-L<folder>"
+[build]
+link = ["ricemath_algebras_capi"]
+
+[install]
+library = true
