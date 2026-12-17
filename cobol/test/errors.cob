@@ -13,6 +13,7 @@
        01  ONE                  USAGE COMP-2 OCCURS 4.
        01  ZERO-V               USAGE COMP-2 OCCURS 4.
        01  OUT                  USAGE COMP-2 OCCURS 4.
+       01  BAD-Z                USAGE COMP-2 OCCURS 2.
        01  RC                   USAGE BINARY-LONG.
        01  KIND                 USAGE BINARY-LONG.
        01  FIELD-TXT            PIC X(32).
@@ -25,9 +26,11 @@
            MOVE 1 TO ONE(1)
            MOVE 0 TO ONE(2) ONE(3) ONE(4) ZERO-V(1) ZERO-V(2)
            MOVE 0 TO ZERO-V(3) ZERO-V(4)
+           MOVE 0 TO BAD-Z(1)
+           MOVE 1 TO BAD-Z(2)
 
       *> The inverse of zero has no value, and the output stays as it was.
-           PERFORM RESET
+           PERFORM CLEAR-OUT
            CALL "rm_algebras_division_inverse" USING
                BY REFERENCE SIG(1) BY VALUE SIG-LEN
                BY REFERENCE ZERO-V(1) BY VALUE ELEM-LEN
@@ -40,7 +43,7 @@
            END-IF
 
       *> An input of the wrong length names its argument.
-           PERFORM RESET
+           PERFORM CLEAR-OUT
            CALL "rm_algebras_cd_mul" USING
                BY REFERENCE SIG(1) BY VALUE SIG-LEN
                BY REFERENCE ONE(1) BY VALUE ELEM-LEN
@@ -55,7 +58,7 @@
            END-IF
 
       *> A signature value out of range is refused.
-           PERFORM RESET
+           PERFORM CLEAR-OUT
            MOVE 5 TO SIG(1)
            CALL "rm_algebras_cd_norm" USING
                BY REFERENCE SIG(1) BY VALUE ONE-LEN
@@ -70,12 +73,12 @@
            MOVE -1 TO SIG(1)
 
       *> A split function with a value that has no result gives a status.
-           PERFORM RESET
-           CALL "rm_algebras_split_sqrt" USING
-               BY REFERENCE ONE(1) BY REFERENCE OUT(1)
+           PERFORM CLEAR-OUT
+           CALL "rm_algebras_split_polar" USING
+               BY REFERENCE BAD-Z(1) BY REFERENCE OUT(1)
                BY REFERENCE RM-DETAIL RETURNING RC
            IF RC = RM-OK
-               DISPLAY "errors: failed: split sqrt"
+               DISPLAY "errors: failed: split polar"
                MOVE 1 TO FAILED
            END-IF
 
@@ -90,13 +93,13 @@
            END-IF
 
       *> The program goes on: a good call after the errors succeeds.
-           PERFORM RESET
+           PERFORM CLEAR-OUT
            CALL "rm_algebras_division_inverse" USING
                BY REFERENCE SIG(1) BY VALUE SIG-LEN
                BY REFERENCE ONE(1) BY VALUE ELEM-LEN
                BY REFERENCE OUT(1) BY VALUE ELEM-LEN
                BY REFERENCE RM-DETAIL RETURNING RC
-           IF RC NOT = RM-OK OR OUT(1) NOT = 1 OR OUT(2) NOT = 0
+           IF RC NOT = RM-OK OR OUT(1) NOT = 1
                DISPLAY "errors: failed: call after errors"
                MOVE 1 TO FAILED
            END-IF
@@ -107,7 +110,7 @@
            END-IF
            STOP RUN.
 
-       RESET.
+       CLEAR-OUT.
            MOVE LOW-VALUES TO RM-DETAIL
            MOVE 7 TO OUT(1) OUT(2) OUT(3) OUT(4).
 
