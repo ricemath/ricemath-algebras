@@ -26,6 +26,18 @@ use std::path::PathBuf;
 
 use ricemath_algebras::{Error, Float, Scalar, Signature};
 
+/// Stops the test with `message` as the panic text (the helpers fail a test by panic).
+#[track_caller]
+fn fail(message: String) -> ! {
+    std::panic::panic_any(message)
+}
+
+/// The field `i` of a row.
+fn cell(row: &[String], i: usize) -> &str {
+    row.get(i)
+        .unwrap_or_else(|| fail(format!("no field {i} in row {row:?}")))
+}
+
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
 pub(crate) struct Table {
     pub(crate) name: String,
@@ -48,11 +60,12 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let text = fs::read_to_string(&path)
+            .unwrap_or_else(|e| fail(format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
             .next()
-            .unwrap_or_else(|| panic!("{name}: no column line"))
+            .unwrap_or_else(|| fail(format!("{name}: no column line")))
             .split('\t')
             .map(str::to_string)
             .collect();
@@ -75,7 +88,7 @@ impl Table {
         self.columns
             .iter()
             .position(|c| c == column)
-            .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+            .unwrap_or_else(|| fail(format!("{}: no column {column}", self.name)))
     }
 }
 
@@ -83,7 +96,7 @@ impl Table {
 pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+        .unwrap_or_else(|e| fail(format!("bad number {field:?}: {e}")))
 }
 
 /// The numbers of a field with `;` between them (`-` is none).
@@ -103,7 +116,7 @@ pub(crate) fn exact(field: &str) -> Vec<i128> {
         .split(';')
         .map(|v| {
             v.parse()
-                .unwrap_or_else(|e| panic!("bad integer {v:?}: {e}"))
+                .unwrap_or_else(|e| fail(format!("bad integer {v:?}: {e}")))
         })
         .collect()
 }
@@ -115,13 +128,16 @@ pub(crate) fn sig(field: &str) -> Signature {
     }
     let (_, gs) = field
         .split_once(':')
-        .unwrap_or_else(|| panic!("bad signature {field:?}"));
+        .unwrap_or_else(|| fail(format!("bad signature {field:?}")));
     let g: Vec<i8> = gs
         .split(',')
         .filter(|t| !t.is_empty())
-        .map(|t| t.parse().unwrap())
+        .map(|t| {
+            t.parse()
+                .unwrap_or_else(|e| fail(format!("bad signature entry {t:?}: {e}")))
+        })
         .collect();
-    Signature::new(&g).unwrap_or_else(|e| panic!("{field}: {e}"))
+    Signature::new(&g).unwrap_or_else(|e| fail(format!("{field}: {e}")))
 }
 
 /// The `i64` arguments of the field `args` (`|` between arguments).
@@ -134,7 +150,9 @@ pub(crate) fn int_args(field: &str) -> Vec<Vec<i64>> {
         .map(|g| {
             exact(g)
                 .into_iter()
-                .map(|v| i64::try_from(v).unwrap())
+                .map(|v| {
+                    i64::try_from(v).unwrap_or_else(|e| fail(format!("bad i64 {v}: {e}")))
+                })
                 .collect()
         })
         .collect()
@@ -164,7 +182,7 @@ pub(crate) fn eps<T: Float>() -> f64 {
 /// A fixed array from an argument (panics on a length that differs).
 pub(crate) fn arr<S: Copy, const N: usize>(v: &[S]) -> [S; N] {
     v.try_into()
-        .unwrap_or_else(|_| panic!("expected {N} values, got {}", v.len()))
+        .unwrap_or_else(|_| fail(format!("expected {N} values, got {}", v.len())))
 }
 
 /// `i64` results as `i128`.
