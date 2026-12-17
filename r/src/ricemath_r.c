@@ -103,9 +103,13 @@ static void fail(const char *what, int32_t code, const RmAlgebrasErrorDetail *d)
     reason[sizeof d->reason] = 0;
     memcpy(field, d->field, sizeof d->field);
     field[sizeof d->field] = 0;
-    Rf_error("ricemathalgebras: %s: %s (code %d, argument %d)%s%s%s%s", what,
-             rm_algebras_error_kind_name(code), (int)code, (int)(code >> 8) - 1,
-             field[0] ? ", field " : "", field, reason[0] ? ": " : "", reason);
+    int position = (int)(code >> 8);
+    if (position > 0)
+        Rf_error("ricemathalgebras: %s: %s (code %d, argument %d)%s%s%s%s", what,
+                 rm_algebras_error_kind_name(code), (int)code, position,
+                 field[0] ? ", field " : "", field, reason[0] ? ": " : "", reason);
+    Rf_error("ricemathalgebras: %s: %s (code %d)%s%s%s%s", what, rm_algebras_error_kind_name(code),
+             (int)code, field[0] ? ", field " : "", field, reason[0] ? ": " : "", reason);
 }
 
 static const double *dvec(SEXP list, R_xlen_t i, size_t *len)
