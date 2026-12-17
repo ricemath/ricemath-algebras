@@ -104,7 +104,7 @@ These functions multiply elements, flip them and measure their size.
 
 **Result:** A sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results.
 
-**It fails when:** `i` or `j` is outside its range (`InvalidInput`).
+**It fails when:** `i` or `j` is outside its range (`RM_INVALID_INPUT`).
 
 ### mul
 
@@ -120,7 +120,7 @@ These functions multiply elements, flip them and measure their size.
 
 **Result:** The product, written into `out`.
 
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`); or a number gets too big for the type, or a step gives no finite number (`RM_NO_VALUE`).
 
 ### conj
 
@@ -135,7 +135,7 @@ These functions multiply elements, flip them and measure their size.
 
 **Result:** The conjugate, written into `out`.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); an `i64` part is the smallest `i64` and cannot change sign (`NoValue`).
+**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`).
 
 ### norm
 
@@ -149,7 +149,7 @@ These functions multiply elements, flip them and measure their size.
 
 **Result:** One number, the norm of `a`.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity (`InvalidInput`); a square or a sum gets too big (`NoValue`).
+**It fails when:** `a` has the wrong length or holds NaN or infinity (`RM_INVALID_INPUT`); a square or a sum gets too big (`RM_NO_VALUE`).
 
 ## Division and algebra tests
 
@@ -163,12 +163,12 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
-- `a`: an element that is not zero and has a norm that is not zero (`f32` or `f64`), a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
+- `a`: an element that is not zero and has a norm that is not zero, a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
 - `out`: room for the answer, at least `2**size(sig)` numbers
 
 **Result:** The inverse, written into `out`.
 
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`NoValue`).
+**It fails when:** an input is invalid or `out` is too short (`RM_INVALID_INPUT`); `a` is zero, its norm is zero, or a step gives no finite number (`RM_NO_VALUE`).
 
 ### div_right
 
@@ -178,13 +178,13 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
-- `a`: an element (`f32` or `f64`), a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
+- `a`: an element, a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
 - `b`: an element that can be inverted, a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
 - `out`: room for the answer, at least `2**size(sig)` numbers
 
 **Result:** The quotient, written into `out`.
 
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`).
+**It fails when:** an input is invalid or `out` is too short (`RM_INVALID_INPUT`); `b` has no inverse or a step gives no finite number (`RM_NO_VALUE`).
 
 ### div_left
 
@@ -194,13 +194,13 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
-- `a`: an element (`f32` or `f64`), a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
+- `a`: an element, a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
 - `b`: an element that can be inverted, a list of exactly `2**size(sig)` finite numbers (no unit; `real(c_double)`)
 - `out`: room for the answer, at least `2**size(sig)` numbers
 
 **Result:** The quotient, written into `out`.
 
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`).
+**It fails when:** an input is invalid or `out` is too short (`RM_INVALID_INPUT`); `b` has no inverse or a step gives no finite number (`RM_NO_VALUE`).
 
 ### commutator
 
@@ -216,7 +216,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Result:** `a*b - b*a`, written into `out`.
 
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`); or a number gets too big for the type, or a step gives no finite number (`RM_NO_VALUE`).
 
 ### associator
 
@@ -233,7 +233,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Result:** `(a*b)*c - a*(b*c)`, written into `out`.
 
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`); or a number gets too big for the type, or a step gives no finite number (`RM_NO_VALUE`).
 
 ### is_commutative
 
@@ -244,7 +244,7 @@ These functions undo products and show how far an algebra is from the rules of s
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+**Result:** `.true.` or `.false.`.
 
 **It fails when:** it never fails.
 
@@ -257,7 +257,7 @@ These functions undo products and show how far an algebra is from the rules of s
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+**Result:** `.true.` or `.false.`.
 
 **It fails when:** it never fails.
 
@@ -270,7 +270,7 @@ These functions undo products and show how far an algebra is from the rules of s
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+**Result:** `.true.` or `.false.`.
 
 **It fails when:** it never fails.
 
@@ -283,7 +283,7 @@ These functions undo products and show how far an algebra is from the rules of s
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+**Result:** `.true.` or `.false.`.
 
 **It fails when:** it never fails.
 
@@ -296,13 +296,13 @@ These functions undo products and show how far an algebra is from the rules of s
 **Inputs:**
 - `sig`: the algebra, an integer array of 0 to 6 values, each -1, 0 or 1 (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+**Result:** `.true.` or `.false.`.
 
 **It fails when:** it never fails.
 
 ## Exponentials, logarithms and powers
 
-These functions take the exponential, logarithm and power of an element of an algebra. Use `f32` or `f64`.
+These functions take the exponential, logarithm and power of an element of an algebra. Use `real(c_double)`.
 
 ### exp
 
@@ -317,7 +317,7 @@ These functions take the exponential, logarithm and power of an element of an al
 
 **Result:** The exponential, written into `out`.
 
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a step gives no finite number (`NoValue`).
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`); or a step gives no finite number (`RM_NO_VALUE`).
 
 ### ln
 
@@ -332,7 +332,7 @@ These functions take the exponential, logarithm and power of an element of an al
 
 **Result:** The logarithm, written into `out`.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`NoValue`).
+**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`RM_NO_VALUE`).
 
 ### powf
 
@@ -348,7 +348,7 @@ These functions take the exponential, logarithm and power of an element of an al
 
 **Result:** `a` to the power `p`, written into `out`.
 
-**It fails when:** `a` or `p` is invalid, or `out` is too short (`InvalidInput`); `ln` fails for `a`, or a step gives no finite number (`NoValue`).
+**It fails when:** `a` or `p` is invalid, or `out` is too short (`RM_INVALID_INPUT`); `ln` fails for `a`, or a step gives no finite number (`RM_NO_VALUE`).
 
 ## Split-complex numbers
 
@@ -365,7 +365,7 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Result:** `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle).
 
-**It fails when:** `z` holds NaN or infinity (`InvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`NoValue`).
+**It fails when:** `z` holds NaN or infinity (`RM_INVALID_INPUT`); `z0 <= |z1|`, or a step gives no finite number (`RM_NO_VALUE`).
 
 ### split_from_polar
 
@@ -379,7 +379,7 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Result:** `[rho*cosh(phi), rho*sinh(phi)]`.
 
-**It fails when:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`InvalidInput`); `phi` is so large that the result overflows (`NoValue`).
+**It fails when:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`RM_INVALID_INPUT`); `phi` is so large that the result overflows (`RM_NO_VALUE`).
 
 ### to_null_basis
 
@@ -392,7 +392,7 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Result:** `[z0 + z1, z0 - z1]`.
 
-**It fails when:** `z` holds NaN or infinity (`InvalidInput`); a sum gets too big for the type (`NoValue`).
+**It fails when:** `z` holds NaN or infinity (`RM_INVALID_INPUT`); a sum gets too big for the type (`RM_NO_VALUE`).
 
 ### from_null_basis
 
@@ -401,11 +401,11 @@ A split-complex number has two parts. The square of its second part is +1. It de
 **Fortran call:** `call rm_from_null_basis(p, out, err)`
 
 **Inputs:**
-- `p`: `[p0, p1]`, two finite numbers (`f32` or `f64`)
+- `p`: `[p0, p1]`, two finite numbers
 
 **Result:** `[(p0 + p1)/2, (p0 - p1)/2]`.
 
-**It fails when:** `p` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
+**It fails when:** `p` holds NaN or infinity (`RM_INVALID_INPUT`); a step gives no finite number (`RM_NO_VALUE`).
 
 ## Split quaternions
 
@@ -422,7 +422,7 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 
 **Result:** Four numbers, the matrix in row order.
 
-**It fails when:** `q` holds NaN or infinity (`InvalidInput`); a sum or difference gets too big for the type (`NoValue`).
+**It fails when:** `q` holds NaN or infinity (`RM_INVALID_INPUT`); a sum or difference gets too big for the type (`RM_NO_VALUE`).
 
 ### split_quaternion_from_matrix
 
@@ -431,11 +431,11 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 **Fortran call:** `call rm_split_quaternion_from_matrix(m, out, err)`
 
 **Inputs:**
-- `m`: four finite numbers, a matrix in row order (`f32` or `f64`)
+- `m`: four finite numbers, a matrix in row order
 
 **Result:** The four parts of the split quaternion.
 
-**It fails when:** `m` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
+**It fails when:** `m` holds NaN or infinity (`RM_INVALID_INPUT`); a step gives no finite number (`RM_NO_VALUE`).
 
 ### split_quaternion_kind
 
@@ -448,7 +448,7 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 
 **Result:** 1, 0 or -1.
 
-**It fails when:** `q` holds NaN or infinity (`InvalidInput`); a square or a subtraction gets too big for the type (`NoValue`).
+**It fails when:** `q` holds NaN or infinity (`RM_INVALID_INPUT`); a square or a subtraction gets too big for the type (`RM_NO_VALUE`).
 
 ## Dual numbers and derivatives
 
@@ -465,7 +465,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`), or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_cos
 
@@ -478,7 +478,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`), or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_tan
 
@@ -491,7 +491,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`), or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_sinh
 
@@ -504,7 +504,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`), or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_cosh
 
@@ -517,7 +517,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`), or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_tanh
 
@@ -530,7 +530,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`), or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_atan
 
@@ -543,7 +543,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`), or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_sqrt
 
@@ -556,7 +556,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[f(value), f'(value) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`); the value is 0 or less, or a step gives no finite number (`RM_NO_VALUE`).
 
 ### dual_powf
 
@@ -570,7 +570,7 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Result:** A dual number `[value^p, p * value^(p-1) * slope]`.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
+**It fails when:** an input is NaN or infinity (`RM_INVALID_INPUT`); the value is 0 or less, or a step gives no finite number (`RM_NO_VALUE`).
 
 ## Matrices and the seven-dimensional cross product
 
@@ -589,7 +589,7 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Result:** The matrix in row order, written into `out`.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`).
+**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`); a number gets too big for the type (`RM_NO_VALUE`).
 
 ### right_mul_matrix
 
@@ -604,7 +604,7 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Result:** The matrix in row order, written into `out`.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`).
+**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`RM_INVALID_INPUT`); a number gets too big for the type (`RM_NO_VALUE`).
 
 ### cross7
 
@@ -617,7 +617,7 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Result:** Seven numbers, the cross product.
 
-**It fails when:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`).
+**It fails when:** `u` or `v` holds NaN or infinity (`RM_INVALID_INPUT`); a product or sum gets too big for the type (`RM_NO_VALUE`).
 
 ## More functions
 
