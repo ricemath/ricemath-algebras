@@ -1,0 +1,7 @@
+ALGEBRAS-REFACTORY-13: clear lint findings of the validation report helper
+
+Fix panic, unwrap, indexing and eprintln sites in tests/common/mod.rs and
+lower the baseline of examples/validation_report.rs from 5 to 1. The
+dead_code expect stays (owner answer).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
