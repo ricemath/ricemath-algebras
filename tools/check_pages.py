@@ -18,6 +18,7 @@ _LANGS = [
     ("Ada (under construction)", U + "ada"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran", B + "fortran/README.md"),
+    ("COBOL", B + "cobol/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET (under construction)", U + "csharp"),
     ("Excel", B + "docs/excel.md"),
@@ -59,6 +60,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "fortran/README.md",
+    "cobol/README.md",
 ]
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 NOT_IN = re.compile(r"^Not in this language:\s*(.+)$", re.MULTILINE)

@@ -9,7 +9,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic',
   'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
@@ -40,6 +40,8 @@ if [[ "\${ALLOW_COMPONENTS:-}" == 1 && "$2" == --version ]]; then
 fi
 printf 'unexpected cargo invocation\\n' >&2
 exit 73`;
+      } else if (tool === 'cobc') {
+        body = "printf 'cobc (GnuCOBOL) 3.2.0\\n'";
       } else if (tool === 'rustup') {
         body = `
 [[ "$*" == 'target list --installed' ]] || exit 8
@@ -279,7 +281,7 @@ test('Given every tool of the gate, when the setup is read, then it installs it 
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'node', 'perl', 'prove', 'python3', 'go', 'nm', 'tsc']);
   const installedBy = {
-    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', fpm: 'fortran-fpm', gfortran: 'gfortran',
+    'clang-tidy': 'clang-tidy', cobc: 'gnucobol3', cppcheck: 'cppcheck', fpm: 'fortran-fpm', gfortran: 'gfortran',
     gofumpt: 'gofumpt@v', goimports: 'goimports@v',
     'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
     mkoctfile: 'liboctave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',

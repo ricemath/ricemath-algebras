@@ -24,11 +24,13 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic \
   perltidy prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
+cobc_re='GnuCOBOL\) [3-9]\.'
+[[ "$(cobc --version 2>&1)" =~ $cobc_re ]] || fail "required tool cobc must be GnuCOBOL 3 or later"
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
@@ -445,6 +447,16 @@ LD_LIBRARY_PATH="$PWD/target/release" fpm run -C fortran \
   --link-flag "-L$PWD/target/release" --example quaternions > target/fortran/example.txt
 diff <(awk '$0 == "Output:" { m = 1; next } m && $0 == "```" { if (c) exit; c = 1; next } c' fortran/README.md) \
   <(grep -E '^(product|inverse)' target/fortran/example.txt)
+
+step "COBOL: build and test the binding over the C library (cobol/)"
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --c-api > target/cobol/fixture_results.tsv
+bash cobol/build.sh "$PWD/target/release" "$PWD/target/cobol/fixture_results.tsv"
+# The program can end without running anything: ask for the lines of all three programs.
+grep -qE '^replay: \+0*[1-9][0-9]* rows, \+0+ differ' target/cobol/replay.txt
+grep -q '^errors: ok' target/cobol/errors.txt
+step "COBOL: the example of cobol/README.md prints the output shown there"
+diff <(awk '$0 == "Output:" { m = 1; next } m && $0 == "```" { if (c) exit; c = 1; next } c' cobol/README.md) target/cobol/example.txt
 
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
