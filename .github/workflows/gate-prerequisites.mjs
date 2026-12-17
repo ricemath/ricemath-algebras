@@ -9,7 +9,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic',
   'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
@@ -279,7 +279,8 @@ test('Given every tool of the gate, when the setup is read, then it installs it 
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'node', 'perl', 'prove', 'python3', 'go', 'nm', 'tsc']);
   const installedBy = {
-    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', fpm: 'fortran-fpm', gfortran: 'gfortran',
+    gofumpt: 'gofumpt@v', goimports: 'goimports@v',
     'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
     mkoctfile: 'liboctave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
     ruff: 'ruff==', staticcheck: 'staticcheck@v',
