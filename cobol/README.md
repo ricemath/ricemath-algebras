@@ -112,7 +112,7 @@ This program multiplies two quaternions and then asks for the inverse of zero.
 
 Output:
 
-```text
+```
 product:    24.0     2.0   -26.0   -37.0
 inverse of zero: no_value: the element is 0
 ```
