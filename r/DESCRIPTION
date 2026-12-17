@@ -1,0 +1,13 @@
+Package: ricemathalgebras
+Type: Package
+Title: Cayley-Dickson and Related Algebras
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Description: Products, inverses, exponentials, dual numbers, split-complex numbers and
+    split quaternions. The package calls the C library of ricemath-algebras.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
+URL: https://github.com/ricemath/ricemath-algebras/tree/main/r

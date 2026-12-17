@@ -1,6 +1,6 @@
 # ricemath-algebras
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
 
 This library does arithmetic with numbers that have more than one part. A complex number has two parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual numbers to get the exact slope of a formula. The library gives you the product, the inverse, the exponential and more for all these numbers. For example, you can multiply two turns and get one turn that does both.
 
@@ -42,6 +42,7 @@ The Languages line at the top of this page links to the page of each language.
 - Python: PyPI package `pyrmathalgebras`, release 0.1.1 (2026-12-09). Run `pip install pyrmathalgebras`.
 - JavaScript and TypeScript: npm package `@ricemath/algebras`, release 0.1.1 (2026-12-12). Run `npm install @ricemath/algebras` (Node 22 or later).
 - Go: no release today, and `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/go.md) shows.
+- Ada: native Ada 2022 port; build from a checkout. See [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md).
 - Perl: run `cpanm Math::RiceMath::Algebras`. See [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md).
 - C, MATLAB and Octave, Excel: in the repository, in no package registry. Build from a checkout. See [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md).
 
@@ -58,7 +59,10 @@ let mut product = [0_i64; 4];
 mul(&sig, &i, &j, &mut product)?;
 println!("i j = {product:?}");
 println!("norm = {}", norm(&sig, &product)?);
-println!("split-complex null: {}", norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?);
+println!(
+    "split-complex null: {}",
+    norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1])?,
+);
 Ok(())
 ```
 
@@ -181,18 +185,20 @@ This table is the index. The measured accuracy of each function is in [docs/func
 - **Call:**
 
 ```rust
-pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error>
+pub fn basis_product(
+    sig: &Signature,
+    i: usize,
+    j: usize,
+) -> Result<(i8, usize), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::basis_product`). The function has no number type.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `i` | `usize` | none | Number of the first basis block. | 0 up to n - 1 |
-| `j` | `usize` | none | Number of the second basis block. | 0 up to n - 1 |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `i`: type `usize`; unit none. Number of the first basis block. Limits: 0 up to n - 1.
+- `j`: type `usize`; unit none. Number of the second basis block. Limits: 0 up to n - 1.
 
 - **Result:** type `Result<(i8, usize), Error>`, unit 1 (no unit). A sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results. The tuple has the sign (`i8`) first and the index (`usize`) second.
 
@@ -227,19 +233,22 @@ sign 1, index 3
 - **Call:**
 
 ```rust
-pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn mul<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::mul`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The product, written into `out`.
 
@@ -274,18 +283,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn conj<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::conj`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The conjugate, written into `out`.
 
@@ -327,10 +338,8 @@ pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
 
 - **Result:** type `Result<S, Error>`, unit 1 (no unit). One number, the norm of `a`.
 
@@ -363,18 +372,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn inverse<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::inverse`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element with a norm that is not zero. | Exactly n finite numbers. The norm is not zero. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element with a norm that is not zero. Limits: Exactly n finite numbers. The norm is not zero.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The inverse, written into `out`.
 
@@ -408,19 +419,22 @@ Result:
 - **Call:**
 
 ```rust
-pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn div_right<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    b: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::div_right`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[T]` | 1 (no unit) | The divisor. | Exactly n finite numbers. The norm is not zero. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[T]`; unit 1 (no unit). The divisor. Limits: Exactly n finite numbers. The norm is not zero.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The quotient, written into `out`.
 
@@ -434,7 +448,12 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 ```rust
 use ricemath_algebras::{Signature, div_right};
 let mut q = [0.0_f64; 4];
-div_right(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+div_right(
+    &Signature::QUATERNION,
+    &[1.0, 2.0, 3.0, 4.0],
+    &[0.0, 1.0, 0.0, 0.0],
+    &mut q,
+)?;
 println!("{q:?}");
 Ok(())
 ```
@@ -454,19 +473,22 @@ Result:
 - **Call:**
 
 ```rust
-pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn div_left<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    b: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::div_left`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[T]` | 1 (no unit) | The divisor. | Exactly n finite numbers. The norm is not zero. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[T]`; unit 1 (no unit). The divisor. Limits: Exactly n finite numbers. The norm is not zero.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The quotient, written into `out`.
 
@@ -480,7 +502,12 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 ```rust
 use ricemath_algebras::{Signature, div_left};
 let mut q = [0.0_f64; 4];
-div_left(&Signature::QUATERNION, &[1.0, 2.0, 3.0, 4.0], &[0.0, 1.0, 0.0, 0.0], &mut q)?;
+div_left(
+    &Signature::QUATERNION,
+    &[1.0, 2.0, 3.0, 4.0],
+    &[0.0, 1.0, 0.0, 0.0],
+    &mut q,
+)?;
 println!("{q:?}");
 Ok(())
 ```
@@ -500,19 +527,22 @@ Result:
 - **Call:**
 
 ```rust
-pub fn commutator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn commutator<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::commutator`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). `a*b - b*a`, written into `out`.
 
@@ -526,7 +556,12 @@ pub fn commutator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -
 ```rust
 use ricemath_algebras::{Signature, commutator};
 let mut c = [0_i64; 4];
-commutator(&Signature::QUATERNION, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut c)?;
+commutator(
+    &Signature::QUATERNION,
+    &[0, 1, 0, 0],
+    &[0, 0, 1, 0],
+    &mut c,
+)?;
 println!("{c:?}");
 Ok(())
 ```
@@ -546,20 +581,24 @@ Result:
 - **Call:**
 
 ```rust
-pub fn associator<S: Scalar>(sig: &Signature, a: &[S], b: &[S], c: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn associator<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    c: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::associator`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `c` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `c`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). `(a*b)*c - a*(b*c)`, written into `out`.
 
@@ -603,9 +642,7 @@ pub fn is_commutative(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -645,9 +682,7 @@ pub fn is_associative(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -687,9 +722,7 @@ pub fn is_alternative(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -729,9 +762,7 @@ pub fn is_flexible(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -771,9 +802,7 @@ pub fn is_composition(sig: &Signature) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
 
 - **Result:** type `bool`, unit 1 (no unit). `true` or `false`.
 
@@ -806,18 +835,20 @@ false
 - **Call:**
 
 ```rust
-pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn exp<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::exp`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The exponential, written into `out`.
 
@@ -851,18 +882,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn ln<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::ln`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element that has a logarithm. | Exactly n finite numbers. Zero and negative real elements have no logarithm. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element that has a logarithm. Limits: Exactly n finite numbers. Zero and negative real elements have no logarithm.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The logarithm, written into `out`.
 
@@ -896,19 +929,22 @@ Result:
 - **Call:**
 
 ```rust
-pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error>
+pub fn powf<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    p: T,
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::powf`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `p` | `T` | 1 (no unit) | The real exponent. | Finite. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `p`: type `T`; unit 1 (no unit). The real exponent. Limits: Finite.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). `a` to the power `p`, written into `out`.
 
@@ -949,9 +985,7 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. `z0 > abs(z1)`. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite. `z0 > abs(z1)`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit) for `rho`; the hyperbolic angle `phi` has no unit. `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle).
 
@@ -984,17 +1018,18 @@ Result:
 - **Call:**
 
 ```rust
-pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error>
+pub fn split_from_polar<T: Float>(
+    rho: T,
+    phi: T,
+) -> Result<[T; 2], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::split_from_polar`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `T` | 1 (no unit) | The radius. | Finite. `rho >= 0`. |
-| `phi` | `T` | rad (hyperbolic angle) | The hyperbolic angle. | Finite. |
+- `rho`: type `T`; unit 1 (no unit). The radius. Limits: Finite. `rho >= 0`.
+- `phi`: type `T`; unit rad (hyperbolic angle). The hyperbolic angle. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). `[rho*cosh(phi), rho*sinh(phi)]`.
 
@@ -1034,9 +1069,7 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[S; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. |
+- `z`: type `&[S; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite.
 
 - **Result:** type `Result<[S; 2], Error>`, unit 1 (no unit). `[z0 + z1, z0 - z1]`.
 
@@ -1076,9 +1109,7 @@ pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `&[T; 2]` | 1 (no unit) | The two null coordinates. | Finite. |
+- `p`: type `&[T; 2]`; unit 1 (no unit). The two null coordinates. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). `[(p0 + p1)/2, (p0 - p1)/2]`.
 
@@ -1111,16 +1142,16 @@ Result:
 - **Call:**
 
 ```rust
-pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error>
+pub fn split_quaternion_to_matrix<S: Scalar>(
+    q: &[S; 4],
+) -> Result<[S; 4], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::split_quaternion_to_matrix`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q` | `&[S; 4]` | 1 (no unit) | A split quaternion. | Finite. |
+- `q`: type `&[S; 4]`; unit 1 (no unit). A split quaternion. Limits: Finite.
 
 - **Result:** type `Result<[S; 4], Error>`, unit 1 (no unit). Four numbers, the matrix in row order.
 
@@ -1153,16 +1184,16 @@ Result:
 - **Call:**
 
 ```rust
-pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Error>
+pub fn split_quaternion_from_matrix<T: Float>(
+    m: &[T; 4],
+) -> Result<[T; 4], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::split_quaternion_from_matrix`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `&[T; 4]` | 1 (no unit) | The 2 by 2 real matrix, row by row. | Finite. |
+- `m`: type `&[T; 4]`; unit 1 (no unit). The 2 by 2 real matrix, row by row. Limits: Finite.
 
 - **Result:** type `Result<[T; 4], Error>`, unit 1 (no unit). The four parts of the split quaternion.
 
@@ -1202,9 +1233,7 @@ pub fn split_quaternion_kind<S: Scalar>(q: &[S; 4]) -> Result<i8, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q` | `&[S; 4]` | 1 (no unit) | A split quaternion. | Finite. |
+- `q`: type `&[S; 4]`; unit 1 (no unit). A split quaternion. Limits: Finite.
 
 - **Result:** type `Result<i8, Error>`, unit 1 (no unit). 1, 0 or -1.
 
@@ -1244,9 +1273,7 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | a in rad; b has no unit | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit a in rad; b has no unit. A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1286,9 +1313,7 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | a in rad; b has no unit | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit a in rad; b has no unit. A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1328,9 +1353,7 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | a in rad; b has no unit | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a` is not a pole. |
+- `x`: type `&[T; 2]`; unit a in rad; b has no unit. A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a` is not a pole.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1370,9 +1393,7 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1412,9 +1433,7 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1454,9 +1473,7 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1496,9 +1513,7 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit rad for the value of `dual_atan`; 1 (no unit) for the slope. A dual number `[f(value), f'(value) * slope]`.
 
@@ -1538,9 +1553,7 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > 0`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > 0`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[f(value), f'(value) * slope]`.
 
@@ -1580,10 +1593,8 @@ pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > 0`. |
-| `p` | `T` | 1 (no unit) | The real exponent. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > 0`.
+- `p`: type `T`; unit 1 (no unit). The real exponent. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). A dual number `[value^p, p * value^(p-1) * slope]`.
 
@@ -1616,18 +1627,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn left_mul_matrix<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::left_mul_matrix`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n * n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n * n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The matrix in row order, written into `out`.
 
@@ -1661,18 +1674,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn right_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn right_mul_matrix<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::right_mul_matrix`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n * n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n * n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The matrix in row order, written into `out`.
 
@@ -1706,17 +1721,18 @@ Result:
 - **Call:**
 
 ```rust
-pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error>
+pub fn cross7<S: Scalar>(
+    u: &[S; 7],
+    v: &[S; 7],
+) -> Result<[S; 7], Error>
 ```
 
   The function is at the crate root (`ricemath_algebras::cross7`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `&[S; 7]` | 1 (no unit) | The first vector. | Finite. |
-| `v` | `&[S; 7]` | 1 (no unit) | The second vector. | Finite. |
+- `u`: type `&[S; 7]`; unit 1 (no unit). The first vector. Limits: Finite.
+- `v`: type `&[S; 7]`; unit 1 (no unit). The second vector. Limits: Finite.
 
 - **Result:** type `Result<[S; 7], Error>`, unit 1 (no unit). Seven numbers, the cross product.
 
@@ -1756,20 +1772,24 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Call:**
 
 ```rust
-pub fn moufang_left<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn moufang_left<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is in the module `division` (`ricemath_algebras::division::moufang_left`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `x` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `y` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `z` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `x`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `y`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `z`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The defect of the identity, written into `out`.
 
@@ -1806,20 +1826,24 @@ Result:
 - **Call:**
 
 ```rust
-pub fn moufang_middle<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn moufang_middle<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is in the module `division` (`ricemath_algebras::division::moufang_middle`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `x` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `y` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `z` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `x`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `y`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `z`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The defect of the identity, written into `out`.
 
@@ -1856,20 +1880,24 @@ Result:
 - **Call:**
 
 ```rust
-pub fn moufang_right<S: Scalar>(sig: &Signature, x: &[S], y: &[S], z: &[S], out: &mut [S]) -> Result<(), Error>
+pub fn moufang_right<S: Scalar>(
+    sig: &Signature,
+    x: &[S],
+    y: &[S],
+    z: &[S],
+    out: &mut [S],
+) -> Result<(), Error>
 ```
 
   The function is in the module `division` (`ricemath_algebras::division::moufang_right`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `x` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `y` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `z` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [S]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `x`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `y`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `z`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [S]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The defect of the identity, written into `out`.
 
@@ -1913,9 +1941,7 @@ pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `abs(a) < 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `abs(a) < 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -1955,9 +1981,7 @@ pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `abs(a) < 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `abs(a) < 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -1997,9 +2021,7 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2039,9 +2061,7 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2081,9 +2101,7 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `abs(a) < 1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `abs(a) < 1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2123,9 +2141,7 @@ pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2165,9 +2181,7 @@ pub fn dual_ln_1p<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T; 2]` | 1 (no unit) | A dual number `[a, b]`: the value `a` and the slope `b`. | Finite. `a > -1`. |
+- `x`: type `&[T; 2]`; unit 1 (no unit). A dual number `[a, b]`: the value `a` and the slope `b`. Limits: Finite. `a > -1`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The dual number `[f(a), b f'(a)]`.
 
@@ -2200,18 +2214,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn sin<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::sin`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The sine, written into `out`.
 
@@ -2245,18 +2261,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn cos<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::cos`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The cosine, written into `out`.
 
@@ -2290,18 +2308,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn sinh<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::sinh`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The hyperbolic sine, written into `out`.
 
@@ -2335,18 +2355,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn cosh<T: Float>(
+    sig: &Signature,
+    a: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
   The function is in the module `exp_log` (`ricemath_algebras::exp_log::cosh`). Here `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[T]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `out` | `&mut [T]` | 1 (no unit) | Room for the answer. | At least n values. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[T]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `out`: type `&mut [T]`; unit 1 (no unit). Room for the answer. Limits: At least n values.
 
 - **Result:** type `Result<(), Error>`, unit 1 (no unit). The hyperbolic cosine, written into `out`.
 
@@ -2387,9 +2409,7 @@ pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. `z0 >= abs(z1)`. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite. `z0 >= abs(z1)`.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The square root `[s0, s1]`.
 
@@ -2429,9 +2449,7 @@ pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The sine `[s0, s1]`.
 
@@ -2471,9 +2489,7 @@ pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `&[T; 2]` | 1 (no unit) | A split-complex number `[z0, z1]`. | Finite. |
+- `z`: type `&[T; 2]`; unit 1 (no unit). A split-complex number `[z0, z1]`. Limits: Finite.
 
 - **Result:** type `Result<[T; 2], Error>`, unit 1 (no unit). The cosine `[c0, c1]`.
 
@@ -2506,17 +2522,18 @@ Result:
 - **Call:**
 
 ```rust
-pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize
+pub fn two_term_zero_divisors(
+    sig: &Signature,
+    out: &mut [[i8; 6]],
+) -> usize
 ```
 
   The function is in the module `matrix` (`ricemath_algebras::matrix::two_term_zero_divisors`). The function has no number type.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `out` | `&mut [[i8; 6]]` | none | Room for the pairs. | Any length. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `out`: type `&mut [[i8; 6]]`; unit none. Room for the pairs. Limits: Any length.
 
 - **Result:** type `usize`, unit 1 (no unit). The count of pairs. It writes the pairs that fit into `out`.
 
@@ -2550,18 +2567,20 @@ Result:
 - **Call:**
 
 ```rust
-pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error>
+pub fn is_zero_divisor_pair<S: Scalar>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+) -> Result<bool, Error>
 ```
 
   The function is in the module `matrix` (`ricemath_algebras::matrix::is_zero_divisor_pair`). Here `S` is `i64`, `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sig` | `&Signature` | none | The algebra. | 0 to 6 doublings. n = `sig.dim()` is 1 to 64. |
-| `a` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
-| `b` | `&[S]` | 1 (no unit) | An element. | Exactly n finite numbers. |
+- `sig`: type `&Signature`; unit none. The algebra. Limits: 0 to 6 doublings. n = `sig.dim()` is 1 to 64.
+- `a`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
+- `b`: type `&[S]`; unit 1 (no unit). An element. Limits: Exactly n finite numbers.
 
 - **Result:** type `Result<bool, Error>`, unit 1 (no unit). `true` when both elements are non-zero and their product is zero.
 
