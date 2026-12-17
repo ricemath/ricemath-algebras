@@ -5,11 +5,11 @@ target/wasm/ricemath_algebras_wasm.wasm)
 The plain words of each function are copied from docs/pages/functions.md.
 """
 
+import asyncio
 import pathlib
 import re
 import runpy
 import shutil
-import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -67,7 +67,7 @@ E_DUAL = [
     ),
 ]
 Q = "[-1, -1]"
-O = "[-1, -1, -1]"
+OCT = "[-1, -1, -1]"
 S16 = "[-1, -1, -1, -1]"
 dualres = (
     "An object `{ value, derivative }`: the value of the function and its slope times "
@@ -301,23 +301,23 @@ F = [
         "result": "`number[]`: `(a*b)*c - a*(b*c)`. Frozen array.",
         "errors": E_ELEM,
         "ex": [
-            f"console.log(m.f64.divisionAssociator({O}, [0, 1, 0, 0, 0, 0, 0, 0], [0, 0, 1, 0, \
+            f"console.log(m.f64.divisionAssociator({OCT}, [0, 1, 0, 0, 0, 0, 0, 0], [0, 0, 1, 0, \
 0, 0, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0]));"
         ],
         "method": "Computes both groupings and subtracts.",
     },
 ]
-for side in ("Left", "Right", "Middle"):
-    F.append(
-        three(
-            f"divisionMoufang{side}",
-            [f"console.log(m.f64.divisionMoufang{side}({O}, {oa}, {ob}, {oc}));"],
-            f"Computes both sides of the {side.lower()} Moufang identity and subtracts.",
-            f"Tells you how far the {side.lower()} Moufang identity is from true for three \
+F.extend(
+    three(
+        f"divisionMoufang{side}",
+        [f"console.log(m.f64.divisionMoufang{side}({OCT}, {oa}, {ob}, {oc}));"],
+        f"Computes both sides of the {side.lower()} Moufang identity and subtracts.",
+        f"Tells you how far the {side.lower()} Moufang identity is from true for three \
 elements. In an octonion algebra the answer is zero.",
-            f"the difference of the two sides of the {side.lower()} Moufang identity.",
-        )
+        f"the difference of the two sides of the {side.lower()} Moufang identity.",
     )
+    for side in ("Left", "Right", "Middle")
+)
 F += [
     prop(
         "isCommutative",
@@ -328,13 +328,13 @@ F += [
     prop(
         "isAssociative",
         "is_associative",
-        [f"console.log(m.f64.isAssociative({Q}));", f"console.log(m.f64.isAssociative({O}));"],
+        [f"console.log(m.f64.isAssociative({Q}));", f"console.log(m.f64.isAssociative({OCT}));"],
         "Checks the rule on every set of basic blocks.",
     ),
     prop(
         "isAlternative",
         "is_alternative",
-        [f"console.log(m.f64.isAlternative({O}));", f"console.log(m.f64.isAlternative({S16}));"],
+        [f"console.log(m.f64.isAlternative({OCT}));", f"console.log(m.f64.isAlternative({S16}));"],
         "Checks the rule on every set of basic blocks.",
     ),
     prop(
@@ -346,7 +346,7 @@ F += [
     prop(
         "isComposition",
         "is_composition",
-        [f"console.log(m.f64.isComposition({O}));", f"console.log(m.f64.isComposition({S16}));"],
+        [f"console.log(m.f64.isComposition({OCT}));", f"console.log(m.f64.isComposition({S16}));"],
         "Checks that the norm of a product equals the product of the norms on the basic blocks.",
     ),
     elf(
@@ -921,27 +921,38 @@ def run_blocks(blocks: list[str], wasm: pathlib.Path) -> list[str]:
         source = d / f"b{i}.{extension}"
         source.write_text(head + code.replace("'@ricemath/algebras'", "'./algebras.js'"))
         if extension == "mts":
-            subprocess.run(
-                [
-                    TSC,
-                    "--strict",
-                    "--skipLibCheck",
-                    "--module",
-                    "nodenext",
-                    "--target",
-                    "ES2022",
-                    str(source),
-                ],
-                check=True,
+            code_tsc, _, err_tsc = run_tool(
+                TSC,
+                "--strict",
+                "--skipLibCheck",
+                "--module",
+                "nodenext",
+                "--target",
+                "ES2022",
+                str(source),
             )
-        r = subprocess.run(
-            [NODE, str(d / f"b{i}.mjs")], capture_output=True, text=True, check=False
-        )
-        if r.returncode:
-            print("FAIL", code, r.stderr)
+            if code_tsc:
+                print("FAIL tsc", err_tsc)
+                sys.exit(1)
+        rc, stdout, stderr = run_tool(NODE, str(d / f"b{i}.mjs"))
+        if rc:
+            print("FAIL", code, stderr)
             sys.exit(1)
-        outs.append(r.stdout.rstrip("\n"))
+        outs.append(stdout.rstrip("\n"))
     return outs
+
+
+def run_tool(*cmd: str) -> tuple[int, str, str]:
+    """Run a program with no shell; return its exit code, stdout and stderr."""
+
+    async def go() -> tuple[int, str, str]:
+        proc = await asyncio.create_subprocess_exec(
+            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+        )
+        out, err = await proc.communicate()
+        return proc.returncode or 0, out.decode(), err.decode()
+
+    return asyncio.run(go())
 
 
 def tbl(rows: list[tuple[str, ...]]) -> str:
@@ -984,9 +995,8 @@ console.log(m.f64.dualSin([0.5, 1]));
 # Replay the browser's fetched bytes through the same loader under Node.
 BROWSER_REPLAY = (
     "import { readFile } from 'node:fs/promises';\n"
-    + "const fetch = async () => new Response(await readFile(new URL('./algebras.wasm', \
-import.meta.url)));\n"
-    + BROWSER
+    "const fetch = async () => new Response(await readFile(new URL('./algebras.wasm', \
+import.meta.url)));\n" + BROWSER
 )
 blocks = [QS1, QS2, ERRX] + ["\n".join(f["ex"]) + "\n" for f in F]
 outs = run_blocks(blocks, ROOT / "target/wasm/ricemath_algebras_wasm.wasm")
