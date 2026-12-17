@@ -27,9 +27,20 @@ use std::path::PathBuf;
 use ricemath_algebras::{Error, Float, Scalar, Signature};
 
 /// Stops the test with `message` as the panic text (the helpers fail a test by panic).
+#[cfg(test)]
 #[track_caller]
 fn fail(message: String) -> ! {
-    std::panic::panic_any(message)
+    panic!("{}", String::from(message))
+}
+
+/// The validation report example is not a test: it writes `message` to standard error and ends
+/// with the exit code of a panic.
+#[cfg(not(test))]
+fn fail(message: String) -> ! {
+    use std::io::Write;
+    // The process ends here; a failed write to standard error has no other place to go.
+    let _ = writeln!(std::io::stderr(), "{message}");
+    std::process::exit(101)
 }
 
 /// The field `i` of a row.
@@ -295,26 +306,34 @@ pub(crate) fn replay_exact<F: Fn(&Signature, &[Vec<i64>]) -> Result<Vec<i128>, E
     let (ce, co, cx) = (t.col("error"), t.col("o"), t.col("x"));
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
+    for r in t.rows.iter().filter(|r| cell(r, cf) == function) {
         report.rows += 1;
-        let at = format!("{} {function} case={} sig={}", t.name, r[cc], r[cs]);
-        let got = f(&sig(&r[cs]), &int_args(&r[ca]));
-        if r[ce] != "-" {
+        let at = format!(
+            "{} {function} case={} sig={}",
+            t.name,
+            cell(r, cc),
+            cell(r, cs)
+        );
+        let got = f(&sig(cell(r, cs)), &int_args(cell(r, ca)));
+        let want = cell(r, ce);
+        if want != "-" {
             report.error_rows += 1;
-            if !error_ok(&r[ce], &got) {
-                failures.push(format!("{at}: expected {}, got {got:?}", r[ce]));
+            if !error_ok(want, &got) {
+                failures.push(format!("{at}: expected {want}, got {got:?}"));
             }
             continue;
         }
         match got {
             Ok(y) => {
-                if y != exact(&r[co]) {
-                    failures.push(format!("{at}: route O: got {y:?}, oracle {}", r[co]));
+                let o = cell(r, co);
+                if y != exact(o) {
+                    failures.push(format!("{at}: route O: got {y:?}, oracle {o}"));
                 }
-                if r[cx] != "-" {
+                let x = cell(r, cx);
+                if x != "-" {
                     report.x_rows += 1;
-                    if y != exact(&r[cx]) {
-                        failures.push(format!("{at}: route X: got {y:?}, x {}", r[cx]));
+                    if y != exact(x) {
+                        failures.push(format!("{at}: route X: got {y:?}, x {x}"));
                     }
                 }
             }
@@ -323,6 +342,8 @@ pub(crate) fn replay_exact<F: Fn(&Signature, &[Vec<i64>]) -> Result<Vec<i128>, E
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
+    // Test builds only: the harness captures it, and the example never replays.
+    #[cfg(test)]
     eprintln!("{} {function}: {report:?}", t.name);
     report
 }
@@ -365,18 +386,24 @@ pub(crate) fn replay_float<T: Float, F: Fn(&Signature, &[Vec<T>]) -> Result<Vec<
     );
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
+    for r in t.rows.iter().filter(|r| cell(r, cf) == function) {
         report.rows += 1;
-        let at = format!("{} {function} case={} sig={}", t.name, r[cc], r[cs]);
-        let got = f(&sig(&r[cs]), &float_args::<T>(&r[ca]));
-        if r[ce] != "-" {
+        let at = format!(
+            "{} {function} case={} sig={}",
+            t.name,
+            cell(r, cc),
+            cell(r, cs)
+        );
+        let got = f(&sig(cell(r, cs)), &float_args::<T>(cell(r, ca)));
+        let want = cell(r, ce);
+        if want != "-" {
             report.error_rows += 1;
-            if !error_ok(&r[ce], &got) {
-                failures.push(format!("{at}: expected {}, got {got:?}", r[ce]));
+            if !error_ok(want, &got) {
+                failures.push(format!("{at}: expected {want}, got {got:?}"));
             }
             continue;
         }
-        let o = nums(&r[co]);
+        let o = nums(cell(r, co));
         let y: Vec<f64> = match got {
             Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
             Err(err) => {
@@ -388,7 +415,7 @@ pub(crate) fn replay_float<T: Float, F: Fn(&Signature, &[Vec<T>]) -> Result<Vec<
             failures.push(format!("{at}: {} values, oracle {}", y.len(), o.len()));
             continue;
         }
-        let (scales, k, x) = (nums(&r[csc]), num(&r[ck]), nums(&r[cx]));
+        let (scales, k, x) = (nums(cell(r, csc)), num(cell(r, ck)), nums(cell(r, cx)));
         if !x.is_empty() {
             report.x_rows += 1;
         }
@@ -410,6 +437,8 @@ pub(crate) fn replay_float<T: Float, F: Fn(&Signature, &[Vec<T>]) -> Result<Vec<
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
+    // Test builds only: the harness captures it, and the example never replays.
+    #[cfg(test)]
     eprintln!("{} {function}: {report:?}", t.name);
     report
 }
