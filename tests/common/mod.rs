@@ -60,6 +60,8 @@ pub(crate) struct Table {
 
 impl Table {
     /// Reads `tests/fixtures/values.tsv` (f64) or `values_f32.tsv` (f32).
+    /// Test-only: the validation example names the files it reads.
+    #[cfg(test)]
     pub(crate) fn read<T: Float>() -> Self {
         if T::MANTISSA_DIGITS == 53 {
             Self::read_file("values.tsv")
@@ -257,7 +259,8 @@ pub(crate) fn ternary<S: Scalar>(
     Ok(out)
 }
 
-/// Panics with the list of failures, if there is one.
+/// Panics with the list of failures, if there is one. Test-only.
+#[cfg(test)]
 pub(crate) fn finish(file: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
@@ -268,6 +271,7 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
 }
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Report {
     /// The rows of the function.
@@ -281,7 +285,8 @@ pub(crate) struct Report {
 }
 
 /// Checks an error row: `NoValue` must give `Error::NoValue`; `InvalidInput:<name>` must give
-/// `Error::InvalidInput` with that name.
+/// `Error::InvalidInput` with that name. Test-only.
+#[cfg(test)]
 fn error_ok<V>(want: &str, got: &Result<V, Error>) -> bool {
     match want.strip_prefix("InvalidInput:") {
         Some(name) => matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name),
@@ -294,6 +299,7 @@ fn error_ok<V>(want: &str, got: &Result<V, Error>) -> bool {
 /// - Column `error`: as in [`error_ok`].
 /// - Route O, other rows: the result equals `o` (the same length, every integer equal).
 /// - Route X: the result equals `x` where the row has `x` (the generator checked `x == o`).
+#[cfg(test)]
 pub(crate) fn replay_exact<F: Fn(&Signature, &[Vec<i64>]) -> Result<Vec<i128>, Error>>(
     function: &str,
     f: F,
@@ -351,7 +357,8 @@ pub(crate) fn replay_exact<F: Fn(&Signature, &[Vec<i64>]) -> Result<Vec<i128>, E
 }
 
 /// The bound of component `i`: `k * eps * scale_i` (one scale value is used for every
-/// component).
+/// component). Test-only.
+#[cfg(test)]
 fn bound_of(scales: &[f64], i: usize, k: f64, eps: f64) -> f64 {
     let s = scales
         .get(i)
@@ -368,6 +375,7 @@ fn bound_of(scales: &[f64], i: usize, k: f64, eps: f64) -> f64 {
 /// - Route O, other rows: the result has as many values as `o`, and for each component
 ///   `|y_i - o_i| <= k * eps * scale_i`.
 /// - Route X: `|y_i - x_i| <= k * eps * scale_i + |x_i - o_i|` where the row has `x`.
+#[cfg(test)]
 pub(crate) fn replay_float<T: Float, F: Fn(&Signature, &[Vec<T>]) -> Result<Vec<T>, Error>>(
     function: &str,
     f: F,
@@ -446,6 +454,7 @@ pub(crate) fn replay_float<T: Float, F: Fn(&Signature, &[Vec<T>]) -> Result<Vec<
 }
 
 /// `|a - b| <= k * eps * max(1, |b|)` in the type `T` (a helper for the route P tests).
+#[cfg(test)]
 pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
