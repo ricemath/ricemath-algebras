@@ -153,7 +153,8 @@ static size_t out_size(SEXP outlen)
 static void need(size_t len, size_t want)
 {
     if (len != want)
-        Rf_error("ricemathalgebras: the argument must have exactly %d values", (int)want);
+        Rf_error("ricemathalgebras: invalid_input: the argument must have exactly %d values",
+                 (int)want);
 }
 
 SEXP rm_r_call(SEXP name, SEXP sig, SEXP vecs, SEXP scalars, SEXP outlen)
