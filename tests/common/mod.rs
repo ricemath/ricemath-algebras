@@ -19,7 +19,8 @@
 //!
 //! Each test file includes this module with `#[cfg(test)] mod common;`. The test
 //! `common_helpers_are_used` below names every helper, so no helper is dead code in a test
-//! file that uses only some of them.
+//! file that uses only some of them. The replay helpers are compiled only for tests, because
+//! the validation example includes this file and replays the rows itself.
 
 use std::fs;
 use std::path::PathBuf;
@@ -43,7 +44,8 @@ fn fail(message: core::fmt::Arguments<'_>) -> ! {
     std::process::exit(101)
 }
 
-/// The field `i` of a row.
+/// The field `i` of a row. Test-only: the validation example reads rows on its own.
+#[cfg(test)]
 fn cell(row: &[String], i: usize) -> &str {
     row.get(i)
         .unwrap_or_else(|| fail(format_args!("no field {i} in row {row:?}")))

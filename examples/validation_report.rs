@@ -1,8 +1,4 @@
 //! Deterministic validation of all 55 public functions against the generated fixture rows.
-#[expect(
-    dead_code,
-    reason = "shared test helper reused by the validation report example"
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
