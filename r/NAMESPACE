@@ -1,0 +1,2 @@
+useDynLib(ricemathalgebras, .registration = TRUE)
+exportPattern("^rm_")

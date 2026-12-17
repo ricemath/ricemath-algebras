@@ -12,7 +12,7 @@ _LANGS = [
     ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"),
     ("C", B + "docs/c-api.md"),
-    ("R (under construction)", U + "r"),
+    ("R", B + "r/README.md"),
     ("Perl", B + "docs/perl.md"),
     ("Java (under construction)", U + "java"),
     ("Ada (under construction)", U + "ada"),
@@ -52,7 +52,7 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 NOT_IN = re.compile(r"^Not in this language:\s*(.+)$", re.MULTILINE)
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[^\n]*(?:\n(?!\n)[^\n]*)*", re.MULTILINE)
