@@ -522,4 +522,46 @@ mod tests {
         assert!(same(Float::abs(-0.0_f64), 0.0));
         assert!(Float::is_finite(1.0_f64) && !Float::is_finite(f32::NAN));
     }
+
+    #[test]
+    fn from_f64_rounding_edges() {
+        let cases: [(f64, u32); 18] = [
+            (0.0, 0.0_f32.to_bits()),
+            (-0.0, (-0.0_f32).to_bits()),
+            (1.0, 1.0_f32.to_bits()),
+            (-1.5, (-1.5_f32).to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY.to_bits()),
+            // Normal ties-to-even: 1 + 2^-24 ties between 1.0 (even) and 1 + 2^-23 (odd).
+            (f64::from_bits(0x3FF0_0000_1000_0000), 0x3F80_0000),
+            // Just above tie -> rounds up.
+            (f64::from_bits(0x3FF0_0000_1000_0001), 0x3F80_0001),
+            // Odd LSB tie -> rounds up to even.
+            (f64::from_bits(0x3FF0_0000_3000_0000), 0x3F80_0002),
+            // Underflow to signed zero and exact half-min-subnormal (2^-150, tie to 0).
+            (f64::MIN_POSITIVE, 0x0000_0000),
+            (-f64::MIN_POSITIVE, 0x8000_0000),
+            (f64::from_bits(873_u64 << 52), 0x0000_0000),
+            (f64::from_bits((873_u64 << 52) | 1), 0x0000_0001),
+            // Subnormal tie-to-even: 1.5 * 2^-149 -> 2 * 2^-149; 2.5 * 2^-149 -> 2 * 2^-149.
+            (f64::from_bits((874_u64 << 52) | (1_u64 << 51)), 0x0000_0002),
+            (f64::from_bits((875_u64 << 52) | (1_u64 << 50)), 0x0000_0002),
+            // Subnormal rounding up into f32::MIN_POSITIVE (0x0080_0000).
+            (
+                f64::from_bits((896_u64 << 52) | 0x000F_FFFF_E000_0000),
+                f32::MIN_POSITIVE.to_bits(),
+            ),
+            // Largest finite f32 and overflow boundary.
+            (f64::from(f32::MAX), f32::MAX.to_bits()),
+            (
+                f64::from_bits(f64::from(f32::MAX).to_bits() | (1_u64 << 28)),
+                f32::INFINITY.to_bits(),
+            ),
+        ];
+        for (input, want) in cases {
+            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), want);
+        }
+        assert!(<f32 as Float>::from_f64(f64::NAN).is_nan());
+        assert!(<f32 as Float>::from_f64(-f64::NAN).is_nan());
+    }
 }
