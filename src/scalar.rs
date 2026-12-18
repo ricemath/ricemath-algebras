@@ -244,16 +244,56 @@ macro_rules! impl_float {
     };
 }
 
+/// Extract the low 32 bits of `v` without a truncating `as` cast.
+#[inline]
+fn low_u32(v: u64) -> u32 {
+    let [b0, b1, b2, b3, ..] = v.to_le_bytes();
+    u32::from_le_bytes([b0, b1, b2, b3])
+}
+
+/// Round `v` to the nearest `f32` (IEEE 754 round-to-nearest-ties-to-even).
+#[inline]
+fn f64_to_f32(v: f64) -> f32 {
+    let bits = v.to_bits();
+    let sign = low_u32(bits >> 32) & 0x8000_0000;
+    let exp64 = low_u32((bits >> 52) & 0x7FF);
+    let frac64 = bits & 0x000F_FFFF_FFFF_FFFF;
+
+    let mag = if exp64 == 0x7FF {
+        if frac64 == 0 {
+            0x7F80_0000
+        } else {
+            0x7FC0_0000 | low_u32(frac64 >> 29)
+        }
+    } else if exp64 >= 1151 {
+        0x7F80_0000
+    } else if exp64 >= 897 {
+        let exp32 = exp64 - 896;
+        let frac32 = low_u32(frac64 >> 29);
+        let rem = frac64 & ((1_u64 << 29) - 1);
+        let half = 1_u64 << 28;
+        let round = rem > half || (rem == half && (frac32 & 1) != 0);
+        ((exp32 << 23) | frac32) + u32::from(round)
+    } else if exp64 >= 873 {
+        let shift = 926 - exp64;
+        let sig = (1_u64 << 52) | frac64;
+        let frac32 = low_u32(sig >> shift);
+        let rem = sig & ((1_u64 << shift) - 1);
+        let half = 1_u64 << (shift - 1);
+        let round = rem > half || (rem == half && (frac32 & 1) != 0);
+        frac32 + u32::from(round)
+    } else {
+        0
+    };
+    f32::from_bits(sign | mag)
+}
+
 impl Float for f32 {
     impl_float!(f32, u32, f32);
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "stays: `as f32` is the only std way to round f64 to the nearest f32; a checked conversion would change values"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        f64_to_f32(v)
     }
     #[inline]
     fn to_f64(self) -> f64 {
@@ -481,5 +521,47 @@ mod tests {
         assert!(same(Float::abs(-2.5_f32), 2.5));
         assert!(same(Float::abs(-0.0_f64), 0.0));
         assert!(Float::is_finite(1.0_f64) && !Float::is_finite(f32::NAN));
+    }
+
+    #[test]
+    fn from_f64_rounding_edges() {
+        let cases: [(f64, u32); 18] = [
+            (0.0, 0.0_f32.to_bits()),
+            (-0.0, (-0.0_f32).to_bits()),
+            (1.0, 1.0_f32.to_bits()),
+            (-1.5, (-1.5_f32).to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY.to_bits()),
+            // Normal ties-to-even: 1 + 2^-24 ties between 1.0 (even) and 1 + 2^-23 (odd).
+            (f64::from_bits(0x3FF0_0000_1000_0000), 0x3F80_0000),
+            // Just above tie -> rounds up.
+            (f64::from_bits(0x3FF0_0000_1000_0001), 0x3F80_0001),
+            // Odd LSB tie -> rounds up to even.
+            (f64::from_bits(0x3FF0_0000_3000_0000), 0x3F80_0002),
+            // Underflow to signed zero and exact half-min-subnormal (2^-150, tie to 0).
+            (f64::MIN_POSITIVE, 0x0000_0000),
+            (-f64::MIN_POSITIVE, 0x8000_0000),
+            (f64::from_bits(873_u64 << 52), 0x0000_0000),
+            (f64::from_bits((873_u64 << 52) | 1), 0x0000_0001),
+            // Subnormal tie-to-even: 1.5 * 2^-149 -> 2 * 2^-149; 2.5 * 2^-149 -> 2 * 2^-149.
+            (f64::from_bits((874_u64 << 52) | (1_u64 << 51)), 0x0000_0002),
+            (f64::from_bits((875_u64 << 52) | (1_u64 << 50)), 0x0000_0002),
+            // Subnormal rounding up into f32::MIN_POSITIVE (0x0080_0000).
+            (
+                f64::from_bits((896_u64 << 52) | 0x000F_FFFF_E000_0000),
+                f32::MIN_POSITIVE.to_bits(),
+            ),
+            // Largest finite f32 and overflow boundary.
+            (f64::from(f32::MAX), f32::MAX.to_bits()),
+            (
+                f64::from_bits(f64::from(f32::MAX).to_bits() | (1_u64 << 28)),
+                f32::INFINITY.to_bits(),
+            ),
+        ];
+        for (input, want) in cases {
+            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), want);
+        }
+        assert!(<f32 as Float>::from_f64(f64::NAN).is_nan());
+        assert!(<f32 as Float>::from_f64(-f64::NAN).is_nan());
     }
 }

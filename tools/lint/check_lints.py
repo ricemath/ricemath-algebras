@@ -340,7 +340,7 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
-            (copy / "tools/lint/baseline.txt", lambda t: t + t.splitlines()[-1] + "\n",
+            (copy / "tools/lint/baseline.txt", lambda t: t + "src/lib.rs 1\nsrc/lib.rs 1\n",
              "a duplicate baseline entry"),
         ]
         for path, change, what in changes:
