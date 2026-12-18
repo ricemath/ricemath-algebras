@@ -250,7 +250,7 @@ impl Float for f32 {
     #[inline]
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
+        reason = "stays: `as f32` is the only std way to round f64 to the nearest f32; a checked conversion would change values"
     )]
     fn from_f64(v: f64) -> Self {
         v as f32
