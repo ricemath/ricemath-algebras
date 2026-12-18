@@ -244,16 +244,56 @@ macro_rules! impl_float {
     };
 }
 
+/// Extract the low 32 bits of `v` without a truncating `as` cast.
+#[inline]
+fn low_u32(v: u64) -> u32 {
+    let [b0, b1, b2, b3, ..] = v.to_le_bytes();
+    u32::from_le_bytes([b0, b1, b2, b3])
+}
+
+/// Round `v` to the nearest `f32` (IEEE 754 round-to-nearest-ties-to-even).
+#[inline]
+fn f64_to_f32(v: f64) -> f32 {
+    let bits = v.to_bits();
+    let sign = low_u32(bits >> 32) & 0x8000_0000;
+    let exp64 = low_u32((bits >> 52) & 0x7FF);
+    let frac64 = bits & 0x000F_FFFF_FFFF_FFFF;
+
+    let mag = if exp64 == 0x7FF {
+        if frac64 == 0 {
+            0x7F80_0000
+        } else {
+            0x7FC0_0000 | low_u32(frac64 >> 29)
+        }
+    } else if exp64 >= 1151 {
+        0x7F80_0000
+    } else if exp64 >= 897 {
+        let exp32 = exp64 - 896;
+        let frac32 = low_u32(frac64 >> 29);
+        let rem = frac64 & ((1_u64 << 29) - 1);
+        let half = 1_u64 << 28;
+        let round = rem > half || (rem == half && (frac32 & 1) != 0);
+        ((exp32 << 23) | frac32) + u32::from(round)
+    } else if exp64 >= 873 {
+        let shift = 926 - exp64;
+        let sig = (1_u64 << 52) | frac64;
+        let frac32 = low_u32(sig >> shift);
+        let rem = sig & ((1_u64 << shift) - 1);
+        let half = 1_u64 << (shift - 1);
+        let round = rem > half || (rem == half && (frac32 & 1) != 0);
+        frac32 + u32::from(round)
+    } else {
+        0
+    };
+    f32::from_bits(sign | mag)
+}
+
 impl Float for f32 {
     impl_float!(f32, u32, f32);
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "stays: `as f32` is the only std way to round f64 to the nearest f32; a checked conversion would change values"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        f64_to_f32(v)
     }
     #[inline]
     fn to_f64(self) -> f64 {
