@@ -1,5 +1,5 @@
 name = "ricemath_algebras"
-version = "0.1.1"
+version = "0.1.2"
 description = "Cayley-Dickson and related algebras, with errors as values"
 long-description = '''Arithmetic with complex numbers, quaternions, octonions, split numbers and dual numbers. Compute products, norms, inverses, powers, elementary functions and derivatives. Check algebra properties and find zero divisors. Native Ada 2022 with Float and Long_Float. See https://ricemath.com/algebras.'''
 website = "https://ricemath.com/algebras"
