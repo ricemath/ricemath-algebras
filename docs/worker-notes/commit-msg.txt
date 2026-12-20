@@ -1,0 +1,3 @@
+ALGEBRAS-WORKFLOW-ACTIONS-RUN-ON-NODE24: move 11 action pins to Node 24 releases
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
