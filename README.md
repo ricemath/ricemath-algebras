@@ -24,7 +24,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-algebras = "0.1"
 ```
 
-- Versions: the crate needs Rust 1.85 or later (edition 2024). The latest release is 0.1.1.
+- Versions: the crate needs Rust 1.85 or later (edition 2024). The latest release is 0.1.2.
 - Platforms: the crate has no operating system code. It builds on any target that Rust supports.
 - For `no_std`, add `default-features = false` to the dependency.
 - The only dependency is `libm`.
@@ -2656,6 +2656,7 @@ The authors compared each function with an independent calculation. [The validat
 
 ## Release notes
 
+- **Rust 0.1.2 (2026-12-14):** new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **Rust 0.1.1 (2026-12-08):** the README of the crate is now written for users: what the crate does, how to install it and an example.
 - **Rust 0.1.0 (2026-12-07):** first release of the crate `ricemath-algebras` on crates.io. It has 36 functions at the crate root: products and norms, algebra tests, division, exponentials, split-complex numbers, split quaternions, dual numbers, matrices and the seven-dimensional cross product. The crate has no allocation and no unsafe code. It works with `no_std`. `libm` is the only dependency.
 

@@ -31,7 +31,7 @@ To install an Octave package, build the tarball in a folder outside the tree and
 ```octave
 addpath('matlab/pkg');
 tarball = build_pkg('/tmp/ricemath-pkg', 'target/matlab/ricemath_algebras_mex.mex');
-pkg install -local /tmp/ricemath-pkg/ricemath-algebras-0.1.1.tar.gz
+pkg install -local /tmp/ricemath-pkg/ricemath-algebras-0.1.2.tar.gz
 pkg load ricemath-algebras
 ```
 
@@ -1138,7 +1138,7 @@ disp(ricemath.algebras.version())
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Reads the version text of the C library.
