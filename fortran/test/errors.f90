@@ -23,7 +23,7 @@ program errors
   call rm_split_quaternion_to_matrix(one, short, err)
   call check(err%kind == RM_INVALID_INPUT .and. err%field == 'out', 'short output')
   call check(rm_error_kind_name(err%code) == 'invalid_input', 'kind name')
-  call check(rm_version() == '0.1.1', 'version')
+  call check(rm_version() == '0.1.2', 'version')
   call rm_inverse([-1, -1], one, out, err)
   call check(err%code == RM_OK .and. all(out == one), 'call after errors')
   print '(a)', 'errors: ok'

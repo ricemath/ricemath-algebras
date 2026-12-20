@@ -16,7 +16,7 @@ go get ricemath.com/algebras@latest
 Get a fixed version:
 
 ```sh
-go get ricemath.com/algebras@v0.1.1
+go get ricemath.com/algebras@v0.1.2
 ```
 
 Import the package:

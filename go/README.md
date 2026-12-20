@@ -2256,7 +2256,7 @@ The bounds apply to the tested inputs, not to every possible input.
 
 See the [full release notes](https://github.com/ricemath/ricemath-algebras/blob/main/CHANGELOG.md).
 The module version follows the Rust crate version.
-Go release tags have the form `go/vX.Y.Z`, such as `go/v0.1.1`.
+Go release tags have the form `go/vX.Y.Z`, such as `go/v0.1.2`.
 A tag form does not mean that the module has been released.
 Version 0 makes no promise of a stable API.
 

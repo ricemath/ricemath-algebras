@@ -1953,7 +1953,7 @@ console.log(m.version);
 Prints:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Compiles the bytes, creates a WebAssembly instance, and reads its function names.

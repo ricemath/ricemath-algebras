@@ -161,6 +161,7 @@ def test_page_footer_release_notes_and_shared_checks() -> None:
     verify(document.rstrip().endswith(checks["FOOTER"]))
     notes = document.split("## Release notes\n", 1)[1].split("## Help", 1)[0]
     verify("0.1.1" in notes and "2026-12-09" in notes)
+    verify("0.1.2" in notes and "2026-12-14" in notes)
     verify("CHANGELOG.md" in notes)
     errors, paragraphs = checks["check_functions"](
         (PYTHON.parent / "docs/pages/functions.md").read_text(),

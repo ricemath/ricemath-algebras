@@ -284,7 +284,7 @@ invalid_input
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Returns the package version fixed at build time.

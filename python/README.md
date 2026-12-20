@@ -2317,7 +2317,7 @@ The [validation report](https://github.com/ricemath/ricemath-algebras/blob/main/
 
 ## Release notes
 
-**Unreleased**
+**0.1.2 — 2026-12-14**
 
 - Plain-language pages explain the library and its functions.
 
