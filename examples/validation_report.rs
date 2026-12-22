@@ -422,8 +422,8 @@ fn run() -> io::Result<bool> {
     }
     float_reports::<f32>("f32", &mut reports, &mut failures)?;
     float_reports::<f64>("f64", &mut reports, &mut failures)?;
-    if reports.len() != 55 {
-        failures.push(format!("expected 55 functions, found {}", reports.len()));
+    if reports.len() != 58 {
+        failures.push(format!("expected 58 functions, found {}", reports.len()));
     }
     let mut out = io::BufWriter::new(io::stdout().lock());
     writeln!(out, "{{")?;

@@ -430,8 +430,8 @@ pub fn moufang_middle<S: Scalar>(
 /// Use rational or quadratic coefficients in any signature. Beyond alternative algebras,
 /// multiplication by an inverse need not solve an arbitrary linear division equation.
 /// # Errors
-/// Checks `a`, then `out`; returns `InvalidInput` for invalid lengths or coefficients.
-/// Returns `NoValue` for zero norm or an unrepresentable intermediate or result.
+/// Checks `a`, then `out`; returns [`Error::InvalidInput`] for invalid lengths or coefficients.
+/// Returns [`Error::NoValue`] for zero norm or an unrepresentable intermediate or result.
 /// # Examples
 /// ```
 /// use ricemath_algebras::{Ratio, Scalar, Signature, division::inverse_exact};

@@ -116,21 +116,51 @@ assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
 
 ### `inverse_exact`
 
-Use `division::inverse_exact` with `Ratio` or `Surd<D>` coefficients. It computes `conj(a) / norm(a)`
-with checked exact arithmetic. Zero divisor norm or an unrepresentable intermediate
-or result returns `Error::NoValue`. See Exact coefficient fields for a runnable example.
+**In plain words:** Finds the inverse with exact fraction or quadratic coefficients.
+
+**Call:** `division::inverse_exact(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>`, where `S: Exact`.
+
+**Inputs:** Basis-ordered `Ratio` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
+
+**Result:** `conj(a) / norm(a)` in exact coefficients, written into `out`.
+
+**Errors:** Invalid lengths or quadratic radicands give `Error::InvalidInput`. Zero divisor norm or an unrepresentable checked intermediate or result gives `Error::NoValue`.
+
+**Example:** `division::inverse_exact(&Signature::REAL, &[Ratio::ONE], &mut [Ratio::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
+
+**Method:** Compute the conjugate and quadratic norm, divide in the exact coefficient field, and multiply in the stated order. In nonalternative algebras a quotient need not solve a multiplication equation.
 
 ### `div_right_exact`
 
-Use `division::div_right_exact` with `Ratio` or `Surd<D>` coefficients. It computes `a inverse(b)`
-with checked exact arithmetic. Zero divisor norm or an unrepresentable intermediate
-or result returns `Error::NoValue`. See Exact coefficient fields for a runnable example.
+**In plain words:** Computes an exact right quotient.
+
+**Call:** `division::div_right_exact(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>`, where `S: Exact`.
+
+**Inputs:** Basis-ordered `Ratio` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
+
+**Result:** `a inverse(b)` in exact coefficients, written into `out`.
+
+**Errors:** Invalid lengths or quadratic radicands give `Error::InvalidInput`. Zero divisor norm or an unrepresentable checked intermediate or result gives `Error::NoValue`.
+
+**Example:** `division::div_right_exact(&Signature::REAL, &[Ratio::ONE], &[Ratio::ONE], &mut [Ratio::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
+
+**Method:** Compute the conjugate and quadratic norm, divide in the exact coefficient field, and multiply in the stated order. In nonalternative algebras a quotient need not solve a multiplication equation.
 
 ### `div_left_exact`
 
-Use `division::div_left_exact` with `Ratio` or `Surd<D>` coefficients. It computes `inverse(b) a`
-with checked exact arithmetic. Zero divisor norm or an unrepresentable intermediate
-or result returns `Error::NoValue`. See Exact coefficient fields for a runnable example.
+**In plain words:** Computes an exact left quotient.
+
+**Call:** `division::div_left_exact(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>`, where `S: Exact`.
+
+**Inputs:** Basis-ordered `Ratio` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
+
+**Result:** `inverse(b) a` in exact coefficients, written into `out`.
+
+**Errors:** Invalid lengths or quadratic radicands give `Error::InvalidInput`. Zero divisor norm or an unrepresentable checked intermediate or result gives `Error::NoValue`.
+
+**Example:** `division::div_left_exact(&Signature::REAL, &[Ratio::ONE], &[Ratio::ONE], &mut [Ratio::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
+
+**Method:** Compute the conjugate and quadratic norm, divide in the exact coefficient field, and multiply in the stated order. In nonalternative algebras a quotient need not solve a multiplication equation.
 
 ## Functions
 
