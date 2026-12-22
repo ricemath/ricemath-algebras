@@ -159,6 +159,8 @@ def test_the_workflow_builds_and_publishes_only_by_oidc() -> None:
     # The wheels job builds only; the publish job (tools/check_wheels_workflow.py) uploads.
     build, _, publish = text.partition("\n  publish:\n")
     verify("pypa/gh-action-pypi-publish@" not in build)
+    verify("python/pyrmathalgebras/_lib" not in build)
+    same(build.count('mkdir -p "python/${LIB_PYTHON_PACKAGE}/_lib"'), 2)
     verify("pypa/gh-action-pypi-publish@" in publish)
     verify("startsWith(github.ref, 'refs/tags/py-v')" in publish)
     found = set(re.findall(r"\{ name: [\w-]+, os: ([\w.-]+)", text))
