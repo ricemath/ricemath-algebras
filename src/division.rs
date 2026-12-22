@@ -423,6 +423,9 @@ pub fn moufang_middle<S: Scalar>(
 }
 
 /// The exact two-sided inverse `conj(a) / norm(a)`.
+/// **Precision:** Exact checked arithmetic in the coefficient field.
+/// **Range:** An unrepresentable intermediate or result returns `NoValue`.
+/// Citation: mathematical definitions; read: none; locator: missing.
 /// # Usage
 /// Use rational or quadratic coefficients in any signature. Beyond alternative algebras,
 /// multiplication by an inverse need not solve an arbitrary linear division equation.
@@ -463,6 +466,9 @@ pub fn inverse_exact<S: crate::Exact>(
 }
 
 /// The exact right quotient `a inverse(b)`.
+/// **Precision:** Exact checked arithmetic in the coefficient field.
+/// **Range:** An unrepresentable intermediate or result returns `NoValue`.
+/// Citation: mathematical definitions; read: none; locator: missing.
 /// # Usage
 /// Preserve the factor order for noncommutative algebras. In nonalternative algebras
 /// this formula does not promise that multiplying the quotient by `b` recovers `a`.
@@ -495,6 +501,9 @@ pub fn div_right_exact<S: crate::Exact>(
 }
 
 /// The exact left quotient `inverse(b) a`.
+/// **Precision:** Exact checked arithmetic in the coefficient field.
+/// **Range:** An unrepresentable intermediate or result returns `NoValue`.
+/// Citation: mathematical definitions; read: none; locator: missing.
 /// # Usage
 /// Use this order when the divisor acts on the left. In nonalternative algebras
 /// the formula does not promise to solve every left multiplication equation.
