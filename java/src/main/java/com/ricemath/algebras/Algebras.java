@@ -30,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code ricemath.algebras.lib}, the file named by the environment variable
  * {@code RICEMATH_ALGEBRAS_LIB}, a library packed in the jar, the system library path.
  */
+@SuppressWarnings("restricted") // the package calls the native library on purpose; the user enables native access
 public final class Algebras {
     private static final String LIB = "ricemath_algebras_capi";
     private static final long DETAIL_SIZE = 208;
