@@ -10,7 +10,7 @@
 //! coefficients; [`division::inverse_exact`], [`division::div_right_exact`] and [`division::div_left_exact`] preserve exactness.
 //!
 //! The crate provides products, algebra properties, division, elementary functions, split
-//! coordinates and multiplication matrices. All 55 functions are available through their modules;
+//! coordinates and multiplication matrices. All 58 functions are available through their modules;
 //! 36 of them are also re-exported at the crate root.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The

@@ -132,7 +132,8 @@ def main() -> None:
                       Fraction(rnd.below(5) - 2, 8) if d else Fraction(0))
                      for _ in range(1 << level)]
                 if mul(g, a, b, d) != basis_mul(g, a, b, d):
-                    raise ValueError("routes O and S disagree")
+                    message = "routes O and S disagree"
+                    raise ValueError(message)
                 inv = inverse(g, b, d)
                 results = {"mul": mul(g, a, b, d), "inverse_exact": inv,
                            "div_right_exact": mul(g, a, inv, d) if inv else None,
