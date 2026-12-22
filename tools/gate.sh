@@ -399,6 +399,13 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
+require_tool javac
+require_tool java
+require_tool javadoc
+nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+bash java/check.sh
+
 step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay"
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the
 # C library of capi/ (copied into the git-ignored python/pyrmathalgebras/_lib/ before the build).
