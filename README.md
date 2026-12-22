@@ -6,7 +6,7 @@ This library does arithmetic with numbers that have more than one part. A comple
 
 - `no_std` support: the `std` feature is on by default and is optional.
 - No allocation and no unsafe code.
-- Coefficient types: checked `i64`, `f32` and `f64`.
+- Coefficient types: checked `i64`, `Ratio`, `Surd<D>`, `f32` and `f64`.
 - Elementary functions use `libm`, so a function gives the same bits on every platform.
 - All coefficients have no unit (unit `1`). Angles are in radians (`rad`).
 
@@ -96,7 +96,9 @@ error: no value: the element is 0
 
 ## Functions
 
-This crate has 55 public free functions. The first 36 are also at the crate root. For the 19 others, use the module path that their section names.
+This crate has 58 public free functions. The first 36 are also at the crate root.
+For the others, use their module paths. The index below covers the original 55;
+the three exact division additions are described under Exact coefficient fields.
 
 - `sig` selects the algebra. An element has `n = sig.dim()` coefficients in basis order. The real coefficient is first.
 - A function with an `out` argument writes the result there. It returns `Result<(), Error>`.
