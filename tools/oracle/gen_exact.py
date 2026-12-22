@@ -21,6 +21,7 @@ class Samples:
     """Fixed integer recurrence for reproducible arithmetic test inputs."""
 
     def __init__(self) -> None:
+        """Start with the generator seed."""
         self.state = 40219
 
     def below(self, bound: int) -> int:
@@ -96,9 +97,11 @@ def main() -> None:
         for level in range(5):
             for case in range(4):
                 g = [-1] * level if case < 2 else [rnd.below(3) - 1 for _ in range(level)]
-                a = [(Fraction(rnd.below(9) - 4, 8), Fraction(rnd.below(5) - 2, 8) if d else Fraction(0))
+                a = [(Fraction(rnd.below(9) - 4, 8),
+                      Fraction(rnd.below(5) - 2, 8) if d else Fraction(0))
                      for _ in range(1 << level)]
-                b = [(Fraction(rnd.below(9) - 4, 8), Fraction(rnd.below(5) - 2, 8) if d else Fraction(0))
+                b = [(Fraction(rnd.below(9) - 4, 8),
+                      Fraction(rnd.below(5) - 2, 8) if d else Fraction(0))
                      for _ in range(1 << level)]
                 inv = inverse(g, b, d)
                 results = {"mul": mul(g, a, b, d), "inverse_exact": inv,

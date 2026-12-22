@@ -7,7 +7,7 @@
 //! `sig.dim()` coefficients; results go into a caller slice. The coefficient types are `i64`
 //! (exact; an overflow is an error, never a wrapped value) and `f32`/`f64` (a result that is not
 //! finite is an error). [`Ratio`] and [`Surd`] supply checked exact fractions and quadratic
-//! coefficients; [`inverse_exact`], [`div_right_exact`] and [`div_left_exact`] preserve exactness.
+//! coefficients; [`division::inverse_exact`], [`division::div_right_exact`] and [`division::div_left_exact`] preserve exactness.
 //!
 //! The crate provides products, algebra properties, division, elementary functions, split
 //! coordinates and multiplication matrices. All 55 functions are available through their modules;
@@ -59,7 +59,6 @@ pub mod properties;
 pub mod split_complex;
 pub mod split_quaternion;
 
-pub use division::{div_left_exact, div_right_exact, inverse_exact};
 pub use error::Error;
 pub use exact::{Exact, Ratio, Surd};
 pub use scalar::{Float, Scalar};

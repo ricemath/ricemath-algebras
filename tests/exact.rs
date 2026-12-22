@@ -2,7 +2,8 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_algebras::{Error, Ratio, Scalar, Signature, Surd, inverse_exact, mul};
+use ricemath_algebras::division::inverse_exact;
+use ricemath_algebras::{Error, Ratio, Scalar, Signature, Surd, mul};
 
 #[test]
 fn given_fractions_when_normalized_then_canonical_and_checked() {
@@ -83,7 +84,7 @@ fn decode<S>(text: &str, make: impl Fn(Ratio, Ratio) -> S) -> Vec<S> {
 }
 
 fn replay<S: ricemath_algebras::Exact>(row: &[&str], make: impl Fn(Ratio, Ratio) -> S) {
-    use ricemath_algebras::{div_left_exact, div_right_exact};
+    use ricemath_algebras::division::{div_left_exact, div_right_exact};
     let g: Vec<i8> = if row[2] == "-" {
         vec![]
     } else {
@@ -193,6 +194,20 @@ fn embedding<S: ricemath_algebras::Exact>(make: impl Fn(i64) -> S) {
         associator, commutator, moufang_left, moufang_middle, moufang_right,
     };
     use ricemath_algebras::{conj, left_mul_matrix, norm, right_mul_matrix};
+    type Unary<T> = fn(&Signature, &[T], &mut [T]) -> Result<(), Error>;
+    type Binary<T> = fn(&Signature, &[T], &[T], &mut [T]) -> Result<(), Error>;
+    type Ternary<T> = fn(&Signature, &[T], &[T], &[T], &mut [T]) -> Result<(), Error>;
+    let binaries: [(Binary<i64>, Binary<S>); 2] = [(mul, mul), (commutator, commutator)];
+    let ternaries: [(Ternary<i64>, Ternary<S>); 4] = [
+        (associator, associator),
+        (moufang_left, moufang_left),
+        (moufang_middle, moufang_middle),
+        (moufang_right, moufang_right),
+    ];
+    let matrices: [(Unary<i64>, Unary<S>); 2] = [
+        (left_mul_matrix, left_mul_matrix),
+        (right_mul_matrix, right_mul_matrix),
+    ];
     for level in 0..=4 {
         let sig = Signature::standard(level).unwrap();
         let a: Vec<_> = (0..sig.dim())
@@ -207,37 +222,17 @@ fn embedding<S: ricemath_algebras::Exact>(make: impl Fn(i64) -> S) {
         conj(&sig, &a, &mut integer).unwrap();
         conj(&sig, &x, &mut exact).unwrap();
         assert_eq!(exact, integer.iter().map(|&v| make(v)).collect::<Vec<_>>());
-        for (f, g) in [
-            (
-                mul::<i64> as fn(_, _, _, _) -> _,
-                mul::<S> as fn(_, _, _, _) -> _,
-            ),
-            (commutator::<i64>, commutator::<S>),
-        ] {
+        for (f, g) in binaries {
             f(&sig, &a, &b, &mut integer).unwrap();
             g(&sig, &x, &y, &mut exact).unwrap();
             assert_eq!(exact, integer.iter().map(|&v| make(v)).collect::<Vec<_>>());
         }
-        for (f, g) in [
-            (
-                associator::<i64> as fn(_, _, _, _, _) -> _,
-                associator::<S> as fn(_, _, _, _, _) -> _,
-            ),
-            (moufang_left::<i64>, moufang_left::<S>),
-            (moufang_middle::<i64>, moufang_middle::<S>),
-            (moufang_right::<i64>, moufang_right::<S>),
-        ] {
+        for (f, g) in ternaries {
             f(&sig, &a, &b, &a, &mut integer).unwrap();
             g(&sig, &x, &y, &x, &mut exact).unwrap();
             assert_eq!(exact, integer.iter().map(|&v| make(v)).collect::<Vec<_>>());
         }
-        for (f, g) in [
-            (
-                left_mul_matrix::<i64> as fn(_, _, _) -> _,
-                left_mul_matrix::<S> as fn(_, _, _) -> _,
-            ),
-            (right_mul_matrix::<i64>, right_mul_matrix::<S>),
-        ] {
+        for (f, g) in matrices {
             let mut integer = vec![0_i64; sig.dim() * sig.dim()];
             let mut exact = vec![S::ZERO; sig.dim() * sig.dim()];
             f(&sig, &a, &mut integer).unwrap();
@@ -256,7 +251,7 @@ fn given_exact_coefficients_when_existing_generic_algebra_runs_then_integer_embe
 
 #[test]
 fn given_invalid_exact_division_inputs_when_called_then_argument_order_and_zero_norm_checked() {
-    use ricemath_algebras::{div_left_exact, div_right_exact};
+    use ricemath_algebras::division::{div_left_exact, div_right_exact};
     let sig = Signature::SPLIT_COMPLEX;
     let null = [Ratio::ONE; 2];
     let mut out = [Ratio::ZERO; 2];
@@ -279,7 +274,7 @@ fn given_invalid_exact_division_inputs_when_called_then_argument_order_and_zero_
         ));
     }
     assert!(matches!(
-        inverse_exact(&sig, &[], &mut [] as &mut [Ratio]),
+        inverse_exact::<Ratio>(&sig, &[], &mut []),
         Err(Error::InvalidInput { name: "a", .. })
     ));
     assert!(matches!(

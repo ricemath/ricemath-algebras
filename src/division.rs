@@ -431,7 +431,7 @@ pub fn moufang_middle<S: Scalar>(
 /// Returns `NoValue` for zero norm or an unrepresentable intermediate or result.
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Ratio, Scalar, Signature, inverse_exact};
+/// use ricemath_algebras::{Ratio, Scalar, Signature, division::inverse_exact};
 /// let mut out = [Ratio::ZERO];
 /// inverse_exact(&Signature::REAL, &[Ratio::new(2, 3)?], &mut out)?;
 /// assert_eq!(out[0], Ratio::new(3, 2)?);
@@ -471,7 +471,7 @@ pub fn inverse_exact<S: crate::Exact>(
 /// for zero divisor norm or an unrepresentable intermediate/result.
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Ratio, Scalar, Signature, div_right_exact};
+/// use ricemath_algebras::{Ratio, Scalar, Signature, division::div_right_exact};
 /// let mut out = [Ratio::ZERO];
 /// div_right_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
 /// assert_eq!(out[0], Ratio::new(3, 2)?);
@@ -503,7 +503,7 @@ pub fn div_right_exact<S: crate::Exact>(
 /// for zero divisor norm or an unrepresentable intermediate/result.
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Ratio, Scalar, Signature, div_left_exact};
+/// use ricemath_algebras::{Ratio, Scalar, Signature, division::div_left_exact};
 /// let mut out = [Ratio::ZERO];
 /// div_left_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
 /// assert_eq!(out[0], Ratio::new(3, 2)?);
