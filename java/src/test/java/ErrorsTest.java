@@ -2,6 +2,7 @@ import com.ricemath.algebras.Algebras;
 import com.ricemath.algebras.AlgebrasException;
 import com.ricemath.algebras.BasisProduct;
 import com.ricemath.algebras.ErrorKind;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
