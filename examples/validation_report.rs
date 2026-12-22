@@ -275,7 +275,7 @@ fn coefficient_report(reports: &mut Reports, failures: &mut Vec<String>) {
             } else {
                 field("gammas")
                     .split(',')
-                    .map(|v| v.parse::<i8>())
+                    .map(str::parse::<i8>)
                     .collect::<Result<Vec<_>, _>>()
                     .map_err(|_| Error::InvalidInput {
                         name: "fixture",
