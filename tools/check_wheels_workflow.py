@@ -186,6 +186,8 @@ MUTATIONS = (
     ("      name: pypi\n", "      name: release\n"),
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
+    ("e97e2d8cc328f1b50210efc529dca0028893a2d9", "stable"),
+    (" # stable", ""),
     ("  publish:\n", "  upload:\n"),
     ("os: macos-15-intel,", "os: macos-13,"),
     ("os: macos-15,", "os: macos-14,"),
