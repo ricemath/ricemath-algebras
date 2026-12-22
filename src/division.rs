@@ -448,7 +448,7 @@ pub fn inverse_exact<S: crate::Exact>(
     check_out(out, sig.dim())?;
     let norm = cd::norm(sig, a)?;
     if norm == S::ZERO {
-        return Err(crate::error::no_value("the norm is zero"));
+        return Err(no_value("the norm is zero"));
     }
     // Divide before negating: a minimum signed numerator can have a fitting inverse.
     for (i, (&value, dest)) in a.iter().zip(out.iter_mut()).enumerate() {
