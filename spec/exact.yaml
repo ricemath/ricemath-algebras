@@ -44,7 +44,7 @@ validation:
     what: "Python standard-library Fraction arithmetic and independent recursive doubling, gen_exact.py; all three division formulas and products, dimensions 1 to 16, standard/mixed signatures, rational and positive/negative quadratic coefficients"
     test: tests/exact.rs
   - route: X
-    what: "none; replaced by route S, integer coefficient embeddings into the existing exact i64 algebra, and by route P identities"
+    what: "none; replaced by route S: an independent basis-pair recurrence and direct Fraction field expansion cross-check recursive vector products in gen_exact.py; route P adds integer embeddings and identities"
     test: tests/exact.rs
   - route: P
     what: "random exact two-sided inverse identities in dimensions 1 to 16; cancellation, normalization and signed extrema; real sign without overflow; generic algebra operations and matrices"

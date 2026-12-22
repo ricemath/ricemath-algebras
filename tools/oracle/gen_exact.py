@@ -75,6 +75,34 @@ def mul(g: list[int], a: Vector, b: Vector, d: int) -> Vector:
     )
 
 
+def basis_sign(g: list[int], i: int, j: int) -> int:
+    """Independent route S: follow one basis pair through the doubling levels."""
+    if not g:
+        return 1
+    half = 1 << (len(g) - 1)
+    low_i, low_j = i % half, j % half
+    conjugate_j = -1 if low_j else 1
+    if i < half and j < half:
+        return basis_sign(g[:-1], low_i, low_j)
+    if i < half:
+        return basis_sign(g[:-1], low_j, low_i)
+    if j < half:
+        return conjugate_j * basis_sign(g[:-1], low_i, low_j)
+    return g[-1] * conjugate_j * basis_sign(g[:-1], low_j, low_i)
+
+
+def basis_mul(g: list[int], a: Vector, b: Vector, d: int) -> Vector:
+    """Route S uses basis coefficients, with field expansion independent of route O."""
+    result = [(Fraction(0), Fraction(0)) for _ in a]
+    for i, (ar, av) in enumerate(a):
+        for j, (br, bv) in enumerate(b):
+            sign = basis_sign(g, i, j)
+            real, vector = result[i ^ j]
+            result[i ^ j] = (real + sign * (ar * br + d * av * bv),
+                             vector + sign * (ar * bv + av * br))
+    return result
+
+
 def inverse(g: list[int], a: Vector, d: int) -> Vector | None:
     """Read the norm from a*conj(a), then divide each conjugate coefficient."""
     c = conj(a)
@@ -103,6 +131,8 @@ def main() -> None:
                 b = [(Fraction(rnd.below(9) - 4, 8),
                       Fraction(rnd.below(5) - 2, 8) if d else Fraction(0))
                      for _ in range(1 << level)]
+                if mul(g, a, b, d) != basis_mul(g, a, b, d):
+                    raise ValueError("routes O and S disagree")
                 inv = inverse(g, b, d)
                 results = {"mul": mul(g, a, b, d), "inverse_exact": inv,
                            "div_right_exact": mul(g, a, inv, d) if inv else None,

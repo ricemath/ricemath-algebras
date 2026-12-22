@@ -1,4 +1,4 @@
-//! The scalar traits of the crate: [`Scalar`] (the coefficient types `i64`, `f32`, `f64`) and
+//! The scalar traits of the crate: [`Scalar`] (integers, exact fields and floats) and
 //! [`Float`] (`f32`, `f64`, with the elementary functions of `libm`).
 //!
 //! Design points C1 and C2 (`PLAN.md`). Both traits are sealed. Every arithmetic step of the
@@ -18,7 +18,7 @@ pub(crate) mod private {
     impl Sealed for f64 {}
 }
 
-/// A coefficient type: `i64` (exact) or `f32` and `f64` (binary floating point).
+/// A checked coefficient type: `i64`, [`crate::Ratio`], [`crate::Surd`], `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
 pub trait Scalar: Copy + Debug + Default + PartialEq + private::Sealed {
@@ -27,15 +27,15 @@ pub trait Scalar: Copy + Debug + Default + PartialEq + private::Sealed {
     /// 1.
     const ONE: Self;
 
-    /// `self + o`, or `None` when the result does not fit (`i64`) or is not finite (floats).
+    /// `self + o`, or `None` when a checked intermediate/result does not fit or is nonfinite.
     fn checked_add(self, o: Self) -> Option<Self>;
     /// `self - o`, or `None` as for [`Scalar::checked_add`].
     fn checked_sub(self, o: Self) -> Option<Self>;
     /// `self * o`, or `None` as for [`Scalar::checked_add`].
     fn checked_mul(self, o: Self) -> Option<Self>;
-    /// `-self`, or `None` for `i64::MIN` (floats: always a value).
+    /// `-self`, or `None` when the negation does not fit (floats: always a value).
     fn checked_neg(self) -> Option<Self>;
-    /// True for a valid input value: every `i64`; a finite float (not NaN, not infinite).
+    /// True for valid coefficients: finite floats, valid quadratic radicands, all integers/fractions.
     fn is_valid(self) -> bool;
     /// The value of `v` in {-1, 0, 1} (the sign of a basis product).
     fn from_sign(v: i8) -> Self;
