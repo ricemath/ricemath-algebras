@@ -122,7 +122,8 @@ fn fresh<T: Float>(kind: &str) {
             }
         }
     }
-    assert_eq!(names.len(), 58);
+    // The fresh floating-point set excludes the three exact-field division functions.
+    assert_eq!(names.len(), 55);
 }
 #[test]
 fn fresh_f64() {
