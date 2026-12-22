@@ -9,6 +9,7 @@ import hashlib
 import pathlib
 import platform
 from fractions import Fraction
+from itertools import starmap
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SELF = "tools/oracle/gen_exact.py"
@@ -59,7 +60,7 @@ def conj(a: Vector) -> Vector:
 
 def vector_add(a: Vector, b: Vector) -> Vector:
     """Add two vectors."""
-    return [add(x, y) for x, y in zip(a, b, strict=True)]
+    return list(starmap(add, zip(a, b, strict=True)))
 
 
 def mul(g: list[int], a: Vector, b: Vector, d: int) -> Vector:
