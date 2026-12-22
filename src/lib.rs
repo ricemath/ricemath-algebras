@@ -6,7 +6,8 @@
 //! [`MAX_LEVELS`] = 6 doublings, dimension at most [`MAX_DIM`] = 64). An element is a slice of
 //! `sig.dim()` coefficients; results go into a caller slice. The coefficient types are `i64`
 //! (exact; an overflow is an error, never a wrapped value) and `f32`/`f64` (a result that is not
-//! finite is an error).
+//! finite is an error). [`Ratio`] and [`Surd`] supply checked exact fractions and quadratic
+//! coefficients; [`inverse_exact`], [`div_right_exact`] and [`div_left_exact`] preserve exactness.
 //!
 //! The crate provides products, algebra properties, division, elementary functions, split
 //! coordinates and multiplication matrices. All 55 functions are available through their modules;

@@ -2672,3 +2672,23 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Exact coefficient fields
+
+`Ratio` stores a reduced fraction of two `i128` values with a positive denominator.
+`Surd<const D: i32>` stores `a + b sqrt(D)` with `Ratio` components; `D` must be
+square-free and neither zero nor one. Negative radicands are supported. Both types
+implement `Scalar`, so products, conjugation, norms, commutators, associators,
+Moufang defects and multiplication matrices accept them. Use `inverse_exact`,
+`div_right_exact` and `div_left_exact` for exact element division. Zero norm and
+checked intermediate overflow return `Error::NoValue`; multiplication cancels
+fraction factors before taking products. `Surd::sign` computes the exact real sign
+for positive `D`, even when coefficient squares would exceed `i128`.
+
+```rust
+use ricemath_algebras::{Ratio, Scalar, Signature, inverse_exact};
+let mut out = [Ratio::ZERO; 2];
+inverse_exact(&Signature::COMPLEX, &[Ratio::ONE, Ratio::ONE], &mut out)?;
+assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
+# Ok::<(), ricemath_algebras::Error>(())
+```

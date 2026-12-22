@@ -33,6 +33,13 @@ fn given_random_fractions_when_inverted_then_exact_identity_dimensions_1_to_16()
                 })
                 .collect();
             let mut inv = vec![Ratio::ZERO; sig.dim()];
+            if ricemath_algebras::norm(&sig, &a).unwrap() == Ratio::ZERO {
+                assert!(matches!(
+                    inverse_exact(&sig, &a, &mut inv),
+                    Err(Error::NoValue { .. })
+                ));
+                continue;
+            }
             inverse_exact(&sig, &a, &mut inv).unwrap();
             for (x, y) in [(&a, &inv), (&inv, &a)] {
                 let mut out = vec![Ratio::ZERO; sig.dim()];
