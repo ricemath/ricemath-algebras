@@ -19,7 +19,7 @@ RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
 ML = re.MULTILINE
 PIN = re.compile(
     r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
-    r"@[0-9a-f]{40} # v\d+(?:\.\d+)*\s*$"
+    r"@[0-9a-f]{40} # (?:v\d+(?:\.\d+)*|stable)\s*$"
 )
 USES = re.compile(r"^\s*(?:-\s+)?uses:")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
