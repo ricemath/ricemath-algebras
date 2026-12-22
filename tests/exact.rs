@@ -187,3 +187,111 @@ fn given_extreme_real_surd_when_sign_requested_then_exact_without_overflow() {
     assert!(Surd::<-4>::new(Ratio::ZERO, Ratio::ZERO).is_err());
     assert!(!Surd::<4>::ONE.is_valid());
 }
+
+fn embedding<S: ricemath_algebras::Exact>(make: impl Fn(i64) -> S) {
+    use ricemath_algebras::division::{
+        associator, commutator, moufang_left, moufang_middle, moufang_right,
+    };
+    use ricemath_algebras::{conj, left_mul_matrix, norm, right_mul_matrix};
+    for level in 0..=4 {
+        let sig = Signature::standard(level).unwrap();
+        let a: Vec<_> = (0..sig.dim())
+            .map(|i| i64::try_from(i % 5).unwrap() - 2)
+            .collect();
+        let b: Vec<_> = a.iter().rev().copied().collect();
+        let x: Vec<_> = a.iter().map(|&v| make(v)).collect();
+        let y: Vec<_> = b.iter().map(|&v| make(v)).collect();
+        assert_eq!(norm(&sig, &x).unwrap(), make(norm(&sig, &a).unwrap()));
+        let mut integer = vec![0_i64; sig.dim()];
+        let mut exact = vec![S::ZERO; sig.dim()];
+        conj(&sig, &a, &mut integer).unwrap();
+        conj(&sig, &x, &mut exact).unwrap();
+        assert_eq!(exact, integer.iter().map(|&v| make(v)).collect::<Vec<_>>());
+        for (f, g) in [
+            (
+                mul::<i64> as fn(_, _, _, _) -> _,
+                mul::<S> as fn(_, _, _, _) -> _,
+            ),
+            (commutator::<i64>, commutator::<S>),
+        ] {
+            f(&sig, &a, &b, &mut integer).unwrap();
+            g(&sig, &x, &y, &mut exact).unwrap();
+            assert_eq!(exact, integer.iter().map(|&v| make(v)).collect::<Vec<_>>());
+        }
+        for (f, g) in [
+            (
+                associator::<i64> as fn(_, _, _, _, _) -> _,
+                associator::<S> as fn(_, _, _, _, _) -> _,
+            ),
+            (moufang_left::<i64>, moufang_left::<S>),
+            (moufang_middle::<i64>, moufang_middle::<S>),
+            (moufang_right::<i64>, moufang_right::<S>),
+        ] {
+            f(&sig, &a, &b, &a, &mut integer).unwrap();
+            g(&sig, &x, &y, &x, &mut exact).unwrap();
+            assert_eq!(exact, integer.iter().map(|&v| make(v)).collect::<Vec<_>>());
+        }
+        for (f, g) in [
+            (
+                left_mul_matrix::<i64> as fn(_, _, _) -> _,
+                left_mul_matrix::<S> as fn(_, _, _) -> _,
+            ),
+            (right_mul_matrix::<i64>, right_mul_matrix::<S>),
+        ] {
+            let mut integer = vec![0_i64; sig.dim() * sig.dim()];
+            let mut exact = vec![S::ZERO; sig.dim() * sig.dim()];
+            f(&sig, &a, &mut integer).unwrap();
+            g(&sig, &x, &mut exact).unwrap();
+            assert_eq!(exact, integer.iter().map(|&v| make(v)).collect::<Vec<_>>());
+        }
+    }
+}
+
+#[test]
+fn given_exact_coefficients_when_existing_generic_algebra_runs_then_integer_embedding_agrees() {
+    embedding(|v| Ratio::new(i128::from(v), 1).unwrap());
+    embedding(|v| Surd::<2>::new(Ratio::new(i128::from(v), 1).unwrap(), Ratio::ZERO).unwrap());
+    embedding(|v| Surd::<-1>::new(Ratio::new(i128::from(v), 1).unwrap(), Ratio::ZERO).unwrap());
+}
+
+#[test]
+fn given_invalid_exact_division_inputs_when_called_then_argument_order_and_zero_norm_checked() {
+    use ricemath_algebras::{div_left_exact, div_right_exact};
+    let sig = Signature::SPLIT_COMPLEX;
+    let null = [Ratio::ONE; 2];
+    let mut out = [Ratio::ZERO; 2];
+    for f in [div_left_exact::<Ratio>, div_right_exact::<Ratio>] {
+        assert!(matches!(
+            f(&sig, &[], &[], &mut []),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            f(&sig, &null, &[], &mut []),
+            Err(Error::InvalidInput { name: "b", .. })
+        ));
+        assert!(matches!(
+            f(&sig, &null, &null, &mut []),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
+        assert!(matches!(
+            f(&sig, &null, &null, &mut out),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    assert!(matches!(
+        inverse_exact(&sig, &[], &mut [] as &mut [Ratio]),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        inverse_exact(&sig, &null, &mut []),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    let mut tail = [Ratio::ONE; 3];
+    inverse_exact(&Signature::COMPLEX, &[Ratio::ONE, Ratio::ZERO], &mut tail).unwrap();
+    assert_eq!(tail, [Ratio::ONE, Ratio::ZERO, Ratio::ONE]);
+    let mut bad = [Surd::<4>::ZERO];
+    assert!(matches!(
+        inverse_exact(&Signature::REAL, &[Surd::<4>::ONE], &mut bad),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+}
