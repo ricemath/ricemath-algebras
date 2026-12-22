@@ -50,6 +50,7 @@ mod signature;
 
 pub mod cd;
 pub mod division;
+pub mod exact;
 pub mod dual;
 pub mod exp_log;
 pub mod matrix;
@@ -58,6 +59,8 @@ pub mod split_complex;
 pub mod split_quaternion;
 
 pub use error::Error;
+pub use exact::{Exact, Ratio, Surd};
+pub use division::{inverse_exact, div_right_exact, div_left_exact};
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
 
