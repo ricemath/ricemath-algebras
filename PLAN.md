@@ -1,8 +1,8 @@
 # PLAN: ricemath-algebras
 
 Status 2026-12-06: All 58 functions are implemented and available through their modules;
-36 also have crate-root re-exports. The validation report covers the original 55 functions; `tests/exact.rs` covers the
-three exact division additions and the new coefficient types.
+36 also have crate-root re-exports. The validation report covers all 58 functions; `tests/exact.rs` additionally covers
+the exact coefficient types and quadratic-field division.
 Release verification limitations are recorded in docs/sverif/report.md. Nothing is published.
 Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-8;
 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).

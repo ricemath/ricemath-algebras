@@ -114,11 +114,28 @@ assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
 # Ok::<(), ricemath_algebras::Error>(())
 ```
 
+### `inverse_exact`
+
+Use `division::inverse_exact` with `Ratio` or `Surd<D>` coefficients. It computes `conj(a) / norm(a)`
+with checked exact arithmetic. Zero divisor norm or an unrepresentable intermediate
+or result returns `Error::NoValue`. See Exact coefficient fields for a runnable example.
+
+### `div_right_exact`
+
+Use `division::div_right_exact` with `Ratio` or `Surd<D>` coefficients. It computes `a inverse(b)`
+with checked exact arithmetic. Zero divisor norm or an unrepresentable intermediate
+or result returns `Error::NoValue`. See Exact coefficient fields for a runnable example.
+
+### `div_left_exact`
+
+Use `division::div_left_exact` with `Ratio` or `Surd<D>` coefficients. It computes `inverse(b) a`
+with checked exact arithmetic. Zero divisor norm or an unrepresentable intermediate
+or result returns `Error::NoValue`. See Exact coefficient fields for a runnable example.
+
 ## Functions
 
 This crate has 58 public free functions. The first 36 are also at the crate root.
-For the others, use their module paths. The index below covers the original 55;
-the three exact division additions are described under Exact coefficient fields.
+For the others, use their module paths. The index below covers all 58.
 
 - `sig` selects the algebra. An element has `n = sig.dim()` coefficients in basis order. The real coefficient is first.
 - A function with an `out` argument writes the result there. It returns `Result<(), Error>`.
@@ -199,6 +216,10 @@ This table is the index. The measured accuracy of each function is in [docs/func
 | `split_cos` | [details](#split_cos) | Gives the cosine of a split-complex number. |
 | `two_term_zero_divisors` | [details](#two_term_zero_divisors) | Lists the pairs of two-term elements whose product is zero. |
 | `is_zero_divisor_pair` | [details](#is_zero_divisor_pair) | Tells you whether two non-zero elements multiply to zero. |
+
+| `inverse_exact` | [details](#inverse_exact) | Finds the inverse with exact fraction or quadratic coefficients. |
+| `div_right_exact` | [details](#div_right_exact) | Computes an exact right quotient. |
+| `div_left_exact` | [details](#div_left_exact) | Computes an exact left quotient. |
 
 ### `basis_product`
 

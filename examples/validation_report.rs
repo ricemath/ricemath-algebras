@@ -1,4 +1,4 @@
-//! Deterministic validation of all 55 public functions against the generated fixture rows.
+//! Deterministic validation of all 58 public functions against the generated fixture rows.
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -7,7 +7,7 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 use ricemath_algebras::{
-    Error, Float, Signature, associator, basis_product, commutator, conj, cross7, div_left,
+    Error, Float, Scalar, Signature, associator, basis_product, commutator, conj, cross7, div_left,
     div_right, dual_atan, dual_cos, dual_cosh, dual_powf, dual_sin, dual_sinh, dual_sqrt, dual_tan,
     dual_tanh, exp, from_null_basis, inverse, is_alternative, is_associative, is_commutative,
     is_composition, is_flexible, left_mul_matrix, ln, mul, norm, powf, right_mul_matrix,
@@ -236,6 +236,78 @@ fn exact_report(file: &str, reports: &mut Reports, failures: &mut Vec<String>) {
     }
 }
 
+fn coefficient_args(text: &str) -> Result<Vec<ricemath_algebras::Ratio>, Error> {
+    text.split(';')
+        .map(|value| {
+            let error = || Error::InvalidInput {
+                name: "fixture",
+                reason: "invalid rational coefficient",
+            };
+            let (a, _) = value.split_once(',').ok_or_else(error)?;
+            let (n, d) = a.split_once('/').ok_or_else(error)?;
+            ricemath_algebras::Ratio::new(
+                n.parse().map_err(|_| error())?,
+                d.parse().map_err(|_| error())?,
+            )
+        })
+        .collect()
+}
+
+fn coefficient_report(reports: &mut Reports, failures: &mut Vec<String>) {
+    use ricemath_algebras::Ratio;
+    use ricemath_algebras::division::{div_left_exact, div_right_exact, inverse_exact};
+    let table = common::Table::read_file("coefficients.tsv");
+    for row in &table.rows {
+        let field = |key| row.get(table.col(key)).map_or("", String::as_str);
+        let name = field("function");
+        if field("d") != "0" || name == "mul" {
+            continue;
+        }
+        let stats = reports
+            .entry(name.into())
+            .or_default()
+            .entry("exact")
+            .or_default();
+        stats.rows += 1;
+        let call = || -> Result<Vec<Ratio>, Error> {
+            let gammas = if field("gammas") == "-" {
+                vec![]
+            } else {
+                field("gammas")
+                    .split(',')
+                    .map(|v| v.parse::<i8>())
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|_| Error::InvalidInput {
+                        name: "fixture",
+                        reason: "invalid gamma",
+                    })?
+            };
+            let sig = Signature::new(&gammas)?;
+            let a = coefficient_args(field("a"))?;
+            let b = coefficient_args(field("b"))?;
+            let mut out = vec![Ratio::ZERO; sig.dim()];
+            match name {
+                "inverse_exact" => inverse_exact(&sig, &b, &mut out)?,
+                "div_right_exact" => div_right_exact(&sig, &a, &b, &mut out)?,
+                _ => div_left_exact(&sig, &a, &b, &mut out)?,
+            }
+            Ok(out)
+        };
+        let got = call();
+        let ok = if field("expected") == "NoValue" {
+            stats.error_rows += 1;
+            error_ok("NoValue", &got)
+        } else {
+            let equal = got.is_ok() && got == coefficient_args(field("expected"));
+            stats.equal_o += usize::from(equal);
+            equal
+        };
+        if !ok {
+            failures.push(format!("coefficients.tsv {name}: {got:?}"));
+        }
+    }
+}
+
 fn float_report<T: Float>(
     t: &common::Table,
     kind: &'static str,
@@ -340,6 +412,7 @@ fn float_reports<T: Float>(
 fn run() -> io::Result<bool> {
     let mut reports = Reports::new();
     let mut failures = Vec::new();
+    coefficient_report(&mut reports, &mut failures);
     for file in [
         "exact.tsv",
         "../data/moufang.tsv",

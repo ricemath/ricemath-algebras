@@ -122,7 +122,7 @@ fn fresh<T: Float>(kind: &str) {
             }
         }
     }
-    assert_eq!(names.len(), 55);
+    assert_eq!(names.len(), 58);
 }
 #[test]
 fn fresh_f64() {
@@ -176,7 +176,7 @@ fn error_variants_display() {
     }
 }
 
-// Given the implemented API, when inventories are read, then all 55 functions are represented.
+// Given the implemented API, when inventories are read, then all 58 functions are represented.
 #[test]
 fn release_inventory_matches_public_functions() {
     let mut names = std::collections::BTreeSet::new();
@@ -208,7 +208,7 @@ fn release_inventory_matches_public_functions() {
             }
         }
     }
-    assert_eq!(names.len(), 55);
+    assert_eq!(names.len(), 58);
     let report = include_str!("../docs/validation-report.json");
     let reported: std::collections::BTreeSet<_> = report
         .lines()
@@ -217,7 +217,7 @@ fn release_inventory_matches_public_functions() {
         .collect();
     assert_eq!(reported, names);
     let plan = include_str!("../PLAN.md");
-    assert!(plan.contains("All 55 functions"));
+    assert!(plan.contains("All 58 functions"));
     assert!(!plan.contains("a C ABI and other languages,"));
     for document in [
         include_str!("../README.md"),
