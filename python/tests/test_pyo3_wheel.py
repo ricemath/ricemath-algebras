@@ -29,13 +29,14 @@ NAME = "pyrmathalgebras._native_pyo3"
 IN_WHEEL = os.environ.get("PYRMATHALGEBRAS_WHEEL") == "1"
 wheel = pytest.mark.skipif(not IN_WHEEL, reason="runs in the wheel step of tools/gate.sh")
 NAMES = sorted({**_functions.FUNCTIONS, **_functions.PART2})
-PINNED = re.compile(r"^\s*-?\s*uses: [\w./-]+@[0-9a-f]{40} # v[\d.]+$")
+PINNED = re.compile(r"^\s*-?\s*uses: [\w./-]+@[0-9a-f]{40} # (?:v[\d.]+|stable)$")
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm",
+    "macos-15-intel",
+    "macos-15",
+    "windows-2025",
+    "windows-11-arm",
 }
 
 
@@ -151,7 +152,7 @@ def test_the_pyproject_builds_with_maturin() -> None:
 def test_the_workflow_builds_and_publishes_only_by_oidc() -> None:
     """Given wheels.yml, then maturin builds five platforms; publish uses OIDC, no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
-    verify("PyO3/maturin-action@" in text)
+    verify("maturin build --release --locked" in text)
     lowered = text.lower()
     for word in ("secrets.", "twine", "upload_url", "pypi_token", "password"):
         verify(word not in lowered, word)
@@ -160,7 +161,7 @@ def test_the_workflow_builds_and_publishes_only_by_oidc() -> None:
     verify("pypa/gh-action-pypi-publish@" not in build)
     verify("pypa/gh-action-pypi-publish@" in publish)
     verify("startsWith(github.ref, 'refs/tags/py-v')" in publish)
-    found = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+)", text))
+    found = set(re.findall(r"\{ name: [\w-]+, os: ([\w.-]+)", text))
     same(found, PLATFORMS)
     lines = [line for line in text.splitlines() if not line.strip().startswith("#")]
     uses = [line for line in lines if "uses:" in line]
