@@ -421,3 +421,107 @@ pub fn moufang_middle<S: Scalar>(
         Ok((left, right))
     })
 }
+
+/// The exact two-sided inverse `conj(a) / norm(a)`.
+/// # Usage
+/// Use rational or quadratic coefficients in any signature. Beyond alternative algebras,
+/// multiplication by an inverse need not solve an arbitrary linear division equation.
+/// # Errors
+/// Checks `a`, then `out`; returns `InvalidInput` for invalid lengths or coefficients.
+/// Returns `NoValue` for zero norm or an unrepresentable intermediate or result.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Ratio, Scalar, Signature, inverse_exact};
+/// let mut out = [Ratio::ZERO];
+/// inverse_exact(&Signature::REAL, &[Ratio::new(2, 3)?], &mut out)?;
+/// assert_eq!(out[0], Ratio::new(3, 2)?);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`div_right_exact`], [`div_left_exact`], [`crate::Exact`].
+pub fn inverse_exact<S: crate::Exact>(
+    sig: &Signature,
+    a: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_out(out, sig.dim())?;
+    let norm = cd::norm(sig, a)?;
+    if norm == S::ZERO {
+        return Err(crate::error::no_value("the norm is zero"));
+    }
+    // Divide before negating: a minimum signed numerator can have a fitting inverse.
+    for (i, (&value, dest)) in a.iter().zip(out.iter_mut()).enumerate() {
+        let value = fit(value.checked_div(norm))?;
+        *dest = if i == 0 {
+            value
+        } else {
+            fit(value.checked_neg())?
+        };
+    }
+    Ok(())
+}
+
+/// The exact right quotient `a inverse(b)`.
+/// # Usage
+/// Preserve the factor order for noncommutative algebras. In nonalternative algebras
+/// this formula does not promise that multiplying the quotient by `b` recovers `a`.
+/// # Errors
+/// Checks `a`, `b`, then `out`. Returns `InvalidInput` for invalid inputs and `NoValue`
+/// for zero divisor norm or an unrepresentable intermediate/result.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Ratio, Scalar, Signature, div_right_exact};
+/// let mut out = [Ratio::ZERO];
+/// div_right_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
+/// assert_eq!(out[0], Ratio::new(3, 2)?);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`div_left_exact`], [`inverse_exact`].
+pub fn div_right_exact<S: crate::Exact>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    check_out(out, sig.dim())?;
+    let mut inv = [S::ZERO; MAX_DIM];
+    let inv = inv.get_mut(..sig.dim()).ok_or_else(overflow)?;
+    inverse_exact(sig, b, inv)?;
+    cd::mul(sig, a, inv, out)
+}
+
+/// The exact left quotient `inverse(b) a`.
+/// # Usage
+/// Use this order when the divisor acts on the left. In nonalternative algebras
+/// the formula does not promise to solve every left multiplication equation.
+/// # Errors
+/// Checks `a`, `b`, then `out`. Returns `InvalidInput` for invalid inputs and `NoValue`
+/// for zero divisor norm or an unrepresentable intermediate/result.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Ratio, Scalar, Signature, div_left_exact};
+/// let mut out = [Ratio::ZERO];
+/// div_left_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
+/// assert_eq!(out[0], Ratio::new(3, 2)?);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`div_right_exact`], [`inverse_exact`].
+pub fn div_left_exact<S: crate::Exact>(
+    sig: &Signature,
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<(), Error> {
+    check_element(sig, "a", a)?;
+    check_element(sig, "b", b)?;
+    check_out(out, sig.dim())?;
+    let mut inv = [S::ZERO; MAX_DIM];
+    let inv = inv.get_mut(..sig.dim()).ok_or_else(overflow)?;
+    inverse_exact(sig, b, inv)?;
+    cd::mul(sig, inv, a, out)
+}
