@@ -49,6 +49,19 @@ int32_t rm_algebras_quaternion_mul(const double *a, size_t a_len, const double *
 int32_t rm_algebras_octonion_mul(const double *a, size_t a_len, const double *b, size_t b_len, double *out, size_t out_len, RmAlgebrasErrorDetail *detail);
 /* Fast split-octonion product; a, b and out hold eight doubles each. */
 int32_t rm_algebras_split_octonion_mul(const double *a, size_t a_len, const double *b, size_t b_len, double *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the angle squared. */
+int32_t rm_algebras_rotate(const double *q, const double *v, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_rotation_to_matrix(const double *q, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_from_axis_angle(const double *axis, double angle, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_angle_between(const double *a, const double *b, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_slerp(const double *a, const double *b, double t, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_rotate_u(const double *q, const double *cq, const double *v, const double *cv, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_compose_u(const double *a, const double *ca, const double *b, const double *cb, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_inverse_rotation_u(const double *q, const double *cq, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+/* Product with covariance; cov_a, cov_b, cov_out hold dim*dim doubles. */
+int32_t rm_algebras_mul_u(const int8_t *sig, size_t sig_len, const double *a, const double *cov_a, const double *b, const double *cov_b, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+/* Octonion table product; table 0 doubling, 1 cycling; i, j in 0..7. */
+int32_t rm_algebras_octonion_table_product(int32_t table, size_t i, size_t j, int8_t *sign, size_t *index, RmAlgebrasErrorDetail *detail);
 #ifdef __cplusplus
 }
 #endif
