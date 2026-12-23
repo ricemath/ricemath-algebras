@@ -41,16 +41,17 @@ fn valid_workflow(text: &str) -> bool {
         && text.contains("\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n")
         && TARGETS.iter().all(|target| build.contains(target))
         && build.contains("fail-fast: false")
-        && build.contains("cargo build --locked --release --target")
-        && build.contains("capi/include/ricemath_algebras.h")
+        && build.contains("cargo build --offline --locked --release --target")
+        && text.contains("LIB_HEADER: ricemath_algebras.h")
+        && build.contains("capi/include/\"$LIB_HEADER\"")
         && ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
             .iter()
             .all(|name| build.contains(name))
-        && release_steps.contains("sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt")
+        && release_steps.contains("sha256sum *.tar.gz *.zip > SHA256SUMS.txt")
         && release_steps.contains("sha256sum -c SHA256SUMS.txt")
         && release_steps.contains("gh release upload")
         && release_steps.contains("GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}")
-        && pins.len() == 4
+        && pins.len() == 5
         && pins.iter().all(|action| {
             action.split_once('@').is_some_and(|(_, rest)| {
                 rest.split_whitespace().next().is_some_and(|sha| {
