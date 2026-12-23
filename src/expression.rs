@@ -86,6 +86,21 @@ const fn bad(position: usize, reason: &'static str) -> ExpressionError {
 /// Checks `steps` and returns the stack size (in elements) that [`evaluate`] needs.
 /// `input_count` is the number of inputs; an `Input(k)` with `k >= input_count` is an error.
 ///
+/// # Usage
+///
+/// Check a postfix expression before allocating or reserving its caller-owned evaluation stack.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::{Step, check_expression};
+/// let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+/// assert_eq!(check_expression(&steps, 2), Ok(2));
+/// ```
+///
+/// # See also
+///
+/// [`evaluate`], [`parse_expression`].
+///
 /// # Errors
 /// [`ExpressionError`] with the position of the bad step: too few elements on the stack, an input
 /// out of range, or (position `steps.len()`) a final stack that does not hold exactly one element.
@@ -257,6 +272,24 @@ fn slot_mut<S>(stack: &mut [S], index: usize, dim: usize) -> Result<&mut [S], Er
 /// Evaluates `steps` on `inputs` (each of length `sig.dim()`). `stack` holds
 /// `check_expression(..)? * sig.dim()` elements; `out` receives the result.
 ///
+/// # Usage
+///
+/// Evaluate the explicit order of operations with coefficients of one supported number type. Stack capacity is measured in coefficients, not algebra elements.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, expression::{Step, evaluate}};
+/// let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+/// let mut stack = [0i64; 2];
+/// let mut out = [0i64; 1];
+/// evaluate(&Signature::REAL, &steps, &[&[2i64], &[3i64]], &mut stack, &mut out).unwrap();
+/// assert_eq!(out, [6]);
+/// ```
+///
+/// # See also
+///
+/// [`check_expression`], [`Step`].
+///
 /// # Errors
 /// [`Error::InvalidInput`] for a bad expression, a short stack or output, a missing input or an
 /// invalid input; [`Error::NoValue`] when a step has no value or does not fit.
@@ -338,6 +371,22 @@ fn bracket_len(n: usize, out: &[Step]) -> Result<usize, ExpressionError> {
 
 /// Writes `((x0 x1) x2) ...` of `n` factors into `out`; returns the number of steps.
 ///
+/// # Usage
+///
+/// Build the order that multiplies the accumulated left product by the next factor. Reserve at least `2 * n - 1` steps.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::{Step, left_bracketing};
+/// let mut steps = [Step::Mul; 5];
+/// assert_eq!(left_bracketing(3, &mut steps), Ok(5));
+/// assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
+/// ```
+///
+/// # See also
+///
+/// [`right_bracketing`], [`balanced_bracketing`], [`next_bracketing`].
+///
 /// # Errors
 /// [`ExpressionError`] for `n == 0` or a short `out`.
 pub fn left_bracketing(n: usize, out: &mut [Step]) -> Result<usize, ExpressionError> {
@@ -355,6 +404,22 @@ pub fn left_bracketing(n: usize, out: &mut [Step]) -> Result<usize, ExpressionEr
 }
 
 /// Writes `x0 (x1 (x2 ...))` of `n` factors into `out`; returns the number of steps.
+///
+/// # Usage
+///
+/// Build the first word in the bracketing walk. Reserve at least `2 * n - 1` steps.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::{Step, right_bracketing};
+/// let mut steps = [Step::Mul; 5];
+/// assert_eq!(right_bracketing(3, &mut steps), Ok(5));
+/// assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Input(2), Step::Mul, Step::Mul]);
+/// ```
+///
+/// # See also
+///
+/// [`left_bracketing`], [`next_bracketing`].
 ///
 /// # Errors
 /// [`ExpressionError`] for `n == 0` or a short `out`.
@@ -382,6 +447,22 @@ fn fill_balanced(first: usize, n: usize, out: &mut [Step], pos: usize) -> Option
 /// Writes the bracketing that splits the factors in halves (the left half gets `n / 2`) at every
 /// level; returns the number of steps.
 ///
+/// # Usage
+///
+/// Build a product tree whose two subtrees divide the factors as evenly as possible. Reserve at least `2 * n - 1` steps.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::{Step, balanced_bracketing, check_expression};
+/// let mut steps = [Step::Mul; 7];
+/// assert_eq!(balanced_bracketing(4, &mut steps), Ok(7));
+/// assert_eq!(check_expression(&steps, 4), Ok(3));
+/// ```
+///
+/// # See also
+///
+/// [`left_bracketing`], [`right_bracketing`].
+///
 /// # Errors
 /// [`ExpressionError`] for `n == 0` or a short `out`.
 pub fn balanced_bracketing(n: usize, out: &mut [Step]) -> Result<usize, ExpressionError> {
@@ -391,6 +472,21 @@ pub fn balanced_bracketing(n: usize, out: &mut [Step]) -> Result<usize, Expressi
 
 /// The number of bracketings of `n` factors: the Catalan number `C(n - 1)`; `None` for `n == 0` or
 /// when it does not fit `u64`.
+/// # Usage
+///
+/// Count the possible product trees without constructing them. The recurrence uses checked arithmetic and returns `None` when the count exceeds `u64`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::bracketing_count;
+/// assert_eq!(bracketing_count(4), Some(5));
+/// assert_eq!(bracketing_count(0), None);
+/// ```
+///
+/// # See also
+///
+/// [`next_bracketing`], [`right_bracketing`].
+///
 #[must_use]
 pub fn bracketing_count(n: usize) -> Option<u64> {
     let k = n.checked_sub(1)?;
@@ -408,6 +504,23 @@ pub fn bracketing_count(n: usize) -> Option<u64> {
 /// Replaces `word` (a bracketing of `n` factors, see the module doc) by the next one in the
 /// documented order and renumbers the inputs. Returns `Ok(false)` and leaves `word` unchanged when
 /// it is the last one ([`left_bracketing`]).
+///
+/// # Usage
+///
+/// Start with a word from [`right_bracketing`] and call this function until it returns `false`. Only the returned prefix of a bracketing buffer belongs to the word.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::{Step, right_bracketing, next_bracketing};
+/// let mut steps = [Step::Mul; 5];
+/// right_bracketing(3, &mut steps).unwrap();
+/// assert_eq!(next_bracketing(&mut steps), Ok(true));
+/// assert_eq!(next_bracketing(&mut steps), Ok(false));
+/// ```
+///
+/// # See also
+///
+/// [`bracketing_count`], [`left_bracketing`].
 ///
 /// # Errors
 /// [`ExpressionError`] when `word` is not a bracketing: a step other than `Input` or `Mul`, or a
@@ -528,6 +641,23 @@ fn write_node<W: fmt::Write>(steps: &[Step], end: usize, f: &mut W) -> Result<()
 }
 
 /// Writes `steps` as text, with brackets around every operand that is a binary operation.
+///
+/// # Usage
+///
+/// Write a valid postfix expression to any [`core::fmt::Write`] destination. Explicit brackets preserve the expression tree when the text is parsed again.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::{Step, write_expression};
+/// let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+/// let mut text = String::new();
+/// write_expression(&steps, &mut text).unwrap();
+/// assert_eq!(text, "x0*x1");
+/// ```
+///
+/// # See also
+///
+/// [`parse_expression`], [`check_expression`].
 ///
 /// # Errors
 /// [`ExpressionError`] when `steps` is not a valid expression or the writer fails.
@@ -659,6 +789,22 @@ impl Parser<'_> {
 }
 
 /// Parses `text` into `out`; returns the number of steps. See the module doc for the grammar.
+///
+/// # Usage
+///
+/// Parse bracketed text into a caller-owned step buffer. Use the returned prefix length; any remaining buffer entries are outside the expression.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::expression::{Step, parse_expression};
+/// let mut steps = [Step::Mul; 5];
+/// assert_eq!(parse_expression("(x0*x1)*x2", &mut steps), Ok(5));
+/// assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
+/// ```
+///
+/// # See also
+///
+/// [`write_expression`], [`check_expression`].
 ///
 /// # Errors
 /// [`ExpressionError`] with the byte position of the problem, for example a product of three
