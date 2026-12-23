@@ -250,10 +250,12 @@ fn left_matrix<S: ExactScalar>(v: &[S]) -> Result<Matrix<S>, Error> {
     Ok(m)
 }
 
-/// Fraction-free Gauss-Jordan elimination: row `r` becomes `p_r` in its pivot column.
-/// Returns the pivot columns in row order.
-fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize), Error> {
+/// Bareiss Gauss-Jordan elimination (every division is exact): at the end each pivot row holds
+/// the same value `P` in its pivot column and 0 in the other pivot columns.
+/// Returns the pivot columns in row order, the rank and `P`.
+fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize, S), Error> {
     let zero = S::exact_zero();
+    let mut prev = S::exact_one();
     let mut pivots = [0_usize; DIM];
     let mut rank = 0;
     for c in 0..DIM {
