@@ -58,6 +58,14 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "maven workflow: publish only on a v* tag from environment maven-central, no outside workflow"
+grep -q "^    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')$" .github/workflows/maven.yml
+grep -q "^    environment: maven-central$" .github/workflows/maven.yml
+[ "$(grep -c 'environment:' .github/workflows/maven.yml)" -eq 1 ]
+if grep -Eq 'uses:[[:space:]]+[^[:space:]]*\.github/workflows/|uses:[[:space:]]+ricemath/' .github/workflows/maven.yml; then
+  fail "maven.yml must not call a workflow of another repository"
+fi
+
 step "action pins: no known-bad pin, full 40-character shas"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test

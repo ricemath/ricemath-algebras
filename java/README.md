@@ -10,7 +10,31 @@ It needs no JNI and no other package.
 
 ## Install
 
-The Java binding is not on Maven Central. Build it from a checkout:
+The jar holds the C library for each platform, so you install no C library. Add one dependency.
+The jar is published to Maven Central when the release workflow `maven.yml` runs for a `v*` tag.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-algebras</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Kotlin or Groovy):
+
+```
+implementation("com.ricemath:ricemath-algebras:0.1.2")
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64,
+macos-aarch64 and windows-x86_64. On another platform the error names the platform and the system
+property `ricemath.algebras.lib`, with which you give the path of a library that you built.
+The loader copies the file to a private temporary folder, loads it, and removes it when the process ends.
+
+To build from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-algebras
