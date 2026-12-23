@@ -5,6 +5,7 @@ import hashlib
 import itertools
 import pathlib
 import platform
+from collections.abc import Sequence
 from fractions import Fraction
 
 from gen_zero_divisors import basis_sign, vector_product
@@ -13,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SIG = (-1,) * 4
 
 
-def determinant_rank(matrix: list[list[int | Fraction]]) -> tuple[Fraction, int]:
+def determinant_rank(matrix: Sequence[Sequence[int | Fraction]]) -> tuple[Fraction, int]:
     """Rational row echelon elimination, independent of the Rust Bareiss method."""
     m = [list(map(Fraction, row)) for row in matrix]
     rank, det = 0, Fraction(1)
@@ -79,7 +80,7 @@ def main() -> None:
 
     def matrices(v: list[int]) -> tuple[list[list[Fraction]], list[list[int]]]:
         # Route O uses the full rational vector-doubling table, without xor addressing.
-        o = [[sum(v[i] * table[i][j][k] for i in range(16))
+        o = [[sum((v[i] * table[i][j][k] for i in range(16)), Fraction(0))
               for j in range(16)] for k in range(16)]
         x = [[v[k ^ j] * signs[k ^ j][j] for j in range(16)] for k in range(16)]
         assert o == x
