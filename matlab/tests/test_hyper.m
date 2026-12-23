@@ -44,7 +44,7 @@ end
 %! assert(numel(names), 23);
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
 %! for k = 1:numel(names)
-%!   assert(exist(['ricemath.algebras.', names{k}]) > 0, names{k});
+%!   assert(~isempty(which(['ricemath.algebras.', names{k}])), names{k});
 %!   assert(~isempty(strfind(doc, ['ricemath.algebras.', names{k}])), names{k});
 %! end
 %! extra = {'rotate', 'compose', 'inverse_rotation', 'mul_std_dev'};
@@ -140,7 +140,7 @@ end
 %! inv = ricemath.algebras.interval_inverse([], [2; 4]);
 %! assert(inv(1) <= 0.25 && inv(2) >= 0.5);
 %! nrm = ricemath.algebras.interval_norm(-1, [1 -1; 2 1]);
-%! assert(nrm(1) <= 0 && nrm(2) >= 5);
+%! assert(nrm(1) <= 1 && nrm(1) > 0.99 && nrm(2) >= 5);
 %! [out, err] = ricemath.algebras.interval_inverse([], [-1; 1]);
 %! assert(isempty(out));
 %! assert(err.kind_name, 'no_value');
@@ -154,7 +154,8 @@ end
 %! assert(numel(ricemath.algebras.split_octonion_mul(a, b)), 8);
 %! sign_index = ricemath.algebras.octonion_table_product(0, 1, 2);
 %! assert(sign_index, [1; 3]);
-%! assert(ricemath.algebras.octonion_table_product(1, 0, 5)(2), 5);
+%! cycling = ricemath.algebras.octonion_table_product(1, 0, 5);
+%! assert(cycling(2), 5);
 
 %!test
 %! % Given a rotation with uncertainty, when std_dev is given, then the value and its covariance return.
@@ -183,3 +184,14 @@ end
 %! zd = ricemath.algebras.two_term_zero_divisors([-1, -1, -1, -1]);
 %! assert(mod(numel(zd), 6), 0);
 %! assert(numel(zd) > 0);
+
+%!test
+%! % Given the three examples of docs/matlab.md, when they run, then each prints the text block after it.
+%! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
+%! start = strfind(doc, '### Three examples');
+%! found = regexp(doc(start:end), '(?s)```matlab\n(.*?)```\s*```text\n(.*?)```', 'tokens');
+%! assert(numel(found) >= 3);
+%! for k = 1:3
+%!   actual = strtrim(evalc(found{k}{1}));
+%!   assert(strcmp(actual, strtrim(found{k}{2})), 'example %d differs', k);
+%! end

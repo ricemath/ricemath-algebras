@@ -1701,7 +1701,7 @@ The sedenion zero divisors are `ricemath.algebras.two_term_zero_divisors` and `r
 
 ### Three examples
 
-An exact inverse: the inverse of 1/2 + (1/3) i in the complex numbers (`sig` with two gammas of -1 is the quaternions; the other parts are zero).
+An exact inverse: the inverse of the quaternion 1/2 + (1/3) i (`sig` with two gammas of -1 is the quaternions; the other parts are zero).
 
 ```matlab
 a = [1 1 0 0; 2 3 1 1];
