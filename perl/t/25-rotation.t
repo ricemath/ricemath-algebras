@@ -13,7 +13,7 @@ my $eps = 2.220446049250313e-16;
 
 sub list { my ($t) = @_; return [ map { $_ + 0 } split /;/xms, $t ] }
 
-# Given an oracle row, the result lies in_bound 256 eps max(1,|o|); a quaternion may have either sign.
+# Given an oracle row, the result lies within 256 eps max(1,|o|); a quaternion may have either sign.
 sub in_bound {
     my ( $got, $want, $quat ) = @_;
     for my $s ( $quat ? ( 1, -1 ) : (1) ) {

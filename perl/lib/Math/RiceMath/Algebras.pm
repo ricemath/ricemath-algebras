@@ -406,6 +406,22 @@ Finds a basis of the annihilator of a double sedenion. Each entry is rounded onc
 
 Lists every pair of basis indices i E<lt> j for which C<e_i + e_j> is a zero divisor. B<Call:> C<zero_divisor_planes()> B<Returns:> A list of C<[i, j]> pairs. B<Errors:> None. B<Example:> C<my @p = zero_divisor_planes(); print scalar(@p), "\n";>
 
+=head2 rotate
+
+Turns a vector by a rotation quaternion. B<Call:> C<rotate(q, v)> B<Inputs:> C<q>: array ref of numbers; A rotation quaternion, w x y z; it is scaled to length 1. 4 finite numbers, not all 0. B<Returns:> A list ref of 3 numbers: `v` turned by the unit quaternion `q`. B<Errors:> An input has the wrong length or is not finite, or the quaternion or axis is zero (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print join( ' ', @{ rotate( [ 1, 0, 0, 0 ], [ 1, 2, 3 ] ) } ), "\n";>
+
+=head2 rotation_to_matrix
+
+Gives the 3 by 3 matrix of a rotation quaternion. B<Call:> C<rotation_to_matrix(q)> B<Inputs:> C<q>: array ref of numbers; A rotation quaternion, w x y z; it is scaled to length 1. 4 finite numbers, not all 0. B<Returns:> A list ref of 9 numbers: the row-major rotation matrix. B<Errors:> An input has the wrong length or is not finite, or the quaternion or axis is zero (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print join( ' ', @{ rotation_to_matrix( [ 1, 0, 0, 0 ] ) } ), "\n";>
+
+=head2 from_axis_angle
+
+Builds a rotation quaternion from an axis and an angle in radians. B<Call:> C<from_axis_angle(axis, angle)> B<Inputs:> C<axis>: array ref of numbers; The axis of the rotation; it is scaled to length 1. 3 finite numbers, not all 0. B<Returns:> A list ref of 4 numbers: the unit quaternion w x y z. B<Errors:> An input has the wrong length or is not finite, or the quaternion or axis is zero (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print join( ' ', @{ from_axis_angle( [ 0, 0, 1 ], 0 ) } ), "\n";>
+
+=head2 from_rotation_vector
+
+Builds a rotation quaternion from a rotation vector; the length of the vector is the angle in radians. B<Call:> C<from_rotation_vector(vector)> B<Inputs:> C<vector>: array ref of numbers; The axis times the angle. 3 finite numbers. B<Returns:> A list ref of 4 numbers: the unit quaternion w x y z. B<Errors:> An input has the wrong length or is not finite, or the quaternion or axis is zero (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print join( ' ', @{ from_rotation_vector( [ 0, 0, 0 ] ) } ), "\n";>
+
 =head1 ERRORS
 
 Errors are objects derived from L<Math::RiceMath::Algebras::Error>. Catch a call with C<eval>. Copy C<$@> at once. Use C<ref> and C<isa> to check its class. Pass on errors you do not expect. C<Math::RiceMath::Algebras::Error::InvalidInput> stores C<name> and C<reason> fields. It reports a wrong length, a short output array, a nonfinite float input or an unknown scalar kind. C<name()> gives the argument name. C<kind()> returns C<InvalidInput>. C<message()> returns C<invalid input NAME: REASON>. C<Math::RiceMath::Algebras::Error::NoValue> stores a C<reason> field. It reports overflow, a nonfinite intermediate result or a value outside a function's real domain. A zero norm prevents inversion. C<kind()> returns C<NoValue>. C<message()> returns C<no value: REASON>. Both classes inherit C<new(%fields)> and C<throw(%fields)>. A class call to C<throw> constructs an object and dies with it. An object call dies with that object. Printing either object uses C<message>. The reason is a stored field; there is no C<reason()> accessor. A checked step can overflow even when a different order of steps would fit.

@@ -169,6 +169,10 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`annihilator`](#annihilator) | v, out | The number of basis vectors; 0 when `v` is not a zero divisor. Each vector is written into `out`. |
 | [`annihilator_float`](#annihilator_float) | v, out | The number of basis vectors; 0 when `v` is not a zero divisor. |
 | [`zero_divisor_planes`](#zero_divisor_planes) | none | A list of `[i, j]` pairs. |
+| [`rotate`](#rotate) | q, v | A list ref of 3 numbers: `v` turned by the unit quaternion `q`. |
+| [`rotation_to_matrix`](#rotation_to_matrix) | q | A list ref of 9 numbers: the row-major rotation matrix. |
+| [`from_axis_angle`](#from_axis_angle) | axis, angle | A list ref of 4 numbers: the unit quaternion w x y z. |
+| [`from_rotation_vector`](#from_rotation_vector) | vector | A list ref of 4 numbers: the unit quaternion w x y z. |
 
 ### `Signature`
 
@@ -2656,6 +2660,116 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```
 
 - **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `rotate`
+
+- **In plain words:** Turns a vector by a rotation quaternion.
+- **Call:** `rotate(q, v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | array ref of numbers | none | A rotation quaternion, w x y z; it is scaled to length 1. | 4 finite numbers, not all 0 |
+  | `v` | array ref of numbers | any | The vector. | 3 finite numbers |
+
+- **Result:** A list ref of 3 numbers: `v` turned by the unit quaternion `q`.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(rotate);
+  
+  print join( ' ', @{ rotate( [ 1, 0, 0, 0 ], [ 1, 2, 3 ] ) } ), "\n";
+  ```
+
+  ```text
+  1 2 3
+  ```
+
+- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
+
+### `rotation_to_matrix`
+
+- **In plain words:** Gives the 3 by 3 matrix of a rotation quaternion.
+- **Call:** `rotation_to_matrix(q)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | array ref of numbers | none | A rotation quaternion, w x y z; it is scaled to length 1. | 4 finite numbers, not all 0 |
+
+- **Result:** A list ref of 9 numbers: the row-major rotation matrix.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(rotation_to_matrix);
+  
+  print join( ' ', @{ rotation_to_matrix( [ 1, 0, 0, 0 ] ) } ), "\n";
+  ```
+
+  ```text
+  1 0 0 0 1 0 0 0 1
+  ```
+
+- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
+
+### `from_axis_angle`
+
+- **In plain words:** Builds a rotation quaternion from an axis and an angle in radians.
+- **Call:** `from_axis_angle(axis, angle)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `axis` | array ref of numbers | none | The axis of the rotation; it is scaled to length 1. | 3 finite numbers, not all 0 |
+  | `angle` | number | radians | The turn about the axis. | finite |
+
+- **Result:** A list ref of 4 numbers: the unit quaternion w x y z.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(from_axis_angle);
+  
+  print join( ' ', @{ from_axis_angle( [ 0, 0, 1 ], 0 ) } ), "\n";
+  ```
+
+  ```text
+  1 0 0 0
+  ```
+
+- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
+
+### `from_rotation_vector`
+
+- **In plain words:** Builds a rotation quaternion from a rotation vector; the length of the vector is the angle in radians.
+- **Call:** `from_rotation_vector(vector)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vector` | array ref of numbers | radians | The axis times the angle. | 3 finite numbers |
+
+- **Result:** A list ref of 4 numbers: the unit quaternion w x y z.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(from_rotation_vector);
+  
+  print join( ' ', @{ from_rotation_vector( [ 0, 0, 0 ] ) } ), "\n";
+  ```
+
+  ```text
+  1 0 0 0
+  ```
+
+- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
 
 ## Errors
 
