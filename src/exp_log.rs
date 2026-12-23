@@ -118,6 +118,8 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
         (T::ONE, T::ONE)
     })
 }
+/// Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
+///
 /// Computes `exp(r + v) = exp(r) (C + S v)` using the sign of `N(v)`.
 ///
 /// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
@@ -150,6 +152,10 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
 /// # See also
 ///
 /// [`ln`] is the principal inverse on its domain; [`powf`] composes logarithm and exponential.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [exponential function](https://en.wikipedia.org/wiki/Exponential_function).
 pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -166,6 +172,8 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
     Ok(())
 }
 
+/// Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
+///
 /// Computes the principal logarithm of `a = r + v` using a scaled vector norm.
 ///
 /// `a` must have `sig.dim()` finite coefficients; `out` must hold that many values.
@@ -201,6 +209,10 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// # See also
 ///
 /// [`exp`] maps a logarithm back to an element; [`powf`] scales this logarithm before exponentiating.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [logarithm](https://en.wikipedia.org/wiki/Logarithm).
 pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -247,6 +259,8 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
     Ok(())
 }
 
+/// Raises an element to a real power, such as 0.5 for a square root. You need it for smooth steps between two rotations.
+///
 /// Computes the real power `exp(p * ln(a))` using the principal logarithm.
 ///
 /// `a` must have `sig.dim()` finite coefficients, `p` must be finite, and `out`
@@ -283,6 +297,10 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 /// [`ln`] defines the principal domain; [`exp`] completes the power calculation;
 /// [`crate::dual_powf`] returns a two-coefficient dual power directly;
 /// [`crate::mul`] computes products without a logarithm.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [exponentiation](https://en.wikipedia.org/wiki/Exponentiation).
 pub fn powf<T: Float>(sig: &Signature, a: &[T], p: T, out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     if !p.is_valid() {

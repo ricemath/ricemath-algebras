@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" font-family="sans-serif">
+<title>Map of the function groups and the usual order of calls</title>
+<desc>A Signature picks the algebra. The first group, products and norms, holds basis_product, mul, conj and norm. Arrows lead from it to division (inverse, div_right, div_left), to the tests (commutator, associator, is_commutative and the other is_ functions), to exp, ln and powf, and to the matrices (left_mul_matrix, right_mul_matrix, cross7). Split-complex, split-quaternion and dual functions stand apart; they work on one fixed algebra and need no Signature.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect x="280" y="10" width="240" height="40" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="400" y="36" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">Signature: picks the algebra</text>
+<line x1="400" y1="50" x2="400" y2="84" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+<rect x="230" y="86" width="340" height="70" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="400" y="110" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">Products and norms</text>
+<text x="400" y="136" text-anchor="middle" font-size="14" fill="currentColor">basis_product, mul, conj, norm</text>
+<line x1="300" y1="156" x2="150" y2="206" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+<line x1="360" y1="156" x2="330" y2="206" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+<line x1="440" y1="156" x2="480" y2="206" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+<line x1="500" y1="156" x2="650" y2="206" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)"/>
+<rect x="20" y="208" width="260" height="80" rx="8" fill="#6aa876" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="150" y="232" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">Division</text>
+<text x="150" y="258" text-anchor="middle" font-size="14" fill="currentColor">inverse, div_right, div_left</text>
+<text x="150" y="276" text-anchor="middle" font-size="12" fill="currentColor">(f32 or f64)</text>
+<rect x="290" y="208" width="170" height="80" rx="8" fill="#6aa876" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="375" y="232" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">Algebra tests</text>
+<text x="375" y="254" text-anchor="middle" font-size="14" fill="currentColor">commutator, associator,</text>
+<text x="375" y="272" text-anchor="middle" font-size="14" fill="currentColor">is_commutative, is_...</text>
+<rect x="470" y="208" width="150" height="80" rx="8" fill="#c0803a" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="545" y="232" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">Exp and powers</text>
+<text x="545" y="258" text-anchor="middle" font-size="14" fill="currentColor">exp, ln, powf</text>
+<text x="545" y="276" text-anchor="middle" font-size="12" fill="currentColor">(f32 or f64)</text>
+<rect x="630" y="208" width="160" height="80" rx="8" fill="#a77fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="710" y="232" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">Matrices</text>
+<text x="710" y="254" text-anchor="middle" font-size="14" fill="currentColor">left_mul_matrix,</text>
+<text x="710" y="272" text-anchor="middle" font-size="14" fill="currentColor">right_mul_matrix, cross7</text>
+<line x1="20" y1="312" x2="780" y2="312" stroke="currentColor" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="20" y="334" font-size="14" fill="currentColor">Fixed algebras (no Signature needed):</text>
+<rect x="20" y="344" width="240" height="60" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="140" y="368" text-anchor="middle" font-size="14" fill="currentColor">split_polar, split_from_polar,</text>
+<text x="140" y="388" text-anchor="middle" font-size="14" fill="currentColor">to_null_basis, from_null_basis</text>
+<rect x="280" y="344" width="240" height="60" rx="8" fill="#6aa876" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="400" y="368" text-anchor="middle" font-size="14" fill="currentColor">split_quaternion_to_matrix,</text>
+<text x="400" y="388" text-anchor="middle" font-size="14" fill="currentColor">..._from_matrix, ..._kind</text>
+<rect x="540" y="344" width="240" height="60" rx="8" fill="#c0803a" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="660" y="368" text-anchor="middle" font-size="14" fill="currentColor">dual_sin, dual_cos, dual_sqrt,</text>
+<text x="660" y="388" text-anchor="middle" font-size="14" fill="currentColor">dual_powf and more</text>
+</svg>

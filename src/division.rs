@@ -44,6 +44,8 @@ use crate::cd;
 use crate::error::{check_element, check_out, fit, no_value, overflow};
 use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 
+/// Tells you the element that undoes `a`, the same as 1 divided by `a`. You need it to solve `a * x = 1`.
+///
 /// The inverse `a* / N(a)`, computed with power-of-two scaling.
 /// `a` has `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
@@ -67,6 +69,10 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 /// # See also
 ///
 /// [`div_right`] and [`div_left`] divide by an element; [`crate::norm`] gives `N(a)`.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [multiplicative inverse](https://en.wikipedia.org/wiki/Multiplicative_inverse).
 pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -101,6 +107,8 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
     Ok(())
 }
 
+/// Divides `a` by `b` when `b` stands on the right. You need it to solve `x * b = a`.
+///
 /// The right quotient `a inverse(b)`.
 /// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
@@ -124,6 +132,10 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 /// # See also
 ///
 /// [`div_left`] is the left quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [division](https://en.wikipedia.org/wiki/Division_%28mathematics%29).
 pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -134,6 +146,8 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
     cd::mul(sig, a, inv, out)
 }
 
+/// Divides `a` by `b` when `b` stands on the left. You need it to solve `b * x = a`.
+///
 /// The left quotient `inverse(b) a`.
 /// `a` and `b` have `sig.dim()` finite coefficients; `out` holds at least that many values.
 ///
@@ -157,6 +171,10 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 /// # See also
 ///
 /// [`div_right`] is the right quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [division](https://en.wikipedia.org/wiki/Division_%28mathematics%29).
 pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -167,6 +185,8 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
     cd::mul(sig, inv, a, out)
 }
 
+/// Tells you how much the order of two elements changes their product. The answer is zero when order does not matter.
+///
 /// The commutator `a b - b a`.
 /// `a` and `b` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
@@ -190,6 +210,10 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 /// # See also
 ///
 /// [`associator`] measures failure of associativity; [`crate::mul`] is the product.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [commutator](https://en.wikipedia.org/wiki/Commutator).
 pub fn commutator<S: Scalar>(
     sig: &Signature,
     a: &[S],
@@ -208,6 +232,8 @@ pub fn commutator<S: Scalar>(
     Ok(())
 }
 
+/// Tells you how much the grouping of three elements changes their product. The answer is zero when grouping does not matter.
+///
 /// The associator `(a b) c - a (b c)`.
 /// `a`, `b`, `c` have `sig.dim()` valid coefficients; `out` holds at least that many values.
 ///
@@ -232,6 +258,10 @@ pub fn commutator<S: Scalar>(
 /// # See also
 ///
 /// [`commutator`] measures failure of commutativity; [`crate::mul`] is the product.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [associator](https://en.wikipedia.org/wiki/Associator).
 pub fn associator<S: Scalar>(
     sig: &Signature,
     a: &[S],
