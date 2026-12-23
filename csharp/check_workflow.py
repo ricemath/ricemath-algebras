@@ -14,24 +14,9 @@ PINNED = re.compile(r"^\s*(-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[-A-Za
 TAG_IF = "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
 
 
-def problems(text: str) -> list[str]:
-    """Return the rule violations of a workflow text."""
+def _line_problems(lines: list[str]) -> list[str]:
+    """Rule violations of the `uses:` lines."""
     found: list[str] = []
-    lines = text.splitlines()
-    if lines.count(TAG_IF) != 1:
-        found.append("the publish job lacks the v* tag condition")
-    if sum(1 for ln in lines if ln.startswith("    if:")) != 1:
-        found.append("only the publish job may have a job condition")
-    if lines.count("    environment: nuget") != 1 or sum(1 for ln in lines if "environment:" in ln) != 1:
-        found.append("the publish job must name exactly one environment, nuget")
-    if "tags: ['v*']" not in text:
-        found.append("the push trigger must be the tag v*")
-    if "branches:" in text:
-        found.append("a branch push must not start the workflow")
-    if "NUGET_API_KEY is not set" not in text:
-        found.append("the publish job lacks the message for a missing secret")
-    if "already on NuGet" not in text:
-        found.append("the publish job lacks the check for a version already on NuGet")
     for ln in lines:
         if ln.lstrip().startswith("#") or not re.search(r"(^|\s)uses:", ln):
             continue
@@ -40,6 +25,24 @@ def problems(text: str) -> list[str]:
         if ".github/workflows/" in ln or "ricemath/" in ln:
             found.append(f"must not call a workflow of another repository: {ln.strip()}")
     return found
+
+
+def problems(text: str) -> list[str]:
+    """Return the rule violations of a workflow text."""
+    lines = text.splitlines()
+    checks = [
+        (lines.count(TAG_IF) == 1, "the publish job lacks the v* tag condition"),
+        (sum(1 for ln in lines if ln.startswith("    if:")) == 1, "only the publish job may have a job condition"),
+        (
+            lines.count("    environment: nuget") == 1 and sum(1 for ln in lines if "environment:" in ln) == 1,
+            "the publish job must name exactly one environment, nuget",
+        ),
+        ("tags: ['v*']" in text, "the push trigger must be the tag v*"),
+        ("branches:" not in text, "a branch push must not start the workflow"),
+        ("NUGET_API_KEY is not set" in text, "the publish job lacks the message for a missing secret"),
+        ("already on NuGet" in text, "the publish job lacks the check for a version already on NuGet"),
+    ]
+    return [msg for ok, msg in checks if not ok] + _line_problems(lines)
 
 
 def self_test(text: str) -> None:
