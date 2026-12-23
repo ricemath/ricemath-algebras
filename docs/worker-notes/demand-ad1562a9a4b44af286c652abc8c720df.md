@@ -14,3 +14,4 @@ The gate now passes workspace Clippy and lint self-tests with zero exceptions; C
 Workspace tests are running after clean lint checks; also verifying the rotation suite without default features.
 The no-default-features rotation suite passed all eleven tests in 3.27 seconds; the main gate continues through existing workspace tests.
 The gate found a README footer-order regression from the new guide link; moved the link above the required closing marker.
+The README regression test now passes; the full gate is running again. Rotation code and its focused tests remain unchanged.
