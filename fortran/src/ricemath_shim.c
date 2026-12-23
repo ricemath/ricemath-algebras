@@ -7,6 +7,13 @@
 
 #include "ricemath_algebras_exact.h"
 
+/* Prototypes of the entry points that the Fortran module binds to. */
+int32_t rm_f_ratio(int32_t op, int64_t num, int64_t den, int64_t *onum, int64_t *oden,
+                   RmAlgebrasErrorDetail *d);
+int32_t rm_f_exact(int32_t op, const int8_t *sig, size_t sig_len, const int64_t *anum,
+                   const int64_t *aden, size_t na, const int64_t *bnum, const int64_t *bden,
+                   size_t nb, int64_t *onum, int64_t *oden, size_t n_out, RmAlgebrasErrorDetail *d);
+
 static int fits64(rm_algebras_i128 v)
 {
     return v >= (rm_algebras_i128)INT64_MIN && v <= (rm_algebras_i128)INT64_MAX;
