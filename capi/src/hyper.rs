@@ -146,7 +146,12 @@ pub unsafe extern "C" fn rm_algebras_exact_mul(
 ) -> i32 {
     entry!(
         detail,
-        [(sig, sig.is_null()), (a, a.is_null()), (b, b.is_null()), (out, out.is_null())],
+        [
+            (sig, sig.is_null()),
+            (a, a.is_null()),
+            (b, b.is_null()),
+            (out, out.is_null())
+        ],
         {
             let s = sig_in(sig, sig_len)?;
             let (av, bv) = (ratios_in(a, a_len)?, ratios_in(b, b_len)?);
@@ -214,10 +219,12 @@ pub unsafe extern "C" fn rm_algebras_exact_norm(
 
 fn parse_big(text: *const c_char, name: &'static str) -> Result<BigRatio, Error> {
     // SAFETY: `text` is not null and ends with a 0 byte (the caller's promise).
-    let s = unsafe { CStr::from_ptr(text) }.to_str().map_err(|_| Error::InvalidInput {
-        name,
-        reason: "must be UTF-8 decimal text p/q",
-    })?;
+    let s = unsafe { CStr::from_ptr(text) }
+        .to_str()
+        .map_err(|_| Error::InvalidInput {
+            name,
+            reason: "must be UTF-8 decimal text p/q",
+        })?;
     let (p, q) = s.split_once('/').unwrap_or((s, "1"));
     BigRatio::from_decimal(p, q).map_err(|e| match e {
         Error::InvalidInput { reason, .. } => Error::InvalidInput { name, reason },
@@ -263,7 +270,11 @@ pub unsafe extern "C" fn rm_algebras_big_ratio_normalize(
 ) -> i32 {
     entry!(
         detail,
-        [(x, x.is_null()), (out, out.is_null() && out_cap > 0), (needed, needed.is_null())],
+        [
+            (x, x.is_null()),
+            (out, out.is_null() && out_cap > 0),
+            (needed, needed.is_null())
+        ],
         {
             let r = parse_big(x, "x")?;
             put_text(&r, out, out_cap, needed);
@@ -319,7 +330,12 @@ pub unsafe extern "C" fn rm_algebras_interval_mul(
 ) -> i32 {
     entry!(
         detail,
-        [(sig, sig.is_null()), (a, a.is_null()), (b, b.is_null()), (out, out.is_null())],
+        [
+            (sig, sig.is_null()),
+            (a, a.is_null()),
+            (b, b.is_null()),
+            (out, out.is_null())
+        ],
         {
             let s = sig_in(sig, sig_len)?;
             let (av, bv) = (ivs_in(a, a_len)?, ivs_in(b, b_len)?);
@@ -379,7 +395,15 @@ pub unsafe extern "C" fn rm_algebras_interval_norm(
             let s = sig_in(sig, sig_len)?;
             let n = interval::norm_interval(&s, &ivs_in(a, a_len)?)?;
             // SAFETY: `out` is not null and valid for one write.
-            unsafe { put(out, RmAlgebrasInterval { lo: n.lo(), hi: n.hi() }) };
+            unsafe {
+                put(
+                    out,
+                    RmAlgebrasInterval {
+                        lo: n.lo(),
+                        hi: n.hi(),
+                    },
+                )
+            };
             Ok(())
         }
     )
@@ -451,7 +475,9 @@ mod tests {
         let code = unsafe { rm_algebras_ratio_inverse(&r(0, 1), &raw mut o, d.as_mut_ptr()) };
         assert_eq!(code & 255, 2);
         // SAFETY: a null input is reported, not read.
-        let code = unsafe { rm_algebras_ratio_inverse(core::ptr::null(), &raw mut o, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_algebras_ratio_inverse(core::ptr::null(), &raw mut o, core::ptr::null_mut())
+        };
         assert_eq!(code & 255, 3);
     }
 
@@ -491,12 +517,31 @@ mod tests {
         let a = [RmAlgebrasInterval { lo: 1.0, hi: 2.0 }; 4];
         let mut n = RmAlgebrasInterval { lo: 0.0, hi: 0.0 };
         // SAFETY: all pointers are valid for the call.
-        let code = unsafe { rm_algebras_interval_norm(q.as_ptr(), 2, a.as_ptr(), 4, &raw mut n, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_algebras_interval_norm(
+                q.as_ptr(),
+                2,
+                a.as_ptr(),
+                4,
+                &raw mut n,
+                core::ptr::null_mut(),
+            )
+        };
         assert!(code == 0 && n.lo <= 4.0 && n.hi >= 16.0);
         let (x, y) = ([1.0, 2.0, 3.0, 4.0], [0.5, -1.0, 2.0, 0.25]);
         let (mut f, mut g) = ([0.0; 4], [0.0; 4]);
         // SAFETY: all pointers are valid for the call.
-        let c1 = unsafe { rm_algebras_quaternion_mul(x.as_ptr(), 4, y.as_ptr(), 4, f.as_mut_ptr(), 4, core::ptr::null_mut()) };
+        let c1 = unsafe {
+            rm_algebras_quaternion_mul(
+                x.as_ptr(),
+                4,
+                y.as_ptr(),
+                4,
+                f.as_mut_ptr(),
+                4,
+                core::ptr::null_mut(),
+            )
+        };
         let s = Signature::new(&q).unwrap();
         ricemath_algebras::cd::mul::<f64>(&s, &x, &y, &mut g).unwrap();
         assert_eq!(c1, 0);
