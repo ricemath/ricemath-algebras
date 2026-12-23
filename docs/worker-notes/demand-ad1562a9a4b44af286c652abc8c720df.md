@@ -14,3 +14,4 @@ C and WebAssembly checks have passed so far; the gate is also exercising alterna
 The gate remains active with alternate feature tests passing. Generator output and lint checks remain clean; waiting for the final binding checks.
 Alternate Rust configurations passed. Ada proof passed with the gate's configured gnatcheck/AUnit skips; the gate is proceeding through the remaining language binding checks.
 All 18,321 Perl repository tests passed; the standalone package test is running next as required by the project gate. No remaining author finding is outstanding.
+Standalone Perl package tests, C smoke tests and WebAssembly fixture replay passed; Python tests reached completion. The gate is continuing through final binding checks.
