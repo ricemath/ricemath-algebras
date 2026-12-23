@@ -152,7 +152,7 @@ func (BigRatio) exactZero() BigRatio { return BigRatio{} }
 func (BigRatio) exactOne() BigRatio  { return BigRatio{big.NewRat(1, 1)} }
 func (BigRatio) exactValid() bool    { return true }
 
-func checkExact[T ExactScalar[T]](sig *Signature, name string, a []T) error {
+func checkExactElement[T ExactScalar[T]](sig *Signature, name string, a []T) error {
 	if len(a) != sig.Dim() {
 		return &InvalidInputError{Name: name, Reason: "length must equal signature dimension"}
 	}
@@ -166,7 +166,7 @@ func checkExact[T ExactScalar[T]](sig *Signature, name string, a []T) error {
 
 func exactInputs[T ExactScalar[T]](sig *Signature, out []T, inputs ...[]T) error {
 	for i, a := range inputs {
-		if err := checkExact(sig, []string{"a", "b", "c"}[i], a); err != nil {
+		if err := checkExactElement(sig, []string{"a", "b", "c"}[i], a); err != nil {
 			return err
 		}
 	}
@@ -227,7 +227,7 @@ func ConjExact[T ExactScalar[T]](sig *Signature, a, out []T) error {
 // NormExact computes sum_i weight(i)*a_i^2 in squared coefficient units.
 func NormExact[T ExactScalar[T]](sig *Signature, a []T) (T, error) {
 	var zero T
-	if err := checkExact(sig, "a", a); err != nil {
+	if err := checkExactElement(sig, "a", a); err != nil {
 		return zero, err
 	}
 	sum := a[0].exactZero()
