@@ -51,6 +51,7 @@ extern crate alloc;
 #[cfg(feature = "exact")]
 mod big;
 pub mod exact_scalar;
+pub mod expression;
 mod scalar;
 mod signature;
 
