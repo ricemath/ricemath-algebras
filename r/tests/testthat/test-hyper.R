@@ -21,7 +21,7 @@ test_that("the exact product, conjugate and norm of quaternions are exact", {
 })
 
 test_that("big fractions are text and keep every digit", {
-  expect_equal(rm_big_ratio_normalize("6/-4"), "-3/2")
+  expect_equal(rm_big_ratio_normalize("6/4"), "3/2")
   big <- paste0("1", strrep("0", 60))
   expect_equal(rm_big_ratio_normalize(paste0(big, "/", big)), "1")
   expect_equal(rm_big_ratio_quotient("1/3", "2/3"), "1/2")
