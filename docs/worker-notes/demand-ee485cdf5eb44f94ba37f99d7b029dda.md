@@ -7,3 +7,5 @@ Documentation structure and formatting checks now pass; the full gate has reache
 Clippy passed. The generator had three lint failures: long text, too many returns, and direct Random construction. Applied the existing oracle convention of a documented deterministic Random subclass, combined the final arithmetic branches, and wrapped text. Regenerated the manifest; the expression table remains unchanged.
 The generator now passes Ruff with no exceptions. Restarted the complete offline gate after correcting the final wrapped docstring line; waiting for the cross-language checks.
 - 2026-12-23T03:23:59Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-ee485cdf5eb44f94ba37f99d7b029dda.md, src/expression.rs, tests/fixtures/MANIFEST, tools/gate.sh, tools/oracle/gen_expressions.py.
+Full gate is still running. Focused expression tests and package regressions passed; no further source changes are pending.
+The complete gate has not returned yet; retaining the current narrow fixes while its remaining checks finish.
