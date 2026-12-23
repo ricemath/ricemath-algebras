@@ -27,6 +27,8 @@ use crate::error::{Error, check_element, check_out, fit, invalid};
 use crate::scalar::Scalar;
 use crate::signature::Signature;
 
+/// Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
+///
 /// The product of the basis elements `e_i e_j = s e_k` as `(s, k)`: `k = i xor j`, and the sign
 /// `s` is -1, 0 or 1 (0 only when a gamma of the signature is 0).
 ///
@@ -65,6 +67,10 @@ use crate::signature::Signature;
 /// # See also
 ///
 /// [`mul`] multiplies whole elements; [`conj`] conjugates an element.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction).
 pub fn basis_product(sig: &Signature, i: usize, j: usize) -> Result<(i8, usize), Error> {
     let n = sig.dim();
     if i >= n {
@@ -116,6 +122,8 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
     }
 }
 
+/// Multiplies two elements of the same algebra. You need it to combine two rotations, two split numbers or any two elements.
+///
 /// The product `out = a b` in the algebra of `sig`.
 ///
 /// `a` and `b` have `sig.dim()` coefficients; the product goes into the first `sig.dim()`
@@ -150,6 +158,10 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 ///
 /// [`basis_product`] multiplies basis units; [`conj`] changes vector signs;
 /// [`crate::div_right`] multiplies by the inverse of the right operand.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction).
 pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_element(sig, "b", b)?;
@@ -174,6 +186,8 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
     Ok(())
 }
 
+/// Flips the sign of every part of an element except its real part. You need it to find the partner that gives the squared size of an element.
+///
 /// The conjugate `out = a*`: the coefficient of `e_0` is kept, every other coefficient changes
 /// its sign.
 ///
@@ -204,6 +218,10 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 ///
 /// [`norm`] gives the scalar product with the conjugate;
 /// [`crate::inverse`] also divides by the norm; [`mul`] multiplies elements.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [complex conjugate](https://en.wikipedia.org/wiki/Complex_conjugate).
 pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     check_element(sig, "a", a)?;
     check_out(out, sig.dim())?;
@@ -213,6 +231,8 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
     Ok(())
 }
 
+/// Tells you the squared size of an element. It is the number that you divide by when you invert an element.
+///
 /// The norm `N(a) = a a*` (a real number): `N(a) = sum_i w_i a_i^2`, where the weight `w_i` is
 /// the product of `-g_k` over the set bits `k - 1` of `i` (so `N((x, y)) = N(x) - g_k N(y)`).
 /// The norm of the standard algebras is the sum of the squares; it is indefinite in the split
@@ -248,6 +268,10 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 ///
 /// [`conj`] constructs the conjugate; [`crate::inverse`] requires a nonzero norm;
 /// [`mul`] computes the full product.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [quadratic form](https://en.wikipedia.org/wiki/Quadratic_form).
 pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error> {
     check_element(sig, "a", a)?;
     let mut acc = S::ZERO;

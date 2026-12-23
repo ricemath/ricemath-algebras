@@ -31,6 +31,8 @@
 use crate::error::{Error, check_element, fit};
 use crate::{Float, Scalar, Signature};
 
+/// Writes a split quaternion as a 2 by 2 matrix. You need it to use matrix tools on split quaternions.
+///
 /// Returns the row-major matrix `[q0 + q3, q1 + q2, q2 - q1, q0 - q3]`.
 ///
 /// **Precision:** Checked sums and differences in the caller type (`i64`, `f32` or `f64`); no libm calls or promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -63,6 +65,10 @@ use crate::{Float, Scalar, Signature};
 /// - [`split_quaternion_from_matrix`] converts a matrix back to coefficients.
 /// - [`split_quaternion_kind`] classifies the vector part.
 /// - [`norm`](crate::norm) computes the full norm directly from coefficients.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [split-quaternion](https://en.wikipedia.org/wiki/Split-quaternion).
 pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error> {
     check_element(&Signature::SPLIT_QUATERNION, "q", q)?;
     let &[real, elliptic, hyperbolic, mixed] = q;
@@ -74,6 +80,8 @@ pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error
     ])
 }
 
+/// Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of `split_quaternion_to_matrix`.
+///
 /// Returns `[(m0 + m3)/2, (m1 - m2)/2, (m1 + m2)/2, (m0 - m3)/2]`.
 ///
 /// **Precision:** Sums and differences, then multiplication by one half in the caller float type; no libm calls or promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -106,6 +114,10 @@ pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error
 /// # See also
 /// - [`split_quaternion_to_matrix`] converts coefficients to a row-major matrix.
 /// - [`split_quaternion_kind`] classifies the recovered vector part.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [split-quaternion](https://en.wikipedia.org/wiki/Split-quaternion).
 pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Error> {
     check_element(&Signature::SPLIT_QUATERNION, "m", m)?;
     let &[a, b, c, d] = m;
@@ -117,6 +129,8 @@ pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Erro
     ])
 }
 
+/// Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic.
+///
 /// Returns the sign of the vector norm `q1^2 - q2^2 - q3^2`.
 ///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -149,6 +163,10 @@ pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Erro
 /// # See also
 /// - [`split_quaternion_to_matrix`] gives the matrix whose determinant is the full norm.
 /// - [`norm`](crate::norm) includes the scalar coefficient in the full norm.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [split-quaternion](https://en.wikipedia.org/wiki/Split-quaternion).
 pub fn split_quaternion_kind<S: Scalar + PartialOrd>(q: &[S; 4]) -> Result<i8, Error> {
     check_element(&Signature::SPLIT_QUATERNION, "q", q)?;
     let &[_, elliptic, hyperbolic, mixed] = q;
