@@ -62,7 +62,7 @@ fn readme_sections_come_in_user_order() {
 fn readme_has_a_full_section_for_each_function() {
     // Given the README, when reading each function section, then it has the seven parts in order.
     let starts: Vec<usize> = README.match_indices("\n### `").map(|(at, _)| at).collect();
-    assert_eq!(starts.len(), 58);
+    assert_eq!(starts.len(), 65);
     for (k, &start) in starts.iter().enumerate() {
         let end = starts.get(k + 1).copied().unwrap_or(README.len());
         let section = &README[start..end];

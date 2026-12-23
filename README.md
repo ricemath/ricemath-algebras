@@ -165,7 +165,7 @@ assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
 ## Functions
 
 This crate has 65 public free functions. The first 36 are also at the crate root.
-For the others, use their module paths. The index below covers the original 58; the seven sedenion functions follow here.
+For the others, use their module paths. The index below covers all 65.
 
 Use `ricemath_algebras::zero_divisors` for `zero_divisor_quartic`, `left_determinant`, `is_zero_divisor`, `is_zero_divisor_float`, `annihilator`, `annihilator_float` and `zero_divisor_planes`. These test standard sedenions, find a basis of elements whose product with the input is zero, and list the 42 coordinate planes. Exact functions accept integers, fractions and quadratic numbers; float tests give yes, no or unknown. The float basis is orthonormal.
 
@@ -252,6 +252,14 @@ This table is the index. The measured accuracy of each function is in [docs/func
 | `inverse_exact` | [details](#inverse_exact) | Finds the inverse with exact fraction or quadratic coefficients. |
 | `div_right_exact` | [details](#div_right_exact) | Computes an exact right quotient. |
 | `div_left_exact` | [details](#div_left_exact) | Computes an exact left quotient. |
+
+| `zero_divisor_quartic` | [details](#zero_divisor_quartic) | Computes the quartic that vanishes on sedenion zero divisors. |
+| `left_determinant` | [details](#left_determinant) | Computes the determinant of left multiplication by a sedenion. |
+| `is_zero_divisor` | [details](#is_zero_divisor) | Tests exactly whether a nonzero sedenion has a nonzero factor with product zero. |
+| `is_zero_divisor_float` | [details](#is_zero_divisor_float) | Tests a float sedenion with bounds for rounding. |
+| `annihilator` | [details](#annihilator) | Finds an exact basis of elements whose product with the input is zero. |
+| `annihilator_float` | [details](#annihilator_float) | Finds an orthonormal basis of elements whose product with the input is zero. |
+| `zero_divisor_planes` | [details](#zero_divisor_planes) | Lists the 42 coordinate planes of two-term sedenion zero divisors. |
 
 ### `basis_product`
 
@@ -2685,6 +2693,76 @@ true
 ```
 
 - **Method:** Multiplies the two elements with `mul` and tests each coefficient for zero.
+
+### `zero_divisor_quartic`
+
+- **In plain words:** Computes the quartic that vanishes on sedenion zero divisors.
+- **Call:** `zero_divisor_quartic<S: ExactScalar>(v: &[S]) -> Result<S, Error>` in `ricemath_algebras::zero_divisors`.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Result:** An exact scalar. For a nonzero input, a zero result means it is a zero divisor.
+- **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
+- **Example:** `zero_divisor_quartic(&[0_i64; 16])?` gives `0`. Import the function from `ricemath_algebras::zero_divisors`.
+- **Method:** Uses the squared norm and the lengths and dot product of the imaginary octonion halves.
+
+### `left_determinant`
+
+- **In plain words:** Computes the determinant of left multiplication by a sedenion.
+- **Call:** `left_determinant<S: ExactScalar>(v: &[S]) -> Result<S, Error>` in `ricemath_algebras::zero_divisors`.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Result:** An exact scalar. A zero result means the multiplication matrix has a kernel.
+- **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
+- **Example:** `left_determinant(&[0_i64; 16])?` gives `0`. Import the function from `ricemath_algebras::zero_divisors`.
+- **Method:** Computes the fourth power of the squared norm times the square of the quartic.
+
+### `is_zero_divisor`
+
+- **In plain words:** Tests exactly whether a nonzero sedenion has a nonzero factor with product zero.
+- **Call:** `is_zero_divisor<S: ExactScalar>(v: &[S]) -> Result<bool, Error>` in `ricemath_algebras::zero_divisors`.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Result:** A boolean. The zero element gives false.
+- **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
+- **Example:** `is_zero_divisor(&[0_i64; 16])?` gives `false`. Import the function from `ricemath_algebras::zero_divisors`.
+- **Method:** Tests that the input is nonzero and the quartic is zero.
+
+### `is_zero_divisor_float`
+
+- **In plain words:** Tests a float sedenion with bounds for rounding.
+- **Call:** `is_zero_divisor_float<T: Float>(v: &[T]) -> Result<ZeroDivisorTest, Error>` in `ricemath_algebras::zero_divisors`.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Result:** `Yes`, `No` or `Unknown`. Unknown means the bound contains zero and is wider than a point.
+- **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
+- **Example:** `is_zero_divisor_float(&[0.0_f64; 16])?` gives `ZeroDivisorTest::No`. Import the function from `ricemath_algebras::zero_divisors`.
+- **Method:** Evaluates the quartic with intervals.
+
+### `annihilator`
+
+- **In plain words:** Finds an exact basis of elements whose product with the input is zero.
+- **Call:** `annihilator<S: ExactScalar>(v: &[S], out: &mut [[S; 16]]) -> Result<usize, Error>` in `ricemath_algebras::zero_divisors`.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs. The output needs room for the returned basis; reserve 16 vectors to cover the zero input.
+- **Result:** The number of basis vectors written to out. The count is four for nonzero zero divisors, zero for other nonzero inputs, and 16 for zero.
+- **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
+- **Example:** With `out = [[0_i64; 16]; 16]`, `annihilator(&[0_i64; 16], &mut out)?` gives `16`. Import the function from `ricemath_algebras::zero_divisors`.
+- **Method:** Finds the kernel of the left multiplication matrix with exact elimination.
+
+### `annihilator_float`
+
+- **In plain words:** Finds an orthonormal basis of elements whose product with the input is zero.
+- **Call:** `annihilator_float<T: Float>(v: &[T], out: &mut [[T; 16]]) -> Result<usize, Error>` in `ricemath_algebras::zero_divisors`.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs. The output needs room for the returned basis; reserve 16 vectors to cover the zero input.
+- **Result:** The number of basis vectors written to out. The matrix rank uses a tolerance of 1024 times machine epsilon times the input length in the Euclidean norm.
+- **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
+- **Example:** With `out = [[0.0_f64; 16]; 16]`, `annihilator_float(&[0.0_f64; 16], &mut out)?` gives `16`. Import the function from `ricemath_algebras::zero_divisors`.
+- **Method:** Uses Gram-Schmidt with two passes to find the kernel.
+
+### `zero_divisor_planes`
+
+- **In plain words:** Lists the 42 coordinate planes of two-term sedenion zero divisors.
+- **Call:** `zero_divisor_planes() -> [[u8; 2]; 42]` in `ricemath_algebras::zero_divisors`.
+- **Inputs:** None.
+- **Result:** 42 pairs of basis indices. Each pair holds both signs of the two-term case, in the order of two_term_zero_divisors.
+- **Errors:** None.
+- **Example:** `zero_divisor_planes().len()` gives `42`. Import the function from `ricemath_algebras::zero_divisors`.
+- **Method:** Tests the two signs of each coordinate pair with the exact quartic.
 
 ## Errors
 
