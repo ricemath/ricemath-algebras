@@ -5,6 +5,18 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- `cd::basis_sign`: a `const fn` sign rule for `e_i e_j` with bit operations only (gammas -1, 0, 1,
+  up to 6 levels). It agrees with `basis_product` for every pair.
+- `octonion_table::OctonionTable`: a multiplication table from seven oriented triples, with
+  `validate` (exactly 480 of the oriented tables are octonion algebras), `to_crate` and
+  `from_crate`, and the named tables `DOUBLING` and `CYCLING`.
+- `fast::{quaternion_mul, octonion_mul, split_octonion_mul}`: products with 12, 48 and 48
+  multiplications instead of 16, 64 and 64. Exactly equal to `mul` over `Ratio`. The rounding error
+  in `f32` and `f64` is larger than that of `mul`, and a partial sum can overflow where `mul` does
+  not. Measured with `examples/bench_fast.rs` (ns per product, `mul` / fast): quaternion f32
+  209/55, f64 186/55, i64 163/28; octonion f32 763/249, f64 674/220, i64 623/146; split octonion
+  f32 727/212, f64 771/224, i64 617/147. All are more than 10 percent faster, so all are public.
+
 - New module `uncertainty` (Rust only for now): `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u` and `evaluate_u` give the covariance matrix (standard uncertainty, one sigma, first derivative) of the result from a `std_dev` or a covariance matrix of each input. The value part has the bits of the function without uncertainty. Element dimension is at most 32.
 
 - C library: 55 numeric and property functions, three utilities and a checked example. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
