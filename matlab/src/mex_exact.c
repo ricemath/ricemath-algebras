@@ -19,6 +19,7 @@
 #define RM_ID_PREFIX "ricemath:algebras:"
 #define RM_MAX_SIG 6U
 #define RM_WHOLE_LIMIT 9007199254740992.0
+#define RM_ZERO_LEN 8192U
 
 typedef int32_t (*RmHandler)(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail);
 
@@ -65,7 +66,7 @@ static void fail_code(int32_t code, const RmAlgebrasErrorDetail *detail, int nlh
 /* A real full double array; the data pointer is never null. */
 static const double *real_data(const mxArray *arr, size_t *len)
 {
-    static const double none[1] = {0.0};
+    static const double none[RM_ZERO_LEN] = {0.0};
     if (!mxIsDouble(arr) || mxIsComplex(arr) || mxIsSparse(arr)) {
         fail("invalid_input", "every numeric input must be a real full double array");
         return none;
@@ -189,13 +190,24 @@ static mxArray *ratios_out(const RmAlgebrasRatio *values, size_t n)
     return res;
 }
 
+static mxArray *ratio_one(const RmAlgebrasRatio *value, int32_t code)
+{
+    mxArray *res = mxCreateDoubleMatrix(2, code == 0 ? 1 : 0, mxREAL);
+    if (code == 0) {
+        double *out = mxGetPr(res);
+        out[0] = narrow(value->num);
+        out[1] = narrow(value->den);
+    }
+    return res;
+}
+
 static int32_t h_ratio(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, int inverse)
 {
     RmAlgebrasRatio x = {whole(real_scalar(args[0])), whole(real_scalar(args[1]))};
     RmAlgebrasRatio out = {0, 1};
     const int32_t code = inverse ? rm_algebras_ratio_inverse(&x, &out, detail)
                                  : rm_algebras_ratio_new(&x, &out, detail);
-    res[0] = ratios_out(&out, code == 0 ? 1U : 0U);
+    res[0] = ratio_one(&out, code);
     return code;
 }
 
@@ -242,7 +254,7 @@ static int32_t h_exact_norm(const mxArray *const args[], mxArray *res[], RmAlgeb
     const RmAlgebrasRatio *a = ratios_in(args[1], dim);
     RmAlgebrasRatio out = {0, 1};
     const int32_t code = rm_algebras_exact_norm(sig, sig_len, a, dim, &out, detail);
-    res[0] = ratios_out(&out, code == 0 ? 1U : 0U);
+    res[0] = ratio_one(&out, code);
     return code;
 }
 
@@ -329,6 +341,17 @@ static int32_t h_interval_inverse(const mxArray *const args[], mxArray *res[], R
     return code;
 }
 
+static mxArray *interval_one(const RmAlgebrasInterval *value, int32_t code)
+{
+    mxArray *res = mxCreateDoubleMatrix(2, code == 0 ? 1 : 0, mxREAL);
+    if (code == 0) {
+        double *out = mxGetPr(res);
+        out[0] = value->lo;
+        out[1] = value->hi;
+    }
+    return res;
+}
+
 static int32_t h_interval_norm(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
 {
     int8_t sig[RM_MAX_SIG] = {0};
@@ -337,7 +360,7 @@ static int32_t h_interval_norm(const mxArray *const args[], mxArray *res[], RmAl
     const RmAlgebrasInterval *a = intervals_in(args[1], dim);
     RmAlgebrasInterval out = {0.0, 0.0};
     const int32_t code = rm_algebras_interval_norm(sig, sig_len, a, dim, &out, detail);
-    res[0] = intervals_out(&out, code == 0 ? 1U : 0U);
+    res[0] = interval_one(&out, code);
     return code;
 }
 
@@ -472,8 +495,12 @@ static int32_t h_octonion_table_product(const mxArray *const args[], mxArray *re
     size_t index = 0U;
     const int32_t code =
         rm_algebras_octonion_table_product((int32_t)table, (size_t)i, (size_t)j, &sign, &index, detail);
-    const double pair[2] = {(double)sign, (double)index};
-    res[0] = column_out(pair, code == 0 ? 2U : 0U);
+    res[0] = mxCreateDoubleMatrix(code == 0 ? 2 : 0, 1, mxREAL);
+    if (code == 0) {
+        double *out = mxGetPr(res[0]);
+        out[0] = (double)sign;
+        out[1] = (double)index;
+    }
     return code;
 }
 
