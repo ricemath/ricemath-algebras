@@ -9,3 +9,4 @@ The restarted gate passed lint standard v1 with zero baseline exceptions and rea
 The full gate continues through Rust and no_std verification without failures; the focused 11-test rotation suite already passed in 4.32 seconds. No additional source edits are needed at this point.
 The gate passed Rust tests, docs and no_std builds, then failed because staticcheck's default cache is read-only in the sandbox. Restarting with XDG_CACHE_HOME under target/gate-cache; this changes only the command environment.
 The gate rerun is using a writable cache and progressing through the unchanged checks. The generator corrections and manifest remain consistent; awaiting completion before reporting criterion 4.
+With the writable cache the gate passed Go checks and advanced through the C binding tests. Continue waiting for the remaining language bindings and final GATE GREEN line.
