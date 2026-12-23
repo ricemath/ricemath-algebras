@@ -103,10 +103,6 @@ impl Nat {
         self.limbs.is_empty()
     }
 
-    pub(crate) fn is_odd(&self) -> bool {
-        self.limbs.first().is_some_and(|l| l & 1 == 1)
-    }
-
     pub(crate) fn bit_len(&self) -> usize {
         match self.limbs.last() {
             None => 0,

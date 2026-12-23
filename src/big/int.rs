@@ -67,6 +67,7 @@ impl Int {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn sub(&self, o: &Self) -> Self {
         self.add(&o.neg())
     }

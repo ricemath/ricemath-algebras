@@ -115,7 +115,7 @@ fn given_big_quaternions_when_inverted_then_exact_even_where_i128_overflows() {
     let sig = Signature::QUATERNION;
     let mut a = quaternion(&[3, -4, 5, 7]);
     let b = quaternion(&[1, 2, -3, 4]);
-    for _ in 0..40 {
+    for _ in 0..80 {
         let mut out = vec![BigRatio::exact_zero(); 4];
         mul_exact(&sig, &a, &b, &mut out).unwrap();
         a = out;
