@@ -9,6 +9,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 - Plain-language pages for the library and for every function. See [docs/pages/functions.md](docs/pages/functions.md).
 
 - Rust: the module `expression` holds expressions that keep their brackets (`Step`, `evaluate`, the bracketings of n factors, `parse_expression` and `write_expression`). The table [docs/expressions-for-hand-check.tsv](docs/expressions-for-hand-check.tsv) has 30 octonion expressions to check by hand.
+- Rust: the module `interval` gives guaranteed interval bounds (`Interval`, `mul_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval` for one bracketing, `product_all_orders_interval` for every bracketing, `is_zero`). See [docs/guide/bounds-and-standard-uncertainty.md](docs/guide/bounds-and-standard-uncertainty.md).
 
 ## JavaScript 0.1.1 (2026-12-12)
 
