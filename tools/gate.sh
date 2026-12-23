@@ -378,7 +378,7 @@ mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_algebras_capi.so | awk '{print $3}' | grep '^rm_algebras_' | sort > target/capi/exported.txt
-grep -v '^/\*' capi/include/ricemath_algebras.h | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
+cat capi/include/ricemath_algebras.h capi/include/ricemath_algebras_exact.h | grep -v '^/\*' | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
@@ -388,6 +388,11 @@ c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x 
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+
+step "C library: C99 test of exact, big fraction, interval and fast products"
+echo '#include "ricemath_algebras_exact.h"' > target/capi/header_exact.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_exact.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/exact.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/exact && target/capi/exact
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/example-static
