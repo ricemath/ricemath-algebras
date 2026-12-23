@@ -23,10 +23,8 @@ function runGate(options = {}) {
     const workflows = join(temp, '.github/workflows');
     mkdirSync(bin);
     mkdirSync(join(temp, 'tools'));
-    mkdirSync(workflows, { recursive: true });
-    writeFileSync(join(workflows, 'maven.yml'), options.mavenWorkflow ??
-      readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8'));
     if (options.workflow !== undefined) {
+      mkdirSync(workflows, { recursive: true });
       writeFileSync(join(workflows, 'ci.yml'), options.workflow);
     }
     copyFileSync(join(root, 'tools/gate.sh'), join(temp, 'tools/gate.sh'));
@@ -111,7 +109,7 @@ test('unpinned workflow action fails', () => {
     'workflow action must use a full commit hash and tag');
 });
 for (const [name, workflow] of [
-  ['no CI workflow', undefined],
+  ['no workflow folder', undefined],
   ['pinned workflow action', 'steps:\n  - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n'],
   ['pinned action subpath', 'steps:\n  - uses: owner/repo/path@0123456789ABCDEF0123456789ABCDEF01234567 # v1\n'],
 ]) {
@@ -122,30 +120,6 @@ for (const [name, workflow] of [
     assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
     assert.match(result.stderr, /unexpected cargo invocation/);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|gate: ERROR:/);
-  });
-}
-
-const mavenWorkflow = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
-for (const [name, before, after, message] of [
-  ['missing tag condition',
-    "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')",
-    '', 'maven.yml publish job lacks the v* tag condition'],
-  ['missing environment', '    environment: maven-central',
-    '', 'maven.yml publish job lacks environment maven-central'],
-  ['extra environment', '    environment: maven-central',
-    '    environment: maven-central\n    environment: other',
-    'maven.yml must name exactly one environment'],
-  ['outside reusable workflow',
-    'actions/checkout@', 'other/repo/.github/workflows/build.yml@',
-    'maven.yml must not call a workflow of another repository'],
-  ['ricemath action', 'actions/checkout@', 'ricemath/build@',
-    'maven.yml must not call a workflow of another repository'],
-]) {
-  test(`Given Maven ${name}, when the gate runs without grep, then it rejects the workflow`, () => {
-    assert.ok(mavenWorkflow.includes(before));
-    assertFailure(runGate({
-      allowComponents: true, mavenWorkflow: mavenWorkflow.replace(before, after),
-    }), message);
   });
 }
 

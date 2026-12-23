@@ -58,25 +58,6 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
-step "maven workflow: publish only on a v* tag from environment maven-central, no outside workflow"
-M_IF="    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
-M_ENV="    environment: maven-central"
-M_ENVS=0
-M_PUBLISH_IF=0
-M_PUBLISH_ENV=0
-M_USES_RE='uses:[[:space:]]+([^[:space:]]*\.github/workflows/|ricemath/)'
-while IFS= read -r m_line || [[ -n "$m_line" ]]; do
-  [[ "$m_line" == "$M_IF" ]] && M_PUBLISH_IF=1
-  [[ "$m_line" == "$M_ENV" ]] && M_PUBLISH_ENV=1
-  [[ "$m_line" == *environment:* ]] && M_ENVS=$((M_ENVS + 1))
-  if [[ "$m_line" =~ $M_USES_RE ]]; then
-    fail "maven.yml must not call a workflow of another repository"
-  fi
-done < .github/workflows/maven.yml
-[ "$M_PUBLISH_IF" -eq 1 ] || fail "maven.yml publish job lacks the v* tag condition"
-[ "$M_PUBLISH_ENV" -eq 1 ] || fail "maven.yml publish job lacks environment maven-central"
-[ "$M_ENVS" -eq 1 ] || fail "maven.yml must name exactly one environment"
-
 step "action pins: no known-bad pin, full 40-character shas"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
@@ -192,6 +173,27 @@ finally:
 require(size <= LIMIT, "archive is %d bytes, larger than %d" % (size, LIMIT))
 print("crates.io package: %d files, archive %d bytes" % (len(paths), size))
 PY_PACKAGE
+
+step "maven workflow: publish only on a v* tag from environment maven-central, no outside workflow"
+M_IF="    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+M_ENV="    environment: maven-central"
+M_ENVS=0
+M_PUBLISH_IF=0
+M_PUBLISH_ENV=0
+M_USES_RE='uses:[[:space:]]+([^[:space:]]*\.github/workflows/|ricemath/)'
+while IFS= read -r m_line || [[ -n "$m_line" ]]; do
+  [[ "$m_line" == "$M_IF" ]] && M_PUBLISH_IF=1
+  [[ "$m_line" == "$M_ENV" ]] && M_PUBLISH_ENV=1
+  [[ "$m_line" == *environment:* ]] && M_ENVS=$((M_ENVS + 1))
+  if [[ "$m_line" =~ $M_USES_RE ]]; then
+    fail "maven.yml must not call a workflow of another repository"
+  fi
+done < .github/workflows/maven.yml
+[ "$M_PUBLISH_IF" -eq 1 ] || fail "maven.yml publish job lacks the v* tag condition"
+[ "$M_PUBLISH_ENV" -eq 1 ] || fail "maven.yml publish job lacks environment maven-central"
+[ "$M_ENVS" -eq 1 ] || fail "maven.yml must name exactly one environment"
+
+node --test java/check_workflow.mjs
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
