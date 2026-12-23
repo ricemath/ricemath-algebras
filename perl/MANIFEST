@@ -51,3 +51,7 @@ t/fixtures/big.tsv
 t/fixtures/coefficients.tsv
 t/fixtures/sedenion.tsv
 t/fixtures/rotation.tsv
+lib/Math/RiceMath/Algebras/Expression.pm
+lib/Math/RiceMath/Algebras/Fast.pm
+lib/Math/RiceMath/Algebras/Interval.pm
+lib/Math/RiceMath/Algebras/OctonionTable.pm
