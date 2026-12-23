@@ -23,3 +23,4 @@ The gate rerun with a writable XDG cache is active; waiting for the final cross-
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
+Completed: XDG_CACHE_HOME="$PWD/target/gate-cache" nice -n 10 tools/gate.sh exited 0 with GATE GREEN, including Excel and XLL/Wine checks. Expression tests passed 10/10 and all nine added API examples passed; no expression result values changed.
