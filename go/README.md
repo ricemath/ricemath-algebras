@@ -1113,6 +1113,72 @@ fmt.Printf("%.6f\n", value)
 
 **Method:** Adds and subtracts the two parts, then halves them.
 
+### QuaternionMul
+
+**In plain words:** Multiplies two quaternions with 12 multiplications instead of 16. The exact result equals `Mul`; in `float32` and `float64` the rounding error is larger.
+
+**Call:** `func QuaternionMul[T int64 | float32 | float64](a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[]T` | 1 | Left factor, dimensionless coefficients | Exactly 4 entries; finite |
+| `b` | `[]T` | 1 | Right factor, dimensionless coefficients | Exactly 4 entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the product | Length at least 4 |
+
+**Result:** `out []T; error`; the product `a*b` is written into `out`, unit 1 unless stated otherwise.
+
+**Errors:** an input has the wrong length or a nonfinite value, or `out` is too short (`ErrInvalidInput`); a partial sum or product overflows although `Mul` would not (`ErrNoValue`). Correct the inputs, or use `Mul`.
+
+**Example:** `QuaternionMul([]int64{1,2,3,4}, []int64{5,6,7,8}, out)` gives the same four numbers as `Mul` with the quaternion signature (TestFastProductsEqualMul).
+
+**Method:** The doubling (a, b)(c, d) = (a c + g d* b, d a + b c*) with a complex product of 3 multiplications. Citation: none, read: none, locator: missing.
+
+### OctonionMul
+
+**In plain words:** Multiplies two octonions with 48 multiplications instead of 64. The exact result equals `Mul`; in `float32` and `float64` the rounding error is larger.
+
+**Call:** `func OctonionMul[T int64 | float32 | float64](a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[]T` | 1 | Left factor, dimensionless coefficients | Exactly 8 entries; finite |
+| `b` | `[]T` | 1 | Right factor, dimensionless coefficients | Exactly 8 entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the product | Length at least 8 |
+
+**Result:** `out []T; error`; the product `a*b` is written into `out`, unit 1 unless stated otherwise.
+
+**Errors:** an input has the wrong length or a nonfinite value, or `out` is too short (`ErrInvalidInput`); a partial sum or product overflows although `Mul` would not (`ErrNoValue`). Correct the inputs, or use `Mul`.
+
+**Example:** `QuaternionMul([]int64{1,2,3,4}, []int64{5,6,7,8}, out)` gives the same four numbers as `Mul` with the quaternion signature (TestFastProductsEqualMul).
+
+**Method:** The doubling (a, b)(c, d) = (a c + g d* b, d a + b c*) with a complex product of 3 multiplications. Citation: none, read: none, locator: missing.
+
+### SplitOctonionMul
+
+**In plain words:** Multiplies two split octonions (gammas -1, -1, 1) with 48 multiplications instead of 64. The exact result equals `Mul`; in `float32` and `float64` the rounding error is larger.
+
+**Call:** `func SplitOctonionMul[T int64 | float32 | float64](a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[]T` | 1 | Left factor, dimensionless coefficients | Exactly 8 entries; finite |
+| `b` | `[]T` | 1 | Right factor, dimensionless coefficients | Exactly 8 entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the product | Length at least 8 |
+
+**Result:** `out []T; error`; the product `a*b` is written into `out`, unit 1 unless stated otherwise.
+
+**Errors:** an input has the wrong length or a nonfinite value, or `out` is too short (`ErrInvalidInput`); a partial sum or product overflows although `Mul` would not (`ErrNoValue`). Correct the inputs, or use `Mul`.
+
+**Example:** `QuaternionMul([]int64{1,2,3,4}, []int64{5,6,7,8}, out)` gives the same four numbers as `Mul` with the quaternion signature (TestFastProductsEqualMul).
+
+**Method:** The doubling (a, b)(c, d) = (a c + g d* b, d a + b c*) with a complex product of 3 multiplications. Citation: none, read: none, locator: missing.
+
 ### Inverse
 
 **In plain words:** Tells you the element that undoes `a`, the same as 1 divided by `a`. You need it to solve `a * x = 1`.
