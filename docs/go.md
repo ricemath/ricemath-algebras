@@ -183,3 +183,31 @@ invalid input: true
 argument: i
 reason: must be below the dimension of the signature
 ```
+
+## Exact values and sedenions
+
+`Ratio` stores signed 128-bit fractions; `Surd` stores a + b sqrt(D) for a square-free D. `BigRatio` uses the Go standard library `math/big` without a size bound. Copies are immutable. All coefficients are dimensionless; a product multiplies coefficient units, a norm squares them, and an inverse reciprocates them. Wrong dimensions and invalid radicands return `ErrInvalidInput`; bounded overflow and division by zero return `ErrNoValue`.
+
+`NewRatio` accepts integer numerator and denominator pointers and copies them. `NewSurd` accepts D and two Ratio coefficients. `NewBigRatio` accepts decimal integer strings. `BigRatioFromFloat64` preserves every finite binary64 input bit; BigRatio.Float64 rounds to nearest, ties to even.
+
+`MulExact` ports Rust `mul_exact`. `ConjExact` ports Rust `conj_exact`. `NormExact` ports Rust `norm_exact`. `AssociatorExact` ports Rust `associator_exact`. `InverseExact` ports Rust `inverse_exact`. `DivRightExact` ports Rust `div_right_exact`. `DivLeftExact` ports Rust `div_left_exact`. `ZeroDivisorQuartic` ports Rust `zero_divisor_quartic`. `LeftDeterminant` ports Rust `left_determinant`. `IsZeroDivisor` ports Rust `is_zero_divisor`. `IsZeroDivisorFloat` ports Rust `is_zero_divisor_float`. `Annihilator` ports Rust `annihilator`. `AnnihilatorFloat` ports Rust `annihilator_float`. `ZeroDivisorPlanes` ports Rust `zero_divisor_planes`. 
+
+Exact element functions take a signature and coefficient slices, writing to a caller output slice; NormExact returns a coefficient. Division uses the conjugate divided by the norm. The sedenion functions require 16 coefficients in the standard signature. ZeroDivisorQuartic returns D2; LeftDeterminant returns N^4 D2^2; IsZeroDivisor excludes zero. IsZeroDivisorFloat returns ZeroDivisorYes, ZeroDivisorNo or ZeroDivisorUnknown from outward-rounded bounds. Annihilator and AnnihilatorFloat write a right-kernel basis and return its dimension. The float rank cutoff is 1024 epsilon times the input norm. ZeroDivisorPlanes returns the 42 ordered coordinate pairs.
+
+For an exact complex inverse, construct h = NewRatio(1, 2), then call InverseExact with the complex signature and [h,h]; the result is [1,-1]. This example is executable in TestExactInverseAndQuadraticField. The generated coefficients.tsv, big.tsv and sedenion.tsv tables are replayed by hyper_replay_test.go; the latter also checks every returned annihilator vector by multiplication.
+
+## Deferred whole modules
+
+The packet permits stopping at a whole-module boundary within its 3000-line and 50-new-public-function limits. Expressions, general interval bounds, uncertainty propagation, rotations, table conventions and fast products need a continuation. A bound over all bracketings and a rotation with uncertainty therefore have no Go example yet. The coverage test scans these modules and requires every missing name below to retain its documented reason.
+
+`expression`: `check_expression`, `evaluate`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
+
+`interval`: `mul_interval`, `conj_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
+
+`uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
+
+`rotation`: `rotate`, `rotation_to_matrix`, `rotation_from_matrix`, `from_axis_angle`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `angle_between`, `slerp`, `mean_rotation`, `rotate_u`, `compose_u`, `inverse_rotation_u`. Deferred as a whole module to keep this change within the packet limits.
+
+`fast`: `quaternion_mul`, `octonion_mul`, `split_octonion_mul`. Deferred as a whole module to keep this change within the packet limits.
+
+`octonion_table`: the OctonionTable type and its product, validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
