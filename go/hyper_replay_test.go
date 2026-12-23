@@ -30,7 +30,11 @@ func parseSurds(text string, d int32) []Surd {
 func TestExactCoefficientFixtures(t *testing.T) {
 	table := must(fixture.Read("testdata/fixtures/coefficients.tsv"))
 	for _, row := range table.Rows {
-		d := int32(must(strconv.ParseInt(row[1], 10, 32)))
+		d64 := must(strconv.ParseInt(row[1], 10, 32))
+		if d64 < -2147483648 || d64 > 2147483647 {
+			t.Fatal("radicand range")
+		}
+		d := int32(d64)
 		if d == 0 {
 			d = 2
 		}
@@ -82,27 +86,7 @@ func TestBigFractionFixtures(t *testing.T) {
 	count := 0
 	for _, row := range table.Rows {
 		kind := row[0]
-		if kind == "f64_exact" {
-			bits := must(strconv.ParseUint(row[1], 16, 64))
-			r := must(BigRatioFromFloat64(math.Float64frombits(bits)))
-			if r.String() != bigFraction(row[3]).String() {
-				t.Fatal(row, r)
-			}
-			want := bits
-			if bits == 1<<63 {
-				want = 0
-			}
-			if math.Float64bits(r.Float64()) != want {
-				t.Fatal(row, r)
-			}
-			count++
-			continue
-		}
-		if kind == "f64_round" {
-			want := must(strconv.ParseUint(row[3], 16, 64))
-			if got := math.Float64bits(bigFraction(row[1]).Float64()); got != want {
-				t.Fatal(row, got)
-			}
+		if replayBigFloat(t, row) {
 			count++
 			continue
 		}
@@ -196,11 +180,7 @@ func TestSedenionFixtures(t *testing.T) {
 				}
 			}
 		case "is_zero_divisor_float", "annihilator_float":
-			got, err = sedenionFixture[float64](t, name, v)
-			other, e := sedenionFixture[float32](t, name, v)
-			if other != got || (e == nil) != (err == nil) {
-				t.Fatal(row, other, e, got, err)
-			}
+			got, err = sedenionBothPrecisions(t, name, v)
 		default:
 			t.Fatal("unknown sedenion function", name)
 		}
@@ -217,4 +197,42 @@ func TestSedenionFixtures(t *testing.T) {
 	if len(table.Rows) < 50 {
 		t.Fatal("missing sedenion rows")
 	}
+}
+
+func replayBigFloat(t *testing.T, row []string) bool {
+	t.Helper()
+	kind := row[0]
+	if kind == "f64_exact" {
+		bits := must(strconv.ParseUint(row[1], 16, 64))
+		r := must(BigRatioFromFloat64(math.Float64frombits(bits)))
+		if r.String() != bigFraction(row[3]).String() {
+			t.Fatal(row, r)
+		}
+		want := bits
+		if bits == 1<<63 {
+			want = 0
+		}
+		if math.Float64bits(r.Float64()) != want {
+			t.Fatal(row, r)
+		}
+		return true
+	}
+	if kind == "f64_round" {
+		want := must(strconv.ParseUint(row[3], 16, 64))
+		if got := math.Float64bits(bigFraction(row[1]).Float64()); got != want {
+			t.Fatal(row, got)
+		}
+		return true
+	}
+	return false
+}
+
+func sedenionBothPrecisions(t *testing.T, name string, v []int64) (int64, error) {
+	t.Helper()
+	got, err := sedenionFixture[float64](t, name, v)
+	other, e := sedenionFixture[float32](t, name, v)
+	if other != got || (e == nil) != (err == nil) {
+		t.Fatal(name, other, e, got, err)
+	}
+	return got, err
 }

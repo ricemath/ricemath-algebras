@@ -9,7 +9,7 @@ type ExactScalar[T any] interface {
 	ExactSub(T) (T, error)
 	ExactMul(T) (T, error)
 	ExactDiv(T) (T, error)
-	exactNeg() (T, error)
+	ExactNeg() (T, error)
 	exactZero() T
 	exactOne() T
 	exactValid() bool
@@ -88,7 +88,8 @@ func (r Ratio) ExactDiv(o Ratio) (Ratio, error) {
 	return bounded(new(big.Rat).Quo(rational(r.value), rational(o.value)))
 }
 
-func (r Ratio) exactNeg() (Ratio, error) { return bounded(new(big.Rat).Neg(rational(r.value))) }
+// ExactNeg returns the additive inverse, with checked bounded arithmetic.
+func (r Ratio) ExactNeg() (Ratio, error) { return bounded(new(big.Rat).Neg(rational(r.value))) }
 func (Ratio) exactZero() Ratio           { return Ratio{} }
 func (Ratio) exactOne() Ratio            { return Ratio{big.NewRat(1, 1)} }
 func (Ratio) exactValid() bool           { return true }
@@ -145,7 +146,8 @@ func (r BigRatio) ExactDiv(o BigRatio) (BigRatio, error) {
 	return BigRatio{new(big.Rat).Quo(rational(r.value), rational(o.value))}, nil
 }
 
-func (r BigRatio) exactNeg() (BigRatio, error) {
+// ExactNeg returns the additive inverse, with checked bounded arithmetic.
+func (r BigRatio) ExactNeg() (BigRatio, error) {
 	return BigRatio{new(big.Rat).Neg(rational(r.value))}, nil
 }
 func (BigRatio) exactZero() BigRatio { return BigRatio{} }
@@ -193,12 +195,10 @@ func MulExact[T ExactScalar[T]](sig *Signature, a, b, out []T) error {
 				return err
 			}
 			if s < 0 {
-				p, err = p.exactNeg()
-				if err != nil {
-					return err
-				}
+				result[i^j], err = result[i^j].ExactSub(p)
+			} else {
+				result[i^j], err = result[i^j].ExactAdd(p)
 			}
-			result[i^j], err = result[i^j].ExactAdd(p)
 			if err != nil {
 				return err
 			}
@@ -215,7 +215,7 @@ func ConjExact[T ExactScalar[T]](sig *Signature, a, out []T) error {
 	}
 	out[0] = a[0]
 	for i := 1; i < len(a); i++ {
-		x, err := a[i].exactNeg()
+		x, err := a[i].ExactNeg()
 		if err != nil {
 			return err
 		}
@@ -241,12 +241,10 @@ func NormExact[T ExactScalar[T]](sig *Signature, a []T) (T, error) {
 			return zero, err
 		}
 		if w < 0 {
-			p, err = p.exactNeg()
-			if err != nil {
-				return zero, err
-			}
+			sum, err = sum.ExactSub(p)
+		} else {
+			sum, err = sum.ExactAdd(p)
 		}
-		sum, err = sum.ExactAdd(p)
 		if err != nil {
 			return zero, err
 		}

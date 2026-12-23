@@ -19,45 +19,54 @@ const (
 
 func sedenionSignature() *Signature { return &Signature{gammas: []int8{-1, -1, -1, -1}} }
 
-func quarticExact[T ExactScalar[T]](v []T) (T, error) {
-	n, aa, bb, ab := v[0].exactZero(), v[0].exactZero(), v[0].exactZero(), v[0].exactZero()
+func sedenionQuarticNorm[T ExactScalar[T]](v []T) (T, error) {
+	n := v[0].exactZero()
 	for i := 0; i < 8; i++ {
-		xx, err := v[i].ExactMul(v[i])
+		x, err := v[i].ExactMul(v[i])
 		if err != nil {
 			return n, err
 		}
-		yy, err := v[i+8].ExactMul(v[i+8])
+		y, err := v[i+8].ExactMul(v[i+8])
 		if err != nil {
 			return n, err
 		}
-		n, err = n.ExactAdd(xx)
+		n, err = n.ExactAdd(x)
 		if err != nil {
 			return n, err
 		}
-		n, err = n.ExactAdd(yy)
-		if err != nil {
-			return n, err
-		}
-		if i == 0 {
-			continue
-		}
-		aa, err = aa.ExactAdd(xx)
-		if err != nil {
-			return n, err
-		}
-		bb, err = bb.ExactAdd(yy)
-		if err != nil {
-			return n, err
-		}
-		xy, err := v[i].ExactMul(v[i+8])
-		if err != nil {
-			return n, err
-		}
-		ab, err = ab.ExactAdd(xy)
+		n, err = n.ExactAdd(y)
 		if err != nil {
 			return n, err
 		}
 	}
+	return n, nil
+}
+
+func quarticExact[T ExactScalar[T]](v []T) (T, error) {
+	n, err := sedenionQuarticNorm(v)
+	if err != nil {
+		return n, err
+	}
+	aa, err := NormExact(&Signature{gammas: []int8{-1, -1, -1}}, append([]T{v[0].exactZero()}, v[1:8]...))
+	if err != nil {
+		return n, err
+	}
+	bb, err := NormExact(&Signature{gammas: []int8{-1, -1, -1}}, append([]T{v[0].exactZero()}, v[9:16]...))
+	if err != nil {
+		return n, err
+	}
+	ab := v[0].exactZero()
+	for i := 1; i < 8; i++ {
+		xy, e := v[i].ExactMul(v[i+8])
+		if e != nil {
+			return n, e
+		}
+		ab, e = ab.ExactAdd(xy)
+		if e != nil {
+			return n, e
+		}
+	}
+
 	a, err := aa.ExactMul(bb)
 	if err != nil {
 		return n, err
@@ -110,7 +119,8 @@ func (x checkedInteger) ExactDiv(y checkedInteger) (checkedInteger, error) {
 	return x / y, nil
 }
 
-func (x checkedInteger) exactNeg() (checkedInteger, error) {
+// ExactNeg returns the additive inverse, with checked bounded arithmetic.
+func (x checkedInteger) ExactNeg() (checkedInteger, error) {
 	v, e := (Arithmetic[int64]{}).CheckedNeg(int64(x))
 	return checkedInteger(v), e
 }
@@ -234,7 +244,7 @@ func Annihilator(v []int64, out [][16]int64) (int, error) {
 		for j := range matrix[i] {
 			x := a[i^j]
 			if sign(sig, i^j, j) < 0 {
-				x, err = x.exactNeg()
+				x, err = x.ExactNeg()
 				if err != nil {
 					return 0, err
 				}
@@ -250,6 +260,13 @@ func Annihilator(v []int64, out [][16]int64) (int, error) {
 	if err := checkOut(out, count); err != nil {
 		return 0, err
 	}
+	if err := writeSedenionKernel(&matrix, pivots, scale, out); err != nil {
+		return 0, err
+	}
+	return count, nil
+}
+
+func writeSedenionKernel(matrix *[16][16]checkedInteger, pivots []int, scale checkedInteger, out [][16]int64) error {
 	used := [16]bool{}
 	for _, p := range pivots {
 		used[p] = true
@@ -262,16 +279,16 @@ func Annihilator(v []int64, out [][16]int64) (int, error) {
 		var w [16]int64
 		w[f] = int64(scale)
 		for r, c := range pivots {
-			value, e := matrix[r][f].exactNeg()
+			value, e := matrix[r][f].ExactNeg()
 			if e != nil {
-				return 0, e
+				return e
 			}
 			w[c] = int64(value)
 		}
 		out[written] = w
 		written++
 	}
-	return count, nil
+	return nil
 }
 
 func eliminateSedenion(m *[16][16]checkedInteger) ([]int, checkedInteger, error) {
@@ -356,14 +373,16 @@ func exactFloatResult[T float32 | float64](x T, exact *big.Rat) (floatBound[T], 
 
 type floatBound[T float32 | float64] struct{ lo, hi T }
 
-func (floatBound[T]) exactZero() floatBound[T]                          { return floatBound[T]{} }
-func (floatBound[T]) exactOne() floatBound[T]                           { return floatBound[T]{1, 1} }
-func (floatBound[T]) exactValid() bool                                  { return true }
-func (x floatBound[T]) exactNeg() (floatBound[T], error)                { return floatBound[T]{-x.hi, -x.lo}, nil }
+func (floatBound[T]) exactZero() floatBound[T] { return floatBound[T]{} }
+func (floatBound[T]) exactOne() floatBound[T]  { return floatBound[T]{1, 1} }
+func (floatBound[T]) exactValid() bool         { return true }
+
+// ExactNeg returns the additive inverse, with checked bounded arithmetic.
+func (x floatBound[T]) ExactNeg() (floatBound[T], error)                { return floatBound[T]{-x.hi, -x.lo}, nil }
 func (x floatBound[T]) ExactDiv(y floatBound[T]) (floatBound[T], error) { return x.boundOp(y, '/') }
 func (x floatBound[T]) ExactAdd(y floatBound[T]) (floatBound[T], error) { return x.boundOp(y, '+') }
 func (x floatBound[T]) ExactSub(y floatBound[T]) (floatBound[T], error) {
-	z, _ := y.exactNeg()
+	z, _ := y.ExactNeg()
 	return x.boundOp(z, '+')
 }
 func (x floatBound[T]) ExactMul(y floatBound[T]) (floatBound[T], error) { return x.boundOp(y, '*') }
@@ -461,10 +480,16 @@ func AnnihilatorFloat[T float32 | float64](v []T, out [][16]T) (int, error) {
 	}
 	tol := T(T(math.Sqrt(float64(sum)))*(FloatArithmetic[T]{}).Epsilon()) * 1024
 	q := make([][16]T, 0, 16)
-	for len(q) < 16 && extendKernel(rows, &q, tol) {
+	for len(q) < 16 {
+		if !extendKernel(rows, &q, tol) {
+			break
+		}
 	}
 	rank := len(q)
-	for len(q) < 16 && extendKernel(unit, &q, T(0.25)) {
+	for len(q) < 16 {
+		if !extendKernel(unit, &q, T(0.25)) {
+			break
+		}
 	}
 	count := len(q) - rank
 	if err := checkOut(out, count); err != nil {

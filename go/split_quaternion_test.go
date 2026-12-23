@@ -79,6 +79,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			found[match[1]] = true
 		}
 	}
+	checkDeferredGo(t, found, ports)
+	scalarRequire(t, len(found) == len(ports), "every nondeferred Rust function has a port")
+	for name := range found {
+		v, ok := ports[name]
+		scalarRequire(t, ok && reflect.TypeOf(v).Kind() == reflect.Func, name)
+	}
+}
+
+func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
+	t.Helper()
 	// Whole modules deferred under the packet size limit; each name has a documented reason.
 	pendingGo := map[string]string{
 		"check_expression":            "expression",
@@ -133,10 +143,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		_, ported := ports[name]
 		scalarRequire(t, !ported && strings.Contains(doc, "`"+name+"`") && strings.Contains(doc, "`"+module+"`"), name+" needs a documented deferral")
 		delete(found, name)
-	}
-	scalarRequire(t, len(found) == len(ports), "every nondeferred Rust function has a port")
-	for name := range found {
-		v, ok := ports[name]
-		scalarRequire(t, ok && reflect.TypeOf(v).Kind() == reflect.Func, name)
 	}
 }

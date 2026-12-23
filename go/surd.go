@@ -134,15 +134,16 @@ func (s Surd) Sign() (int, error) {
 	return 0, nil
 }
 
-func (s Surd) exactNeg() (Surd, error) {
+// ExactNeg returns the additive inverse, with checked bounded arithmetic.
+func (s Surd) ExactNeg() (Surd, error) {
 	if !s.exactValid() {
 		return Surd{}, &InvalidInputError{Name: "D", Reason: "invalid radicand"}
 	}
-	a, err := s.a.exactNeg()
+	a, err := s.a.ExactNeg()
 	if err != nil {
 		return Surd{}, err
 	}
-	b, err := s.b.exactNeg()
+	b, err := s.b.ExactNeg()
 	return Surd{a, b, s.d}, err
 }
 func (s Surd) exactZero() Surd  { return Surd{d: s.d} }
