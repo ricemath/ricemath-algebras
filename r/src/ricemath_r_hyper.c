@@ -98,12 +98,20 @@ static SEXP mk_ratio(const RmAlgebrasRatio *r)
     return Rf_mkChar(t);
 }
 
+/* R_alloc gives 8-byte alignment; a 128-bit integer needs 16. */
+static RmAlgebrasRatio *alloc_ratios(size_t n)
+{
+    char *raw = R_alloc(n * sizeof(RmAlgebrasRatio) + 32, 1);
+    uintptr_t p = ((uintptr_t)raw + 15u) & ~(uintptr_t)15u;
+    return (RmAlgebrasRatio *)p;
+}
+
 static RmAlgebrasRatio *ratios(SEXP x, size_t *len)
 {
     R_xlen_t n = TYPEOF(x) == STRSXP ? XLENGTH(x) : 0;
     if (TYPEOF(x) != STRSXP)
         Rf_error("ricemathalgebras: invalid_input: fractions must be a character vector");
-    RmAlgebrasRatio *r = (RmAlgebrasRatio *)R_alloc((size_t)n + 1, sizeof *r);
+    RmAlgebrasRatio *r = alloc_ratios((size_t)n + 1);
     for (R_xlen_t k = 0; k < n; k++)
         r[k] = parse_ratio(x, k);
     *len = (size_t)n;
@@ -147,7 +155,7 @@ SEXP rm_r_exact(SEXP op, SEXP sig, SEXP a, SEXP b)
     memset(&d, 0, sizeof d);
     int32_t code;
     size_t n = sl < 20 ? ((size_t)1 << sl) : 0;
-    RmAlgebrasRatio *o = (RmAlgebrasRatio *)R_alloc(n + 1, sizeof *o);
+    RmAlgebrasRatio *o = alloc_ratios(n + 1);
     memset(o, 0, (n + 1) * sizeof *o);
     if (k == 0) {
         RmAlgebrasRatio *y = ratios(b, &bl);
