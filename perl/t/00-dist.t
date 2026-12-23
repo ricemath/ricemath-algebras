@@ -70,7 +70,7 @@ if ( -d $originals ) {
     }
 }
 is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
-    [   qw(Signature annihilator annihilator_float associator associator_exact basis_product 
+    [ sort qw(Signature annihilator annihilator_float associator associator_exact basis_product 
             big_ratio big_ratio_from_f64 big_ratio_to_f64 commutator conj conj_exact cos cosh cross7 
             div_left div_left_exact div_right div_right_exact dual_acos dual_acosh dual_asin 
             dual_asinh dual_atan dual_atanh dual_cos dual_cosh dual_exp_m1 dual_ln_1p dual_powf 
@@ -81,9 +81,8 @@ is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
             moufang_right mul mul_exact no_value norm norm_exact powf ratio right_mul_matrix rotate 
             rotation_to_matrix scalar_type sin sinh split_cos split_from_polar split_polar 
             split_quaternion_from_matrix split_quaternion_kind split_quaternion_to_matrix split_sin 
-            split_sqrt surd to_null_basis two_term_zero_divisors zero_divisor_planes 
-            zero_divisor_quartic)
-    ],
+            split_sqrt surd to_null_basis two_term_zero_divisors zero_divisor_planes
+            zero_divisor_quartic mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs) ],
     'export list holds exactly the public names'
 );
 
