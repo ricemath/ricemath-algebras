@@ -1,0 +1,6 @@
+ALGEBRAS-REFACTORY-19-RICEMATH-SHIM-EXACT: clear 3 lint findings
+
+Declare rm_f_ratio and rm_f_exact before use in ricemath_shim.c, and scope err
+in InverseExact. No arithmetic or public signature change. No site left.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
