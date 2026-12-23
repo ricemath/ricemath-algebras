@@ -284,7 +284,7 @@ contains
     type(rm_error), intent(out) :: err
     type(c_detail) :: detail
     character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: needed
+    integer(c_size_t) :: needed, cap
     integer(c_int32_t) :: code
     needed = 0
     allocate (buf(1))
@@ -296,13 +296,14 @@ contains
     end if
     call finish(code, detail, err)
     if (err%code /= RM_OK) return
+    cap = needed
     deallocate (buf)
-    allocate (buf(needed + 1))
+    allocate (buf(cap + 1))
     buf = c_null_char
     if (quotient) then
-      code = c_big_quotient(trim(x)//c_null_char, trim(y)//c_null_char, buf, needed, needed, detail)
+      code = c_big_quotient(trim(x)//c_null_char, trim(y)//c_null_char, buf, cap, needed, detail)
     else
-      code = c_big_normalize(trim(x)//c_null_char, buf, needed, needed, detail)
+      code = c_big_normalize(trim(x)//c_null_char, buf, cap, needed, detail)
     end if
     call finish(code, detail, err)
     if (err%code /= RM_OK) return
