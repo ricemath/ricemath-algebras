@@ -408,6 +408,24 @@ fn mul_core<T: Float>(
 /// Method: the terms `s_ij a_i b_j` of [`crate::cd::mul`], each an interval product, summed with
 /// interval sums.
 ///
+/// # Usage
+///
+/// Multiply two elements given by intervals; `out` gets one interval per component.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, interval::{Interval, mul_interval}};
+/// let a = [Interval::point(2.0f64)];
+/// let b = [Interval::point(3.0f64)];
+/// let mut out = [Interval::point(0.0f64)];
+/// mul_interval(&Signature::REAL, &a, &b, &mut out).unwrap();
+/// assert!(out[0].contains(6.0));
+/// ```
+///
+/// # See also
+///
+/// [`associator_interval`], [`product_all_orders_interval`].
+///
 /// # Errors
 /// [`Error::InvalidInput`] for a wrong length or a short `out`; [`Error::NoValue`] when an end
 /// is not finite.
@@ -432,6 +450,23 @@ fn conj_core<T: Float>(a: &[Interval<T>], out: &mut [Interval<T>]) -> Result<(),
 }
 
 /// The conjugate `a*`: the interval of `e_0` is kept, the others change sign (exact).
+///
+/// # Usage
+///
+/// Conjugate an element given by intervals; no rounding is needed.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, interval::{Interval, conj_interval}};
+/// let a = [Interval::point(2.0f64)];
+/// let mut out = [Interval::point(0.0f64)];
+/// conj_interval(&Signature::REAL, &a, &mut out).unwrap();
+/// assert!(out[0].contains(2.0));
+/// ```
+///
+/// # See also
+///
+/// [`norm_interval`], [`inverse_interval`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for a wrong length or a short `out`.
@@ -458,6 +493,22 @@ fn norm_core<T: Float>(sig: &Signature, a: &[Interval<T>]) -> Result<Interval<T>
 
 /// The norm `N(a) = sum_i w_i a_i^2` as an interval. Each square is the square of an interval
 /// (nonnegative, tight when the interval holds 0), not the product of two intervals.
+///
+/// # Usage
+///
+/// Bound the norm of an element given by intervals.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, interval::{Interval, norm_interval}};
+/// let a = [Interval::point(3.0f64)];
+/// let n = norm_interval(&Signature::REAL, &a).unwrap();
+/// assert!(n.contains(9.0));
+/// ```
+///
+/// # See also
+///
+/// [`inverse_interval`], [`is_zero`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for a wrong length; [`Error::NoValue`] when an end is not finite.
@@ -489,6 +540,25 @@ fn inverse_core<T: Float>(
 
 /// The inverse `a* / N(a)` as an interval.
 ///
+/// # Usage
+///
+/// Bound the inverse of an element given by intervals; it fails when the element may be zero.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, interval::{Interval, inverse_interval}};
+/// let a = [Interval::point(4.0f64)];
+/// let mut out = [Interval::point(0.0f64)];
+/// inverse_interval(&Signature::REAL, &a, &mut out).unwrap();
+/// assert!(out[0].contains(0.25));
+/// let z = [Interval::new(-1.0f64, 1.0).unwrap()];
+/// assert!(inverse_interval(&Signature::REAL, &z, &mut out).is_err());
+/// ```
+///
+/// # See also
+///
+/// [`norm_interval`], [`conj_interval`].
+///
 /// # Errors
 /// [`Error::InvalidInput`] for a wrong length or a short `out`; [`Error::NoValue`] when the norm
 /// interval holds 0 (the inverse may not exist) or an end is not finite.
@@ -503,6 +573,23 @@ pub fn inverse_interval<T: Float>(
 
 /// The associator `(a b) c - a (b c)` as an interval; it holds for exact elements inside the
 /// inputs.
+///
+/// # Usage
+///
+/// Bound the failure of associativity for three elements given by intervals.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, interval::{Interval, associator_interval}};
+/// let x = [Interval::point(2.0f64)];
+/// let mut out = [Interval::point(1.0f64)];
+/// associator_interval(&Signature::REAL, &x, &x, &x, &mut out).unwrap();
+/// assert!(out[0].contains(0.0));
+/// ```
+///
+/// # See also
+///
+/// [`mul_interval`], [`product_all_orders_interval`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for a wrong length or a short `out`; [`Error::NoValue`] when an end
@@ -551,6 +638,28 @@ fn slot_mut<T>(stack: &mut [T], k: usize, dim: usize) -> Result<&mut [T], Error>
 ///
 /// `stack` holds `depth * dim` intervals, where `depth` is the value of
 /// [`crate::expression::check_expression`].
+///
+/// # Usage
+///
+/// Bound an expression with its own brackets, on inputs given by intervals.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, expression::{Step, check_expression}};
+/// use ricemath_algebras::interval::{Interval, evaluate_interval};
+/// let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+/// let depth = check_expression(&steps, 2).unwrap();
+/// let a = [Interval::point(2.0f64)];
+/// let b = [Interval::point(3.0f64)];
+/// let mut stack = vec![Interval::point(0.0f64); depth];
+/// let mut out = [Interval::point(0.0f64)];
+/// evaluate_interval(&Signature::REAL, &steps, &[&a, &b], &mut stack, &mut out).unwrap();
+/// assert!(out[0].contains(6.0));
+/// ```
+///
+/// # See also
+///
+/// [`product_all_orders_interval`], [`crate::expression::evaluate`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for a bad expression, a short stack or output, a missing input or an
@@ -637,6 +746,24 @@ pub fn evaluate_interval<T: Float>(
 /// `work` holds `n * n * dim` intervals (the run `i..=j` is at `(i * n + j) * dim`). `out` gets
 /// `H(0, n - 1)`.
 ///
+/// # Usage
+///
+/// Get one bound that holds for every bracketing of a product of `n` factors in the given order.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, interval::{Interval, product_all_orders_interval}};
+/// let f = [Interval::point(2.0f64)];
+/// let mut work = vec![Interval::point(0.0f64); 9];
+/// let mut out = [Interval::point(0.0f64)];
+/// product_all_orders_interval(&Signature::REAL, &[&f, &f, &f], &mut work, &mut out).unwrap();
+/// assert!(out[0].contains(8.0));
+/// ```
+///
+/// # See also
+///
+/// [`evaluate_interval`], [`associator_interval`].
+///
 /// # Errors
 /// [`Error::InvalidInput`] for no factor, a factor of the wrong length, or a short `work` or `out`;
 /// [`Error::NoValue`] when an end is not finite.
@@ -687,6 +814,23 @@ pub fn product_all_orders_interval<T: Float>(
 /// Whether an element given by intervals is zero: [`Zeroness::Zero`] when every component is the
 /// point interval `[0, 0]`, [`Zeroness::NonZero`] when a component interval does not hold 0, and
 /// [`Zeroness::Unknown`] otherwise.
+///
+/// # Usage
+///
+/// Decide whether a result is certainly zero, certainly not zero, or not decided.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, interval::{Interval, Zeroness, is_zero}};
+/// let z = [Interval::point(0.0f64)];
+/// assert_eq!(is_zero(&Signature::REAL, &z).unwrap(), Zeroness::Zero);
+/// let p = [Interval::new(1.0f64, 2.0).unwrap()];
+/// assert_eq!(is_zero(&Signature::REAL, &p).unwrap(), Zeroness::NonZero);
+/// ```
+///
+/// # See also
+///
+/// [`norm_interval`], [`Zeroness`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for a wrong length.
