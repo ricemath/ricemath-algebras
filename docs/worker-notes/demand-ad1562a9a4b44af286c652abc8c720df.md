@@ -35,3 +35,4 @@ Go, Ada, Perl, C and WebAssembly checks have passed; the gate is now checking th
 Full gate remains active in packaging and remaining language checks; Python ctypes, Java and native/Wasm validation passed.
 Full gate remains active in packaging and remaining language checks; Python ctypes, Java and native/Wasm validation passed.
 Full gate remains active in packaging and remaining language checks; Python ctypes, Java and native/Wasm validation passed.
+Completed all 15 rotation APIs, generated independent f32/f64 references, and documented conventions and first-order covariance. Eleven focused tests, fifteen API doctests, no-default-features tests, and the full gate passed. Final gate: XDG_CACHE_HOME="$PWD/target/tool-cache" nice -n 10 tools/gate.sh -> GATE GREEN (exit 0).
