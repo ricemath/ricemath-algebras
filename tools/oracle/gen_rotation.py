@@ -55,7 +55,9 @@ def flatten(a) -> list[MPNumber]:
 
 DType = type[np.float64] | type[np.float32]
 Typed = Callable[[Sequence[float | MPNumber]], list[MPNumber]]
-Emit = Callable[[str, list[list[MPNumber]], Iterable[MPNumber | float], Iterable[MPNumber | float]], None]
+Emit = Callable[
+    [str, list[list[MPNumber]], Iterable[MPNumber | float], Iterable[MPNumber | float]], None
+]
 
 
 def encode(values: Iterable[MPNumber | float]) -> str:
