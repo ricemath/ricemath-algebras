@@ -93,3 +93,19 @@ test_that("the zero divisors of the sedenions are found and checked", {
   zd <- rm_two_term_zero_divisors(rep(-1L, 4))
   expect_gt(nrow(zd), 0)
 })
+
+test_that("every new public function of the C library has an R function", {
+  header <- readLines(file.path(Sys.getenv("RICEMATH_ALGEBRAS_FIXTURES", "."), "..", "..",
+                                "capi", "include", "ricemath_algebras_exact.h"))
+  if (length(header) < 5) {
+    skip("the header is not found")
+  }
+  names_c <- sub("^int32_t rm_algebras_([a-z0-9_]+)\\(.*$", "\\1", grep("^int32_t rm_algebras_", header, value = TRUE))
+  # The exact product of fractions in the C header is named exact_*; the _u functions take std_dev.
+  renamed <- c(mul_u = "mul_std_dev", rotate_u = "rotate", compose_u = "compose",
+               inverse_rotation_u = "inverse_rotation")
+  for (n in names_c) {
+    r <- if (n %in% names(renamed)) renamed[[n]] else n
+    expect_true(exists(paste0("rm_", r), envir = asNamespace("ricemathalgebras")), info = n)
+  }
+})

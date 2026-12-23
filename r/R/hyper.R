@@ -45,7 +45,10 @@
   std_dev
 }
 
-.named <- function(r) list(value = r[[1]], covariance = r[[2]])
+.named <- function(r) {
+  n <- as.integer(round(sqrt(length(r[[2]]))))
+  list(value = r[[1]], covariance = matrix(r[[2]], nrow = n, ncol = n, byrow = TRUE))
+}
 
 rm_ratio_new <- function(x) .Call(rm_r_ratio, 0L, .text(x))
 rm_ratio_inverse <- function(x) .Call(rm_r_ratio, 1L, .text(x))
