@@ -186,20 +186,19 @@ fn hand_check_table_matches_ratio_and_i64() {
 fn floats_agree_on_small_integers() {
     let sig = Signature::standard(3).unwrap();
     let steps = parse("(x0*x1)*x2-x0*(x1*x2)");
-    let a = [1.0f64, 2.0, 0.0, -1.0, 0.0, 3.0, 1.0, 0.0];
-    let b = [0.0f64, 1.0, 1.0, 0.0, 2.0, 0.0, -1.0, 1.0];
-    let c = [2.0f64, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, -2.0];
+    let ai: [i64; 8] = [1, 2, 0, -1, 0, 3, 1, 0];
+    let bi: [i64; 8] = [0, 1, 1, 0, 2, 0, -1, 1];
+    let ci: [i64; 8] = [2, 0, 1, 1, 0, 1, 0, -2];
+    let fl = |v: [i64; 8]| v.map(|t| f64::from(i32::try_from(t).unwrap()));
+    let (a, b, c) = (fl(ai), fl(bi), fl(ci));
     let mut stack = [0.0f64; 8 * 4];
     let mut out = [0.0f64; 8];
     evaluate(&sig, &steps, &[&a, &b, &c], &mut stack, &mut out).unwrap();
-    let ai: Vec<i64> = a.iter().map(|&v| v as i64).collect();
-    let bi: Vec<i64> = b.iter().map(|&v| v as i64).collect();
-    let ci: Vec<i64> = c.iter().map(|&v| v as i64).collect();
     let mut stack = [0i64; 8 * 4];
     let mut oi = [0i64; 8];
     evaluate(&sig, &steps, &[&ai, &bi, &ci], &mut stack, &mut oi).unwrap();
-    for (f, i) in out.iter().zip(oi) {
-        assert_eq!(f.to_bits(), (i as f64).to_bits());
+    for (f, i) in out.iter().zip(fl(oi)) {
+        assert_eq!(f.to_bits(), i.to_bits());
     }
     assert!(oi.iter().any(|&v| v != 0), "octonions are not associative");
 }
