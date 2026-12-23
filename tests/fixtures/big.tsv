@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_big.py version 1
 # Python: 3.14.4; int and fractions: standard library
 # mpmath/numpy/scipy/sympy: unused; date: 2026-12-23
-# bound: exact equality; quot and rem truncate toward zero; f64_round is Python's correctly rounded int / int
+# bound: exact equality; quot and rem truncate toward zero; f64_round is exact int / int
 kind	a	b	expected
 add	-1	-1	-2
 sub	-1	-1	0

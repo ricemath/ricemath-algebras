@@ -15,6 +15,7 @@ from fractions import Fraction
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SELF = "tools/oracle/gen_big.py"
 FIXTURE = "tests/fixtures/big.tsv"
+BOUND = "# bound: exact equality; quot and rem truncate toward zero; f64_round is exact int / int"
 SIZES = (1, 31, 32, 33, 64, 100, 500, 1024, 1100, 2048, 4000)
 
 
@@ -76,9 +77,9 @@ def int_rows(s: Samples) -> list[tuple[str, ...]]:
         for nb in (SIZES[0], SIZES[(SIZES.index(na) * 3) % len(SIZES)], na):
             a, b = s.signed(na), s.signed(nb)
             q, r = tquot(a, b)
-            for op, v in (("add", a + b), ("sub", a - b), ("mul", a * b),
-                          ("quot", q), ("rem", r), ("gcd", gcd(a, b))):
-                rows.append((op, str(a), str(b), str(v)))
+            ops = (("add", a + b), ("sub", a - b), ("mul", a * b),
+                   ("quot", q), ("rem", r), ("gcd", gcd(a, b)))
+            rows.extend((op, str(a), str(b), str(v)) for op, v in ops)
     # shared factors, so the gcd is large
     for n in (64, 500, 2000):
         g = s.bits(n)
@@ -96,8 +97,8 @@ def frac_rows(s: Samples) -> list[tuple[str, ...]]:
         for _ in range(3):
             x = Fraction(s.signed(n), s.bits(n - n // 4))
             y = Fraction(s.signed(n // 2 + 1), s.bits(n))
-            for op, v in (("fadd", x + y), ("fsub", x - y), ("fmul", x * y), ("fdiv", x / y)):
-                rows.append((op, frac(x), frac(y), frac(v)))
+            ops = (("fadd", x + y), ("fsub", x - y), ("fmul", x * y), ("fdiv", x / y))
+            rows.extend((op, frac(x), frac(y), frac(v)) for op, v in ops)
     return rows
 
 
@@ -111,9 +112,8 @@ def float_rows(s: Samples) -> list[tuple[str, ...]]:
         hi, lo = s.word(), s.word()
         bits = (hi << 32) | lo
         patterns.extend(b for b in (bits,) if (b >> 52) & 0x7FF != 0x7FF)
-    for bits in patterns:
-        x = struct.unpack(">d", struct.pack(">Q", bits))[0]
-        rows.append(("f64_exact", f"{bits:016x}", "-", frac(Fraction(x))))
+    xs = [(b, struct.unpack(">d", struct.pack(">Q", b))[0]) for b in patterns]
+    rows.extend(("f64_exact", f"{b:016x}", "-", frac(Fraction(x))) for b, x in xs)
     # ties and near ties around 2^53, subnormals, and long random fractions
     cases = [Fraction(2**53 + 1), Fraction(2**53 + 3), Fraction(2**54 + 2, 1), Fraction(1, 3),
              Fraction(2**53 + 1, 2**10), Fraction(1, 2**1075), Fraction(3, 2**1075),
@@ -121,8 +121,8 @@ def float_rows(s: Samples) -> list[tuple[str, ...]]:
              Fraction(1, 2**1080), Fraction(10**30, 7)]
     pairs = [(s.signed(s.word() % 600 + 1), s.bits(s.word() % 600 + 1)) for _ in range(30)]
     cases.extend(Fraction(n, d) for n, d in pairs)
-    for x in cases:
-        rows.append(("f64_round", frac(x), "-", float_bits(x.numerator / x.denominator)))
+    rows.extend(("f64_round", frac(x), "-", float_bits(x.numerator / x.denominator))
+                for x in cases)
     return rows
 
 
@@ -133,8 +133,7 @@ def main() -> None:
     header = [f"# generator: {SELF} version 1",
               f"# Python: {platform.python_version()}; int and fractions: standard library",
               "# mpmath/numpy/scipy/sympy: unused; date: 2026-12-23",
-              "# bound: exact equality; quot and rem truncate toward zero; "
-              + "f64_round is Python's correctly rounded int / int",
+              BOUND,
               "kind\ta\tb\texpected"]
     (ROOT / FIXTURE).write_text("\n".join(header + rows) + "\n", encoding="utf-8")
     manifest = ROOT / "tests/fixtures/MANIFEST"
