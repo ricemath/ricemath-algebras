@@ -1,0 +1,31 @@
+"""Checks java/pom.xml: well formed, the fields that Maven Central requires, the version of Cargo.toml."""
+
+import re
+import xml.etree.ElementTree as ET
+
+NS = {"m": "http://maven.apache.org/POM/4.0.0"}
+
+
+def main() -> None:
+    root = ET.parse("java/pom.xml").getroot()
+
+    def get(tag: str) -> str:
+        return (root.findtext("m:" + tag, namespaces=NS) or "").strip()
+
+    for tag in ("groupId", "artifactId", "version", "name", "description", "url"):
+        assert get(tag), "pom.xml: " + tag + " is missing"
+    assert get("groupId") == "com.ricemath"
+    assert get("artifactId") == "ricemath-algebras"
+    assert get("url") == "https://ricemath.com"
+    assert len(root.findall("m:licenses/m:license", NS)) == 2, "pom.xml: two licences"
+    assert root.find("m:developers/m:developer", NS) is not None, "pom.xml: developer"
+    assert root.find("m:scm/m:url", NS) is not None, "pom.xml: scm"
+    assert root.find("m:dependencies", NS) is None, "pom.xml: no dependency"
+    with open("Cargo.toml", encoding="utf-8") as f:
+        cargo = re.search(r'^version = "([^"]+)"', f.read(), re.M).group(1)
+    assert get("version") == cargo, "pom.xml version is not " + cargo
+    print("pom.xml ok")
+
+
+if __name__ == "__main__":
+    main()
