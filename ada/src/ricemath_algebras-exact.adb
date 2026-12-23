@@ -10,8 +10,8 @@ is
    Den_Name : aliased constant String := "denominator";
    Zero_Inv : aliased constant String := "zero has no reciprocal";
 
-   Max : constant Big_Integer := 2 ** 127 - 1;
-   Min : constant Big_Integer := -(2 ** 127);
+   Max : constant Big_Integer := 2**127 - 1;
+   Min : constant Big_Integer := -(2**127);
 
    function Fits (X : Big_Integer) return Boolean
    is (X >= Min and then X <= Max);
@@ -22,9 +22,7 @@ is
    procedure Raise_On (E : Errors.Error);
 
    procedure Build
-     (N, D  : Big_Integer;
-      Value : out Ratio;
-      Error : out Errors.Error)
+     (N, D : Big_Integer; Value : out Ratio; Error : out Errors.Error)
    is
       Num : Big_Integer := N;
       Den : Big_Integer := D;
@@ -94,8 +92,8 @@ is
       Build (A.Num * B.Den, A.Den * B.Num, Value, Error);
    end Checked_Div;
 
-   procedure Inverse
-     (R : Ratio; Value : out Ratio; Error : out Errors.Error) is
+   procedure Inverse (R : Ratio; Value : out Ratio; Error : out Errors.Error)
+   is
    begin
       Checked_Div (One, R, Value, Error);
    end Inverse;

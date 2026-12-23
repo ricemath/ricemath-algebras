@@ -31,8 +31,7 @@ is
    function Numerator (R : Ratio) return Big_Integer;
    function Denominator (R : Ratio) return Big_Integer;
 
-   procedure Inverse
-     (R : Ratio; Value : out Ratio; Error : out Errors.Error);
+   procedure Inverse (R : Ratio; Value : out Ratio; Error : out Errors.Error);
    --  No_Value for zero or a result outside the range.
 
    procedure Checked_Add

@@ -2,7 +2,7 @@ with Ada.Numerics.Big_Numbers.Big_Integers;
 use Ada.Numerics.Big_Numbers.Big_Integers;
 with AUnit.Assertions;
 with Ricemath_Algebras.Errors;
-with Ricemath_Algebras.Exact; use Ricemath_Algebras.Exact;
+with Ricemath_Algebras.Exact;               use Ricemath_Algebras.Exact;
 
 package body Exact_Tests is
    use type Ricemath_Algebras.Errors.Error_Kind;
@@ -76,10 +76,10 @@ package body Exact_Tests is
       E : Ricemath_Algebras.Errors.Error;
    begin
       --  Given 2**127, when built, then it does not fit the i128 range.
-      New_Ratio (Big (2) ** 127, Big (1), V, E);
+      New_Ratio (Big (2)**127, Big (1), V, E);
       AUnit.Assertions.Assert
         (E.Kind = Ricemath_Algebras.Errors.No_Value, "overflow");
-      New_Ratio (-(Big (2) ** 127), Big (1), V, E);
+      New_Ratio (-(Big (2)**127), Big (1), V, E);
       AUnit.Assertions.Assert
         (E.Kind = Ricemath_Algebras.Errors.No_Error, "i128 min fits");
    end Check_Range;
