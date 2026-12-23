@@ -5,3 +5,4 @@ Run focused rotation tests, fix concrete failures, and run tools/gate.sh.
 - 2026-12-23T09:39:27Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-ad1562a9a4b44af286c652abc8c720df.md, tests/rotation.rs.
 - 2026-12-23T09:40:27Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-ad1562a9a4b44af286c652abc8c720df.md, tests/rotation.rs.
 Confirmed the new rotation test fails before implementation; added checked rotation conversions and uncertainty formulas.
+All eight focused tests pass, including 30,000 deterministic uncertainty samples; correcting lint and adding API documentation.

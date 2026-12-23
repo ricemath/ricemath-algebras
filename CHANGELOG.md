@@ -1,5 +1,8 @@
 # Release notes
 
+Quaternion rotation extension: active rotations, all twelve fixed-axis Euler orders,
+shortest-arc interpolation, weighted eigenvector means, and left small-angle covariance.
+
 This file lists what is new for a user of `ricemath-algebras`, release by release.
 Each package has its own version. The Python and JavaScript packages follow the Rust crate.
 
