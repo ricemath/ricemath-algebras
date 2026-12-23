@@ -65,6 +65,7 @@ pub mod matrix;
 pub mod properties;
 pub mod split_complex;
 pub mod split_quaternion;
+pub mod uncertainty;
 
 #[cfg(feature = "exact")]
 pub use big::BigRatio;
