@@ -113,6 +113,7 @@ Python has no `_f32` forms.
 - Seven-dimensional cross product: [`cross7`](#cross7).
 - Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
 - Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
+- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul).
 
 ### basis_product
 
@@ -2227,6 +2228,494 @@ Output:
 ```
 
 **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
+
+### ratio_new
+
+**In plain words:** Builds an exact fraction in lowest terms.
+
+**Call:** `ratio_new(numerator: int, denominator: int) -> _Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `numerator` | `int` | 1 | Top of the fraction | Fits a 64-bit signed integer |
+| `denominator` | `int` | 1 | Bottom of the fraction | Nonzero; fits a 64-bit signed integer |
+
+**Result:** `fractions.Fraction`, unit `1`: numerator over denominator, in lowest terms with a positive denominator.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the denominator is zero or a value does not fit. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): the reduced value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.ratio_new(6, -4))
+```
+
+Output:
+
+```text
+-3/2
+```
+
+**Method:** Divides both numbers by their greatest common divisor and moves the sign to the top.
+
+### ratio_inverse
+
+**In plain words:** Gives the exact reciprocal of a fraction.
+
+**Call:** `ratio_inverse(x: _Fraction | int) -> _Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `_Fraction | int` | 1 | Fraction to invert | Nonzero |
+
+**Result:** `fractions.Fraction`, unit `1/unit of x`: 1 divided by x.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): x does not fit. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): x is zero or the result does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+from fractions import Fraction
+
+print(algebra.ratio_inverse(Fraction(2, 3)))
+```
+
+Output:
+
+```text
+3/2
+```
+
+**Method:** Swaps the top and the bottom and keeps the sign on the top.
+
+### exact_mul
+
+**In plain words:** Multiplies two elements of the same algebra with no rounding.
+
+**Call:** `exact_mul(sig: Sequence[int], a: _Q, b: _Q) -> list[_Fraction]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+| `b` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+
+**Result:** `list[fractions.Fraction]` of n entries, unit `1`: the exact product.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.exact_mul([-1], [1, 2], [3, 4]))
+```
+
+Output:
+
+```text
+[Fraction(-5, 1), Fraction(10, 1)]
+```
+
+**Method:** Applies the Cayley-Dickson doubling rule with exact fractions.
+
+### exact_conj
+
+**In plain words:** Gives the exact conjugate of an element.
+
+**Call:** `exact_conj(sig: Sequence[int], a: _Q) -> list[_Fraction]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+
+**Result:** `list[fractions.Fraction]` of n entries, unit `1`: the conjugate.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or the element has the wrong length. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.exact_conj([-1], [1, 2]))
+```
+
+Output:
+
+```text
+[Fraction(1, 1), Fraction(-2, 1)]
+```
+
+**Method:** Keeps the first part and negates all others.
+
+### exact_norm
+
+**In plain words:** Gives the exact squared size of an element.
+
+**Call:** `exact_norm(sig: Sequence[int], a: _Q) -> _Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+
+**Result:** `fractions.Fraction`, unit `1`: the weighted sum of squared coefficients.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or the element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.exact_norm([-1], [3, 4]))
+```
+
+Output:
+
+```text
+25
+```
+
+**Method:** Adds each part squared, weighted by the signature.
+
+### big_ratio_normalize
+
+**In plain words:** Reduces a fraction of any size to lowest terms.
+
+**Call:** `big_ratio_normalize(x: str) -> _Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `str` | 1 | Decimal text `p/q` or `p` | Integers of any size; q positive |
+
+**Result:** `fractions.Fraction`, unit `1`: x in lowest terms.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): x is not decimal text of a fraction or q is not positive. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.big_ratio_normalize("12/18"))
+```
+
+Output:
+
+```text
+2/3
+```
+
+**Method:** Divides both parts by their greatest common divisor, with big integers.
+
+### big_ratio_quotient
+
+**In plain words:** Divides one fraction of any size by another, exactly.
+
+**Call:** `big_ratio_quotient(x: str, y: str) -> _Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `str` | 1 | Decimal text `p/q` or `p` | Integers of any size |
+| `y` | `str` | 1 | Decimal text `p/q` or `p` | Nonzero |
+
+**Result:** `fractions.Fraction`, unit `1`: x divided by y in lowest terms.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a text is not a decimal fraction. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): y is zero.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.big_ratio_quotient("1", "3"))
+```
+
+Output:
+
+```text
+1/3
+```
+
+**Method:** Multiplies x by the inverse of y and reduces, with big integers.
+
+### interval_mul
+
+**In plain words:** Multiplies two bounded elements and gives bounds for the product.
+
+**Call:** `interval_mul(sig: Sequence[int], a: Sequence[_Pair], b: Sequence[_Pair]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+| `b` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: each pair holds the product part for every choice of values inside a and b.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, a length is wrong, a bound is nonfinite or low is above high. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a bound has no finite result.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.interval_mul([-1], [(1.0, 2.0), (0.0, 0.0)], [(3.0, 4.0), (0.0, 0.0)]))
+```
+
+Output:
+
+```text
+[(3.0, 8.0), (0.0, 0.0)]
+```
+
+**Method:** Rounds each bound outward after every step of the doubling rule.
+
+### interval_inverse
+
+**In plain words:** Gives bounds for the inverse of a bounded element.
+
+**Call:** `interval_inverse(sig: Sequence[int], a: Sequence[_Pair]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1/unit of a`: bounds that hold the inverse of every value inside a.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, the length is wrong or a bound is invalid. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): the norm bound holds zero.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.interval_inverse([-1], [(3.0, 3.0), (4.0, 4.0)]))
+```
+
+Output:
+
+```text
+[(0.11999999999999997, 0.12000000000000002), (-0.16000000000000003, -0.15999999999999998)]
+```
+
+**Method:** Divides the conjugate by the norm, with outward rounding.
+
+### interval_norm
+
+**In plain words:** Gives bounds for the squared size of a bounded element.
+
+**Call:** `interval_norm(sig: Sequence[int], a: Sequence[_Pair]) -> _Pair`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+
+**Result:** `tuple[float, float]`, unit `1`: low and high bound of the norm.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, the length is wrong or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.interval_norm([-1], [(3.0, 3.0), (4.0, 4.0)]))
+```
+
+Output:
+
+```text
+(25.0, 25.0)
+```
+
+**Method:** Adds the weighted squares of the parts, with outward rounding.
+
+### quaternion_mul
+
+**In plain words:** Multiplies two quaternions with a fixed table, which is faster than `mul`.
+
+**Call:** `quaternion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[float]` | 1 | Element coefficients | Exactly 4 finite numbers |
+| `b` | `Sequence[float]` | 1 | Element coefficients | Exactly 4 finite numbers |
+
+**Result:** `tuple[float, ...]` of 4 numbers, unit `1`: the product, with the same bits as `mul` on the matching signature.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a length is wrong or a coefficient is nonfinite. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.quaternion_mul([0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]))
+```
+
+Output:
+
+```text
+(0.0, 0.0, 0.0, 1.0)
+```
+
+**Method:** Applies the multiplication table of the algebra directly.
+
+### octonion_mul
+
+**In plain words:** Multiplies two octonions with a fixed table, which is faster than `mul`.
+
+**Call:** `octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[float]` | 1 | Element coefficients | Exactly 8 finite numbers |
+| `b` | `Sequence[float]` | 1 | Element coefficients | Exactly 8 finite numbers |
+
+**Result:** `tuple[float, ...]` of 8 numbers, unit `1`: the product, with the same bits as `mul` on the matching signature.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a length is wrong or a coefficient is nonfinite. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.octonion_mul(
+        [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    )
+)
+```
+
+Output:
+
+```text
+(0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
+```
+
+**Method:** Applies the multiplication table of the algebra directly.
+
+### split_octonion_mul
+
+**In plain words:** Multiplies two split octonions with a fixed table, which is faster than `mul`.
+
+**Call:** `split_octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[float]` | 1 | Element coefficients | Exactly 8 finite numbers |
+| `b` | `Sequence[float]` | 1 | Element coefficients | Exactly 8 finite numbers |
+
+**Result:** `tuple[float, ...]` of 8 numbers, unit `1`: the product, with the same bits as `mul` on the matching signature.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a length is wrong or a coefficient is nonfinite. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step has no finite result.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.split_octonion_mul(
+        [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    )
+)
+```
+
+Output:
+
+```text
+(0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
+```
+
+**Method:** Applies the multiplication table of the algebra directly.
 
 ## Errors
 

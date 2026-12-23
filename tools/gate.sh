@@ -444,6 +444,13 @@ require_tool dotnet
 nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 bash csharp/check.sh
 
+step "C#: dotnet pack for this platform into target/, replay from the package alone (no library variable), version equals Cargo.toml"
+bash csharp/pack.sh
+
+step "NuGet workflow: v* tag publishes from the environment nuget, pins, no foreign workflow"
+python3 -I csharp/check_workflow.py
+python3 -I csharp/check_workflow.py --self-test
+
 step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay"
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the
 # C library of capi/ (copied into the git-ignored python/pyrmathalgebras/_lib/ before the build).

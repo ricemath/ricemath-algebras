@@ -3,7 +3,7 @@
 
 from types import ModuleType as _ModuleType
 
-from . import _errors, _functions, _native
+from . import _errors, _exact, _functions, _hyper, _native
 
 _compiled: _ModuleType | None
 try:
@@ -26,3 +26,7 @@ for _name, _parameters in (_functions.FUNCTIONS | _functions.PART2).items():
         globals()[_name] = _functions.factory(_name, _parameters)
     else:
         globals()[_name] = getattr(_compiled, _name)
+for _name in _exact.NAMES:
+    globals()[_name] = getattr(_exact, _name)
+for _name in _hyper.NAMES:
+    globals()[_name] = getattr(_hyper, _name)
