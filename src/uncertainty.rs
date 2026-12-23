@@ -39,7 +39,8 @@ use crate::error::{check_element, check_out, invalid};
 use crate::expression::{Evaluate, Step, check_expression, evaluate};
 use crate::{Error, Float, MAX_DIM, Signature, cd, division, exp_log, matrix};
 
-const MAT: usize = MAX_DIM * MAX_DIM;
+/// Matrices are `n * n` with `n <= 32` (larger signatures give an error naming `sig`).
+const MAT: usize = 32 * 32;
 
 /// The uncertainty of one input element.
 #[derive(Clone, Copy, Debug)]
