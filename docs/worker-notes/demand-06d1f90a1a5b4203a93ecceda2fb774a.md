@@ -13,3 +13,4 @@ The writable cache resolved Staticcheck: Go lint reports zero issues. The full g
 Go race tests and benchmark checks pass; the gate is checking Go cross builds before proceeding to the other bindings.
 Ada checks completed with all available proof checks proved; the existing optional-tool skips remain. The gate is now running Perl checks and tests.
 The Perl source tests passed and the gate is replaying tests from the packaged distribution. No source failures have occurred after selecting a writable cache.
+Packaged Perl tests passed (18158 tests), C smoke tests passed (152 checks), and the gate proceeded through WebAssembly to Python checks. The scoped fixes remain unchanged.
