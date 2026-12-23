@@ -12,7 +12,8 @@ import sys
 
 WORKFLOW = pathlib.Path(".github/workflows/nuget.yml")
 PINNED = re.compile(
-    r"^\s*(-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[-A-Za-z0-9_./]+)?@[0-9a-fA-F]{40} # \S.*$"
+    r"^\s*(-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[-A-Za-z0-9_./]+)?"
+    r"@[0-9a-fA-F]{40} # \S.*$"
 )
 TAG_IF = "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
 
@@ -42,7 +43,9 @@ def problems(text: str) -> list[str]:
             "only the publish job may have a job condition",
         ),
         (
-            lines.count("    environment: nuget") == sum(1 for ln in lines if "environment:" in ln) == 1,
+            lines.count("    environment: nuget")
+            == sum(1 for ln in lines if "environment:" in ln)
+            == 1,
             "the publish job must name exactly one environment, nuget",
         ),
         ("tags: ['v*']" in text, "the push trigger must be the tag v*"),
