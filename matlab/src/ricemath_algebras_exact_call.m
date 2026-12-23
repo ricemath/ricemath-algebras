@@ -20,7 +20,18 @@ function [out, err] = ricemath_algebras_exact_call(name, varargin)
         end
         args{k} = double(args{k});
     end
-    [out, err] = ricemath_algebras_exact_mex(name, args{:});
+    try
+        [out, err] = ricemath_algebras_exact_mex(name, args{:});
+    catch ex
+        prefix = 'ricemath:algebras:';
+        if nargout < 2 || ~strncmp(ex.identifier, prefix, numel(prefix))
+            rethrow(ex);
+        end
+        out = [];
+        kind = ex.identifier(numel(prefix) + 1:end);
+        err = struct('status', 1, 'kind_name', kind, 'message', ex.message, 'field', '', ...
+                     'reason', ex.message, 'set', 0);
+    end
     if nargout < 2 && ~isempty(err) && isstruct(err)
         error(['ricemath:algebras:', err.kind_name], '%s', err.message);
     end
