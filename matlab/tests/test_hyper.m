@@ -14,11 +14,12 @@ end
 %! lines = strsplit(fileread(fullfile(folder, name)), "\n");
 %! lines = lines(~cellfun(@isempty, lines));
 %! lines = lines(cellfun(@(s) s(1) ~= '#', lines));
-%! rows = cellfun(@(s) strsplit(s, "\t", 'CollapseDelimiters', false), lines(2:end), 'UniformOutput', false);
+%! split = @(s) strsplit(s, "\t", 'CollapseDelimiters', false);
+%! rows = cellfun(split, lines(2:end), 'UniformOutput', false);
 %!endfunction
 
 %!function [fr, ok] = real_parts(text)
-%! % "re/den,im/den;..." with every imaginary part 0/1: a 2 by n array of numerators and denominators.
+%! % "re/den,im/den;..." with every imaginary part 0/1: a 2 by n array (numerators, denominators).
 %! comps = strsplit(text, ';');
 %! fr = zeros(2, numel(comps));
 %! ok = true;
@@ -53,7 +54,7 @@ end
 %! end
 
 %!test
-%! % Given the exact product rows of coefficients.tsv, when they are replayed, then the fractions are equal.
+%! % Given the exact product rows of coefficients.tsv, when replayed, then the fractions are equal.
 %! checked = 0;
 %! rows = fixture_rows('coefficients.tsv');
 %! for k = 1:numel(rows)
@@ -75,12 +76,13 @@ end
 %! assert(checked > 10);
 
 %!test
-%! % Given the rotation rows of rotation.tsv, when they are replayed, then each float is within the bound.
+%! % Given the rotation rows of rotation.tsv, when replayed, then each float is within the bound.
 %! checked = 0;
 %! rows = fixture_rows('rotation.tsv');
 %! for k = 1:numel(rows)
 %!   r = rows{k};
-%!   args = cellfun(@(s) str2double(strsplit(s, ';')).', strsplit(r{2}, '|'), 'UniformOutput', false);
+%!   numbers = @(s) str2double(strsplit(s, ';')).';
+%!   args = cellfun(numbers, strsplit(r{2}, '|'), 'UniformOutput', false);
 %!   switch r{1}
 %!     case 'rotation_to_matrix'
 %!       got = reshape(ricemath.algebras.rotation_to_matrix(args{1}).', [], 1);
@@ -110,9 +112,10 @@ end
 %! assert(ricemath.algebras.exact_norm([-1, -1], [1 1 1 1; 2 2 2 2]), [1; 1]);
 
 %!test
-%! % Given a fraction too big for a double, when it is passed, then the text functions answer exactly.
-%! assert(ricemath.algebras.big_ratio_normalize('10000000000000000000000/20000000000000000000000'), '1/2');
-%! assert(ricemath.algebras.big_ratio_quotient('10000000000000000000000/3', '5'), '2000000000000000000000/3');
+%! % Given a fraction too big for a double, then the text functions are exact.
+%! big = '10000000000000000000000';
+%! assert(ricemath.algebras.big_ratio_normalize([big, '/20000000000000000000000']), '1/2');
+%! assert(ricemath.algebras.big_ratio_quotient([big, '/3'], '5'), '2000000000000000000000/3');
 %! [out, err] = ricemath.algebras.big_ratio_quotient('1', '0');
 %! assert(isempty(out));
 %! assert(err.kind_name, 'no_value');
@@ -133,9 +136,11 @@ end
 %! c = [2 1; 2 1];
 %! left = ricemath.algebras.interval_mul(-1, ricemath.algebras.interval_mul(-1, a, b), c);
 %! right = ricemath.algebras.interval_mul(-1, a, ricemath.algebras.interval_mul(-1, b, c));
-%! point = ricemath.algebras.cd_mul(-1, [1.25, 0.1], ricemath.algebras.cd_mul(-1, [0.6, -0.7], [2; 1]));
+%! inner = ricemath.algebras.cd_mul(-1, [0.6, -0.7], [2; 1]);
+%! point = ricemath.algebras.cd_mul(-1, [1.25, 0.1], inner);
 %! for bracket = {left, right}
-%!   assert(all(bracket{1}(1, :).' <= point + 4 * eps) && all(bracket{1}(2, :).' >= point - 4 * eps));
+%!   hull = bracket{1};
+%!   assert(all(hull(1, :).' <= point + 4 * eps) && all(hull(2, :).' >= point - 4 * eps));
 %! end
 %! inv = ricemath.algebras.interval_inverse([], [2; 4]);
 %! assert(inv(1) <= 0.25 && inv(2) >= 0.5);
@@ -149,8 +154,10 @@ end
 %! % Given the fast products, when applied, then they equal the general product.
 %! a = (1:8).' / 7;
 %! b = [0.5; -0.25; 2; 1; -3; 0.125; 0.75; -1];
-%! assert(ricemath.algebras.quaternion_mul(a(1:4), b(1:4)), ricemath.algebras.cd_mul([-1, -1], a(1:4), b(1:4)), 1e-14);
-%! assert(ricemath.algebras.octonion_mul(a, b), ricemath.algebras.cd_mul([-1, -1, -1], a, b), 1e-13);
+%! general = ricemath.algebras.cd_mul([-1, -1], a(1:4), b(1:4));
+%! assert(ricemath.algebras.quaternion_mul(a(1:4), b(1:4)), general, 1e-14);
+%! general8 = ricemath.algebras.cd_mul([-1, -1, -1], a, b);
+%! assert(ricemath.algebras.octonion_mul(a, b), general8, 1e-13);
 %! assert(numel(ricemath.algebras.split_octonion_mul(a, b)), 8);
 %! sign_index = ricemath.algebras.octonion_table_product(0, 1, 2);
 %! assert(sign_index, [1; 3]);
@@ -158,7 +165,7 @@ end
 %! assert(cycling(2), 5);
 
 %!test
-%! % Given a rotation with uncertainty, when std_dev is given, then the value and its covariance return.
+%! % Given a rotation with uncertainty, when std_dev is given, then the value and covariance return.
 %! q = [1; 0; 0; 0];
 %! v = [1; 2; 3];
 %! plain = ricemath.algebras.rotate(q, v);
@@ -180,13 +187,13 @@ end
 %! assert(err.kind_name, 'invalid_input');
 
 %!test
-%! % Given the sedenion zero divisors of the main gateway, when listed, then the first has two terms.
+%! % Given the sedenion zero divisors of the main gateway, when listed, then the list is not empty.
 %! zd = ricemath.algebras.two_term_zero_divisors([-1, -1, -1, -1]);
 %! assert(mod(numel(zd), 6), 0);
 %! assert(numel(zd) > 0);
 
 %!test
-%! % Given the three examples of docs/matlab.md, when they run, then each prints the text block after it.
+%! % Given the three examples of docs/matlab.md, when run, then each prints the text block after it.
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
 %! start = strfind(doc, '### Three examples');
 %! found = regexp(doc(start:end), '(?s)```matlab\n(.*?)```\s*```text\n(.*?)```', 'tokens');

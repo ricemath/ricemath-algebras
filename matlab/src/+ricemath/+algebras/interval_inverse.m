@@ -7,7 +7,8 @@ function [out, varargout] = interval_inverse(sig, a)
     %     a  2 by 2^n array, row 1 lo and row 2 hi; unit u.
     %
     %   Outputs:
-    %     2 by 2^n array of intervals; unit 1/u. A norm interval that holds 0 gives a no_value error.
+    %     2 by 2^n array of intervals; unit 1/u.
+    %     A norm interval that holds 0 gives a no_value error.
     %
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %

@@ -8,7 +8,8 @@ function [out, varargout] = interval_mul(sig, a, b)
     %     b  same layout as a; unit v.
     %
     %   Outputs:
-    %     2 by 2^n array of intervals; unit u v. The bound holds for every bracketing of a chain of products.
+    %     2 by 2^n array of intervals; unit u v.
+    %     The bound holds for every bracketing of a chain of products.
     %
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %

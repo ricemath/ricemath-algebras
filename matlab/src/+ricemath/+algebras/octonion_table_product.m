@@ -13,5 +13,6 @@ function [out, varargout] = octonion_table_product(table, i, j)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_exact_call('octonion_table_product', table, i, j);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_exact_call('octonion_table_product', table, i, j);
 end
