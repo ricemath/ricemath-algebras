@@ -16,7 +16,7 @@ import (
 
 func pageProgram(blocks []string) string {
 	var source strings.Builder
-	source.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"ricemath.com/algebras\")\n")
+	source.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"math/big\"; \"ricemath.com/algebras\")\n")
 	for i, block := range blocks {
 		if strings.HasPrefix(block, "package main\n") {
 			_, block, _ = strings.Cut(block, "func main()")

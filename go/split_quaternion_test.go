@@ -53,36 +53,95 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"split_sqrt": SplitSqrt[float64], "split_sin": SplitSin[float64], "split_cos": SplitCos[float64],
 		"split_quaternion_to_matrix": SplitQuaternionToMatrix[int64], "split_quaternion_from_matrix": SplitQuaternionFromMatrix[float64], "split_quaternion_kind": SplitQuaternionKind[int64],
 	}
+	ports["mul_exact"] = MulExact[Ratio]
+	ports["conj_exact"] = ConjExact[Ratio]
+	ports["norm_exact"] = NormExact[Ratio]
+	ports["associator_exact"] = AssociatorExact[Ratio]
+	ports["inverse_exact"] = InverseExact[Ratio]
+	ports["div_right_exact"] = DivRightExact[Ratio]
+	ports["div_left_exact"] = DivLeftExact[Ratio]
+	ports["zero_divisor_quartic"] = ZeroDivisorQuartic
+	ports["left_determinant"] = LeftDeterminant
+	ports["is_zero_divisor"] = IsZeroDivisor
+	ports["is_zero_divisor_float"] = IsZeroDivisorFloat[float64]
+	ports["annihilator"] = Annihilator
+	ports["annihilator_float"] = AnnihilatorFloat[float64]
+	ports["zero_divisor_planes"] = ZeroDivisorPlanes
+
 	for _, f := range dualFunctions[float64]() {
 		ports[f.name] = f.call
 	}
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"cd", "division", "dual", "exp_log", "matrix", "properties", "split_complex", "split_quaternion"} {
+	for _, module := range []string{"cd", "division", "dual", "exp_log", "matrix", "properties", "split_complex", "split_quaternion", "exact", "exact_scalar", "big/mod", "big/ratio", "expression", "interval", "uncertainty", "zero_divisors", "rotation", "fast", "octonion_table"} {
 		source := strings.SplitN(string(repoFile(t, "src/"+module+".rs")), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true
 		}
 	}
-	// The three exact division functions work on Ratio and Surd, which Go does not have.
-	for _, name := range []string{"inverse_exact", "div_right_exact", "div_left_exact"} {
-		scalarRequire(t, found[name], name)
-		delete(found, name)
-	}
-	// ALGEBRAS-HYPER-GO ports these Rust functions and empties pendingGo.
-	pendingGo := []string{
-		"zero_divisor_quartic", "left_determinant", "is_zero_divisor", "is_zero_divisor_float",
-		"annihilator", "annihilator_float", "zero_divisor_planes",
-	}
-	for _, name := range pendingGo {
-		scalarRequire(t, found[name], name)
-		_, ported := ports[name]
-		scalarRequire(t, !ported, name+" is already ported")
-		delete(found, name)
-	}
-	scalarRequire(t, len(found) == 55 && len(ports) == 55, "55 public functions")
+	checkDeferredGo(t, found, ports)
+	scalarRequire(t, len(found) == len(ports), "every nondeferred Rust function has a port")
 	for name := range found {
 		v, ok := ports[name]
 		scalarRequire(t, ok && reflect.TypeOf(v).Kind() == reflect.Func, name)
+	}
+}
+
+func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
+	t.Helper()
+	// Whole modules deferred under the packet size limit; each name has a documented reason.
+	pendingGo := map[string]string{
+		"check_expression":            "expression",
+		"evaluate":                    "expression",
+		"left_bracketing":             "expression",
+		"right_bracketing":            "expression",
+		"balanced_bracketing":         "expression",
+		"bracketing_count":            "expression",
+		"next_bracketing":             "expression",
+		"write_expression":            "expression",
+		"parse_expression":            "expression",
+		"mul_interval":                "interval",
+		"conj_interval":               "interval",
+		"norm_interval":               "interval",
+		"inverse_interval":            "interval",
+		"associator_interval":         "interval",
+		"evaluate_interval":           "interval",
+		"product_all_orders_interval": "interval",
+		"is_zero":                     "interval",
+		"std_devs":                    "uncertainty",
+		"mul_u":                       "uncertainty",
+		"norm_u":                      "uncertainty",
+		"inverse_u":                   "uncertainty",
+		"div_right_u":                 "uncertainty",
+		"div_left_u":                  "uncertainty",
+		"exp_u":                       "uncertainty",
+		"ln_u":                        "uncertainty",
+		"evaluate_u_work_len":         "uncertainty",
+		"evaluate_u":                  "uncertainty",
+		"rotate":                      "rotation",
+		"rotation_to_matrix":          "rotation",
+		"rotation_from_matrix":        "rotation",
+		"from_axis_angle":             "rotation",
+		"to_axis_angle":               "rotation",
+		"from_rotation_vector":        "rotation",
+		"to_rotation_vector":          "rotation",
+		"from_euler":                  "rotation",
+		"to_euler":                    "rotation",
+		"angle_between":               "rotation",
+		"slerp":                       "rotation",
+		"mean_rotation":               "rotation",
+		"rotate_u":                    "rotation",
+		"compose_u":                   "rotation",
+		"inverse_rotation_u":          "rotation",
+		"quaternion_mul":              "fast",
+		"octonion_mul":                "fast",
+		"split_octonion_mul":          "fast",
+	}
+	doc := string(repoFile(t, "docs/go.md"))
+	for name, module := range pendingGo {
+		scalarRequire(t, found[name], name)
+		_, ported := ports[name]
+		scalarRequire(t, !ported && strings.Contains(doc, "`"+name+"`") && strings.Contains(doc, "`"+module+"`"), name+" needs a documented deferral")
+		delete(found, name)
 	}
 }

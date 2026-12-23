@@ -114,8 +114,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			}
 		}
 	}
-	if count != 55 {
-		t.Fatalf("expected the 55 ports checked by TestEveryRustFunctionHasAGoFunction; found %d", count)
+	if count < 69 {
+		t.Fatalf("expected at least the 69 ports checked by TestEveryRustFunctionHasAGoFunction; found %d", count)
 	}
 }
 

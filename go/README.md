@@ -2174,6 +2174,569 @@ fmt.Println(count, pairs)
 
 **Method:** Enumerates (e_i+s*e_j)*(e_k+t*e_l) with i<j, k<l and signs +1 then -1.
 
+### NewRatio
+
+**In plain words:** Makes a reduced fraction with bounded integer parts.
+
+**Call:** `func NewRatio(numerator, denominator *big.Int) (Ratio, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `numerator, denominator` | `*big.Int` | 1 | integers | Non-nil; denominator nonzero |
+
+**Result:** A Ratio and an error. Integer inputs are copied. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+r, err := algebras.NewRatio(big.NewInt(2), big.NewInt(4))
+fmt.Println(r, err)
+```
+
+```text
+1/2 <nil>
+```
+
+**Method:** Reduce by the greatest common divisor; check signed 128-bit bounds. Derived from the defining equations; read: none.
+
+### NewBigRatio
+
+**In plain words:** Makes a reduced fraction of any size.
+
+**Call:** `func NewBigRatio(numerator, denominator string) (BigRatio, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `numerator, denominator` | `string` | 1 | decimal integers | Denominator must be nonzero |
+
+**Result:** A BigRatio and an error. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+r, err := algebras.NewBigRatio("2", "4")
+fmt.Println(r, err)
+```
+
+```text
+1/2 <nil>
+```
+
+**Method:** Use standard-library math/big rational arithmetic. Derived from the defining equations; read: none.
+
+### BigRatioFromFloat64
+
+**In plain words:** Keeps the exact value of a floating number.
+
+**Call:** `func BigRatioFromFloat64(x float64) (BigRatio, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float64` | 1 | a dimensionless number | Finite |
+
+**Result:** A BigRatio and an error; every finite input bit is preserved. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+r, err := algebras.BigRatioFromFloat64(0.5)
+fmt.Println(r, err)
+```
+
+```text
+1/2 <nil>
+```
+
+**Method:** Decode the binary64 value as an exact fraction. Derived from the defining equations; read: none.
+
+### NewSurd
+
+**In plain words:** Makes an exact number with a square root.
+
+**Call:** `func NewSurd(d int32, a, b Ratio) (Surd, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d; a, b` | `int32; Ratio` | 1 | radicand and rational parts | d is square-free and is neither zero nor one |
+
+**Result:** A Surd equal to a+b*sqrt(d), and an error. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+s, err := algebras.NewSurd(2, h, h)
+fmt.Println(s, err)
+```
+
+```text
+1/2+1/2*sqrt(2) <nil>
+```
+
+**Method:** Validate the radicand and keep both rational parts. Derived from the defining equations; read: none.
+
+### MulExact
+
+**In plain words:** Multiplies two exact elements.
+
+**Call:** `func MulExact[T ExactScalar[T]](sig *Signature, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig; a, b; out` | `*Signature; []T; []T` | 1 | algebra, exact inputs and result storage | Inputs have sig.Dim() parts; out has at least that many |
+
+**Result:** Exact output parts and an error; NormExact returns one exact part. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(1)
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+a := []algebras.Ratio{h, h}
+out := make([]algebras.Ratio, 2)
+err := algebras.MulExact(sig, a, a, out)
+fmt.Println(out, err)
+```
+
+```text
+[0 1/2] <nil>
+```
+
+**Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
+
+### ConjExact
+
+**In plain words:** Changes the signs of imaginary parts.
+
+**Call:** `func ConjExact[T ExactScalar[T]](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig; a; out` | `*Signature; []T; []T` | 1 | algebra, exact inputs and result storage | Inputs have sig.Dim() parts; out has at least that many |
+
+**Result:** Exact output parts and an error; NormExact returns one exact part. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(1)
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+a := []algebras.Ratio{h, h}
+out := make([]algebras.Ratio, 2)
+err := algebras.ConjExact(sig, a, out)
+fmt.Println(out, err)
+```
+
+```text
+[1/2 -1/2] <nil>
+```
+
+**Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
+
+### NormExact
+
+**In plain words:** Measures the signed sum of squared parts.
+
+**Call:** `func NormExact[T ExactScalar[T]](sig *Signature, a []T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig; a; out` | `*Signature; []T; []T` | 1 | algebra, exact inputs and result storage | Inputs have sig.Dim() parts; out has at least that many |
+
+**Result:** Exact output parts and an error; NormExact returns one exact part. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(1)
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+a := []algebras.Ratio{h, h}
+value, err := algebras.NormExact(sig, a)
+fmt.Println(value, err)
+```
+
+```text
+1/2 <nil>
+```
+
+**Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
+
+### InverseExact
+
+**In plain words:** Finds an exact inverse.
+
+**Call:** `func InverseExact[T ExactScalar[T]](sig *Signature, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig; a; out` | `*Signature; []T; []T` | 1 | algebra, exact inputs and result storage | Inputs have sig.Dim() parts; out has at least that many |
+
+**Result:** Exact output parts and an error; NormExact returns one exact part. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(1)
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+a := []algebras.Ratio{h, h}
+out := make([]algebras.Ratio, 2)
+err := algebras.InverseExact(sig, a, out)
+fmt.Println(out, err)
+```
+
+```text
+[1 -1] <nil>
+```
+
+**Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
+
+### DivRightExact
+
+**In plain words:** Divides on the right with exact parts.
+
+**Call:** `func DivRightExact[T ExactScalar[T]](sig *Signature, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig; a, b; out` | `*Signature; []T; []T` | 1 | algebra, exact inputs and result storage | Inputs have sig.Dim() parts; out has at least that many |
+
+**Result:** Exact output parts and an error; NormExact returns one exact part. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(1)
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+a := []algebras.Ratio{h, h}
+out := make([]algebras.Ratio, 2)
+err := algebras.DivRightExact(sig, a, a, out)
+fmt.Println(out, err)
+```
+
+```text
+[1 0] <nil>
+```
+
+**Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
+
+### DivLeftExact
+
+**In plain words:** Divides on the left with exact parts.
+
+**Call:** `func DivLeftExact[T ExactScalar[T]](sig *Signature, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig; a, b; out` | `*Signature; []T; []T` | 1 | algebra, exact inputs and result storage | Inputs have sig.Dim() parts; out has at least that many |
+
+**Result:** Exact output parts and an error; NormExact returns one exact part. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(1)
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+a := []algebras.Ratio{h, h}
+out := make([]algebras.Ratio, 2)
+err := algebras.DivLeftExact(sig, a, a, out)
+fmt.Println(out, err)
+```
+
+```text
+[1 0] <nil>
+```
+
+**Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
+
+### AssociatorExact
+
+**In plain words:** Measures the difference between two groupings.
+
+**Call:** `func AssociatorExact[T ExactScalar[T]](sig *Signature, a, b, c, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig; a, b, c; out` | `*Signature; []T; []T` | 1 | algebra, exact inputs and result storage | Inputs have sig.Dim() parts; out has at least that many |
+
+**Result:** Exact output parts and an error; NormExact returns one exact part. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(1)
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+a := []algebras.Ratio{h, h}
+out := make([]algebras.Ratio, 2)
+err := algebras.AssociatorExact(sig, a, a, a, out)
+fmt.Println(out, err)
+```
+
+```text
+[0 0] <nil>
+```
+
+**Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
+
+### ZeroDivisorQuartic
+
+**In plain words:** Computes the quartic test of a sedenion.
+
+**Call:** `func ZeroDivisorQuartic(v []int64) (int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[]int64` | 1 | sedenion parts and optional result storage | 16 parts; floats finite; output large enough for the basis |
+
+**Result:** The test value, basis size, or coordinate-pair list, as shown. Float test codes: No=0, Yes=1, Unknown=2. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+v := make([]int64, 16)
+v[1], v[10] = 1, 1
+value, err := algebras.ZeroDivisorQuartic(v)
+fmt.Println(value, err)
+```
+
+```text
+0 <nil>
+```
+
+**Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
+### LeftDeterminant
+
+**In plain words:** Computes the determinant of left multiplication.
+
+**Call:** `func LeftDeterminant(v []int64) (int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[]int64` | 1 | sedenion parts and optional result storage | 16 parts; floats finite; output large enough for the basis |
+
+**Result:** The test value, basis size, or coordinate-pair list, as shown. Float test codes: No=0, Yes=1, Unknown=2. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+v := make([]int64, 16)
+v[1], v[10] = 1, 1
+value, err := algebras.LeftDeterminant(v)
+fmt.Println(value, err)
+```
+
+```text
+0 <nil>
+```
+
+**Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
+### IsZeroDivisor
+
+**In plain words:** Tests for a nonzero element that kills another nonzero element.
+
+**Call:** `func IsZeroDivisor(v []int64) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[]int64` | 1 | sedenion parts and optional result storage | 16 parts; floats finite; output large enough for the basis |
+
+**Result:** The test value, basis size, or coordinate-pair list, as shown. Float test codes: No=0, Yes=1, Unknown=2. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+v := make([]int64, 16)
+v[1], v[10] = 1, 1
+value, err := algebras.IsZeroDivisor(v)
+fmt.Println(value, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
+### IsZeroDivisorFloat
+
+**In plain words:** Tests with bounds that include rounding error.
+
+**Call:** `func IsZeroDivisorFloat[T float32 | float64](v []T) (ZeroDivisorTest, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[]float64` | 1 | sedenion parts and optional result storage | 16 parts; floats finite; output large enough for the basis |
+
+**Result:** The test value, basis size, or coordinate-pair list, as shown. Float test codes: No=0, Yes=1, Unknown=2. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+v := make([]float64, 16)
+v[1], v[10] = 1, 1
+value, err := algebras.IsZeroDivisorFloat(v)
+fmt.Println(value, err)
+```
+
+```text
+1 <nil>
+```
+
+**Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
+### Annihilator
+
+**In plain words:** Finds exact vectors whose right product with the input is zero.
+
+**Call:** `func Annihilator(v []int64, out [][16]int64) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v; out` | `[]int64; [][16]int64` | 1 | sedenion parts and optional result storage | 16 parts; floats finite; output large enough for the basis |
+
+**Result:** The test value, basis size, or coordinate-pair list, as shown. Float test codes: No=0, Yes=1, Unknown=2. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+v := make([]int64, 16)
+v[1], v[10] = 1, 1
+out := make([][16]int64, 4)
+value, err := algebras.Annihilator(v, out)
+fmt.Println(value, err)
+```
+
+```text
+4 <nil>
+```
+
+**Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
+### AnnihilatorFloat
+
+**In plain words:** Finds an orthonormal numerical right-kernel basis.
+
+**Call:** `func AnnihilatorFloat[T float32 | float64](v []T, out [][16]T) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v; out` | `[]float64; [][16]float64` | 1 | sedenion parts and optional result storage | 16 parts; floats finite; output large enough for the basis |
+
+**Result:** The test value, basis size, or coordinate-pair list, as shown. Float test codes: No=0, Yes=1, Unknown=2. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+v := make([]float64, 16)
+v[1], v[10] = 1, 1
+out := make([][16]float64, 4)
+value, err := algebras.AnnihilatorFloat(v, out)
+fmt.Println(value, err)
+```
+
+```text
+4 <nil>
+```
+
+**Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
+### ZeroDivisorPlanes
+
+**In plain words:** Lists the 42 coordinate planes with two-term zero divisors.
+
+**Call:** `func ZeroDivisorPlanes() [42][2]uint8`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `none` | `none` | 1 | no arguments | none |
+
+**Result:** The test value, basis size, or coordinate-pair list, as shown. Float test codes: No=0, Yes=1, Unknown=2. All examples use dimensionless parts; products multiply units, norms square units, inverses reciprocate units.
+
+**Errors:** `ErrInvalidInput` for bad arguments or short result storage; `ErrNoValue` for bounded overflow or division by zero. ZeroDivisorPlanes cannot fail.
+
+**Example:**
+
+```go
+fmt.Println(len(algebras.ZeroDivisorPlanes()))
+```
+
+```text
+42
+```
+
+**Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
 ## Errors
 
 A function that can fail returns an `error` as its last result.

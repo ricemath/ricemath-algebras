@@ -17,3 +17,10 @@ First Go release.
 - Properties: `IsAlternative`, `IsAssociative`, `IsCommutative`, `IsComposition`, `IsFlexible`.
 - Split-complex and split-quaternion functions, for example `SplitPolar` and `SplitQuaternionKind`.
 - The types `Signature`, `Scalar`, `FloatArithmetic`, `InvalidInputError` and `NoValueError`.
+
+Exact coefficient and sedenion additions: bounded Ratio and quadratic Surd arithmetic,
+arbitrary BigRatio values through math/big, seven exact element operations, and all seven
+sedenion zero-divisor operations. The generated coefficient, big-fraction and sedenion
+fixtures replay in Go. Rust coverage now checks every new module and names deferred ports.
+Expressions, interval bounds, uncertainty propagation, rotations, octonion table conventions
+and fast products remain whole-module continuations under this packet's size limits.
