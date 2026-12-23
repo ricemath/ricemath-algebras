@@ -50,6 +50,8 @@ fn associator(sig: &Signature, i: usize, j: usize, k: usize) -> i32 {
         - i32::from(sign(sig, j, k)) * i32::from(sign(sig, i, j ^ k))
 }
 
+/// Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
+///
 /// Whether `x y = y x` for all elements of the algebra of `sig`.
 ///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
@@ -72,6 +74,10 @@ fn associator(sig: &Signature, i: usize, j: usize, k: usize) -> i32 {
 ///
 /// - [`is_associative`]: whether products may be regrouped.
 /// - [`commutator`](crate::commutator): measures noncommutativity for particular elements.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [commutative property](https://en.wikipedia.org/wiki/Commutative_property).
 #[must_use]
 pub fn is_commutative(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -84,6 +90,8 @@ pub fn is_commutative(sig: &Signature) -> bool {
     true
 }
 
+/// Tells you if the grouping of a product never matters in this algebra. The quaternions pass; the octonions do not.
+///
 /// Whether `(x y) z = x (y z)` for all elements of the algebra of `sig`.
 ///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
@@ -106,6 +114,10 @@ pub fn is_commutative(sig: &Signature) -> bool {
 ///
 /// - [`is_alternative`]: weaker identities with repeated factors.
 /// - [`associator`](crate::associator): measures regrouping failure for a particular triple.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [associative property](https://en.wikipedia.org/wiki/Associative_property).
 #[must_use]
 pub fn is_associative(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -120,6 +132,8 @@ pub fn is_associative(sig: &Signature) -> bool {
     true
 }
 
+/// Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not.
+///
 /// Whether `(x x) y = x (x y)` and `y (x x) = (y x) x` for all elements of `sig`.
 ///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
@@ -142,6 +156,10 @@ pub fn is_associative(sig: &Signature) -> bool {
 ///
 /// - [`is_associative`]: stronger identity for all triples.
 /// - [`is_flexible`]: checks only the repeated outer-factor identity.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [alternative algebra](https://en.wikipedia.org/wiki/Alternative_algebra).
 #[must_use]
 pub fn is_alternative(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -158,6 +176,8 @@ pub fn is_alternative(sig: &Signature) -> bool {
     true
 }
 
+/// Tells you if `(a*b)*a` equals `a*(b*a)` in this algebra.
+///
 /// Whether `(x y) x = x (y x)` for all elements of the algebra of `sig`.
 ///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
@@ -179,6 +199,10 @@ pub fn is_alternative(sig: &Signature) -> bool {
 ///
 /// - [`is_alternative`]: stronger repeated-factor identities.
 /// - [`is_associative`]: unrestricted regrouping.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [flexible algebra](https://en.wikipedia.org/wiki/Flexible_algebra).
 #[must_use]
 pub fn is_flexible(sig: &Signature) -> bool {
     for i in 0..sig.dim() {
@@ -193,6 +217,8 @@ pub fn is_flexible(sig: &Signature) -> bool {
     true
 }
 
+/// Tells you if the size of a product always equals the product of the sizes in this algebra. You need it to know if the algebra keeps sizes under products.
+///
 /// Whether `N(x y) = N(x) N(y)` for all elements of the algebra of `sig`.
 ///
 /// **Precision:** Exact basis-sign arithmetic; no floating-point approximation or promotion. **Range:** every validated signature (0–6 levels). Citation: definition above; read: none; locator: missing.
@@ -215,6 +241,10 @@ pub fn is_flexible(sig: &Signature) -> bool {
 ///
 /// - [`norm`](crate::norm): evaluates the quadratic norm of one element.
 /// - [`is_alternative`]: checks product identities instead of the norm identity.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [composition algebra](https://en.wikipedia.org/wiki/Composition_algebra).
 #[must_use]
 pub fn is_composition(sig: &Signature) -> bool {
     let n = sig.dim();

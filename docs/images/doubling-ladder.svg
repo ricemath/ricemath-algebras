@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 270" width="800" height="270" font-family="sans-serif">
+<title>Each doubling gives up one rule of school arithmetic</title>
+<desc>Five boxes in a row: real numbers, complex numbers, quaternions, octonions and sedenions, with 1, 2, 4, 8 and 16 parts. An arrow between neighbours is one doubling. Under each box are the rules that hold. Complex numbers keep commutative and associative. Quaternions lose commutative. Octonions lose associative but stay alternative and keep the size rule. Sedenions lose alternative and the size rule; only the flexible rule is left of the ones the library tests.</desc>
+<rect x="10" y="30" width="136" height="64" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="78.0" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="currentColor">Real</text>
+<text x="78.0" y="80" text-anchor="middle" font-size="14" fill="currentColor">1 part</text>
+<text x="78" y="130" text-anchor="middle" font-size="14" fill="currentColor">commutative</text>
+<text x="78" y="154" text-anchor="middle" font-size="14" fill="currentColor">associative</text>
+<path d="M148 62 L166 62" stroke="currentColor" stroke-width="2" fill="none"/><path d="M166 62 l-7 -5 m7 5 l-7 5" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="168" y="30" width="136" height="64" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="236.0" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="currentColor">Complex</text>
+<text x="236.0" y="80" text-anchor="middle" font-size="14" fill="currentColor">2 parts</text>
+<text x="236" y="130" text-anchor="middle" font-size="14" fill="currentColor">commutative</text>
+<text x="236" y="154" text-anchor="middle" font-size="14" fill="currentColor">associative</text>
+<path d="M306 62 L324 62" stroke="currentColor" stroke-width="2" fill="none"/><path d="M324 62 l-7 -5 m7 5 l-7 5" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="326" y="30" width="136" height="64" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="394.0" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="currentColor">Quaternion</text>
+<text x="394.0" y="80" text-anchor="middle" font-size="14" fill="currentColor">4 parts</text>
+<text x="394" y="130" text-anchor="middle" font-size="14" fill="currentColor">NOT commutative</text>
+<text x="394" y="154" text-anchor="middle" font-size="14" fill="currentColor">associative</text>
+<path d="M464 62 L482 62" stroke="currentColor" stroke-width="2" fill="none"/><path d="M482 62 l-7 -5 m7 5 l-7 5" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="484" y="30" width="136" height="64" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="552.0" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="currentColor">Octonion</text>
+<text x="552.0" y="80" text-anchor="middle" font-size="14" fill="currentColor">8 parts</text>
+<text x="552" y="130" text-anchor="middle" font-size="14" fill="currentColor">NOT associative</text>
+<text x="552" y="154" text-anchor="middle" font-size="14" fill="currentColor">alternative, composition</text>
+<path d="M622 62 L640 62" stroke="currentColor" stroke-width="2" fill="none"/><path d="M640 62 l-7 -5 m7 5 l-7 5" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="642" y="30" width="136" height="64" rx="8" fill="#6f8fc0" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="710.0" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="currentColor">Sedenion</text>
+<text x="710.0" y="80" text-anchor="middle" font-size="14" fill="currentColor">16 parts</text>
+<text x="710" y="130" text-anchor="middle" font-size="14" fill="currentColor">NOT alternative</text>
+<text x="710" y="154" text-anchor="middle" font-size="14" fill="currentColor">only flexible is left</text>
+<text x="400" y="215" text-anchor="middle" font-size="14" fill="currentColor">Each arrow is one doubling (the Cayley-Dickson construction).</text>
+<text x="400" y="240" text-anchor="middle" font-size="14" fill="currentColor">Every algebra in the family is flexible: (a*b)*a = a*(b*a).</text>
+</svg>
