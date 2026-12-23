@@ -4,3 +4,4 @@ I will preserve acceptance criteria, run focused checks, and run tools/gate.sh b
 Restored the protected prerequisite tests and moved Maven regressions into java/; running the unchanged tests exposes the isolated-checkout failure before fixing gate placement.
 The restored tests reproduced three missing-workflow failures. Moved Maven validation after the first real Cargo checks so minimal prerequisite fixtures stay valid; Maven-specific tests run separately with an empty tool PATH.
 Focused validation passes: all 74 unchanged prerequisite tests and six Maven regression tests. The protected test file matches base exactly; the full gate has passed workflow and Rust lint checks and is continuing.
+Java checks pass: jar replay has 7840 checks with no failures; unsupported-platform errors pass two checks; POM validation passes. The full gate is now running Rust tests.
