@@ -8,6 +8,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 - C library: 55 numeric and property functions, three utilities and a checked example. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
 - Plain-language pages for the library and for every function. See [docs/pages/functions.md](docs/pages/functions.md).
 
+- Rust: the module `expression` holds expressions that keep their brackets (`Step`, `evaluate`, the bracketings of n factors, `parse_expression` and `write_expression`). The table [docs/expressions-for-hand-check.tsv](docs/expressions-for-hand-check.tsv) has 30 octonion expressions to check by hand.
+
 ## JavaScript 0.1.1 (2026-12-12)
 
 - First release of the npm package `@ricemath/algebras`, a WebAssembly build for JavaScript and TypeScript.
