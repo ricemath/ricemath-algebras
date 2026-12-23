@@ -11,3 +11,4 @@ The gate reached Go lint and failed because Staticcheck's default cache is read-
 The cache-adjusted gate has passed the focused Maven checks again and is progressing through Rust replay tests using the existing build artifacts.
 The writable cache resolved Staticcheck: Go lint reports zero issues. The full gate has moved on to Go race tests and the remaining bindings.
 Go race tests and benchmark checks pass; the gate is checking Go cross builds before proceeding to the other bindings.
+Ada checks completed with all available proof checks proved; the existing optional-tool skips remain. The gate is now running Perl checks and tests.
