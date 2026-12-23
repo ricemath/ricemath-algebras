@@ -8,7 +8,24 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>RiceMath.Algebras</AssemblyName>
     <RootNamespace>RiceMath.Algebras</RootNamespace>
-    <Description>The algebras of the RiceMath library, called through the C library ricemath_algebras_capi.</Description>
+    <Description>Cayley-Dickson algebras: quaternions, octonions, sedenions, split and dual numbers. The package carries the C library for each platform.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>RiceMath.Algebras</PackageId>
+    <Version>0.1.2</Version>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-algebras</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>algebra;quaternion;octonion;sedenion;dual-numbers</PackageTags>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <!-- One file per platform from the folder in NativeDir; the gate and nuget.yml fill it. -->
+    <None Include="$(NativeDir)/**/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 
 </Project>
