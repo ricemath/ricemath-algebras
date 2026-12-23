@@ -10,8 +10,17 @@ F# and Visual Basic programs use the same assembly.
 
 ## Install
 
-Reference the assembly `RiceMath.Algebras.dll` from your project. The assembly calls the C library
-`ricemath_algebras_capi`, so the library must be on the machine. The loader looks in this order:
+```sh
+dotnet add package RiceMath.Algebras
+```
+
+The package carries the C library `ricemath_algebras_capi`, so no library must be installed.
+It has the library in `runtimes/<platform>/native/` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The platform `win-arm64` is not built yet, so the package has no library for it.
+On that platform, build the C library from the source and set `RICEMATH_ALGEBRAS_LIB`.
+
+The loader looks in this order:
 
 1. The file named by the environment variable `RICEMATH_ALGEBRAS_LIB`.
 2. The library that comes with the package, in `runtimes/<platform>/native/` next to your program.
