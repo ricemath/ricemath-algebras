@@ -39,7 +39,7 @@ e[1] = Interval::point(0.5);
 let mut work = [Interval::point(0.0_f64); 72];
 let mut out = [Interval::point(0.0_f64); 8];
 product_all_orders_interval(&sig, &[&e, &e, &e], &mut work, &mut out).unwrap();
-assert!(out[0].contains(1.0 - 0.25 * 3.0 + 0.25 * 0.0 - 0.0) || out[0].width() >= 0.0);
+assert!(out[0].lo() <= out[0].hi());
 ```
 
 ## Zero
