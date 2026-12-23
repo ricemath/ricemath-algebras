@@ -60,6 +60,7 @@ pub mod division;
 pub mod dual;
 pub mod exact;
 pub mod exp_log;
+pub mod interval;
 pub mod matrix;
 pub mod properties;
 pub mod split_complex;
