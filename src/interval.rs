@@ -142,6 +142,22 @@ fn lower_upper<T: Float>(c: [(T, T); 4]) -> (T, T) {
 impl<T: Float> Interval<T> {
     /// The interval `[lo, hi]`.
     ///
+    /// # Usage
+    ///
+    /// Build an interval from two finite ends with `lo <= hi`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_algebras::interval::Interval;
+    /// let x = Interval::new(1.0f64, 2.0).unwrap();
+    /// assert_eq!(x.hi(), 2.0);
+    /// assert!(Interval::new(2.0f64, 1.0).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Interval::point`].
+    ///
     /// # Errors
     /// [`Error::InvalidInput`] when an end is not finite or `lo > hi`.
     pub fn new(lo: T, hi: T) -> Result<Self, Error> {
@@ -155,30 +171,103 @@ impl<T: Float> Interval<T> {
     }
 
     /// The interval `[x, x]`; `x` must be finite for a meaningful value.
+    ///
+    /// # Usage
+    ///
+    /// Lift an exact number to an interval of width 0.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_algebras::interval::Interval;
+    /// let x = Interval::point(3.0f64);
+    /// assert_eq!(x.lo(), x.hi());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Interval::new`].
     #[must_use]
     pub fn point(x: T) -> Self {
         Self { lo: x, hi: x }
     }
 
     /// The lower end.
+    ///
+    /// # Usage
+    ///
+    /// Read the lower end of the interval.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_algebras::interval::Interval;
+    /// assert_eq!(Interval::new(1.0f64, 2.0).unwrap().lo(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Interval::hi`].
     #[must_use]
     pub fn lo(&self) -> T {
         self.lo
     }
 
     /// The upper end.
+    ///
+    /// # Usage
+    ///
+    /// Read the upper end of the interval.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_algebras::interval::Interval;
+    /// assert_eq!(Interval::new(1.0f64, 2.0).unwrap().hi(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Interval::lo`].
     #[must_use]
     pub fn hi(&self) -> T {
         self.hi
     }
 
     /// `hi - lo` (rounded to nearest; for information, not a bound).
+    ///
+    /// # Usage
+    ///
+    /// Read the size of the interval, for display only.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_algebras::interval::Interval;
+    /// assert_eq!(Interval::new(1.0f64, 3.0).unwrap().width(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Interval::contains`].
     #[must_use]
     pub fn width(&self) -> T {
         self.hi - self.lo
     }
 
     /// True when `lo <= x <= hi`.
+    ///
+    /// # Usage
+    ///
+    /// Test whether a number is inside the interval.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_algebras::interval::Interval;
+    /// let x = Interval::new(1.0f64, 2.0).unwrap();
+    /// assert!(x.contains(1.5));
+    /// assert!(!x.contains(2.5));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Interval::width`].
     #[must_use]
     pub fn contains(&self, x: T) -> bool {
         self.lo <= x && x <= self.hi
