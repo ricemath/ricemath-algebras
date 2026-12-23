@@ -9,7 +9,9 @@ NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 
 def main() -> None:
     """Check the pom and print ``pom.xml ok``."""
-    root = ET.ElementTree(file="java/pom.xml").getroot()
+    parsed = ET.ElementTree(file="java/pom.xml").getroot()
+    assert parsed is not None, "pom.xml: no root element"
+    root: ET.Element = parsed
 
     def get(tag: str) -> str:
         return (root.findtext("m:" + tag, namespaces=NS) or "").strip()
