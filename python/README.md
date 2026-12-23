@@ -2661,7 +2661,11 @@ Output:
 ```python
 import pyrmathalgebras as algebra
 
-print(algebra.octonion_mul([0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+print(
+    algebra.octonion_mul(
+        [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    )
+)
 ```
 
 Output:
@@ -2698,7 +2702,11 @@ Output:
 ```python
 import pyrmathalgebras as algebra
 
-print(algebra.split_octonion_mul([0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+print(
+    algebra.split_octonion_mul(
+        [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    )
+)
 ```
 
 Output:
