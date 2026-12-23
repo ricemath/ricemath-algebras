@@ -17,6 +17,11 @@ is
    is (X >= Min and then X <= Max);
 
    procedure Build
+     (N, D : Big_Integer; Value : out Ratio; Error : out Errors.Error);
+
+   procedure Raise_On (E : Errors.Error);
+
+   procedure Build
      (N, D  : Big_Integer;
       Value : out Ratio;
       Error : out Errors.Error)
