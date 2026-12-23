@@ -195,6 +195,40 @@ Invalid signatures, lengths, indices and nonfinite inputs are rejected; domain
 and checked arithmetic failures raise `NoValueError`. Outputs are copied back
 only on success.
 
+## Exact values and bounds
+
+These functions use `fractions.Fraction` for exact values and `(lo, hi)` float pairs for
+intervals. They are named imports (`from pyrmathalgebras import exact_mul`) and are not in
+`__all__`. A C failure raises the same errors as the functions above. Each function calls the
+C function of the same name with the prefix `rm_algebras_`; the unit of a result is in the
+last column. The `_u` functions (uncertainty) and the zero-divisor and rotation functions are
+not in this package yet: see "Missing" below.
+
+| Function | Inputs | Result | Unit |
+| --- | --- | --- | --- |
+| `ratio_new(numerator, denominator)` | two `int` of at most 128 bits | `Fraction` in lowest terms | ratio of the units |
+| `ratio_inverse(x)` | `Fraction` or `int`; zero raises `NoValueError` | exact `1/x` | inverse of the unit of `x` |
+| `exact_mul(sig, a, b)` | `sig`, two sequences of `2**len(sig)` fractions | list of fractions | product of the units |
+| `exact_conj(sig, a)` | `sig`, one sequence of fractions | list of fractions | unit of `a` |
+| `exact_norm(sig, a)` | `sig`, one sequence of fractions | `Fraction` | square of the unit of `a` |
+| `big_ratio_normalize(x)` | text `"p/q"` or `"p"`, any size | `Fraction` | unit of `x` |
+| `big_ratio_quotient(x, y)` | two texts; `y = 0` raises `NoValueError` | `Fraction` `x/y` | ratio of the units |
+| `interval_mul(sig, a, b)` | `sig`, two sequences of `(lo, hi)` | list of `(lo, hi)` holding every product | product of the units |
+| `interval_inverse(sig, a)` | `sig`, one sequence of `(lo, hi)` | list of `(lo, hi)` | inverse of the unit of `a` |
+| `interval_norm(sig, a)` | `sig`, one sequence of `(lo, hi)` | `(lo, hi)` | square of the unit of `a` |
+| `quaternion_mul(a, b)` | two sequences of 4 floats | tuple of 4 floats | product of the units |
+| `octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
+| `split_octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
+
+Example (exact inverse): `exact_mul([-1, -1], q, [c / exact_norm([-1, -1], q) for c in
+exact_conj([-1, -1], q)])` equals `[1, 0, 0, 0]` for every non-zero quaternion `q`.
+Example (bound): `interval_mul([-1, -1], a, b)` holds the product of every pair of elements of
+`a` and `b`, so the exact `exact_mul` of any point inside lies in it.
+
+Missing (not in this release): expression functions, `_u` functions with `std_dev`, octonion
+tables, sedenion zero divisors and rotations, and the JavaScript counterparts of this section.
+The tests are in `python/tests/test_exact.py`.
+
 ## Threads
 
 The C library stores no state. Each Python call creates its own native buffers

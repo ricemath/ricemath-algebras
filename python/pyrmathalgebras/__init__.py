@@ -28,4 +28,3 @@ for _name, _parameters in (_functions.FUNCTIONS | _functions.PART2).items():
         globals()[_name] = getattr(_compiled, _name)
 for _name in _exact.NAMES:
     globals()[_name] = getattr(_exact, _name)
-__all__ += _exact.NAMES
