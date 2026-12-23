@@ -3,3 +3,4 @@ Added # Usage, # Examples (doctests), # See also to all 14 pub fns in src/interv
 check_fn_docs.py passes; full gate run in progress.
 - 2026-12-23T04:13:10Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: docs/worker-notes/demand-fbc13facefd34ee3bb3e215fc33b3fa3.md, src/interval.rs.
 - 2026-12-23T04:14:11Z launcher: no commit for 60 s; 789 s elapsed. Files changed so far: docs/worker-notes/demand-fbc13facefd34ee3bb3e215fc33b3fa3.md, src/interval.rs.
+- 2026-12-23T04:15:11Z launcher: no commit for 60 s; 850 s elapsed. Files changed so far: docs/worker-notes/demand-fbc13facefd34ee3bb3e215fc33b3fa3.md, src/interval.rs.
