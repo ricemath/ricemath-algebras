@@ -167,6 +167,22 @@ fn store_cov<T: Float>(c: &[f64], r: usize, cov: &mut [T]) -> Result<(), Error> 
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `cov` or `out` for a wrong length.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::uncertainty::std_devs;
+/// let mut out = [0.0_f64];
+/// std_devs(&[4.0_f64], 1, &mut out).unwrap();
+/// assert_eq!(out[0], 2.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn std_devs<T: Float>(cov: &[T], n: usize, out: &mut [T]) -> Result<(), Error> {
     if cov.len() < n * n {
         return Err(invalid("cov", "must hold n * n values"));
@@ -214,6 +230,25 @@ fn inverse_jacobian(sig: &Signature, a: &[f64], j: &mut [f64]) -> Result<(), Err
 /// # Errors
 /// [`Error::InvalidInput`] naming `a`, `b`, `out`, `std_dev` or `cov`; [`Error::NoValue`] as
 /// [`cd::mul`].
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let z = Uncertainty::StdDev(&[0.0_f64]);
+/// let mut out = [0.0_f64];
+/// let mut cov = [1.0_f64];
+/// mul_u(&sig, &[2.0], &z, &[3.0], &z, &mut out, &mut cov).unwrap();
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn mul_u<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -242,6 +277,26 @@ pub fn mul_u<T: Float>(
 ///
 /// # Errors
 /// As [`cd::norm`], and `std_dev` or `cov` for a bad uncertainty or a short `cov`.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let z = Uncertainty::StdDev(&[0.0_f64]);
+/// let mut out = [0.0_f64];
+/// let mut cov = [1.0_f64];
+/// let n = norm_u(&sig, &[3.0], &z, &mut cov).unwrap();
+/// assert_eq!(n, 9.0);
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn norm_u<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -266,6 +321,25 @@ pub fn norm_u<T: Float>(
 ///
 /// # Errors
 /// As [`division::inverse`], and `std_dev` or `cov`.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let z = Uncertainty::StdDev(&[0.0_f64]);
+/// let mut out = [0.0_f64];
+/// let mut cov = [1.0_f64];
+/// inverse_u(&sig, &[2.0], &z, &mut out, &mut cov).unwrap();
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn inverse_u<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -334,6 +408,25 @@ fn quotient_u<T: Float>(
 ///
 /// # Errors
 /// As [`division::div_right`], and `std_dev` or `cov`.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let z = Uncertainty::StdDev(&[0.0_f64]);
+/// let mut out = [0.0_f64];
+/// let mut cov = [1.0_f64];
+/// div_right_u(&sig, &[6.0], &z, &[2.0], &z, &mut out, &mut cov).unwrap();
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn div_right_u<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -350,6 +443,25 @@ pub fn div_right_u<T: Float>(
 ///
 /// # Errors
 /// As [`division::div_left`], and `std_dev` or `cov`.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let z = Uncertainty::StdDev(&[0.0_f64]);
+/// let mut out = [0.0_f64];
+/// let mut cov = [1.0_f64];
+/// div_left_u(&sig, &[6.0], &z, &[2.0], &z, &mut out, &mut cov).unwrap();
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn div_left_u<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -426,6 +538,25 @@ fn elementary_u<T: Float>(
 ///
 /// # Errors
 /// As [`exp_log::exp`], and `std_dev` or `cov`.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let z = Uncertainty::StdDev(&[0.0_f64]);
+/// let mut out = [0.0_f64];
+/// let mut cov = [1.0_f64];
+/// exp_u(&sig, &[1.0], &z, &mut out, &mut cov).unwrap();
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn exp_u<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -440,6 +571,25 @@ pub fn exp_u<T: Float>(
 ///
 /// # Errors
 /// As [`exp_log::ln`], and `std_dev` or `cov`.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let z = Uncertainty::StdDev(&[0.0_f64]);
+/// let mut out = [0.0_f64];
+/// let mut cov = [1.0_f64];
+/// ln_u(&sig, &[2.0], &z, &mut out, &mut cov).unwrap();
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn ln_u<T: Float>(
     sig: &Signature,
     a: &[T],
@@ -455,6 +605,21 @@ pub fn ln_u<T: Float>(
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `steps` for a bad expression.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, expression::Step, uncertainty::evaluate_u_work_len};
+/// let steps = [Step::Input(0), Step::Input(0), Step::Mul];
+/// assert!(evaluate_u_work_len(&Signature::REAL, &steps, 1).unwrap() > 0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn evaluate_u_work_len(
     sig: &Signature,
     steps: &[Step],
@@ -486,6 +651,27 @@ fn apply_in_place(m: &[f64], n: usize, j: &mut [f64], width: usize) -> Result<()
 ///
 /// # Errors
 /// As [`evaluate`], and `std_dev`, `cov` or `work` for bad or short arguments.
+///
+/// # Usage
+///
+/// Pass the signature, the inputs and their [`Uncertainty`] values; the covariance is written to `cov`.
+///
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Signature, expression::Step, uncertainty::*};
+/// let sig = Signature::REAL;
+/// let steps = [Step::Input(0), Step::Input(0), Step::Mul];
+/// let mut work = vec![0.0_f64; evaluate_u_work_len(&sig, &steps, 1).unwrap()];
+/// let (mut stack, mut out, mut cov) = ([0.0_f64; 8], [0.0_f64], [1.0_f64]);
+/// let x = [2.0_f64];
+/// evaluate_u(&sig, &steps, &[&x], &[Uncertainty::StdDev(&[0.0])], &mut stack, &mut work, &mut out, &mut cov).unwrap();
+/// assert_eq!(out[0], 4.0);
+/// assert_eq!(cov[0], 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn evaluate_u<T: Float + Evaluate>(
     sig: &Signature,
     steps: &[Step],
