@@ -23,8 +23,10 @@ function runGate(options = {}) {
     const workflows = join(temp, '.github/workflows');
     mkdirSync(bin);
     mkdirSync(join(temp, 'tools'));
+    mkdirSync(workflows, { recursive: true });
+    writeFileSync(join(workflows, 'maven.yml'), options.mavenWorkflow ??
+      readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8'));
     if (options.workflow !== undefined) {
-      mkdirSync(workflows, { recursive: true });
       writeFileSync(join(workflows, 'ci.yml'), options.workflow);
     }
     copyFileSync(join(root, 'tools/gate.sh'), join(temp, 'tools/gate.sh'));
