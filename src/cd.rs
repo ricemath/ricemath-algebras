@@ -143,13 +143,16 @@ pub const fn basis_sign(gammas: &[i8], i: usize, j: usize) -> i8 {
         let mask = (1_usize << k) - 1;
         x &= mask;
         y &= mask;
-        let yz = usize::from(y != 0);
-        neg ^= xh & yz;
+        if y != 0 {
+            neg ^= xh;
+        }
         if xh & yh == 1 {
             if *g == 0 {
                 return 0;
             }
-            neg ^= usize::from(*g < 0);
+            if *g < 0 {
+                neg ^= 1;
+            }
         }
         if yh == 1 {
             let t = x;
