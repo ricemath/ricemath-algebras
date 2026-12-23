@@ -15,3 +15,5 @@ Workspace tests are running after clean lint checks; also verifying the rotation
 The no-default-features rotation suite passed all eleven tests in 3.27 seconds; the main gate continues through existing workspace tests.
 The gate found a README footer-order regression from the new guide link; moved the link above the required closing marker.
 The README regression test now passes; the full gate is running again. Rotation code and its focused tests remain unchanged.
+The page checker requires the complete footer to be contiguous; placed the rotation guide link in the Help body and preserved that footer.
+Both page validation and the seven README tests now pass; the full gate is rerunning with the final documentation placement.
