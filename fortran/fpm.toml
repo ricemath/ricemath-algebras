@@ -8,6 +8,7 @@ description = "Cayley-Dickson algebras, dual and split numbers: Fortran module o
 
 [library]
 source-dir = "src"
+include-dir = ["../capi/include"]
 
 # The C library of capi/. Give its folder with: fpm --link-flag "-L<folder>"
 [build]

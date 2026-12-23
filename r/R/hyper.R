@@ -1,0 +1,122 @@
+# Copyright (c) 2026 Kevin J. Rice
+# Exact fractions, big fractions, interval bounds, fast products, rotations with uncertainty and
+# octonion tables. Every function calls the C library; the C library checks the values.
+# A fraction is text "n/d" (or "n"). An interval list is a matrix with two columns (lo, hi), or a
+# vector lo1, hi1, lo2, hi2, ... . The optional argument std_dev is a list of the covariances of the
+# inputs (each one a 3 by 3 or n by n matrix, or its values row by row); with it the call answers
+# list(value, covariance); the covariance has the unit of the input squared.
+
+.text <- function(x) {
+  if (!is.character(x)) {
+    stop("ricemathalgebras: invalid_input: fractions must be a character vector")
+  }
+  x
+}
+
+.int <- function(x) as.integer(x)
+
+.intervals <- function(x) {
+  if (is.matrix(x)) {
+    if (ncol(x) != 2L) {
+      stop("ricemathalgebras: invalid_input: an interval matrix has two columns")
+    }
+    x <- as.vector(t(x))
+  }
+  .num(x)
+}
+
+.interval_matrix <- function(v) matrix(v, ncol = 2L, byrow = TRUE)
+
+.cov <- function(c, n) {
+  if (is.matrix(c)) {
+    c <- as.vector(t(c))
+  }
+  c <- .num(c)
+  if (length(c) != n * n) {
+    stop("ricemathalgebras: invalid_input: std_dev: each covariance needs n*n values")
+  }
+  c
+}
+
+.std_pair <- function(std_dev) {
+  if (!is.list(std_dev) || length(std_dev) != 2L) {
+    stop("ricemathalgebras: invalid_input: std_dev: a list of two covariances is needed")
+  }
+  std_dev
+}
+
+.named <- function(r) {
+  n <- as.integer(round(sqrt(length(r[[2]]))))
+  list(value = r[[1]], covariance = matrix(r[[2]], nrow = n, ncol = n, byrow = TRUE))
+}
+
+rm_ratio_new <- function(x) .Call(rm_r_ratio, 0L, .text(x))
+rm_ratio_inverse <- function(x) .Call(rm_r_ratio, 1L, .text(x))
+
+rm_exact_mul <- function(sig, a, b) .Call(rm_r_exact, 0L, .sig(sig), .text(a), .text(b))
+rm_exact_conj <- function(sig, a) .Call(rm_r_exact, 1L, .sig(sig), .text(a), NULL)
+rm_exact_norm <- function(sig, a) .Call(rm_r_exact, 2L, .sig(sig), .text(a), NULL)
+
+rm_big_ratio_normalize <- function(x) .Call(rm_r_big, 0L, .text(x), NULL)
+rm_big_ratio_quotient <- function(x, y) .Call(rm_r_big, 1L, .text(x), .text(y))
+
+rm_interval_mul <- function(sig, a, b) {
+  .interval_matrix(.Call(rm_r_interval, 0L, .sig(sig), .intervals(a), .intervals(b)))
+}
+rm_interval_inverse <- function(sig, a) {
+  .interval_matrix(.Call(rm_r_interval, 1L, .sig(sig), .intervals(a), NULL))
+}
+rm_interval_norm <- function(sig, a) {
+  .interval_matrix(.Call(rm_r_interval, 2L, .sig(sig), .intervals(a), NULL))
+}
+
+rm_quaternion_mul <- function(a, b) .Call(rm_r_fast_mul, 0L, .num(a), .num(b))
+rm_octonion_mul <- function(a, b) .Call(rm_r_fast_mul, 1L, .num(a), .num(b))
+rm_split_octonion_mul <- function(a, b) .Call(rm_r_fast_mul, 2L, .num(a), .num(b))
+
+rm_octonion_table_product <- function(table, i, j) {
+  .Call(rm_r_octonion_table, .num(table), .num(c(i, j)))
+}
+
+rm_from_axis_angle <- function(axis, angle) {
+  .Call(rm_r_rotation, 2L, .num(axis), NULL, .num(angle))
+}
+rm_rotation_to_matrix <- function(q) {
+  matrix(.Call(rm_r_rotation, 1L, .num(q), NULL, NULL), nrow = 3L, byrow = TRUE)
+}
+rm_angle_between <- function(a, b) .Call(rm_r_rotation, 3L, .num(a), .num(b), NULL)
+rm_slerp <- function(a, b, t) .Call(rm_r_rotation, 4L, .num(a), .num(b), .num(t))
+
+rm_rotate <- function(q, v, std_dev = NULL) {
+  if (is.null(std_dev)) {
+    return(.Call(rm_r_rotation, 0L, .num(q), .num(v), NULL))
+  }
+  s <- .std_pair(std_dev)
+  .named(.Call(rm_r_rotation_u, 0L, .num(q), .cov(s[[1]], 3L), .num(v), .cov(s[[2]], 3L)))
+}
+
+rm_compose <- function(a, b, std_dev = NULL) {
+  if (is.null(std_dev)) {
+    return(rm_quaternion_mul(a, b))
+  }
+  s <- .std_pair(std_dev)
+  .named(.Call(rm_r_rotation_u, 1L, .num(a), .cov(s[[1]], 3L), .num(b), .cov(s[[2]], 3L)))
+}
+
+rm_inverse_rotation <- function(q, std_dev = NULL) {
+  if (is.null(std_dev)) {
+    zero <- numeric(9)
+    return(.Call(rm_r_rotation_u, 2L, .num(q), zero, NULL, NULL)[[1]])
+  }
+  .named(.Call(rm_r_rotation_u, 2L, .num(q), .cov(std_dev, 3L), NULL, NULL))
+}
+
+rm_mul_std_dev <- function(sig, a, b, std_dev = NULL) {
+  a <- .num(a)
+  n <- length(a)
+  if (is.null(std_dev)) {
+    return(rm_mul(sig, a, b))
+  }
+  s <- .std_pair(std_dev)
+  .named(.Call(rm_r_mul_u, .sig(sig), a, .cov(s[[1]], n), .num(b), .cov(s[[2]], n)))
+}

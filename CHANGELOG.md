@@ -5,6 +5,11 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- R, Fortran and COBOL: exact fractions, big fractions (text), interval bounds, fast products,
+  rotations with `std_dev` (R) or `_u` routines (Fortran), octonion tables and the sedenion zero
+  divisors, with the inputs, units and results on each user page. Not yet: exact square roots
+  (`Surd`) and expressions, because the C library has no function for them; exact fractions of
+  128 bits in COBOL (use the big fractions).
 - Python: exact fractions, big fractions, interval bounds, fast products, rotations with `std_dev`
   and octonion tables (`docs/python.md`). Not yet: Python `Surd`, expressions, zero divisors; all of JavaScript.
 - C# and .NET: the NuGet package `RiceMath.Algebras` carries the C library for linux-x64, linux-arm64,

@@ -675,6 +675,251 @@ The inputs, units and results are the same as in the other languages.
 **It fails when:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`).
 
 
+## Exact values, bounds, uncertainty and rotations
+
+COBOL calls the C library directly; the header is `ricemath_algebras_exact.h`. A fraction of 128 bits cannot be aligned in COBOL storage, so call the big fraction functions, which take text that ends with a 0 byte; the exact product, conjugate and norm of fractions have no COBOL call for that reason. Bounds are pairs of `COMP-2` (lo, hi). The `_u` functions are `rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`. The program `test/hyper.cob` shows calls.
+
+### big_ratio_normalize
+
+**In plain words:** Puts a fraction of any size, written as text, in lowest terms. You need it when 64 or 128 bits are too small.
+
+**COBOL call:** `CALL "rm_algebras_big_ratio_normalize"`
+
+**Inputs:**
+- `x`: decimal text `p/q` or `p`, with q above 0 (no unit)
+
+**Result:** Text `p/q` in lowest terms.
+
+**It fails when:** the text is not a fraction (invalid input).
+
+### big_ratio_quotient
+
+**In plain words:** Divides two big fractions that are written as text, exactly.
+
+**COBOL call:** `CALL "rm_algebras_big_ratio_quotient"`
+
+**Inputs:**
+- `x`, `y`: decimal text `p/q` or `p`
+
+**Result:** Text of x/y in lowest terms.
+
+**It fails when:** the text is not a fraction (invalid input), or y is 0 (no value).
+
+### interval_mul
+
+**In plain words:** Multiplies two elements whose parts are bounds [lo, hi]. The result holds the product of every pair of values in the bounds, so it holds every bracketing.
+
+**COBOL call:** `CALL "rm_algebras_interval_mul"`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements, each 2^n bounds of finite numbers with lo not above hi (the unit of the result is the product of the units)
+
+**Result:** 2^n bounds.
+
+**It fails when:** an input has the wrong length or a bad bound (invalid input), or a bound is not finite (no value).
+
+### interval_inverse
+
+**In plain words:** Gives bounds that hold the inverse of every element inside the bounds.
+
+**COBOL call:** `CALL "rm_algebras_interval_inverse"`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element of 2^n bounds (the unit of the result is the inverse of the unit of a)
+
+**Result:** 2^n bounds.
+
+**It fails when:** the bounds of the squared size hold 0 (no value).
+
+### interval_norm
+
+**In plain words:** Gives bounds on the squared size of an element.
+
+**COBOL call:** `CALL "rm_algebras_interval_norm"`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element of 2^n bounds (the unit of the result is the square of the unit of a)
+
+**Result:** One bound [lo, hi].
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### quaternion_mul
+
+**In plain words:** Fast product of two quaternions.
+
+**COBOL call:** `CALL "rm_algebras_quaternion_mul"`
+
+**Inputs:**
+- `a`, `b`: four finite numbers each (no unit)
+
+**Result:** Four numbers, the same bits as the general product.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### octonion_mul
+
+**In plain words:** Fast product of two octonions.
+
+**COBOL call:** `CALL "rm_algebras_octonion_mul"`
+
+**Inputs:**
+- `a`, `b`: eight finite numbers each
+
+**Result:** Eight numbers.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### split_octonion_mul
+
+**In plain words:** Fast product of two split octonions.
+
+**COBOL call:** `CALL "rm_algebras_split_octonion_mul"`
+
+**Inputs:**
+- `a`, `b`: eight finite numbers each
+
+**Result:** Eight numbers.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### octonion_table_product
+
+**In plain words:** Tells the sign and the block of the product of two basic octonions in one of two sign tables (0 doubling, 1 cycling).
+
+**COBOL call:** `CALL "rm_algebras_octonion_table_product"`
+
+**Inputs:**
+- `table`: 0 or 1
+- `i`, `j`: block numbers from 0 to 7
+
+**Result:** A sign (+1 or -1) and a block number.
+
+**It fails when:** a number is outside its range (invalid input).
+
+### from_axis_angle
+
+**In plain words:** Makes the unit quaternion of a turn about an axis.
+
+**COBOL call:** `CALL "rm_algebras_from_axis_angle"`
+
+**Inputs:**
+- `axis`: three numbers
+- `angle`: the turn in radian
+
+**Result:** Four numbers (w, x, y, z).
+
+**It fails when:** the axis is zero or a number is not finite (invalid input).
+
+### rotate
+
+**In plain words:** Turns a vector by a unit quaternion. With std_dev it also gives the covariance of the result.
+
+**COBOL call:** `CALL "rm_algebras_rotate"` and `CALL "rm_algebras_rotate_u"`
+
+**Inputs:**
+- `q`: a unit quaternion (w, x, y, z)
+- `v`: a vector of three numbers
+- `std_dev`: the 3 by 3 covariances of q and v (the angle squared; the unit of v squared)
+
+**Result:** Three numbers, and with std_dev also a 3 by 3 covariance.
+
+**It fails when:** q is not a unit quaternion or a covariance has the wrong size (invalid input).
+
+### rotation_to_matrix
+
+**In plain words:** Gives the 3 by 3 matrix of a rotation.
+
+**COBOL call:** `CALL "rm_algebras_rotation_to_matrix"`
+
+**Inputs:**
+- `q`: a unit quaternion
+
+**Result:** Nine numbers, row by row.
+
+**It fails when:** q is not a unit quaternion (invalid input).
+
+### angle_between
+
+**In plain words:** Gives the angle between two rotations.
+
+**COBOL call:** `CALL "rm_algebras_angle_between"`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+
+**Result:** One number, in radian.
+
+**It fails when:** an input is not a unit quaternion (invalid input).
+
+### slerp
+
+**In plain words:** Moves along the shortest turn from one rotation to another.
+
+**COBOL call:** `CALL "rm_algebras_slerp"`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+- `t`: a number from 0 to 1
+
+**Result:** A unit quaternion.
+
+**It fails when:** an input is not valid (invalid input).
+
+### compose
+
+**In plain words:** Joins two rotations. With std_dev it also gives the covariance.
+
+**COBOL call:** `CALL "rm_algebras_compose_u"`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+- `std_dev`: the two 3 by 3 covariances (the angle squared)
+
+**Result:** Four numbers, and with std_dev a 3 by 3 covariance.
+
+**It fails when:** an input is not valid (invalid input).
+
+### inverse_rotation
+
+**In plain words:** Gives the opposite rotation. With std_dev it also gives the covariance.
+
+**COBOL call:** `CALL "rm_algebras_inverse_rotation_u"`
+
+**Inputs:**
+- `q`: a unit quaternion
+- `std_dev`: the 3 by 3 covariance of q (the angle squared)
+
+**Result:** Four numbers, and with std_dev a 3 by 3 covariance.
+
+**It fails when:** q is not valid (invalid input).
+
+### mul_std_dev
+
+**In plain words:** Multiplies two elements and gives the covariance of the product.
+
+**COBOL call:** `CALL "rm_algebras_mul_u"`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n numbers
+- `std_dev`: the two n by n covariances (the unit of a squared and of b squared)
+
+**Result:** The product and its covariance.
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### Three examples
+
+An exact value: `CALL "rm_algebras_big_ratio_quotient"` with the text `1` and `3` gives `1/3` exactly; with a second text `0` it returns `RM-NO-VALUE`.
+
+A bound over all bracketings: call `rm_algebras_interval_mul` for `(a b) c` and for `a (b c)`; the true product is inside both bounds. The program `test/hyper.cob` calls the function with `[1, 2]` and `[-3, 4]` and checks that the bound holds `-6` and `8`.
+
+A rotation with uncertainty: `CALL "rm_algebras_from_axis_angle"` and then `CALL "rm_algebras_rotate_u"` with the nine numbers of each covariance; the program `test/hyper.cob` does this with zero covariances and checks that the result covariance stays zero.
+
 ## Release notes
 
 First release of the COBOL package. It calls every function of the C library.
