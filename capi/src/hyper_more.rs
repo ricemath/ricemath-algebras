@@ -260,21 +260,17 @@ pub unsafe extern "C" fn rm_algebras_mul_u(
             let s = Signature::new(unsafe { core::slice::from_raw_parts(sig, sig_len) })?;
             let n = s.dim();
             // SAFETY: each pointer is not null and valid for the counts of the contract.
-            let (av, ca, bv, cb) = unsafe {
-                (
-                    core::slice::from_raw_parts(a, n),
-                    core::slice::from_raw_parts(cov_a, n * n),
-                    core::slice::from_raw_parts(b, n),
-                    core::slice::from_raw_parts(cov_b, n * n),
-                )
-            };
-            // SAFETY: `out` and `cov_out` are valid for `n` and `n * n` writes.
-            let (o, co) = unsafe {
-                (
-                    core::slice::from_raw_parts_mut(out, n),
-                    core::slice::from_raw_parts_mut(cov_out, n * n),
-                )
-            };
+            let av = unsafe { core::slice::from_raw_parts(a, n) };
+            // SAFETY: as above.
+            let ca = unsafe { core::slice::from_raw_parts(cov_a, n * n) };
+            // SAFETY: as above.
+            let bv = unsafe { core::slice::from_raw_parts(b, n) };
+            // SAFETY: as above.
+            let cb = unsafe { core::slice::from_raw_parts(cov_b, n * n) };
+            // SAFETY: `out` is valid for `n` writes.
+            let o = unsafe { core::slice::from_raw_parts_mut(out, n) };
+            // SAFETY: `cov_out` is valid for `n * n` writes.
+            let co = unsafe { core::slice::from_raw_parts_mut(cov_out, n * n) };
             uncertainty::mul_u(
                 &s,
                 av,
@@ -317,11 +313,10 @@ pub unsafe extern "C" fn rm_algebras_octonion_table_product(
                 }
             };
             let (s, k) = t.product(i, j)?;
-            // SAFETY: both pointers are not null and valid for one write.
-            unsafe {
-                put(sign, s);
-                put(index, k);
-            }
+            // SAFETY: `sign` is not null and valid for one write.
+            unsafe { put(sign, s) };
+            // SAFETY: `index` is not null and valid for one write.
+            unsafe { put(index, k) };
             Ok(())
         }
     )
