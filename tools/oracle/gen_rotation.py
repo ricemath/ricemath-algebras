@@ -19,6 +19,7 @@ from scipy.spatial.transform import Rotation
 ROOT = Path(__file__).resolve().parents[2]
 # mpmath exports context-bound numeric factories rather than static types.
 MPNumber = Any
+MPMatrix = Any
 ORDERS = ("xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz")
 
 
@@ -36,7 +37,7 @@ def normalized(a: list[MPNumber]) -> list[MPNumber]:
     return [x / length for x in a]
 
 
-def rodrigues(q: list[MPNumber]):
+def rodrigues(q: list[MPNumber]) -> MPMatrix:
     """Build R from axis-angle Rodrigues, independently of quaternion matrix entries."""
     q = normalized(q)
     s = mp.sqrt(sum(x * x for x in q[1:]))
@@ -48,7 +49,7 @@ def rodrigues(q: list[MPNumber]):
     return mp.eye(3) + mp.sin(angle) * skew + (1 - mp.cos(angle)) * skew * skew
 
 
-def flatten(a) -> list[MPNumber]:
+def flatten(a: MPMatrix) -> list[MPNumber]:
     """Flatten an mpmath matrix row-major."""
     return [a[i, j] for i in range(a.rows) for j in range(a.cols)]
 
