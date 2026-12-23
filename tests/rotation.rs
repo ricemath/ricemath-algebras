@@ -127,7 +127,7 @@ fn given_seeded_samples_when_propagated_then_covariances_match_sampling_error() 
     let q = from_euler(&[0.3, -0.4, 0.6], EulerOrder::Xyz).unwrap();
     let p = from_euler(&[-0.2, 0.7, 0.1], EulerOrder::Zyx).unwrap();
     let v = [1.0, -0.5, 0.8];
-    let variance = 1e-8;
+    let variance = 1e-8_f64;
     let covariance = [variance,0.0,0.0,0.0,variance,0.0,0.0,0.0,variance];
     let (nominal, expected) = rotate_u(&q, &covariance, &v, &covariance).unwrap();
     let (composition, expected_comp) = compose_u(&q, &covariance, &p, &covariance).unwrap();

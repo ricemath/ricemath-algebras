@@ -65,6 +65,8 @@ pub mod interval;
 pub mod matrix;
 pub mod octonion_table;
 pub mod properties;
+/// Active quaternion rotations and small-angle covariance propagation.
+pub mod rotation;
 pub mod split_complex;
 pub mod split_quaternion;
 pub mod uncertainty;
