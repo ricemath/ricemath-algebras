@@ -2,6 +2,7 @@ package algebras
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"math/big"
 	"strconv"
@@ -30,11 +31,10 @@ func parseSurds(text string, d int32) []Surd {
 func TestExactCoefficientFixtures(t *testing.T) {
 	table := must(fixture.Read("testdata/fixtures/coefficients.tsv"))
 	for _, row := range table.Rows {
-		d64 := must(strconv.ParseInt(row[1], 10, 32))
-		if d64 < -2147483648 || d64 > 2147483647 {
-			t.Fatal("radicand range")
+		var d int32
+		if _, err := fmt.Sscan(row[1], &d); err != nil {
+			t.Fatal(err)
 		}
-		d := int32(d64)
 		if d == 0 {
 			d = 2
 		}
@@ -162,23 +162,7 @@ func TestSedenionFixtures(t *testing.T) {
 				got = 1
 			}
 		case "annihilator":
-			out := make([][16]int64, 16)
-			var n int
-			n, err = Annihilator(v, out)
-			got = int64(n)
-			if err == nil {
-				for _, w := range out[:n] {
-					product := make([]int64, 16)
-					if e := Mul(sedenionSignature(), v, w[:], product); e != nil {
-						t.Fatal(e)
-					}
-					for _, x := range product {
-						if x != 0 {
-							t.Fatal(row, product)
-						}
-					}
-				}
-			}
+			got, err = replayExactAnnihilator(t, v)
 		case "is_zero_divisor_float", "annihilator_float":
 			got, err = sedenionBothPrecisions(t, name, v)
 		default:
@@ -235,4 +219,52 @@ func sedenionBothPrecisions(t *testing.T, name string, v []int64) (int64, error)
 		t.Fatal(name, other, e, got, err)
 	}
 	return got, err
+}
+
+func replayExactAnnihilator(t *testing.T, v []int64) (int64, error) {
+	t.Helper()
+	out := make([][16]int64, 16)
+	n, err := Annihilator(v, out)
+	if err != nil {
+		return int64(n), err
+	}
+	for _, w := range out[:n] {
+		product := make([]int64, 16)
+		if e := Mul(sedenionSignature(), v, w[:], product); e != nil {
+			t.Fatal(e)
+		}
+		for _, x := range product {
+			if x != 0 {
+				t.Fatal(v, product)
+			}
+		}
+	}
+	return int64(n), nil
+}
+
+func TestZeroDivisorPlaneFixture(t *testing.T) {
+	table := must(fixture.Read("testdata/fixtures/sedenion.tsv"))
+	count := 0
+	for _, row := range table.Rows {
+		if row[0] != "zero_divisor_planes" {
+			continue
+		}
+		want := intArgs(row[5])[0]
+		other := intArgs(row[6])[0]
+		planes := ZeroDivisorPlanes()
+		if len(want) != len(planes)*2 || len(other) != len(want) {
+			t.Fatal(row)
+		}
+		for i, p := range planes {
+			for j, x := range p {
+				if int64(x) != want[i*2+j] || int64(x) != other[i*2+j] {
+					t.Fatal(row, planes)
+				}
+			}
+		}
+		count++
+	}
+	if count != 1 {
+		t.Fatal("plane fixture missing")
+	}
 }

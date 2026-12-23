@@ -102,7 +102,7 @@ type BigRatio struct{ value *big.Rat }
 func NewBigRatio(numerator, denominator string) (BigRatio, error) {
 	n, nok := new(big.Int).SetString(numerator, 10)
 	d, dok := new(big.Int).SetString(denominator, 10)
-	if !nok || !dok || d.Sign() == 0 {
+	if !nok || !dok || d.Sign() <= 0 || !decimalInteger(numerator, true) || !decimalInteger(denominator, false) {
 		return BigRatio{}, &InvalidInputError{Name: "fraction", Reason: "decimal integers and a nonzero denominator required"}
 	}
 	return BigRatio{new(big.Rat).SetFrac(n, d)}, nil
@@ -319,3 +319,21 @@ func AssociatorExact[T ExactScalar[T]](sig *Signature, a, b, c, out []T) error {
 	}
 	return nil
 }
+
+func decimalInteger(s string, signed bool) bool {
+	if signed && len(s) > 0 && s[0] == '-' {
+		s = s[1:]
+	}
+	if s == "" {
+		return false
+	}
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// ToRatio converts an arbitrary fraction to bounded coefficients, or returns NoValue.
+func (r BigRatio) ToRatio() (Ratio, error) { return bounded(rational(r.value)) }
