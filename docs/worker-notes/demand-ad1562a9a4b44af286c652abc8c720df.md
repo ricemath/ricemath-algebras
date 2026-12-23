@@ -16,3 +16,5 @@ Alternate Rust configurations passed. Ada proof passed with the gate's configure
 All 18,321 Perl repository tests passed; the standalone package test is running next as required by the project gate. No remaining author finding is outstanding.
 Standalone Perl package tests, C smoke tests and WebAssembly fixture replay passed; Python tests reached completion. The gate is continuing through final binding checks.
 Python reported 3345 passed and 2 skipped; Java, wheel import/replay, Fortran and COBOL passed. MATLAB lint passed; Octave and final Excel checks are running.
+MATLAB/Octave replayed 3952 rows with zero differences and Excel passed all 26 tests. The gate reached XLL cross-build and final checks.
+Finished: the full project gate exited 0 with GATE GREEN using XDG_CACHE_HOME under target/gate-cache. All 11 focused rotation tests passed, reported pyright/vulture/refurb findings are cleared, and fixture bytes remain unchanged with all 18 manifest entries matching.
