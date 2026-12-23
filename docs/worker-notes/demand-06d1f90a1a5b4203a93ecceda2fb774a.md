@@ -8,3 +8,4 @@ Java checks pass: jar replay has 7840 checks with no failures; unsupported-platf
 The full gate has passed the default Rust tests and entered the no_std replay; no failures have appeared. Java packaging checks already pass independently.
 Default and no_std Rust tests and all 75 doctests have passed. The gate continues through documentation and language bindings; no additional source changes are needed so far.
 The gate reached Go lint and failed because Staticcheck's default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME under target/ keeps caches writable without modifying project behavior.
+The cache-adjusted gate has passed the focused Maven checks again and is progressing through Rust replay tests using the existing build artifacts.
