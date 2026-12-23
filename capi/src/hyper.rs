@@ -395,15 +395,12 @@ pub unsafe extern "C" fn rm_algebras_interval_norm(
             let s = sig_in(sig, sig_len)?;
             let n = interval::norm_interval(&s, &ivs_in(a, a_len)?)?;
             // SAFETY: `out` is not null and valid for one write.
-            unsafe {
-                put(
-                    out,
-                    RmAlgebrasInterval {
-                        lo: n.lo(),
-                        hi: n.hi(),
-                    },
-                )
+            let value = RmAlgebrasInterval {
+                lo: n.lo(),
+                hi: n.hi(),
             };
+            // SAFETY: as above.
+            unsafe { put(out, value) };
             Ok(())
         }
     )
@@ -496,6 +493,7 @@ mod tests {
                 core::ptr::null_mut(),
             )
         };
+        // SAFETY: the call wrote a 0 byte inside `buf`.
         let text = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_str().unwrap();
         assert_eq!((code, needed, text), (0, 4, "3/1"));
         // SAFETY: as above; a zero capacity is allowed with a null buffer.
