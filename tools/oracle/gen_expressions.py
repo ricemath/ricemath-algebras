@@ -3,7 +3,8 @@
 Each row has an expression in the text form of `parse_expression`, three octonion inputs
 (coefficients e0..e7, comma separated) and the exact value (Python fractions; the doubling
 rule of formulas.py, written again here so that sympy and mpmath are not needed).
-A person can check a row on a calculator. No code of the crate is used. Run from the repository root: python3 -I tools/oracle/gen_expressions.py
+A person can check a row on a calculator. No code of the crate is used.
+Run from the repository root: python3 -I tools/oracle/gen_expressions.py
 """
 
 import hashlib
