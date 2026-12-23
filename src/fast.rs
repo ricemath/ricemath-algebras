@@ -109,6 +109,28 @@ fn halves<S: Scalar>(v: &[S]) -> (Q<S>, Q<S>) {
 /// **Precision:** checked arithmetic in the caller type; larger rounding error than
 /// [`crate::cd::mul`]. **Range:** a partial sum may overflow where `mul` does not.
 ///
+/// # Usage
+///
+/// Pass two 4-coefficient elements in the [`Signature::QUATERNION`] convention and
+/// an output slice with at least 4 entries. Choose this method when its rounding and
+/// intermediate overflow behavior suit the calculation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::{Signature, cd, fast};
+/// let a = [1_i64; 4];
+/// let b = [2_i64; 4];
+/// let (mut out, mut reference) = ([0_i64; 4], [0_i64; 4]);
+/// fast::quaternion_mul(&a, &b, &mut out).unwrap();
+/// cd::mul(&Signature::QUATERNION, &a, &b, &mut reference).unwrap();
+/// assert_eq!(out, reference);
+/// ```
+///
+/// # See also
+///
+/// [`crate::cd::mul`], [`Signature::QUATERNION`].
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a wrong length, a NaN or infinite coefficient or a short `out`;
@@ -150,6 +172,28 @@ fn double_mul<S: Scalar>(
 /// **Precision:** checked arithmetic in the caller type; larger rounding error than
 /// [`crate::cd::mul`]. **Range:** a partial sum may overflow where `mul` does not.
 ///
+/// # Usage
+///
+/// Pass two 8-coefficient elements in the [`Signature::OCTONION`] convention and
+/// an output slice with at least 8 entries. Choose this method when its rounding and
+/// intermediate overflow behavior suit the calculation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::{Signature, cd, fast};
+/// let a = [1_i64; 8];
+/// let b = [2_i64; 8];
+/// let (mut out, mut reference) = ([0_i64; 8], [0_i64; 8]);
+/// fast::octonion_mul(&a, &b, &mut out).unwrap();
+/// cd::mul(&Signature::OCTONION, &a, &b, &mut reference).unwrap();
+/// assert_eq!(out, reference);
+/// ```
+///
+/// # See also
+///
+/// [`crate::cd::mul`], [`Signature::OCTONION`].
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a wrong length, a NaN or infinite coefficient or a short `out`;
@@ -163,6 +207,28 @@ pub fn octonion_mul<S: Scalar>(a: &[S], b: &[S], out: &mut [S]) -> Result<(), Er
 ///
 /// **Precision:** checked arithmetic in the caller type; larger rounding error than
 /// [`crate::cd::mul`]. **Range:** a partial sum may overflow where `mul` does not.
+///
+/// # Usage
+///
+/// Pass two 8-coefficient elements in the [`Signature::SPLIT_OCTONION`] convention and
+/// an output slice with at least 8 entries. Choose this method when its rounding and
+/// intermediate overflow behavior suit the calculation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::{Signature, cd, fast};
+/// let a = [1_i64; 8];
+/// let b = [2_i64; 8];
+/// let (mut out, mut reference) = ([0_i64; 8], [0_i64; 8]);
+/// fast::split_octonion_mul(&a, &b, &mut out).unwrap();
+/// cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut reference).unwrap();
+/// assert_eq!(out, reference);
+/// ```
+///
+/// # See also
+///
+/// [`crate::cd::mul`], [`Signature::SPLIT_OCTONION`].
 ///
 /// # Errors
 ///

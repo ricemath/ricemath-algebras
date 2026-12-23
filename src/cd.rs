@@ -127,6 +127,15 @@ pub(crate) fn sign(sig: &Signature, i: usize, j: usize) -> i8 {
 ///
 /// **Precision:** Exact bit arithmetic. **Range:** `gammas.len()` at most 6. Citation: definition above; read: none; locator: missing.
 ///
+/// # Usage
+///
+/// Supply valid gammas and basis indices when computing a sign in a constant expression.
+/// Use [`basis_product`] when inputs need validation and the output index is also needed.
+///
+/// # See also
+///
+/// [`basis_product`], [`Signature::gammas`].
+///
 /// # Examples
 ///
 /// ```

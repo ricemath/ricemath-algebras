@@ -98,12 +98,45 @@ impl OctonionTable {
     };
 
     /// A table from seven oriented triples. It is not checked; use [`Self::validate`].
+    ///
+    /// # Usage
+    ///
+    /// Supply seven oriented triples of unit indices 1 through 7, then call
+    /// [`Self::validate`] before relying on the algebra identities.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::octonion_table::OctonionTable;
+    /// let table = OctonionTable::new(*OctonionTable::CYCLING.triples());
+    /// assert!(table.validate().is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::triples`], [`Self::validate`].
     #[must_use]
     pub const fn new(triples: [[u8; 3]; 7]) -> Self {
         Self { triples }
     }
 
     /// The seven oriented triples.
+    ///
+    /// # Usage
+    ///
+    /// Inspect or copy the triples in their stored order. This accessor does not validate them.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::octonion_table::OctonionTable;
+    /// let triples = OctonionTable::CYCLING.triples();
+    /// assert_eq!(triples.first(), Some(&[1, 2, 4]));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`], [`Self::validate`].
     #[must_use]
     pub const fn triples(&self) -> &[[u8; 3]; 7] {
         &self.triples
@@ -158,6 +191,24 @@ impl OctonionTable {
     /// # Errors
     ///
     /// [`Error::InvalidInput`] for `i` or `j` above 7, or a table that is not a full table.
+    ///
+    /// # Usage
+    ///
+    /// Pass indices from 0 through 7, with 0 denoting the identity. The returned sign
+    /// and index describe one basis product; call [`Self::validate`] separately to check
+    /// that the full table satisfies the octonion identities.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::octonion_table::OctonionTable;
+    /// assert_eq!(OctonionTable::CYCLING.product(1, 2), Ok((1, 4)));
+    /// assert_eq!(OctonionTable::CYCLING.product(2, 1), Ok((-1, 4)));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::validate`], [`crate::cd::basis_product`].
     pub fn product(&self, i: usize, j: usize) -> Result<(i8, usize), Error> {
         if i >= 8 {
             return Err(invalid("i", "must be below 8"));
@@ -175,6 +226,23 @@ impl OctonionTable {
     /// # Errors
     ///
     /// [`Error::InvalidInput`] naming `triples` when the table is not an octonion algebra.
+    ///
+    /// # Usage
+    ///
+    /// Check a table constructed with [`Self::new`] before using its octonion identities.
+    /// Conversions also perform this validation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::octonion_table::OctonionTable;
+    /// assert!(OctonionTable::CYCLING.validate().is_ok());
+    /// assert!(OctonionTable::new([[1, 2, 3]; 7]).validate().is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`], [`Self::product`], [`Self::to_crate`].
     pub fn validate(&self) -> Result<(), Error> {
         let g = self.grid()?;
         let assoc = |a: usize, b: usize, c: usize| -> Option<i8> {
@@ -241,6 +309,27 @@ impl OctonionTable {
     ///
     /// [`Error::InvalidInput`] for an invalid table, a wrong-length `x`, a NaN or infinite
     /// coefficient or a short `out`; [`Error::NoValue`] when a negation overflows.
+    ///
+    /// # Usage
+    ///
+    /// Pass eight coefficients in this table's convention and an output slice with at
+    /// least eight entries. The conversion preserves products and fixes the real unit.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::octonion_table::OctonionTable;
+    /// let table = OctonionTable::CYCLING;
+    /// let x = [1_i64, 2, 3, 4, 5, 6, 7, 8];
+    /// let (mut converted, mut back) = ([0_i64; 8], [0_i64; 8]);
+    /// table.to_crate(&x, &mut converted).unwrap();
+    /// table.from_crate(&converted, &mut back).unwrap();
+    /// assert_eq!(back, x);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::from_crate`], [`Self::validate`], [`crate::cd::mul`].
     pub fn to_crate<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
         self.convert(x, out, false)
     }
@@ -251,6 +340,27 @@ impl OctonionTable {
     /// # Errors
     ///
     /// The same as [`Self::to_crate`].
+    ///
+    /// # Usage
+    ///
+    /// Pass eight coefficients in the crate convention and an output slice with at
+    /// least eight entries to express the element in this table's convention.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_algebras::octonion_table::OctonionTable;
+    /// let table = OctonionTable::CYCLING;
+    /// let x = [1_i64, 2, 3, 4, 5, 6, 7, 8];
+    /// let (mut converted, mut back) = ([0_i64; 8], [0_i64; 8]);
+    /// table.from_crate(&x, &mut converted).unwrap();
+    /// table.to_crate(&converted, &mut back).unwrap();
+    /// assert_eq!(back, x);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::to_crate`], [`Self::validate`].
     pub fn from_crate<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
         self.convert(x, out, true)
     }
