@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- New module `uncertainty` (Rust only for now): `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u` and `evaluate_u` give the covariance matrix (standard uncertainty, one sigma, first derivative) of the result from a `std_dev` or a covariance matrix of each input. The value part has the bits of the function without uncertainty. Element dimension is at most 32.
+
 - C library: 55 numeric and property functions, three utilities and a checked example. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
 - Plain-language pages for the library and for every function. See [docs/pages/functions.md](docs/pages/functions.md).
 
