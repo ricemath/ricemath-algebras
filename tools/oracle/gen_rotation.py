@@ -76,7 +76,16 @@ def build_rows(dtype: DType) -> list[list[str]]:
         o, x = list(oracle), list(external)
         assert len(o) == len(x)
         assert all(abs(float(a) - float(b)) < 2e-12 for a, b in zip(o, x, strict=True)), fn
-        rows.append([fn, "|".join(encode(v) for v in inputs), encode(o), encode(x)])
+        rows.append(
+            [
+                fn,
+                "|".join(encode(v) for v in inputs),
+                encode(o),
+                encode(x),
+                encode(max(1.0, abs(float(v))) for v in o),
+                "256",
+            ]
+        )
 
     q = typed([2, -3, 1, 4])
     typed([1, 2, -4, 3])
@@ -163,7 +172,7 @@ def main() -> None:
                 "# bound: 256 * caller epsilon * max(1,abs(reference)); "
                 "quaternion comparison allows either sign"
             ),
-            "function\targs\to\tx",
+            "function\targs\to\tx\tscale\tk",
         ]
         path.write_text(
             "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8"

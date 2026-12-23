@@ -8,3 +8,4 @@ Confirmed the new rotation test fails before implementation; added checked rotat
 All eight focused tests pass, including 30,000 deterministic uncertainty samples; correcting lint and adding API documentation.
 Added independent 90-digit Rodrigues/Hamilton and scipy value oracles; documenting conventions and strengthening anisotropic covariance checks.
 The first gate reached lint checks; resolved generator lint findings without exceptions and added typed independent-oracle replay.
+Regenerated fixtures with per-row bounds, added exact integer Hamilton-action checks, and restarted the full gate after lint fixes.

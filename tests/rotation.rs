@@ -218,8 +218,8 @@ fn given_seeded_samples_when_propagated_then_covariances_match_sampling_error() 
     let count = 30_000;
     for _ in 0..count {
         // Uniform independent perturbations: variance = amplitude^2 / 3.
-        let a = core::array::from_fn(|_| random(&mut seed) * (3.0 * variance).sqrt());
-        let b = core::array::from_fn(|_| random(&mut seed) * (3.0 * variance).sqrt());
+        let a: [f64; 3] = core::array::from_fn(|_| random(&mut seed) * (3.0 * variance).sqrt());
+        let b: [f64; 3] = core::array::from_fn(|_| random(&mut seed) * (3.0 * variance).sqrt());
         let a = [a[0], 0.3 * a[0] + 2.0 * a[1], 0.2 * a[1] + 0.7 * a[2]];
         let b = [0.5 * b[0], 0.2 * b[0] + b[1], 0.3 * b[1] + 1.5 * b[2]];
         let delta = from_rotation_vector(&a).unwrap();
@@ -309,6 +309,8 @@ fn oracle_replay<T: ricemath_algebras::Float>(file: &str) {
         };
         for column in ["o", "x"] {
             let expected = common::nums(&row[table.col(column)]);
+            let scales = common::nums(&row[table.col("scale")]);
+            let factor = common::num(&row[table.col("k")]);
             let sign = if actual.len() == 4
                 && actual
                     .iter()
@@ -321,12 +323,8 @@ fn oracle_replay<T: ricemath_algebras::Float>(file: &str) {
             } else {
                 1.0
             };
-            for (a, b) in actual.iter().zip(expected) {
-                close(
-                    a.to_f64() * sign,
-                    b,
-                    256.0 * T::EPSILON.to_f64() * b.abs().max(1.0),
-                );
+            for ((a, b), scale) in actual.iter().zip(expected).zip(scales) {
+                close(a.to_f64() * sign, b, factor * T::EPSILON.to_f64() * scale);
             }
         }
     }
@@ -351,4 +349,28 @@ fn given_public_rotation_functions_when_spec_checked_then_every_signature_is_pre
     }
     assert_eq!(count, 15);
     assert!(spec.contains("status: implemented"));
+}
+
+#[test]
+fn given_integer_quaternions_when_rotated_then_exact_hamilton_action() {
+    use ricemath_algebras::{Signature, cd};
+    for q in [[1_i32, 2, 3, 4], [0, 1, 2, 3], [2, -3, 1, 4], [0, 0, 0, 2]] {
+        let v = [1_i32, -2, 3];
+        let mut pure = [0_i64; 4];
+        let mut result = pure;
+        let integer = q.map(i64::from);
+        let conjugate = [integer[0], -integer[1], -integer[2], -integer[3]];
+        cd::mul(&Signature::QUATERNION, &integer, &[0, 1, -2, 3], &mut pure).unwrap();
+        cd::mul(&Signature::QUATERNION, &pure, &conjugate, &mut result).unwrap();
+        assert_eq!(result[0], 0);
+        let norm = q.iter().map(|x| x * x).sum::<i32>();
+        let actual = rotate(&q.map(f64::from), &v.map(f64::from)).unwrap();
+        for (a, r) in actual.into_iter().zip(result.into_iter().skip(1)) {
+            close(
+                a * f64::from(norm),
+                f64::from(i32::try_from(r).unwrap()),
+                2e-13,
+            );
+        }
+    }
 }
