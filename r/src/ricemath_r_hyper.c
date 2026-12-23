@@ -1,0 +1,422 @@
+/* Copyright (c) 2026 Kevin J. Rice. .Call wrappers of the exact, interval, rotation and table
+ * functions of the C library of ricemath-algebras. A fraction is text "n/d" or "n". */
+#include <R.h>
+#include <Rinternals.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "ricemath_algebras.h"
+#include "ricemath_algebras_exact.h"
+
+static void fail(const char *what, int32_t code, const RmAlgebrasErrorDetail *d)
+{
+    char reason[sizeof d->reason + 1];
+    char field[sizeof d->field + 1];
+    memcpy(reason, d->reason, sizeof d->reason);
+    reason[sizeof d->reason] = 0;
+    memcpy(field, d->field, sizeof d->field);
+    field[sizeof d->field] = 0;
+    Rf_error("ricemathalgebras: %s: %s (code %d)%s%s%s%s", what, rm_algebras_error_kind_name(code),
+             (int)code, field[0] ? ", field " : "", field, reason[0] ? ": " : "", reason);
+}
+
+static const int8_t *gam(SEXP sig, size_t *len)
+{
+    R_xlen_t n = Rf_isNull(sig) ? 0 : XLENGTH(sig);
+    int8_t *g = (int8_t *)R_alloc((size_t)n + 1, 1);
+    for (R_xlen_t k = 0; k < n; k++) {
+        int v = INTEGER(sig)[k];
+        if (v == NA_INTEGER || v < -128 || v > 127)
+            Rf_error("ricemathalgebras: invalid_input: a signature value is out of range");
+        g[k] = (int8_t)v;
+    }
+    *len = (size_t)n;
+    return g;
+}
+
+/* Decimal text to a 128-bit integer; false when the text is not a whole number or is too big. */
+static int parse_i128(const char *s, size_t len, rm_algebras_i128 *out)
+{
+    size_t k = 0;
+    int neg = 0;
+    if (k < len && (s[k] == '-' || s[k] == '+'))
+        neg = s[k++] == '-';
+    if (k == len)
+        return 0;
+    unsigned __int128 acc = 0;
+    const unsigned __int128 limit = ((unsigned __int128)1 << 127) - 1;
+    for (; k < len; k++) {
+        if (s[k] < '0' || s[k] > '9')
+            return 0;
+        unsigned d = (unsigned)(s[k] - '0');
+        if (acc > (limit - d) / 10)
+            return 0;
+        acc = acc * 10 + d;
+    }
+    *out = neg ? -(rm_algebras_i128)acc : (rm_algebras_i128)acc;
+    return 1;
+}
+
+static RmAlgebrasRatio parse_ratio(SEXP x, R_xlen_t i)
+{
+    if (TYPEOF(x) != STRSXP || NA_STRING == STRING_ELT(x, i))
+        Rf_error("ricemathalgebras: invalid_input: a fraction must be text \"n/d\"");
+    const char *s = CHAR(STRING_ELT(x, i));
+    const char *slash = strchr(s, '/');
+    RmAlgebrasRatio r = { 0, 1 };
+    size_t nl = slash ? (size_t)(slash - s) : strlen(s);
+    if (!parse_i128(s, nl, &r.num) || (slash && !parse_i128(slash + 1, strlen(slash + 1), &r.den)))
+        Rf_error("ricemathalgebras: invalid_input: bad fraction text \"%s\"", s);
+    return r;
+}
+
+static void fmt_i128(rm_algebras_i128 v, char *buf)
+{
+    char tmp[48];
+    size_t n = 0;
+    int neg = v < 0;
+    unsigned __int128 u = neg ? (unsigned __int128)0 - (unsigned __int128)v : (unsigned __int128)v;
+    do {
+        tmp[n++] = (char)('0' + (int)(u % 10));
+        u /= 10;
+    } while (u != 0);
+    size_t o = 0;
+    if (neg)
+        buf[o++] = '-';
+    while (n > 0)
+        buf[o++] = tmp[--n];
+    buf[o] = 0;
+}
+
+static SEXP mk_ratio(const RmAlgebrasRatio *r)
+{
+    char a[48], b[48], t[100];
+    fmt_i128(r->num, a);
+    fmt_i128(r->den, b);
+    snprintf(t, sizeof t, "%s/%s", a, b);
+    return Rf_mkChar(t);
+}
+
+static RmAlgebrasRatio *ratios(SEXP x, size_t *len)
+{
+    R_xlen_t n = TYPEOF(x) == STRSXP ? XLENGTH(x) : 0;
+    if (TYPEOF(x) != STRSXP)
+        Rf_error("ricemathalgebras: invalid_input: fractions must be a character vector");
+    RmAlgebrasRatio *r = (RmAlgebrasRatio *)R_alloc((size_t)n + 1, sizeof *r);
+    for (R_xlen_t k = 0; k < n; k++)
+        r[k] = parse_ratio(x, k);
+    *len = (size_t)n;
+    return r;
+}
+
+static SEXP ratio_vec(const RmAlgebrasRatio *r, size_t n)
+{
+    SEXP out = PROTECT(Rf_allocVector(STRSXP, (R_xlen_t)n));
+    for (size_t k = 0; k < n; k++)
+        SET_STRING_ELT(out, (R_xlen_t)k, mk_ratio(&r[k]));
+    UNPROTECT(1);
+    return out;
+}
+
+/* op: 0 new, 1 inverse. */
+SEXP rm_r_ratio(SEXP op, SEXP x)
+{
+    size_t n = 0;
+    RmAlgebrasRatio *a = ratios(x, &n);
+    if (n != 1)
+        Rf_error("ricemathalgebras: invalid_input: one fraction is needed");
+    RmAlgebrasRatio o = { 0, 1 };
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = INTEGER(op)[0] == 0 ? rm_algebras_ratio_new(a, &o, &d)
+                                       : rm_algebras_ratio_inverse(a, &o, &d);
+    if (code != 0)
+        fail(INTEGER(op)[0] == 0 ? "ratio_new" : "ratio_inverse", code, &d);
+    return ratio_vec(&o, 1);
+}
+
+/* op: 0 mul, 1 conj, 2 norm. */
+SEXP rm_r_exact(SEXP op, SEXP sig, SEXP a, SEXP b)
+{
+    size_t sl = 0, al = 0, bl = 0;
+    const int8_t *s = gam(sig, &sl);
+    RmAlgebrasRatio *x = ratios(a, &al);
+    int k = INTEGER(op)[0];
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code;
+    size_t n = sl < 20 ? ((size_t)1 << sl) : 0;
+    RmAlgebrasRatio *o = (RmAlgebrasRatio *)R_alloc(n + 1, sizeof *o);
+    memset(o, 0, (n + 1) * sizeof *o);
+    if (k == 0) {
+        RmAlgebrasRatio *y = ratios(b, &bl);
+        code = rm_algebras_exact_mul(s, sl, x, al, y, bl, o, n, &d);
+    } else if (k == 1) {
+        code = rm_algebras_exact_conj(s, sl, x, al, o, n, &d);
+    } else {
+        n = 1;
+        code = rm_algebras_exact_norm(s, sl, x, al, o, &d);
+    }
+    if (code != 0)
+        fail(k == 0 ? "exact_mul" : k == 1 ? "exact_conj" : "exact_norm", code, &d);
+    return ratio_vec(o, n);
+}
+
+/* op: 0 normalize, 1 quotient. The text of a big fraction has any length. */
+SEXP rm_r_big(SEXP op, SEXP x, SEXP y)
+{
+    if (TYPEOF(x) != STRSXP || XLENGTH(x) != 1 || NA_STRING == STRING_ELT(x, 0))
+        Rf_error("ricemathalgebras: invalid_input: a big fraction must be one text");
+    int k = INTEGER(op)[0];
+    const char *xs = CHAR(STRING_ELT(x, 0));
+    const char *ys = NULL;
+    if (k == 1) {
+        if (TYPEOF(y) != STRSXP || XLENGTH(y) != 1 || NA_STRING == STRING_ELT(y, 0))
+            Rf_error("ricemathalgebras: invalid_input: a big fraction must be one text");
+        ys = CHAR(STRING_ELT(y, 0));
+    }
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    size_t need = 0;
+    int32_t code = k == 0 ? rm_algebras_big_ratio_normalize(xs, NULL, 0, &need, &d)
+                          : rm_algebras_big_ratio_quotient(xs, ys, NULL, 0, &need, &d);
+    if (code != 0)
+        fail(k == 0 ? "big_ratio_normalize" : "big_ratio_quotient", code, &d);
+    char *buf = R_alloc(need + 1, 1);
+    memset(buf, 0, need + 1);
+    size_t again = 0;
+    code = k == 0 ? rm_algebras_big_ratio_normalize(xs, buf, need, &again, &d)
+                  : rm_algebras_big_ratio_quotient(xs, ys, buf, need, &again, &d);
+    if (code != 0)
+        fail(k == 0 ? "big_ratio_normalize" : "big_ratio_quotient", code, &d);
+    return Rf_ScalarString(Rf_mkChar(buf));
+}
+
+static const double *dv(SEXP x, size_t *len)
+{
+    if (TYPEOF(x) != REALSXP)
+        Rf_error("ricemathalgebras: invalid_input: an argument must be a numeric vector");
+    *len = (size_t)XLENGTH(x);
+    return REAL(x);
+}
+
+static size_t want(SEXP x, size_t n)
+{
+    size_t l = 0;
+    dv(x, &l);
+    if (l != n)
+        Rf_error("ricemathalgebras: invalid_input: the argument must have exactly %d values",
+                 (int)n);
+    return l;
+}
+
+/* Intervals are vectors lo1, hi1, lo2, hi2, ... (an n by 2 matrix read by row). op: 0 mul, 1 inverse,
+ * 2 norm. */
+SEXP rm_r_interval(SEXP op, SEXP sig, SEXP a, SEXP b)
+{
+    size_t sl = 0, al = 0, bl = 0;
+    const int8_t *s = gam(sig, &sl);
+    const double *x = dv(a, &al);
+    int k = INTEGER(op)[0];
+    if (al % 2 != 0)
+        Rf_error("ricemathalgebras: invalid_input: an interval list holds pairs lo, hi");
+    size_t n = sl < 20 ? ((size_t)1 << sl) : 0;
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    RmAlgebrasInterval *o = (RmAlgebrasInterval *)R_alloc(n + 1, sizeof *o);
+    memset(o, 0, (n + 1) * sizeof *o);
+    int32_t code;
+    if (k == 0) {
+        const double *y = dv(b, &bl);
+        if (bl % 2 != 0)
+            Rf_error("ricemathalgebras: invalid_input: an interval list holds pairs lo, hi");
+        code = rm_algebras_interval_mul(s, sl, (const RmAlgebrasInterval *)x, al / 2,
+                                        (const RmAlgebrasInterval *)y, bl / 2, o, n, &d);
+    } else if (k == 1) {
+        code = rm_algebras_interval_inverse(s, sl, (const RmAlgebrasInterval *)x, al / 2, o, n, &d);
+    } else {
+        n = 1;
+        code = rm_algebras_interval_norm(s, sl, (const RmAlgebrasInterval *)x, al / 2, o, &d);
+    }
+    if (code != 0)
+        fail(k == 0 ? "interval_mul" : k == 1 ? "interval_inverse" : "interval_norm", code, &d);
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(2 * n)));
+    for (size_t j = 0; j < n; j++) {
+        REAL(out)[2 * j] = o[j].lo;
+        REAL(out)[2 * j + 1] = o[j].hi;
+    }
+    UNPROTECT(1);
+    return out;
+}
+
+typedef int32_t (*FnProd)(const double *, size_t, const double *, size_t, double *, size_t,
+                          RmAlgebrasErrorDetail *);
+
+/* op: 0 quaternion, 1 octonion, 2 split octonion. */
+SEXP rm_r_fast_mul(SEXP op, SEXP a, SEXP b)
+{
+    static const FnProd F[3] = { rm_algebras_quaternion_mul, rm_algebras_octonion_mul,
+                                 rm_algebras_split_octonion_mul };
+    static const char *N[3] = { "quaternion_mul", "octonion_mul", "split_octonion_mul" };
+    int k = INTEGER(op)[0];
+    size_t n = k == 0 ? 4 : 8, al = 0, bl = 0;
+    const double *x = dv(a, &al);
+    const double *y = dv(b, &bl);
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    memset(REAL(out), 0, n * sizeof(double));
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = F[k](x, al, y, bl, REAL(out), n, &d);
+    if (code != 0)
+        fail(N[k], code, &d);
+    UNPROTECT(1);
+    return out;
+}
+
+/* op: 0 rotate(q,v), 1 matrix(q), 2 axis_angle(axis, angle), 3 angle_between(a,b), 4 slerp(a,b,t).
+ * Arguments: p1, p2 vectors; t scalar. */
+SEXP rm_r_rotation(SEXP op, SEXP p1, SEXP p2, SEXP t)
+{
+    int k = INTEGER(op)[0];
+    size_t l = 0;
+    const double *x = dv(p1, &l);
+    const double *y = NULL;
+    size_t n = k == 0 ? 3 : k == 1 ? 9 : k == 2 ? 4 : k == 3 ? 1 : 4;
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    double o[9] = { 0 };
+    double tv = Rf_isNull(t) ? 0.0 : REAL(t)[0];
+    int32_t code = 0;
+    const char *nm = "rotation";
+    switch (k) {
+    case 0:
+        want(p1, 4);
+        want(p2, 3);
+        code = rm_algebras_rotate(x, REAL(p2), o, &d);
+        nm = "rotate";
+        break;
+    case 1:
+        want(p1, 4);
+        code = rm_algebras_rotation_to_matrix(x, o, &d);
+        nm = "rotation_to_matrix";
+        break;
+    case 2:
+        want(p1, 3);
+        code = rm_algebras_from_axis_angle(x, tv, o, &d);
+        nm = "from_axis_angle";
+        break;
+    case 3:
+        want(p1, 4);
+        want(p2, 4);
+        y = REAL(p2);
+        code = rm_algebras_angle_between(x, y, o, &d);
+        nm = "angle_between";
+        break;
+    default:
+        want(p1, 4);
+        want(p2, 4);
+        y = REAL(p2);
+        code = rm_algebras_slerp(x, y, tv, o, &d);
+        nm = "slerp";
+        break;
+    }
+    if (code != 0)
+        fail(nm, code, &d);
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    memcpy(REAL(out), o, n * sizeof(double));
+    UNPROTECT(1);
+    return out;
+}
+
+/* op: 0 rotate_u(q,cq,v,cv), 1 compose_u(a,ca,b,cb), 2 inverse_rotation_u(q,cq). Answers a list of
+ * the value and the covariance. */
+SEXP rm_r_rotation_u(SEXP op, SEXP q, SEXP cq, SEXP v, SEXP cv)
+{
+    int k = INTEGER(op)[0];
+    want(q, 4);
+    want(cq, 9);
+    if (k != 2) {
+        want(v, k == 0 ? 3 : 4);
+        want(cv, 9);
+    }
+    size_t nv = k == 0 ? 3 : 4;
+    double o[4] = { 0 }, c[9] = { 0 };
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code;
+    const char *nm;
+    if (k == 0) {
+        code = rm_algebras_rotate_u(REAL(q), REAL(cq), REAL(v), REAL(cv), o, c, &d);
+        nm = "rotate_u";
+    } else if (k == 1) {
+        code = rm_algebras_compose_u(REAL(q), REAL(cq), REAL(v), REAL(cv), o, c, &d);
+        nm = "compose_u";
+    } else {
+        code = rm_algebras_inverse_rotation_u(REAL(q), REAL(cq), o, c, &d);
+        nm = "inverse_rotation_u";
+    }
+    if (code != 0)
+        fail(nm, code, &d);
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP vo = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)nv));
+    SEXP co = PROTECT(Rf_allocVector(REALSXP, 9));
+    memcpy(REAL(vo), o, nv * sizeof(double));
+    memcpy(REAL(co), c, 9 * sizeof(double));
+    SET_VECTOR_ELT(out, 0, vo);
+    SET_VECTOR_ELT(out, 1, co);
+    UNPROTECT(3);
+    return out;
+}
+
+SEXP rm_r_mul_u(SEXP sig, SEXP a, SEXP ca, SEXP b, SEXP cb)
+{
+    size_t sl = 0, al = 0;
+    const int8_t *s = gam(sig, &sl);
+    dv(a, &al);
+    if (sl >= 8 || al != ((size_t)1 << sl))
+        Rf_error("ricemathalgebras: invalid_input: the argument must have 2^n values");
+    want(b, al);
+    want(ca, al * al);
+    want(cb, al * al);
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP vo = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)al));
+    SEXP co = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(al * al)));
+    memset(REAL(vo), 0, al * sizeof(double));
+    memset(REAL(co), 0, al * al * sizeof(double));
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = rm_algebras_mul_u(s, sl, REAL(a), REAL(ca), REAL(b), REAL(cb), REAL(vo),
+                                     REAL(co), &d);
+    if (code != 0)
+        fail("mul_u", code, &d);
+    SET_VECTOR_ELT(out, 0, vo);
+    SET_VECTOR_ELT(out, 1, co);
+    UNPROTECT(3);
+    return out;
+}
+
+SEXP rm_r_octonion_table(SEXP table, SEXP ij)
+{
+    if (TYPEOF(table) != REALSXP || TYPEOF(ij) != REALSXP || XLENGTH(ij) != 2 ||
+        XLENGTH(table) != 1)
+        Rf_error("ricemathalgebras: invalid_input: the table and the indexes are numbers");
+    double t = REAL(table)[0], di = REAL(ij)[0], dj = REAL(ij)[1];
+    if (!(t >= 0 && t < 1e9 && di >= 0 && di < 1e9 && dj >= 0 && dj < 1e9) || t != (double)(int32_t)t ||
+        di != (double)(size_t)di || dj != (double)(size_t)dj)
+        Rf_error("ricemathalgebras: octonion_table_product: invalid_input: whole numbers of 0 or "
+                 "more are needed");
+    int8_t sign = 0;
+    size_t index = 0;
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = rm_algebras_octonion_table_product((int32_t)t, (size_t)di, (size_t)dj, &sign,
+                                                      &index, &d);
+    if (code != 0)
+        fail("octonion_table_product", code, &d);
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, 2));
+    REAL(out)[0] = (double)sign;
+    REAL(out)[1] = (double)index;
+    UNPROTECT(1);
+    return out;
+}
