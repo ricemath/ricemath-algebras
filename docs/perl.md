@@ -173,6 +173,14 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`rotation_to_matrix`](#rotation_to_matrix) | q | A list ref of 9 numbers: the row-major rotation matrix. |
 | [`from_axis_angle`](#from_axis_angle) | axis, angle | A list ref of 4 numbers: the unit quaternion w x y z. |
 | [`from_rotation_vector`](#from_rotation_vector) | vector | A list ref of 4 numbers: the unit quaternion w x y z. |
+| [`mul_u`](#mul_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the product, row by row. One sigma, first derivative. |
+| [`norm_u`](#norm_u) | sig, a, ua | A list of 2 numbers: the norm N(a), and its variance. |
+| [`inverse_u`](#inverse_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of the inverse. |
+| [`div_right_u`](#div_right_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the quotient. |
+| [`div_left_u`](#div_left_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the quotient. |
+| [`exp_u`](#exp_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of exp(a). |
+| [`ln_u`](#ln_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of ln(a). |
+| [`std_devs`](#std_devs) | cov, n | A list ref of n numbers: the square roots of the diagonal. |
 
 ### `Signature`
 
@@ -2770,6 +2778,292 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```
 
 - **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
+
+### `mul_u`
+
+- **In plain words:** Multiplies two elements and gives the covariance of the product. The product is written into `out`.
+- **Call:** `mul_u(sig, a, ua, b, ub, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `b` | array ref of numbers | none | The second input element. | dim finite numbers |
+  | `ub` | hash ref | same as b | The uncertainty of `b`, as `ua`. | as `ua` |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the product, row by row. One sigma, first derivative.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature mul_u std_devs);
+  
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = mul_u( $q, [ 1, 2, 3, 4 ], $s, [ 0, 1, 0, 0 ], $z, \@out );
+  print "@out\n";
+  printf "%.3f\n", $_ for @{ std_devs( $cov, 4 ) };
+  ```
+
+  ```text
+  -2 1 4 -3
+  0.100
+  0.100
+  0.100
+  0.100
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
+
+### `norm_u`
+
+- **In plain words:** Gives the norm of an element and the variance of the norm.
+- **Call:** `norm_u(sig, a, ua)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+
+- **Result:** A list of 2 numbers: the norm N(a), and its variance.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature norm_u);
+  
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my ($n, $var) = norm_u( $q, [ 1, 2, 3, 4 ], $s );
+  print "$n $var\n";
+  ```
+
+  ```text
+  30 1.2
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
+
+### `inverse_u`
+
+- **In plain words:** Gives the inverse of an element and its covariance. The inverse is written into `out`.
+- **Call:** `inverse_u(sig, a, ua, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the inverse.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature inverse_u std_devs);
+  
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = inverse_u( $q, [ 1, 2, 3, 4 ], $s, \@out );
+  printf "%.4f ", $_ for @out;
+  print "\n";
+  printf "%.5f\n", $_ for @{ std_devs( $cov, 4 ) };
+  ```
+
+  ```text
+  0.0333 -0.0667 -0.1000 -0.1333 
+  0.00333
+  0.00333
+  0.00333
+  0.00333
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
+
+### `div_right_u`
+
+- **In plain words:** Gives the right quotient a inverse(b) and its covariance. The quotient is written into `out`.
+- **Call:** `div_right_u(sig, a, ua, b, ub, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `b` | array ref of numbers | none | The second input element. | dim finite numbers |
+  | `ub` | hash ref | same as b | The uncertainty of `b`, as `ua`. | as `ua` |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the quotient.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature div_right_u);
+  
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = div_right_u( $q, [ 1, 2, 3, 4 ], $s, [ 1, 1, 0, 0 ], $z, \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  1.5 0.5 -0.5 3.5
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
+
+### `div_left_u`
+
+- **In plain words:** Gives the left quotient inverse(b) a and its covariance. The quotient is written into `out`.
+- **Call:** `div_left_u(sig, a, ua, b, ub, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `b` | array ref of numbers | none | The second input element. | dim finite numbers |
+  | `ub` | hash ref | same as b | The uncertainty of `b`, as `ua`. | as `ua` |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the quotient.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature div_left_u);
+  
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = div_left_u( $q, [ 1, 2, 3, 4 ], $s, [ 1, 1, 0, 0 ], $z, \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  1.5 0.5 3.5 0.5
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
+
+### `exp_u`
+
+- **In plain words:** Gives exp(a) and its covariance (the Jacobian is a central difference). The result is written into `out`.
+- **Call:** `exp_u(sig, a, ua, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of exp(a).
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature exp_u);
+  
+  my $r = Signature()->REAL;
+  my @out = (0);
+  my $cov = exp_u( $r, [1], { std_dev => [0.1] }, \@out );
+  printf "%.4f %.4f\n", $out[0], $cov->[0];
+  ```
+
+  ```text
+  2.7183 0.0739
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
+
+### `ln_u`
+
+- **In plain words:** Gives ln(a) and its covariance (the Jacobian is a central difference). The result is written into `out`.
+- **Call:** `ln_u(sig, a, ua, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of ln(a).
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature ln_u);
+  
+  my $r = Signature()->REAL;
+  my @out = (0);
+  my $cov = ln_u( $r, [2], { std_dev => [0.1] }, \@out );
+  printf "%.4f %.4f\n", $out[0], $cov->[0];
+  ```
+
+  ```text
+  0.6931 0.0025
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
+
+### `std_devs`
+
+- **In plain words:** Turns a covariance matrix into standard uncertainties.
+- **Call:** `std_devs(cov, n)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cov` | array ref of numbers | square of the unit | A covariance matrix, row by row. | n * n values |
+  | `n` | integer | none | The number of components. | at least 1 |
+
+- **Result:** A list ref of n numbers: the square roots of the diagonal.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(std_devs);
+  
+  my $s = std_devs( [ 4, 0, 0, 9 ], 2 );
+  print "@{$s}\n";
+  ```
+
+  ```text
+  2 3
+  ```
+
+- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ## Errors
 

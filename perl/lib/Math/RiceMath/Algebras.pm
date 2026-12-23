@@ -424,6 +424,38 @@ Builds a rotation quaternion from an axis and an angle in radians. B<Call:> C<fr
 
 Builds a rotation quaternion from a rotation vector; the length of the vector is the angle in radians. B<Call:> C<from_rotation_vector(vector)> B<Inputs:> C<vector>: array ref of numbers; The axis times the angle. 3 finite numbers. B<Returns:> A list ref of 4 numbers: the unit quaternion w x y z. B<Errors:> An input has the wrong length or is not finite, or the quaternion or axis is zero (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print join( ' ', @{ from_rotation_vector( [ 0, 0, 0 ] ) } ), "\n";>
 
+=head2 mul_u
+
+Multiplies two elements and gives the covariance of the product. B<Call:> C<mul_u(sig, a, ua, b, ub, out)> B<Returns:> A list ref of dim * dim numbers: the covariance matrix of the product, row by row. One sigma, first derivative. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = mul_u( ... ); >>
+
+=head2 norm_u
+
+Gives the norm of an element and the variance of the norm. B<Call:> C<norm_u(sig, a, ua)> B<Returns:> A list of 2 numbers: the norm N(a), and its variance. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = norm_u( ... ); >>
+
+=head2 inverse_u
+
+Gives the inverse of an element and its covariance. B<Call:> C<inverse_u(sig, a, ua, out)> B<Returns:> A list ref of dim * dim numbers: the covariance matrix of the inverse. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = inverse_u( ... ); >>
+
+=head2 div_right_u
+
+Gives the right quotient a inverse(b) and its covariance. B<Call:> C<div_right_u(sig, a, ua, b, ub, out)> B<Returns:> A list ref of dim * dim numbers: the covariance matrix of the quotient. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = div_right_u( ... ); >>
+
+=head2 div_left_u
+
+Gives the left quotient inverse(b) a and its covariance. B<Call:> C<div_left_u(sig, a, ua, b, ub, out)> B<Returns:> A list ref of dim * dim numbers: the covariance matrix of the quotient. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = div_left_u( ... ); >>
+
+=head2 exp_u
+
+Gives exp(a) and its covariance (the Jacobian is a central difference). B<Call:> C<exp_u(sig, a, ua, out)> B<Returns:> A list ref of dim * dim numbers: the covariance matrix of exp(a). B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = exp_u( ... ); >>
+
+=head2 ln_u
+
+Gives ln(a) and its covariance (the Jacobian is a central difference). B<Call:> C<ln_u(sig, a, ua, out)> B<Returns:> A list ref of dim * dim numbers: the covariance matrix of ln(a). B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = ln_u( ... ); >>
+
+=head2 std_devs
+
+Turns a covariance matrix into standard uncertainties. B<Call:> C<std_devs(cov, n)> B<Returns:> A list ref of n numbers: the square roots of the diagonal. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = std_devs( ... ); >>
+
 =head1 ERRORS
 
 Errors are objects derived from L<Math::RiceMath::Algebras::Error>. Catch a call with C<eval>. Copy C<$@> at once. Use C<ref> and C<isa> to check its class. Pass on errors you do not expect. C<Math::RiceMath::Algebras::Error::InvalidInput> stores C<name> and C<reason> fields. It reports a wrong length, a short output array, a nonfinite float input or an unknown scalar kind. C<name()> gives the argument name. C<kind()> returns C<InvalidInput>. C<message()> returns C<invalid input NAME: REASON>. C<Math::RiceMath::Algebras::Error::NoValue> stores a C<reason> field. It reports overflow, a nonfinite intermediate result or a value outside a function's real domain. A zero norm prevents inversion. C<kind()> returns C<NoValue>. C<message()> returns C<no value: REASON>. Both classes inherit C<new(%fields)> and C<throw(%fields)>. A class call to C<throw> constructs an object and dies with it. An object call dies with that object. Printing either object uses C<message>. The reason is a stored field; there is no C<reason()> accessor. A checked step can overflow even when a different order of steps would fit.
