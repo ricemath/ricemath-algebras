@@ -44,6 +44,7 @@ fn basis_sign_agrees_with_basis_product() {
 }
 
 type Used = [[bool; 8]; 8];
+type Fast = fn(&[Ratio], &[Ratio], &mut [Ratio]) -> Result<(), Error>;
 
 fn mark(used: &mut Used, pairs: [(u8, u8); 3], value: bool) {
     for (p, q) in pairs {
@@ -136,10 +137,10 @@ fn named_tables_and_conversion() {
     t.to_crate(&y, &mut cy).unwrap();
     mul(&o, &cx, &cy, &mut cxy).unwrap();
     let mut p = [0_i64; 8];
-    for i in 0..8 {
-        for j in 0..8 {
+    for (i, xi) in x.iter().enumerate() {
+        for (j, yj) in y.iter().enumerate() {
             let (s, k) = t.product(i, j).unwrap();
-            p[k] += i64::from(s) * x[i] * y[j];
+            p[k] += i64::from(s) * xi * yj;
         }
     }
     let mut back = [0_i64; 8];
@@ -163,7 +164,6 @@ fn fractions(n: usize, seed: &mut u64) -> Vec<Ratio> {
 #[test]
 fn fast_products_equal_mul_over_ratio() {
     let mut seed = 7_u64;
-    type Fast = fn(&[Ratio], &[Ratio], &mut [Ratio]) -> Result<(), Error>;
     let cases: [(Signature, Fast); 3] = [
         (Signature::QUATERNION, quaternion_mul),
         (Signature::OCTONION, octonion_mul),

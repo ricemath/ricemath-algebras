@@ -155,9 +155,7 @@ pub const fn basis_sign(gammas: &[i8], i: usize, j: usize) -> i8 {
             }
         }
         if yh == 1 {
-            let t = x;
-            x = y;
-            y = t;
+            core::mem::swap(&mut x, &mut y);
         }
         rest = low;
     }
