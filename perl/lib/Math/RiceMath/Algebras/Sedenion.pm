@@ -1,5 +1,6 @@
 package Math::RiceMath::Algebras::Sedenion;
 use 5.020;
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
 use strict;
 use warnings;
 use Exporter     qw(import);

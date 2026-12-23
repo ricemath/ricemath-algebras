@@ -55,3 +55,5 @@ like( dies { rotate( [ 1, 0, 0, 0 ], [ 9**9**9, 0, 0 ] ) }, qr/finite/xms, 'infi
 is( rotate( [ 1, 0, 0, 0 ], [ 1, 2, 3 ] ), [ 1, 2, 3 ], 'identity keeps a vector' );
 
 done_testing;
+
+1;

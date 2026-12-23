@@ -1,5 +1,6 @@
 package Math::RiceMath::Algebras::OctonionTable;
 use 5.020;
+## no critic (Subroutines::ProtectPrivateSubs) -- Reuse the port's checked input validation.
 use strict;
 use warnings;
 use Exporter                         qw(import);

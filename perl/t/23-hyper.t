@@ -1,5 +1,6 @@
 package main;
 use 5.020;
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Fixture row mapping reads best as a block.
 use strict;
 use warnings;
 use Test2::V0;
@@ -83,3 +84,5 @@ is( big_ratio_to_f64( big_ratio( 1, '1' . '0' x 400 ) ), 0, 'underflow gives zer
 is( big_ratio_to_f64( big_ratio( '1' . '0' x 400, 1 ) ), 9**9**9, 'overflow gives infinity' );
 
 done_testing;
+
+1;

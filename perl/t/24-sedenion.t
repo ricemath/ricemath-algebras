@@ -1,5 +1,7 @@
 package main;
 use 5.020;
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Fixture row mapping reads best as a block.
+## no critic (ControlStructures::ProhibitCascadingIfElse) -- Fixture kind dispatch is a flat list.
 use strict;
 use warnings;
 use Test2::V0;
@@ -53,3 +55,5 @@ is( dies { zero_divisor_quartic( [ (0) x 15 ] ) }->kind, 'InvalidInput', 'short 
 is( dies { zero_divisor_quartic( [ ( 4611686018427387904 ) x 16 ] ) }->kind, 'NoValue', 'overflow' );
 
 done_testing;
+
+1;

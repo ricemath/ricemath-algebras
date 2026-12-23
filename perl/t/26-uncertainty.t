@@ -1,5 +1,6 @@
 package main;
 use 5.020;
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Fixture row mapping reads best as a block.
 use strict;
 use warnings;
 use Test2::V0;
@@ -91,3 +92,5 @@ my $err = dies { inverse_u( $q, [ 0, 0, 0, 0 ], $z, [0,0,0,0] ) };
 is( $err->kind, 'NoValue', 'inverse of 0 has no value' );
 
 done_testing;
+
+1;

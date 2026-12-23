@@ -1,5 +1,8 @@
 package Math::RiceMath::Algebras::Interval;
 use 5.020;
+## no critic (Subroutines::RequireArgUnpacking) -- Short wrappers pass @_ straight through.
+## no critic (Subroutines::ProtectPrivateSubs) -- Reuse the port's checked input validation.
+## no critic (ControlStructures::ProhibitCascadingIfElse) -- Flat dispatch on the operation name.
 use strict;
 use warnings;
 use Exporter                        qw(import);

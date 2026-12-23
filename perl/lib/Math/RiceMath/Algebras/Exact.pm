@@ -1,5 +1,7 @@
 package Math::RiceMath::Algebras::Exact;
 use 5.020;
+## no critic (Modules::ProhibitMultiplePackages) -- The surd class is a small helper of this module.
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
 use strict;
 use warnings;
 use Exporter       qw(import);

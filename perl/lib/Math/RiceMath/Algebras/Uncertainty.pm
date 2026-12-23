@@ -1,5 +1,8 @@
 package Math::RiceMath::Algebras::Uncertainty;
 use 5.020;
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
+## no critic (NamingConventions::ProhibitAmbiguousNames) -- left and right name operands as in Rust.
+## no critic (Subroutines::ProhibitManyArgs) -- Retains the Rust argument order.
 use strict;
 use warnings;
 use Exporter                           qw(import);

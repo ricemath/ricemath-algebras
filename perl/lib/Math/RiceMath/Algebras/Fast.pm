@@ -1,5 +1,7 @@
 package Math::RiceMath::Algebras::Fast;
 use 5.020;
+## no critic (Subroutines::ProtectPrivateSubs) -- Reuse the port's checked input validation.
+## no critic (Subroutines::ProhibitManyArgs) -- Retains the Rust argument order.
 use strict;
 use warnings;
 use Exporter                         qw(import);

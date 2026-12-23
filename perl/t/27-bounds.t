@@ -99,3 +99,5 @@ sub points { my (@v) = @_; return [ map { interval_point($_) } @v ] }
 }
 
 done_testing;
+
+1;
