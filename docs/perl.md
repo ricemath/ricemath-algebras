@@ -3065,6 +3065,39 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
 - **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
+### Modules that are not re-exported
+
+Import these from their own module. Each function keeps the names and errors of the Rust function.
+
+| Module | Functions | Inputs and result |
+|---|---|---|
+| `Math::RiceMath::Algebras::Interval` | `interval`, `interval_point`, `mul_interval`, `conj_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero_interval` | Elements are lists of intervals `[lo, hi]` (doubles, no unit); the result is an interval that holds the exact value (rounded outward). |
+| `Math::RiceMath::Algebras::Expression` | `expression_check`, `expression_evaluate`, `expression_parse`, `expression_write`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing` | Steps are the words `x0`, `x1`, ..., `mul`, `add`, `sub`, `neg`, `conj`, `inv`; the result is a value, a step list or a text. |
+| `Math::RiceMath::Algebras::Fast` | `quaternion_mul`, `octonion_mul`, `split_octonion_mul` | Two elements and an `out` array; the product has the bits of `mul`. |
+| `Math::RiceMath::Algebras::OctonionTable` | `octonion_table`, `octonion_table_cycling`, `octonion_table_doubling`, `octonion_table_product`, `octonion_table_validate`, `octonion_table_to_crate`, `octonion_table_from_crate` | A table of 7 triples of basis indices (no unit); the result is a table, a signed basis product or a checked element. |
+
+Example: a bound over all bracketings. The product `e1 e2 e4` is `e7` or `-e7`, by the bracketing, so the bound is `[-1, 1]`.
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature);
+  use Math::RiceMath::Algebras::Interval qw(interval_point product_all_orders_interval);
+  
+  my $o = Signature()->OCTONION;
+  my @f = map { [ map { interval_point($_) } @{$_} ] }
+      [ 0, 1, 0, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 0, 0, 0, 0, 0 ], [ 0, 0, 0, 0, 1, 0, 0, 0 ];
+  my @out = map { interval_point(0) } 1 .. 8;
+  product_all_orders_interval( $o, \@f, \@out );
+  printf "[%s, %s]\n", $out[7]->lo, $out[7]->hi;
+  ```
+
+  ```text
+  [-1, 1]
+  ```
+
+Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` (the uncertainty of a rotation). Use `mul_u` on the unit quaternion for now.
+
 ## Errors
 
 A call throws an object that derives from `Math::RiceMath::Algebras::Error`. There are two kinds:
