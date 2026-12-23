@@ -2815,6 +2815,8 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-algebras
 
 ## Help
 
+Quaternion rotations and their small-angle covariance are available in `rotation`; see [the rotation guide](docs/rotation.md).
+
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-algebras/issues).
 
 ---

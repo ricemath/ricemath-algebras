@@ -9,7 +9,7 @@ Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteri
 
 ## Why this crate is still worth it (the overlap notes of DISC-8)
 
-1. Quaternions exist in Rust (`nalgebra`, `quaternion`, `glam`), always as a rotation type; this crate does not compete there and has no rotation helpers.
+1. Quaternions exist in Rust (`nalgebra`, `quaternion`, `glam`), always as a rotation type; this crate now also provides active quaternion rotations with small-angle covariance (owner extension 2026-12-22).
 2. Octonions, sedenions, split-complex, split-quaternion, split-octonion and general Cayley-Dickson algebras have no maintained no_std Rust crate with tests against an oracle; dual numbers exist as autodiff crates (`num-dual`) without the algebra frame.
 3. One rule (a signature of gammas in {-1, 0, 1}) gives all of them, with exact `i64`, `Ratio` and `Surd<D>` arithmetic (checked) and `f32`/`f64`; the algebra properties are decided exactly.
 4. Every value is checked against exact rationals (the doubling rule on whole vectors) and a second method (the basis sign table, power series, random identities), with sympy where it has the function.
@@ -40,7 +40,7 @@ dependency on another ricemath crate; lint standard v1 from the first commit.
 Adjustments to the plan row DISC-8 (2026-12-01):
 
 1. "Quaternions done right (exists)": the quaternions are the signature `(-1, -1)` of the general
-   rule. No quaternion rotation, slerp or Euler-angle code (other crates have it).
+   rule. Owner extension 2026-12-22 adds quaternion rotation, slerp, twelve Euler orders and small-angle covariance.
 2. "General Cayley-Dickson": one signature type with a gamma in {-1, 0, 1} per level covers the
    standard, split and degenerate (dual) algebras. Other real gammas (for example 2) are later:
    they change no method, but they make the norm weights non-integer.
@@ -59,8 +59,7 @@ module additions include Moufang identity residuals, two-term zero-divisor searc
 element trigonometric functions, seven further dual functions and split-complex functions.
 
 Later, not in 0.1: Clifford algebras and a check against `clifford`; real gammas other than -1, 0
-and 1; element types with operator overloads; big-integer coefficients; quaternion
-rotations; Moufang loops beyond the implemented identity residuals; general zero-divisor
+and 1; element types with operator overloads; big-integer coefficients; Moufang loops beyond the implemented identity residuals; general zero-divisor
 searches beyond the implemented two-term enumeration; calculator pages and the remaining
 platform matrix of the owner decision of 2026-11-28.
 
