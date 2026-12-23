@@ -1,12 +1,13 @@
 # Release notes
 
-Quaternion rotation extension: active rotations, all twelve fixed-axis Euler orders,
-shortest-arc interpolation, weighted eigenvector means, and left small-angle covariance.
-
 This file lists what is new for a user of `ricemath-algebras`, release by release.
 Each package has its own version. The Python and JavaScript packages follow the Rust crate.
 
 ## Unreleased
+
+- Quaternion rotations: active rotations, all twelve fixed-axis Euler orders,
+  shortest-arc interpolation, weighted eigenvector means, and left small-angle covariance.
+  See [the guide](docs/rotation.md).
 
 - `cd::basis_sign`: a `const fn` sign rule for `e_i e_j` with bit operations only (gammas -1, 0, 1,
   up to 6 levels). It agrees with `basis_product` for every pair.
