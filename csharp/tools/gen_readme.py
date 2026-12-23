@@ -34,7 +34,9 @@ def main() -> None:
         body = body.split("\n## ")[0].rstrip() + "\n"
         key = head.lower()
         sig = sigs[key]
-        name = re.search(r"(\w+)\(", sig).group(1)
+        found = re.search(r"(\w+)\(", sig)
+        assert found is not None, sig
+        name = found.group(1)
         body = re.sub(r"^\*\*Java:\*\* .*$", f"**C#:** `{sig}`", body, flags=re.MULTILINE)
         if key == "version":
             body = re.sub(
