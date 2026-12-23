@@ -10,3 +10,4 @@ Added independent 90-digit Rodrigues/Hamilton and scipy value oracles; documenti
 The first gate reached lint checks; resolved generator lint findings without exceptions and added typed independent-oracle replay.
 Regenerated fixtures with per-row bounds, added exact integer Hamilton-action checks, and restarted the full gate after lint fixes.
 All eleven rotation tests pass, including correlated anisotropic Monte Carlo; split a test helper to meet the existing 80-line lint limit.
+The gate now passes workspace Clippy and lint self-tests with zero exceptions; C and binding checks are running.
