@@ -1,9 +1,0 @@
-ALGEBRAS-HYPER-C-LIBRARY: C functions for exact fractions, big fractions, intervals, fast products
-
-Added: ratio_new/inverse, exact_mul/conj/norm, big_ratio_normalize/quotient (decimal text),
-interval_mul/inverse/norm, quaternion/octonion/split_octonion_mul, header
-ricemath_algebras_exact.h, capi/tests/exact.c, docs/c-api-exact.md.
-Missing modules: Surd, expression, _u uncertainty functions, octonion tables, sedenion zero
-divisors, rotations. Fixture replays and coverage test not added.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
