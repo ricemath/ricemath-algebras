@@ -15,7 +15,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
 NEEDED = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py",
-          "tools/oracle/gen_exact.py", "tools/oracle/gen_big.py"]
+          "tools/oracle/gen_exact.py", "tools/oracle/gen_big.py",
+          "tools/oracle/gen_expressions.py", "docs/expressions-for-hand-check.tsv"]
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 

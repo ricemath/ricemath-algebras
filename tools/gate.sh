@@ -133,7 +133,7 @@ FOLDERS = ("src/", "tests/", "examples/")
 # Files outside the folders above that a test reads (Cargo.toml, key include).
 EXTRA = (
     "PLAN.md", "docs/validation-report.json", "docs/release-checklist-0.1.md", "docs/guide/",
-    "docs/sverif/dod.md", "docs/sverif/report.md", "spec/",
+    "docs/expressions-for-hand-check.tsv", "docs/sverif/dod.md", "docs/sverif/report.md", "spec/",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
