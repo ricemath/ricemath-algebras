@@ -15,3 +15,4 @@ The gate passed all Rust tests, 97 doctests, exact/no_std checks and embedded bu
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
+The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
