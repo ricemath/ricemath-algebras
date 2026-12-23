@@ -48,8 +48,8 @@ _PROTOTYPES = {
 }
 for _name, _args in _PROTOTYPES.items():
     _fn = getattr(LIB, "rm_algebras_" + _name)
-    _fn.argtypes = _args
-    _fn.restype = ct.c_int32
+    setattr(_fn, "argtypes", _args)
+    setattr(_fn, "restype", ct.c_int32)
 
 
 class _Ratios:

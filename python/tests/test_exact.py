@@ -54,7 +54,10 @@ def test_interval_bounds_contain_the_exact_value() -> None:
 def test_fast_products_agree_with_generic_mul() -> None:
     """Given small-integer inputs, when multiplied, then fast products equal the generic one."""
     a, b = [1.0, 2.0, 3.0, 4.0], [0.5, -1.0, 2.0, 0.25]
-    assert algebra.quaternion_mul(a, b) == tuple(algebra.exact_mul(QUATERNION, a, b))
+    fa, fb = [Fraction(x) for x in a], [Fraction(x) for x in b]
+    assert algebra.quaternion_mul(a, b) == tuple(
+        float(v) for v in algebra.exact_mul(QUATERNION, fa, fb)
+    )
     a8, b8 = [float(i) for i in range(8)], [float(8 - i) for i in range(8)]
     out = [0.0] * 8
     algebra.mul([-1, -1, -1], a8, b8, out)
