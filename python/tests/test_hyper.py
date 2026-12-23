@@ -4,8 +4,8 @@
 import math
 
 import pyrmathalgebras as algebra
-from pyrmathalgebras import _hyper as hyper
 import pytest
+from pyrmathalgebras import _hyper as hyper
 
 IDENTITY = [1.0, 0.0, 0.0, 0.0]
 ZERO3 = [0.0] * 9
