@@ -46,7 +46,8 @@ fn readme_indexes_every_root_function() {
             continue;
         };
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
-            if !name.is_empty() {
+            // Type and trait re-exports belong to the coefficient documentation.
+            if name.chars().next().is_some_and(char::is_lowercase) {
                 assert_eq!(readme.matches(&format!("| `{name}` | ")).count(), 1);
             }
         }

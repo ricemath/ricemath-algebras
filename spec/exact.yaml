@@ -1,0 +1,52 @@
+# Exact coefficients and the three new element division functions.
+name: exact
+module: division
+status: implemented
+row: ALGEBRAS-HYPER-EXACT-FRACTIONS-AND-SQUARE-ROOTS
+functions: [inverse_exact, div_right_exact, div_left_exact]
+signatures: |
+  pub fn inverse_exact<S: Exact>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn div_right_exact<S: Exact>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn div_left_exact<S: Exact>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+summary: "Reduced i128 fractions and quadratic fields as checked exact coefficients; exact element inversion and ordered quotients"
+fixture: coefficients.tsv all
+formula: |
+  Ratio(n,d) reduces by gcd(abs(n),abs(d)), with sign on n and denominator > 0.
+  Multiplication cross-cancels numerator/denominator factors before checked products.
+  Addition uses gcd of denominators and cancels the shared factor before the denominator product.
+  Surd<D>(a,b) denotes a+b sqrt(D); D is a square-free i32 other than 0 or 1.
+  (a,b)(c,e) = (ac+Dbe, ae+bc); (a,b)^-1 = (a,-b)/(a*a-D*b*b).
+  Equality compares the canonical rational pair. For D>0 and opposite coefficient signs,
+  sign compares a*a to D*b*b using bounded exact integer products (18 u32 limbs).
+  inverse_exact(x)=conj(x)/norm(x); div_right_exact(a,b)=a inverse_exact(b);
+  div_left_exact(a,b)=inverse_exact(b) a. The scalar field is fixed by element conjugation.
+range_note: |
+  No allocation and no new dependency. Zero norm or an unrepresentable canonical result or
+  checked intermediate returns NoValue. Invalid radicands and zero Ratio constructor
+  denominators return InvalidInput. Scalar checked operations return None on range failure.
+  Surd::sign accepts positive valid D and handles all representable coefficient magnitudes.
+  Inputs are checked in argument order; output may be partially written on arithmetic error,
+  as with existing core functions. Quotients in nonalternative algebras need not solve a
+  multiplication equation. Trait constants for invalid D are rejected by is_valid.
+coefficient_api: |
+  Ratio::new(numerator:i128,denominator:i128)->Result<Ratio,Error>
+  Ratio::numerator()->i128; Ratio::denominator()->i128; Ratio::inverse()->Result<Ratio,Error>
+  Surd::<D>::new(a:Ratio,b:Ratio)->Result<Surd<D>,Error>
+  Surd::<D>::coefficients()->(Ratio,Ratio); Surd::<D>::inverse()->Result<Surd<D>,Error>
+  Surd::<D>::sign()->Result<i8,Error>; Exact::checked_div(self,other:Self)->Option<Self>
+  Both implement Scalar, Default (zero), Copy, Debug, PartialEq and Eq.
+citations:
+  - source: "Mathematical definitions of fractions, quadratic extensions and Cayley-Dickson doubling; derived here"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Python standard-library Fraction arithmetic and independent recursive doubling, gen_exact.py; all three division formulas and products, dimensions 1 to 16, standard/mixed signatures, rational and positive/negative quadratic coefficients"
+    test: tests/exact.rs
+  - route: X
+    what: "none; replaced by route S: an independent basis-pair recurrence and direct Fraction field expansion cross-check recursive vector products in gen_exact.py; route P adds integer embeddings and identities"
+    test: tests/exact.rs
+  - route: P
+    what: "random exact two-sided inverse identities in dimensions 1 to 16; cancellation, normalization and signed extrema; real sign without overflow; generic algebra operations and matrices"
+    test: tests/exact.rs
+types: [Ratio, Surd<D>]

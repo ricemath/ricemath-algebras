@@ -1,7 +1,8 @@
 # PLAN: ricemath-algebras
 
-Status 2026-12-06: All 55 functions are implemented and available through their modules;
-36 also have crate-root re-exports. The validation report covers all 55 functions.
+Status 2026-12-06: All 58 functions are implemented and available through their modules;
+36 also have crate-root re-exports. The validation report covers all 58 functions; `tests/exact.rs` additionally covers
+the exact coefficient types and quadratic-field division.
 Release verification limitations are recorded in docs/sverif/report.md. Nothing is published.
 Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-8;
 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
@@ -10,7 +11,7 @@ Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteri
 
 1. Quaternions exist in Rust (`nalgebra`, `quaternion`, `glam`), always as a rotation type; this crate does not compete there and has no rotation helpers.
 2. Octonions, sedenions, split-complex, split-quaternion, split-octonion and general Cayley-Dickson algebras have no maintained no_std Rust crate with tests against an oracle; dual numbers exist as autodiff crates (`num-dual`) without the algebra frame.
-3. One rule (a signature of gammas in {-1, 0, 1}) gives all of them, with exact `i64` arithmetic (checked) and `f32`/`f64`; the algebra properties are decided exactly.
+3. One rule (a signature of gammas in {-1, 0, 1}) gives all of them, with exact `i64`, `Ratio` and `Surd<D>` arithmetic (checked) and `f32`/`f64`; the algebra properties are decided exactly.
 4. Every value is checked against exact rationals (the doubling rule on whole vectors) and a second method (the basis sign table, power series, random identities), with sympy where it has the function.
 5. Education and esoteric reach (the plan row): small, exact, documented; Clifford algebras exist (`clifford` crate) and are left out (verify only).
 
@@ -45,8 +46,10 @@ Adjustments to the plan row DISC-8 (2026-12-01):
    they change no method, but they make the norm weights non-integer.
 3. "Clifford algebras exist (`clifford`), so verify only": no Clifford algebra in 0.1. The crate
    `clifford` was not read or run (not on the machine); a check against it is an owner step.
-4. Exact arithmetic: `i64` with checked operations (an overflow is `Error::NoValue`). No rational
-   or big-integer type (owner decision D1, bigint: not in this crate).
+4. Exact arithmetic: checked `i64`, reduced `Ratio` fractions of two `i128`, and
+   `Surd<D>` quadratic numbers with rational components. Overflow is `Error::NoValue`.
+   Big-integer coefficients remain outside this crate. Exact element division uses
+   `inverse_exact`, `div_right_exact` and `div_left_exact` (see `spec/exact.yaml`).
 5. Elements are slices (`&[S]`, length `sig.dim()`) and results go into a caller slice, so one
    function serves every dimension without allocation. No element type with operators in 0.1.
 
@@ -56,7 +59,7 @@ module additions include Moufang identity residuals, two-term zero-divisor searc
 element trigonometric functions, seven further dual functions and split-complex functions.
 
 Later, not in 0.1: Clifford algebras and a check against `clifford`; real gammas other than -1, 0
-and 1; element types with operator overloads; rational and big-integer coefficients; quaternion
+and 1; element types with operator overloads; big-integer coefficients; quaternion
 rotations; Moufang loops beyond the implemented identity residuals; general zero-divisor
 searches beyond the implemented two-term enumeration; calculator pages and the remaining
 platform matrix of the owner decision of 2026-11-28.
@@ -65,7 +68,7 @@ platform matrix of the owner decision of 2026-11-28.
 
 | # | Point |
 |---|---|
-| C1 | A sealed trait `Scalar` (`i64`, `f32`, `f64`): `ZERO`, `ONE`, `checked_add`, `checked_sub`, `checked_mul`, `checked_neg` (`None` on an `i64` overflow or a float result that is not finite), `is_valid` (finite for floats), `from_sign`. |
+| C1 | A sealed trait `Scalar` (`i64`, `Ratio`, `Surd<D>`, `f32`, `f64`): `ZERO`, `ONE`, `checked_add`, `checked_sub`, `checked_mul`, `checked_neg` (`None` on an `i64` overflow or a float result that is not finite), `is_valid` (finite for floats), `from_sign`. |
 | C2 | A sealed trait `Float: Scalar` (`f32`, `f64`) with the constants `HALF`, `TWO`, `EPSILON`, `MANTISSA_DIGITS`, `MAX`, `MIN_POSITIVE`, `PI` and the functions `from_f64`, `to_f64`, `abs`, `is_finite`, `sqrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `powf`, `sin`, `cos`, `tan`, `sinh`, `cosh`, `tanh`, `atan`, `atan2`, `atanh`, `scale2` (scalbn), `exponent` (ilogb), all through `libm`. |
 | C3 | `Signature`: the gammas `g_1..g_m` (m <= 6), each -1, 0 or 1; `new`, `standard`, `gammas`, `levels`, `dim`; the named constants `REAL`, `COMPLEX`, `QUATERNION`, `OCTONION`, `SEDENION`, `SPLIT_COMPLEX`, `DUAL`, `SPLIT_QUATERNION`, `SPLIT_OCTONION`. The doubling rule `(a, b)(c, d) = (a c + g d* b, d a + b c*)`, `(a, b)* = (a*, -b)`. Crate-internal: `gamma(k)`, `weight(i)` (the norm weight, the product of `-g_k` over the set bits of `i`). |
 | C4 | `Error` (one `#[non_exhaustive]` enum, `Display`, `core::error::Error`): `InvalidInput { name, reason }`, `NoValue { reason }`. Inputs are checked first, in the order of the arguments (`check_element`, `check_out`). |
@@ -181,3 +184,13 @@ and the crate-internal helpers of the seed.
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
 - At the seed stage there was no CI workflow; current workflows are in `.github/workflows/`.
 - Speed is not measured. A product costs `n^2` sign evaluations of `log2 n` steps each.
+
+## Exact coefficient extension
+
+`exact` defines `Ratio`, `Surd<const D: i32>` and the sealed `Exact: Scalar` trait.
+All existing generic Scalar operations accept these types. `division` adds the
+three exact division functions. `Surd` requires square-free D other than 0 and 1;
+negative D is allowed, and positive D supports an exact real sign. The bounded
+representations return NoValue on checked intermediate overflow. New fixtures
+`coefficients.tsv` are generated only by `tools/oracle/gen_exact.py`; existing
+fixture values and generator sources are preserved.

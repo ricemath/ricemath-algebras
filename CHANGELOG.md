@@ -34,3 +34,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 - Dual numbers (exact derivatives): `dual_sin`, `dual_cos`, `dual_tan`, `dual_sinh`, `dual_cosh`, `dual_tanh`, `dual_atan`, `dual_sqrt`, `dual_powf`.
 - Matrices and cross product: `left_mul_matrix`, `right_mul_matrix`, `cross7`.
 - All 36 functions are at the crate root. The crate has no allocation and no unsafe code. It works with `no_std`. `libm` is the only dependency.
+
+### Exact coefficient extension
+
+- Add checked reduced `Ratio` and quadratic `Surd<D>` coefficients, including exact real sign.
+- Add `inverse_exact`, `div_right_exact` and `div_left_exact` for the exact fields.

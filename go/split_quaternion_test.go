@@ -64,6 +64,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			found[match[1]] = true
 		}
 	}
+	// The three exact division functions work on Ratio and Surd, which Go does not have.
+	for _, name := range []string{"inverse_exact", "div_right_exact", "div_left_exact"} {
+		scalarRequire(t, found[name], name)
+		delete(found, name)
+	}
 	scalarRequire(t, len(found) == 55 && len(ports) == 55, "55 public functions")
 	for name := range found {
 		v, ok := ports[name]
