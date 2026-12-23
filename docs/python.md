@@ -195,6 +195,40 @@ Invalid signatures, lengths, indices and nonfinite inputs are rejected; domain
 and checked arithmetic failures raise `NoValueError`. Outputs are copied back
 only on success.
 
+## Exact values and bounds
+
+These functions use `fractions.Fraction` for exact values and `(lo, hi)` float pairs for
+intervals. They are named imports (`from pyrmathalgebras import exact_mul`) and are not in
+`__all__`. A C failure raises the same errors as the functions above. Each function calls the
+C function of the same name with the prefix `rm_algebras_`; the unit of a result is in the
+last column. The `_u` functions (uncertainty) and the zero-divisor and rotation functions are
+not in this package yet: see "Missing" below.
+
+| Function | Inputs | Result | Unit |
+| --- | --- | --- | --- |
+| `ratio_new(numerator, denominator)` | two `int` of at most 128 bits | `Fraction` in lowest terms | ratio of the units |
+| `ratio_inverse(x)` | `Fraction` or `int`; zero raises `NoValueError` | exact `1/x` | inverse of the unit of `x` |
+| `exact_mul(sig, a, b)` | `sig`, two sequences of `2**len(sig)` fractions | list of fractions | product of the units |
+| `exact_conj(sig, a)` | `sig`, one sequence of fractions | list of fractions | unit of `a` |
+| `exact_norm(sig, a)` | `sig`, one sequence of fractions | `Fraction` | square of the unit of `a` |
+| `big_ratio_normalize(x)` | text `"p/q"` or `"p"`, any size | `Fraction` | unit of `x` |
+| `big_ratio_quotient(x, y)` | two texts; `y = 0` raises `NoValueError` | `Fraction` `x/y` | ratio of the units |
+| `interval_mul(sig, a, b)` | `sig`, two sequences of `(lo, hi)` | list of `(lo, hi)` holding every product | product of the units |
+| `interval_inverse(sig, a)` | `sig`, one sequence of `(lo, hi)` | list of `(lo, hi)` | inverse of the unit of `a` |
+| `interval_norm(sig, a)` | `sig`, one sequence of `(lo, hi)` | `(lo, hi)` | square of the unit of `a` |
+| `quaternion_mul(a, b)` | two sequences of 4 floats | tuple of 4 floats | product of the units |
+| `octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
+| `split_octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
+
+Example (exact inverse): `exact_mul([-1, -1], q, [c / exact_norm([-1, -1], q) for c in
+exact_conj([-1, -1], q)])` equals `[1, 0, 0, 0]` for every non-zero quaternion `q`.
+Example (bound): `interval_mul([-1, -1], a, b)` holds the product of every pair of elements of
+`a` and `b`, so the exact `exact_mul` of any point inside lies in it.
+
+Missing (not in this release): expression functions, `_u` functions with `std_dev`, octonion
+tables, sedenion zero divisors and rotations, and the JavaScript counterparts of this section.
+The tests are in `python/tests/test_exact.py`.
+
 ## Threads
 
 The C library stores no state. Each Python call creates its own native buffers
@@ -232,3 +266,27 @@ null basis: 7 -1
 exp: 1 0
 error: code=257 kind=1 name=invalid_input position=0 field=x reason=must contain exactly two coefficients
 ```
+
+## Exact values, bounds, uncertainty and rotations
+
+Exact values use `fractions.Fraction`. Intervals are `(low, high)` float pairs. A rotation is a unit
+quaternion `(w, x, y, z)`. The optional argument `std_dev` replaces the ending `_u` of the Rust names:
+with it a function returns `(result, covariance)`; without it, only the result.
+
+| Function | Inputs | Result |
+| --- | --- | --- |
+| `ratio_new(n, d)`, `ratio_inverse(x)` | integers or `Fraction` | `Fraction` |
+| `exact_mul(sig, a, b)`, `exact_conj(sig, a)`, `exact_norm(sig, a)` | `Fraction` lists | `Fraction` list or `Fraction` |
+| `big_ratio_normalize(x)`, `big_ratio_quotient(x, y)` | decimal text | `Fraction` |
+| `interval_mul(sig, a, b)`, `interval_inverse(sig, a)`, `interval_norm(sig, a)` | `(low, high)` lists | bound over all bracketings |
+| `quaternion_mul`, `octonion_mul`, `split_octonion_mul` | float tuples | float tuple |
+| `rotate(q, v, std_dev=None)`, `compose(a, b, std_dev=None)`, `inverse_rotation(q, std_dev=None)` | quaternion, 3-vector; covariances in the squared unit of the input | result, or result and covariance |
+| `rotation_to_matrix(q)`, `from_axis_angle(axis, angle)`, `angle_between(a, b)`, `slerp(a, b, t)` | angle in radians | tuple or float |
+| `mul_std_dev(sig, a, b, std_dev)` | element lists with covariances | product and covariance |
+| `octonion_table_product(table, i, j)` | table number, basis indexes | `(sign, index)` |
+
+Examples: an exact inverse with `ratio_inverse(Fraction(3, 7))` gives `Fraction(7, 3)`; a bound over
+all bracketings with `interval_mul`; a rotation with uncertainty with
+`rotate(q, v, std_dev=(cov_q, cov_v))`.
+
+Not yet in Python: `Surd` square roots, expressions and sedenion zero-divisor functions.

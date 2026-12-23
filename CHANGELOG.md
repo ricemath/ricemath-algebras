@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Python: exact fractions, big fractions, interval bounds, fast products, rotations with `std_dev`
+  and octonion tables (`docs/python.md`). Not yet: Python `Surd`, expressions, zero divisors; all of JavaScript.
 - C# and .NET: the NuGet package `RiceMath.Algebras` carries the C library for linux-x64, linux-arm64,
   osx-x64, osx-arm64 and win-x64 (workflow `nuget.yml`; win-arm64 is not built yet).
 
