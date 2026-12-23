@@ -14,7 +14,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
-NEEDED = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
+NEEDED = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py",
+          "tools/oracle/gen_exact.py"]
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
@@ -29,7 +30,9 @@ def check_file(rel: str, digest: str, rows: str, errors: list[str]) -> None:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
-        if not text or not text[0].startswith(HEADER):
+        header = ("# generator: tools/oracle/gen_exact.py "
+                  if path.name == "coefficients.tsv" else HEADER)
+        if not text or not text[0].startswith(header):
             errors.append(f"{rel}: first line is not the generator header")
         body = [t for t in text if not t.startswith("#")]
         if len(body) - 1 != int(rows):
