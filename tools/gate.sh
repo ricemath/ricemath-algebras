@@ -493,6 +493,7 @@ RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" LD_LIBRARY_P
   --link-flag "-L$PWD/target/release" | tee target/fortran/test.txt
 # fpm can print its usage and exit 0 without running anything: ask for the lines of both tests.
 grep -q '^errors: ok' target/fortran/test.txt
+grep -q '^hyper: ok' target/fortran/test.txt
 grep -qE '^replay: [1-9][0-9]* rows, 0 differ' target/fortran/test.txt
 step "Fortran: the example of fortran/README.md prints the output shown there"
 LD_LIBRARY_PATH="$PWD/target/release" fpm run -C fortran \
