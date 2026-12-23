@@ -151,3 +151,4 @@ int xll_replay(HMODULE dll, const char *path) {
     (void)printf("XLL replay: %u rows, %u replayed, %u unregistered, %u differences\n", rows, rows - skipped, skipped, differences);
     return differences == 0;
 }
+#include "exact_checks.h"

@@ -35,6 +35,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static const struct { const char *procedure, *type, *name, *help; } expected[] = {
 #define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "ALGEBRAS." #id, help},
 #include "udf_list.h"
+#include "udf_exact.h"
 #undef UDF
     };
     for (size_t row = 0; row < sizeof(expected) / sizeof(expected[0]); ++row) {
@@ -83,10 +84,11 @@ int main(int argc, char **argv) {
     Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     check(open != NULL && close != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 44);
-    for (size_t i = 0; i < 44; ++i) { check(seen[i] == 1); }
+    check(registrations == 54);
+    for (size_t i = 0; i < 54; ++i) { check(seen[i] == 1); }
     check(xll_samples(dll));
     check(xll_replay(dll, argv[2]));
+    check(xll_exact(dll));
     check(xll_docs(dll));
 
     XLOPER12 cells[2] = {{.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};

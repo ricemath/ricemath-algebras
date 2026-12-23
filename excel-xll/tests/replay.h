@@ -4,4 +4,5 @@
 #include <minwindef.h>
 int xll_samples(HMODULE dll);
 int xll_replay(HMODULE dll, const char *path);
+int xll_exact(HMODULE dll);
 #endif
