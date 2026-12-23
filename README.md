@@ -1844,6 +1844,8 @@ Result:
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
+Quaternion rotations and their small-angle covariance are available in `rotation`; see [the rotation guide](docs/rotation.md).
+
 <!-- user-page -->.
 
 ### `moufang_left`
@@ -2822,6 +2824,6 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
-<!-- user-page -->
-
 Quaternion rotations and their small-angle covariance are available in `rotation`; see [the rotation guide](docs/rotation.md).
+
+<!-- user-page -->
