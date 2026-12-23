@@ -254,10 +254,21 @@ fn given_seeded_samples_when_propagated_then_covariances_match_sampling_error() 
             }
         }
     }
-    for (k, expected) in [expected, expected_comp, expected_inv]
-        .into_iter()
-        .enumerate()
-    {
+    assert_sampling(
+        sum,
+        products,
+        [expected, expected_comp, expected_inv],
+        count,
+    );
+}
+
+fn assert_sampling(
+    sum: [[f64; 3]; 3],
+    products: [[f64; 9]; 3],
+    covariances: [[f64; 9]; 3],
+    count: i32,
+) {
+    for (k, expected) in covariances.into_iter().enumerate() {
         for i in 0..3 {
             for j in 0..3 {
                 let empirical = products[k][i * 3 + j] / f64::from(count)

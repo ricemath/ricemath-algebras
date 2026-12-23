@@ -9,3 +9,4 @@ All eight focused tests pass, including 30,000 deterministic uncertainty samples
 Added independent 90-digit Rodrigues/Hamilton and scipy value oracles; documenting conventions and strengthening anisotropic covariance checks.
 The first gate reached lint checks; resolved generator lint findings without exceptions and added typed independent-oracle replay.
 Regenerated fixtures with per-row bounds, added exact integer Hamilton-action checks, and restarted the full gate after lint fixes.
+All eleven rotation tests pass, including correlated anisotropic Monte Carlo; split a test helper to meet the existing 80-line lint limit.
