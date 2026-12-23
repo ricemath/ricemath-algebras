@@ -46,6 +46,11 @@
 #![forbid(unsafe_code)]
 
 mod error;
+#[cfg(feature = "exact")]
+extern crate alloc;
+#[cfg(feature = "exact")]
+mod big;
+pub mod exact_scalar;
 mod scalar;
 mod signature;
 
@@ -61,6 +66,9 @@ pub mod split_quaternion;
 
 pub use error::Error;
 pub use exact::{Exact, Ratio, Surd};
+pub use exact_scalar::ExactScalar;
+#[cfg(feature = "exact")]
+pub use big::BigRatio;
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
 

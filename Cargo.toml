@@ -25,6 +25,8 @@ name = "ricemath_algebras"
 [features]
 default = ["std"]
 std = []
+# Fractions of any size (BigRatio); uses alloc. Not in default: without it the crate allocates nothing.
+exact = []
 
 # The only dependency (owner decision 2026-11-28: the elementary functions go through libm, so
 # a function gives the same bits on every platform). No dev-dependency.
