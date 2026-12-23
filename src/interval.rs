@@ -287,14 +287,14 @@ impl<T: Float> Interval<T> {
         }
     }
 
-    fn add(self, o: Self) -> Result<Self, Error> {
+    pub(crate) fn add(self, o: Self) -> Result<Self, Error> {
         Ok(Self {
             lo: add_pair(self.lo, o.lo)?.0,
             hi: add_pair(self.hi, o.hi)?.1,
         })
     }
 
-    fn sub(self, o: Self) -> Result<Self, Error> {
+    pub(crate) fn sub(self, o: Self) -> Result<Self, Error> {
         self.add(o.neg())
     }
 
