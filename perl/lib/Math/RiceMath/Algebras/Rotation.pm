@@ -104,8 +104,20 @@ __END__
 
 Math::RiceMath::Algebras::Rotation - Rotations by unit quaternions in pure Perl
 
-=head1 FUNCTIONS
+=head1 SYNOPSIS
 
-See L<Math::RiceMath::Algebras> for C<rotate>, C<rotation_to_matrix>, C<from_axis_angle> and C<from_rotation_vector>.
+    use Math::RiceMath::Algebras qw(rotate); print join( ' ', @{ rotate( [ 1, 0, 0, 0 ], [ 1, 2, 3 ] ) } ), "\n";
+
+=head1 DESCRIPTION
+
+Rotations of 3-vectors by unit quaternions in the order w x y z. C<rotate> turns a vector. C<rotation_to_matrix> gives the row-major matrix. C<from_axis_angle> and C<from_rotation_vector> build a quaternion. Angles are in radians.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut
