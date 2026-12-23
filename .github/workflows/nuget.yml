@@ -72,8 +72,8 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then prefix=""; else prefix="lib"; fi
           file="${prefix}${LIB_CAPI_FILE}.${{ matrix.shared }}"
-          mkdir -p "stage/native/${{ matrix.rid }}"
-          cp "target/$TARGET/release/$file" "stage/native/${{ matrix.rid }}/"
+          mkdir -p "stage/native/${{ matrix.rid }}/native"
+          cp "target/$TARGET/release/$file" "stage/native/${{ matrix.rid }}/native/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-${{ matrix.rid }}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packs RiceMath.Algebras into target/csharp/pkg, checks the metadata, then builds and runs the replay
 # against that package with no other package source and no library variable. Run by tools/gate.sh and nuget.yml.
-# Usage: csharp/pack.sh [native-dir]   native-dir holds <rid>/<library file> for each platform;
+# Usage: csharp/pack.sh [native-dir]   native-dir holds <rid>/native/<library file> for each platform;
 # with no argument the library of this platform in target/release is used.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,8 +28,8 @@ if [ -z "$native" ]; then
   [ -f "target/release/$file" ] || { echo "csharp/pack.sh: build the C library first (target/release/$file)" >&2; exit 1; }
   native="$out/native"
   rm -rf "$native"
-  mkdir -p "$native/$rid"
-  cp "target/release/$file" "$native/$rid/"
+  mkdir -p "$native/$rid/native"
+  cp "target/release/$file" "$native/$rid/native/"
 fi
 native="$(cd "$native" && pwd)"
 
@@ -53,12 +53,12 @@ need("<id>RiceMath.Algebras</id>" in spec, "id")
 need(f"<version>{version}</version>" in spec, "version equals Cargo.toml")
 need('<license type="expression">MIT OR Apache-2.0</license>' in spec, "licence expression")
 need(re.search(r'<repository [^>]*url="https://github.com/ricemath/ricemath-algebras"', spec), "repository url")
-need("<projectUrl>https://ricemath.com</projectUrl>" in spec, "project url")
+need(re.search(r"<projectUrl>https://ricemath.com/?</projectUrl>", spec), "project url")
 need("<readme>README.md</readme>" in spec and "README.md" in names, "readme")
 need("<dependency " not in spec, "no package dependency")
 need(any(n.endswith("/RiceMath.Algebras.xml") for n in names), "XML documentation")
 for rid in sorted(os.listdir(native)):
-    for f in os.listdir(os.path.join(native, rid)):
+    for f in os.listdir(os.path.join(native, rid, "native")):
         need(f"runtimes/{rid}/native/{f}" in names, f"native file runtimes/{rid}/native/{f}")
 PY
 

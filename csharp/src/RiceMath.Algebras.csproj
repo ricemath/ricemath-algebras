@@ -24,8 +24,8 @@
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <!-- One file per platform from the folder in NativeDir; the gate and nuget.yml fill it. -->
-    <None Include="$(NativeDir)/**/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes/" />
+    <!-- One file per platform from NativeDir, laid out as <rid>/native/<file>; the gate and nuget.yml fill it. -->
+    <None Include="$(NativeDir)/**/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
   </ItemGroup>
 
 </Project>
