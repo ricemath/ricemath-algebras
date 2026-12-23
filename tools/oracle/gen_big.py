@@ -45,7 +45,7 @@ class Samples:
 
 
 def gcd(a: int, b: int) -> int:
-    """Greatest common divisor of magnitudes."""
+    """Return the greatest common divisor of magnitudes."""
     a, b = abs(a), abs(b)
     while b:
         a, b = b, a % b
@@ -53,7 +53,7 @@ def gcd(a: int, b: int) -> int:
 
 
 def tquot(a: int, b: int) -> tuple[int, int]:
-    """Quotient truncated toward zero, and the remainder with the sign of a."""
+    """Return the quotient truncated toward zero, and the remainder with the sign of a."""
     q = abs(a) // abs(b)
     q = -q if (a < 0) != (b < 0) else q
     return q, a - q * b
@@ -65,12 +65,12 @@ def frac(f: Fraction) -> str:
 
 
 def float_bits(x: float) -> str:
-    """The IEEE bits of a double, as 16 hex digits."""
+    """Return the IEEE bits of a double, as 16 hex digits."""
     return f"{struct.unpack('>Q', struct.pack('>d', x))[0]:016x}"
 
 
 def int_rows(s: Samples) -> list[tuple[str, ...]]:
-    """Rows of the integer operations."""
+    """Return rows of the integer operations."""
     rows: list[tuple[str, ...]] = []
     for na in SIZES:
         for nb in (SIZES[0], SIZES[(SIZES.index(na) * 3) % len(SIZES)], na):
@@ -90,7 +90,7 @@ def int_rows(s: Samples) -> list[tuple[str, ...]]:
 
 
 def frac_rows(s: Samples) -> list[tuple[str, ...]]:
-    """Rows of the fraction operations."""
+    """Return rows of the fraction operations."""
     rows: list[tuple[str, ...]] = []
     for n in (8, 70, 300, 1500):
         for _ in range(3):
@@ -102,7 +102,7 @@ def frac_rows(s: Samples) -> list[tuple[str, ...]]:
 
 
 def float_rows(s: Samples) -> list[tuple[str, ...]]:
-    """Rows of f64 -> fraction (exact) and fraction -> f64 (nearest, ties to even)."""
+    """Return rows of f64 -> fraction (exact) and fraction -> f64 (nearest, ties to even)."""
     rows: list[tuple[str, ...]] = []
     patterns = [0x3FF0000000000000, 0xBFF0000000000000, 0x3FB999999999999A, 0x0000000000000001,
                 0x000FFFFFFFFFFFFF, 0x0010000000000000, 0x7FEFFFFFFFFFFFFF, 0xFFEFFFFFFFFFFFFF,
@@ -110,8 +110,7 @@ def float_rows(s: Samples) -> list[tuple[str, ...]]:
     for _ in range(60):
         hi, lo = s.word(), s.word()
         bits = (hi << 32) | lo
-        if (bits >> 52) & 0x7FF != 0x7FF:
-            patterns.append(bits)
+        patterns.extend(b for b in (bits,) if (b >> 52) & 0x7FF != 0x7FF)
     for bits in patterns:
         x = struct.unpack(">d", struct.pack(">Q", bits))[0]
         rows.append(("f64_exact", f"{bits:016x}", "-", frac(Fraction(x))))
@@ -120,9 +119,8 @@ def float_rows(s: Samples) -> list[tuple[str, ...]]:
              Fraction(2**53 + 1, 2**10), Fraction(1, 2**1075), Fraction(3, 2**1075),
              Fraction(1, 2**1074), Fraction(-3, 2**1076), Fraction(2**1023 * 3, 2),
              Fraction(1, 2**1080), Fraction(10**30, 7)]
-    for _ in range(30):
-        n, d = s.signed(s.word() % 600 + 1), s.bits(s.word() % 600 + 1)
-        cases.append(Fraction(n, d))
+    pairs = [(s.signed(s.word() % 600 + 1), s.bits(s.word() % 600 + 1)) for _ in range(30)]
+    cases.extend(Fraction(n, d) for n, d in pairs)
     for x in cases:
         rows.append(("f64_round", frac(x), "-", float_bits(x.numerator / x.denominator)))
     return rows
@@ -135,8 +133,8 @@ def main() -> None:
     header = [f"# generator: {SELF} version 1",
               f"# Python: {platform.python_version()}; int and fractions: standard library",
               "# mpmath/numpy/scipy/sympy: unused; date: 2026-12-23",
-              "# bound: exact equality; quot and rem truncate toward zero; f64_round is "
-              "Python's correctly rounded int / int",
+              "# bound: exact equality; quot and rem truncate toward zero; "
+              + "f64_round is Python's correctly rounded int / int",
               "kind\ta\tb\texpected"]
     (ROOT / FIXTURE).write_text("\n".join(header + rows) + "\n", encoding="utf-8")
     manifest = ROOT / "tests/fixtures/MANIFEST"
