@@ -59,12 +59,23 @@ python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
 step "maven workflow: publish only on a v* tag from environment maven-central, no outside workflow"
-grep -q "^    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')$" .github/workflows/maven.yml
-grep -q "^    environment: maven-central$" .github/workflows/maven.yml
-[ "$(grep -c 'environment:' .github/workflows/maven.yml)" -eq 1 ]
-if grep -Eq 'uses:[[:space:]]+[^[:space:]]*\.github/workflows/|uses:[[:space:]]+ricemath/' .github/workflows/maven.yml; then
-  fail "maven.yml must not call a workflow of another repository"
-fi
+M_IF="    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+M_ENV="    environment: maven-central"
+M_ENVS=0
+M_PUBLISH_IF=0
+M_PUBLISH_ENV=0
+M_USES_RE='uses:[[:space:]]+([^[:space:]]*\.github/workflows/|ricemath/)'
+while IFS= read -r m_line || [[ -n "$m_line" ]]; do
+  [[ "$m_line" == "$M_IF" ]] && M_PUBLISH_IF=1
+  [[ "$m_line" == "$M_ENV" ]] && M_PUBLISH_ENV=1
+  [[ "$m_line" == *environment:* ]] && M_ENVS=$((M_ENVS + 1))
+  if [[ "$m_line" =~ $M_USES_RE ]]; then
+    fail "maven.yml must not call a workflow of another repository"
+  fi
+done < .github/workflows/maven.yml
+[ "$M_PUBLISH_IF" -eq 1 ] || fail "maven.yml publish job lacks the v* tag condition"
+[ "$M_PUBLISH_ENV" -eq 1 ] || fail "maven.yml publish job lacks environment maven-central"
+[ "$M_ENVS" -eq 1 ] || fail "maven.yml must name exactly one environment"
 
 step "action pins: no known-bad pin, full 40-character shas"
 python3 -I tools/check_action_pins.py
