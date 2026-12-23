@@ -54,7 +54,7 @@ def _pair(std_dev: tuple | None) -> tuple:
 
 
 def rotate(q: Sequence[float], v: Sequence[float], std_dev: tuple | None = None) -> tuple:
-    """Rotate the 3-vector v by the unit quaternion q; std_dev is (cov_q 4x4... see below).
+    """Rotate the 3-vector v by the unit quaternion q; std_dev is None or a pair.
 
     std_dev is an optional pair (cov_q, cov_v) of 3x3 covariances; the result is then
     `(vector, 3x3 covariance)`.
@@ -62,11 +62,11 @@ def rotate(q: Sequence[float], v: Sequence[float], std_dev: tuple | None = None)
     _need(q, 4, "q")
     _need(v, 3, "v")
     out, cov = (ct.c_double * 3)(), (ct.c_double * 9)()
-    cq, cv = _pair(std_dev)
-    _run("rotate_u", _arr(q), _arr(_cov(cq, 3)), _arr(v), _arr(_cov(cv, 3)), out, cov)
     if std_dev is None:
         _run("rotate", _arr(q), _arr(v), out)
         return tuple(out)
+    cq, cv = std_dev
+    _run("rotate_u", _arr(q), _arr(_cov(cq, 3)), _arr(v), _arr(_cov(cv, 3)), out, cov)
     return tuple(out), tuple(cov)
 
 
