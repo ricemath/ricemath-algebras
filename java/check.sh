@@ -34,3 +34,19 @@ for t in CoverageTest ReplayTest ErrorsTest ThreadsTest PageExampleTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.algebras.lib="$lib" \
     -cp "$out/classes:$out/test" "$t"
 done
+
+# The jar for this platform: the C library goes under native/<os>-<arch>/, and the replay runs from the
+# jar with no library property, no environment variable and no library path.
+case "$(uname -s)" in Darwin) os=macos ;; MINGW*|MSYS*|CYGWIN*) os=windows ;; *) os=linux ;; esac
+case "$(uname -m)" in arm64|aarch64) arch=aarch64 ;; *) arch=x86_64 ;; esac
+jarroot="$out/jarroot"
+mkdir -p "$jarroot/native/$os-$arch"
+cp -R "$out/classes/." "$jarroot/"
+cp "$lib" "$jarroot/native/$os-$arch/"
+jar --create --file "$out/ricemath-algebras.jar" -C "$jarroot" .
+jar --list --file "$out/ricemath-algebras.jar" | grep -q "^native/$os-$arch/"
+env -u RICEMATH_ALGEBRAS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  java --enable-native-access=ALL-UNNAMED -cp "$out/ricemath-algebras.jar:$out/test" ReplayTest
+env -u RICEMATH_ALGEBRAS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  java --enable-native-access=ALL-UNNAMED -cp "$out/ricemath-algebras.jar:$out/test" PlatformTest
+python3 -I java/check_pom.py

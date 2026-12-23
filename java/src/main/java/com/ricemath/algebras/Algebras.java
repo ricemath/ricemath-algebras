@@ -61,11 +61,16 @@ public final class Algebras {
                 }
             }
         }
-        try (InputStream in = Algebras.class.getResourceAsStream("/com/ricemath/algebras/native/" + file)) {
+        String platform = platform();
+        String entry = "/native/" + platform + "/" + file;
+        try (InputStream in = Algebras.class.getResourceAsStream(entry)) {
             if (in != null) {
-                Path tmp = Files.createTempFile("ricemath-", "-" + file);
+                Path dir = Files.createTempDirectory("ricemath-");
+                Path tmp = dir.resolve(file);
+                // Registered first, so that it is removed last at the end of the process.
+                dir.toFile().deleteOnExit();
                 tmp.toFile().deleteOnExit();
-                Files.copy(in, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(in, tmp);
                 return SymbolLookup.libraryLookup(tmp, Arena.global());
             }
         } catch (IOException | IllegalArgumentException e) {
@@ -75,9 +80,27 @@ public final class Algebras {
             return SymbolLookup.libraryLookup(file, Arena.global());
         } catch (IllegalArgumentException e) {
             throw new UnsatisfiedLinkError(
-                    "cannot load the library " + file + ": set the system property ricemath.algebras.lib"
+                    "cannot load the library " + file + " for the platform " + platform
+                            + ": the jar holds no " + entry.substring(1) + "; set the system property ricemath.algebras.lib"
                             + " or the environment variable RICEMATH_ALGEBRAS_LIB to the path of " + file);
         }
+    }
+
+    /**
+     * Names the platform as {@code <os>-<arch>}, for example {@code linux-x86_64}. The system property
+     * {@code ricemath.algebras.platform} replaces the detected name.
+     */
+    private static String platform() {
+        String forced = System.getProperty("ricemath.algebras.platform");
+        if (forced != null && !forced.isEmpty()) {
+            return forced;
+        }
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT);
+        String osName = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos" : "linux";
+        String archName = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+                : arch.equals("arm64") || arch.equals("aarch64") ? "aarch64" : arch;
+        return osName + "-" + archName;
     }
 
     // ---- calls ----
