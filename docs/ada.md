@@ -202,6 +202,20 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 ### From_C64
 **In plain words:** Rounds a Long_Float constant to the instance type. **Call:** `F.From_C64 (C : Long_Float) return Real`. **Units:** 1. **Limits:** Conversion must fit Real. **Errors:** An out-of-range conversion can raise Constraint_Error. **Example:** `Value := F.From_C64 (0.5);`
 
+### New_Ratio
+**In plain words:** Builds the reduced fraction numerator/denominator. **Call:** `New_Ratio (Numerator, Denominator : Big_Integer; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** Invalid_Input for a zero denominator; No_Value when the result is outside the i128 range. **Example:** `New_Ratio (Big (1), Big (2), V, E);`
+### Numerator
+**In plain words:** Gives the numerator of a reduced fraction. **Call:** `Numerator (R : Ratio) return Big_Integer`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** None. **Example:** `N := Numerator (V);`
+### Denominator
+**In plain words:** Gives the positive denominator of a reduced fraction. **Call:** `Denominator (R : Ratio) return Big_Integer`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** None. **Example:** `D := Denominator (V);`
+### Checked_Add
+**In plain words:** Exactly adds two fractions. **Call:** `Checked_Add (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. **Example:** `Checked_Add (A, B, V, E);`
+### Checked_Sub
+**In plain words:** Exactly subtracts two fractions. **Call:** `Checked_Sub (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. **Example:** `Checked_Sub (A, B, V, E);`
+### Checked_Mul
+**In plain words:** Exactly multiplies two fractions. **Call:** `Checked_Mul (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. **Example:** `Checked_Mul (A, B, V, E);`
+### Checked_Div
+**In plain words:** Exactly divides two fractions. **Call:** `Checked_Div (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. No_Value for a zero divisor. **Example:** `Checked_Div (A, B, V, E);`
 ## Release notes
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
