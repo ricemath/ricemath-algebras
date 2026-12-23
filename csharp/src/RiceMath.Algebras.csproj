@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RiceMath.Algebras</AssemblyName>
+    <RootNamespace>RiceMath.Algebras</RootNamespace>
+    <Description>The algebras of the RiceMath library, called through the C library ricemath_algebras_capi.</Description>
+  </PropertyGroup>
+
+</Project>
