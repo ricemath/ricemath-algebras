@@ -7,6 +7,10 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 - Python: exact fractions, big fractions, interval bounds, fast products, rotations with `std_dev`
   and octonion tables (`docs/python.md`). Not yet: Python `Surd`, expressions, zero divisors; all of JavaScript.
+- Perl: exact fractions and square roots, big fractions (`Math::BigRat`), expressions, interval bounds,
+  fast products, octonion tables, sedenion zero divisors, rotations, and the `_u` functions `mul_u`,
+  `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u` with `std_dev` (`docs/perl.md`).
+  Not yet in Perl: `evaluate_u`, `rotate_u`, `compose_u`, `inverse_rotation_u`.
 - C# and .NET: the NuGet package `RiceMath.Algebras` carries the C library for linux-x64, linux-arm64,
   osx-x64, osx-arm64 and win-x64 (workflow `nuget.yml`; win-arm64 is not built yet).
 
