@@ -23,3 +23,4 @@ Full gate remains active; focused rotation, no-default-features, documentation e
 Full gate remains active; focused rotation, no-default-features, documentation examples and README checks have passed.
 Full gate remains active; focused rotation, no-default-features, documentation examples and README checks have passed.
 Gate reached Go linting but staticcheck used a read-only home cache; rerunning with XDG_CACHE_HOME inside target, without changing gate checks.
+Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
