@@ -67,6 +67,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports["annihilator"] = Annihilator
 	ports["annihilator_float"] = AnnihilatorFloat[float64]
 	ports["zero_divisor_planes"] = ZeroDivisorPlanes
+	ports["quaternion_mul"] = QuaternionMul[float64]
+	ports["octonion_mul"] = OctonionMul[float64]
+	ports["split_octonion_mul"] = SplitOctonionMul[float64]
 
 	for _, f := range dualFunctions[float64]() {
 		ports[f.name] = f.call
@@ -133,9 +136,6 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"rotate_u":                    "rotation",
 		"compose_u":                   "rotation",
 		"inverse_rotation_u":          "rotation",
-		"quaternion_mul":              "fast",
-		"octonion_mul":                "fast",
-		"split_octonion_mul":          "fast",
 	}
 	doc := string(repoFile(t, "docs/go.md"))
 	for name, module := range pendingGo {

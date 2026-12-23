@@ -196,9 +196,13 @@ Exact element functions take a signature and coefficient slices, writing to a ca
 
 For an exact complex inverse, construct h = NewRatio(1, 2), then call InverseExact with the complex signature and [h,h]; the result is [1,-1]. This example is executable in TestExactInverseAndQuadraticField. The generated coefficients.tsv, big.tsv and sedenion.tsv tables are replayed by hyper_replay_test.go; the latter also checks every returned annihilator vector by multiplication.
 
+## Fast products
+
+`QuaternionMul`, `OctonionMul` and `SplitOctonionMul` port Rust `quaternion_mul`, `octonion_mul` and `split_octonion_mul`. Inputs are two dimensionless coefficient slices of 4 or 8 entries and a caller output slice; the result is the product, in the unit of the product of the input units. They return `ErrInvalidInput` for a wrong length or nonfinite value and `ErrNoValue` on overflow of a partial sum. TestFastProductsEqualMul checks them against `Mul`.
+
 ## Deferred whole modules
 
-The packet permits stopping at a whole-module boundary within its 3000-line and 50-new-public-function limits. Expressions, general interval bounds, uncertainty propagation, rotations, table conventions and fast products need a continuation. A bound over all bracketings and a rotation with uncertainty therefore have no Go example yet. The coverage test scans these modules and requires every missing name below to retain its documented reason.
+The packet permits stopping at a whole-module boundary within its 3000-line and 50-new-public-function limits. Expressions, general interval bounds, uncertainty propagation, rotations and table conventions need a continuation. A bound over all bracketings and a rotation with uncertainty therefore have no Go example yet. The coverage test scans these modules and requires every missing name below to retain its documented reason.
 
 `expression`: `check_expression`, `evaluate`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
 
@@ -207,8 +211,6 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 `uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
 
 `rotation`: `rotate`, `rotation_to_matrix`, `rotation_from_matrix`, `from_axis_angle`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `angle_between`, `slerp`, `mean_rotation`, `rotate_u`, `compose_u`, `inverse_rotation_u`. Deferred as a whole module to keep this change within the packet limits.
-
-`fast`: `quaternion_mul`, `octonion_mul`, `split_octonion_mul`. Deferred as a whole module to keep this change within the packet limits.
 
 `octonion_table`: the OctonionTable type and its product, validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
 
