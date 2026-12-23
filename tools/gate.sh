@@ -174,6 +174,25 @@ require(size <= LIMIT, "archive is %d bytes, larger than %d" % (size, LIMIT))
 print("crates.io package: %d files, archive %d bytes" % (len(paths), size))
 PY_PACKAGE
 
+step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
+python3 -I tools/check_fixtures.py
+
+step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
+python3 -I tools/check_pages.py
+python3 -I tools/check_pages.py --self-test
+
+step "each public function is in a spec, each spec names a function module (standard-library check)"
+python3 -I tools/check_specs.py
+
+step "every public function has Usage, Examples, See also (and Errors) sections"
+python3 -I tools/lint/check_fn_docs.py
+
+step "cargo fmt --check"
+cargo fmt --all --check
+
+step "cargo clippy -D warnings"
+cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
+
 step "maven workflow: publish only on a v* tag from environment maven-central, no outside workflow"
 M_IF="    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
 M_ENV="    environment: maven-central"
@@ -194,25 +213,6 @@ done < .github/workflows/maven.yml
 [ "$M_ENVS" -eq 1 ] || fail "maven.yml must name exactly one environment"
 
 node --test java/check_workflow.mjs
-
-step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
-python3 -I tools/check_fixtures.py
-
-step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
-python3 -I tools/check_pages.py
-python3 -I tools/check_pages.py --self-test
-
-step "each public function is in a spec, each spec names a function module (standard-library check)"
-python3 -I tools/check_specs.py
-
-step "every public function has Usage, Examples, See also (and Errors) sections"
-python3 -I tools/lint/check_fn_docs.py
-
-step "cargo fmt --check"
-cargo fmt --all --check
-
-step "cargo clippy -D warnings"
-cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py

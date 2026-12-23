@@ -7,7 +7,7 @@ import test from 'node:test';
 const gate = readFileSync(new URL('../tools/gate.sh', import.meta.url), 'utf8');
 const workflow = readFileSync(new URL('../.github/workflows/maven.yml', import.meta.url), 'utf8');
 const start = gate.indexOf('M_IF=');
-const end = gate.indexOf('\nstep ', start);
+const end = gate.indexOf('\nnode --test java/check_workflow.mjs', start);
 assert.ok(start >= 0 && end > start, 'the gate contains the Maven validation block');
 const check = gate.slice(start, end).replace('done < .github/workflows/maven.yml', 'done');
 
