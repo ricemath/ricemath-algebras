@@ -30,7 +30,7 @@ fn frac(text: &str) -> BigRatio {
 fn given_big_integers_when_added_multiplied_then_they_match_python() {
     // Integers as fractions with denominator 1; the private integer has its own unit tests.
     let list = rows(&["add", "sub", "mul"]);
-    assert!(!list.is_empty());
+    assert!(list.len() > 50);
     for (kind, f) in list {
         let a = BigRatio::from_decimal(&f[0], "1").unwrap();
         let b = BigRatio::from_decimal(&f[1], "1").unwrap();

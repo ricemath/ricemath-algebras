@@ -28,7 +28,11 @@ impl Default for BigRatio {
 fn reduced(num: Int, den: Nat) -> BigRatio {
     let g = num.gcd(&Int::new(false, den.clone()));
     if g.is_zero() || g == Nat::from_u128(1) {
-        let den = if den.is_zero() { Nat::from_u128(1) } else { den };
+        let den = if den.is_zero() {
+            Nat::from_u128(1)
+        } else {
+            den
+        };
         return BigRatio { num, den };
     }
     let n = num.divrem(&Int::new(false, g.clone()));
@@ -56,6 +60,7 @@ impl BigRatio {
     /// ```
     /// # See also
     /// [`BigRatio::from_ratio`], [`BigRatio::from_f64`].
+    #[must_use]
     pub fn from_i64(v: i64) -> Self {
         Self {
             num: Int::from_i128(i128::from(v)),
@@ -76,6 +81,7 @@ impl BigRatio {
     /// ```
     /// # See also
     /// [`BigRatio::to_ratio`].
+    #[must_use]
     pub fn from_ratio(r: Ratio) -> Self {
         Self {
             num: Int::from_i128(r.numerator()),
@@ -131,7 +137,10 @@ impl BigRatio {
         let (m, e) = if field == 0 {
             (frac, -1074_i64)
         } else {
-            (frac | (1_u64 << 52), i64::try_from(field).unwrap_or(0) - 1075)
+            (
+                frac | (1_u64 << 52),
+                i64::try_from(field).unwrap_or(0) - 1075,
+            )
         };
         if m == 0 {
             return Ok(Self::default());
@@ -167,6 +176,7 @@ impl BigRatio {
     /// ```
     /// # See also
     /// [`BigRatio::from_f64`].
+    #[must_use]
     pub fn to_f64(&self) -> f64 {
         let n = self.num.magnitude();
         if n.is_zero() {
@@ -202,7 +212,11 @@ impl BigRatio {
             let lo = f64::from(u32::try_from(kept & 0xFFFF_FFFF).unwrap_or(0));
             libm::ldexp(hi * 4_294_967_296.0 + lo, i32::try_from(exp).unwrap_or(0))
         };
-        if self.num.is_negative() { -value } else { value }
+        if self.num.is_negative() {
+            -value
+        } else {
+            value
+        }
     }
 
     /// The fraction `numerator / denominator` from decimal text (optional leading `-`).
@@ -222,7 +236,8 @@ impl BigRatio {
     /// # See also
     /// [`BigRatio::numerator_decimal`], [`BigRatio::denominator_decimal`].
     pub fn from_decimal(numerator: &str, denominator: &str) -> Result<Self, Error> {
-        let n = Int::parse(numerator).ok_or_else(|| invalid("numerator", "not a decimal integer"))?;
+        let n =
+            Int::parse(numerator).ok_or_else(|| invalid("numerator", "not a decimal integer"))?;
         let d = Int::parse(denominator)
             .ok_or_else(|| invalid("denominator", "not a decimal integer"))?;
         if d.is_zero() || d.is_negative() {
@@ -243,6 +258,7 @@ impl BigRatio {
     /// ```
     /// # See also
     /// [`BigRatio::denominator_decimal`].
+    #[must_use]
     pub fn numerator_decimal(&self) -> String {
         self.num.to_decimal()
     }
@@ -259,6 +275,7 @@ impl BigRatio {
     /// ```
     /// # See also
     /// [`BigRatio::numerator_decimal`].
+    #[must_use]
     pub fn denominator_decimal(&self) -> String {
         self.den.to_decimal()
     }

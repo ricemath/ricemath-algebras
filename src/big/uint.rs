@@ -211,7 +211,11 @@ impl Nat {
         let mut out = Vec::with_capacity(rest.len());
         for (i, &l) in rest.iter().enumerate() {
             let hi = rest.get(i + 1).copied().unwrap_or(0);
-            out.push(if s == 0 { l } else { (l >> s) | (hi << (32 - s)) });
+            out.push(if s == 0 {
+                l
+            } else {
+                (l >> s) | (hi << (32 - s))
+            });
         }
         trimmed(out)
     }

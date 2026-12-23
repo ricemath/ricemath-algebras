@@ -64,11 +64,11 @@ pub mod properties;
 pub mod split_complex;
 pub mod split_quaternion;
 
+#[cfg(feature = "exact")]
+pub use big::BigRatio;
 pub use error::Error;
 pub use exact::{Exact, Ratio, Surd};
 pub use exact_scalar::ExactScalar;
-#[cfg(feature = "exact")]
-pub use big::BigRatio;
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
 
