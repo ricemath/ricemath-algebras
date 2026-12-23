@@ -5,6 +5,9 @@
 //! (null allowed) receives the details. The library keeps no state.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+#[cfg(feature = "exact")]
+extern crate alloc;
+
 use core::ffi::{CStr, c_char};
 use ricemath_algebras::{
     Error, Signature, cd, division, dual, exp_log, matrix, properties, split_complex,
@@ -18,6 +21,11 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
+
+#[cfg(feature = "exact")]
+mod hyper;
+#[cfg(feature = "exact")]
+pub use hyper::*;
 
 /// Success.
 pub const RM_ALGEBRAS_OK: i32 = 0;

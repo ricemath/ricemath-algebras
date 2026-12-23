@@ -226,6 +226,7 @@ else
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
+  if [ -f capi/tests/exact.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/exact.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan-exact; target/release/lint-asan-exact > /dev/null; fi
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
@@ -377,7 +378,7 @@ mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_algebras_capi.so | awk '{print $3}' | grep '^rm_algebras_' | sort > target/capi/exported.txt
-grep -v '^/\*' capi/include/ricemath_algebras.h | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
+cat capi/include/ricemath_algebras.h capi/include/ricemath_algebras_exact.h | grep -v '^/\*' | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
@@ -387,6 +388,11 @@ c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x 
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+
+step "C library: C99 test of exact, big fraction, interval and fast products"
+echo '#include "ricemath_algebras_exact.h"' > target/capi/header_exact.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_exact.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/exact.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/exact && target/capi/exact
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/example-static
