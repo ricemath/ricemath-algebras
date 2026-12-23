@@ -22,7 +22,9 @@ def main() -> None:
     assert root.find("m:scm/m:url", NS) is not None, "pom.xml: scm"
     assert root.find("m:dependencies", NS) is None, "pom.xml: no dependency"
     with open("Cargo.toml", encoding="utf-8") as f:
-        cargo = re.search(r'^version = "([^"]+)"', f.read(), re.M).group(1)
+        found = re.search(r'^version = "([^"]+)"', f.read(), re.MULTILINE)
+    assert found, "Cargo.toml: version is missing"
+    cargo = found.group(1)
     assert get("version") == cargo, "pom.xml version is not " + cargo
     print("pom.xml ok")
 
