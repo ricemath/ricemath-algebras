@@ -231,11 +231,17 @@ cargo run --offline --locked $J --example validation_report | diff - docs/valida
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
+step "feature exact: tests, with and without std (fractions of any size)"
+cargo test --offline --locked $J --features exact
+cargo test --offline --locked $J --no-default-features --features exact
+cargo clippy --offline --locked $J --all-targets --features exact -- -D warnings
+
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+cargo build --offline --locked $J --no-default-features --features exact --target thumbv7em-none-eabihf
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 # In the repository a missing repository file is a fault, not a skip.
