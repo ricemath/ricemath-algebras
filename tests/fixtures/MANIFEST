@@ -7,3 +7,5 @@ be9fef1acc24b94ffc406e6aa0e163f19c3ed8a4961bf7f793ef79399952d880  0  tools/oracl
 bd76b5afa8c8bc060816c67f3489dd207389866cbfff995f3f78aee8742fd123  0  tools/oracle/gen_fixtures.py
 99b99e8800d24a34510c6dff130df1b920317d23e66a9535546b15bd9c67f63d  0  tools/oracle/gen_exact.py
 18db0787676a13585bdb1a42a71858fb410af1fe7f4321f7f9e76fdc4a81ccfc  320  tests/fixtures/coefficients.tsv
+81bb8875c07e562009afcb9136e2d9ddc7a9b5cd049570ac12ad0f99a5712bbd  0  tools/oracle/gen_big.py
+c5264ec7ad76578a0370d545dc7a263a9e52c81be9061d17c36e9fb4b4b02f3b  365  tests/fixtures/big.tsv
