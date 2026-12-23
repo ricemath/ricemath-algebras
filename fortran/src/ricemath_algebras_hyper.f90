@@ -1,0 +1,530 @@
+!> Exact fractions, big fractions, interval bounds, fast products, rotations with uncertainty and
+!> octonion tables of ricemath-algebras, over the C library (capi/). Every routine ends with `err`
+!> (see module ricemath_algebras). A fraction is a pair of 64-bit integers num/den; a result that
+!> needs more than 64 bits is the error RM_NO_VALUE. An interval list is an array a(2, n) with the
+!> bounds lo = a(1, k) and hi = a(2, k). A covariance of a rotation is 3 by 3 in the unit of the
+!> input squared; the routines with `_u` answer the value and its covariance.
+module ricemath_algebras_hyper
+  use, intrinsic :: iso_c_binding
+  use ricemath_algebras
+  implicit none
+  private
+  public :: rm_ratio_new, rm_ratio_inverse, rm_exact_mul, rm_exact_conj, rm_exact_norm
+  public :: rm_big_ratio_normalize, rm_big_ratio_quotient
+  public :: rm_interval_mul, rm_interval_inverse, rm_interval_norm
+  public :: rm_quaternion_mul, rm_octonion_mul, rm_split_octonion_mul
+  public :: rm_octonion_table_product
+  public :: rm_rotate, rm_rotation_to_matrix, rm_from_axis_angle, rm_angle_between, rm_slerp
+  public :: rm_rotate_u, rm_compose_u, rm_inverse_rotation_u, rm_mul_u
+
+  interface
+    integer(c_int32_t) function c_f_ratio(op, num, den, onum, oden, detail) bind(c, name='rm_f_ratio')
+      import
+      integer(c_int32_t), value :: op
+      integer(c_int64_t), value :: num, den
+      integer(c_int64_t), intent(inout) :: onum, oden
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_f_exact(op, sig, n_sig, anum, aden, na, bnum, bden, nb, onum, oden, &
+      n_out, detail) bind(c, name='rm_f_exact')
+      import
+      integer(c_int32_t), value :: op
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      integer(c_int64_t), intent(in) :: anum(*), aden(*)
+      integer(c_size_t), value :: na
+      integer(c_int64_t), intent(in) :: bnum(*), bden(*)
+      integer(c_size_t), value :: nb
+      integer(c_int64_t), intent(inout) :: onum(*), oden(*)
+      integer(c_size_t), value :: n_out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_big_normalize(x, out, cap, needed, detail) &
+      bind(c, name='rm_algebras_big_ratio_normalize')
+      import
+      character(kind=c_char), intent(in) :: x(*)
+      character(kind=c_char), intent(inout) :: out(*)
+      integer(c_size_t), value :: cap
+      integer(c_size_t), intent(inout) :: needed
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_big_quotient(x, y, out, cap, needed, detail) &
+      bind(c, name='rm_algebras_big_ratio_quotient')
+      import
+      character(kind=c_char), intent(in) :: x(*), y(*)
+      character(kind=c_char), intent(inout) :: out(*)
+      integer(c_size_t), value :: cap
+      integer(c_size_t), intent(inout) :: needed
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_interval_mul(sig, n_sig, a, n_a, b, n_b, out, n_out, detail) &
+      bind(c, name='rm_algebras_interval_mul')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      real(c_double), intent(in) :: a(*), b(*)
+      integer(c_size_t), value :: n_a, n_b
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: n_out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_interval_inverse(sig, n_sig, a, n_a, out, n_out, detail) &
+      bind(c, name='rm_algebras_interval_inverse')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      real(c_double), intent(in) :: a(*)
+      integer(c_size_t), value :: n_a
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: n_out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_interval_norm(sig, n_sig, a, n_a, out, detail) &
+      bind(c, name='rm_algebras_interval_norm')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      real(c_double), intent(in) :: a(*)
+      integer(c_size_t), value :: n_a
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_quaternion_mul(a, n_a, b, n_b, out, n_out, detail) &
+      bind(c, name='rm_algebras_quaternion_mul')
+      import
+      real(c_double), intent(in) :: a(*), b(*)
+      integer(c_size_t), value :: n_a, n_b
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: n_out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_octonion_mul(a, n_a, b, n_b, out, n_out, detail) &
+      bind(c, name='rm_algebras_octonion_mul')
+      import
+      real(c_double), intent(in) :: a(*), b(*)
+      integer(c_size_t), value :: n_a, n_b
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: n_out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_split_octonion_mul(a, n_a, b, n_b, out, n_out, detail) &
+      bind(c, name='rm_algebras_split_octonion_mul')
+      import
+      real(c_double), intent(in) :: a(*), b(*)
+      integer(c_size_t), value :: n_a, n_b
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: n_out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_octonion_table(table, i, j, sign, index, detail) &
+      bind(c, name='rm_algebras_octonion_table_product')
+      import
+      integer(c_int32_t), value :: table
+      integer(c_size_t), value :: i, j
+      integer(c_int8_t), intent(inout) :: sign
+      integer(c_size_t), intent(inout) :: index
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_rotate(q, v, out, detail) bind(c, name='rm_algebras_rotate')
+      import
+      real(c_double), intent(in) :: q(*), v(*)
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_rotation_to_matrix(q, out, detail) &
+      bind(c, name='rm_algebras_rotation_to_matrix')
+      import
+      real(c_double), intent(in) :: q(*)
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_from_axis_angle(axis, angle, out, detail) &
+      bind(c, name='rm_algebras_from_axis_angle')
+      import
+      real(c_double), intent(in) :: axis(*)
+      real(c_double), value :: angle
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_angle_between(a, b, out, detail) &
+      bind(c, name='rm_algebras_angle_between')
+      import
+      real(c_double), intent(in) :: a(*), b(*)
+      real(c_double), intent(inout) :: out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_slerp(a, b, t, out, detail) bind(c, name='rm_algebras_slerp')
+      import
+      real(c_double), intent(in) :: a(*), b(*)
+      real(c_double), value :: t
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_rotate_u(q, cq, v, cv, out, cov, detail) &
+      bind(c, name='rm_algebras_rotate_u')
+      import
+      real(c_double), intent(in) :: q(*), cq(*), v(*), cv(*)
+      real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_compose_u(a, ca, b, cb, out, cov, detail) &
+      bind(c, name='rm_algebras_compose_u')
+      import
+      real(c_double), intent(in) :: a(*), ca(*), b(*), cb(*)
+      real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_inverse_rotation_u(q, cq, out, cov, detail) &
+      bind(c, name='rm_algebras_inverse_rotation_u')
+      import
+      real(c_double), intent(in) :: q(*), cq(*)
+      real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_mul_u(sig, n_sig, a, ca, b, cb, out, cov, detail) &
+      bind(c, name='rm_algebras_mul_u')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      real(c_double), intent(in) :: a(*), ca(*), b(*), cb(*)
+      real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+  end interface
+
+contains
+
+  subroutine bad_size(err, field, position, reason)
+    type(rm_error), intent(inout) :: err
+    character(len=*), intent(in) :: field, reason
+    integer, intent(in) :: position
+    err%code = RM_INVALID_INPUT + 256 * position
+    err%kind = RM_INVALID_INPUT
+    err%position = position
+    err%field = field
+    err%reason = reason
+  end subroutine
+
+  !> Lowest terms of num/den.
+  subroutine rm_ratio_new(num, den, onum, oden, err)
+    integer(c_int64_t), intent(in) :: num, den
+    integer(c_int64_t), intent(inout) :: onum, oden
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_f_ratio(0_c_int32_t, num, den, onum, oden, detail), detail, err)
+  end subroutine
+
+  !> Exact inverse den/num; zero is RM_NO_VALUE.
+  subroutine rm_ratio_inverse(num, den, onum, oden, err)
+    integer(c_int64_t), intent(in) :: num, den
+    integer(c_int64_t), intent(inout) :: onum, oden
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_f_ratio(1_c_int32_t, num, den, onum, oden, detail), detail, err)
+  end subroutine
+
+  !> Exact product; each array holds 2**size(sig) fractions.
+  subroutine rm_exact_mul(sig, anum, aden, bnum, bden, onum, oden, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:), bnum(:), bden(:)
+    integer(c_int64_t), intent(inout) :: onum(:), oden(:)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(anum) /= size(aden) .or. size(bnum) /= size(bden) .or. size(onum) /= size(oden)) then
+      call bad_size(err, 'a', 2, 'numerators and denominators must have the same size')
+      return
+    end if
+    call finish(c_f_exact(0_c_int32_t, gammas(sig), size(sig, kind=c_size_t), anum, aden, &
+      size(anum, kind=c_size_t), bnum, bden, size(bnum, kind=c_size_t), onum, oden, &
+      size(onum, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Exact conjugate.
+  subroutine rm_exact_conj(sig, anum, aden, onum, oden, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:)
+    integer(c_int64_t), intent(inout) :: onum(:), oden(:)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(anum) /= size(aden) .or. size(onum) /= size(oden)) then
+      call bad_size(err, 'a', 2, 'numerators and denominators must have the same size')
+      return
+    end if
+    call finish(c_f_exact(1_c_int32_t, gammas(sig), size(sig, kind=c_size_t), anum, aden, &
+      size(anum, kind=c_size_t), anum, aden, 0_c_size_t, onum, oden, size(onum, kind=c_size_t), &
+      detail), detail, err)
+  end subroutine
+
+  !> Exact norm (unit: square of the unit of a).
+  subroutine rm_exact_norm(sig, anum, aden, onum, oden, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:)
+    integer(c_int64_t), intent(inout) :: onum, oden
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_int64_t) :: tn(1), td(1)
+    if (size(anum) /= size(aden)) then
+      call bad_size(err, 'a', 2, 'numerators and denominators must have the same size')
+      return
+    end if
+    tn = 0
+    td = 1
+    call finish(c_f_exact(2_c_int32_t, gammas(sig), size(sig, kind=c_size_t), anum, aden, &
+      size(anum, kind=c_size_t), anum, aden, 0_c_size_t, tn, td, 1_c_size_t, detail), detail, err)
+    if (err%code == RM_OK) then
+      onum = tn(1)
+      oden = td(1)
+    end if
+  end subroutine
+
+  subroutine big_call(quotient, x, y, out, err)
+    logical, intent(in) :: quotient
+    character(len=*), intent(in) :: x, y
+    character(len=:), allocatable, intent(out) :: out
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    character(kind=c_char), allocatable :: buf(:)
+    integer(c_size_t) :: needed
+    integer(c_int32_t) :: code
+    needed = 0
+    allocate (buf(1))
+    buf = c_null_char
+    if (quotient) then
+      code = c_big_quotient(trim(x)//c_null_char, trim(y)//c_null_char, buf, 0_c_size_t, needed, detail)
+    else
+      code = c_big_normalize(trim(x)//c_null_char, buf, 0_c_size_t, needed, detail)
+    end if
+    call finish(code, detail, err)
+    if (err%code /= RM_OK) return
+    deallocate (buf)
+    allocate (buf(needed + 1))
+    buf = c_null_char
+    if (quotient) then
+      code = c_big_quotient(trim(x)//c_null_char, trim(y)//c_null_char, buf, needed, needed, detail)
+    else
+      code = c_big_normalize(trim(x)//c_null_char, buf, needed, needed, detail)
+    end if
+    call finish(code, detail, err)
+    if (err%code /= RM_OK) return
+    allocate (character(len=needed - 1) :: out)
+    out = transfer(buf(1:needed - 1), out)
+  end subroutine
+
+  !> A big fraction is decimal text "p/q" or "p" of any length; the result is in lowest terms.
+  subroutine rm_big_ratio_normalize(x, out, err)
+    character(len=*), intent(in) :: x
+    character(len=:), allocatable, intent(out) :: out
+    type(rm_error), intent(out) :: err
+    call big_call(.false., x, '', out, err)
+  end subroutine
+
+  !> Exact quotient x/y of two big fractions; y = 0 is RM_NO_VALUE.
+  subroutine rm_big_ratio_quotient(x, y, out, err)
+    character(len=*), intent(in) :: x, y
+    character(len=:), allocatable, intent(out) :: out
+    type(rm_error), intent(out) :: err
+    call big_call(.true., x, y, out, err)
+  end subroutine
+
+  !> Interval product: out(:, k) holds the bounds lo, hi of component k (2**size(sig) of them).
+  subroutine rm_interval_mul(sig, a, b, out, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:, :), b(:, :)
+    real(c_double), intent(inout) :: out(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(a, 1) /= 2 .or. size(b, 1) /= 2 .or. size(out, 1) /= 2) then
+      call bad_size(err, 'a', 2, 'an interval list has the shape (2, n)')
+      return
+    end if
+    call finish(c_interval_mul(gammas(sig), size(sig, kind=c_size_t), a, size(a, 2, kind=c_size_t), &
+      b, size(b, 2, kind=c_size_t), out, size(out, 2, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Interval inverse; RM_NO_VALUE when the norm interval holds 0.
+  subroutine rm_interval_inverse(sig, a, out, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:, :)
+    real(c_double), intent(inout) :: out(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(a, 1) /= 2 .or. size(out, 1) /= 2) then
+      call bad_size(err, 'a', 2, 'an interval list has the shape (2, n)')
+      return
+    end if
+    call finish(c_interval_inverse(gammas(sig), size(sig, kind=c_size_t), a, &
+      size(a, 2, kind=c_size_t), out, size(out, 2, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Interval norm: out holds lo and hi.
+  subroutine rm_interval_norm(sig, a, out, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:, :)
+    real(c_double), intent(inout) :: out(2)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(a, 1) /= 2) then
+      call bad_size(err, 'a', 2, 'an interval list has the shape (2, n)')
+      return
+    end if
+    call finish(c_interval_norm(gammas(sig), size(sig, kind=c_size_t), a, size(a, 2, kind=c_size_t), &
+      out, detail), detail, err)
+  end subroutine
+
+  subroutine rm_quaternion_mul(a, b, out, err)
+    real(c_double), intent(in) :: a(:), b(:)
+    real(c_double), intent(inout) :: out(:)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_quaternion_mul(a, size(a, kind=c_size_t), b, size(b, kind=c_size_t), out, &
+      size(out, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  subroutine rm_octonion_mul(a, b, out, err)
+    real(c_double), intent(in) :: a(:), b(:)
+    real(c_double), intent(inout) :: out(:)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_octonion_mul(a, size(a, kind=c_size_t), b, size(b, kind=c_size_t), out, &
+      size(out, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  subroutine rm_split_octonion_mul(a, b, out, err)
+    real(c_double), intent(in) :: a(:), b(:)
+    real(c_double), intent(inout) :: out(:)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_split_octonion_mul(a, size(a, kind=c_size_t), b, size(b, kind=c_size_t), out, &
+      size(out, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Table 0 (doubling) or 1 (cycling); i, j in 0..7; the product is sign * e(index).
+  subroutine rm_octonion_table_product(table, i, j, sign, index, err)
+    integer, intent(in) :: table, i, j
+    integer, intent(inout) :: sign, index
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_int8_t) :: s
+    integer(c_size_t) :: k
+    s = 0_c_int8_t
+    k = 0_c_size_t
+    if (i < 0 .or. j < 0) then
+      call bad_size(err, 'i', 2, 'an index is 0 or more')
+      return
+    end if
+    call finish(c_octonion_table(int(table, c_int32_t), int(i, c_size_t), int(j, c_size_t), s, k, &
+      detail), detail, err)
+    if (err%code == RM_OK) then
+      sign = int(s)
+      index = int(k)
+    end if
+  end subroutine
+
+  !> Rotate v by the unit quaternion q = (w, x, y, z).
+  subroutine rm_rotate(q, v, out, err)
+    real(c_double), intent(in) :: q(4), v(3)
+    real(c_double), intent(inout) :: out(3)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_rotate(q, v, out, detail), detail, err)
+  end subroutine
+
+  !> The 3 by 3 rotation matrix, row by row in out(9).
+  subroutine rm_rotation_to_matrix(q, out, err)
+    real(c_double), intent(in) :: q(4)
+    real(c_double), intent(inout) :: out(9)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_rotation_to_matrix(q, out, detail), detail, err)
+  end subroutine
+
+  !> The unit quaternion of a turn by `angle` (radian) about `axis`.
+  subroutine rm_from_axis_angle(axis, angle, out, err)
+    real(c_double), intent(in) :: axis(3), angle
+    real(c_double), intent(inout) :: out(4)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_from_axis_angle(axis, angle, out, detail), detail, err)
+  end subroutine
+
+  !> The angle (radian) between two rotations.
+  subroutine rm_angle_between(a, b, out, err)
+    real(c_double), intent(in) :: a(4), b(4)
+    real(c_double), intent(inout) :: out
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_angle_between(a, b, out, detail), detail, err)
+  end subroutine
+
+  subroutine rm_slerp(a, b, t, out, err)
+    real(c_double), intent(in) :: a(4), b(4), t
+    real(c_double), intent(inout) :: out(4)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_slerp(a, b, t, out, detail), detail, err)
+  end subroutine
+
+  !> Rotation with std_dev: cq and cv are the 3 by 3 covariances of q and v; cov is that of out.
+  subroutine rm_rotate_u(q, cq, v, cv, out, cov, err)
+    real(c_double), intent(in) :: q(4), cq(3, 3), v(3), cv(3, 3)
+    real(c_double), intent(inout) :: out(3), cov(3, 3)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    real(c_double) :: cqr(9), cvr(9), cr(9)
+    cqr = reshape(transpose(cq), [9])
+    cvr = reshape(transpose(cv), [9])
+    cr = 0
+    call finish(c_rotate_u(q, cqr, v, cvr, out, cr, detail), detail, err)
+    if (err%code == RM_OK) cov = transpose(reshape(cr, [3, 3]))
+  end subroutine
+
+  subroutine rm_compose_u(a, ca, b, cb, out, cov, err)
+    real(c_double), intent(in) :: a(4), ca(3, 3), b(4), cb(3, 3)
+    real(c_double), intent(inout) :: out(4), cov(3, 3)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    real(c_double) :: car(9), cbr(9), cr(9)
+    car = reshape(transpose(ca), [9])
+    cbr = reshape(transpose(cb), [9])
+    cr = 0
+    call finish(c_compose_u(a, car, b, cbr, out, cr, detail), detail, err)
+    if (err%code == RM_OK) cov = transpose(reshape(cr, [3, 3]))
+  end subroutine
+
+  subroutine rm_inverse_rotation_u(q, cq, out, cov, err)
+    real(c_double), intent(in) :: q(4), cq(3, 3)
+    real(c_double), intent(inout) :: out(4), cov(3, 3)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    real(c_double) :: cqr(9), cr(9)
+    cqr = reshape(transpose(cq), [9])
+    cr = 0
+    call finish(c_inverse_rotation_u(q, cqr, out, cr, detail), detail, err)
+    if (err%code == RM_OK) cov = transpose(reshape(cr, [3, 3]))
+  end subroutine
+
+  !> Product with covariance; a, b, out hold 2**size(sig) values; the covariances are n by n.
+  subroutine rm_mul_u(sig, a, ca, b, cb, out, cov, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:), ca(:, :), b(:), cb(:, :)
+    real(c_double), intent(inout) :: out(:), cov(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    real(c_double), allocatable :: car(:), cbr(:), cr(:)
+    integer :: n
+    n = size(a)
+    if (size(b) /= n .or. size(out) /= n .or. any(shape(ca) /= n) .or. any(shape(cb) /= n) &
+      .or. any(shape(cov) /= n)) then
+      call bad_size(err, 'a', 2, 'every array must have the size of a')
+      return
+    end if
+    allocate (car(n * n), cbr(n * n), cr(n * n))
+    car = reshape(transpose(ca), [n * n])
+    cbr = reshape(transpose(cb), [n * n])
+    cr = 0
+    call finish(c_mul_u(gammas(sig), size(sig, kind=c_size_t), a, car, b, cbr, out, cr, detail), &
+      detail, err)
+    if (err%code == RM_OK) cov = transpose(reshape(cr, [n, n]))
+  end subroutine
+
+end module

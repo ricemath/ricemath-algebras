@@ -18,7 +18,6 @@ static int32_t too_big(RmAlgebrasErrorDetail *d)
     if (d != NULL) {
         memset(d, 0, sizeof *d);
         memcpy(d->reason, msg, sizeof msg - 1);
-        d->set = 1;
     }
     return RM_ALGEBRAS_NO_VALUE;
 }
