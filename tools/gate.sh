@@ -449,6 +449,7 @@ bash csharp/pack.sh
 
 step "NuGet workflow: v* tag publishes from the environment nuget, pins, no foreign workflow"
 python3 -I csharp/check_workflow.py
+python3 -I csharp/check_workflow.py --self-test
 
 step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay"
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the
