@@ -27,3 +27,4 @@ Full gate rerun remains active with a writable local tool cache; prior Rust, emb
 Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
 Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
 Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
+Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
