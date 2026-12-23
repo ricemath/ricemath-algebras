@@ -14,3 +14,4 @@ The offline gate remains active; waiting for its final output before handing in.
 The gate passed all Rust tests, 97 doctests, exact/no_std checks and embedded builds, then Staticcheck failed writing its default read-only cache. Rerunning with XDG_CACHE_HOME under target/ so the tool can use writable scratch space; no gate checks are changed.
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
 The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
+The gate rerun with a writable XDG cache is active; waiting for the final cross-language result.
