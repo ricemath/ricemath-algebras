@@ -44,7 +44,7 @@ for my $r ( @{$rows} ) {
     }
     else {
         is( $error, undef, "$r->{function} runs" );
-        is( show( \@out ), $r->{expected}, "$r->{function} $r->{gammas} d=$d" );
+        is( show( \@out ), show( elem( $d, $r->{expected} ) ), "$r->{function} $r->{gammas} d=$d" );
     }
 }
 
