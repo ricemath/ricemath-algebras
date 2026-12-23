@@ -188,9 +188,30 @@ fn given_seeded_samples_when_propagated_then_covariances_match_sampling_error() 
     let p = from_euler(&[-0.2, 0.7, 0.1], EulerOrder::Zyx).unwrap();
     let v = [1.0, -0.5, 0.8];
     let variance = 1e-8_f64;
-    let covariance = [variance, 0.0, 0.0, 0.0, variance, 0.0, 0.0, 0.0, variance];
-    let (nominal, expected) = rotate_u(&q, &covariance, &v, &covariance).unwrap();
-    let (composition, expected_comp) = compose_u(&q, &covariance, &p, &covariance).unwrap();
+    let covariance = [
+        variance,
+        0.3 * variance,
+        0.0,
+        0.3 * variance,
+        4.09 * variance,
+        0.4 * variance,
+        0.0,
+        0.4 * variance,
+        0.53 * variance,
+    ];
+    let other = [
+        0.25 * variance,
+        0.1 * variance,
+        0.0,
+        0.1 * variance,
+        1.04 * variance,
+        0.3 * variance,
+        0.0,
+        0.3 * variance,
+        2.34 * variance,
+    ];
+    let (nominal, expected) = rotate_u(&q, &covariance, &v, &other).unwrap();
+    let (composition, expected_comp) = compose_u(&q, &covariance, &p, &other).unwrap();
     let (inverse, expected_inv) = inverse_rotation_u(&q, &covariance).unwrap();
     let mut sum = [[0.0; 3]; 3];
     let mut products = [[0.0; 9]; 3];
@@ -199,6 +220,8 @@ fn given_seeded_samples_when_propagated_then_covariances_match_sampling_error() 
         // Uniform independent perturbations: variance = amplitude^2 / 3.
         let a = core::array::from_fn(|_| random(&mut seed) * (3.0 * variance).sqrt());
         let b = core::array::from_fn(|_| random(&mut seed) * (3.0 * variance).sqrt());
+        let a = [a[0], 0.3 * a[0] + 2.0 * a[1], 0.2 * a[1] + 0.7 * a[2]];
+        let b = [0.5 * b[0], 0.2 * b[0] + b[1], 0.3 * b[1] + 1.5 * b[2]];
         let delta = from_rotation_vector(&a).unwrap();
         let noise = from_rotation_vector(&b).unwrap();
         let zero = [0.0; 9];
@@ -247,4 +270,85 @@ fn given_seeded_samples_when_propagated_then_covariances_match_sampling_error() 
             }
         }
     }
+}
+
+fn oracle_replay<T: ricemath_algebras::Float>(file: &str) {
+    let table = common::Table::read_file(file);
+    for row in &table.rows {
+        let name = &row[table.col("function")];
+        let args: Vec<Vec<T>> = row[table.col("args")]
+            .split('|')
+            .map(|s| common::nums(s).into_iter().map(T::from_f64).collect())
+            .collect();
+        let actual: Vec<T> = match name.as_str() {
+            "rotate" => rotate(&common::arr(&args[0]), &common::arr(&args[1]))
+                .unwrap()
+                .to_vec(),
+            "rotation_to_matrix" => rotation_to_matrix(&common::arr(&args[0])).unwrap().to_vec(),
+            "from_axis_angle" => from_axis_angle(&common::arr(&args[0]), args[1][0])
+                .unwrap()
+                .to_vec(),
+            "from_rotation_vector" => from_rotation_vector(&common::arr(&args[0]))
+                .unwrap()
+                .to_vec(),
+            "mean_rotation" => {
+                mean_rotation(&[common::arr(&args[0]), common::arr(&args[1])], &args[2])
+                    .unwrap()
+                    .to_vec()
+            }
+            _ => {
+                let orders = [
+                    "xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz",
+                    "zyz",
+                ];
+                let index = orders.iter().position(|s| name.ends_with(s)).unwrap();
+                from_euler(&common::arr(&args[0]), ORDERS[index])
+                    .unwrap()
+                    .to_vec()
+            }
+        };
+        for column in ["o", "x"] {
+            let expected = common::nums(&row[table.col(column)]);
+            let sign = if actual.len() == 4
+                && actual
+                    .iter()
+                    .zip(&expected)
+                    .map(|(a, b)| a.to_f64() * b)
+                    .sum::<f64>()
+                    < 0.0
+            {
+                -1.0
+            } else {
+                1.0
+            };
+            for (a, b) in actual.iter().zip(expected) {
+                close(
+                    a.to_f64() * sign,
+                    b,
+                    256.0 * T::EPSILON.to_f64() * b.abs().max(1.0),
+                );
+            }
+        }
+    }
+    assert_eq!(table.rows.len(), 47);
+}
+
+#[test]
+fn oracle_rows() {
+    oracle_replay::<f64>("rotation.tsv");
+    oracle_replay::<f32>("rotation_f32.tsv");
+}
+
+#[test]
+fn given_public_rotation_functions_when_spec_checked_then_every_signature_is_present() {
+    let source = include_str!("../src/rotation.rs");
+    let spec = include_str!("../spec/rotation.md");
+    let mut count = 0;
+    for line in source.lines().filter(|line| line.starts_with("pub fn ")) {
+        let name = line.split('<').next().unwrap();
+        assert!(spec.contains(name), "missing signature {name}");
+        count += 1;
+    }
+    assert_eq!(count, 15);
+    assert!(spec.contains("status: implemented"));
 }

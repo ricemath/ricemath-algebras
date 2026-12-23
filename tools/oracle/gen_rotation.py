@@ -4,11 +4,10 @@ Only values are taken from scipy; no library implementation is read or ported.
 Existing fixture files and generator sources are never rewritten.
 """
 
-from collections.abc import Callable, Iterable, Sequence
-
 import argparse
 import hashlib
 import platform
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
 import mpmath as mp
@@ -80,7 +79,7 @@ def build_rows(dtype: DType) -> list[list[str]]:
         rows.append([fn, "|".join(encode(v) for v in inputs), encode(o), encode(x)])
 
     q = typed([2, -3, 1, 4])
-    p = typed([1, 2, -4, 3])
+    typed([1, 2, -4, 3])
     v = typed([1.25, -0.5, 2])
     unit_q = normalized(q)
     rotation = Rotation.from_quat([float(x) for x in unit_q[1:] + unit_q[:1]])
@@ -155,11 +154,15 @@ def main() -> None:
         path = ROOT / "tests" / "fixtures" / f"rotation{suffix}.tsv"
         header = [
             "# generator: tools/oracle/gen_rotation.py version 1",
-            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}; sympy unused",
+            (
+                f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                f"numpy {np.__version__}; scipy {scipy.__version__}; sympy unused"
+            ),
             f"# date: {args.date}; O: 90-digit definitions; X: scipy Rotation values only",
-            "# bound: 256 * caller epsilon * max(1,abs(reference)); "
-            "quaternion comparison allows either sign",
+            (
+                "# bound: 256 * caller epsilon * max(1,abs(reference)); "
+                "quaternion comparison allows either sign"
+            ),
             "function\targs\to\tx",
         ]
         path.write_text(

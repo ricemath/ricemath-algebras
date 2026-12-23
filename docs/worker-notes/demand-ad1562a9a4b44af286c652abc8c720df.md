@@ -7,3 +7,4 @@ Run focused rotation tests, fix concrete failures, and run tools/gate.sh.
 Confirmed the new rotation test fails before implementation; added checked rotation conversions and uncertainty formulas.
 All eight focused tests pass, including 30,000 deterministic uncertainty samples; correcting lint and adding API documentation.
 Added independent 90-digit Rodrigues/Hamilton and scipy value oracles; documenting conventions and strengthening anisotropic covariance checks.
+The first gate reached lint checks; resolved generator lint findings without exceptions and added typed independent-oracle replay.
