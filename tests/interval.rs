@@ -205,7 +205,9 @@ fn is_zero_has_three_answers() {
 #[test]
 fn f32_and_input_errors() {
     let sig = Signature::QUATERNION;
-    let a: Vec<Interval<f32>> = (0..4_u8).map(|k| Interval::point(f32::from(k) * 0.1)).collect();
+    let a: Vec<Interval<f32>> = (0..4_u8)
+        .map(|k| Interval::point(f32::from(k) * 0.1))
+        .collect();
     let mut out = vec![Interval::point(0.0_f32); 4];
     mul_interval(&sig, &a, &a, &mut out).unwrap();
     assert!(out.iter().all(|b| b.lo() <= b.hi()));

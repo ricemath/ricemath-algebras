@@ -253,11 +253,7 @@ impl<T: Float> Interval<T> {
     }
 }
 
-fn check_iv<T: Float>(
-    sig: &Signature,
-    name: &'static str,
-    x: &[Interval<T>],
-) -> Result<(), Error> {
+fn check_iv<T: Float>(sig: &Signature, name: &'static str, x: &[Interval<T>]) -> Result<(), Error> {
     if x.len() == sig.dim() {
         Ok(())
     } else {
