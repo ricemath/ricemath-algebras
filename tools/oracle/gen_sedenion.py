@@ -5,7 +5,6 @@ import hashlib
 import itertools
 import pathlib
 import platform
-import random
 from fractions import Fraction
 
 from gen_zero_divisors import basis_sign, vector_product
@@ -14,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SIG = (-1,) * 4
 
 
-def determinant_rank(matrix):
+def determinant_rank(matrix: list[list[int | Fraction]]) -> tuple[Fraction, int]:
     """Rational row echelon elimination, independent of the Rust Bareiss method."""
     m = [list(map(Fraction, row)) for row in matrix]
     rank, det = 0, Fraction(1)
@@ -35,7 +34,39 @@ def determinant_rank(matrix):
     return (det if rank == 16 else Fraction(0)), rank
 
 
-def main():
+def varied_cases() -> list[list[int]]:
+    """Deterministic varied integer inputs for the exact oracle."""
+    cases = []
+    state = 71
+    for _ in range(20):
+        v = []
+        for _ in range(16):
+            state = (state * 6364136223846793005 + 1) % (1 << 64)
+            v.append((state >> 33) % 5 - 2)
+        cases.append(v)
+    return cases
+
+
+def coordinate_planes(signs: list[list[int]]) -> tuple[list[tuple[int, int]], list[list[int]]]:
+    """Enumerate planes by exact rank, without using the quartic criterion."""
+    cases = [[0] * 16, [1] + [0] * 15]
+    planes = []
+    for i, j in itertools.combinations(range(16), 2):
+        v = [0] * 16
+        v[i], v[j] = 1, 1
+        _, rank = determinant_rank([[v[k ^ j] * signs[k ^ j][j]
+                                     for j in range(16)] for k in range(16)])
+        if rank < 16:
+            planes.append((i, j))
+            cases.append(v)
+            minus = v.copy()
+            minus[j] = -1
+            cases.append(minus)
+    assert len(planes) == 42
+    return planes, cases
+
+
+def main() -> None:
     """Write references and only this generator's MANIFEST entries."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -46,7 +77,7 @@ def main():
     for i, j in itertools.product(range(16), repeat=2):
         assert table[i][j] == [signs[i][j] if k == i ^ j else 0 for k in range(16)]
 
-    def matrices(v):
+    def matrices(v: list[int]) -> tuple[list[list[Fraction]], list[list[int]]]:
         # Route O uses the full rational vector-doubling table, without xor addressing.
         o = [[sum(v[i] * table[i][j][k] for i in range(16))
               for j in range(16)] for k in range(16)]
@@ -54,30 +85,18 @@ def main():
         assert o == x
         return o, x
 
-    def quartic(v):
+    def quartic(v: list[int]) -> int:
         n = sum(a * a for a in v)
         a, b = v[1:8], v[9:16]
         return n * n - 4 * (sum(t * t for t in a) * sum(t * t for t in b)
                            - sum(s * t for s, t in zip(a, b, strict=True)) ** 2)
 
-    cases = [[0] * 16, [1] + [0] * 15]
-    planes = []
-    for i, j in itertools.combinations(range(16), 2):
-        v = [0] * 16
-        v[i], v[j] = 1, 1
-        _, rank = determinant_rank(matrices(v)[1])
-        if rank < 16:
-            planes.append((i, j))
-            cases.append(v)
-            minus = v.copy()
-            minus[j] = -1
-            cases.append(minus)
-    assert len(planes) == 42
-    rng = random.Random(71)
-    cases += [[rng.randrange(-2, 3) for _ in range(16)] for _ in range(20)]
+    planes, cases = coordinate_planes(signs)
+    cases += varied_cases()
     rows = []
 
-    def add(fn, case, v, o, x):
+    def add(fn: str, case: str, v: list[int], o: int | Fraction | str,
+            x: int | Fraction | str) -> None:
         assert o == x
         inputs = ";".join(map(str, v)) if v else "-"
         rows.append([fn, case, "4:-1,-1,-1,-1", inputs, "-", str(o), str(x)])
@@ -104,8 +123,14 @@ def main():
         add("annihilator_float", case, v, 16 - rank, 16 - xr)
     flat = ";".join(str(t) for plane in planes for t in plane)
     add("zero_divisor_planes", "planes", [], flat, flat)
-    header = (f"# generator: tools/oracle/gen_sedenion.py version 1; Python {platform.python_version()}; "
-              f"date {args.date}\n"
+    write_output(rows, args.date)
+
+
+def write_output(rows: list[list[str]], date: str) -> None:
+    """Write the generated file and its source hashes to the manifest."""
+    header = ("# generator: tools/oracle/gen_sedenion.py version 1; "
+              f"Python {platform.python_version()}; "
+              f"date {date}\n"
               "# mpmath/numpy/scipy/sympy: not used; standard-library Fraction only.\n"
               "# O: vector doubling; X: top-down sign table and rational elimination.\n"
               "# Bound: exact equality; float rows use small exactly representable integers.\n")

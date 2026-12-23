@@ -11,6 +11,6 @@ bd76b5afa8c8bc060816c67f3489dd207389866cbfff995f3f78aee8742fd123  0  tools/oracl
 76033118919088ef7fddb68a47c2a6b1a4e0614822767432fe01095ef7fb538c  365  tests/fixtures/big.tsv
 9853104ddef000181b4c1c67c8e3107db6aa881b609e5181453c808e53960f89  0  tools/oracle/gen_expressions.py
 8932e18c4a8f47043031604d5e66eeff6ba57c373538c8f334800a1463560eb5  0  docs/expressions-for-hand-check.tsv
-3cb500491f62fb3a823255df60ecdfd610b1bb065101a01510290f3f2ad0f07a  637  tests/fixtures/sedenion.tsv
-0087dbb5a89aee92c504607140b7bef94dffc18b94213f4a8e3ab4e64ef5d482  0  tools/oracle/gen_sedenion.py
+bbab70b1fcd48e4bffc6a151167477f28502e63f388ad52613e87aff0aaab247  637  tests/fixtures/sedenion.tsv
+0efd26316b785215b63fa6a9609ae6316c97d27f1b8468009ed8262526861c9f  0  tools/oracle/gen_sedenion.py
 6925599f674a736ca70aef93bfbe719e9d99ba823d9ab81df67537c529b103c8  0  tools/oracle/gen_zero_divisors.py
