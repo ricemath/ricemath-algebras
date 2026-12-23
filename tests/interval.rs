@@ -81,7 +81,7 @@ fn each_function_holds_the_exact_value() {
             mul_interval(&sig, &a, &b, &mut out).unwrap();
             check(&out, "(x0*x1)", &[ea.clone(), eb.clone()]);
             conj_interval(&sig, &a, &mut out).unwrap();
-            check(&out, "conj(x0)", &[ea.clone()]);
+            check(&out, "conj(x0)", core::slice::from_ref(&ea));
             associator_interval(&sig, &a, &b, &c, &mut out).unwrap();
             check(
                 &out,
@@ -89,10 +89,10 @@ fn each_function_holds_the_exact_value() {
                 &[ea.clone(), eb.clone(), ec.clone()],
             );
             let n = norm_interval(&sig, &a).unwrap();
-            let nn = exact_eval(&sig, &steps_of("(x0*conj(x0))"), &[ea.clone()]);
+            let nn = exact_eval(&sig, &steps_of("(x0*conj(x0))"), core::slice::from_ref(&ea));
             assert!(inside(&n, nn.first().unwrap()));
             match inverse_interval(&sig, &a, &mut out) {
-                Ok(()) => check(&out, "inv(x0)", &[ea.clone()]),
+                Ok(()) => check(&out, "inv(x0)", core::slice::from_ref(&ea)),
                 Err(e) => assert!(matches!(e, Error::NoValue { .. })),
             }
             let steps = steps_of("(inv(x0)*(x1*x2))-conj(x0)");
@@ -125,15 +125,15 @@ fn all_bracketings_of_seven_octonions_are_inside() {
     let mut work = vec![Iv::point(0.0); n * n * d];
     let mut bound = vec![Iv::point(0.0); d];
     product_all_orders_interval(&sig, &refs, &mut work, &mut bound).unwrap();
-    let mut word = [Step::Mul; 13];
-    right_bracketing(n, &mut word).unwrap();
+    let mut rbr = [Step::Mul; 13];
+    right_bracketing(n, &mut rbr).unwrap();
     let mut count = 0;
     loop {
-        for (b, w) in bound.iter().zip(&exact_eval(&sig, &word, &exs)) {
+        for (b, w) in bound.iter().zip(&exact_eval(&sig, &rbr, &exs)) {
             assert!(inside(b, w));
         }
         count += 1;
-        if !next_bracketing(&mut word).unwrap() {
+        if !next_bracketing(&mut rbr).unwrap() {
             break;
         }
     }
@@ -205,7 +205,7 @@ fn is_zero_has_three_answers() {
 #[test]
 fn f32_and_input_errors() {
     let sig = Signature::QUATERNION;
-    let a: Vec<Interval<f32>> = (0..4).map(|k| Interval::point(k as f32 * 0.1)).collect();
+    let a: Vec<Interval<f32>> = (0..4_u8).map(|k| Interval::point(f32::from(k) * 0.1)).collect();
     let mut out = vec![Interval::point(0.0_f32); 4];
     mul_interval(&sig, &a, &a, &mut out).unwrap();
     assert!(out.iter().all(|b| b.lo() <= b.hi()));
