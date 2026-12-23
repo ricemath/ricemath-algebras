@@ -1,0 +1,122 @@
+# algebras
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
+
+This library does arithmetic with numbers that have more than one part. A complex number has two parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual numbers to get the exact slope of a formula. The library gives you the product, the inverse, the exponential and more for all these numbers. For example, you can multiply two turns and get one turn that does both.
+
+The assembly `RiceMath.Algebras` gives C# and .NET programs the same functions as the C library.
+It targets `net10.0`, calls the C library with source-generated `LibraryImport` and needs no other package.
+F# and Visual Basic programs use the same assembly.
+
+## Install
+
+Reference the assembly `RiceMath.Algebras.dll` from your project. The assembly calls the C library
+`ricemath_algebras_capi`, so the library must be on the machine. The loader looks in this order:
+
+1. The file named by the environment variable `RICEMATH_ALGEBRAS_LIB`.
+2. The library that comes with the package, in `runtimes/<platform>/native/` next to your program.
+3. The system search path.
+
+When none of them works, the error message names `RICEMATH_ALGEBRAS_LIB` and the expected file name
+(`libricemath_algebras_capi.so` on Linux, `libricemath_algebras_capi.dylib` on macOS and
+`ricemath_algebras_capi.dll` on Windows).
+
+To build the assembly from a checkout:
+
+```sh
+git clone https://github.com/ricemath/ricemath-algebras
+cargo build --release --manifest-path ricemath-algebras/capi/Cargo.toml
+dotnet build ricemath-algebras/csharp/src
+export RICEMATH_ALGEBRAS_LIB="$PWD/ricemath-algebras/target/release/libricemath_algebras_capi.so"
+```
+
+## Quick start
+
+An algebra is chosen by its signature, a `ReadOnlySpan<sbyte>` of up to six values from -1, 0 and 1.
+The signature `[-1]` is the complex numbers. An empty signature is the real numbers.
+This complete program multiplies two complex numbers and then shows an error.
+
+```csharp
+using RiceMath.Algebras;
+
+sbyte[] complex = [-1];
+double[] product = Algebras.Mul(complex, [1, 2], [3, 4]);
+Console.WriteLine($"(1 + 2i)(3 + 4i) = [{string.Join(", ", product)}]");
+try
+{
+    Algebras.Inverse(complex, [0, 0]);
+}
+catch (AlgebrasException e)
+{
+    Console.WriteLine($"kind: {e.Kind}");
+    Console.WriteLine($"message: {e.Message}");
+}
+```
+
+```text
+(1 + 2i)(3 + 4i) = [-5, 10]
+kind: NoValue
+message: NO_VALUE: the element is 0
+```
+
+### F#
+
+```fsharp
+open RiceMath.Algebras
+
+let product = Algebras.Mul([| -1y |], [| 1.0; 2.0 |], [| 3.0; 4.0 |])
+printfn "%A" product
+```
+
+### Visual Basic
+
+```vb
+Imports RiceMath.Algebras
+
+Module Example
+    Sub Main()
+        Dim product = Algebras.Mul({CSByte(-1)}, {1.0, 2.0}, {3.0, 4.0})
+        Console.WriteLine(String.Join(", ", product))
+    End Sub
+End Module
+```
+
+Both programs print the product `-5` and `10`.
+
+## Errors
+
+A call that the library rejects throws `AlgebrasException`. The property `Kind` is an `ErrorKind`:
+
+- `InvalidInput`: an input is wrong, for example a wrong length, NaN or infinity.
+- `NoValue`: the inputs are valid but the result does not exist, for example the inverse of zero.
+- `NullPointer`: an argument of the C library is null.
+- `Panic`: the library had an internal error.
+- `UnknownError`: an error kind that this version does not know.
+
+The properties `ArgumentPosition`, `Field` and `Reason` say which argument is at fault and why.
+The properties `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue` give numbers when the library has them.
+A status code of the C library is never given as a number.
+The process does not stop on an error.
+
+## Functions
+
+An element is a `double[]` with the real part first. A method takes it as a `ReadOnlySpan<double>`.
+A signature is a `ReadOnlySpan<sbyte>` of up to six values from -1, 0 and 1.
+All methods are `static` methods of the class `Algebras`. Names are in PascalCase.
+Methods are safe to call from more than one thread.
+Numbers have no physical unit unless the text says so. An angle is in radians.
+A dual number `[a, b]` stores a value and a slope.
+
+The assembly has `{COUNT}` methods:
+
+{INDEX}
+
+### Functions without a C# method
+
+These functions of the C library have no C# method:
+
+- `rm_algebras_error_kind` and `rm_algebras_error_kind_name` read the status code of the C library.
+  The binding turns each status code into an `ErrorKind`, so a status code never reaches the caller.
+
+The C library has only the `double` form of each function, so the assembly has no `float` overload.
+The C library has no callback, so the assembly has no delegate parameter.

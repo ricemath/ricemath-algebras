@@ -439,6 +439,11 @@ require_tool javadoc
 nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 bash java/check.sh
 
+step "C#: dotnet build (no package source), dotnet format --verify-no-changes, console tests (csharp/)"
+require_tool dotnet
+nice -n 10 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+bash csharp/check.sh
+
 step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay"
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the
 # C library of capi/ (copied into the git-ignored python/pyrmathalgebras/_lib/ before the build).
