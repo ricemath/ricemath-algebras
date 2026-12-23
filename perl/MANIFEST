@@ -55,3 +55,6 @@ lib/Math/RiceMath/Algebras/Expression.pm
 lib/Math/RiceMath/Algebras/Fast.pm
 lib/Math/RiceMath/Algebras/Interval.pm
 lib/Math/RiceMath/Algebras/OctonionTable.pm
+t/26-uncertainty.t
+t/27-bounds.t
+lib/Math/RiceMath/Algebras/Uncertainty.pm
