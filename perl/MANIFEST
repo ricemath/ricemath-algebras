@@ -43,8 +43,11 @@ t/22-pod.t
 lib/Math/RiceMath/Algebras/Exact.pm
 lib/Math/RiceMath/Algebras/Big.pm
 lib/Math/RiceMath/Algebras/Sedenion.pm
+lib/Math/RiceMath/Algebras/Rotation.pm
 t/23-hyper.t
 t/24-sedenion.t
+t/25-rotation.t
 t/fixtures/big.tsv
 t/fixtures/coefficients.tsv
 t/fixtures/sedenion.tsv
+t/fixtures/rotation.tsv

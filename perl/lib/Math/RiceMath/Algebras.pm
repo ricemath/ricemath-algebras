@@ -30,6 +30,8 @@ use Math::RiceMath::Algebras::Exact qw(surd ratio mul_exact conj_exact norm_exac
 use Math::RiceMath::Algebras::Big qw(big_ratio big_ratio_from_f64 big_ratio_to_f64);
 use Math::RiceMath::Algebras::Sedenion qw(zero_divisor_quartic left_determinant is_zero_divisor
     is_zero_divisor_float annihilator annihilator_float zero_divisor_planes);
+use Math::RiceMath::Algebras::Rotation qw(rotate rotation_to_matrix from_axis_angle
+    from_rotation_vector);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = 'v0.1.2';
@@ -43,7 +45,8 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     split_quaternion_kind surd ratio mul_exact conj_exact norm_exact inverse_exact div_right_exact
     div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64
     zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float annihilator
-    annihilator_float zero_divisor_planes);
+    annihilator_float zero_divisor_planes rotate rotation_to_matrix from_axis_angle
+    from_rotation_vector);
 
 1;
 
