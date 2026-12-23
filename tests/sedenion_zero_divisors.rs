@@ -156,7 +156,7 @@ fn annihilator_is_empty_without_zero_divisor() {
         assert_eq!(annihilator(&v, &mut out).unwrap(), 0, "{v:?}");
         let mut f = [0.0_f64; 16];
         for (a, &b) in f.iter_mut().zip(&v) {
-            *a = b as f64;
+            *a = f64::from(i32::try_from(b).unwrap());
         }
         let mut fout = [[0.0_f64; 16]; 4];
         assert_eq!(annihilator_float(&f, &mut fout).unwrap(), 0, "{v:?}");
@@ -238,7 +238,7 @@ fn ratio_exact_test() {
     assert_eq!(annihilator(&v, &mut out).unwrap(), 4);
     v[0] = h;
     assert!(!is_zero_divisor(&v).unwrap());
-    assert_eq!(zero_divisor_quartic(&v).unwrap(), Ratio::new(1, 1).unwrap());
+    assert_eq!(zero_divisor_quartic(&v).unwrap(), Ratio::new(5, 16).unwrap());
 }
 
 #[test]

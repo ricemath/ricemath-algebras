@@ -266,13 +266,14 @@ fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize, 
         let p = entry(m, rank, c);
         for i in 0..DIM {
             let f = entry(m, i, c);
-            if i == rank || f == zero {
+            if i == rank {
                 continue;
             }
             for j in 0..DIM {
                 let value = fit(
                     p.exact_mul(&entry(m, i, j))
-                        .and_then(|x| x.exact_sub(&f.exact_mul(&entry(m, rank, j))?)),
+                        .and_then(|x| x.exact_sub(&f.exact_mul(&entry(m, rank, j))?))
+                        .and_then(|x| x.exact_div(&prev)),
                 )?;
                 put(m, i, j, value);
             }
@@ -280,9 +281,10 @@ fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize, 
         if let Some(slot) = pivots.get_mut(rank) {
             *slot = c;
         }
+        prev = p;
         rank += 1;
     }
-    Ok((pivots, rank))
+    Ok((pivots, rank, prev))
 }
 
 /// A basis of all `w` with `v w = 0` (the right annihilator), exact.
@@ -308,24 +310,17 @@ fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize, 
 /// [`annihilator_float`], [`is_zero_divisor`].
 pub fn annihilator<S: ExactScalar>(v: &[S], out: &mut [[S; DIM]]) -> Result<usize, Error> {
     check16(v)?;
+    // D2 != 0 means det(L_v) != 0: the kernel is empty, and no elimination can overflow.
+    if quartic(v)? != S::exact_zero() {
+        return Ok(0);
+    }
     let mut m = left_matrix(v)?;
-    let (pivots, rank) = eliminate(&mut m)?;
+    let (pivots, rank, scale) = eliminate(&mut m)?;
     let count = DIM - rank;
     check_out(out, count)?;
     let used = pivots.get(..rank).unwrap_or(&[]);
     let free: [bool; DIM] = core::array::from_fn(|c| !used.contains(&c));
-    // P = product of the pivot values; w_free = P, w_pivot_r = -M[r][free] * P / p_r.
-    let mut scale = S::exact_one();
-    let mut others: [S; DIM] = core::array::from_fn(|_| S::exact_one());
-    for (r, &c) in used.iter().enumerate() {
-        let p = entry(&m, r, c);
-        scale = fit(scale.exact_mul(&p))?;
-        for (s, other) in others.iter_mut().enumerate().take(rank) {
-            if s != r {
-                *other = fit(other.exact_mul(&p))?;
-            }
-        }
-    }
+    // Every pivot value is `scale`: w_free = scale, w_pivot_r = -M[r][free].
     let mut written = 0;
     for f in (0..DIM).filter(|&c| free.get(c) == Some(&true)) {
         let mut w: [S; DIM] = core::array::from_fn(|_| S::exact_zero());
@@ -333,8 +328,7 @@ pub fn annihilator<S: ExactScalar>(v: &[S], out: &mut [[S; DIM]]) -> Result<usiz
             *slot = scale.clone();
         }
         for (r, &c) in used.iter().enumerate() {
-            let q = others.get(r).cloned().unwrap_or_else(S::exact_one);
-            let value = fit(entry(&m, r, f).exact_mul(&q).and_then(|x| x.exact_neg()))?;
+            let value = fit(entry(&m, r, f).exact_neg())?;
             if let Some(slot) = w.get_mut(c) {
                 *slot = value;
             }
