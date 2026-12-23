@@ -2,7 +2,7 @@
 """Rotations, products with uncertainty and octonion tables over the C library.
 
 A rotation is a unit quaternion `(w, x, y, z)`. The optional argument `std_dev` holds the
-covariances of the inputs: each is a row-by-row sequence (3x3 for vectors, 4x4 for rotations,
+covariances of the inputs: each is a row-by-row sequence (3x3 for vectors and rotations,
 dim x dim for products), in the squared unit of its input. With `std_dev` a function returns
 `(result, covariance)`; without it, the plain result.
 """
@@ -105,20 +105,20 @@ def slerp(a: Sequence[float], b: Sequence[float], t: float) -> tuple[float, ...]
 
 
 def compose(a: Sequence[float], b: Sequence[float], std_dev: tuple | None = None) -> tuple:
-    """Compose rotations a and b; std_dev is an optional pair of 4x4 covariances."""
+    """Compose rotations a and b; std_dev is an optional pair of 3x3 covariances."""
     _need(a, 4, "a")
     _need(b, 4, "b")
-    out, cov = (ct.c_double * 4)(), (ct.c_double * 16)()
+    out, cov = (ct.c_double * 4)(), (ct.c_double * 9)()
     ca, cb = _pair(std_dev)
-    _run("compose_u", _arr(a), _arr(_cov(ca, 4)), _arr(b), _arr(_cov(cb, 4)), out, cov)
+    _run("compose_u", _arr(a), _arr(_cov(ca, 3)), _arr(b), _arr(_cov(cb, 3)), out, cov)
     return (tuple(out), tuple(cov)) if std_dev is not None else tuple(out)
 
 
 def inverse_rotation(q: Sequence[float], std_dev: Sequence[float] | None = None) -> tuple:
-    """Inverse of the rotation q; std_dev is an optional 4x4 covariance."""
+    """Inverse of the rotation q; std_dev is an optional 3x3 covariance."""
     _need(q, 4, "q")
-    out, cov = (ct.c_double * 4)(), (ct.c_double * 16)()
-    _run("inverse_rotation_u", _arr(q), _arr(_cov(std_dev, 4)), out, cov)
+    out, cov = (ct.c_double * 4)(), (ct.c_double * 9)()
+    _run("inverse_rotation_u", _arr(q), _arr(_cov(std_dev, 3)), out, cov)
     return (tuple(out), tuple(cov)) if std_dev is not None else tuple(out)
 
 

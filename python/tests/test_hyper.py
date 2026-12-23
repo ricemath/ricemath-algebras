@@ -26,9 +26,9 @@ def test_rotation_with_std_dev_and_zero_input_covariance() -> None:
     vector, cov = algebra.rotate(IDENTITY, [1.0, 2.0, 3.0], std_dev=(ZERO3, ZERO3))
     assert vector == pytest.approx([1.0, 2.0, 3.0])
     assert all(abs(c) < 1e-15 for c in cov)
-    composed, cov4 = algebra.compose(IDENTITY, IDENTITY, std_dev=(ZERO4, ZERO4))
+    composed, cov4 = algebra.compose(IDENTITY, IDENTITY, std_dev=(ZERO3, ZERO3))
     assert composed == pytest.approx(IDENTITY)
-    assert len(cov4) == 16
+    assert len(cov4) == 9
     assert algebra.inverse_rotation(IDENTITY) == pytest.approx(IDENTITY)
 
 
@@ -58,4 +58,4 @@ def test_octonion_table_product_and_errors() -> None:
     with pytest.raises(algebra.InvalidInputError):
         algebra.octonion_table_product(0, 8, 0)
     with pytest.raises(ValueError, match="std_dev"):
-        algebra.compose(IDENTITY, IDENTITY, std_dev=([0.0], ZERO4))
+        algebra.compose(IDENTITY, IDENTITY, std_dev=([0.0], ZERO3))
