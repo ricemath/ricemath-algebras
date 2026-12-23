@@ -37,7 +37,7 @@ func NewSurd(d int32, a, b Ratio) (Surd, error) {
 }
 
 // Coefficients returns the rational coefficients and their radicand.
-func (s Surd) Coefficients() (Ratio, Ratio, int32) { return s.a, s.b, s.d }
+func (s Surd) Coefficients() (a, b Ratio, d int32) { return s.a, s.b, s.d }
 
 // String returns a canonical symbolic value, without a floating approximation.
 func (s Surd) String() string { return fmt.Sprintf("%s+%s*sqrt(%d)", s.a.String(), s.b.String(), s.d) }
