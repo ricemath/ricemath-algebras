@@ -26,6 +26,8 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 mod hyper;
 #[cfg(feature = "exact")]
 pub use hyper::*;
+mod hyper_more;
+pub use hyper_more::*;
 
 /// Success.
 pub const RM_ALGEBRAS_OK: i32 = 0;
