@@ -11,6 +11,7 @@ import pathlib
 import platform
 import struct
 from fractions import Fraction
+from itertools import starmap
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SELF = "tools/oracle/gen_big.py"
@@ -120,7 +121,7 @@ def float_rows(s: Samples) -> list[tuple[str, ...]]:
              Fraction(1, 2**1074), Fraction(-3, 2**1076), Fraction(2**1023 * 3, 2),
              Fraction(1, 2**1080), Fraction(10**30, 7)]
     pairs = [(s.signed(s.word() % 600 + 1), s.bits(s.word() % 600 + 1)) for _ in range(30)]
-    cases.extend(Fraction(n, d) for n, d in pairs)
+    cases.extend(starmap(Fraction, pairs))
     rows.extend(("f64_round", frac(x), "-", float_bits(x.numerator / x.denominator))
                 for x in cases)
     return rows
