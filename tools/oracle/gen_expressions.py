@@ -1,24 +1,38 @@
 """Make docs/expressions-for-hand-check.tsv: 30 octonion expressions with small integers.
 
 Each row has an expression in the text form of `parse_expression`, three octonion inputs
-(coefficients e0..e7, comma separated) and the exact value (Python fractions, route O of
-formulas.py: the doubling rule). A person can check a row on a calculator. No code of the crate is
+(coefficients e0..e7, comma separated) and the exact value (Python fractions; the doubling
+rule of formulas.py, written again here so that sympy and mpmath are not needed). A person can check a row on a calculator. No code of the crate is
 used. Run from the repository root: python3 -I tools/oracle/gen_expressions.py
 """
 
 import hashlib
 import pathlib
 import random
-import sys
 from fractions import Fraction
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import formulas as fo  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "docs" / "expressions-for-hand-check.tsv"
 GAMMAS = [-1, -1, -1]  # the octonions: three doublings with gamma -1
 SOURCES = ["tools/oracle/gen_expressions.py", "docs/expressions-for-hand-check.tsv"]
+
+def conj_v(x: list) -> list:
+    """Return the conjugate: e_0 kept, every other coefficient negated."""
+    return [x[0]] + [-t for t in x[1:]]
+
+
+def mul_o(g: list, a: list, b: list) -> list:
+    """Return a b by the doubling rule (a, b)(c, d) = (a c + g d* b, d a + b c*)."""
+    if not g:
+        return [a[0] * b[0]]
+    h = len(a) // 2
+    p, q, r, s = a[:h], a[h:], b[:h], b[h:]
+    ac, db = mul_o(g[:-1], p, r), mul_o(g[:-1], conj_v(s), q)
+    da, bc = mul_o(g[:-1], s, p), mul_o(g[:-1], q, conj_v(r))
+    return [x + g[-1] * y for x, y in zip(ac, db, strict=True)] + [
+        x + y for x, y in zip(da, bc, strict=True)
+    ]
+
 
 # Expressions as nested tuples: ("x", k), ("*", a, b), ("+", a, b), ("-", a, b), ("neg", a),
 # ("conj", a), ("inv", a).
@@ -64,17 +78,17 @@ def value(e: tuple, xs: list) -> list:
     if kind == "neg":
         return [-t for t in value(e[1], xs)]
     if kind == "conj":
-        return fo.conj_v(value(e[1], xs))
+        return conj_v(value(e[1], xs))
     if kind == "inv":
         a = value(e[1], xs)
         n = sum(t * t for t in a)
-        return [t / n for t in fo.conj_v(a)]
+        return [t / n for t in conj_v(a)]
     a, b = value(e[1], xs), value(e[2], xs)
     if kind == "*":
-        return fo.mul_o(GAMMAS, a, b)
+        return mul_o(GAMMAS, a, b)
     if kind == "+":
         return [p + q for p, q in zip(a, b, strict=True)]
-    return fo.sub_v(a, b)
+    return [p - q for p, q in zip(a, b, strict=True)]
 
 
 def show(v: list) -> str:
