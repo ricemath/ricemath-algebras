@@ -17,3 +17,5 @@ Packaged Perl tests passed (18158 tests), C smoke tests passed (152 checks), and
 The full gate passed 3345 Python tests and all Java tests, including jar replay, unsupported platform handling and POM checks. It is building the Python wheel before the remaining platform checks.
 Python wheel replay, Fortran and COBOL checks passed. The gate is now running MATLAB/Octave checks, with Java packaging already validated in the same full run.
 MATLAB/Octave replay passed 3952 rows with zero differences and all six test files passed. Excel type, lint and formatting checks have passed; custom functions tests are running.
+All 26 Excel tests passed. XLL cross compilation passed and its lint checks are progressing; waiting for the final gate result before handoff.
+Finished: XDG_CACHE_HOME="$PWD/target/gate-cache" nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN. Restored .github/workflows/gate-prerequisites.mjs matches 967c4ab3f9 exactly; Maven regression additions now live in java/check_workflow.mjs and run from tools/gate.sh. Final git diff --check passed.
