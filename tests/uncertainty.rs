@@ -91,7 +91,9 @@ fn two(
     }
 }
 
-fn one(f: fn(&Signature, &[f64], &mut [f64]) -> Result<(), Error>) -> impl Fn(&[Vec<f64>]) -> Vec<f64> {
+fn one(
+    f: fn(&Signature, &[f64], &mut [f64]) -> Result<(), Error>,
+) -> impl Fn(&[Vec<f64>]) -> Vec<f64> {
     move |p| {
         let mut o = [0.0; 4];
         f(&Q, &p[0], &mut o).unwrap();
@@ -132,10 +134,18 @@ fn value_part_has_the_bits_of_the_plain_function() {
     let (mut out, mut cov, mut plain) = ([0.0; 4], [0.0; 16], [0.0; 4]);
     mul_u(&Q, &A, &sd(), &B, &sd(), &mut out, &mut cov).unwrap();
     cd::mul(&Q, &A, &B, &mut plain).unwrap();
-    assert!(out.iter().zip(&plain).all(|(x, y)| x.to_bits() == y.to_bits()));
+    assert!(
+        out.iter()
+            .zip(&plain)
+            .all(|(x, y)| x.to_bits() == y.to_bits())
+    );
     exp_u(&Q, &A, &sd(), &mut out, &mut cov).unwrap();
     exp_log::exp(&Q, &A, &mut plain).unwrap();
-    assert!(out.iter().zip(&plain).all(|(x, y)| x.to_bits() == y.to_bits()));
+    assert!(
+        out.iter()
+            .zip(&plain)
+            .all(|(x, y)| x.to_bits() == y.to_bits())
+    );
 }
 
 #[test]
@@ -145,7 +155,17 @@ fn x_times_conj_x_has_no_imaginary_uncertainty() {
     let mut work = vec![0.0_f64; evaluate_u_work_len(&Q, &steps, 1).unwrap()];
     let (mut out, mut cov) = ([0.0; 4], [0.0; 16]);
     let u = [sd()];
-    evaluate_u(&Q, &steps, &[&A], &u, &mut stack, &mut work, &mut out, &mut cov).unwrap();
+    evaluate_u(
+        &Q,
+        &steps,
+        &[&A],
+        &u,
+        &mut stack,
+        &mut work,
+        &mut out,
+        &mut cov,
+    )
+    .unwrap();
     let mut sig = [0.0; 4];
     std_devs(&cov, 4, &mut sig).unwrap();
     for s in &sig[1..] {
@@ -174,7 +194,17 @@ fn expression_matches_monte_carlo() {
     let mut work = vec![0.0_f64; evaluate_u_work_len(&Q, &steps, 2).unwrap()];
     let (mut out, mut cov) = ([0.0; 4], [0.0; 16]);
     let u = [sd(), sd()];
-    evaluate_u(&Q, &steps, &[&A, &B], &u, &mut stack, &mut work, &mut out, &mut cov).unwrap();
+    evaluate_u(
+        &Q,
+        &steps,
+        &[&A, &B],
+        &u,
+        &mut stack,
+        &mut work,
+        &mut out,
+        &mut cov,
+    )
+    .unwrap();
     let mc = monte_carlo(&[A.to_vec(), B.to_vec()], |p| {
         let (mut t, mut i, mut o) = ([0.0; 4], [0.0; 4], [0.0; 4]);
         cd::mul(&Q, &p[0], &p[1], &mut t).unwrap();
@@ -232,12 +262,27 @@ fn bad_std_dev_names_std_dev() {
     ] {
         let u = Uncertainty::StdDev(&bad);
         let e = inverse_u(&Q, &A, &u, &mut out, &mut cov).unwrap_err();
-        assert!(matches!(e, Error::InvalidInput { name: "std_dev", .. }), "{e}");
+        assert!(
+            matches!(
+                e,
+                Error::InvalidInput {
+                    name: "std_dev",
+                    ..
+                }
+            ),
+            "{e}"
+        );
     }
     let asym = [
         1.0, 0.5, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
     ];
     let u = Uncertainty::Covariance(&asym);
     let e = mul_u(&Q, &A, &u, &B, &sd(), &mut out, &mut cov);
-    assert!(matches!(e, Err(Error::InvalidInput { name: "std_dev", .. })));
+    assert!(matches!(
+        e,
+        Err(Error::InvalidInput {
+            name: "std_dev",
+            ..
+        })
+    ));
 }

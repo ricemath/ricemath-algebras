@@ -364,12 +364,7 @@ pub fn div_left_u<T: Float>(
 type Elementary = fn(&Signature, &[f64], &mut [f64]) -> Result<(), Error>;
 
 /// The Jacobian (`n * n`) of `f` at `a` by central differences in `f64`.
-fn numeric_jacobian(
-    sig: &Signature,
-    f: Elementary,
-    a: &[f64],
-    j: &mut [f64],
-) -> Result<(), Error> {
+fn numeric_jacobian(sig: &Signature, f: Elementary, a: &[f64], j: &mut [f64]) -> Result<(), Error> {
     let n = sig.dim();
     let scale = a.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
     let h = 6.0e-6 * scale;
@@ -537,9 +532,7 @@ pub fn evaluate_u<T: Float + Evaluate>(
             }
             Step::Add | Step::Sub | Step::Mul => {
                 let (head, tail) = jacs.split_at_mut((sp - 1) * slot_len);
-                let ja = head
-                    .get_mut((sp - 2) * slot_len..)
-                    .ok_or_else(short)?;
+                let ja = head.get_mut((sp - 2) * slot_len..).ok_or_else(short)?;
                 let (jb, tmp) = tail.split_at_mut(slot_len);
                 let tmp = tmp.get_mut(..slot_len).ok_or_else(short)?;
                 let (va, vb) = vals
