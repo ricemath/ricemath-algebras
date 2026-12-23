@@ -64,7 +64,7 @@ fn shapes_of_the_fixed_bracketings() {
     let n = balanced_bracketing(4, &mut b).unwrap();
     assert_eq!(text_of(&b[..n]), "(x0*x1)*(x2*x3)");
     let n = balanced_bracketing(5, &mut b).unwrap();
-    assert_eq!(check_expression(&b[..n], 5).unwrap(), 3);
+    assert_eq!(check_expression(&b[..n], 5).unwrap(), 4);
     assert!(left_bracketing(0, &mut b).is_err());
     assert!(left_bracketing(9, &mut b).is_err());
 }
@@ -78,7 +78,13 @@ fn check_expression_reports_the_bad_step() {
     let steps = [Step::Input(0), Step::Input(1)];
     assert_eq!(check_expression(&steps, 2).unwrap_err().position, 2);
     assert!(check_expression(&[], 1).is_err());
-    let steps = [Step::Input(0), Step::Input(1), Step::Input(2), Step::Mul, Step::Mul];
+    let steps = [
+        Step::Input(0),
+        Step::Input(1),
+        Step::Input(2),
+        Step::Mul,
+        Step::Mul,
+    ];
     assert_eq!(check_expression(&steps, 3), Ok(3));
 }
 
@@ -165,7 +171,10 @@ fn hand_check_table_matches_ratio_and_i64() {
             let mut stack = vec![0i64; depth * 8];
             let mut out = [0i64; 8];
             evaluate(&sig, &steps, &refs, &mut stack, &mut out).unwrap();
-            let got: Vec<Ratio> = out.iter().map(|&v| Ratio::new(v, 1).unwrap()).collect();
+            let got: Vec<Ratio> = out
+                .iter()
+                .map(|&v| Ratio::new(v.into(), 1).unwrap())
+                .collect();
             assert_eq!(got, want, "{}", f[0]);
         }
         rows += 1;

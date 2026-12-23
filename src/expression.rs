@@ -179,10 +179,10 @@ impl<S: ExactScalar> Evaluate for S {
         mul_exact(sig, a, b, out)
     }
     fn ev_add(a: &[Self], b: &[Self], out: &mut [Self]) -> Result<(), Error> {
-        zip3(a, b, out, |x, y| x.exact_add(y))
+        zip3(a, b, out, S::exact_add)
     }
     fn ev_sub(a: &[Self], b: &[Self], out: &mut [Self]) -> Result<(), Error> {
-        zip3(a, b, out, |x, y| x.exact_sub(y))
+        zip3(a, b, out, S::exact_sub)
     }
     fn ev_neg(a: &[Self], out: &mut [Self]) -> Result<(), Error> {
         for (o, x) in out.iter_mut().zip(a) {
@@ -288,7 +288,9 @@ pub fn evaluate<S: Evaluate>(
             Step::Mul | Step::Add | Step::Sub => {
                 let a = slot(stack, sp - 2, dim)?;
                 let b = slot(stack, sp - 1, dim)?;
-                let t = tmp.get_mut(..dim).ok_or_else(|| invalid("sig", "too large"))?;
+                let t = tmp
+                    .get_mut(..dim)
+                    .ok_or_else(|| invalid("sig", "too large"))?;
                 match *s {
                     Step::Mul => S::ev_mul(sig, a, b, t)?,
                     Step::Add => S::ev_add(a, b, t)?,
@@ -299,7 +301,9 @@ pub fn evaluate<S: Evaluate>(
             }
             Step::Neg | Step::Conj | Step::Inv => {
                 let a = slot(stack, sp - 1, dim)?;
-                let t = tmp.get_mut(..dim).ok_or_else(|| invalid("sig", "too large"))?;
+                let t = tmp
+                    .get_mut(..dim)
+                    .ok_or_else(|| invalid("sig", "too large"))?;
                 match *s {
                     Step::Neg => S::ev_neg(a, t)?,
                     Step::Conj => S::ev_conj(sig, a, t)?,
@@ -310,7 +314,9 @@ pub fn evaluate<S: Evaluate>(
         }
     }
     let res = slot(stack, 0, dim)?;
-    let dest = out.get_mut(..dim).ok_or_else(|| invalid("out", "too short"))?;
+    let dest = out
+        .get_mut(..dim)
+        .ok_or_else(|| invalid("out", "too short"))?;
     dest.clone_from_slice(res);
     Ok(())
 }
@@ -487,11 +493,7 @@ fn write_operand<W: fmt::Write>(
     Ok(())
 }
 
-fn write_node<W: fmt::Write>(
-    steps: &[Step],
-    end: usize,
-    f: &mut W,
-) -> Result<(), ExpressionError> {
+fn write_node<W: fmt::Write>(steps: &[Step], end: usize, f: &mut W) -> Result<(), ExpressionError> {
     let err = |_| bad(end, "write failed");
     let step = *steps.get(end).ok_or_else(|| bad(end, "no step"))?;
     match step {
