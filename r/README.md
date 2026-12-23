@@ -547,6 +547,340 @@ returns it. A matrix result is a matrix of R. A test result is `TRUE` or `FALSE`
 
 **It fails when:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`).
 
+## Exact values, bounds, uncertainty and rotations
+
+A fraction is text `"n/d"`. A list of bounds is a matrix with two columns, lo and hi. The optional argument `std_dev` is a list of the covariances of the inputs; with it a call answers `list(value, covariance)`. Big fractions are text of any size. A call that fails stops with an R error that names the kind.
+
+### ratio_new
+
+**In plain words:** Puts a fraction in lowest terms. You need it before you compare two exact fractions.
+
+**R call:** `rm_ratio_new(x)`
+
+**Inputs:**
+- the numerator and the denominator, whole numbers (no unit)
+
+**Result:** The fraction in lowest terms, with a positive denominator.
+
+**It fails when:** the denominator is 0, or a number gets too big (invalid input).
+
+### ratio_inverse
+
+**In plain words:** Gives the exact inverse 1/x of a fraction. You need it when a rounded inverse is not good enough.
+
+**R call:** `rm_ratio_inverse(x)`
+
+**Inputs:**
+- the fraction x (the unit of the result is the inverse of the unit of x)
+
+**Result:** The exact inverse, in lowest terms.
+
+**It fails when:** x is zero (no value).
+
+### exact_mul
+
+**In plain words:** Multiplies two elements of an algebra with exact fractions. You need it to check a rounded product.
+
+**R call:** `rm_exact_mul(sig, a, b)`
+
+**Inputs:**
+- `sig`: the algebra, 0 to 6 values, each -1, 0 or 1
+- `a`, `b`: elements, each exactly 2^n fractions (the unit of the result is the product of the units)
+
+**Result:** The exact product, 2^n fractions.
+
+**It fails when:** an input has the wrong length (invalid input), or a number gets too big (no value).
+
+### exact_conj
+
+**In plain words:** Flips the sign of every part of an element except the real part, with exact fractions.
+
+**R call:** `rm_exact_conj(sig, a)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, 2^n fractions (same unit as the result)
+
+**Result:** The exact conjugate.
+
+**It fails when:** an input has the wrong length (invalid input), or a number gets too big (no value).
+
+### exact_norm
+
+**In plain words:** Gives the exact squared size of an element.
+
+**R call:** `rm_exact_norm(sig, a)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, 2^n fractions (the unit of the result is the square of the unit of a)
+
+**Result:** One exact fraction.
+
+**It fails when:** an input has the wrong length (invalid input), or a number gets too big (no value).
+
+### big_ratio_normalize
+
+**In plain words:** Puts a fraction of any size, written as text, in lowest terms. You need it when 64 or 128 bits are too small.
+
+**R call:** `rm_big_ratio_normalize(x)`
+
+**Inputs:**
+- `x`: decimal text `p/q` or `p`, with q above 0 (no unit)
+
+**Result:** Text `p/q` in lowest terms.
+
+**It fails when:** the text is not a fraction (invalid input).
+
+### big_ratio_quotient
+
+**In plain words:** Divides two big fractions that are written as text, exactly.
+
+**R call:** `rm_big_ratio_quotient(x, y)`
+
+**Inputs:**
+- `x`, `y`: decimal text `p/q` or `p`
+
+**Result:** Text of x/y in lowest terms.
+
+**It fails when:** the text is not a fraction (invalid input), or y is 0 (no value).
+
+### interval_mul
+
+**In plain words:** Multiplies two elements whose parts are bounds [lo, hi]. The result holds the product of every pair of values in the bounds, so it holds every bracketing.
+
+**R call:** `rm_interval_mul(sig, a, b)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements, each 2^n bounds of finite numbers with lo not above hi (the unit of the result is the product of the units)
+
+**Result:** 2^n bounds.
+
+**It fails when:** an input has the wrong length or a bad bound (invalid input), or a bound is not finite (no value).
+
+### interval_inverse
+
+**In plain words:** Gives bounds that hold the inverse of every element inside the bounds.
+
+**R call:** `rm_interval_inverse(sig, a)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element of 2^n bounds (the unit of the result is the inverse of the unit of a)
+
+**Result:** 2^n bounds.
+
+**It fails when:** the bounds of the squared size hold 0 (no value).
+
+### interval_norm
+
+**In plain words:** Gives bounds on the squared size of an element.
+
+**R call:** `rm_interval_norm(sig, a)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element of 2^n bounds (the unit of the result is the square of the unit of a)
+
+**Result:** One bound [lo, hi].
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### quaternion_mul
+
+**In plain words:** Fast product of two quaternions.
+
+**R call:** `rm_quaternion_mul(a, b)`
+
+**Inputs:**
+- `a`, `b`: four finite numbers each (no unit)
+
+**Result:** Four numbers, the same bits as the general product.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### octonion_mul
+
+**In plain words:** Fast product of two octonions.
+
+**R call:** `rm_octonion_mul(a, b)`
+
+**Inputs:**
+- `a`, `b`: eight finite numbers each
+
+**Result:** Eight numbers.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### split_octonion_mul
+
+**In plain words:** Fast product of two split octonions.
+
+**R call:** `rm_split_octonion_mul(a, b)`
+
+**Inputs:**
+- `a`, `b`: eight finite numbers each
+
+**Result:** Eight numbers.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### octonion_table_product
+
+**In plain words:** Tells the sign and the block of the product of two basic octonions in one of two sign tables (0 doubling, 1 cycling).
+
+**R call:** `rm_octonion_table_product(table, i, j)`
+
+**Inputs:**
+- `table`: 0 or 1
+- `i`, `j`: block numbers from 0 to 7
+
+**Result:** A sign (+1 or -1) and a block number.
+
+**It fails when:** a number is outside its range (invalid input).
+
+### from_axis_angle
+
+**In plain words:** Makes the unit quaternion of a turn about an axis.
+
+**R call:** `rm_from_axis_angle(axis, angle)`
+
+**Inputs:**
+- `axis`: three numbers
+- `angle`: the turn in radian
+
+**Result:** Four numbers (w, x, y, z).
+
+**It fails when:** the axis is zero or a number is not finite (invalid input).
+
+### rotate
+
+**In plain words:** Turns a vector by a unit quaternion. With std_dev it also gives the covariance of the result.
+
+**R call:** `rm_rotate(q, v, std_dev = NULL)`
+
+**Inputs:**
+- `q`: a unit quaternion (w, x, y, z)
+- `v`: a vector of three numbers
+- `std_dev`: the 3 by 3 covariances of q and v (the angle squared; the unit of v squared)
+
+**Result:** Three numbers, and with std_dev also a 3 by 3 covariance.
+
+**It fails when:** q is not a unit quaternion or a covariance has the wrong size (invalid input).
+
+### rotation_to_matrix
+
+**In plain words:** Gives the 3 by 3 matrix of a rotation.
+
+**R call:** `rm_rotation_to_matrix(q)`
+
+**Inputs:**
+- `q`: a unit quaternion
+
+**Result:** Nine numbers, row by row.
+
+**It fails when:** q is not a unit quaternion (invalid input).
+
+### angle_between
+
+**In plain words:** Gives the angle between two rotations.
+
+**R call:** `rm_angle_between(a, b)`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+
+**Result:** One number, in radian.
+
+**It fails when:** an input is not a unit quaternion (invalid input).
+
+### slerp
+
+**In plain words:** Moves along the shortest turn from one rotation to another.
+
+**R call:** `rm_slerp(a, b, t)`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+- `t`: a number from 0 to 1
+
+**Result:** A unit quaternion.
+
+**It fails when:** an input is not valid (invalid input).
+
+### compose
+
+**In plain words:** Joins two rotations. With std_dev it also gives the covariance.
+
+**R call:** `rm_compose(a, b, std_dev = NULL)`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+- `std_dev`: the two 3 by 3 covariances (the angle squared)
+
+**Result:** Four numbers, and with std_dev a 3 by 3 covariance.
+
+**It fails when:** an input is not valid (invalid input).
+
+### inverse_rotation
+
+**In plain words:** Gives the opposite rotation. With std_dev it also gives the covariance.
+
+**R call:** `rm_inverse_rotation(q, std_dev = NULL)`
+
+**Inputs:**
+- `q`: a unit quaternion
+- `std_dev`: the 3 by 3 covariance of q (the angle squared)
+
+**Result:** Four numbers, and with std_dev a 3 by 3 covariance.
+
+**It fails when:** q is not valid (invalid input).
+
+### mul_std_dev
+
+**In plain words:** Multiplies two elements and gives the covariance of the product.
+
+**R call:** `rm_mul_std_dev(sig, a, b, std_dev = NULL)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n numbers
+- `std_dev`: the two n by n covariances (the unit of a squared and of b squared)
+
+**Result:** The product and its covariance.
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### Three examples
+
+An exact inverse:
+
+```r
+rm_ratio_inverse("-3/8")
+#> "-8/3"
+```
+
+A bound over all bracketings. The bound of `(a b) c` and the bound of `a (b c)` both hold the true product, so the value is inside both:
+
+```r
+sig <- c(-1L, -1L, -1L)
+a <- matrix(c(0.9, 1.1), 8, 2, byrow = TRUE); b <- a; c3 <- a
+left  <- rm_interval_mul(sig, rm_interval_mul(sig, a, b), c3)
+right <- rm_interval_mul(sig, a, rm_interval_mul(sig, b, c3))
+all(left[, 1] <= right[, 2] & right[, 1] <= left[, 2])
+#> TRUE
+```
+
+A rotation with uncertainty (a quarter turn about z, input covariance 0.01 for the angle):
+
+```r
+q <- rm_from_axis_angle(c(0, 0, 1), pi / 2)
+r <- rm_rotate(q, c(1, 0, 0), std_dev = list(0.01 * diag(3), matrix(0, 3, 3)))
+r$value        # about 0 1 0, in the unit of v
+r$covariance   # 3 by 3, the unit of v squared
+```
+
 ## Release notes
 
 **Unreleased**
