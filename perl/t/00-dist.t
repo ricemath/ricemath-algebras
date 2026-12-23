@@ -78,6 +78,10 @@ is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
             moufang_left moufang_middle moufang_right mul no_value norm powf right_mul_matrix
             scalar_type sin sinh split_cos split_from_polar split_polar split_quaternion_from_matrix
             split_quaternion_kind split_quaternion_to_matrix split_sin split_sqrt
+            surd ratio mul_exact conj_exact norm_exact inverse_exact div_right_exact
+            div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64
+            zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float
+            annihilator annihilator_float zero_divisor_planes
             to_null_basis two_term_zero_divisors)
     ],
     'export list holds exactly the public names'

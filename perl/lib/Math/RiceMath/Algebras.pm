@@ -327,6 +327,82 @@ Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of C<split_q
 
 Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic. B<Call:> C<split_quaternion_kind(\@q [, $t])> B<Inputs:> C<q>: array ref of numbers; A split quaternion. Four finite numbers. C<t> accepts all three scalar types. B<Returns:> An integer: 1 elliptic, 0 parabolic, -1 hyperbolic, from the sign of the vector norm. B<Errors:> C<q> holds NaN or infinity (C<InvalidInput>); a square or a subtraction gets too big for the type (C<NoValue>). A wrong coefficient count throws C<InvalidInput>. B<Example:> C<print split_quaternion_kind( [ 1, 2, 3, 4 ] ), "\n";>
 
+=head2 surd
+
+Builds an exact number a + b sqrt(D), with a and b rational. You need it for exact coefficients. B<Call:> C<surd($d, $a, $b)> B<Inputs:> C<d>: integer; The square-free number under the root. Not 0, not 1, no square factor. C<a>: number or string; The rational part. A fraction such as C<3/4>, default 0. C<b>: number or string; The factor of the root. A fraction, default 0. B<Returns:> A surd object. C<-E<gt>parts> returns the two C<Math::BigRat> numbers C<(a, b)>. B<Errors:> C<D> is not square-free, or a part is not rational (C<InvalidInput>). B<Example:> C<my $x = surd( 2, "1/2", 3 ); my ( $a, $b ) = $x-E<gt>parts; print "$a $b\n";>
+
+=head2 ratio
+
+Reads a fraction from text and gives an exact C<Math::BigRat>. B<Call:> C<ratio($text)> B<Inputs:> C<text>: string or number; The fraction. An integer, a fraction C<p/q>, or a decimal. B<Returns:> A C<Math::BigRat> object. B<Errors:> The text is not a finite rational number (C<InvalidInput>). B<Example:> C<print ratio("6/8"), "\n";>
+
+=head2 mul_exact
+
+Multiplies two elements with exact surd coefficients. B<Call:> C<mul_exact($sig, \@a, \@b, \@out)> B<Inputs:> C<a>: array ref of surds; The left element. Exactly C<dim> surds with the same C<D>. C<b>: array ref of surds; The right element. Exactly C<dim> surds. B<Returns:> Nothing. The product is written into C<out>. B<Errors:> An input has the wrong length or C<D> differs, or C<out> is too short (C<InvalidInput>). B<Example:> C<my $q = Signature()-E<gt>QUATERNION; my @a = map { surd( 2, $_, 0 ) } 0, 1, 0, 0; my @b = map { surd( 2, $_, 0 ) } 0, 0, 1, 0; my @out = (0) x 4; mul_exact( $q, \@a, \@b, \@out ); print join( " ", map { join ",", $_-E<gt>parts } @out ), "\n";>
+
+=head2 conj_exact
+
+Flips the sign of every part of an exact element except its real part. B<Call:> C<conj_exact($sig, \@a, \@out)> B<Inputs:> C<a>: array ref of surds; The element. Exactly C<dim> surds. B<Returns:> Nothing. The conjugate is written into C<out>. B<Errors:> An input has the wrong length or C<out> is too short (C<InvalidInput>). B<Example:> C<my $c = Signature()-E<gt>COMPLEX; my @out = (0) x 2; conj_exact( $c, [ surd( 2, 1, 1 ), surd( 2, 0, 3 ) ], \@out ); print join( " ", map { join ",", $_-E<gt>parts } @out ), "\n";>
+
+=head2 norm_exact
+
+Tells you the exact squared size of an element. B<Call:> C<norm_exact($sig, \@a)> B<Inputs:> C<a>: array ref of surds; The element. Exactly C<dim> surds. B<Returns:> One surd: the norm, real part of C<a * conj(a)>. B<Errors:> An input has the wrong length (C<InvalidInput>). B<Example:> C<my $c = Signature()-E<gt>COMPLEX; my $n = norm_exact( $c, [ surd( 2, 3, 0 ), surd( 2, 4, 0 ) ] ); print join( ",", $n-E<gt>parts ), "\n";>
+
+=head2 inverse_exact
+
+Gives the exact inverse of an element. B<Call:> C<inverse_exact($sig, \@a, \@out)> B<Inputs:> C<a>: array ref of surds; The element. Exactly C<dim> surds; norm not 0. B<Returns:> Nothing. The inverse is written into C<out>. B<Errors:> An input is invalid (C<InvalidInput>); the norm is 0 (C<NoValue>). B<Example:> C<my $q = Signature()-E<gt>QUATERNION; my @out = (0) x 4; inverse_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 1, 1, 1 ], \@out ); print join( " ", map { join ",", $_-E<gt>parts } @out ), "\n";>
+
+=head2 div_right_exact
+
+Divides C<a> by C<b> exactly, with C<b> on the right. B<Call:> C<div_right_exact($sig, \@a, \@b, \@out)> B<Inputs:> C<a>: array ref of surds; The dividend. Exactly C<dim> surds. C<b>: array ref of surds; The divisor. Exactly C<dim> surds; norm not 0. B<Returns:> Nothing. C<a inverse(b)> is written into C<out>. B<Errors:> An input is invalid (C<InvalidInput>); C<b> has no inverse (C<NoValue>). B<Example:> C<my $q = Signature()-E<gt>QUATERNION; my @out = (0) x 4; div_right_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out ); print join( " ", map { join ",", $_-E<gt>parts } @out ), "\n";>
+
+=head2 div_left_exact
+
+Divides C<a> by C<b> exactly, with C<b> on the left. B<Call:> C<div_left_exact($sig, \@a, \@b, \@out)> B<Inputs:> C<a>: array ref of surds; The dividend. Exactly C<dim> surds. C<b>: array ref of surds; The divisor. Exactly C<dim> surds; norm not 0. B<Returns:> Nothing. C<inverse(b) a> is written into C<out>. B<Errors:> An input is invalid (C<InvalidInput>); C<b> has no inverse (C<NoValue>). B<Example:> C<my $q = Signature()-E<gt>QUATERNION; my @out = (0) x 4; div_left_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out ); print join( " ", map { join ",", $_-E<gt>parts } @out ), "\n";>
+
+=head2 associator_exact
+
+Measures exactly how much three elements fail to associate. B<Call:> C<associator_exact($sig, \@a, \@b, \@c, \@out)> B<Inputs:> C<a>: array ref of surds; The first element. Exactly C<dim> surds. C<b>: array ref of surds; The second element. Exactly C<dim> surds. C<c>: array ref of surds; The third element. Exactly C<dim> surds. B<Returns:> Nothing. C<(a b) c - a (b c)> is written into C<out>. B<Errors:> An input has the wrong length or C<out> is too short (C<InvalidInput>). B<Example:> C<my $o = Signature()-E<gt>OCTONION; my $e = sub { my $i = shift; [ map { surd( 2, $_ == $i ? 1 : 0, 0 ) } 0 .. 7 ] }; my @out = (0) x 8; associator_exact( $o, $e-E<gt>(1), $e-E<gt>(2), $e-E<gt>(4), \@out ); print join( " ", map { join ",", $_-E<gt>parts } @out ), "\n";>
+
+=head2 big_ratio
+
+Builds an exact fraction from two decimal integer strings of any size. B<Call:> C<big_ratio($numerator [, $denominator])> B<Inputs:> C<numerator>: string; The top. Decimal integer. C<denominator>: string; The bottom, default 1. Decimal integer, not 0. B<Returns:> A C<Math::BigRat> object. B<Errors:> A part is not a decimal integer (C<InvalidInput>); the denominator is 0 (C<NoValue>). B<Example:> C<print big_ratio( "10", "-4" ), "\n";>
+
+=head2 big_ratio_from_f64
+
+Gives the exact fraction that a double holds. B<Call:> C<big_ratio_from_f64($x)> B<Inputs:> C<x>: number; A double. Finite. B<Returns:> A C<Math::BigRat> object equal to C<x>. B<Errors:> C<x> is NaN or infinite (C<InvalidInput>). B<Example:> C<print big_ratio_from_f64(0.75), "\n";>
+
+=head2 big_ratio_to_f64
+
+Rounds an exact fraction to the nearest double, ties to even. B<Call:> C<big_ratio_to_f64($r)> B<Inputs:> C<r>: `Math::BigRat`; The fraction. Any. B<Returns:> A double. A value too big gives infinity. B<Errors:> None. B<Example:> C<print big_ratio_to_f64( big_ratio( "1", "3" ) ), "\n";>
+
+=head2 zero_divisor_quartic
+
+Gives the quartic number that is 0 exactly when a sedenion is a zero divisor. B<Call:> C<zero_divisor_quartic(\@v)> B<Inputs:> C<v>: array ref of integers; A sedenion. 16 integers. B<Returns:> One number: the quartic form of C<v>. B<Errors:> C<v> has the wrong length or a part is not an integer (C<InvalidInput>). B<Example:> C<print zero_divisor_quartic( [ 1, (0) x 15 ] ), "\n";>
+
+=head2 left_determinant
+
+Gives the exact determinant of the left-multiplication matrix of a sedenion. B<Call:> C<left_determinant(\@v)> B<Inputs:> C<v>: array ref of integers; A sedenion. 16 integers. B<Returns:> One number: the determinant. B<Errors:> C<v> has the wrong length or a part is not an integer (C<InvalidInput>). B<Example:> C<print left_determinant( [ 2, (0) x 15 ] ), "\n";>
+
+=head2 is_zero_divisor
+
+Tells you whether a nonzero sedenion with integer parts is a zero divisor. B<Call:> C<is_zero_divisor(\@v)> B<Inputs:> C<v>: array ref of integers; A sedenion. 16 integers. B<Returns:> 1 or 0. B<Errors:> C<v> has the wrong length or a part is not an integer (C<InvalidInput>). B<Example:> C<my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 ); print is_zero_divisor( \@v ) ? "yes" : "no", "\n";>
+
+=head2 is_zero_divisor_float
+
+Tells you whether a sedenion with double parts is a zero divisor. It tests the exact value of the doubles. B<Call:> C<is_zero_divisor_float(\@v)> B<Inputs:> C<v>: array ref of numbers; A sedenion. 16 finite doubles. B<Returns:> 1 or 0. B<Errors:> C<v> has the wrong length or a part is not finite (C<InvalidInput>). B<Example:> C<my @v = (0) x 16; @v[ 3, 10 ] = ( 1.5, 1.5 ); print is_zero_divisor_float( \@v ) ? "yes" : "no", "\n";>
+
+=head2 annihilator
+
+Finds an exact basis of the elements that a zero divisor sends to 0. B<Call:> C<annihilator(\@v, \@out)> B<Inputs:> C<v>: array ref of integers; A sedenion. 16 integers. C<out>: array ref; Room for the basis vectors. At least as many slots as the basis. B<Returns:> The number of basis vectors; 0 when C<v> is not a zero divisor. Each vector is written into C<out>. B<Errors:> An input is invalid or C<out> is too short (C<InvalidInput>). B<Example:> C<my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 ); my @out = (0) x 16; my $n = annihilator( \@v, \@out ); print "$n\n";>
+
+=head2 annihilator_float
+
+Finds a basis of the annihilator of a double sedenion. Each entry is rounded once. B<Call:> C<annihilator_float(\@v, \@out)> B<Inputs:> C<v>: array ref of numbers; A sedenion. 16 finite doubles. C<out>: array ref; Room for the basis vectors. At least as many slots as the basis. B<Returns:> The number of basis vectors; 0 when C<v> is not a zero divisor. B<Errors:> An input is invalid or C<out> is too short (C<InvalidInput>). B<Example:> C<my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 ); my @out = (0) x 16; my $n = annihilator_float( \@v, \@out ); print "$n\n";>
+
+=head2 zero_divisor_planes
+
+Lists every pair of basis indices i E<lt> j for which C<e_i + e_j> is a zero divisor. B<Call:> C<zero_divisor_planes()> B<Returns:> A list of C<[i, j]> pairs. B<Errors:> None. B<Example:> C<my @p = zero_divisor_planes(); print scalar(@p), "\n";>
+
 =head1 ERRORS
 
 Errors are objects derived from L<Math::RiceMath::Algebras::Error>. Catch a call with C<eval>. Copy C<$@> at once. Use C<ref> and C<isa> to check its class. Pass on errors you do not expect. C<Math::RiceMath::Algebras::Error::InvalidInput> stores C<name> and C<reason> fields. It reports a wrong length, a short output array, a nonfinite float input or an unknown scalar kind. C<name()> gives the argument name. C<kind()> returns C<InvalidInput>. C<message()> returns C<invalid input NAME: REASON>. C<Math::RiceMath::Algebras::Error::NoValue> stores a C<reason> field. It reports overflow, a nonfinite intermediate result or a value outside a function's real domain. A zero norm prevents inversion. C<kind()> returns C<NoValue>. C<message()> returns C<no value: REASON>. Both classes inherit C<new(%fields)> and C<throw(%fields)>. A class call to C<throw> constructs an object and dies with it. An object call dies with that object. Printing either object uses C<message>. The reason is a stored field; there is no C<reason()> accessor. A checked step can overflow even when a different order of steps would fit.

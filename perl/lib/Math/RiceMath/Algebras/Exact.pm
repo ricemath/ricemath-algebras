@@ -187,3 +187,27 @@ sub associator_exact {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Algebras::Exact - exact and checked Exact functions
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras qw(surd); print join( q{,}, surd( 2, 1, 1 )-E<gt>parts ), "\n";
+
+=head1 DESCRIPTION
+
+Exact arithmetic over the field of numbers a + b sqrt(D). C<surd>, C<ratio>, C<mul_exact>, C<conj_exact>, C<norm_exact>, C<inverse_exact>, C<div_right_exact>, C<div_left_exact> and C<associator_exact> use C<Math::BigRat>. Results are exact; no rounding occurs. Invalid inputs throw C<InvalidInput>; a zero norm throws C<NoValue>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
+
+=cut

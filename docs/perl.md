@@ -150,6 +150,25 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`split_quaternion_to_matrix`](#split_quaternion_to_matrix) | q = `[r,e,h,m]` (four coefficients) | Row-major `[r+m, e+h, h-e, r-m]` |
 | [`split_quaternion_from_matrix`](#split_quaternion_from_matrix) | m (four row-major entries) | Four split-quaternion coefficients; float type required |
 | [`split_quaternion_kind`](#split_quaternion_kind) | q (four coefficients) | `1` elliptic, `0` parabolic, `-1` hyperbolic, from vector norm sign |
+| [`surd`](#surd) | d, a, b | A surd object. `->parts` returns the two `Math::BigRat` numbers `(a, b)`. |
+| [`ratio`](#ratio) | text | A `Math::BigRat` object. |
+| [`mul_exact`](#mul_exact) | a, b | Nothing. The product is written into `out`. |
+| [`conj_exact`](#conj_exact) | a | Nothing. The conjugate is written into `out`. |
+| [`norm_exact`](#norm_exact) | a | One surd: the norm, real part of `a * conj(a)`. |
+| [`inverse_exact`](#inverse_exact) | a | Nothing. The inverse is written into `out`. |
+| [`div_right_exact`](#div_right_exact) | a, b | Nothing. `a inverse(b)` is written into `out`. |
+| [`div_left_exact`](#div_left_exact) | a, b | Nothing. `inverse(b) a` is written into `out`. |
+| [`associator_exact`](#associator_exact) | a, b, c | Nothing. `(a b) c - a (b c)` is written into `out`. |
+| [`big_ratio`](#big_ratio) | numerator, denominator | A `Math::BigRat` object. |
+| [`big_ratio_from_f64`](#big_ratio_from_f64) | x | A `Math::BigRat` object equal to `x`. |
+| [`big_ratio_to_f64`](#big_ratio_to_f64) | r | A double. A value too big gives infinity. |
+| [`zero_divisor_quartic`](#zero_divisor_quartic) | v | One number: the quartic form of `v`. |
+| [`left_determinant`](#left_determinant) | v | One number: the determinant. |
+| [`is_zero_divisor`](#is_zero_divisor) | v | 1 or 0. |
+| [`is_zero_divisor_float`](#is_zero_divisor_float) | v | 1 or 0. |
+| [`annihilator`](#annihilator) | v, out | The number of basis vectors; 0 when `v` is not a zero divisor. Each vector is written into `out`. |
+| [`annihilator_float`](#annihilator_float) | v, out | The number of basis vectors; 0 when `v` is not a zero divisor. |
+| [`zero_divisor_planes`](#zero_divisor_planes) | none | A list of `[i, j]` pairs. |
 
 ### `Signature`
 
@@ -2084,6 +2103,559 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```
 
 - **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
+
+### `surd`
+
+- **In plain words:** Builds an exact number a + b sqrt(D), with a and b rational. You need it for exact coefficients.
+- **Call:** `surd($d, $a, $b)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `d` | integer | none | The square-free number under the root. | Not 0, not 1, no square factor |
+  | `a` | number or string | none | The rational part. | A fraction such as `3/4`, default 0 |
+  | `b` | number or string | none | The factor of the root. | A fraction, default 0 |
+
+- **Result:** A surd object. `->parts` returns the two `Math::BigRat` numbers `(a, b)`.
+- **Errors:** It fails when: `D` is not square-free, or a part is not rational (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(surd);
+  
+  my $x = surd( 2, "1/2", 3 );
+  my ( $a, $b ) = $x->parts;
+  print "$a $b\n";
+  ```
+
+  ```text
+  1/2 3
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `ratio`
+
+- **In plain words:** Reads a fraction from text and gives an exact `Math::BigRat`.
+- **Call:** `ratio($text)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `text` | string or number | none | The fraction. | An integer, a fraction `p/q`, or a decimal |
+
+- **Result:** A `Math::BigRat` object.
+- **Errors:** It fails when: The text is not a finite rational number (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(ratio);
+  
+  print ratio("6/8"), "\n";
+  ```
+
+  ```text
+  3/4
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `mul_exact`
+
+- **In plain words:** Multiplies two elements with exact surd coefficients.
+- **Call:** `mul_exact($sig, \@a, \@b, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The left element. | Exactly `dim` surds with the same `D` |
+  | `b` | array ref of surds | none | The right element. | Exactly `dim` surds |
+
+- **Result:** Nothing. The product is written into `out`.
+- **Errors:** It fails when: An input has the wrong length or `D` differs, or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd mul_exact);
+  
+  my $q = Signature()->QUATERNION;
+  my @a = map { surd( 2, $_, 0 ) } 0, 1, 0, 0;
+  my @b = map { surd( 2, $_, 0 ) } 0, 0, 1, 0;
+  my @out = (0) x 4;
+  mul_exact( $q, \@a, \@b, \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  0,0 0,0 0,0 1,0
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `conj_exact`
+
+- **In plain words:** Flips the sign of every part of an exact element except its real part.
+- **Call:** `conj_exact($sig, \@a, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The element. | Exactly `dim` surds |
+
+- **Result:** Nothing. The conjugate is written into `out`.
+- **Errors:** It fails when: An input has the wrong length or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd conj_exact);
+  
+  my $c = Signature()->COMPLEX;
+  my @out = (0) x 2;
+  conj_exact( $c, [ surd( 2, 1, 1 ), surd( 2, 0, 3 ) ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1,1 0,-3
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `norm_exact`
+
+- **In plain words:** Tells you the exact squared size of an element.
+- **Call:** `norm_exact($sig, \@a)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The element. | Exactly `dim` surds |
+
+- **Result:** One surd: the norm, real part of `a * conj(a)`.
+- **Errors:** It fails when: An input has the wrong length (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd norm_exact);
+  
+  my $c = Signature()->COMPLEX;
+  my $n = norm_exact( $c, [ surd( 2, 3, 0 ), surd( 2, 4, 0 ) ] );
+  print join( ",", $n->parts ), "\n";
+  ```
+
+  ```text
+  25,0
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `inverse_exact`
+
+- **In plain words:** Gives the exact inverse of an element.
+- **Call:** `inverse_exact($sig, \@a, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The element. | Exactly `dim` surds; norm not 0 |
+
+- **Result:** Nothing. The inverse is written into `out`.
+- **Errors:** It fails when: An input is invalid (`InvalidInput`); the norm is 0 (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd inverse_exact);
+  
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  inverse_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 1, 1, 1 ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1/4,0 -1/4,0 -1/4,0 -1/4,0
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `div_right_exact`
+
+- **In plain words:** Divides `a` by `b` exactly, with `b` on the right.
+- **Call:** `div_right_exact($sig, \@a, \@b, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The dividend. | Exactly `dim` surds |
+  | `b` | array ref of surds | none | The divisor. | Exactly `dim` surds; norm not 0 |
+
+- **Result:** Nothing. `a inverse(b)` is written into `out`.
+- **Errors:** It fails when: An input is invalid (`InvalidInput`); `b` has no inverse (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd div_right_exact);
+  
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  div_right_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1/2,0 1,0 3/2,0 2,0
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `div_left_exact`
+
+- **In plain words:** Divides `a` by `b` exactly, with `b` on the left.
+- **Call:** `div_left_exact($sig, \@a, \@b, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The dividend. | Exactly `dim` surds |
+  | `b` | array ref of surds | none | The divisor. | Exactly `dim` surds; norm not 0 |
+
+- **Result:** Nothing. `inverse(b) a` is written into `out`.
+- **Errors:** It fails when: An input is invalid (`InvalidInput`); `b` has no inverse (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd div_left_exact);
+  
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  div_left_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1/2,0 1,0 3/2,0 2,0
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `associator_exact`
+
+- **In plain words:** Measures exactly how much three elements fail to associate.
+- **Call:** `associator_exact($sig, \@a, \@b, \@c, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The first element. | Exactly `dim` surds |
+  | `b` | array ref of surds | none | The second element. | Exactly `dim` surds |
+  | `c` | array ref of surds | none | The third element. | Exactly `dim` surds |
+
+- **Result:** Nothing. `(a b) c - a (b c)` is written into `out`.
+- **Errors:** It fails when: An input has the wrong length or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd associator_exact);
+  
+  my $o = Signature()->OCTONION;
+  my $e = sub { my $i = shift; [ map { surd( 2, $_ == $i ? 1 : 0, 0 ) } 0 .. 7 ] };
+  my @out = (0) x 8;
+  associator_exact( $o, $e->(1), $e->(2), $e->(4), \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  0,0 0,0 0,0 0,0 0,0 0,0 0,0 2,0
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `big_ratio`
+
+- **In plain words:** Builds an exact fraction from two decimal integer strings of any size.
+- **Call:** `big_ratio($numerator [, $denominator])`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `numerator` | string | none | The top. | Decimal integer |
+  | `denominator` | string | none | The bottom, default 1. | Decimal integer, not 0 |
+
+- **Result:** A `Math::BigRat` object.
+- **Errors:** It fails when: A part is not a decimal integer (`InvalidInput`); the denominator is 0 (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(big_ratio);
+  
+  print big_ratio( "10", "-4" ), "\n";
+  ```
+
+  ```text
+  -5/2
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `big_ratio_from_f64`
+
+- **In plain words:** Gives the exact fraction that a double holds.
+- **Call:** `big_ratio_from_f64($x)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | number | none | A double. | Finite |
+
+- **Result:** A `Math::BigRat` object equal to `x`.
+- **Errors:** It fails when: `x` is NaN or infinite (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(big_ratio_from_f64);
+  
+  print big_ratio_from_f64(0.75), "\n";
+  ```
+
+  ```text
+  3/4
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `big_ratio_to_f64`
+
+- **In plain words:** Rounds an exact fraction to the nearest double, ties to even.
+- **Call:** `big_ratio_to_f64($r)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r` | `Math::BigRat` | none | The fraction. | Any |
+
+- **Result:** A double. A value too big gives infinity.
+- **Errors:** It fails when: None. The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(big_ratio big_ratio_to_f64);
+  
+  print big_ratio_to_f64( big_ratio( "1", "3" ) ), "\n";
+  ```
+
+  ```text
+  0.333333333333333
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `zero_divisor_quartic`
+
+- **In plain words:** Gives the quartic number that is 0 exactly when a sedenion is a zero divisor.
+- **Call:** `zero_divisor_quartic(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+
+- **Result:** One number: the quartic form of `v`.
+- **Errors:** It fails when: `v` has the wrong length or a part is not an integer (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(zero_divisor_quartic);
+  
+  print zero_divisor_quartic( [ 1, (0) x 15 ] ), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `left_determinant`
+
+- **In plain words:** Gives the exact determinant of the left-multiplication matrix of a sedenion.
+- **Call:** `left_determinant(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+
+- **Result:** One number: the determinant.
+- **Errors:** It fails when: `v` has the wrong length or a part is not an integer (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(left_determinant);
+  
+  print left_determinant( [ 2, (0) x 15 ] ), "\n";
+  ```
+
+  ```text
+  65536
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `is_zero_divisor`
+
+- **In plain words:** Tells you whether a nonzero sedenion with integer parts is a zero divisor.
+- **Call:** `is_zero_divisor(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+
+- **Result:** 1 or 0.
+- **Errors:** It fails when: `v` has the wrong length or a part is not an integer (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_zero_divisor);
+  
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
+  print is_zero_divisor( \@v ) ? "yes" : "no", "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `is_zero_divisor_float`
+
+- **In plain words:** Tells you whether a sedenion with double parts is a zero divisor. It tests the exact value of the doubles.
+- **Call:** `is_zero_divisor_float(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of numbers | none | A sedenion. | 16 finite doubles |
+
+- **Result:** 1 or 0.
+- **Errors:** It fails when: `v` has the wrong length or a part is not finite (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_zero_divisor_float);
+  
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1.5, 1.5 );
+  print is_zero_divisor_float( \@v ) ? "yes" : "no", "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `annihilator`
+
+- **In plain words:** Finds an exact basis of the elements that a zero divisor sends to 0.
+- **Call:** `annihilator(\@v, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+  | `out` | array ref | none | Room for the basis vectors. | At least as many slots as the basis |
+
+- **Result:** The number of basis vectors; 0 when `v` is not a zero divisor. Each vector is written into `out`.
+- **Errors:** It fails when: An input is invalid or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(annihilator);
+  
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
+  my @out = (0) x 16;
+  my $n = annihilator( \@v, \@out );
+  print "$n\n";
+  ```
+
+  ```text
+  4
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `annihilator_float`
+
+- **In plain words:** Finds a basis of the annihilator of a double sedenion. Each entry is rounded once.
+- **Call:** `annihilator_float(\@v, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of numbers | none | A sedenion. | 16 finite doubles |
+  | `out` | array ref | none | Room for the basis vectors. | At least as many slots as the basis |
+
+- **Result:** The number of basis vectors; 0 when `v` is not a zero divisor.
+- **Errors:** It fails when: An input is invalid or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(annihilator_float);
+  
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
+  my @out = (0) x 16;
+  my $n = annihilator_float( \@v, \@out );
+  print "$n\n";
+  ```
+
+  ```text
+  4
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
+
+### `zero_divisor_planes`
+
+- **In plain words:** Lists every pair of basis indices i < j for which `e_i + e_j` is a zero divisor.
+- **Call:** `zero_divisor_planes()`
+- **Inputs:** none
+- **Result:** A list of `[i, j]` pairs.
+- **Errors:** It fails when: None. The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(zero_divisor_planes);
+  
+  my @p = zero_divisor_planes();
+  print scalar(@p), "\n";
+  ```
+
+  ```text
+  42
+  ```
+
+- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ## Errors
 

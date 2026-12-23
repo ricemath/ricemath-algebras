@@ -197,3 +197,27 @@ sub zero_divisor_planes {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Algebras::Sedenion - exact and checked Sedenion functions
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras qw(left_determinant); print left_determinant( [ 2, (0) x 15 ] ), "\n";
+
+=head1 DESCRIPTION
+
+Zero divisors of the sedenions. C<zero_divisor_quartic> and C<left_determinant> give exact integer values. C<is_zero_divisor> and C<is_zero_divisor_float> test a sedenion. C<annihilator> and C<annihilator_float> give a kernel basis. C<zero_divisor_planes> lists the pairs C<[i,j]> with C<e_i + e_j> a zero divisor.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
+
+=cut

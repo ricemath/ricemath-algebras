@@ -65,3 +65,27 @@ sub big_ratio_to_f64 {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Algebras::Big - exact and checked Big functions
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras qw(big_ratio); print big_ratio( 1, 3 ), "\n";
+
+=head1 DESCRIPTION
+
+Big fractions. C<big_ratio> reads two decimal integer strings. C<big_ratio_from_f64> gives the exact fraction of a double. C<big_ratio_to_f64> rounds to nearest, ties to even. All use C<Math::BigRat>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
+
+=cut
