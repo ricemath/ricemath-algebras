@@ -75,7 +75,11 @@ fn determinant_is_n4_d2_squared() {
         }
         let n: i64 = v.iter().map(|x| x * x).sum();
         let d2 = zero_divisor_quartic(&v).unwrap();
-        assert_eq!(i128::from(left_determinant(&v).unwrap()), exact_det(&v), "{v:?}");
+        assert_eq!(
+            i128::from(left_determinant(&v).unwrap()),
+            exact_det(&v),
+            "{v:?}"
+        );
         assert_eq!(i128::from(n).pow(4) * i128::from(d2).pow(2), exact_det(&v));
     }
 }
@@ -238,7 +242,10 @@ fn ratio_exact_test() {
     assert_eq!(annihilator(&v, &mut out).unwrap(), 4);
     v[0] = h;
     assert!(!is_zero_divisor(&v).unwrap());
-    assert_eq!(zero_divisor_quartic(&v).unwrap(), Ratio::new(5, 16).unwrap());
+    assert_eq!(
+        zero_divisor_quartic(&v).unwrap(),
+        Ratio::new(5, 16).unwrap()
+    );
 }
 
 #[test]
@@ -259,12 +266,9 @@ fn planes_match_two_term_search() {
     // Both signs of every plane are zero divisors and appear as first factors.
     for plane in planes {
         for s in [1_i8, -1] {
-            assert!(
-                all.iter()
-                    .any(|t| t[0] == i8::try_from(plane[0]).unwrap()
-                        && t[1] == i8::try_from(plane[1]).unwrap()
-                        && t[2] == s)
-            );
+            assert!(all.iter().any(|t| t[0] == i8::try_from(plane[0]).unwrap()
+                && t[1] == i8::try_from(plane[1]).unwrap()
+                && t[2] == s));
         }
     }
 }

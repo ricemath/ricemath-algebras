@@ -93,9 +93,8 @@ fn quartic<R: Ring>(v: &[R]) -> Result<R, Error> {
 
 /// The squared norm `N` of 16 coefficients.
 fn norm_sq<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
-    v.iter().try_fold(S::exact_zero(), |acc, x| {
-        acc.r_add(&x.r_mul(x)?)
-    })
+    v.iter()
+        .try_fold(S::exact_zero(), |acc, x| acc.r_add(&x.r_mul(x)?))
 }
 
 fn check16<S: ExactScalar>(v: &[S]) -> Result<(), Error> {
@@ -270,11 +269,10 @@ fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize, 
                 continue;
             }
             for j in 0..DIM {
-                let value = fit(
-                    p.exact_mul(&entry(m, i, j))
-                        .and_then(|x| x.exact_sub(&f.exact_mul(&entry(m, rank, j))?))
-                        .and_then(|x| x.exact_div(&prev)),
-                )?;
+                let value = fit(p
+                    .exact_mul(&entry(m, i, j))
+                    .and_then(|x| x.exact_sub(&f.exact_mul(&entry(m, rank, j))?))
+                    .and_then(|x| x.exact_div(&prev)))?;
                 put(m, i, j, value);
             }
         }
