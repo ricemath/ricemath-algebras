@@ -107,6 +107,60 @@ pub(crate) fn sign(sig: &Signature, i: usize, j: usize) -> i8 {
     s
 }
 
+/// The sign of `e_i e_j` for the gammas `gammas` (one per doubling, lowest level first, each -1, 0
+/// or 1, at most 6): -1, 0 or 1, with no table and no `Signature`.
+///
+/// Same value as the sign of [`basis_product`], found by bit operations only. From the top level
+/// down, the sign is a parity bit and a zero flag: at level `k` with bits `x`, `y` of `i`, `j`
+/// (the low parts of the indices at that level), `x = 1` flips the parity when the low part of
+/// `j` is not 0; `x = y = 1` also multiplies by `g_k` (zero flag when it is 0, parity flip
+/// when it is -1); `y = 1` swaps the low parts of `i` and `j`.
+///
+/// More than 6 gammas, or an index at or above `2^gammas.len()`, gives a meaningless value
+/// (0 for more than 6 gammas).
+///
+/// **Precision:** Exact bit arithmetic. **Range:** `gammas.len()` at most 6. Citation: definition above; read: none; locator: missing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::cd::basis_sign;
+/// const S: i8 = basis_sign(&[-1, -1], 1, 2);
+/// assert_eq!(S, 1); // i j = k
+/// assert_eq!(basis_sign(&[-1, -1], 2, 1), -1);
+/// ```
+#[must_use]
+pub const fn basis_sign(gammas: &[i8], i: usize, j: usize) -> i8 {
+    if gammas.len() > 6 {
+        return 0;
+    }
+    let (mut x, mut y, mut neg) = (i, j, 0_usize);
+    let mut rest = gammas;
+    while let [low @ .., g] = rest {
+        let k = low.len();
+        let xh = (x >> k) & 1;
+        let yh = (y >> k) & 1;
+        let mask = (1_usize << k) - 1;
+        x &= mask;
+        y &= mask;
+        let yz = usize::from(y != 0);
+        neg ^= xh & yz;
+        if xh & yh == 1 {
+            if *g == 0 {
+                return 0;
+            }
+            neg ^= usize::from(*g < 0);
+        }
+        if yh == 1 {
+            let t = x;
+            x = y;
+            y = t;
+        }
+        rest = low;
+    }
+    if neg == 1 { -1 } else { 1 }
+}
+
 /// Adds `s v` to `acc` with checked operations (`s` in {-1, 0, 1}).
 fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
     match s {
