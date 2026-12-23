@@ -5,3 +5,4 @@ Restored the protected prerequisite tests and moved Maven regressions into java/
 The restored tests reproduced three missing-workflow failures. Moved Maven validation after the first real Cargo checks so minimal prerequisite fixtures stay valid; Maven-specific tests run separately with an empty tool PATH.
 Focused validation passes: all 74 unchanged prerequisite tests and six Maven regression tests. The protected test file matches base exactly; the full gate has passed workflow and Rust lint checks and is continuing.
 Java checks pass: jar replay has 7840 checks with no failures; unsupported-platform errors pass two checks; POM validation passes. The full gate is now running Rust tests.
+The full gate has passed the default Rust tests and entered the no_std replay; no failures have appeared. Java packaging checks already pass independently.
