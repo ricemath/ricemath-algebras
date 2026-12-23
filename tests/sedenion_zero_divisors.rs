@@ -7,6 +7,9 @@ use ricemath_algebras::zero_divisors::{
 };
 use ricemath_algebras::{Ratio, Signature, cd, left_mul_matrix};
 
+#[cfg(test)]
+mod common;
+
 const S16: Signature = Signature::SEDENION;
 
 /// A small linear congruential generator; the values only need to vary.
@@ -271,4 +274,47 @@ fn planes_match_two_term_search() {
                 && t[2] == s));
         }
     }
+}
+
+#[test]
+fn oracle_rows() {
+    common::replay_exact("sedenion.tsv", "zero_divisor_quartic", |_, a| {
+        zero_divisor_quartic(&a[0]).map(|x| vec![i128::from(x)])
+    });
+    common::replay_exact("sedenion.tsv", "left_determinant", |_, a| {
+        left_determinant(&a[0]).map(|x| vec![i128::from(x)])
+    });
+    common::replay_exact("sedenion.tsv", "is_zero_divisor", |_, a| {
+        is_zero_divisor(&a[0]).map(|x| vec![i128::from(x)])
+    });
+    common::replay_exact("sedenion.tsv", "annihilator", |_, a| {
+        let mut out = [[0_i64; 16]; 16];
+        annihilator(&a[0], &mut out).map(|x| vec![i128::try_from(x).unwrap()])
+    });
+    common::replay_exact("sedenion.tsv", "is_zero_divisor_float", |_, a| {
+        let v: Vec<f64> = a[0]
+            .iter()
+            .map(|&x| f64::from(i32::try_from(x).unwrap()))
+            .collect();
+        is_zero_divisor_float(&v).map(|x| match x {
+            ZeroDivisorTest::Yes => vec![1],
+            ZeroDivisorTest::No => vec![0],
+            ZeroDivisorTest::Unknown => vec![-1],
+        })
+    });
+    common::replay_exact("sedenion.tsv", "annihilator_float", |_, a| {
+        let v: Vec<f64> = a[0]
+            .iter()
+            .map(|&x| f64::from(i32::try_from(x).unwrap()))
+            .collect();
+        let mut out = [[0.0_f64; 16]; 16];
+        annihilator_float(&v, &mut out).map(|x| vec![i128::try_from(x).unwrap()])
+    });
+    common::replay_exact("sedenion.tsv", "zero_divisor_planes", |_, _| {
+        Ok(zero_divisor_planes()
+            .into_iter()
+            .flatten()
+            .map(i128::from)
+            .collect())
+    });
 }

@@ -31,7 +31,8 @@ def check_file(rel: str, digest: str, rows: str, errors: list[str]) -> None:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
-        own = {"coefficients.tsv": "gen_exact.py", "big.tsv": "gen_big.py"}
+        own = {"coefficients.tsv": "gen_exact.py", "big.tsv": "gen_big.py",
+               "sedenion.tsv": "gen_sedenion.py"}
         header = (f"# generator: tools/oracle/{own[path.name]} "
                   if path.name in own else HEADER)
         if not text or not text[0].startswith(header):

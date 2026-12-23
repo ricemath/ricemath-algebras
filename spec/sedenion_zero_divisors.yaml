@@ -1,5 +1,5 @@
 name: sedenion_zero_divisors
-module: zero_divisors
+module: matrix
 status: implemented
 row: ALGEBRAS-HYPER-SEDENION-ZERO-DIVISORS
 functions: [zero_divisor_quartic, left_determinant, is_zero_divisor, is_zero_divisor_float, annihilator, annihilator_float, zero_divisor_planes]
@@ -11,7 +11,7 @@ signatures: |
   pub fn annihilator<S: ExactScalar>(v: &[S], out: &mut [[S; 16]]) -> Result<usize, Error>
   pub fn annihilator_float<T: Float>(v: &[T], out: &mut [[T; 16]]) -> Result<usize, Error>
   pub fn zero_divisor_planes() -> [[u8; 2]; 42]
-fixture: "none: independent exact properties in tests/sedenion_zero_divisors.rs (no fixture file is added)"
+fixture: sedenion.tsv all
 summary: "exact zero-divisor test, annihilator and the 42 two-term planes of the standard sedenions"
 formula: "D2 = N^2 - 4(|a|^2|b|^2 - (a.b)^2), N = |v|^2, a and b the imaginary parts of the octonion halves; det L_v = N^4 D2^2; a nonzero v is a zero divisor iff D2 = 0; the annihilator is the kernel of L_v"
 range_note: "exact types: NoValue on overflow; floats: interval answer yes, no or unknown; nearest_zero_divisor_distance is not provided (no proof of its formula)"
@@ -20,11 +20,11 @@ citations:
     locator: "missing"
     read: none
 validation:
-  - route: P
-    what: "determinant_is_n4_d2_squared: left_determinant against the Bareiss determinant of left_mul_matrix; zero_divisor_iff_d2_zero_and_det_zero"
+  - route: O
+    what: "oracle_rows: rational vector-doubling table, exact determinant and kernel dimension; determinant_is_n4_d2_squared: left_determinant against the Bareiss determinant of left_mul_matrix; zero_divisor_iff_d2_zero_and_det_zero"
     test: tests/sedenion_zero_divisors.rs
-  - route: P
-    what: "annihilator_of_the_84_two_term_cases, annihilator_is_empty_without_zero_divisor, other_exact_zero_divisors_have_four_dimensional_annihilators: size, rank and exact zero products"
+  - route: X
+    what: "oracle_rows: independent top-down sign table, rational elimination and Gram-matrix trace; annihilator_of_the_84_two_term_cases, annihilator_is_empty_without_zero_divisor, other_exact_zero_divisors_have_four_dimensional_annihilators: size, rank and exact zero products"
     test: tests/sedenion_zero_divisors.rs
   - route: P
     what: "planes_match_two_term_search: the 42 planes against two_term_zero_divisors"
