@@ -11,3 +11,4 @@ The gate passed Rust tests, docs and no_std builds, then failed because staticch
 The gate rerun is using a writable cache and progressing through the unchanged checks. The generator corrections and manifest remain consistent; awaiting completion before reporting criterion 4.
 With the writable cache the gate passed Go checks and advanced through the C binding tests. Continue waiting for the remaining language bindings and final GATE GREEN line.
 C and WebAssembly checks have passed so far; the gate is also exercising alternate Rust feature configurations. No new failure has appeared.
+The gate remains active with alternate feature tests passing. Generator output and lint checks remain clean; waiting for the final binding checks.
