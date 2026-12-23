@@ -29,7 +29,7 @@ These task groups follow the order in the [README](../../README.md#what-you-can-
 | How do I get automatic differentiation, a forward-mode derivative, or a chain rule with dual numbers? | `dual_sin`, `dual_cos`, `dual_tan`, `dual_sinh`, `dual_cosh`, `dual_tanh`, `dual_atan`, `dual_sqrt`, `dual_powf` | [Dual-number derivatives](dual-number-derivatives.md) |
 | How do I build left/right multiplication operators or a 7D cross product of imaginary octonions? | `left_mul_matrix`, `right_mul_matrix`, `cross7` | [Multiplication matrices and cross product](multiplication-matrices-and-seven-dimensional-cross-product.md) |
 
-All README task groups have a page. For input ranges, error cases and measured accuracy, follow the selected guide. The [README function table](../../README.md#find-a-function) lists all 58 module functions (36 also at the root); the [validation report](../validation-report.json) records fixture results.
+All README task groups have a page. For input ranges, error cases and measured accuracy, follow the selected guide. The [README function table](../../README.md#find-a-function) lists all 65 module functions (36 also at the root); the [validation report](../validation-report.json) records fixture results.
 
 ## Complete module inventory
 
@@ -37,6 +37,7 @@ All README task groups have a page. For input ranges, error cases and measured a
 - `division`: `inverse`, `div_right`, `div_left`, `commutator`, `associator`, `moufang_left`, `moufang_right`, `moufang_middle`, `inverse_exact`, `div_right_exact`, `div_left_exact`.
 - `dual`: `dual_sin`, `dual_cos`, `dual_tan`, `dual_sinh`, `dual_cosh`, `dual_tanh`, `dual_atan`, `dual_sqrt`, `dual_powf`, `dual_asin`, `dual_acos`, `dual_asinh`, `dual_acosh`, `dual_atanh`, `dual_exp_m1`, `dual_ln_1p`.
 - `exp_log`: `exp`, `ln`, `powf`, `sin`, `cos`, `sinh`, `cosh`.
+- `zero_divisors`: `zero_divisor_quartic`, `left_determinant`, `is_zero_divisor`, `is_zero_divisor_float`, `annihilator`, `annihilator_float` and `zero_divisor_planes`.
 - `matrix`: `left_mul_matrix`, `right_mul_matrix`, `cross7`, `two_term_zero_divisors`, `is_zero_divisor_pair`.
 - `properties`: `is_commutative`, `is_associative`, `is_alternative`, `is_flexible`, `is_composition`.
 - `split_complex`: `split_polar`, `split_from_polar`, `to_null_basis`, `from_null_basis`, `split_sqrt`, `split_sin`, `split_cos`.

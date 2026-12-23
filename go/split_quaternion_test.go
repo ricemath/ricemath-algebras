@@ -69,6 +69,17 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		scalarRequire(t, found[name], name)
 		delete(found, name)
 	}
+	// ALGEBRAS-HYPER-GO ports these Rust functions and empties pendingGo.
+	pendingGo := []string{
+		"zero_divisor_quartic", "left_determinant", "is_zero_divisor", "is_zero_divisor_float",
+		"annihilator", "annihilator_float", "zero_divisor_planes",
+	}
+	for _, name := range pendingGo {
+		scalarRequire(t, found[name], name)
+		_, ported := ports[name]
+		scalarRequire(t, !ported, name+" is already ported")
+		delete(found, name)
+	}
 	scalarRequire(t, len(found) == 55 && len(ports) == 55, "55 public functions")
 	for name := range found {
 		v, ok := ports[name]

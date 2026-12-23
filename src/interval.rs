@@ -287,18 +287,18 @@ impl<T: Float> Interval<T> {
         }
     }
 
-    fn add(self, o: Self) -> Result<Self, Error> {
+    pub(crate) fn add(self, o: Self) -> Result<Self, Error> {
         Ok(Self {
             lo: add_pair(self.lo, o.lo)?.0,
             hi: add_pair(self.hi, o.hi)?.1,
         })
     }
 
-    fn sub(self, o: Self) -> Result<Self, Error> {
+    pub(crate) fn sub(self, o: Self) -> Result<Self, Error> {
         self.add(o.neg())
     }
 
-    fn mul(self, o: Self) -> Result<Self, Error> {
+    pub(crate) fn mul(self, o: Self) -> Result<Self, Error> {
         let (lo, hi) = lower_upper([
             mul_pair(self.lo, o.lo)?,
             mul_pair(self.lo, o.hi)?,
@@ -309,7 +309,7 @@ impl<T: Float> Interval<T> {
     }
 
     /// The square: nonnegative, and tighter than `self.mul(self)`.
-    fn sqr(self) -> Result<Self, Error> {
+    pub(crate) fn sqr(self) -> Result<Self, Error> {
         let (a, b) = (mul_pair(self.lo, self.lo)?, mul_pair(self.hi, self.hi)?);
         if self.lo >= T::ZERO {
             Ok(Self { lo: a.0, hi: b.1 })
