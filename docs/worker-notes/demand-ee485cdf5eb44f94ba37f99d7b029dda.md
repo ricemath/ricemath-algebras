@@ -3,3 +3,5 @@ I will preserve the expression acceptance criteria and keep changes within the p
 I will run focused checks and the declared project gate, then record their results.
 Reproduced all three retained failures: the package check rejects the generated expression table required by tests/expression.rs. Added that exact path to the gate package allowlist; existing negative package tests still enforce exclusions.
 The package regression suite now passes 74/74 and expression tests pass 10/10 with exact enabled. The next gate check required Usage, Examples and See also sections on nine expression functions; added those with executable examples.
+Documentation structure and formatting checks now pass; the full gate has reached Clippy. The existing package tests still reject an extra tools/gate.sh path and a missing license.
+Clippy passed. The generator had three lint failures: long text, too many returns, and direct Random construction. Applied the existing oracle convention of a documented deterministic Random subclass, combined the final arithmetic branches, and wrapped text. Regenerated the manifest; the expression table remains unchanged.

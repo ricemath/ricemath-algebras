@@ -2,8 +2,8 @@
 
 Each row has an expression in the text form of `parse_expression`, three octonion inputs
 (coefficients e0..e7, comma separated) and the exact value (Python fractions; the doubling
-rule of formulas.py, written again here so that sympy and mpmath are not needed). A person can check a row on a calculator. No code of the crate is
-used. Run from the repository root: python3 -I tools/oracle/gen_expressions.py
+rule of formulas.py, written again here so that sympy and mpmath are not needed).
+A person can check a row on a calculator. No code of the crate is used. Run from the repository root: python3 -I tools/oracle/gen_expressions.py
 """
 
 import hashlib
@@ -15,6 +15,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "docs" / "expressions-for-hand-check.tsv"
 GAMMAS = [-1, -1, -1]  # the octonions: three doublings with gamma -1
 SOURCES = ["tools/oracle/gen_expressions.py", "docs/expressions-for-hand-check.tsv"]
+
+class ExpressionRandom(random.Random):
+    """Reproducible input samples for exact arithmetic, with no security use."""
+
 
 def conj_v(x: list) -> list:
     """Return the conjugate: e_0 kept, every other coefficient negated."""
@@ -86,9 +90,7 @@ def value(e: tuple, xs: list) -> list:
     a, b = value(e[1], xs), value(e[2], xs)
     if kind == "*":
         return mul_o(GAMMAS, a, b)
-    if kind == "+":
-        return [p + q for p, q in zip(a, b, strict=True)]
-    return [p - q for p, q in zip(a, b, strict=True)]
+    return [p + q if kind == "+" else p - q for p, q in zip(a, b, strict=True)]
 
 
 def show(v: list) -> str:
@@ -99,7 +101,7 @@ def show(v: list) -> str:
 
 def main() -> None:
     """Write the table and its MANIFEST lines."""
-    rng = random.Random(20261223)
+    rng = ExpressionRandom(20261223)
     rows = []
     for i in range(30):
         shape = SHAPES[i % len(SHAPES)]
