@@ -26,3 +26,4 @@ Gate reached Go linting but staticcheck used a read-only home cache; rerunning w
 Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
 Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
 Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
+Full gate rerun remains active with a writable local tool cache; prior Rust, embedded and documentation checks passed.
