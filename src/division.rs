@@ -442,24 +442,24 @@ pub fn moufang_middle<S: Scalar>(
 /// ```
 /// # See also
 /// [`div_right_exact`], [`div_left_exact`], [`crate::Exact`].
-pub fn inverse_exact<S: crate::Exact>(
+pub fn inverse_exact<S: crate::ExactScalar>(
     sig: &Signature,
     a: &[S],
     out: &mut [S],
 ) -> Result<(), Error> {
-    check_element(sig, "a", a)?;
+    crate::exact_scalar::check_exact(sig, "a", a)?;
     check_out(out, sig.dim())?;
-    let norm = cd::norm(sig, a)?;
-    if norm == S::ZERO {
-        return Err(no_value("the norm is zero"));
+    let norm = crate::exact_scalar::norm_exact(sig, a)?;
+    if norm == S::exact_zero() {
+        return Err(crate::exact_scalar::zero_norm());
     }
     // Divide before negating: a minimum signed numerator can have a fitting inverse.
-    for (i, (&value, dest)) in a.iter().zip(out.iter_mut()).enumerate() {
-        let value = fit(value.checked_div(norm))?;
+    for (i, (value, dest)) in a.iter().zip(out.iter_mut()).enumerate() {
+        let value = fit(value.exact_div(&norm))?;
         *dest = if i == 0 {
             value
         } else {
-            fit(value.checked_neg())?
+            fit(value.exact_neg())?
         };
     }
     Ok(())

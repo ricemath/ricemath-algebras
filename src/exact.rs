@@ -204,7 +204,7 @@ impl Scalar for Ratio {
 
 /// A sealed exact coefficient field with checked division.
 /// Implemented by [`Ratio`] and [`Surd`], independently of floating-point arithmetic.
-pub trait Exact: Scalar {
+pub trait Exact: Scalar + crate::ExactScalar {
     /// Divide by `other`; `None` means zero divisor or an unrepresentable intermediate/result.
     fn checked_div(self, other: Self) -> Option<Self>;
 }
