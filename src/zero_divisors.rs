@@ -328,7 +328,7 @@ pub fn annihilator<S: ExactScalar>(v: &[S], out: &mut [[S; DIM]]) -> Result<usiz
     for f in (0..DIM).filter(|&c| free.get(c) == Some(&true)) {
         let mut w: [S; DIM] = core::array::from_fn(|_| S::exact_zero());
         if let Some(slot) = w.get_mut(f) {
-            *slot = scale[0].clone();
+            *slot = scale.clone();
         }
         for (r, &c) in used.iter().enumerate() {
             let q = others.get(r).cloned().unwrap_or_else(S::exact_one);
