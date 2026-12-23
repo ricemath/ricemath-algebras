@@ -58,9 +58,35 @@ int32_t code = rm_algebras_big_ratio_quotient("1", "3/9", buf, sizeof buf, &need
 /* code 0, buf = "3/1", needed = 4 */
 ```
 
+## Rotations, uncertainty and octonion tables
+
+Each function returns 0 or an error code and fills `detail` (may be NULL), as the rest of the library.
+A quaternion is `(w, x, y, z)`; angles are in radians; a rotation covariance is 3 by 3 (9 doubles, row by row, rad^2).
+
+| Function | Inputs | Result |
+|---|---|---|
+| `rm_algebras_rotate` | unit `q`, vector `v` | rotated vector (3) |
+| `rm_algebras_rotation_to_matrix` | unit `q` | matrix (9) |
+| `rm_algebras_from_axis_angle` | axis (3), angle | quaternion (4) |
+| `rm_algebras_angle_between` | `a`, `b` | angle |
+| `rm_algebras_slerp` | `a`, `b`, `t` | quaternion (4) |
+| `rm_algebras_rotate_u` | `q`, `cq`, `v`, `cv` | vector (3), covariance (9) |
+| `rm_algebras_compose_u` | `a`, `ca`, `b`, `cb` | quaternion, covariance |
+| `rm_algebras_inverse_rotation_u` | `q`, `cq` | quaternion, covariance |
+| `rm_algebras_mul_u` | signature, `a`, `cov_a`, `b`, `cov_b` | product, covariance (dim*dim) |
+| `rm_algebras_octonion_table_product` | table 0 or 1, `i`, `j` | sign, index |
+
+Example: a rotation with uncertainty.
+
+```c
+double q[4] = {1, 0, 0, 0}, cq[9] = {0}, v[3] = {1, 0, 0}, cv[9] = {0}, y[3], c[9];
+int32_t code = rm_algebras_rotate_u(q, cq, v, cv, y, c, NULL);
+/* code 0, y = (1, 0, 0), c all 0 */
+```
+
 ## Not yet in C
 
-These modules of the Rust core are not in the C library yet: surds with a radicand (`Surd<D>`),
-expressions (`expression`), the `_u` uncertainty functions, octonion tables, sedenion zero divisors
-and the rotation functions (`rotation`, `uncertainty`). The rotation example with uncertainty is
-missing for this reason.
+Not in the C library, with the reason: surds with a radicand (`Surd<D>`) and expressions
+(`expression`, `evaluate_u`) need a step-list type that has no stable C layout; the other `_u`
+functions (`norm_u`, `inverse_u`, `div_*_u`, `exp_u`, `ln_u`) and the sedenion zero-divisor
+functions (which re-export the matrix functions already in C) are not written yet.
