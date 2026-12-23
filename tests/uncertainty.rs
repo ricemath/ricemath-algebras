@@ -19,7 +19,7 @@ impl Rng {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
 
     fn normal(&mut self) -> f64 {
@@ -81,9 +81,10 @@ fn sd() -> Uncertainty<'static, f64> {
     Uncertainty::StdDev(&S)
 }
 
-fn two(
-    f: fn(&Signature, &[f64], &[f64], &mut [f64]) -> Result<(), Error>,
-) -> impl Fn(&[Vec<f64>]) -> Vec<f64> {
+type Two = fn(&Signature, &[f64], &[f64], &mut [f64]) -> Result<(), Error>;
+type One = fn(&Signature, &[f64], &mut [f64]) -> Result<(), Error>;
+
+fn two(f: Two) -> impl Fn(&[Vec<f64>]) -> Vec<f64> {
     move |p| {
         let mut o = [0.0; 4];
         f(&Q, &p[0], &p[1], &mut o).unwrap();
@@ -91,9 +92,7 @@ fn two(
     }
 }
 
-fn one(
-    f: fn(&Signature, &[f64], &mut [f64]) -> Result<(), Error>,
-) -> impl Fn(&[Vec<f64>]) -> Vec<f64> {
+fn one(f: One) -> impl Fn(&[Vec<f64>]) -> Vec<f64> {
     move |p| {
         let mut o = [0.0; 4];
         f(&Q, &p[0], &mut o).unwrap();

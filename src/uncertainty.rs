@@ -363,6 +363,7 @@ pub fn div_left_u<T: Float>(
 }
 
 type Elementary = fn(&Signature, &[f64], &mut [f64]) -> Result<(), Error>;
+type Plain<T> = fn(&Signature, &[T], &mut [T]) -> Result<(), Error>;
 
 /// The Jacobian (`n * n`) of `f` at `a` by central differences in `f64`.
 fn numeric_jacobian(sig: &Signature, f: Elementary, a: &[f64], j: &mut [f64]) -> Result<(), Error> {
@@ -407,7 +408,7 @@ fn elementary_u<T: Float>(
     ua: &Uncertainty<'_, T>,
     out: &mut [T],
     cov: &mut [T],
-    value: fn(&Signature, &[T], &mut [T]) -> Result<(), Error>,
+    value: Plain<T>,
     shadow: Elementary,
 ) -> Result<(), Error> {
     let n = sig.dim();
@@ -515,103 +516,24 @@ pub fn evaluate_u<T: Float + Evaluate>(
     }
     evaluate(sig, steps, inputs, stack, out)?;
     let (vals, jacs) = work.split_at_mut(depth * n);
-    let slot_len = n * width;
+    let dims = Dims { n, width };
     let mut sp = 0usize;
     for s in steps {
         match *s {
             Step::Input(i) => {
                 let x = inputs.get(i).ok_or_else(|| invalid("inputs", "missing"))?;
-                to_f64s(x, vals.get_mut(sp * n..(sp + 1) * n).ok_or_else(short)?);
-                let jr = jacs
-                    .get_mut(sp * slot_len..(sp + 1) * slot_len)
-                    .ok_or_else(short)?;
-                jr.fill(0.0);
-                for d in 0..n {
-                    *jr.get_mut(d * width + i * n + d).ok_or_else(short)? = 1.0;
-                }
+                push_input(&dims, sp, i, x, vals, jacs)?;
                 sp += 1;
             }
             Step::Add | Step::Sub | Step::Mul => {
-                let (head, tail) = jacs.split_at_mut((sp - 1) * slot_len);
-                let ja = head.get_mut((sp - 2) * slot_len..).ok_or_else(short)?;
-                let (jb, tmp) = tail.split_at_mut(slot_len);
-                let tmp = tmp.get_mut(..slot_len).ok_or_else(short)?;
-                let (va, vb) = vals
-                    .get((sp - 2) * n..sp * n)
-                    .ok_or_else(short)?
-                    .split_at(n);
-                let mut r = [0.0_f64; MAX_DIM];
-                let rv = r.get_mut(..n).ok_or_else(too_large)?;
-                match *s {
-                    Step::Add => {
-                        for (x, y) in ja.iter_mut().zip(jb.iter()) {
-                            *x += y;
-                        }
-                        for ((o, x), y) in rv.iter_mut().zip(va).zip(vb) {
-                            *o = x + y;
-                        }
-                    }
-                    Step::Sub => {
-                        for (x, y) in ja.iter_mut().zip(jb.iter()) {
-                            *x -= y;
-                        }
-                        for ((o, x), y) in rv.iter_mut().zip(va).zip(vb) {
-                            *o = x - y;
-                        }
-                    }
-                    _ => {
-                        let mut m = [0.0_f64; MAT];
-                        matrix::right_mul_matrix(sig, vb, &mut m)?;
-                        gemm(&m, n, ja, width, tmp, false, 1.0);
-                        matrix::left_mul_matrix(sig, va, &mut m)?;
-                        gemm(&m, n, jb, width, tmp, true, 1.0);
-                        ja.get_mut(..slot_len)
-                            .ok_or_else(short)?
-                            .copy_from_slice(tmp);
-                        cd::mul(sig, va, vb, rv)?;
-                    }
-                }
+                binary_step(sig, &dims, *s, sp, vals, jacs)?;
                 sp -= 1;
-                vals.get_mut((sp - 1) * n..sp * n)
-                    .ok_or_else(short)?
-                    .copy_from_slice(rv);
             }
-            Step::Neg | Step::Conj | Step::Inv => {
-                let jr = jacs
-                    .get_mut((sp - 1) * slot_len..sp * slot_len)
-                    .ok_or_else(short)?;
-                let va = vals.get_mut((sp - 1) * n..sp * n).ok_or_else(short)?;
-                match *s {
-                    Step::Neg => {
-                        for x in jr.iter_mut().chain(va.iter_mut()) {
-                            *x = -*x;
-                        }
-                    }
-                    Step::Conj => {
-                        for jrow in jr.chunks_mut(width).skip(1) {
-                            for x in jrow.iter_mut() {
-                                *x = -*x;
-                            }
-                        }
-                        for x in va.iter_mut().skip(1) {
-                            *x = -*x;
-                        }
-                    }
-                    _ => {
-                        let mut jm = [0.0_f64; MAT];
-                        inverse_jacobian(sig, va, &mut jm)?;
-                        apply_in_place(&jm, n, jr, width)?;
-                        let mut inv = [0.0_f64; MAX_DIM];
-                        let inv = inv.get_mut(..n).ok_or_else(too_large)?;
-                        division::inverse(sig, va, inv)?;
-                        va.copy_from_slice(inv);
-                    }
-                }
-            }
+            Step::Neg | Step::Conj | Step::Inv => unary_step(sig, &dims, *s, sp, vals, jacs)?,
         }
     }
     // C = sum over the inputs of J_i C_i J_i^T.
-    let jr = jacs.get(..slot_len).ok_or_else(short)?;
+    let jr = jacs.get(..dims.slot()).ok_or_else(short)?;
     let mut c = [0.0_f64; MAT];
     for (i, u) in uncertainties.iter().enumerate() {
         to_cov(n, u, &mut cin)?;
@@ -622,4 +544,127 @@ pub fn evaluate_u<T: Float + Evaluate>(
         sandwich(&jm, n, n, &cin, &mut c, i > 0);
     }
     store_cov(&c, n, cov)
+}
+
+/// The sizes of the stack entries of [`evaluate_u`].
+struct Dims {
+    n: usize,
+    width: usize,
+}
+
+impl Dims {
+    fn slot(&self) -> usize {
+        self.n * self.width
+    }
+}
+
+fn push_input<T: Float>(
+    d: &Dims,
+    sp: usize,
+    input: usize,
+    x: &[T],
+    vals: &mut [f64],
+    jacs: &mut [f64],
+) -> Result<(), Error> {
+    let n = d.n;
+    to_f64s(x, vals.get_mut(sp * n..(sp + 1) * n).ok_or_else(short)?);
+    let jr = jacs
+        .get_mut(sp * d.slot()..(sp + 1) * d.slot())
+        .ok_or_else(short)?;
+    jr.fill(0.0);
+    for k in 0..n {
+        *jr.get_mut(k * d.width + input * n + k).ok_or_else(short)? = 1.0;
+    }
+    Ok(())
+}
+
+/// Pops two entries (`sp` is the stack size before) and pushes the result in the lower one.
+fn binary_step(
+    sig: &Signature,
+    d: &Dims,
+    step: Step,
+    sp: usize,
+    vals: &mut [f64],
+    jacs: &mut [f64],
+) -> Result<(), Error> {
+    let (n, width, slot_len) = (d.n, d.width, d.slot());
+    let (head, tail) = jacs.split_at_mut((sp - 1) * slot_len);
+    let ja = head.get_mut((sp - 2) * slot_len..).ok_or_else(short)?;
+    let (jb, tmp) = tail.split_at_mut(slot_len);
+    let tmp = tmp.get_mut(..slot_len).ok_or_else(short)?;
+    let (va, vb) = vals
+        .get((sp - 2) * n..sp * n)
+        .ok_or_else(short)?
+        .split_at(n);
+    let mut r = [0.0_f64; MAX_DIM];
+    let rv = r.get_mut(..n).ok_or_else(too_large)?;
+    match step {
+        Step::Add | Step::Sub => {
+            let sign = if step == Step::Add { 1.0 } else { -1.0 };
+            for (x, y) in ja.iter_mut().zip(jb.iter()) {
+                *x += sign * y;
+            }
+            for ((o, x), y) in rv.iter_mut().zip(va).zip(vb) {
+                *o = x + sign * y;
+            }
+        }
+        _ => {
+            let mut m = [0.0_f64; MAT];
+            matrix::right_mul_matrix(sig, vb, &mut m)?;
+            gemm(&m, n, ja, width, tmp, false, 1.0);
+            matrix::left_mul_matrix(sig, va, &mut m)?;
+            gemm(&m, n, jb, width, tmp, true, 1.0);
+            ja.get_mut(..slot_len)
+                .ok_or_else(short)?
+                .copy_from_slice(tmp);
+            cd::mul(sig, va, vb, rv)?;
+        }
+    }
+    vals.get_mut((sp - 2) * n..(sp - 1) * n)
+        .ok_or_else(short)?
+        .copy_from_slice(rv);
+    Ok(())
+}
+
+/// Replaces the top entry (`sp` is the stack size) by its negative, conjugate or inverse.
+fn unary_step(
+    sig: &Signature,
+    d: &Dims,
+    step: Step,
+    sp: usize,
+    vals: &mut [f64],
+    jacs: &mut [f64],
+) -> Result<(), Error> {
+    let (n, width, slot_len) = (d.n, d.width, d.slot());
+    let jr = jacs
+        .get_mut((sp - 1) * slot_len..sp * slot_len)
+        .ok_or_else(short)?;
+    let va = vals.get_mut((sp - 1) * n..sp * n).ok_or_else(short)?;
+    match step {
+        Step::Neg => {
+            for x in jr.iter_mut().chain(va.iter_mut()) {
+                *x = -*x;
+            }
+        }
+        Step::Conj => {
+            for jrow in jr.chunks_mut(width).skip(1) {
+                for x in jrow.iter_mut() {
+                    *x = -*x;
+                }
+            }
+            for x in va.iter_mut().skip(1) {
+                *x = -*x;
+            }
+        }
+        _ => {
+            let mut jm = [0.0_f64; MAT];
+            inverse_jacobian(sig, va, &mut jm)?;
+            apply_in_place(&jm, n, jr, width)?;
+            let mut inv = [0.0_f64; MAX_DIM];
+            let inv = inv.get_mut(..n).ok_or_else(too_large)?;
+            division::inverse(sig, va, inv)?;
+            va.copy_from_slice(inv);
+        }
+    }
+    Ok(())
 }
