@@ -1,13 +1,17 @@
-"""Checks java/pom.xml: well formed, the fields that Maven Central requires, the version of Cargo.toml."""
+"""Checks java/pom.xml: well formed, Maven Central fields, the version of Cargo.toml."""
 
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 
 
 def main() -> None:
-    root = ET.parse("java/pom.xml").getroot()
+    """Check the pom and print ``pom.xml ok``."""
+    parsed = ET.ElementTree(file="java/pom.xml").getroot()
+    assert parsed is not None, "pom.xml: no root element"
+    root: ET.Element = parsed
 
     def get(tag: str) -> str:
         return (root.findtext("m:" + tag, namespaces=NS) or "").strip()
@@ -21,8 +25,8 @@ def main() -> None:
     assert root.find("m:developers/m:developer", NS) is not None, "pom.xml: developer"
     assert root.find("m:scm/m:url", NS) is not None, "pom.xml: scm"
     assert root.find("m:dependencies", NS) is None, "pom.xml: no dependency"
-    with open("Cargo.toml", encoding="utf-8") as f:
-        found = re.search(r'^version = "([^"]+)"', f.read(), re.MULTILINE)
+    text = Path("Cargo.toml").read_text(encoding="utf-8")
+    found = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
     assert found, "Cargo.toml: version is missing"
     cargo = found.group(1)
     assert get("version") == cargo, "pom.xml version is not " + cargo
