@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: interval
+module: interval
+status: implemented
+row: ALGEBRAS-HYPER-GUARANTEED-BOUNDS
+functions: [mul_interval, conj_interval, norm_interval, inverse_interval, associator_interval, evaluate_interval, product_all_orders_interval, is_zero]
+signatures: |
+  pub fn mul_interval<T: Float>(sig: &Signature, a: &[Interval<T>], b: &[Interval<T>], out: &mut [Interval<T>]) -> Result<(), Error>
+  pub fn conj_interval<T: Float>(sig: &Signature, a: &[Interval<T>], out: &mut [Interval<T>]) -> Result<(), Error>
+  pub fn norm_interval<T: Float>(sig: &Signature, a: &[Interval<T>]) -> Result<Interval<T>, Error>
+  pub fn inverse_interval<T: Float>(sig: &Signature, a: &[Interval<T>], out: &mut [Interval<T>]) -> Result<(), Error>
+  pub fn associator_interval<T: Float>(sig: &Signature, a: &[Interval<T>], b: &[Interval<T>], c: &[Interval<T>], out: &mut [Interval<T>]) -> Result<(), Error>
+  pub fn evaluate_interval<T: Float>(sig: &Signature, steps: &[Step], inputs: &[&[Interval<T>]], stack: &mut [Interval<T>], out: &mut [Interval<T>]) -> Result<(), Error>
+  pub fn product_all_orders_interval<T: Float>(sig: &Signature, factors: &[&[Interval<T>]], work: &mut [Interval<T>], out: &mut [Interval<T>]) -> Result<(), Error>
+  pub fn is_zero<T: Float>(sig: &Signature, a: &[Interval<T>]) -> Result<Zeroness, Error>
+summary: "guaranteed interval bounds with outward rounding for one bracketing and for every bracketing"
+formula: "each end moves one step outward unless the operation is shown exact; the bound of all bracketings is the hull over each split of the product of the two hulls"
+range_note: "NoValue when an end is not finite or the norm interval of an inverse holds 0"
+citations:
+  - source: "mathematical definitions; derived and tested exactly"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "exact BigRatio results of random inputs and of all 132 bracketings of 7 octonions are inside the bounds"
+    test: tests/interval.rs
+types: [f32, f64]
