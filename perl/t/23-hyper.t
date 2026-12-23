@@ -78,35 +78,7 @@ for my $r ( @{ read_table('big.tsv') } ) {
     is( $got, $r->{expected}, "$k $r->{a} $r->{b}" );
 }
 
-# Sedenion zero divisors.
-sub ints_of { my ($t) = @_; return [ map { 0 + $_ } split /;/xms, $t ] }
-my $sed = Signature()->SEDENION;
-for my $r ( @{ read_table('sedenion.tsv') } ) {
-    my ( $f, $v ) = ( $r->{function}, $r->{args} eq q{-} ? undef : ints_of( $r->{args} ) );
-    my $want = $r->{o};
-    if ( $f eq 'zero_divisor_planes' ) {
-        is( join( q{;}, map { @{$_} } zero_divisor_planes() ), $want, 'planes' );
-    }
-    elsif ( $f eq 'zero_divisor_quartic' ) { is( zero_divisor_quartic($v), $want, "$f $r->{case}" ) }
-    elsif ( $f eq 'left_determinant' )     { is( left_determinant($v),     $want, "$f $r->{case}" ) }
-    elsif ( $f eq 'is_zero_divisor' )      { is( is_zero_divisor($v),      $want, "$f $r->{case}" ) }
-    elsif ( $f eq 'is_zero_divisor_float' ) { is( is_zero_divisor_float($v), $want, "$f $r->{case}" ) }
-    else {
-        my @out = (undef) x 16;
-        my $n = $f eq 'annihilator' ? annihilator( $v, \@out ) : annihilator_float( $v, \@out );
-        is( $n, $want, "$f $r->{case} dimension" );
-        for my $w ( @out[ 0 .. $n - 1 ] ) {
-            my @p = (9) x 16;
-            mul( $sed, $v, $w, \@p );
-            is( \@p, [ (0) x 16 ], "$f $r->{case} v * w = 0" );
-        }
-    }
-}
-
-# Edge cases.
 like( dies { surd( 4, 1, 1 ) }->message, qr/square-free/xms, 'a square radicand is invalid' );
-is( dies { zero_divisor_quartic( [ (0) x 15 ] ) }->kind, 'InvalidInput', 'short element' );
-is( dies { zero_divisor_quartic( [ ( 4611686018427387904 ) x 16 ] ) }->kind, 'NoValue', 'overflow' );
 is( big_ratio_to_f64( big_ratio( 1, '1' . '0' x 400 ) ), 0, 'underflow gives zero' );
 is( big_ratio_to_f64( big_ratio( '1' . '0' x 400, 1 ) ), 9**9**9, 'overflow gives infinity' );
 

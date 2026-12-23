@@ -120,9 +120,11 @@ sub _reduce {
         for my $i ( 0 .. 15 ) {
             next if $i == $rank;
             my $f = $m->[$i][$c];
+            next if $f->is_zero && $p == $prev;    # the row is unchanged
             for my $j ( 0 .. 15 ) {
-                my $x = $p * $m->[$i][$j] - $f * $m->[$rank][$j];
-                $m->[$i][$j] = $checked ? _fit( $x / $prev ) : $x / $prev;
+                my $x = $f->is_zero ? $p * $m->[$i][$j] : $p * $m->[$i][$j] - $f * $m->[$rank][$j];
+                $x = $x / $prev if $prev != 1;
+                $m->[$i][$j] = $checked ? _fit($x) : $x;
             }
         }
         push @pivots, $c;
