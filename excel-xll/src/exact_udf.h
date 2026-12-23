@@ -1,4 +1,5 @@
 /* Bodies of the second UDF list. Included by xll.c after its helpers (slice, signature, row, number, failure). */
+#include "ricemath_algebras_exact.h"
 static XLOPER12 *rotate_udf(XLOPER12 *q, XLOPER12 *v) {
     double a[4]; double b[3]; double out[3] = {0}; size_t n = 0; size_t m = 0;
     if (!slice(q, a, 4, &n) || n != 4 || !slice(v, b, 3, &m) || m != 3) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
@@ -75,7 +76,7 @@ static int text_arg(XLOPER12 *input, char *out) {
 }
 static XLOPER12 *text_result(int32_t code, const char *text, size_t needed) {
     if (code != 0) { return failure(code); }
-    if (needed == 0 || needed > TEXT_MAX * 2) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    if (needed == 0 || needed > (size_t)TEXT_MAX * 2) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const size_t n = needed - 1;
     for (size_t i = 0; i < n; ++i) { text_out[i + 1] = (unsigned char)text[i]; }
     text_out[0] = (XCHAR)n; result.xltype = xltypeStr; result.val.str = text_out; return &result;

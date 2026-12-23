@@ -5,7 +5,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "ricemath_algebras.h"
-#include "ricemath_algebras_exact.h"
 #include <math.h>
 #include <float.h>
 #include <string.h>
