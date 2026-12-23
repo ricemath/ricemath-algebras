@@ -11,3 +11,5 @@ The first gate reached lint checks; resolved generator lint findings without exc
 Regenerated fixtures with per-row bounds, added exact integer Hamilton-action checks, and restarted the full gate after lint fixes.
 All eleven rotation tests pass, including correlated anisotropic Monte Carlo; split a test helper to meet the existing 80-line lint limit.
 The gate now passes workspace Clippy and lint self-tests with zero exceptions; C and binding checks are running.
+Workspace tests are running after clean lint checks; also verifying the rotation suite without default features.
+The no-default-features rotation suite passed all eleven tests in 3.27 seconds; the main gate continues through existing workspace tests.
