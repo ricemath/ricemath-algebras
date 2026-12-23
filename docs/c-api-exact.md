@@ -1,0 +1,92 @@
+# ricemath-algebras, for C: exact values, bounds and fast products
+
+Header: `ricemath_algebras_exact.h` (it includes `ricemath_algebras.h`). The library is built with the
+feature `exact`, which is on by default in `capi/Cargo.toml`. Every function returns 0 or a code with
+a kind and an argument position, and takes `RmAlgebrasErrorDetail *detail` last (NULL is allowed).
+A required pointer that is NULL gives `RM_ALGEBRAS_NULL_POINTER`.
+
+Types:
+
+- `RmAlgebrasRatio`: `{ num, den }`, two 128-bit parts (`__int128`). Results are in lowest terms, `den > 0`.
+- `RmAlgebrasInterval`: `{ lo, hi }`, two finite doubles, `lo <= hi`.
+- A big fraction goes in and out as decimal text `p/q` (or `p`) in a caller buffer. The needed size, with
+  the 0 byte, is written to `*needed`. If `out_cap < *needed` the buffer is not filled and `out[0]` is 0.
+
+| Function | Inputs | Unit of the result | Result |
+|---|---|---|---|
+| `rm_algebras_ratio_new` | `x` (fraction) | same as `x` | `x` in lowest terms. `den` 0 is `INVALID_INPUT`. |
+| `rm_algebras_ratio_inverse` | `x` | inverse of the unit of `x` | `1/x`, exact. Zero is `NO_VALUE`. |
+| `rm_algebras_exact_mul` | `sig`, `a`, `b`, `out` (`1 << sig_len` fractions) | product of the units | Exact product. Overflow of 128 bits is `NO_VALUE`. |
+| `rm_algebras_exact_conj` | `sig`, `a`, `out` | same as `a` | Exact conjugate. |
+| `rm_algebras_exact_norm` | `sig`, `a`, `out` (one fraction) | square of the unit of `a` | Exact norm. |
+| `rm_algebras_big_ratio_normalize` | `x` text, `out`, `out_cap`, `needed` | same as `x` | `p/q` in lowest terms, any size. |
+| `rm_algebras_big_ratio_quotient` | `x`, `y` text, `out`, `out_cap`, `needed` | unit of `x` per unit of `y` | `x/y`, exact. `y` = 0 is `NO_VALUE`. |
+| `rm_algebras_interval_mul` | `sig`, `a`, `b`, `out` (intervals) | product of the units | Interval that holds the product of any elements of `a` and `b`. |
+| `rm_algebras_interval_inverse` | `sig`, `a`, `out` | inverse of the unit of `a` | Interval inverse. A norm interval that holds 0 is `NO_VALUE`. |
+| `rm_algebras_interval_norm` | `sig`, `a`, `out` (one interval) | square of the unit of `a` | Interval norm. |
+| `rm_algebras_quaternion_mul` | `a`, `b`, `out` (four doubles each) | product of the units | Fast quaternion product. |
+| `rm_algebras_octonion_mul` | `a`, `b`, `out` (eight doubles each) | product of the units | Fast octonion product. |
+| `rm_algebras_split_octonion_mul` | `a`, `b`, `out` (eight doubles each) | product of the units | Fast split-octonion product. |
+
+The tests are `capi/tests/exact.c` (run by `tools/gate.sh` with the address and undefined-behaviour
+sanitizers) and the unit tests in `capi/src/hyper.rs`.
+
+## Examples
+
+An exact inverse of -3/2:
+
+```c
+RmAlgebrasRatio x = {-6, 4}, r;
+int32_t code = rm_algebras_ratio_inverse(&x, &r, NULL); /* code 0, r = -2/3 */
+```
+
+A bound over every bracketing: the interval norm of a quaternion whose four parts are each in [1, 2]
+holds every norm that the exact parts can give:
+
+```c
+const int8_t sig[2] = {-1, -1};
+const RmAlgebrasInterval a[4] = {{1, 2}, {1, 2}, {1, 2}, {1, 2}};
+RmAlgebrasInterval n;
+int32_t code = rm_algebras_interval_norm(sig, 2, a, 4, &n, NULL); /* n.lo <= 4, n.hi >= 16 */
+```
+
+A big fraction in text, with its size:
+
+```c
+char buf[64]; size_t needed;
+int32_t code = rm_algebras_big_ratio_quotient("1", "3/9", buf, sizeof buf, &needed, NULL);
+/* code 0, buf = "3/1", needed = 4 */
+```
+
+## Rotations, uncertainty and octonion tables
+
+Each function returns 0 or an error code and fills `detail` (may be NULL), as the rest of the library.
+A quaternion is `(w, x, y, z)`; angles are in radians; a rotation covariance is 3 by 3 (9 doubles, row by row, rad^2).
+
+| Function | Inputs | Result |
+|---|---|---|
+| `rm_algebras_rotate` | unit `q`, vector `v` | rotated vector (3) |
+| `rm_algebras_rotation_to_matrix` | unit `q` | matrix (9) |
+| `rm_algebras_from_axis_angle` | axis (3), angle | quaternion (4) |
+| `rm_algebras_angle_between` | `a`, `b` | angle |
+| `rm_algebras_slerp` | `a`, `b`, `t` | quaternion (4) |
+| `rm_algebras_rotate_u` | `q`, `cq`, `v`, `cv` | vector (3), covariance (9) |
+| `rm_algebras_compose_u` | `a`, `ca`, `b`, `cb` | quaternion, covariance |
+| `rm_algebras_inverse_rotation_u` | `q`, `cq` | quaternion, covariance |
+| `rm_algebras_mul_u` | signature, `a`, `cov_a`, `b`, `cov_b` | product, covariance (dim*dim) |
+| `rm_algebras_octonion_table_product` | table 0 or 1, `i`, `j` | sign, index |
+
+Example: a rotation with uncertainty.
+
+```c
+double q[4] = {1, 0, 0, 0}, cq[9] = {0}, v[3] = {1, 0, 0}, cv[9] = {0}, y[3], c[9];
+int32_t code = rm_algebras_rotate_u(q, cq, v, cv, y, c, NULL);
+/* code 0, y = (1, 0, 0), c all 0 */
+```
+
+## Not yet in C
+
+Not in the C library, with the reason: surds with a radicand (`Surd<D>`) and expressions
+(`expression`, `evaluate_u`) need a step-list type that has no stable C layout; the other `_u`
+functions (`norm_u`, `inverse_u`, `div_*_u`, `exp_u`, `ln_u`) and the sedenion zero-divisor
+functions (which re-export the matrix functions already in C) are not written yet.

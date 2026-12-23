@@ -5,6 +5,10 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- C library: exact fractions, big fractions in decimal text, interval bounds and the fast
+  quaternion and octonion products (header `ricemath_algebras_exact.h`, page `docs/c-api-exact.md`).
+  Not yet in C: `Surd`, expressions, `_u` functions, octonion tables, zero divisors, rotations.
+
 - Quaternion rotations: active rotations, all twelve fixed-axis Euler orders,
   shortest-arc interpolation, weighted eigenvector means, and left small-angle covariance.
   See [the guide](docs/rotation.md).
