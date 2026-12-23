@@ -1,1 +1,2 @@
 Plan: study the R/Fortran/COBOL row (847ce57f), then add MATLAB and Excel wrappers for the exact, bound, _u, rotation functions, with replay tests and docs.
+- 2026-12-23T22:04:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-70ab7b12437a4b5fa3fb1fda1ea4cbe4.md.
