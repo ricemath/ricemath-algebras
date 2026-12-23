@@ -10,3 +10,4 @@ Default and no_std Rust tests and all 75 doctests have passed. The gate continue
 The gate reached Go lint and failed because Staticcheck's default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME under target/ keeps caches writable without modifying project behavior.
 The cache-adjusted gate has passed the focused Maven checks again and is progressing through Rust replay tests using the existing build artifacts.
 The writable cache resolved Staticcheck: Go lint reports zero issues. The full gate has moved on to Go race tests and the remaining bindings.
+Go race tests and benchmark checks pass; the gate is checking Go cross builds before proceeding to the other bindings.
