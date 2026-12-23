@@ -10,3 +10,4 @@ The generator now passes Ruff with no exceptions. Restarted the complete offline
 Full gate is still running. Focused expression tests and package regressions passed; no further source changes are pending.
 The complete gate has not returned yet; retaining the current narrow fixes while its remaining checks finish.
 The offline gate remains active; waiting for its final output before handing in.
+The offline gate remains active; waiting for its final output before handing in.
