@@ -458,7 +458,7 @@ mod tests {
     #[test]
     fn big_text_size_and_quotient() {
         let mut needed = 0_usize;
-        let mut buf = [0 as c_char; 16];
+        let mut buf: [c_char; 16] = [0; 16];
         // SAFETY: the texts end with 0 and the buffers are valid.
         let code = unsafe {
             rm_algebras_big_ratio_quotient(

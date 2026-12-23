@@ -25,7 +25,7 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 #[cfg(feature = "exact")]
 mod hyper;
 #[cfg(feature = "exact")]
-pub use hyper::{RmAlgebrasInterval, RmAlgebrasRatio};
+pub use hyper::*;
 
 /// Success.
 pub const RM_ALGEBRAS_OK: i32 = 0;
