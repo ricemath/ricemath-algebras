@@ -34,7 +34,7 @@ def problems(text: str) -> list[str]:
         (lines.count(TAG_IF) == 1, "the publish job lacks the v* tag condition"),
         (sum(1 for ln in lines if ln.startswith("    if:")) == 1, "only the publish job may have a job condition"),
         (
-            lines.count("    environment: nuget") == 1 and sum(1 for ln in lines if "environment:" in ln) == 1,
+            lines.count("    environment: nuget") == sum(1 for ln in lines if "environment:" in ln) == 1,
             "the publish job must name exactly one environment, nuget",
         ),
         ("tags: ['v*']" in text, "the push trigger must be the tag v*"),
