@@ -15,3 +15,4 @@ The gate remains active with alternate feature tests passing. Generator output a
 Alternate Rust configurations passed. Ada proof passed with the gate's configured gnatcheck/AUnit skips; the gate is proceeding through the remaining language binding checks.
 All 18,321 Perl repository tests passed; the standalone package test is running next as required by the project gate. No remaining author finding is outstanding.
 Standalone Perl package tests, C smoke tests and WebAssembly fixture replay passed; Python tests reached completion. The gate is continuing through final binding checks.
+Python reported 3345 passed and 2 skipped; Java, wheel import/replay, Fortran and COBOL passed. MATLAB lint passed; Octave and final Excel checks are running.
