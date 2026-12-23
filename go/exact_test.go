@@ -104,8 +104,8 @@ func TestExactErrorsAndImmutability(t *testing.T) {
 	if must(x.Sign()) != 1 {
 		t.Fatal(x)
 	}
-	complex := must(NewSurd(-1, half, half))
-	if _, err := complex.Sign(); !errors.Is(err, ErrInvalidInput) {
+	imaginary := must(NewSurd(-1, half, half))
+	if _, err := imaginary.Sign(); !errors.Is(err, ErrInvalidInput) {
 		t.Fatal(err)
 	}
 }

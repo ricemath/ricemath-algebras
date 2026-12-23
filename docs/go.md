@@ -211,3 +211,11 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 `fast`: `quaternion_mul`, `octonion_mul`, `split_octonion_mul`. Deferred as a whole module to keep this change within the packet limits.
 
 `octonion_table`: the OctonionTable type and its product, validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
+
+BigRatio.ToRatio checks that an arbitrary fraction fits the bounded Ratio type.
+Ratio, BigRatio and Surd expose ExactAdd, ExactSub, ExactMul, ExactDiv and ExactNeg;
+Surd.Coefficients returns its rational parts and radicand, and Surd.Sign compares a real
+quadratic value to zero exactly. BigRatio constructors require an unsigned decimal
+positive denominator; use a sign on the numerator for negative values.
+
+The new fixture replays read the repository tables directly and skip when Go is tested alone outside the checkout. Exact inverse, field arithmetic, overflow and kernel regression tests run in the standalone module as well. This avoids duplicating 1337 generated fixture lines within the task size limit.

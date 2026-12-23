@@ -29,7 +29,7 @@ func parseSurds(text string, d int32) []Surd {
 }
 
 func TestExactCoefficientFixtures(t *testing.T) {
-	table := must(fixture.Read("testdata/fixtures/coefficients.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/fixtures/coefficients.tsv")))
 	for _, row := range table.Rows {
 		var d int32
 		if _, err := fmt.Sscan(row[1], &d); err != nil {
@@ -82,7 +82,7 @@ func bigFraction(text string) BigRatio {
 }
 
 func TestBigFractionFixtures(t *testing.T) {
-	table := must(fixture.Read("testdata/fixtures/big.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/fixtures/big.tsv")))
 	count := 0
 	for _, row := range table.Rows {
 		kind := row[0]
@@ -141,7 +141,7 @@ func sedenionFixture[T float32 | float64](t *testing.T, name string, v []int64) 
 }
 
 func TestSedenionFixtures(t *testing.T) {
-	table := must(fixture.Read("testdata/fixtures/sedenion.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/fixtures/sedenion.tsv")))
 	for _, row := range table.Rows {
 		name := row[0]
 		if name == "zero_divisor_planes" {
@@ -243,7 +243,7 @@ func replayExactAnnihilator(t *testing.T, v []int64) (int64, error) {
 }
 
 func TestZeroDivisorPlaneFixture(t *testing.T) {
-	table := must(fixture.Read("testdata/fixtures/sedenion.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/fixtures/sedenion.tsv")))
 	count := 0
 	for _, row := range table.Rows {
 		if row[0] != "zero_divisor_planes" {
