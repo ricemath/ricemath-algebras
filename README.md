@@ -248,11 +248,9 @@ This table is the index. The measured accuracy of each function is in [docs/func
 | `split_cos` | [details](#split_cos) | Gives the cosine of a split-complex number. |
 | `two_term_zero_divisors` | [details](#two_term_zero_divisors) | Lists the pairs of two-term elements whose product is zero. |
 | `is_zero_divisor_pair` | [details](#is_zero_divisor_pair) | Tells you whether two non-zero elements multiply to zero. |
-
 | `inverse_exact` | [details](#inverse_exact) | Finds the inverse with exact fraction or quadratic coefficients. |
 | `div_right_exact` | [details](#div_right_exact) | Computes an exact right quotient. |
 | `div_left_exact` | [details](#div_left_exact) | Computes an exact left quotient. |
-
 | `zero_divisor_quartic` | [details](#zero_divisor_quartic) | Computes the quartic that vanishes on sedenion zero divisors. |
 | `left_determinant` | [details](#left_determinant) | Computes the determinant of left multiplication by a sedenion. |
 | `is_zero_divisor` | [details](#is_zero_divisor) | Tests exactly whether a nonzero sedenion has a nonzero factor with product zero. |
