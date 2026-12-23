@@ -113,6 +113,8 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
     fit(b.checked_mul(d))
 }
 
+/// Gives the sine of a number and its slope. Use it when you need the sine and its derivative in one call.
+///
 /// Sine of a dual number: `sin(a + b e) = sin(a) + (b cos(a)) e`.
 ///
 /// Both coefficients of `x` are finite.
@@ -142,11 +144,17 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dual_cos`] evaluates cosine and its derivative; [`dual_tan`] evaluates tangent.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [sine](https://en.wikipedia.org/wiki/Sine_and_cosine).
 pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(a.sin(), scale(b, a.cos())?)
 }
 
+/// Gives the cosine of a number and its slope.
+///
 /// Cosine of a dual number: `cos(a + b e) = cos(a) - (b sin(a)) e`.
 ///
 /// Both coefficients of `x` are finite.
@@ -177,12 +185,18 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_sin`] evaluates sine; [`dual_cosh`] is the hyperbolic counterpart.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [cosine](https://en.wikipedia.org/wiki/Sine_and_cosine).
 pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let slope = fit(scale(b, a.sin())?.checked_neg())?;
     pair(a.cos(), slope)
 }
 
+/// Gives the tangent of a number and its slope.
+///
 /// Tangent of a dual number: `tan(a + b e) = t + b (1 + t * t) e` with `t = tan(a)`.
 ///
 /// Both coefficients of `x` are finite.
@@ -212,6 +226,10 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// [`dual_atan`] evaluates inverse tangent; [`dual_sin`] and [`dual_cos`] give its numerator
 /// and denominator functions with derivatives.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [tangent](https://en.wikipedia.org/wiki/Trigonometric_functions).
 pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let t = real(a.tan())?;
@@ -219,6 +237,8 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(t, slope)
 }
 
+/// Gives the hyperbolic sine of a number and its slope.
+///
 /// Hyperbolic sine of a dual number: `sinh(a + b e) = sinh(a) + (b cosh(a)) e`.
 ///
 /// Both coefficients of `x` are finite.
@@ -247,11 +267,17 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_cosh`] evaluates hyperbolic cosine; [`dual_tanh`] evaluates their bounded ratio.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [hyperbolic sine](https://en.wikipedia.org/wiki/Hyperbolic_functions).
 pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.sinh())?, scale(b, real(a.cosh())?)?)
 }
 
+/// Gives the hyperbolic cosine of a number and its slope.
+///
 /// Hyperbolic cosine of a dual number: `cosh(a + b e) = cosh(a) + (b sinh(a)) e`.
 ///
 /// Both coefficients of `x` are finite.
@@ -280,11 +306,17 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_sinh`] evaluates hyperbolic sine; [`dual_tanh`] evaluates their bounded ratio.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [hyperbolic cosine](https://en.wikipedia.org/wiki/Hyperbolic_functions).
 pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     pair(real(a.cosh())?, scale(b, real(a.sinh())?)?)
 }
 
+/// Gives the hyperbolic tangent of a number and its slope.
+///
 /// Hyperbolic tangent of a dual number: `tanh(a + b e) = tanh(a) + b (h * h) e`.
 ///
 /// `h = 1 / cosh(a)`, and `h` is 0 when `cosh(a)` overflows. Both coefficients of `x` are
@@ -315,12 +347,18 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// [`dual_sinh`] and [`dual_cosh`] evaluate the separate hyperbolic functions;
 /// [`dual_tan`] is the circular counterpart.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [hyperbolic tangent](https://en.wikipedia.org/wiki/Hyperbolic_functions).
 pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let h = quot(T::ONE, a.cosh())?;
     pair(real(a.tanh())?, scale(b, fit(h.checked_mul(h))?)?)
 }
 
+/// Gives the angle whose tangent is the number, and its slope.
+///
 /// Arc tangent of a dual number: `atan(a + b e) = atan(a) + (b d) e`.
 ///
 /// For `|a| <= 1`, `d = 1 / (1 + a * a)`. For `|a| > 1`, `s = 1 / a` and
@@ -350,6 +388,10 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_tan`] evaluates tangent; [`dual_sin`] evaluates sine with a derivative.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [arctangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions).
 pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     let d = if a.abs() <= T::ONE {
@@ -362,6 +404,8 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(real(a.atan())?, scale(b, d)?)
 }
 
+/// Gives the square root of a number and its slope. Use it for a positive value only.
+///
 /// Square root of a dual number: `sqrt(a + b e) = s + b / (2 s) e` with `s = sqrt(a)`.
 ///
 /// `a` must be positive. Both coefficients of `x` are finite.
@@ -390,6 +434,10 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`dual_powf`] evaluates general real powers; [`crate::mul`] can square a dual element.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [square root](https://en.wikipedia.org/wiki/Square_root).
 pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     positive(a)?;
@@ -397,6 +445,8 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(s, quot(b, fit(T::TWO.checked_mul(s))?)?)
 }
 
+/// Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number.
+///
 /// Real power of a dual number: `(a + b e)^p = v + b (p (v / a)) e` with `v = a^p`.
 ///
 /// `a` must be positive and `p` must be finite. Both coefficients of `x` are finite.
@@ -427,6 +477,10 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// [`dual_sqrt`] specializes the square root; [`crate::powf`] uses a signature and caller output;
 /// [`crate::mul`] multiplies dual elements without the positive-base restriction.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [exponentiation](https://en.wikipedia.org/wiki/Exponentiation).
 pub fn dual_powf<T: Float>(x: &[T; 2], p: T) -> Result<[T; 2], Error> {
     let (a, b) = coefficients(x)?;
     if !p.is_valid() {

@@ -29,6 +29,8 @@ use crate::error::{Error, check_element, check_out, fit, invalid};
 use crate::scalar::Scalar;
 use crate::signature::Signature;
 
+/// Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
+///
 /// The row-major matrix `L_a` such that `a x = L_a x`.
 ///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -60,10 +62,16 @@ use crate::signature::Signature;
 ///
 /// - [`right_mul_matrix`]: matrix for multiplication on the other side.
 /// - [`mul`](crate::mul): apply a product directly without forming a matrix.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [matrix](https://en.wikipedia.org/wiki/Matrix_%28mathematics%29).
 pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     multiplication_matrix(sig, a, out, true)
 }
 
+/// Gives the matrix that multiplies by `a` on the right.
+///
 /// The row-major matrix `R_a` such that `x a = R_a x`.
 ///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -95,6 +103,10 @@ pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Re
 ///
 /// - [`left_mul_matrix`]: matrix for multiplication on the other side.
 /// - [`mul`](crate::mul): compute `x a` directly.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [matrix](https://en.wikipedia.org/wiki/Matrix_%28mathematics%29).
 pub fn right_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error> {
     multiplication_matrix(sig, a, out, false)
 }
@@ -125,6 +137,8 @@ fn multiplication_matrix<S: Scalar>(
     Ok(())
 }
 
+/// Gives a vector at a right angle to two vectors in seven dimensions. You need it for the 7D cross product of the octonions.
+///
 /// The imaginary part of `(0, u)(0, v)` in the standard octonions.
 ///
 /// **Precision:** Checked arithmetic in the caller type (`i64`, `f32` or `f64`); no float promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -156,6 +170,10 @@ fn multiplication_matrix<S: Scalar>(
 ///
 /// - [`mul`](crate::mul): full product for any signature.
 /// - [`commutator`](crate::commutator): difference of the two product orders.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [seven-dimensional cross product](https://en.wikipedia.org/wiki/Seven-dimensional_cross_product).
 pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
     for (name, input) in [("u", u), ("v", v)] {
         if !input.iter().all(|x| x.is_valid()) {

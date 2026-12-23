@@ -39,6 +39,8 @@
 use crate::error::{Error, check_element, fit, invalid, no_value, overflow};
 use crate::{Float, Scalar, Signature};
 
+/// Turns a split-complex number into a radius and a boost size (rapidity). You need it to read how far and how fast something moves.
+///
 /// Returns `[rho, phi]` such that `z = rho (cosh(phi) + j sinh(phi))`.
 ///
 /// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -71,6 +73,10 @@ use crate::{Float, Scalar, Signature};
 /// - [`split_from_polar`]: reconstruct Cartesian coefficients.
 /// - [`to_null_basis`]: use idempotent coordinates, including null elements.
 /// - [`norm`](crate::norm): compute the quadratic norm, equal to `rho^2` here.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [split-complex number](https://en.wikipedia.org/wiki/Split-complex_number).
 pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[real, hyperbolic] = z;
@@ -89,6 +95,8 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
     Ok([rho, phi])
 }
 
+/// Builds a split-complex number from a radius and a rapidity. It is the reverse of `split_polar`.
+///
 /// Returns `[rho * cosh(phi), rho * sinh(phi)]` in the split-complex basis.
 ///
 /// **Precision:** Arithmetic and libm use the caller type, rounding each step. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -120,6 +128,10 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// - [`split_polar`]: recover radius and rapidity in the right sector.
 /// - [`from_null_basis`]: reconstruct from idempotent coordinates instead.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [split-complex number](https://en.wikipedia.org/wiki/Split-complex_number).
 pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
     if !rho.is_valid() || rho < T::ZERO {
         return Err(invalid("rho", "must be finite and nonnegative"));
@@ -133,6 +145,8 @@ pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
     ])
 }
 
+/// Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
+///
 /// Returns `[z_0 + z_1, z_0 - z_1]`, the coefficients in the null basis.
 ///
 /// **Precision:** Checked sums and differences in the caller type (`i64`, `f32` or `f64`); no libm calls or promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -162,6 +176,10 @@ pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
 /// - [`from_null_basis`]: convert back using floating-point arithmetic.
 /// - [`split_polar`]: radius and rapidity restricted to the right sector.
 /// - [`mul`](crate::mul): multiply in the original algebra basis.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [light-cone coordinates](https://en.wikipedia.org/wiki/Light-cone_coordinates).
 pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "z", z)?;
     let &[real, hyperbolic] = z;
@@ -171,6 +189,8 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
     ])
 }
 
+/// Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
+///
 /// Returns `[(p_0 + p_1) / 2, (p_0 - p_1) / 2]` from null-basis coefficients.
 ///
 /// **Precision:** Sums and differences, then multiplication by one half in the caller float type; no libm calls or promotion. **Range:** see Usage and Errors below. Citation: definition above; read: none; locator: missing.
@@ -201,6 +221,10 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
 ///
 /// - [`to_null_basis`]: compute the idempotent coefficients.
 /// - [`split_from_polar`]: reconstruct from hyperbolic polar coordinates.
+///
+/// # How it fits
+///
+/// The related functions are listed under See also. Method background: [light-cone coordinates](https://en.wikipedia.org/wiki/Light-cone_coordinates).
 pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error> {
     check_element(&Signature::SPLIT_COMPLEX, "p", p)?;
     let &[plus, minus] = p;
