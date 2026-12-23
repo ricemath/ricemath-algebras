@@ -4,7 +4,7 @@
 module ricemath_algebras
   use, intrinsic :: iso_c_binding
   implicit none
-  private :: c_detail, c_text, gammas, finish, fits, string
+  private :: c_text, fits, string
 
   integer, parameter :: RM_OK = 0
   integer, parameter :: RM_INVALID_INPUT = 1

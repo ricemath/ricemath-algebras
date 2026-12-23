@@ -228,7 +228,8 @@ func replayExactAnnihilator(t *testing.T, v []int64) (int64, error) {
 	if err != nil {
 		return int64(n), err
 	}
-	for _, w := range out[:n] {
+	for i := range out[:n] {
+		w := &out[i]
 		product := make([]int64, 16)
 		if e := Mul(sedenionSignature(), v, w[:], product); e != nil {
 			t.Fatal(e)

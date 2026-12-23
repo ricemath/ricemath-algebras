@@ -382,7 +382,10 @@ func (x floatBound[T]) ExactNeg() (floatBound[T], error)                { return
 func (x floatBound[T]) ExactDiv(y floatBound[T]) (floatBound[T], error) { return x.boundOp(y, '/') }
 func (x floatBound[T]) ExactAdd(y floatBound[T]) (floatBound[T], error) { return x.boundOp(y, '+') }
 func (x floatBound[T]) ExactSub(y floatBound[T]) (floatBound[T], error) {
-	z, _ := y.ExactNeg()
+	z, err := y.ExactNeg()
+	if err != nil {
+		return z, err
+	}
 	return x.boundOp(z, '+')
 }
 func (x floatBound[T]) ExactMul(y floatBound[T]) (floatBound[T], error) { return x.boundOp(y, '*') }

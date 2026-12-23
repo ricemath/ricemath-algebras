@@ -868,6 +868,335 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **It fails when:** an input is wrong (`invalid_input`) or no finite answer exists (`no_value`).
 
+## Exact values, bounds, uncertainty and rotations
+
+Use the module `ricemath_algebras_hyper` next to `ricemath_algebras`. A fraction is a pair of `integer(c_int64_t)` (a result that needs more than 64 bits is `RM_NO_VALUE`). A list of bounds is an array `a(2, n)`. The routines with `_u` give the value and the covariance. Every routine ends with `err`.
+
+### ratio_new
+
+**In plain words:** Puts a fraction in lowest terms. You need it before you compare two exact fractions.
+
+**Fortran call:** `call rm_ratio_new(..., err)`
+
+**Inputs:**
+- the numerator and the denominator, whole numbers (no unit)
+
+**Result:** The fraction in lowest terms, with a positive denominator.
+
+**It fails when:** the denominator is 0, or a number gets too big (invalid input).
+
+### ratio_inverse
+
+**In plain words:** Gives the exact inverse 1/x of a fraction. You need it when a rounded inverse is not good enough.
+
+**Fortran call:** `call rm_ratio_inverse(..., err)`
+
+**Inputs:**
+- the fraction x (the unit of the result is the inverse of the unit of x)
+
+**Result:** The exact inverse, in lowest terms.
+
+**It fails when:** x is zero (no value).
+
+### exact_mul
+
+**In plain words:** Multiplies two elements of an algebra with exact fractions. You need it to check a rounded product.
+
+**Fortran call:** `call rm_exact_mul(..., err)`
+
+**Inputs:**
+- `sig`: the algebra, 0 to 6 values, each -1, 0 or 1
+- `a`, `b`: elements, each exactly 2^n fractions (the unit of the result is the product of the units)
+
+**Result:** The exact product, 2^n fractions.
+
+**It fails when:** an input has the wrong length (invalid input), or a number gets too big (no value).
+
+### exact_conj
+
+**In plain words:** Flips the sign of every part of an element except the real part, with exact fractions.
+
+**Fortran call:** `call rm_exact_conj(..., err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, 2^n fractions (same unit as the result)
+
+**Result:** The exact conjugate.
+
+**It fails when:** an input has the wrong length (invalid input), or a number gets too big (no value).
+
+### exact_norm
+
+**In plain words:** Gives the exact squared size of an element.
+
+**Fortran call:** `call rm_exact_norm(..., err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, 2^n fractions (the unit of the result is the square of the unit of a)
+
+**Result:** One exact fraction.
+
+**It fails when:** an input has the wrong length (invalid input), or a number gets too big (no value).
+
+### big_ratio_normalize
+
+**In plain words:** Puts a fraction of any size, written as text, in lowest terms. You need it when 64 or 128 bits are too small.
+
+**Fortran call:** `call rm_big_ratio_normalize(..., err)`
+
+**Inputs:**
+- `x`: decimal text `p/q` or `p`, with q above 0 (no unit)
+
+**Result:** Text `p/q` in lowest terms.
+
+**It fails when:** the text is not a fraction (invalid input).
+
+### big_ratio_quotient
+
+**In plain words:** Divides two big fractions that are written as text, exactly.
+
+**Fortran call:** `call rm_big_ratio_quotient(..., err)`
+
+**Inputs:**
+- `x`, `y`: decimal text `p/q` or `p`
+
+**Result:** Text of x/y in lowest terms.
+
+**It fails when:** the text is not a fraction (invalid input), or y is 0 (no value).
+
+### interval_mul
+
+**In plain words:** Multiplies two elements whose parts are bounds [lo, hi]. The result holds the product of every pair of values in the bounds, so it holds every bracketing.
+
+**Fortran call:** `call rm_interval_mul(..., err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements, each 2^n bounds of finite numbers with lo not above hi (the unit of the result is the product of the units)
+
+**Result:** 2^n bounds.
+
+**It fails when:** an input has the wrong length or a bad bound (invalid input), or a bound is not finite (no value).
+
+### interval_inverse
+
+**In plain words:** Gives bounds that hold the inverse of every element inside the bounds.
+
+**Fortran call:** `call rm_interval_inverse(..., err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element of 2^n bounds (the unit of the result is the inverse of the unit of a)
+
+**Result:** 2^n bounds.
+
+**It fails when:** the bounds of the squared size hold 0 (no value).
+
+### interval_norm
+
+**In plain words:** Gives bounds on the squared size of an element.
+
+**Fortran call:** `call rm_interval_norm(..., err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element of 2^n bounds (the unit of the result is the square of the unit of a)
+
+**Result:** One bound [lo, hi].
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### quaternion_mul
+
+**In plain words:** Fast product of two quaternions.
+
+**Fortran call:** `call rm_quaternion_mul(..., err)`
+
+**Inputs:**
+- `a`, `b`: four finite numbers each (no unit)
+
+**Result:** Four numbers, the same bits as the general product.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### octonion_mul
+
+**In plain words:** Fast product of two octonions.
+
+**Fortran call:** `call rm_octonion_mul(..., err)`
+
+**Inputs:**
+- `a`, `b`: eight finite numbers each
+
+**Result:** Eight numbers.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### split_octonion_mul
+
+**In plain words:** Fast product of two split octonions.
+
+**Fortran call:** `call rm_split_octonion_mul(..., err)`
+
+**Inputs:**
+- `a`, `b`: eight finite numbers each
+
+**Result:** Eight numbers.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity (invalid input).
+
+### octonion_table_product
+
+**In plain words:** Tells the sign and the block of the product of two basic octonions in one of two sign tables (0 doubling, 1 cycling).
+
+**Fortran call:** `call rm_octonion_table_product(..., err)`
+
+**Inputs:**
+- `table`: 0 or 1
+- `i`, `j`: block numbers from 0 to 7
+
+**Result:** A sign (+1 or -1) and a block number.
+
+**It fails when:** a number is outside its range (invalid input).
+
+### from_axis_angle
+
+**In plain words:** Makes the unit quaternion of a turn about an axis.
+
+**Fortran call:** `call rm_from_axis_angle(..., err)`
+
+**Inputs:**
+- `axis`: three numbers
+- `angle`: the turn in radian
+
+**Result:** Four numbers (w, x, y, z).
+
+**It fails when:** the axis is zero or a number is not finite (invalid input).
+
+### rotate
+
+**In plain words:** Turns a vector by a unit quaternion. With std_dev it also gives the covariance of the result.
+
+**Fortran call:** `call rm_rotate(..., err)` and `call rm_rotate_u(..., err)`
+
+**Inputs:**
+- `q`: a unit quaternion (w, x, y, z)
+- `v`: a vector of three numbers
+- `std_dev`: the 3 by 3 covariances of q and v (the angle squared; the unit of v squared)
+
+**Result:** Three numbers, and with std_dev also a 3 by 3 covariance.
+
+**It fails when:** q is not a unit quaternion or a covariance has the wrong size (invalid input).
+
+### rotation_to_matrix
+
+**In plain words:** Gives the 3 by 3 matrix of a rotation.
+
+**Fortran call:** `call rm_rotation_to_matrix(..., err)`
+
+**Inputs:**
+- `q`: a unit quaternion
+
+**Result:** Nine numbers, row by row.
+
+**It fails when:** q is not a unit quaternion (invalid input).
+
+### angle_between
+
+**In plain words:** Gives the angle between two rotations.
+
+**Fortran call:** `call rm_angle_between(..., err)`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+
+**Result:** One number, in radian.
+
+**It fails when:** an input is not a unit quaternion (invalid input).
+
+### slerp
+
+**In plain words:** Moves along the shortest turn from one rotation to another.
+
+**Fortran call:** `call rm_slerp(..., err)`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+- `t`: a number from 0 to 1
+
+**Result:** A unit quaternion.
+
+**It fails when:** an input is not valid (invalid input).
+
+### compose
+
+**In plain words:** Joins two rotations. With std_dev it also gives the covariance.
+
+**Fortran call:** `call rm_compose_u(..., err)`
+
+**Inputs:**
+- `a`, `b`: unit quaternions
+- `std_dev`: the two 3 by 3 covariances (the angle squared)
+
+**Result:** Four numbers, and with std_dev a 3 by 3 covariance.
+
+**It fails when:** an input is not valid (invalid input).
+
+### inverse_rotation
+
+**In plain words:** Gives the opposite rotation. With std_dev it also gives the covariance.
+
+**Fortran call:** `call rm_inverse_rotation_u(..., err)`
+
+**Inputs:**
+- `q`: a unit quaternion
+- `std_dev`: the 3 by 3 covariance of q (the angle squared)
+
+**Result:** Four numbers, and with std_dev a 3 by 3 covariance.
+
+**It fails when:** q is not valid (invalid input).
+
+### mul_std_dev
+
+**In plain words:** Multiplies two elements and gives the covariance of the product.
+
+**Fortran call:** `call rm_mul_u(..., err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n numbers
+- `std_dev`: the two n by n covariances (the unit of a squared and of b squared)
+
+**Result:** The product and its covariance.
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### Three examples
+
+An exact inverse:
+
+```fortran
+call rm_ratio_inverse(-3_c_int64_t, 8_c_int64_t, n, d, err)   ! n = -8, d = 3
+```
+
+A bound over all bracketings: call `rm_interval_mul` for `(a b) c` and for `a (b c)`; the true product is inside both bounds, so the two bounds overlap.
+
+```fortran
+call rm_interval_mul(sig, a, b, ab, err)
+call rm_interval_mul(sig, ab, c, left, err)
+call rm_interval_mul(sig, b, c, bc, err)
+call rm_interval_mul(sig, a, bc, right, err)
+```
+
+A rotation with uncertainty (`cq` and `cv` are 3 by 3 covariances):
+
+```fortran
+call rm_from_axis_angle([0.0_c_double, 0.0_c_double, 1.0_c_double], angle, q, err)
+call rm_rotate_u(q, cq, v, cv, out, cov, err)   ! cov is in the unit of v squared
+```
+
 ## Release notes
 
 **Unreleased**
