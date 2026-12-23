@@ -31,5 +31,15 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64, xltypeInt
        xlFree = xlSpecial, xlCoerce = xlSpecial | 2, xlGetName = xlSpecial | 9, xlfRegister = 149 };
 #define TYPE_basis "QQBB$"
 #define TYPE_dual "QQ$"
+#define TYPE_rot "QQQ$"
+#define TYPE_qmat "QQ$"
+#define TYPE_axang "QQB$"
+#define TYPE_qpair "QQQ$"
+#define TYPE_slerp "QQQB$"
+#define TYPE_ivmul "QQQQ$"
+#define TYPE_ivinv "QQQ$"
+#define TYPE_ivnorm "QQQ$"
+#define TYPE_bigone "QQ$"
+#define TYPE_bigtwo "QQQ$"
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 #endif
