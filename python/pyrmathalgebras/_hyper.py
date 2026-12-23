@@ -79,7 +79,7 @@ def rotation_to_matrix(q: Sequence[float]) -> tuple[float, ...]:
 
 
 def from_axis_angle(axis: Sequence[float], angle: float) -> tuple[float, ...]:
-    """Unit quaternion of a rotation by angle (radians) about axis."""
+    """Return the unit quaternion of a rotation by angle (radians) about axis."""
     _need(axis, 3, "axis")
     out = (ct.c_double * 4)()
     _run("from_axis_angle", _arr(axis), angle, out)
@@ -132,8 +132,15 @@ def mul_std_dev(
     out, cov = (ct.c_double * dim)(), (ct.c_double * (dim * dim))()
     ca, cb = _pair(std_dev)
     _run(
-        "mul_u", gammas, count, _arr(a), _arr(_cov(ca, dim)), _arr(b), _arr(_cov(cb, dim)),
-        out, cov,
+        "mul_u",
+        gammas,
+        count,
+        _arr(a),
+        _arr(_cov(ca, dim)),
+        _arr(b),
+        _arr(_cov(cb, dim)),
+        out,
+        cov,
     )
     return (tuple(out), tuple(cov)) if std_dev is not None else tuple(out)
 
@@ -146,6 +153,13 @@ def octonion_table_product(table: int, i: int, j: int) -> tuple[int, int]:
 
 
 NAMES = (
-    "rotate", "rotation_to_matrix", "from_axis_angle", "angle_between", "slerp", "compose",
-    "inverse_rotation", "mul_std_dev", "octonion_table_product",
+    "rotate",
+    "rotation_to_matrix",
+    "from_axis_angle",
+    "angle_between",
+    "slerp",
+    "compose",
+    "inverse_rotation",
+    "mul_std_dev",
+    "octonion_table_product",
 )

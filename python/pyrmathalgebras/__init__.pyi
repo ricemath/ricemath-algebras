@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import MutableSequence, Sequence
+from fractions import Fraction as _Fraction
 from typing import TypeAlias
 
 from ._errors import AlgebrasError as AlgebrasError
@@ -79,7 +80,6 @@ def split_quaternion_from_matrix(m: _V) -> tuple[float, float, float, float]: ..
 def split_quaternion_kind(q: _V) -> int: ...
 
 # Exact values, bounds and fast products (named imports; not in __all__).
-from fractions import Fraction as _Fraction
 
 _Pair: TypeAlias = tuple[float, float]
 _Q: TypeAlias = Sequence[_Fraction | int]
