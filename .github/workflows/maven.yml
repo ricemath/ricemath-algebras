@@ -1,0 +1,198 @@
+name: Maven
+
+# A v* tag builds, tests and publishes. A manual start builds and tests only.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-algebras-capi
+  LIB_CAPI_FILE: ricemath_algebras_capi
+  CARGO_BUILD_JOBS: '2'
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            platform: linux-x86_64
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: so
+            platform: linux-aarch64
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            shared: dylib
+            platform: macos-x86_64
+          - target: aarch64-apple-darwin
+            os: macos-15
+            shared: dylib
+            platform: macos-aarch64
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            platform: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the native file
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then prefix=""; else prefix="lib"; fi
+          file="${prefix}${LIB_CAPI_FILE}.${{ matrix.shared }}"
+          mkdir -p "stage/native/${{ matrix.platform }}"
+          cp "target/$TARGET/release/$file" "stage/native/${{ matrix.platform }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.platform }}
+          path: stage/native
+          if-no-files-found: error
+
+  jar:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x86_64
+          - os: ubuntu-24.04-arm
+            platform: linux-aarch64
+          - os: macos-15-intel
+            platform: macos-x86_64
+          - os: macos-15
+            platform: macos-aarch64
+          - os: windows-2025
+            platform: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Select Java 22 or later from the runner image
+        run: |
+          for v in 25 24 23 22; do
+            for a in X64 ARM64; do
+              var="JAVA_HOME_${v}_${a}"
+              if [ -n "${!var:-}" ]; then
+                echo "JAVA_HOME=${!var}" >> "$GITHUB_ENV"
+                echo "${!var}/bin" >> "$GITHUB_PATH"
+                exit 0
+              fi
+            done
+          done
+          echo "ERROR: the runner image has no Java 22 or later" >&2
+          exit 1
+      - name: Build the jar with the files of all platforms
+        run: |
+          java -version
+          out=target/java
+          rm -rf "$out"
+          mkdir -p "$out/classes" "$out/test" "$out/jarroot"
+          javac --release 22 -d "$out/classes" $(find java/src/main/java -name '*.java' | sort)
+          javac --release 22 -cp "$out/classes" -d "$out/test" $(find java/src/test/java -name '*.java' | sort)
+          cp -R "$out/classes/." "$out/jarroot/"
+          cp -R java/src/main/resources/native "$out/jarroot/native"
+          jar --create --file "$out/ricemath-algebras.jar" -C "$out/jarroot" .
+          jar --list --file "$out/ricemath-algebras.jar" | grep "^native/"
+      - name: Replay the fixtures from the jar on this platform
+        run: |
+          unset RICEMATH_ALGEBRAS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          sep=":"
+          if [[ "$RUNNER_OS" == Windows ]]; then sep=";"; fi
+          java --enable-native-access=ALL-UNNAMED -cp "target/java/ricemath-algebras.jar${sep}target/java/test" ReplayTest
+          java --enable-native-access=ALL-UNNAMED -cp "target/java/ricemath-algebras.jar${sep}target/java/test" PlatformTest
+      - name: Check pom.xml
+        run: python3 -I java/check_pom.py
+
+  publish:
+    needs: jar
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    permissions:
+      contents: read
+    env:
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+    steps:
+      - name: Stop with a clear message when a secret is not set
+        run: |
+          missing=0
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_PRIVATE_KEY MAVEN_GPG_PASSPHRASE; do
+            if [ -z "${!name}" ]; then
+              echo "ERROR: the secret $name is not set in the environment maven-central; nothing is published" >&2
+              missing=1
+            fi
+          done
+          exit "$missing"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag against the versions
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "${GITHUB_REF_NAME#v}" = "$version"
+          grep -q "<version>$version</version>" java/pom.xml
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Stop when this version is already on Maven Central
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/ricemath/ricemath-algebras/${VERSION}/ricemath-algebras-${VERSION}.pom")
+          if [ "$code" = 200 ]; then
+            echo "Version $VERSION is already on Maven Central; nothing to do."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.SKIP != '1'
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Sign and publish to Maven Central
+        if: env.SKIP != '1'
+        run: |
+          for v in 25 24 23 22; do
+            var="JAVA_HOME_${v}_X64"
+            if [ -n "${!var:-}" ]; then export JAVA_HOME="${!var}"; break; fi
+          done
+          export PATH="$JAVA_HOME/bin:$PATH"
+          echo "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
+          mkdir -p "$HOME/.m2"
+          printf '<settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>\n' > "$HOME/.m2/settings.xml"
+          mvn -B -f java/pom.xml -P release -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" deploy
