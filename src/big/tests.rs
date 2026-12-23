@@ -2,6 +2,8 @@
 
 use super::int::Int;
 use super::uint::Nat;
+use alloc::string::String;
+use alloc::vec::Vec;
 
 const FIXTURE: &str = include_str!("../../tests/fixtures/big.tsv");
 
