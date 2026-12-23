@@ -134,13 +134,18 @@ fn gemm(a: &[f64], n: usize, b: &[f64], m: usize, out: &mut [f64], add: bool, sc
 fn sandwich(j: &[f64], r: usize, c: usize, cin: &[f64], out: &mut [f64], add: bool) {
     let mut t = [0.0_f64; MAT];
     let mut jt = [0.0_f64; MAT];
-    for (jcol, col) in jt.chunks_mut(r).enumerate().take(c) {
+    let j = j.get(..r * c).unwrap_or(&[]);
+    let cin = cin.get(..c * c).unwrap_or(&[]);
+    let t = t.get_mut(..r * c).unwrap_or_default();
+    let jt = jt.get_mut(..r * c).unwrap_or_default();
+    let out = out.get_mut(..r * r).unwrap_or_default();
+    for (jcol, col) in jt.chunks_mut(r).enumerate() {
         for (v, row) in col.iter_mut().zip(j.chunks(c)) {
             *v = row.get(jcol).copied().unwrap_or(0.0);
         }
     }
-    gemm(j, c, cin, c, &mut t, false, 1.0);
-    gemm(&t, c, &jt, r, out, add, 1.0);
+    gemm(j, c, cin, c, t, false, 1.0);
+    gemm(t, c, jt, r, out, add, 1.0);
 }
 
 fn to_f64s<T: Float>(a: &[T], out: &mut [f64]) {
@@ -225,9 +230,9 @@ pub fn mul_u<T: Float>(
     cd::mul(sig, a, b, out)?;
     let mut m = [0.0_f64; MAT];
     let mut c = [0.0_f64; MAT];
-    matrix::right_mul_matrix(sig, &bv, &mut m)?;
+    matrix::right_mul_matrix(sig, bv.get(..n).unwrap_or_default(), &mut m)?;
     sandwich(&m, n, n, &ca, &mut c, false);
-    matrix::left_mul_matrix(sig, &av, &mut m)?;
+    matrix::left_mul_matrix(sig, av.get(..n).unwrap_or_default(), &mut m)?;
     sandwich(&m, n, n, &cb, &mut c, true);
     store_cov(&c, n, cov)
 }
@@ -272,7 +277,7 @@ pub fn inverse_u<T: Float>(
     load(sig, "a", a, ua, &mut av, &mut ca)?;
     division::inverse(sig, a, out)?;
     let mut j = [0.0_f64; MAT];
-    inverse_jacobian(sig, &av, &mut j)?;
+    inverse_jacobian(sig, av.get(..n).unwrap_or_default(), &mut j)?;
     let mut c = [0.0_f64; MAT];
     sandwich(&j, n, n, &ca, &mut c, false);
     store_cov(&c, n, cov)
@@ -300,7 +305,7 @@ fn quotient_u<T: Float>(
     }
     let mut inv = [0.0_f64; MAX_DIM];
     let inv = inv.get_mut(..n).ok_or_else(too_large)?;
-    division::inverse(sig, &bv, inv)?;
+    division::inverse(sig, bv.get(..n).unwrap_or_default(), inv)?;
     // right: a inv(b): d/da = R_inv, d/db = L_a J_inv.
     // left: inv(b) a: d/da = L_inv, d/db = R_a J_inv.
     let mut m = [0.0_f64; MAT];
@@ -312,11 +317,11 @@ fn quotient_u<T: Float>(
     }
     sandwich(&m, n, n, &ca, &mut c, false);
     let mut ji = [0.0_f64; MAT];
-    inverse_jacobian(sig, &bv, &mut ji)?;
+    inverse_jacobian(sig, bv.get(..n).unwrap_or_default(), &mut ji)?;
     if right {
-        matrix::left_mul_matrix(sig, &av, &mut m)?;
+        matrix::left_mul_matrix(sig, av.get(..n).unwrap_or_default(), &mut m)?;
     } else {
-        matrix::right_mul_matrix(sig, &av, &mut m)?;
+        matrix::right_mul_matrix(sig, av.get(..n).unwrap_or_default(), &mut m)?;
     }
     let mut jb = [0.0_f64; MAT];
     gemm(&m, n, &ji, n, &mut jb, false, 1.0);
@@ -414,7 +419,7 @@ fn elementary_u<T: Float>(
     load(sig, "a", a, ua, &mut av, &mut ca)?;
     value(sig, a, out)?;
     let mut j = [0.0_f64; MAT];
-    numeric_jacobian(sig, shadow, &av, &mut j)?;
+    numeric_jacobian(sig, shadow, av.get(..n).unwrap_or_default(), &mut j)?;
     let mut c = [0.0_f64; MAT];
     sandwich(&j, n, n, &ca, &mut c, false);
     store_cov(&c, n, cov)
