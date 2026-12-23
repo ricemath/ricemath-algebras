@@ -177,7 +177,7 @@ fn error_variants_display() {
     }
 }
 
-// Given the implemented API, when inventories are read, then all 58 functions are represented.
+// Given the implemented API, when inventories are read, then all 65 functions are represented.
 #[test]
 fn release_inventory_matches_public_functions() {
     let mut names = std::collections::BTreeSet::new();
@@ -209,7 +209,7 @@ fn release_inventory_matches_public_functions() {
             }
         }
     }
-    assert_eq!(names.len(), 58);
+    assert_eq!(names.len(), 65);
     let report = include_str!("../docs/validation-report.json");
     let reported: std::collections::BTreeSet<_> = report
         .lines()

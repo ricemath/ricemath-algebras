@@ -1,4 +1,4 @@
-//! Deterministic validation of all 58 public functions against the generated fixture rows.
+//! Deterministic validation of all 65 public functions against the generated fixture rows.
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -26,6 +26,54 @@ fn first<T: Copy>(args: &[Vec<T>], i: usize) -> Result<T, Error> {
     })
 }
 
+fn sedenion_call(name: &str, v: &[i64]) -> Result<Vec<i128>, Error> {
+    use ricemath_algebras::zero_divisors::{
+        ZeroDivisorTest, annihilator, annihilator_float, is_zero_divisor, is_zero_divisor_float,
+        left_determinant, zero_divisor_planes, zero_divisor_quartic,
+    };
+    let floats = || -> Result<Vec<f64>, Error> {
+        v.iter()
+            .map(|&x| {
+                i32::try_from(x)
+                    .map(f64::from)
+                    .map_err(|_| Error::InvalidInput {
+                        name: "fixture",
+                        reason: "float reference input exceeds i32",
+                    })
+            })
+            .collect()
+    };
+    Ok(match name {
+        "zero_divisor_quartic" => vec![i128::from(zero_divisor_quartic(v)?)],
+        "left_determinant" => vec![i128::from(left_determinant(v)?)],
+        "is_zero_divisor" => common::flag(is_zero_divisor(v)?),
+        "annihilator" => {
+            let mut out = [[0_i64; 16]; 16];
+            vec![i128::try_from(annihilator(v, &mut out)?).unwrap_or_default()]
+        }
+        "is_zero_divisor_float" => vec![match is_zero_divisor_float(&floats()?)? {
+            ZeroDivisorTest::Yes => 1,
+            ZeroDivisorTest::No => 0,
+            ZeroDivisorTest::Unknown => -1,
+        }],
+        "annihilator_float" => {
+            let mut out = [[0.0_f64; 16]; 16];
+            vec![i128::try_from(annihilator_float(&floats()?, &mut out)?).unwrap_or_default()]
+        }
+        "zero_divisor_planes" => zero_divisor_planes()
+            .into_iter()
+            .flatten()
+            .map(i128::from)
+            .collect(),
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "function",
+                reason: "unknown sedenion function",
+            });
+        }
+    })
+}
+
 fn exact_call(name: &str, s: &Signature, a: &[Vec<i64>]) -> Result<Vec<i128>, Error> {
     let x = arg(a, 0);
     let y = arg(a, 1);
@@ -38,6 +86,15 @@ fn exact_call(name: &str, s: &Signature, a: &[Vec<i64>]) -> Result<Vec<i128>, Er
                 _ => moufang_middle,
             };
             common::ternary(s, x, y, arg(a, 2), f)?
+        }
+        "zero_divisor_quartic"
+        | "left_determinant"
+        | "is_zero_divisor"
+        | "is_zero_divisor_float"
+        | "annihilator"
+        | "annihilator_float"
+        | "zero_divisor_planes" => {
+            return sedenion_call(name, x);
         }
         "is_zero_divisor_pair" => {
             return ricemath_algebras::matrix::is_zero_divisor_pair(s, x, y).map(common::flag);
@@ -415,6 +472,7 @@ fn run() -> io::Result<bool> {
     coefficient_report(&mut reports, &mut failures);
     for file in [
         "exact.tsv",
+        "sedenion.tsv",
         "../data/moufang.tsv",
         "../data/zero_divisors.tsv",
     ] {
@@ -422,8 +480,8 @@ fn run() -> io::Result<bool> {
     }
     float_reports::<f32>("f32", &mut reports, &mut failures)?;
     float_reports::<f64>("f64", &mut reports, &mut failures)?;
-    if reports.len() != 58 {
-        failures.push(format!("expected 58 functions, found {}", reports.len()));
+    if reports.len() != 65 {
+        failures.push(format!("expected 65 functions, found {}", reports.len()));
     }
     let mut out = io::BufWriter::new(io::stdout().lock());
     writeln!(out, "{{")?;

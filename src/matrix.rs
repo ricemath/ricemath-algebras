@@ -365,12 +365,12 @@ fn check16<S: ExactScalar>(v: &[S]) -> Result<(), Error> {
 }
 
 /// The quartic `D2 = N^2 - 4 (|a|^2 |b|^2 - (a.b)^2)` of a sedenion `v`.
-/// **Precision:** exact checked arithmetic. **Range:** an overflow gives `NoValue`.
+/// **Precision:** exact checked arithmetic. **Range:** an overflow gives [`Error::NoValue`].
 /// Citation: derived here and tested exactly; read: none; locator: missing.
 /// # Usage
 /// `v` has 16 coefficients. A nonzero `v` is a zero divisor exactly when the result is 0.
 /// # Errors
-/// `InvalidInput` `v` for a wrong length; `NoValue` for an overflow.
+/// [`Error::InvalidInput`] `v` for a wrong length; [`Error::NoValue`] for an overflow.
 /// # Examples
 /// ```
 /// use ricemath_algebras::zero_divisors::zero_divisor_quartic;
@@ -388,12 +388,12 @@ pub fn zero_divisor_quartic<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
 }
 
 /// The determinant of the left multiplication matrix, `N^4 D2^2`.
-/// **Precision:** exact checked arithmetic. **Range:** an overflow gives `NoValue`.
+/// **Precision:** exact checked arithmetic. **Range:** an overflow gives [`Error::NoValue`].
 /// Citation: derived here and tested exactly; read: none; locator: missing.
 /// # Usage
 /// Some lists give `N^4 D2`; that is wrong, the exact tests show the square.
 /// # Errors
-/// `InvalidInput` `v` for a wrong length; `NoValue` for an overflow.
+/// [`Error::InvalidInput`] `v` for a wrong length; [`Error::NoValue`] for an overflow.
 /// # Examples
 /// ```
 /// use ricemath_algebras::zero_divisors::left_determinant;
@@ -414,12 +414,12 @@ pub fn left_determinant<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
 }
 
 /// Tests exactly whether a sedenion is a nonzero zero divisor.
-/// **Precision:** exact for `i64`, `Ratio` and `Surd`. **Range:** an overflow gives `NoValue`.
+/// **Precision:** exact for `i64`, `Ratio` and `Surd`. **Range:** an overflow gives [`Error::NoValue`].
 /// Citation: derived here and tested exactly; read: none; locator: missing.
 /// # Usage
 /// The zero element is not a zero divisor.
 /// # Errors
-/// `InvalidInput` `v` for a wrong length; `NoValue` for an overflow.
+/// [`Error::InvalidInput`] `v` for a wrong length; [`Error::NoValue`] for an overflow.
 /// # Examples
 /// ```
 /// use ricemath_algebras::zero_divisors::is_zero_divisor;
@@ -440,12 +440,12 @@ pub fn is_zero_divisor<S: ExactScalar>(v: &[S]) -> Result<bool, Error> {
 }
 
 /// Three-way zero-divisor test for floats, from the interval of `D2`.
-/// **Precision:** guaranteed bounds. **Range:** nonfinite input is `InvalidInput`.
+/// **Precision:** guaranteed bounds. **Range:** nonfinite input is [`Error::InvalidInput`].
 /// Citation: derived here and tested exactly; read: none; locator: missing.
 /// # Usage
 /// `Yes` only when `D2` is exactly 0; `No` when its interval excludes 0; else `Unknown`.
 /// # Errors
-/// `InvalidInput` `v` for a wrong length or a nonfinite value; `NoValue` for an overflow.
+/// [`Error::InvalidInput`] `v` for a wrong length or a nonfinite value; [`Error::NoValue`] for an overflow.
 /// # Examples
 /// ```
 /// use ricemath_algebras::zero_divisors::{ZeroDivisorTest, is_zero_divisor_float};
@@ -549,14 +549,14 @@ fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize, 
 }
 
 /// A basis of all `w` with `v w = 0` (the right annihilator), exact.
-/// **Precision:** exact checked arithmetic. **Range:** an overflow gives `NoValue`.
+/// **Precision:** exact checked arithmetic. **Range:** an overflow gives [`Error::NoValue`].
 /// Citation: derived here and tested exactly; read: none; locator: missing.
 /// # Usage
 /// Writes the basis to `out` and returns its size: 4 for each nonzero zero divisor, 0 for other
 /// nonzero `v`, 16 for `v = 0`. The vectors are the kernel of `L_v`, scaled to avoid division.
 /// # Errors
-/// `InvalidInput` `v` for a wrong length; `InvalidInput` `out` when it is too short for the
-/// basis; `NoValue` for an overflow.
+/// [`Error::InvalidInput`] `v` for a wrong length; [`Error::InvalidInput`] `out` when it is too short for the
+/// basis; [`Error::NoValue`] for an overflow.
 /// # Examples
 /// ```
 /// use ricemath_algebras::zero_divisors::annihilator;
@@ -654,7 +654,7 @@ fn extend<T: Float>(
 /// Returns the size of the basis (4 for a zero divisor, 0 for other nonzero `v`) and writes the
 /// vectors to `out`.
 /// # Errors
-/// `InvalidInput` `v` for a wrong length or a nonfinite value; `InvalidInput` `out` when too short.
+/// [`Error::InvalidInput`] `v` for a wrong length or a nonfinite value; [`Error::InvalidInput`] `out` when too short.
 /// # Examples
 /// ```
 /// use ricemath_algebras::zero_divisors::annihilator_float;

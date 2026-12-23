@@ -164,8 +164,10 @@ assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
 
 ## Functions
 
-This crate has 58 public free functions. The first 36 are also at the crate root.
-For the others, use their module paths. The index below covers all 58.
+This crate has 65 public free functions. The first 36 are also at the crate root.
+For the others, use their module paths. The index below covers the original 58; the seven sedenion functions follow here.
+
+Use `ricemath_algebras::zero_divisors` for `zero_divisor_quartic`, `left_determinant`, `is_zero_divisor`, `is_zero_divisor_float`, `annihilator`, `annihilator_float` and `zero_divisor_planes`. These test standard sedenions, find a basis of elements whose product with the input is zero, and list the 42 coordinate planes. Exact functions accept integers, fractions and quadratic numbers; float tests give yes, no or unknown. The float basis is orthonormal.
 
 - `sig` selects the algebra. An element has `n = sig.dim()` coefficients in basis order. The real coefficient is first.
 - A function with an `out` argument writes the result there. It returns `Result<(), Error>`.
