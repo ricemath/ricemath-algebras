@@ -164,15 +164,24 @@ sub annihilator {
     return _write( _kernel( $m, $pivots, $scale, sub { $_[0]->numify } ), $out );
 }
 
-# The floating basis is the exact rational kernel of the doubles, rounded once per entry.
+# The floating basis is the exact kernel of the doubles: the inputs are scaled to integers,
+# each basis vector is divided by the gcd of its entries and rounded once per entry.
 sub annihilator_float {
     my ( $v, $out ) = @_;
     my $a = _floats($v);
     my ($d) = _quartic( $a, 0 );
     return 0 if !$d->is_zero;
-    my $m = _left_matrix($a);
+    my $lcm = Math::BigInt->new(1);
+    for my $x ( @{$a} ) { $lcm = $lcm->copy->blcm( $x->denominator ) }
+    my @ints = map { ( $_ * $lcm )->as_int } @{$a};
+    my $m = _left_matrix( \@ints );
     my ( $pivots, $scale ) = _reduce( $m, 0 );
-    return _write( _kernel( $m, $pivots, $scale, sub { big_ratio_to_f64( $_[0] ) } ), $out );
+    my $basis = _kernel( $m, $pivots, $scale, sub { $_[0] } );
+    for my $w ( @{$basis} ) {
+        my $g = Math::BigInt->bgcd( map { $_->copy->babs } @{$w} );
+        $_ = big_ratio_to_f64( Math::BigRat->new( $_ / $g ) ) for @{$w};
+    }
+    return _write( $basis, $out );
 }
 
 sub zero_divisor_planes {
