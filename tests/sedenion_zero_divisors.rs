@@ -278,43 +278,41 @@ fn planes_match_two_term_search() {
 
 #[test]
 fn oracle_rows() {
-    common::replay_exact("sedenion.tsv", "zero_divisor_quartic", |_, a| {
-        zero_divisor_quartic(&a[0]).map(|x| vec![i128::from(x)])
-    });
-    common::replay_exact("sedenion.tsv", "left_determinant", |_, a| {
-        left_determinant(&a[0]).map(|x| vec![i128::from(x)])
-    });
-    common::replay_exact("sedenion.tsv", "is_zero_divisor", |_, a| {
-        is_zero_divisor(&a[0]).map(|x| vec![i128::from(x)])
-    });
-    common::replay_exact("sedenion.tsv", "annihilator", |_, a| {
-        let mut out = [[0_i64; 16]; 16];
-        annihilator(&a[0], &mut out).map(|x| vec![i128::try_from(x).unwrap()])
-    });
-    common::replay_exact("sedenion.tsv", "is_zero_divisor_float", |_, a| {
-        let v: Vec<f64> = a[0]
+    let table = common::Table::read_file("sedenion.tsv");
+    for row in &table.rows {
+        let args = common::int_args(&row[table.col("args")]);
+        let v = args.first().map_or(&[][..], Vec::as_slice);
+        let floats: Vec<f64> = v
             .iter()
             .map(|&x| f64::from(i32::try_from(x).unwrap()))
             .collect();
-        is_zero_divisor_float(&v).map(|x| match x {
-            ZeroDivisorTest::Yes => vec![1],
-            ZeroDivisorTest::No => vec![0],
-            ZeroDivisorTest::Unknown => vec![-1],
-        })
-    });
-    common::replay_exact("sedenion.tsv", "annihilator_float", |_, a| {
-        let v: Vec<f64> = a[0]
-            .iter()
-            .map(|&x| f64::from(i32::try_from(x).unwrap()))
-            .collect();
-        let mut out = [[0.0_f64; 16]; 16];
-        annihilator_float(&v, &mut out).map(|x| vec![i128::try_from(x).unwrap()])
-    });
-    common::replay_exact("sedenion.tsv", "zero_divisor_planes", |_, _| {
-        Ok(zero_divisor_planes()
-            .into_iter()
-            .flatten()
-            .map(i128::from)
-            .collect())
-    });
+        let result = match row[table.col("function")].as_str() {
+            "zero_divisor_quartic" => vec![i128::from(zero_divisor_quartic(v).unwrap())],
+            "left_determinant" => vec![i128::from(left_determinant(v).unwrap())],
+            "is_zero_divisor" => common::flag(is_zero_divisor(v).unwrap()),
+            "annihilator" => {
+                let mut out = [[0_i64; 16]; 16];
+                vec![i128::try_from(annihilator(v, &mut out).unwrap()).unwrap()]
+            }
+            "is_zero_divisor_float" => vec![match is_zero_divisor_float(&floats).unwrap() {
+                ZeroDivisorTest::Yes => 1,
+                ZeroDivisorTest::No => 0,
+                ZeroDivisorTest::Unknown => -1,
+            }],
+            "annihilator_float" => {
+                let mut out = [[0.0_f64; 16]; 16];
+                vec![i128::try_from(annihilator_float(&floats, &mut out).unwrap()).unwrap()]
+            }
+            "zero_divisor_planes" => zero_divisor_planes()
+                .into_iter()
+                .flatten()
+                .map(i128::from)
+                .collect(),
+            name => panic!("unknown fixture function {name}"),
+        };
+        for column in ["o", "x"] {
+            assert_eq!(result, common::exact(&row[table.col(column)]), "{row:?}");
+        }
+    }
+    assert_eq!(table.rows.len(), 637);
 }
