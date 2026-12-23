@@ -9,6 +9,7 @@ import hashlib
 import platform
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -16,10 +17,12 @@ import scipy
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[2]
+# mpmath exports context-bound numeric factories rather than static types.
+MPNumber = Any
 ORDERS = ("xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz")
 
 
-def hamilton(a: list[mp.mpf], b: list[mp.mpf]) -> list[mp.mpf]:
+def hamilton(a: list[MPNumber], b: list[MPNumber]) -> list[MPNumber]:
     """Compute the quaternion product from its scalar and cross-product definition."""
     scalar = a[0] * b[0] - sum(a[i] * b[i] for i in range(1, 4))
     vector = [a[0] * b[i] + b[0] * a[i] for i in range(1, 4)]
@@ -27,13 +30,13 @@ def hamilton(a: list[mp.mpf], b: list[mp.mpf]) -> list[mp.mpf]:
     return [scalar] + [x + y for x, y in zip(vector, cross, strict=True)]
 
 
-def normalized(a: list[mp.mpf]) -> list[mp.mpf]:
+def normalized(a: list[MPNumber]) -> list[MPNumber]:
     """Normalize a Euclidean vector in high precision."""
     length = mp.sqrt(sum(x * x for x in a))
     return [x / length for x in a]
 
 
-def rodrigues(q: list[mp.mpf]) -> mp.matrix:
+def rodrigues(q: list[MPNumber]):
     """Build R from axis-angle Rodrigues, independently of quaternion matrix entries."""
     q = normalized(q)
     s = mp.sqrt(sum(x * x for x in q[1:]))
@@ -45,17 +48,17 @@ def rodrigues(q: list[mp.mpf]) -> mp.matrix:
     return mp.eye(3) + mp.sin(angle) * skew + (1 - mp.cos(angle)) * skew * skew
 
 
-def flatten(a: mp.matrix) -> list[mp.mpf]:
+def flatten(a) -> list[MPNumber]:
     """Flatten an mpmath matrix row-major."""
     return [a[i, j] for i in range(a.rows) for j in range(a.cols)]
 
 
 DType = type[np.float64] | type[np.float32]
-Typed = Callable[[Sequence[float | mp.mpf]], list[mp.mpf]]
-Emit = Callable[[str, list[list[mp.mpf]], Iterable[mp.mpf | float], Iterable[mp.mpf | float]], None]
+Typed = Callable[[Sequence[float | MPNumber]], list[MPNumber]]
+Emit = Callable[[str, list[list[MPNumber]], Iterable[MPNumber | float], Iterable[MPNumber | float]], None]
 
 
-def encode(values: Iterable[mp.mpf | float]) -> str:
+def encode(values: Iterable[MPNumber | float]) -> str:
     """Encode reference values as round-trip binary64 decimals."""
     return ";".join(repr(float(v)) for v in values)
 
@@ -64,14 +67,14 @@ def build_rows(dtype: DType) -> list[list[str]]:
     """Build typed reference rows without any Rust code."""
     rows = []
 
-    def typed(values: Sequence[float | mp.mpf]) -> list[mp.mpf]:
+    def typed(values: Sequence[float | MPNumber]) -> list[MPNumber]:
         return [mp.mpf(float(dtype(v))) for v in values]
 
     def emit(
         fn: str,
-        inputs: list[list[mp.mpf]],
-        oracle: Iterable[mp.mpf | float],
-        external: Iterable[mp.mpf | float],
+        inputs: list[list[MPNumber]],
+        oracle: Iterable[MPNumber | float],
+        external: Iterable[MPNumber | float],
     ) -> None:
         o, x = list(oracle), list(external)
         assert len(o) == len(x)
@@ -88,7 +91,6 @@ def build_rows(dtype: DType) -> list[list[str]]:
         )
 
     q = typed([2, -3, 1, 4])
-    typed([1, 2, -4, 3])
     v = typed([1.25, -0.5, 2])
     unit_q = normalized(q)
     rotation = Rotation.from_quat([float(x) for x in unit_q[1:] + unit_q[:1]])
@@ -104,8 +106,8 @@ def build_rows(dtype: DType) -> list[list[str]]:
             result = hamilton(part, result)
         external = Rotation.from_euler(order, [float(x) for x in angles]).as_quat()
         emit("from_euler_" + order, [angles], result, list(external[3:]) + list(external[:3]))
-    for raw_axis in [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 2, -3]]:
-        for raw_angle in [0, 1e-12, 0.6, float(mp.pi)]:
+    for raw_axis in ([1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 2, -3]):
+        for raw_angle in (0, 1e-12, 0.6, float(mp.pi)):
             axis = typed(raw_axis)
             angle = typed([raw_angle])[0]
             vector = [angle * x for x in normalized(axis)]
@@ -156,10 +158,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 90
     outputs = []
-    for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        rows = build_rows(dtype)
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+        with mp.workdps(90):
+            rows = build_rows(dtype)
         path = ROOT / "tests" / "fixtures" / f"rotation{suffix}.tsv"
         header = [
             "# generator: tools/oracle/gen_rotation.py version 1",
