@@ -15,8 +15,9 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 ricemath-algebras = { path = "..", default-features = false }
 
 [features]
-default = ["std"]
+default = ["std", "exact"]
 std = ["ricemath-algebras/std"]
+exact = ["ricemath-algebras/exact"]
 
 [lints]
 workspace = true
