@@ -4,7 +4,7 @@
 //! Status: implemented. Row `ALGEBRAS-HYPER-BIG-FRACTIONS`; tests in `tests/big.rs`, specification
 //! in `spec/big.yaml`. The module allocates nothing: working arrays are `[S; MAX_DIM]` built with
 //! `core::array::from_fn`, so it is part of the default build. [`crate::Scalar`] is unchanged
-//! (it needs `Copy`); [`crate::BigRatio`] (feature `exact`) implements this trait.
+//! (it needs `Copy`); `BigRatio` (feature `exact`) implements this trait.
 
 use crate::error::{check_out, fit, invalid, no_value, overflow};
 use crate::{Error, MAX_DIM, Ratio, Scalar, Signature, Surd};
