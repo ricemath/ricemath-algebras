@@ -266,3 +266,27 @@ null basis: 7 -1
 exp: 1 0
 error: code=257 kind=1 name=invalid_input position=0 field=x reason=must contain exactly two coefficients
 ```
+
+## Exact values, bounds, uncertainty and rotations
+
+Exact values use `fractions.Fraction`. Intervals are `(low, high)` float pairs. A rotation is a unit
+quaternion `(w, x, y, z)`. The optional argument `std_dev` replaces the ending `_u` of the Rust names:
+with it a function returns `(result, covariance)`; without it, only the result.
+
+| Function | Inputs | Result |
+| --- | --- | --- |
+| `ratio_new(n, d)`, `ratio_inverse(x)` | integers or `Fraction` | `Fraction` |
+| `exact_mul(sig, a, b)`, `exact_conj(sig, a)`, `exact_norm(sig, a)` | `Fraction` lists | `Fraction` list or `Fraction` |
+| `big_ratio_normalize(x)`, `big_ratio_quotient(x, y)` | decimal text | `Fraction` |
+| `interval_mul(sig, a, b)`, `interval_inverse(sig, a)`, `interval_norm(sig, a)` | `(low, high)` lists | bound over all bracketings |
+| `quaternion_mul`, `octonion_mul`, `split_octonion_mul` | float tuples | float tuple |
+| `rotate(q, v, std_dev=None)`, `compose(a, b, std_dev=None)`, `inverse_rotation(q, std_dev=None)` | quaternion, 3-vector; covariances in the squared unit of the input | result, or result and covariance |
+| `rotation_to_matrix(q)`, `from_axis_angle(axis, angle)`, `angle_between(a, b)`, `slerp(a, b, t)` | angle in radians | tuple or float |
+| `mul_std_dev(sig, a, b, std_dev)` | element lists with covariances | product and covariance |
+| `octonion_table_product(table, i, j)` | table number, basis indexes | `(sign, index)` |
+
+Examples: an exact inverse with `ratio_inverse(Fraction(3, 7))` gives `Fraction(7, 3)`; a bound over
+all bracketings with `interval_mul`; a rotation with uncertainty with
+`rotate(q, v, std_dev=(cov_q, cov_v))`.
+
+Not yet in Python: `Surd` square roots, expressions and sedenion zero-divisor functions.

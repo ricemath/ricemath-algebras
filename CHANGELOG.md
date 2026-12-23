@@ -5,6 +5,9 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Python: exact fractions, big fractions, interval bounds, fast products, rotations with `std_dev`
+  and octonion tables (`docs/python.md`). Not yet: Python `Surd`, expressions, zero divisors; all of JavaScript.
+
 - C library: exact fractions, big fractions in decimal text, interval bounds and the fast
   quaternion and octonion products (header `ricemath_algebras_exact.h`, page `docs/c-api-exact.md`).
   Not yet in C: `Surd`, expressions, `_u` functions, octonion tables, zero divisors, rotations.
