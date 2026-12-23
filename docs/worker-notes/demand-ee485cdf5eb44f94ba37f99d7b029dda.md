@@ -11,3 +11,4 @@ Full gate is still running. Focused expression tests and package regressions pas
 The complete gate has not returned yet; retaining the current narrow fixes while its remaining checks finish.
 The offline gate remains active; waiting for its final output before handing in.
 The offline gate remains active; waiting for its final output before handing in.
+The gate passed all Rust tests, 97 doctests, exact/no_std checks and embedded builds, then Staticcheck failed writing its default read-only cache. Rerunning with XDG_CACHE_HOME under target/ so the tool can use writable scratch space; no gate checks are changed.
