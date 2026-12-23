@@ -75,7 +75,7 @@ func bWithSign(b *big.Rat, negative bool) *big.Rat {
 	return b
 }
 
-// ExactMul returns r*o, cancelling common factors before checking the result.
+// ExactMul returns r*o, canceling common factors before checking the result.
 func (r Ratio) ExactMul(o Ratio) (Ratio, error) {
 	return bounded(new(big.Rat).Mul(rational(r.value), rational(o.value)))
 }
@@ -262,7 +262,7 @@ func InverseExact[T ExactScalar[T]](sig *Signature, a, out []T) error {
 		return err
 	}
 	result := make([]T, sig.Dim())
-	if err := ConjExact(sig, a, result); err != nil {
+	if err = ConjExact(sig, a, result); err != nil {
 		return err
 	}
 	for i, x := range result {
@@ -321,7 +321,7 @@ func AssociatorExact[T ExactScalar[T]](sig *Signature, a, b, c, out []T) error {
 }
 
 func decimalInteger(s string, signed bool) bool {
-	if signed && len(s) > 0 && s[0] == '-' {
+	if signed && s != "" && s[0] == '-' {
 		s = s[1:]
 	}
 	if s == "" {

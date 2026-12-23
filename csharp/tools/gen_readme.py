@@ -23,6 +23,7 @@ def signatures() -> dict[str, str]:
 
 
 def main() -> None:
+    """Build the C# README sections from the Java README and the C# signatures."""
     sigs = signatures()
     java = (ROOT / "java/README.md").read_text()
     parts = re.split(r"^### ", java, flags=re.MULTILINE)
@@ -41,7 +42,8 @@ def main() -> None:
         if key == "version":
             body = re.sub(
                 r"^\*\*In plain words:\*\*.*$",
-                "**In plain words:** Tells you the version of the C library that the assembly uses.",
+                "**In plain words:** Tells you the version of the C library "
+                "that the assembly uses.",
                 body,
                 flags=re.MULTILINE,
             )
