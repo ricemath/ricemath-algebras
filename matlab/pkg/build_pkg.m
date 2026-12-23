@@ -20,6 +20,11 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'src', '*.m'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), fullfile(inst, '+ricemath'));
     copyfile(mex_file, inst);
+    exact_mex = fullfile(fileparts(mex_file), 'ricemath_algebras_exact_mex.mex');
+    if exist(exact_mex, 'file')
+        copyfile(exact_mex, inst);
+        copyfile(fullfile(root, 'matlab', 'src', '+ricemath'), fullfile(inst, '+ricemath'));
+    end
     copyfile(fullfile(here, 'DESCRIPTION'), stage);
     copyfile(fullfile(root, 'LICENSE-MIT'), stage);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(stage, 'COPYING'));
