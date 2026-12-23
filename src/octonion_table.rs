@@ -130,7 +130,10 @@ impl OctonionTable {
             for (p, q, r) in [(a, b, c), (b, c, a), (c, a, b)] {
                 let ok = (1..8).contains(&p) && (1..8).contains(&q) && (1..8).contains(&r);
                 if !ok || p == q || q == r || p == r {
-                    return Err(invalid("triples", "each triple needs 3 distinct units 1 to 7"));
+                    return Err(invalid(
+                        "triples",
+                        "each triple needs 3 distinct units 1 to 7",
+                    ));
                 }
                 for (u, v, s) in [(p, q, 1_i8), (q, p, -1_i8)] {
                     match cell(&mut g, usize::from(u), usize::from(v)) {
@@ -225,7 +228,10 @@ impl OctonionTable {
                 }
             }
         }
-        Err(invalid("triples", "no isomorphism to the crate table found"))
+        Err(invalid(
+            "triples",
+            "no isomorphism to the crate table found",
+        ))
     }
 
     /// Converts the element `x` (8 coefficients on the units of this table) to the convention of
