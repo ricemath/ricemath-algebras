@@ -25,6 +25,11 @@ use Math::RiceMath::Algebras::SplitComplex qw(split_polar split_from_polar to_nu
     from_null_basis split_sqrt split_sin split_cos);
 use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_to_matrix
     split_quaternion_from_matrix split_quaternion_kind);
+use Math::RiceMath::Algebras::Exact qw(surd ratio mul_exact conj_exact norm_exact inverse_exact
+    div_right_exact div_left_exact associator_exact);
+use Math::RiceMath::Algebras::Big qw(big_ratio big_ratio_from_f64 big_ratio_to_f64);
+use Math::RiceMath::Algebras::Sedenion qw(zero_divisor_quartic left_determinant is_zero_divisor
+    is_zero_divisor_float annihilator annihilator_float zero_divisor_planes);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = 'v0.1.2';
@@ -35,7 +40,10 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     two_term_zero_divisors is_zero_divisor_pair is_commutative is_associative is_alternative
     is_flexible is_composition split_polar split_from_polar to_null_basis from_null_basis
     split_sqrt split_sin split_cos split_quaternion_to_matrix split_quaternion_from_matrix
-    split_quaternion_kind);
+    split_quaternion_kind surd ratio mul_exact conj_exact norm_exact inverse_exact div_right_exact
+    div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64
+    zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float annihilator
+    annihilator_float zero_divisor_planes);
 
 1;
 
