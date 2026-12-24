@@ -164,6 +164,17 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"two_term_zero_divisor_planes": "zero_divisors",
 		"annihilator_angles":           "zero_divisors",
 		"zero_divisor_from_octonions":  "zero_divisors",
+		"derivation_matrix": "octonion_symmetry",
+		"is_derivation": "octonion_symmetry",
+		"derivation_defect": "octonion_symmetry",
+		"is_automorphism": "octonion_symmetry",
+		"automorphism_defect": "octonion_symmetry",
+		"derivation_basis": "octonion_symmetry",
+		"automorphism_from_triple": "octonion_symmetry",
+		"automorphism_from_triple_float": "octonion_symmetry",
+		"exp_derivation": "octonion_symmetry",
+		"triality_matrices": "octonion_symmetry",
+		"triality_identity_holds": "octonion_symmetry",
 	}
 	doc := string(repoFile(t, "docs/go.md"))
 	for name, module := range pendingGo {
