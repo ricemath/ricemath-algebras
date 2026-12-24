@@ -4,11 +4,32 @@
 
 ## In plain words
 
-This library does arithmetic with numbers that have more than one part, such as [complex numbers](https://en.wikipedia.org/wiki/Complex_number) (2 parts) and [quaternions](https://en.wikipedia.org/wiki/Quaternion) (4 parts). You use them to describe turns in space, speeds near the speed of light, and exact slopes of formulas.
+This library does exact and error-tracked arithmetic with quaternions, octonions, sedenions and other numbers that have more than one part.
 
-The words in this page: an <abbr title="a number of an algebra, stored as a list of parts">element</abbr> is stored as a list of numbers. The <abbr title="a short list of -1, 0 and 1 that picks the algebra">signature</abbr> picks the algebra. Each <abbr title="one step that makes an algebra twice as big">doubling</abbr> gives twice as many parts. See "Words to know" below.
+**What makes it special (new in release 0.2.0):**
+
+- **It carries uncertainty.** Give each part a standard deviation, or give a full covariance matrix. Products, quotients, norms, `exp`, `ln` and whole formulas give back the uncertainty of the result (`mul_u`, `norm_u`, `inverse_u`, `evaluate_u`).
+- **It keeps exact values exact.** Use fractions of any size, or numbers `a + b*sqrt(d)`. There is no rounding in a product, a norm or an inverse (`Ratio`, `BigRatio`, `Surd`).
+- **It gives guaranteed bounds.** An interval holds the true result, with every rounding error included (`Interval`).
+- **It keeps your brackets.** From the octonions on, `(ab)c` and `a(bc)` can differ. A formula is worked out exactly as you bracket it (`evaluate`).
+- Rust has all of this. The page of each language says which parts it has.
+
+**The numbers it works with:**
+
+- [Complex numbers](https://en.wikipedia.org/wiki/Complex_number): 2 parts.
+- [Quaternions](https://en.wikipedia.org/wiki/Quaternion): 4 parts.
+- [Octonions](https://en.wikipedia.org/wiki/Octonion): 8 parts.
+- [Sedenions](https://en.wikipedia.org/wiki/Sedenion): 16 parts. The same rule goes on to 32 and 64 parts.
+- [Split-complex numbers](https://en.wikipedia.org/wiki/Split-complex_number), [split quaternions](https://en.wikipedia.org/wiki/Split-quaternion) and [dual numbers](https://en.wikipedia.org/wiki/Dual_number).
+
+**Three words to know first** (more in [Words to know](#words-to-know)):
+
+- An <abbr title="a number of an algebra, stored as a list of parts">element</abbr> is one number, stored as a list of its parts.
+- The <abbr title="a short list of -1, 0 and 1 that picks the algebra">signature</abbr> picks the algebra, for example `Signature::OCTONION`.
+- Each <abbr title="one step that makes an algebra twice as big">doubling</abbr> gives twice as many parts.
 
 **What you can do with it:**
+
 - Multiply two turns of 3D space and get one turn that does both: [mul](#mul) with the quaternion algebra.
 - Undo a product, or divide: [inverse](#inverse), [div_right](#div_right) and [div_left](#div_left).
 - Measure the size of an element and find its partner: [norm](#norm) and [conj](#conj).
@@ -16,15 +37,18 @@ The words in this page: an <abbr title="a number of an algebra, stored as a list
 - Take the exponential, logarithm or a real power of an element, for example half a turn: [exp](#exp), [ln](#ln) and [powf](#powf).
 - Read a boost in space-time as a radius and a rapidity: [split_polar](#split_polar) and [split_from_polar](#split_from_polar).
 - Get the exact slope of a formula with the value in one call: [dual_sin](#dual_sin), [dual_sqrt](#dual_sqrt) and [dual_powf](#dual_powf).
+- Multiply and divide octonions and sedenions, and find where two sedenions that are not zero give the product zero: [mul](#mul), [inverse](#inverse) and `is_zero_divisor`.
 - Turn a product into a matrix: [left_mul_matrix](#left_mul_matrix) and [right_mul_matrix](#right_mul_matrix).
 
 **Who uses it:**
+
 - A game or graphics programmer turns a 3D model with [quaternions](https://en.wikipedia.org/wiki/Quaternion). This avoids the flips that angles can cause ([gimbal lock](https://en.wikipedia.org/wiki/Gimbal_lock)).
 - A physicist adds speeds that are near the speed of light with [split-complex numbers](https://en.wikipedia.org/wiki/Split-complex_number) and their [rapidity](https://en.wikipedia.org/wiki/Rapidity).
 - A scientist or engineer gets the exact derivative of a formula with [dual numbers](https://en.wikipedia.org/wiki/Dual_number) and does not need a finite-difference step ([automatic differentiation](https://en.wikipedia.org/wiki/Automatic_differentiation)).
 - A student or mathematician tests the rules of the [octonions](https://en.wikipedia.org/wiki/Octonion) and [sedenions](https://en.wikipedia.org/wiki/Sedenion), where the rules of school arithmetic fail one by one.
 
 **Main topics:**
+
 - [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction): one doubling rule builds each algebra from the one before. Every algebra of this library comes from it.
 - [complex numbers](https://en.wikipedia.org/wiki/Complex_number): 2 parts. They describe turns in a plane.
 - [quaternions](https://en.wikipedia.org/wiki/Quaternion): 4 parts. They describe turns in 3D space ([quaternions and spatial rotation](https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation)).
@@ -44,6 +68,34 @@ let mut ab = [0_i64; 4];
 cd::mul(&q, &a, &b, &mut ab).unwrap();
 assert_eq!(ab, [-60, 12, 30, 24]);
 assert_eq!(cd::norm(&q, &a), Ok(30));
+```
+
+**The same product with an uncertainty.** Each part of the two octonions has a standard deviation of 0.01:
+
+```rust
+use ricemath_algebras::Signature;
+use ricemath_algebras::uncertainty::{Uncertainty, mul_u, std_devs};
+let o = Signature::OCTONION;
+let a = [1.0_f64, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+let b = [3.0_f64, 0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0];
+let s = [0.01_f64; 8];
+let (mut ab, mut cov, mut sd) = ([0.0_f64; 8], [0.0_f64; 64], [0.0_f64; 8]);
+mul_u(&o, &a, &Uncertainty::StdDev(&s), &b, &Uncertainty::StdDev(&s), &mut ab, &mut cov).unwrap();
+std_devs(&cov, 8, &mut sd).unwrap();
+assert_eq!(ab, [3.0, 6.0, 0.0, 0.0, 4.0, 8.0, 0.0, 0.0]);
+assert!((sd[0] - 0.0548).abs() < 0.0001);
+```
+
+**The same idea with exact fractions.** One third stays one third:
+
+```rust
+use ricemath_algebras::{Ratio, Signature, mul};
+let z = Ratio::new(0, 1).unwrap();
+let third = Ratio::new(1, 3).unwrap();
+let a = [third, third, z, z];
+let mut out = [z; 4];
+mul(&Signature::QUATERNION, &a, &a, &mut out).unwrap();
+assert_eq!(out, [z, Ratio::new(2, 9).unwrap(), z, z]);
 ```
 
 ![Five boxes in a row, from the real numbers with 1 part to the sedenions with 16 parts. Each step is one doubling. Under each box are the rules of arithmetic that still hold.](../images/doubling-ladder.svg)
