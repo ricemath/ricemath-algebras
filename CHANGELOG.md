@@ -5,7 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
-- C: new functions for integral quaternions and octonions (products, norms, counts, units, nearest element, division with remainder), zero divisors to dimension 64 (exact and float tests, annihilators, two-term planes, annihilator angles) and octonion symmetries (derivations, automorphisms, triality, exponential of a derivation). They are in `ricemath_algebras_exact.h` and on the C page. The other languages do not have them yet.
+- C: new functions for integral quaternions and octonions (products, norms, counts, units, nearest element, division with remainder), zero divisors to dimension 64 (exact and float tests, annihilators, two-term planes, annihilator angles) and octonion symmetries (derivations, automorphisms, triality, exponential of a derivation). They are in the new header `ricemath_algebras_octonion.h` and on the C page. The other languages do not have them yet.
 
 - New module `octonion_symmetry` (Rust): derivations of two octonions, tests for derivations and automorphisms, a basis of the 14 derivations, automorphisms from a basic triple, the exponential of a derivation (with its measured defect) and the three triality maps of a unit octonion.
 
