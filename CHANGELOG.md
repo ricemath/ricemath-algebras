@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- New functions in `zero_divisors` (Rust): `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count` and `two_term_zero_divisor_planes` find zero divisors in every dimension up to 64. Two-term counts: 84 elements in dimension 16, 588 in dimension 32, 3036 in dimension 64.
+
 - New module `integral` (Rust): Hurwitz integral quaternions and the seven integral octonion orders (doubled coordinates), with nearest element, division with remainder, unit lists and norm counts.
 
 - Excel (XLL): rotations, interval bounds and exact fractions as text (ROTATE, ROTATION_TO_MATRIX, FROM_AXIS_ANGLE,
