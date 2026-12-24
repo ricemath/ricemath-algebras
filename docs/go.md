@@ -230,3 +230,7 @@ The module `integral` (integral quaternions and octonions) is not ported yet. De
 ## Deferred: zero_divisors (any dimension)
 
 The module `zero_divisors` has new functions for every signature that are not ported yet. Deferred names: `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count`, `two_term_zero_divisor_planes`, `annihilator_angles`, `zero_divisor_from_octonions`.
+
+## Deferred: octonion_symmetry
+
+The module `octonion_symmetry` (derivations, automorphisms and triality maps of the octonions) is not ported yet. Deferred names: `derivation_matrix`, `is_derivation`, `derivation_defect`, `is_automorphism`, `automorphism_defect`, `derivation_basis`, `automorphism_from_triple`, `automorphism_from_triple_float`, `exp_derivation`, `triality_matrices`, `triality_identity_holds`.

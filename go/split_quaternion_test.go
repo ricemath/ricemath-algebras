@@ -76,7 +76,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"cd", "division", "dual", "exp_log", "matrix", "properties", "split_complex", "split_quaternion", "exact", "exact_scalar", "big/mod", "big/ratio", "expression", "interval", "uncertainty", "zero_divisors", "rotation", "fast", "octonion_table", "integral"} {
+	for _, module := range []string{"cd", "division", "dual", "exp_log", "matrix", "properties", "split_complex", "split_quaternion", "exact", "exact_scalar", "big/mod", "big/ratio", "expression", "interval", "uncertainty", "zero_divisors", "rotation", "fast", "octonion_table", "integral", "octonion_symmetry"} {
 		source := strings.SplitN(string(repoFile(t, "src/"+module+".rs")), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true
@@ -90,10 +90,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 }
 
-func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
-	t.Helper()
-	// Whole modules deferred under the packet size limit; each name has a documented reason.
-	pendingGo := map[string]string{
+// pendingGoNames lists whole modules deferred under the packet size limit; each name has a documented reason.
+func pendingGoNames() map[string]string {
+	return map[string]string{
 		"check_expression":             "expression",
 		"evaluate":                     "expression",
 		"left_bracketing":              "expression",
@@ -165,8 +164,26 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"annihilator_angles":           "zero_divisors",
 		"zero_divisor_from_octonions":  "zero_divisors",
 	}
+}
+
+// pendingSymmetryNames lists the functions of the octonion_symmetry module, not yet ported.
+func pendingSymmetryNames() []string {
+	return []string{
+		"derivation_matrix", "is_derivation", "derivation_defect", "is_automorphism",
+		"automorphism_defect", "derivation_basis", "automorphism_from_triple",
+		"automorphism_from_triple_float", "exp_derivation", "triality_matrices",
+		"triality_identity_holds",
+	}
+}
+
+func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
+	t.Helper()
 	doc := string(repoFile(t, "docs/go.md"))
-	for name, module := range pendingGo {
+	pending := pendingGoNames()
+	for _, name := range pendingSymmetryNames() {
+		pending[name] = "octonion_symmetry"
+	}
+	for name, module := range pending {
 		scalarRequire(t, found[name], name)
 		_, ported := ports[name]
 		scalarRequire(t, !ported && strings.Contains(doc, "`"+name+"`") && strings.Contains(doc, "`"+module+"`"), name+" needs a documented deferral")

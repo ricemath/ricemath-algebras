@@ -64,6 +64,7 @@ pub mod fast;
 pub mod integral;
 pub mod interval;
 pub mod matrix;
+pub mod octonion_symmetry;
 pub mod octonion_table;
 pub mod properties;
 /// Active quaternion rotations and small-angle covariance propagation.
