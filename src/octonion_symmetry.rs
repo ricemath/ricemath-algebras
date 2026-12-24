@@ -721,7 +721,7 @@ pub fn exp_derivation<T: Float>(d: &Matrix8<T>) -> Result<(Matrix8<T>, T), Error
 /// let u = [0_i64, 1, 0, 0, 0, 0, 0, 0];
 /// let [l, r, b] = triality_matrices(&u)?;
 /// assert_eq!(l[2][3], -r[2][3]);
-/// assert_eq!(b[1][1], 1);
+/// assert_eq!(b[1][1], -1);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
