@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- New module `octonion_symmetry` (Rust): derivations of two octonions, tests for derivations and automorphisms, a basis of the 14 derivations, automorphisms from a basic triple, the exponential of a derivation (with its measured defect) and the three triality maps of a unit octonion.
+
 - New functions in `zero_divisors` (Rust): `annihilator_angles` gives the four principal angles between the annihilators of two sedenion zero divisors (f32 and f64; error below 64 eps against a 50-digit oracle on 1000 seeded pairs). `zero_divisor_from_octonions` makes a zero divisor from two orthonormal imaginary octonions. Observed on those pairs: the four angles come in two equal pairs (largest difference 4.4e-16 in f64).
 
 - New functions in `zero_divisors` (Rust): `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count` and `two_term_zero_divisor_planes` find zero divisors in every dimension up to 64. Two-term counts: 84 elements in dimension 16, 588 in dimension 32, 3036 in dimension 64.

@@ -78,7 +78,10 @@ fn derivation_rule_holds_exactly_for_pairs() {
         row[i] = 1;
     }
     assert!(!is_derivation(&id).unwrap());
-    assert_eq!(derivation_matrix(&e::<i64>(0), &e::<i64>(3)).unwrap(), [[0; 8]; 8]);
+    assert_eq!(
+        derivation_matrix(&e::<i64>(0), &e::<i64>(3)).unwrap(),
+        [[0; 8]; 8]
+    );
 }
 
 #[test]
@@ -151,7 +154,11 @@ fn automorphism_from_triples() {
     // u3 = u1 u2 is not a basic triple; neither a real part, nor a bad norm
     let (u1, u2) = (e::<i64>(1), e::<i64>(2));
     let u12 = prod(&u1, &u2);
-    for bad in [[u1, u2, u12], [e(0), u2, e(4)], [[0, 2, 0, 0, 0, 0, 0, 0], u2, e(4)]] {
+    for bad in [
+        [u1, u2, u12],
+        [e(0), u2, e(4)],
+        [[0, 2, 0, 0, 0, 0, 0, 0], u2, e(4)],
+    ] {
         assert!(matches!(
             automorphism_from_triple(&bad),
             Err(Error::InvalidInput { name: "u", .. })

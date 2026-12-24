@@ -66,10 +66,7 @@ const BASIS_PAIRS: [(usize, usize); 14] = [
 ];
 
 fn at<S: Scalar>(m: &Matrix8<S>, i: usize, j: usize) -> S {
-    m.get(i)
-        .and_then(|r| r.get(j))
-        .copied()
-        .unwrap_or(S::ZERO)
+    m.get(i).and_then(|r| r.get(j)).copied().unwrap_or(S::ZERO)
 }
 
 fn unit<S: Scalar>(k: usize) -> [S; 8] {
@@ -159,7 +156,9 @@ fn matmul<S: Scalar>(a: &Matrix8<S>, b: &Matrix8<S>) -> Result<Matrix8<S>, Error
 ///
 /// The related functions are listed under See also. Method background: [G2](https://en.wikipedia.org/wiki/G2_%28mathematics%29).
 pub fn derivation_matrix<S: Scalar>(a: &[S; 8], b: &[S; 8]) -> Result<Matrix8<S>, Error> {
-    let three = fit(S::ONE.checked_add(S::ONE).and_then(|t| t.checked_add(S::ONE)))?;
+    let three = fit(S::ONE
+        .checked_add(S::ONE)
+        .and_then(|t| t.checked_add(S::ONE)))?;
     let ab = omul(a, b)?;
     let ba = omul(b, a)?;
     let c = vsub(&ab, &ba)?;
@@ -543,7 +542,10 @@ fn check_triple_values<S: Scalar>(u: &[[S; 8]; 3]) -> Result<(), Error> {
 pub fn automorphism_from_triple<S: Scalar>(u: &[[S; 8]; 3]) -> Result<Matrix8<S>, Error> {
     check_triple_values(u)?;
     if triple_gaps(u)?.iter().any(|&g| g != S::ZERO) {
-        return Err(invalid("u", "not a basic triple of unit imaginary octonions"));
+        return Err(invalid(
+            "u",
+            "not a basic triple of unit imaginary octonions",
+        ));
     }
     triple_matrix(u)
 }
@@ -593,7 +595,10 @@ pub fn automorphism_from_triple_float<T: Float>(
     }
     check_triple_values(u)?;
     if triple_gaps(u)?.iter().any(|&g| g.abs() > tol) {
-        return Err(invalid("u", "not a basic triple of unit imaginary octonions"));
+        return Err(invalid(
+            "u",
+            "not a basic triple of unit imaginary octonions",
+        ));
     }
     triple_matrix(u)
 }
