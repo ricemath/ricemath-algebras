@@ -4,7 +4,7 @@ use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const HEAD: &str = "#include \"ricemath_algebras.h\"\n#include \"ricemath_algebras_exact.h\"\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n";
+const HEAD: &str = "#include \"ricemath_algebras.h\"\n#include \"ricemath_algebras_octonion.h\"\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))

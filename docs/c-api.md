@@ -2871,7 +2871,7 @@ Errors: an input that is not valid gives `RM_ALGEBRAS_INVALID_INPUT` (for exampl
 - **Result:** return value `int32_t` status code, 0 for success. `out_m` (64 values) and `out_defect`.
 ### Example: division with remainder of integral octonions
 
-Divide `a = 3 + e1` by `b = 2 + e1` (doubled coordinates: 3 is stored as 6, 1 as 2). The quotient is 1 and the remainder is 1 (both stored as 2). The remainder is small: `2 norm(r) <= norm(b)`. Include `ricemath_algebras_exact.h` for these functions.
+Divide `a = 3 + e1` by `b = 2 + e1` (doubled coordinates: 3 is stored as 6, 1 as 2). The quotient is 1 and the remainder is 1 (both stored as 2). The remainder is small: `2 norm(r) <= norm(b)`. Include `ricemath_algebras_octonion.h` for these functions.
 
 <!-- example -->
 ```c
