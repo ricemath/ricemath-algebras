@@ -156,7 +156,6 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"hurwitz_div_rem_left":         "integral",
 		"octonion_div_rem_right":       "integral",
 		"octonion_div_rem_left":        "integral",
-		"zero_divisor_work_len":        "zero_divisors",
 		"is_zero_divisor_in":           "zero_divisors",
 		"annihilator_in":               "zero_divisors",
 		"is_zero_divisor_float_in":     "zero_divisors",

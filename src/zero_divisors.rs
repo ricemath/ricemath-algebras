@@ -50,6 +50,14 @@ pub enum Side {
 }
 
 /// The length of the caller work slice for `levels` doublings: `dim * dim = 4^levels`.
+/// # Usage
+/// Give a slice of at least this length to the `_in` functions.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_algebras::zero_divisors::zero_divisor_work_len(5), 1024);
+/// ```
+/// # See also
+/// [`is_zero_divisor_in`].
 #[must_use]
 pub const fn zero_divisor_work_len(levels: usize) -> usize {
     1 << (2 * levels)
@@ -320,6 +328,9 @@ fn float_fill<T: Float>(
 /// and every accepted pivot is far above the tolerance; `No` when all pivots are far above the
 /// tolerance; otherwise `Unknown`. The tolerance is `16 n eps` times the largest entry.
 ///
+/// # Usage
+/// `work` needs `dim * dim` entries. The zero element gives `No`.
+///
 /// **Precision:** a scaled bound, not an interval proof. Citation: derived here; read: none;
 /// locator: missing.
 /// # Errors
@@ -365,6 +376,9 @@ pub fn is_zero_divisor_float_in<T: Float>(
 }
 
 /// An orthonormal basis of the annihilator of `v` for floats; returns the number of vectors.
+///
+/// # Usage
+/// `work` needs `dim * dim` entries; `out` holds `dim` entries per vector. Returns the count.
 ///
 /// **Precision:** rank decided with the tolerance of [`is_zero_divisor_float_in`]; vectors are
 /// orthonormalized by two Gram-Schmidt passes. Citation: derived here; read: none; locator:
@@ -473,6 +487,8 @@ fn mark(sig: &Signature, flags: &mut [[bool; 2]; 4096]) {
 ///
 /// **Precision:** exact count by full enumeration. Citation: enumeration of 2026-12-24; read:
 /// none; locator: missing. Values: 16: (84, 42); 32: (588, 294); 64: (3036, 1518).
+/// # Usage
+/// `levels` is 1 to 6; the work is a full enumeration, so dimension 64 takes about a second.
 /// # Errors
 /// [`Error::InvalidInput`] when `levels` is above 6.
 /// # Examples
@@ -494,6 +510,8 @@ pub fn two_term_zero_divisor_count(levels: usize) -> Result<(usize, usize), Erro
 
 /// Writes the planes `[i, j]` (`i < j`) that hold a two-term zero divisor into `out`, in order,
 /// and returns the number of planes, also when `out` is too short.
+/// # Usage
+/// Use 42, 294 or 1518 slots for 16, 32 or 64 dimensions.
 /// # Errors
 /// [`Error::InvalidInput`] when `levels` is above 6.
 /// # Examples
