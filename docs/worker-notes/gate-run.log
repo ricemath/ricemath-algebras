@@ -1838,3 +1838,667 @@ test slice_contracts_f64 ... ok
 test fresh_f64 ... ok
 test fresh_f32 ... ok
 test fresh_property_table ... ok
+test signature_sweep ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.64s
+
+     Running tests/uncertainty.rs (target/debug/build/ricemath-algebras/9e8936118450f862/out/uncertainty-9e8936118450f862)
+
+running 8 tests
+test bad_std_dev_names_std_dev ... ok
+test covariance_form_equals_std_dev_form ... ok
+test value_part_has_the_bits_of_the_plain_function ... ok
+test x_times_conj_x_has_no_imaginary_uncertainty ... ok
+test zero_std_dev_gives_zero_uncertainty ... ok
+test expression_matches_monte_carlo ... ok
+test inverse_norm_exp_ln_match_monte_carlo ... ok
+test product_and_quotients_match_monte_carlo ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests/zero_divisors.rs (target/debug/build/ricemath-algebras/400329c62fd0158e/out/zero_divisors-400329c62fd0158e)
+
+running 5 tests
+test float_validation_and_pairs ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test oracle_rows ... ok
+test search_counts_and_every_tuple ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.79s
+
+   Doc-tests ricemath_algebras
+
+running 146 tests
+test src/cd.rs - cd::mul (line 213) ... ok
+test src/cd.rs - cd::basis_sign (line 141) ... ok
+test src/cd.rs - cd::basis_product (line 61) ... ok
+test src/cd.rs - cd::conj (line 274) ... ok
+test src/division.rs - division::commutator (line 203) ... ok
+test src/division.rs - division::associator (line 250) ... ok
+test src/cd.rs - cd::norm (line 324) ... ok
+test src/cd.rs - cd (line 14) ... ok
+test src/division.rs - division::div_left (line 164) ... ok
+test src/division.rs - division::div_left_exact (line 544) ... ok
+test src/division.rs - division::div_right_exact (line 509) ... ok
+test src/division.rs - division::inverse (line 62) ... ok
+test src/division.rs - division::inverse_exact (line 466) ... ok
+test src/division.rs - division::moufang_middle (line 426) ... ok
+test src/division.rs - division::moufang_left (line 342) ... ok
+test src/division.rs - division::div_right (line 125) ... ok
+test src/dual.rs - dual::dual_acos (line 524) ... ok
+test src/division.rs - division::moufang_right (line 384) ... ok
+test src/dual.rs - dual::dual_acosh (line 572) ... ok
+test src/dual.rs - dual::dual_asin (line 507) ... ok
+test src/dual.rs - dual::dual_asinh (line 541) ... ok
+test src/dual.rs - dual::dual_atanh (line 601) ... ok
+test src/dual.rs - dual::dual_atan (line 382) ... ok
+test src/dual.rs - dual::dual_cos (line 177) ... ok
+test src/dual.rs - dual::dual_ln_1p (line 639) ... ok
+test src/dual.rs - dual::dual_powf (line 470) ... ok
+test src/dual.rs - dual::dual_exp_m1 (line 623) ... ok
+test src/dual.rs - dual::dual_cosh (line 300) ... ok
+test src/dual.rs - dual::dual_sin (line 137) ... ok
+test src/dual.rs - dual::dual_sinh (line 261) ... ok
+test src/dual.rs - dual::dual_tan (line 219) ... ok
+test src/dual.rs - dual::dual_sqrt (line 428) ... ok
+test src/dual.rs - dual::dual_tanh (line 340) ... ok
+test src/exact.rs - exact::Ratio::inverse (line 116) ... ok
+test src/exact.rs - exact::Ratio::denominator (line 99) ... ok
+test src/exact.rs - exact::Ratio::new (line 43) ... ok
+test src/exact.rs - exact::Ratio::numerator (line 84) ... ok
+test src/exact.rs - exact::Surd<D>::inverse (line 288) ... ok
+test src/exact.rs - exact::Surd<D>::coefficients (line 271) ... ok
+test src/exact.rs - exact::Surd<D>::new (line 253) ... ok
+test src/exact.rs - exact::Surd<D>::sign (line 306) ... ok
+test src/exact_scalar.rs - exact_scalar::associator_exact (line 273) ... ok
+test src/exact_scalar.rs - exact_scalar::conj_exact (line 214) ... ok
+test src/exact_scalar.rs - exact_scalar::mul_exact (line 184) ... ok
+test src/exact_scalar.rs - exact_scalar::norm_exact (line 244) ... ok
+test src/exp_log.rs - exp_log::cos (line 376) ... ok
+test src/exp_log.rs - exp_log::cosh (line 416) ... ok
+test src/exp_log.rs - exp_log::ln (line 202) ... ok
+test src/exp_log.rs - exp_log::exp (line 145) ... ok
+test src/exp_log.rs - exp_log::powf (line 288) ... ok
+test src/exp_log.rs - exp_log::sin (line 356) ... ok
+test src/exp_log.rs - exp_log::sinh (line 396) ... ok
+test src/expression.rs - expression::balanced_bracketing (line 455) ... ok
+test src/expression.rs - expression::check_expression (line 94) ... ok
+test src/expression.rs - expression::bracketing_count (line 480) ... ok
+test src/expression.rs - expression::evaluate (line 280) ... ok
+test src/expression.rs - expression::left_bracketing (line 379) ... ok
+test src/expression.rs - expression::next_bracketing (line 513) ... ok
+test src/expression.rs - expression::right_bracketing (line 413) ... ok
+test src/expression.rs - expression::parse_expression (line 798) ... ok
+test src/expression.rs - expression::write_expression (line 650) ... ok
+test src/fast.rs - fast (line 17) ... ok
+test src/fast.rs - fast::octonion_mul (line 183) ... ok
+test src/interval.rs - interval::Interval<T>::contains (line 261) ... ok
+test src/fast.rs - fast::quaternion_mul (line 120) ... ok
+test src/interval.rs - interval::Interval<T>::hi (line 221) ... ok
+test src/fast.rs - fast::split_octonion_mul (line 219) ... ok
+test src/interval.rs - interval::Interval<T>::lo (line 201) ... ok
+test src/interval.rs - interval::Interval<T>::new (line 150) ... ok
+test src/interval.rs - interval::Interval<T>::point (line 180) ... ok
+test src/interval.rs - interval::Interval<T>::width (line 241) ... ok
+test src/interval.rs - interval::associator_interval (line 582) ... ok
+test src/interval.rs - interval::conj_interval (line 459) ... ok
+test src/interval.rs - interval::evaluate_interval (line 647) ... ok
+test src/interval.rs - interval::inverse_interval (line 548) ... ok
+test src/interval.rs - interval::is_zero (line 823) ... ok
+test src/interval.rs - interval::mul_interval (line 416) ... ok
+test src/interval.rs - interval::norm_interval (line 502) ... ok
+test src/interval.rs - interval::product_all_orders_interval (line 754) ... ok
+test src/lib.rs - (line 19) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/matrix.rs - matrix::cross7 (line 163) ... ok
+test src/matrix.rs - matrix::is_zero_divisor_float (line 450) ... ok
+test src/matrix.rs - matrix::is_zero_divisor (line 424) ... ok
+test src/matrix.rs - matrix::annihilator (line 561) ... ok
+test src/matrix.rs - matrix::is_zero_divisor_pair (line 268) ... ok
+test src/matrix.rs - matrix::left_determinant (line 398) ... ok
+test src/matrix.rs - matrix::left_mul_matrix (line 55) ... ok
+test src/matrix.rs - matrix::right_mul_matrix (line 96) ... ok
+test src/matrix.rs - matrix::two_term_zero_divisors (line 213) ... ok
+test src/matrix.rs - matrix::zero_divisor_quartic (line 375) ... ok
+test src/matrix.rs - matrix::zero_divisor_planes (line 718) ... ok
+test src/octonion_table.rs - octonion_table::OctonionTable::new (line 109) ... ok
+test src/octonion_table.rs - octonion_table::OctonionTable::product (line 203) ... ok
+test src/matrix.rs - matrix::annihilator_float (line 659) ... ok
+test src/octonion_table.rs - octonion_table::OctonionTable::triples (line 131) ... ok
+test src/octonion_table.rs - octonion_table::OctonionTable::validate (line 237) ... ok
+test src/properties.rs - properties::is_associative (line 107) ... ok
+test src/properties.rs - properties::is_commutative (line 67) ... ok
+test src/octonion_table.rs - octonion_table::OctonionTable::from_crate (line 351) ... ok
+test src/properties.rs - properties::is_alternative (line 149) ... ok
+test src/properties.rs - properties::is_composition (line 234) ... ok
+test src/octonion_table.rs - octonion_table (line 20) ... ok
+test src/rotation.rs - rotation::angle_between (line 479) ... ok
+test src/rotation.rs - rotation::from_euler (line 400) ... ok
+test src/octonion_table.rs - octonion_table::OctonionTable::to_crate (line 320) ... ok
+test src/rotation.rs - rotation::from_rotation_vector (line 335) ... ok
+test src/rotation.rs - rotation::mean_rotation (line 567) ... ok
+test src/rotation.rs - rotation::inverse_rotation_u (line 803) ... ok
+test src/rotation.rs - rotation::rotate (line 137) ... ok
+test src/rotation.rs - rotation::compose_u (line 773) ... ok
+test src/rotation.rs - rotation::from_axis_angle (line 280) ... ok
+test src/rotation.rs - rotation::rotate_u (line 731) ... ok
+test src/rotation.rs - rotation::rotation_from_matrix (line 197) ... ok
+test src/rotation.rs - rotation::to_axis_angle (line 303) ... ok
+test src/rotation.rs - rotation::rotation_to_matrix (line 157) ... ok
+test src/rotation.rs - rotation::slerp (line 502) ... ok
+test src/rotation.rs - rotation::to_euler (line 430) ... ok
+test src/rotation.rs - rotation::to_rotation_vector (line 362) ... ok
+test src/scalar.rs - scalar::Float::sqrt (line 167) ... ok
+test src/signature.rs - signature::Signature::dim (line 199) ... ok
+test src/signature.rs - signature::Signature::levels (line 172) ... ok
+test src/signature.rs - signature::Signature::gammas (line 147) ... ok
+test src/signature.rs - signature::Signature::standard (line 113) ... ok
+test src/signature.rs - signature::Signature::new (line 71) ... ok
+test src/split_complex.rs - split_complex::split_from_polar (line 119) ... ok
+test src/split_complex.rs - split_complex::from_null_basis (line 212) ... ok
+test src/split_complex.rs - split_complex::split_cos (line 304) ... ok
+test src/split_complex.rs - split_complex::split_polar (line 63) ... ok
+test src/split_complex.rs - split_complex::split_sin (line 281) ... ok
+test src/split_complex.rs - split_complex::split_sqrt (line 248) ... ok
+test src/properties.rs - properties::is_flexible (line 193) ... ok
+test src/split_complex.rs - split_complex::to_null_basis (line 168) ... ok
+test src/split_quaternion.rs - split_quaternion::split_quaternion_kind (line 153) ... ok
+test src/split_quaternion.rs - split_quaternion::split_quaternion_from_matrix (line 104) ... ok
+test src/split_quaternion.rs - split_quaternion::split_quaternion_to_matrix (line 54) ... ok
+test src/uncertainty.rs - uncertainty::evaluate_u_work_len (line 614) ... ok
+test src/uncertainty.rs - uncertainty::evaluate_u (line 660) ... ok
+test src/uncertainty.rs - uncertainty::exp_u (line 547) ... ok
+test src/uncertainty.rs - uncertainty::div_right_u (line 417) ... ok
+test src/uncertainty.rs - uncertainty::div_left_u (line 452) ... ok
+test src/uncertainty.rs - uncertainty::ln_u (line 580) ... ok
+test src/uncertainty.rs - uncertainty::inverse_u (line 330) ... ok
+test src/uncertainty.rs - uncertainty::mul_u (line 239) ... ok
+test src/uncertainty.rs - uncertainty::std_devs (line 176) ... ok
+test src/uncertainty.rs - uncertainty::norm_u (line 286) ... ok
+
+test result: ok. 146 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 1.43s; merged doctests compilation took 1.39s
+
+== feature exact: tests, with and without std (fractions of any size)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/ricemath-algebras/85b093217d1c2f9f/out/ricemath_algebras-85b093217d1c2f9f)
+
+running 19 tests
+test big::tests::given_edge_values_when_divided_then_checked ... ok
+test cd::tests::errors ... ok
+test cd::tests::octonion_units_square_to_minus_one_and_anticommute ... ok
+test cd::tests::products_conjugates_norms ... ok
+test cd::tests::quaternion_units ... ok
+test dual::tests::pair_rejects_either_nonfinite_component ... ok
+test dual::tests::positive_rejects_signed_zero_at_domain_boundary ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test scalar::tests::checked_operations ... ok
+test scalar::tests::conversions_and_constants ... ok
+test scalar::tests::from_f64_rounding_edges ... ok
+test scalar::tests::libm_functions_are_used ... ok
+test signature::tests::named_signatures ... ok
+test signature::tests::bad_signatures ... ok
+test signature::tests::weights_and_gammas ... ok
+test big::tests::given_big_factors_when_multiplied_then_karatsuba_equals_schoolbook ... ok
+test tests::version_is_set ... ok
+test big::tests::given_fixture_integers_when_operations_run_then_they_match_python ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/big.rs (target/debug/build/ricemath-algebras/ed00a049f9711162/out/big-ed00a049f9711162)
+
+running 7 tests
+test given_ratio_when_converted_then_it_comes_back_and_big_values_do_not_fit ... ok
+test given_the_scalar_types_when_used_then_results_agree_with_ratio ... ok
+test given_fractions_when_converted_to_f64_then_nearest_ties_to_even ... ok
+test given_each_finite_f64_of_the_test_set_when_round_tripped_then_bits_equal ... ok
+test given_big_quaternions_when_inverted_then_exact_even_where_i128_overflows ... ok
+test given_big_fractions_when_operated_then_reduced_and_equal_to_python ... ok
+test given_big_integers_when_added_multiplied_then_they_match_python ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/cd.rs (target/debug/build/ricemath-algebras/bb5951946ae3c299/out/cd-bb5951946ae3c299)
+
+running 9 tests
+test product_is_bilinear_for_floats ... ok
+test units_and_special_elements ... ok
+test element_times_conjugate_is_the_norm ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test f32_rows_replay ... ok
+test f64_rows_replay ... ok
+test exact_rows_replay ... ok
+test norm_is_multiplicative_up_to_the_octonions ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.78s
+
+     Running tests/conventions.rs (target/debug/build/ricemath-algebras/edafe9a36925b338/out/conventions-edafe9a36925b338)
+
+running 4 tests
+test named_tables_and_conversion ... ok
+test basis_sign_agrees_with_basis_product ... ok
+test fast_products_equal_mul_over_ratio ... ok
+test exactly_480_signed_tables_are_valid ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/division.rs (target/debug/build/ricemath-algebras/403d03d67d612de9/out/division-403d03d67d612de9)
+
+running 9 tests
+test bracket_identities ... ok
+test large_inverse_and_null_element ... ok
+test real_associator_accepts_valid_lengths_and_checks_arguments_in_order ... ok
+test inverse_and_quotient_identities ... ok
+test common::common_helpers_are_used ... ok
+test exact_rows_replay ... ok
+test common::common_call_helpers_are_used ... ok
+test f32_rows_replay ... ok
+test f64_rows_replay ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-algebras/6aa9cfde96fbf1d9/out/doc_examples-6aa9cfde96fbf1d9)
+
+running 16 tests
+test algebra_exponentials_logarithms_and_powers_block_1 ... ok
+test algebra_inverses_and_quotients_block_1 ... ok
+test cayley_dickson_products_and_norms_block_1 ... ok
+test dual_number_derivatives_block_1 ... ok
+test multiplication_matrices_and_seven_dimensional_cross_product_block_1 ... ok
+test guide_index_covers_readme_tasks ... ok
+test readme_and_guide_links_resolve ... ok
+test split_complex_polar_and_null_coordinates_block_1 ... ok
+test guide_pages_have_sections_and_runnable_blocks ... ok
+test check_algebra_properties_block_1 ... ok
+test split_quaternion_matrix_form_block_1 ... ok
+test readme_indexes_every_root_function ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test readme_examples_give_the_printed_result ... ok
+test readme_rust_blocks_have_runnable_copies ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/dual.rs (target/debug/build/ricemath-algebras/15da7218cac9d809/out/dual-15da7218cac9d809)
+
+running 9 tests
+test powf_two_equals_the_product ... ok
+test sqrt_of_zero_is_no_value ... ok
+test sin_squared_plus_cos_squared_is_one ... ok
+test tanh_equals_sinh_over_cosh ... ok
+test sqrt_squared_is_the_input ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test f32_rows_replay ... ok
+test f64_rows_replay ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/dual_inverse.rs (target/debug/build/ricemath-algebras/2a6ca015904a344f/out/dual_inverse-2a6ca015904a344f)
+
+running 4 tests
+test forward_properties_both_types ... ok
+test rows_replay_both_types ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/element_trig.rs (target/debug/build/ricemath-algebras/90b40a37667c4ef9/out/element_trig-90b40a37667c4ef9)
+
+running 3 tests
+test fixture_rows_and_route_p ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/exact.rs (target/debug/build/ricemath-algebras/2384958cd45f0a1e/out/exact-2384958cd45f0a1e)
+
+running 10 tests
+test given_fractions_when_normalized_then_canonical_and_checked ... ok
+test given_invalid_exact_division_inputs_when_called_then_argument_order_and_zero_norm_checked ... ok
+test given_extreme_real_surd_when_sign_requested_then_exact_without_overflow ... ok
+test given_unrepresentable_results_when_computed_then_no_value ... ok
+test given_surd_when_inverted_then_product_is_one_and_sign_exact ... ok
+test given_random_fractions_when_inverted_then_exact_identity_dimensions_1_to_16 ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test given_route_o_fraction_products_when_compared_then_equal ... ok
+test given_exact_coefficients_when_existing_generic_algebra_runs_then_integer_embedding_agrees ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/exp_log.rs (target/debug/build/ricemath-algebras/c7bc191b91834dff/out/exp_log-c7bc191b91834dff)
+
+running 8 tests
+test argument_order_and_output_tail ... ok
+test hyperbolic_null_boundary ... ok
+test identities_f64 ... ok
+test identities_f32 ... ok
+test common::common_helpers_are_used ... ok
+test fixtures_f32 ... ok
+test fixtures_f64 ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/expression.rs (target/debug/build/ricemath-algebras/d3c428823317cc8a/out/expression-d3c428823317cc8a)
+
+running 10 tests
+test bracketing_count_edges ... ok
+test check_expression_reports_the_bad_step ... ok
+test evaluate_errors ... ok
+test shapes_of_the_fixed_bracketings ... ok
+test floats_agree_on_small_integers ... ok
+test three_factors_without_brackets_is_an_error ... ok
+test write_then_parse_gives_the_same_steps ... ok
+test big_ratio_agrees_with_ratio ... ok
+test catalan_walk_n1_to_8 ... ok
+test hand_check_table_matches_ratio_and_i64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-algebras/c70fe030a8f91d71/out/fixtures-c70fe030a8f91d71)
+
+running 5 tests
+test exact_file_has_every_function_and_well_formed_rows ... ok
+test f32_file_is_well_formed ... ok
+test common::common_helpers_are_used ... ok
+test f64_file_is_well_formed ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/interval.rs (target/debug/build/ricemath-algebras/ae1d83a9f89d09c9/out/interval-ae1d83a9f89d09c9)
+
+running 6 tests
+test f32_and_input_errors ... ok
+test is_zero_has_three_answers ... ok
+test rounding_widens_by_a_step_and_a_zero_norm_has_no_inverse ... ok
+test small_integer_quaternions_have_width_zero ... ok
+test each_function_holds_the_exact_value ... ok
+test all_bracketings_of_seven_octonions_are_inside ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+
+     Running tests/matrix.rs (target/debug/build/ricemath-algebras/5ef7470efc48b2be/out/matrix-5ef7470efc48b2be)
+
+running 12 tests
+test commutative_matrices_agree ... ok
+test float_inputs_and_overflow ... ok
+test matrix_output_size_and_validation_order ... ok
+test minimum_integer_requires_overflow_only_when_negated ... ok
+test quaternion_left_matrices_preserve_products ... ok
+test cross_is_alternating_orthogonal_and_has_lagrange_norm ... ok
+test cross_exact_rows_replay ... ok
+test left_exact_rows_replay ... ok
+test common::common_helpers_are_used ... ok
+test right_exact_rows_replay ... ok
+test common::common_call_helpers_are_used ... ok
+test matrices_act_as_left_and_right_products ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/moufang.rs (target/debug/build/ricemath-algebras/d303bb1d78f1346e/out/moufang-d303bb1d78f1346e)
+
+running 7 tests
+test bad_arguments ... ok
+test f32_octonion_within_bound ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test exact_rows_replay ... ok
+test f64_of_integers_equals_i64 ... ok
+test alternative_signatures_give_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/mutants_1_properties_signature.rs (target/debug/build/ricemath-algebras/412906e39f970f39/out/mutants_1_properties_signature-412906e39f970f39)
+
+running 7 tests
+test dual_inverse_hyperbolics_accept_maximum_finite_inputs_with_zero_seed ... ok
+test float_hypot_has_exact_pythagorean_result ... ok
+test dual_inverse_hyperbolics_use_small_branch_at_exact_threshold ... ok
+test float_exp_m1_preserves_nonzero_tiny_inputs ... ok
+test sedenion_constant_has_four_negative_gammas ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_2_properties_exp_log.rs (target/debug/build/ricemath-algebras/b4c7362eab0fef39/out/mutants_2_properties_exp_log-b4c7362eab0fef39)
+
+running 2 tests
+test exp_of_pure_real_element_is_exact_in_every_plane ... ok
+test exp_of_pure_real_f32_element_is_exact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_properties_exp_log.rs (target/debug/build/ricemath-algebras/3d2634d9f55705f0/out/mutants_3_properties_exp_log-3d2634d9f55705f0)
+
+running 2 tests
+test asinh_at_the_switch_point_uses_the_log_form ... ok
+test asinh_of_negative_zero_keeps_the_sign ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_properties_exp_log.rs (target/debug/build/ricemath-algebras/500dd45b4cfc347d/out/mutants_4_properties_exp_log-500dd45b4cfc347d)
+
+running 4 tests
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test sedenions_are_not_alternative_and_octonions_are ... ok
+test is_alternative_matches_the_product_definition_on_every_gamma_list_to_three_levels ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.28s
+
+     Running tests/mutants_5_properties_exp_log.rs (target/debug/build/ricemath-algebras/a9a546f6cdfa9d47/out/mutants_5_properties_exp_log-a9a546f6cdfa9d47)
+
+running 2 tests
+test exp_of_a_pure_real_element_keeps_a_zero_vector_part ... ok
+test exp_of_zero_is_exactly_one_in_every_named_algebra ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_properties_exp_log.rs (target/debug/build/ricemath-algebras/bf9c1109dd93f282/out/mutants_6_properties_exp_log-bf9c1109dd93f282)
+
+running 2 tests
+test each_non_alternative_signature_also_fails_the_difference_forms ... ok
+test signatures_up_to_four_levels_are_flexible ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.96s
+
+     Running tests/mutants_7_properties_exp_log.rs (target/debug/build/ricemath-algebras/20c89d54bcba54a8/out/mutants_7_properties_exp_log-20c89d54bcba54a8)
+
+running 4 tests
+test asinh_of_a_zero_real_part_keeps_the_zero ... ok
+test equal_magnitude_components_give_the_same_result_for_a_tie ... ok
+test composition_and_flexibility_hold_for_the_standard_chain ... ok
+test zero_divisor_terms_are_signed_unit_cancellations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_8_properties_exp_log.rs (target/debug/build/ricemath-algebras/06142c14a50d8b04/out/mutants_8_properties_exp_log-06142c14a50d8b04)
+
+running 4 tests
+test asinh_is_odd_and_keeps_a_zero_real_part ... ok
+test ties_for_the_largest_component_give_exact_bits ... ok
+test identity_checks_follow_the_known_chain ... ok
+test zero_divisor_entries_multiply_to_zero ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/no_alloc.rs (target/debug/build/ricemath-algebras/a80a998be9143e96/out/no_alloc-a80a998be9143e96)
+
+running 1 test
+test given_the_default_features_when_the_sources_are_scanned_then_nothing_allocates ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/properties.rs (target/debug/build/ricemath-algebras/ca6952629ff670d1/out/properties-ca6952629ff670d1)
+
+running 12 tests
+test composition_for_named_algebras ... ok
+test is_commutative_rows_replay ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test two_or_more_levels_are_not_commutative ... ok
+test is_associative_rows_replay ... ok
+test is_alternative_rows_replay ... ok
+test is_composition_rows_replay ... ok
+test maximum_standard_algebra_is_flexible_but_not_alternative ... ok
+test every_small_signature_is_flexible ... ok
+test associative_implies_alternative_implies_flexible ... ok
+test is_flexible_rows_replay ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-algebras/f56b6c80ca015689/out/readme_for_users-f56b6c80ca015689)
+
+running 7 tests
+test readme_starts_with_crate_name_languages_and_description ... ok
+test readme_sources_link_to_recorded_read_status ... ok
+test readme_has_a_full_section_for_each_function ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_sections_come_in_user_order ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/release_workflow_text.rs (target/debug/build/ricemath-algebras/cb45e77631596159/out/release_workflow_text-cb45e77631596159)
+
+running 5 tests
+test release_check_job_does_not_run_the_gate ... ok
+test release_workflow_uses_trusted_publishing_without_secrets ... ok
+test perl_page_names_the_cpan_install_command ... ok
+test go_install_command_comes_before_the_checkout_build ... ok
+test user_pages_do_not_say_published_packages_are_unreleased ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-algebras/10e7af1ab9f8b7e6/out/replay_guard-10e7af1ab9f8b7e6)
+
+running 10 tests
+test f32_replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test exact_replay_rejects_a_wrong_error_name - should panic ... ok
+test exact_replay_rejects_an_integer_off_by_one - should panic ... ok
+test common::common_helpers_are_used ... ok
+test float_replay_rejects_a_missing_error - should panic ... ok
+test common::common_call_helpers_are_used ... ok
+test float_replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test f64_fixtures_replay_through_the_helper ... ok
+test exact_fixtures_replay_through_the_helper ... ok
+test f32_fixtures_replay_through_the_helper ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/rotation.rs (target/debug/build/ricemath-algebras/35531cd8854156d1/out/rotation-35531cd8854156d1)
+
+running 11 tests
+test given_integer_quaternions_when_rotated_then_exact_hamilton_action ... ok
+test given_invalid_or_scaled_inputs_when_run_then_checked_results ... ok
+test given_f32_quaternions_when_converted_then_same_rotation ... ok
+test given_public_rotation_functions_when_spec_checked_then_every_signature_is_present ... ok
+test given_small_and_pi_angles_when_converted_then_relative_accuracy ... ok
+test given_lock_and_interpolation_edges_when_run_then_documented_choice ... ok
+test oracle_rows ... ok
+test common::common_helpers_are_used ... ok
+test given_random_quaternions_when_converted_then_same_rotation ... ok
+test common::common_call_helpers_are_used ... ok
+test given_seeded_samples_when_propagated_then_covariances_match_sampling_error ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+
+     Running tests/sedenion_zero_divisors.rs (target/debug/build/ricemath-algebras/632ecec588cf34ae/out/sedenion_zero_divisors-632ecec588cf34ae)
+
+running 12 tests
+test float_three_way_answers ... ok
+test float_annihilator_is_orthonormal_and_kills_v ... ok
+test other_exact_zero_divisors_have_four_dimensional_annihilators ... ok
+test common::common_helpers_are_used ... ok
+test ratio_exact_test ... ok
+test zero_divisor_iff_d2_zero_and_det_zero ... ok
+test common::common_call_helpers_are_used ... ok
+test determinant_is_n4_d2_squared ... ok
+test planes_match_two_term_search ... ok
+test annihilator_of_the_84_two_term_cases ... ok
+test annihilator_is_empty_without_zero_divisor ... ok
+test oracle_rows ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/split_complex.rs (target/debug/build/ricemath-algebras/db3b1518bd07be46/out/split_complex-db3b1518bd07be46)
+
+running 10 tests
+test null_basis_product_is_component_wise ... ok
+test inputs_are_checked_in_argument_order ... ok
+test null_polar_has_no_value ... ok
+test null_basis_round_trip ... ok
+test polar_round_trip_in_the_right_sector ... ok
+test exact_rows_replay ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+test f32_rows_replay ... ok
+test f64_rows_replay ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/split_functions.rs (target/debug/build/ricemath-algebras/144ba13bb0b67237/out/split_functions-144ba13bb0b67237)
+
+running 3 tests
+test both_types_replay_and_route_p ... ok
+test common::common_helpers_are_used ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/split_quaternion.rs (target/debug/build/ricemath-algebras/eab0a3a60c561a2e/out/split_quaternion-eab0a3a60c561a2e)
+
+running 11 tests
+test invalid_inputs_are_checked_before_arithmetic ... ok
+test kinds_distinguish_vector_norm_signs ... ok
+test intermediate_overflow_is_no_value ... ok
+test matrix_map_preserves_identity ... ok
+test matrix_map_preserves_products_and_norms ... ok
+test matrix_round_trip_is_exact_for_small_integers ... ok
+test common::common_helpers_are_used ... ok
+test f32_rows_replay ... ok
+test exact_rows_replay ... ok
+test f64_rows_replay ... ok
+test common::common_call_helpers_are_used ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-algebras/de766491701be823/out/sverif-de766491701be823)
+
+running 27 tests
+test boundary_errors_f32 ... ok
+test boundary_errors_f64 ... ok
+test chain_rules_f32 ... ok
+test chain_rules_f64 ... ok
+test error_variants_display ... ok
+test citation_locators_match_read_field ... ok
+test doc_comments_agree_with_specs ... ok
+test determinants_and_matrix_actions ... ok
+test common::common_helpers_are_used ... ok
+test fresh_fixed_array_integer_relations ... ok
+test commuting_exponentials_f64 ... ok
+test commuting_exponentials_f32 ... ok
+test common::common_call_helpers_are_used ... ok
+test monotone_real_and_dual ... ok
+test manifest_covers_every_statement ... ok
+test release_inventory_matches_public_functions ... ok
+test finite_extremes_f32 ... ok
+test finite_extremes_f64 ... ok
+test fresh_inputs_are_novel ... ok
+test special_values_f32 ... ok
+test special_values_f64 ... ok
+test slice_contracts_f32 ... ok
+test slice_contracts_f64 ... ok
+test fresh_f32 ... ok
+test fresh_f64 ... ok
