@@ -3411,3 +3411,133 @@ ok  	ricemath.com/algebras	0.008s
 ?   	ricemath.com/algebras/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/algebras	3.401s
+?   	ricemath.com/algebras/internal/fixture	[no test files]
+
+== Ada: gate behavior tests
+TAP version 13
+# Subtest: Given no Ada tools, when the Ada gate runs, then every step skips and ends green
+ok 1 - Given no Ada tools, when the Ada gate runs, then every step skips and ends green
+  ---
+  duration_ms: 12.871121
+  type: 'test'
+  ...
+# Subtest: Given all Ada tools, when the Ada gate runs, then checks and AUnit use target/ada
+ok 2 - Given all Ada tools, when the Ada gate runs, then checks and AUnit use target/ada
+  ---
+  duration_ms: 23.041081
+  type: 'test'
+  ...
+# Subtest: Given a failing gprbuild, when the Ada gate runs, then the gate fails
+ok 3 - Given a failing gprbuild, when the Ada gate runs, then the gate fails
+  ---
+  duration_ms: 8.250066
+  type: 'test'
+  ...
+# Subtest: Given a failing gnatformat, when the Ada gate runs, then the gate fails
+ok 4 - Given a failing gnatformat, when the Ada gate runs, then the gate fails
+  ---
+  duration_ms: 8.91375
+  type: 'test'
+  ...
+# Subtest: Given a failing gnatcheck, when the Ada gate runs, then the gate fails
+ok 5 - Given a failing gnatcheck, when the Ada gate runs, then the gate fails
+  ---
+  duration_ms: 13.811495
+  type: 'test'
+  ...
+# Subtest: Given a failing gnatprove, when the Ada gate runs, then the gate fails
+ok 6 - Given a failing gnatprove, when the Ada gate runs, then the gate fails
+  ---
+  duration_ms: 17.375941
+  type: 'test'
+  ...
+# Subtest: Given the project gate, when read, then it runs Ada behavior tests and checks after Go
+ok 7 - Given the project gate, when read, then it runs Ada behavior tests and checks after Go
+  ---
+  duration_ms: 1.397873
+  type: 'test'
+  ...
+# Subtest: Given the Ada page, when public declarations are read, then each has a call, units, errors and example
+ok 8 - Given the Ada page, when public declarations are read, then each has a call, units, errors and example
+  ---
+  duration_ms: 26.303561
+  type: 'test'
+  ...
+# Subtest: Given the Alire manifest, when read, then all index fields have the owner values
+ok 9 - Given the Alire manifest, when read, then all index fields have the owner values
+  ---
+  duration_ms: 2.582585
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 227.785597
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck with ada/gnatcheck.rules
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (1 check).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+SKIPPED: aunit
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Algebras.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Exact.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/OctonionTable.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Division.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Interval.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Fast.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Scalar.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Dual.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/SplitComplex.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Expression.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Error.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Rotation.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Properties.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/SplitQuaternion.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Cd.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Sedenion.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/ExpLog.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Signature.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Matrix.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Uncertainty.pm syntax OK
+perl/lib/Math/RiceMath/Algebras/Big.pm syntax OK
+perl/t/27-bounds.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/14-division.t syntax OK
+perl/t/23-hyper.t syntax OK
+perl/t/24-sedenion.t syntax OK
+perl/t/13-signature.t syntax OK
+perl/t/25-rotation.t syntax OK
+perl/t/12-scalar.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/26-uncertainty.t syntax OK
+perl/t/17-properties.t syntax OK
+perl/t/16-exp_log.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/15-dual.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
