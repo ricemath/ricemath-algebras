@@ -2138,6 +2138,777 @@ code=0 -1
 
 - **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
 
+## Integral numbers, zero divisors and octonion symmetries
+
+These functions take and give elements in caller arrays. An integral element is `int64_t` with doubled coordinates (the value 1/2 is stored as 1). A matrix is 64 values, row by row. A flag is `int32_t` 0 or 1. A function that needs a work area has a function that gives its length. Every function takes `RmAlgebrasErrorDetail *detail` last.
+
+Errors: an input that is not valid gives `RM_ALGEBRAS_INVALID_INPUT` (for example a bad `order`, a short array, a value that is not finite or an element that is not a member); a result that does not exist or an overflow gives `RM_ALGEBRAS_NO_VALUE`; a NULL pointer gives `RM_ALGEBRAS_NULL_POINTER`. Each code carries the argument position.
+
+### `is_hurwitz` (C: `rm_algebras_is_hurwitz`)
+
+- **In plain words:** Tells you whether a quaternion is a Hurwitz quaternion (all coordinates whole, or all halves).
+- **Call:** `int32_t rm_algebras_is_hurwitz(const int64_t *x, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `x` | `const int64_t *` | none | Element to test (4 or 8 `int64_t`, doubled coordinates: the value 1/2 is stored as 1). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `is_integral_octonion` (C: `rm_algebras_is_integral_octonion`)
+
+- **In plain words:** Tells you whether an octonion belongs to the integral order of that number.
+- **Call:** `int32_t rm_algebras_is_integral_octonion(size_t order, const int64_t *x, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `x` | `const int64_t *` | none | Element to test (4 or 8 `int64_t`, doubled coordinates: the value 1/2 is stored as 1). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `hurwitz_mul` (C: `rm_algebras_hurwitz_mul`)
+
+- **In plain words:** Multiplies two Hurwitz quaternions.
+- **Call:** `int32_t rm_algebras_hurwitz_mul(const int64_t *a, const int64_t *b, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `b` | `const int64_t *` | none | Second element (same type and length as `a`). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The product (4 `int64_t`, doubled) in `out`.
+
+### `hurwitz_norm` (C: `rm_algebras_hurwitz_norm`)
+
+- **In plain words:** Gives the norm of a Hurwitz quaternion.
+- **Call:** `int32_t rm_algebras_hurwitz_norm(const int64_t *a, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The norm in `out`.
+
+### `integral_octonion_mul` (C: `rm_algebras_integral_octonion_mul`)
+
+- **In plain words:** Multiplies two integral octonions.
+- **Call:** `int32_t rm_algebras_integral_octonion_mul(size_t order, const int64_t *a, const int64_t *b, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `b` | `const int64_t *` | none | Second element (same type and length as `a`). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The product (8 `int64_t`, doubled) in `out`.
+
+### `octonion_norm` (C: `rm_algebras_octonion_norm`)
+
+- **In plain words:** Gives the norm of an integral octonion.
+- **Call:** `int32_t rm_algebras_octonion_norm(size_t order, const int64_t *a, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The norm in `out`.
+
+### `hurwitz_count` (C: `rm_algebras_hurwitz_count`)
+
+- **In plain words:** Counts the Hurwitz quaternions of a norm.
+- **Call:** `int32_t rm_algebras_hurwitz_count(uint64_t n, uint64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `n` | `uint64_t` | none | Norm to count or list. |
+| `out` | `uint64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The count in `out`.
+
+### `octonion_count` (C: `rm_algebras_octonion_count`)
+
+- **In plain words:** Counts the integral octonions of a norm.
+- **Call:** `int32_t rm_algebras_octonion_count(uint64_t n, uint64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `n` | `uint64_t` | none | Norm to count or list. |
+| `out` | `uint64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The count in `out`.
+
+### `hurwitz_for_each` (C: `rm_algebras_hurwitz_for_each`)
+
+- **In plain words:** Calls your function for each Hurwitz quaternion of a norm.
+- **Call:** `int32_t rm_algebras_hurwitz_for_each(uint64_t n, RmAlgebrasElementCallback callback, void *ctx, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `n` | `uint64_t` | none | Norm to count or list. |
+| `callback` | `RmAlgebrasElementCallback` | none | Function called once for each element: `void f(const int64_t *element, void *ctx)`. Not NULL. |
+| `ctx` | `void *` | none | Pointer that goes to the callback unchanged. May be NULL. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. No output; the callback gets each element.
+
+### `octonion_for_each` (C: `rm_algebras_octonion_for_each`)
+
+- **In plain words:** Calls your function for each integral octonion of a norm.
+- **Call:** `int32_t rm_algebras_octonion_for_each(size_t order, uint64_t n, RmAlgebrasElementCallback callback, void *ctx, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `n` | `uint64_t` | none | Norm to count or list. |
+| `callback` | `RmAlgebrasElementCallback` | none | Function called once for each element: `void f(const int64_t *element, void *ctx)`. Not NULL. |
+| `ctx` | `void *` | none | Pointer that goes to the callback unchanged. May be NULL. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. No output; the callback gets each element.
+
+### `hurwitz_unit` (C: `rm_algebras_hurwitz_unit`)
+
+- **In plain words:** Gives one of the 24 units of the Hurwitz quaternions.
+- **Call:** `int32_t rm_algebras_hurwitz_unit(size_t index, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `index` | `size_t` | none | Number of the unit. |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The unit (4 `int64_t`) in `out`.
+
+### `octonion_unit` (C: `rm_algebras_octonion_unit`)
+
+- **In plain words:** Gives one unit of the integral octonions.
+- **Call:** `int32_t rm_algebras_octonion_unit(size_t order, size_t index, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `index` | `size_t` | none | Number of the unit. |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The unit (8 `int64_t`) in `out`.
+
+### `hurwitz_nearest` (C: `rm_algebras_hurwitz_nearest`)
+
+- **In plain words:** Gives the Hurwitz quaternion nearest to a point.
+- **Call:** `int32_t rm_algebras_hurwitz_nearest(const double *p, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `p` | `const double *` | none | Point (4 or 8 `double`, plain coordinates). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The element (4 `int64_t`) in `out`.
+
+### `hurwitz_nearest_exact` (C: `rm_algebras_hurwitz_nearest_exact`)
+
+- **In plain words:** Gives the Hurwitz quaternion nearest to a point of exact fractions.
+- **Call:** `int32_t rm_algebras_hurwitz_nearest_exact(const int64_t *num, const int64_t *den, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `num` | `const int64_t *` | none | Numerators of the point, one `int64_t` for each coordinate. |
+| `den` | `const int64_t *` | none | Denominators of the point, one `int64_t` for each coordinate; not 0. |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The element (4 `int64_t`) in `out`.
+
+### `octonion_nearest` (C: `rm_algebras_octonion_nearest`)
+
+- **In plain words:** Gives the integral octonion nearest to a point.
+- **Call:** `int32_t rm_algebras_octonion_nearest(size_t order, const double *p, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `p` | `const double *` | none | Point (4 or 8 `double`, plain coordinates). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The element (8 `int64_t`) in `out`.
+
+### `octonion_nearest_exact` (C: `rm_algebras_octonion_nearest_exact`)
+
+- **In plain words:** Gives the integral octonion nearest to a point of exact fractions.
+- **Call:** `int32_t rm_algebras_octonion_nearest_exact(size_t order, const int64_t *num, const int64_t *den, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `num` | `const int64_t *` | none | Numerators of the point, one `int64_t` for each coordinate. |
+| `den` | `const int64_t *` | none | Denominators of the point, one `int64_t` for each coordinate; not 0. |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The element (8 `int64_t`) in `out`.
+
+### `hurwitz_div_rem_right` (C: `rm_algebras_hurwitz_div_rem_right`)
+
+- **In plain words:** Divides with remainder: `a = q b + r`.
+- **Call:** `int32_t rm_algebras_hurwitz_div_rem_right(const int64_t *a, const int64_t *b, int64_t *quotient, int64_t *remainder, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `b` | `const int64_t *` | none | Second element (same type and length as `a`). |
+| `quotient` | `int64_t *` | none | Output: quotient `q`, same length as `a`. |
+| `remainder` | `int64_t *` | none | Output: remainder `r`, same length as `a`, with `2 norm(r) <= norm(b)`. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `q` and `r` (4 `int64_t` each).
+
+### `hurwitz_div_rem_left` (C: `rm_algebras_hurwitz_div_rem_left`)
+
+- **In plain words:** Divides with remainder: `a = b q + r`.
+- **Call:** `int32_t rm_algebras_hurwitz_div_rem_left(const int64_t *a, const int64_t *b, int64_t *quotient, int64_t *remainder, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `b` | `const int64_t *` | none | Second element (same type and length as `a`). |
+| `quotient` | `int64_t *` | none | Output: quotient `q`, same length as `a`. |
+| `remainder` | `int64_t *` | none | Output: remainder `r`, same length as `a`, with `2 norm(r) <= norm(b)`. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `q` and `r` (4 `int64_t` each).
+
+### `octonion_div_rem_right` (C: `rm_algebras_octonion_div_rem_right`)
+
+- **In plain words:** Divides integral octonions with remainder: `a = q b + r`.
+- **Call:** `int32_t rm_algebras_octonion_div_rem_right(size_t order, const int64_t *a, const int64_t *b, int64_t *quotient, int64_t *remainder, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `b` | `const int64_t *` | none | Second element (same type and length as `a`). |
+| `quotient` | `int64_t *` | none | Output: quotient `q`, same length as `a`. |
+| `remainder` | `int64_t *` | none | Output: remainder `r`, same length as `a`, with `2 norm(r) <= norm(b)`. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `q` and `r` (8 `int64_t` each).
+
+### `octonion_div_rem_left` (C: `rm_algebras_octonion_div_rem_left`)
+
+- **In plain words:** Divides integral octonions with remainder: `a = b q + r`.
+- **Call:** `int32_t rm_algebras_octonion_div_rem_left(size_t order, const int64_t *a, const int64_t *b, int64_t *quotient, int64_t *remainder, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `order` | `size_t` | none | Maximal order of the octonions, 1 to 7. |
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `b` | `const int64_t *` | none | Second element (same type and length as `a`). |
+| `quotient` | `int64_t *` | none | Output: quotient `q`, same length as `a`. |
+| `remainder` | `int64_t *` | none | Output: remainder `r`, same length as `a`, with `2 norm(r) <= norm(b)`. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `q` and `r` (8 `int64_t` each).
+
+### `zero_divisor_work_len` (C: `rm_algebras_zero_divisor_work_len`)
+
+- **In plain words:** Gives the length of the work area that the zero divisor functions need.
+- **Call:** `int32_t rm_algebras_zero_divisor_work_len(size_t levels, size_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `levels` | `size_t` | count | Number of doublings: 1 to 6 (dimension 2 to 64). |
+| `out` | `size_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `4^levels` in `out`.
+
+### `is_zero_divisor_in` (C: `rm_algebras_is_zero_divisor_in`)
+
+- **In plain words:** Tells you exactly whether an element is a zero divisor of one side, in dimension up to 64.
+- **Call:** `int32_t rm_algebras_is_zero_divisor_in(const int8_t *sig, size_t sig_len, int32_t side_code, const int64_t *v, size_t v_len, int64_t *work, size_t work_len, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `sig` | `const int8_t *` | none | The algebra: one gamma for each doubling, each -1, 0 or 1. |
+| `sig_len` | `size_t` | count | Number of entries in `sig`. |
+| `side_code` | `int32_t` | none | 0 for the left side (`v w = 0`), 1 for the right side (`w v = 0`). |
+| `v` | `const int64_t *` | none | The element to test (its length is `1 << sig_len`, or 16 for the angle functions). |
+| `v_len` | `size_t` | count | Number of entries in `v`. |
+| `work` | `int64_t *` | none | Work area of the caller. Its content is lost. |
+| `work_len` | `size_t` | count | Number of entries in `work`: at least the result of `rm_algebras_zero_divisor_work_len` (4 to the power `sig_len`). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `is_zero_divisor_float_in` (C: `rm_algebras_is_zero_divisor_float_in`)
+
+- **In plain words:** Tests with floating point numbers whether an element is a zero divisor.
+- **Call:** `int32_t rm_algebras_is_zero_divisor_float_in(const int8_t *sig, size_t sig_len, int32_t side_code, const double *v, size_t v_len, double *work, size_t work_len, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `sig` | `const int8_t *` | none | The algebra: one gamma for each doubling, each -1, 0 or 1. |
+| `sig_len` | `size_t` | count | Number of entries in `sig`. |
+| `side_code` | `int32_t` | none | 0 for the left side (`v w = 0`), 1 for the right side (`w v = 0`). |
+| `v` | `const double *` | none | The element to test (its length is `1 << sig_len`, or 16 for the angle functions). |
+| `v_len` | `size_t` | count | Number of entries in `v`. |
+| `work` | `double *` | none | Work area of the caller. Its content is lost. |
+| `work_len` | `size_t` | count | Number of entries in `work`: at least the result of `rm_algebras_zero_divisor_work_len` (4 to the power `sig_len`). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` (yes), `0` (no) or `2` (unknown) in `out`.
+
+### `annihilator_in` (C: `rm_algebras_annihilator_in`)
+
+- **In plain words:** Gives an exact basis of the elements that `v` multiplies to zero.
+- **Call:** `int32_t rm_algebras_annihilator_in(const int8_t *sig, size_t sig_len, int32_t side_code, const int64_t *v, size_t v_len, int64_t *work, size_t work_len, int64_t *out, size_t out_len, size_t *out_count, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `sig` | `const int8_t *` | none | The algebra: one gamma for each doubling, each -1, 0 or 1. |
+| `sig_len` | `size_t` | count | Number of entries in `sig`. |
+| `side_code` | `int32_t` | none | 0 for the left side (`v w = 0`), 1 for the right side (`w v = 0`). |
+| `v` | `const int64_t *` | none | The element to test (its length is `1 << sig_len`, or 16 for the angle functions). |
+| `v_len` | `size_t` | count | Number of entries in `v`. |
+| `work` | `int64_t *` | none | Work area of the caller. Its content is lost. |
+| `work_len` | `size_t` | count | Number of entries in `work`: at least the result of `rm_algebras_zero_divisor_work_len` (4 to the power `sig_len`). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `out_len` | `size_t` | count | Number of entries the caller owns in `out`. |
+| `out_count` | `size_t *` | count | Output: number of results written (or counted, when `out` is too short). |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `out_count` vectors, each of length `1 << sig_len`, one after the other in `out`.
+
+### `annihilator_float_in` (C: `rm_algebras_annihilator_float_in`)
+
+- **In plain words:** Gives a basis, in floating point numbers, of the elements that `v` multiplies to zero.
+- **Call:** `int32_t rm_algebras_annihilator_float_in(const int8_t *sig, size_t sig_len, int32_t side_code, const double *v, size_t v_len, double *work, size_t work_len, double *out, size_t out_len, size_t *out_count, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `sig` | `const int8_t *` | none | The algebra: one gamma for each doubling, each -1, 0 or 1. |
+| `sig_len` | `size_t` | count | Number of entries in `sig`. |
+| `side_code` | `int32_t` | none | 0 for the left side (`v w = 0`), 1 for the right side (`w v = 0`). |
+| `v` | `const double *` | none | The element to test (its length is `1 << sig_len`, or 16 for the angle functions). |
+| `v_len` | `size_t` | count | Number of entries in `v`. |
+| `work` | `double *` | none | Work area of the caller. Its content is lost. |
+| `work_len` | `size_t` | count | Number of entries in `work`: at least the result of `rm_algebras_zero_divisor_work_len` (4 to the power `sig_len`). |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `out_len` | `size_t` | count | Number of entries the caller owns in `out`. |
+| `out_count` | `size_t *` | count | Output: number of results written (or counted, when `out` is too short). |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `out_count` vectors, each of length `1 << sig_len`, one after the other in `out`.
+
+### `two_term_zero_divisor_count` (C: `rm_algebras_two_term_zero_divisor_count`)
+
+- **In plain words:** Counts the zero divisors with two terms in dimension 2^levels.
+- **Call:** `int32_t rm_algebras_two_term_zero_divisor_count(size_t levels, size_t *out_elements, size_t *out_planes, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `levels` | `size_t` | count | Number of doublings: 1 to 6 (dimension 2 to 64). |
+| `out_elements` | `size_t *` | count | Output: number of elements. |
+| `out_planes` | `size_t *` | count | Output: number of planes. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. Elements and planes (16: 84 and 42; 32: 588 and 294; 64: 3036 and 1518).
+
+### `two_term_zero_divisor_planes` (C: `rm_algebras_two_term_zero_divisor_planes`)
+
+- **In plain words:** Lists the planes `[i, j]` that hold a zero divisor with two terms.
+- **Call:** `int32_t rm_algebras_two_term_zero_divisor_planes(size_t levels, uint8_t *out, size_t out_len, size_t *out_count, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `levels` | `size_t` | count | Number of doublings: 1 to 6 (dimension 2 to 64). |
+| `out` | `uint8_t *` | see Result | Output, owned by the caller. |
+| `out_len` | `size_t` | count | Number of entries the caller owns in `out`. |
+| `out_count` | `size_t *` | count | Output: number of results written (or counted, when `out` is too short). |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. Pairs of `uint8_t` in `out`; `out_count` is the total, also when `out` is too short.
+
+### `annihilator_angles` (C: `rm_algebras_annihilator_angles`)
+
+- **In plain words:** Gives the 4 angles between the annihilators of two zero divisors of dimension 16.
+- **Call:** `int32_t rm_algebras_annihilator_angles(const double *v, size_t v_len, const double *u, size_t u_len, double *out, size_t out_len, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `v` | `const double *` | none | The element to test (its length is `1 << sig_len`, or 16 for the angle functions). |
+| `v_len` | `size_t` | count | Number of entries in `v`. |
+| `u` | `const double *` | none | Second element or triple (see the function). |
+| `u_len` | `size_t` | count | Number of entries in `u`. |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `out_len` | `size_t` | count | Number of entries the caller owns in `out`. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 4 angles in radians in `out`.
+
+### `zero_divisor_from_octonions` (C: `rm_algebras_zero_divisor_from_octonions`)
+
+- **In plain words:** Builds a zero divisor of dimension 16 from two orthonormal imaginary octonions.
+- **Call:** `int32_t rm_algebras_zero_divisor_from_octonions(const double *a, size_t a_len, const double *b, size_t b_len, double *out, size_t out_len, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `a` | `const double *` | none | First element (see the function for its type and length). |
+| `a_len` | `size_t` | count | Number of entries in `a`. |
+| `b` | `const double *` | none | Second element (same type and length as `a`). |
+| `b_len` | `size_t` | count | Number of entries in `b`. |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `out_len` | `size_t` | count | Number of entries the caller owns in `out`. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 16 `double` in `out`.
+
+### `derivation_matrix` (C: `rm_algebras_derivation_matrix`)
+
+- **In plain words:** Gives the derivation `D(a, b)` of the octonions.
+- **Call:** `int32_t rm_algebras_derivation_matrix(const double *a, const double *b, double *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `a` | `const double *` | none | First element (see the function for its type and length). |
+| `b` | `const double *` | none | Second element (same type and length as `a`). |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 64 values in `out`.
+
+### `is_derivation` (C: `rm_algebras_is_derivation`)
+
+- **In plain words:** Tells you whether a matrix is a derivation of the octonions.
+- **Call:** `int32_t rm_algebras_is_derivation(const double *m, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `m` | `const double *` | none | Matrix, 64 values, row by row (`m[i * 8 + j]`). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `is_automorphism` (C: `rm_algebras_is_automorphism`)
+
+- **In plain words:** Tells you whether a matrix is an automorphism of the octonions.
+- **Call:** `int32_t rm_algebras_is_automorphism(const double *m, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `m` | `const double *` | none | Matrix, 64 values, row by row (`m[i * 8 + j]`). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `derivation_basis` (C: `rm_algebras_derivation_basis`)
+
+- **In plain words:** Gives the basis of 14 derivations.
+- **Call:** `int32_t rm_algebras_derivation_basis(double *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 14 matrices, one after the other (896 values), in `out`.
+
+### `automorphism_from_triple` (C: `rm_algebras_automorphism_from_triple`)
+
+- **In plain words:** Gives the automorphism of a basic triple of unit imaginary octonions.
+- **Call:** `int32_t rm_algebras_automorphism_from_triple(const double *u, double *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `u` | `const double *` | none | Second element or triple (see the function). |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 64 values in `out`.
+
+### `triality_matrices` (C: `rm_algebras_triality_matrices`)
+
+- **In plain words:** Gives the three triality matrices of a unit octonion.
+- **Call:** `int32_t rm_algebras_triality_matrices(const double *u, double *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `u` | `const double *` | none | Second element or triple (see the function). |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 3 matrices, one after the other (192 values), in `out`.
+
+### `triality_identity_holds` (C: `rm_algebras_triality_identity_holds`)
+
+- **In plain words:** Tests the identity `u (x y) u = (u x) (y u)`.
+- **Call:** `int32_t rm_algebras_triality_identity_holds(const double *u, const double *x, const double *y, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `u` | `const double *` | none | Second element or triple (see the function). |
+| `x` | `const double *` | none | Element to test (4 or 8 `int64_t`, doubled coordinates: the value 1/2 is stored as 1). |
+| `y` | `const double *` | none | see the call |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `derivation_matrix_i64` (C: `rm_algebras_derivation_matrix_i64`)
+
+- **In plain words:** Gives the derivation `D(a, b)` of the octonions. Exact: `int64_t` values.
+- **Call:** `int32_t rm_algebras_derivation_matrix_i64(const int64_t *a, const int64_t *b, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `a` | `const int64_t *` | none | First element (see the function for its type and length). |
+| `b` | `const int64_t *` | none | Second element (same type and length as `a`). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 64 values in `out`.
+
+### `is_derivation_i64` (C: `rm_algebras_is_derivation_i64`)
+
+- **In plain words:** Tells you whether a matrix is a derivation of the octonions. Exact: `int64_t` values.
+- **Call:** `int32_t rm_algebras_is_derivation_i64(const int64_t *m, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `m` | `const int64_t *` | none | Matrix, 64 values, row by row (`m[i * 8 + j]`). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `is_automorphism_i64` (C: `rm_algebras_is_automorphism_i64`)
+
+- **In plain words:** Tells you whether a matrix is an automorphism of the octonions. Exact: `int64_t` values.
+- **Call:** `int32_t rm_algebras_is_automorphism_i64(const int64_t *m, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `m` | `const int64_t *` | none | Matrix, 64 values, row by row (`m[i * 8 + j]`). |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `derivation_basis_i64` (C: `rm_algebras_derivation_basis_i64`)
+
+- **In plain words:** Gives the basis of 14 derivations. Exact: `int64_t` values.
+- **Call:** `int32_t rm_algebras_derivation_basis_i64(int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 14 matrices, one after the other (896 values), in `out`.
+
+### `automorphism_from_triple_i64` (C: `rm_algebras_automorphism_from_triple_i64`)
+
+- **In plain words:** Gives the automorphism of a basic triple of unit imaginary octonions. Exact: `int64_t` values.
+- **Call:** `int32_t rm_algebras_automorphism_from_triple_i64(const int64_t *u, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `u` | `const int64_t *` | none | Second element or triple (see the function). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 64 values in `out`.
+
+### `triality_matrices_i64` (C: `rm_algebras_triality_matrices_i64`)
+
+- **In plain words:** Gives the three triality matrices of a unit octonion. Exact: `int64_t` values.
+- **Call:** `int32_t rm_algebras_triality_matrices_i64(const int64_t *u, int64_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `u` | `const int64_t *` | none | Second element or triple (see the function). |
+| `out` | `int64_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 3 matrices, one after the other (192 values), in `out`.
+
+### `triality_identity_holds_i64` (C: `rm_algebras_triality_identity_holds_i64`)
+
+- **In plain words:** Tests the identity `u (x y) u = (u x) (y u)`. Exact: `int64_t` values.
+- **Call:** `int32_t rm_algebras_triality_identity_holds_i64(const int64_t *u, const int64_t *x, const int64_t *y, int32_t *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `u` | `const int64_t *` | none | Second element or triple (see the function). |
+| `x` | `const int64_t *` | none | Element to test (4 or 8 `int64_t`, doubled coordinates: the value 1/2 is stored as 1). |
+| `y` | `const int64_t *` | none | see the call |
+| `out` | `int32_t *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `1` or `0` in `out`.
+
+### `derivation_defect` (C: `rm_algebras_derivation_defect`)
+
+- **In plain words:** Measures how far a matrix is from a derivation.
+- **Call:** `int32_t rm_algebras_derivation_defect(const double *m, double *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `m` | `const double *` | none | Matrix, 64 values, row by row (`m[i * 8 + j]`). |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The defect in `out`.
+
+### `automorphism_defect` (C: `rm_algebras_automorphism_defect`)
+
+- **In plain words:** Measures how far a matrix is from an automorphism.
+- **Call:** `int32_t rm_algebras_automorphism_defect(const double *m, double *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `m` | `const double *` | none | Matrix, 64 values, row by row (`m[i * 8 + j]`). |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. The defect in `out`.
+
+### `automorphism_from_triple_float` (C: `rm_algebras_automorphism_from_triple_float`)
+
+- **In plain words:** Gives the automorphism of a triple that is basic within a gap.
+- **Call:** `int32_t rm_algebras_automorphism_from_triple_float(const double *u, double tol, double *out, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `u` | `const double *` | none | Second element or triple (see the function). |
+| `tol` | `double` | none | Largest accepted gap, finite and not negative. |
+| `out` | `double *` | see Result | Output, owned by the caller. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. 64 values in `out`.
+
+### `exp_derivation` (C: `rm_algebras_exp_derivation`)
+
+- **In plain words:** Gives the exponential of a derivation: an automorphism, and its measured defect.
+- **Call:** `int32_t rm_algebras_exp_derivation(const double *d, double *out_m, double *out_defect, RmAlgebrasErrorDetail *detail);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning |
+|---|---|---|---|
+| `d` | `const double *` | none | Derivation matrix, 64 `double`, row by row. |
+| `out_m` | `double *` | none | Output: matrix, 64 values. |
+| `out_defect` | `double *` | none | Output: measured defect of the result. |
+| `detail` | `RmAlgebrasErrorDetail *` | none | Optional error detail, owned by the caller. May be NULL. |
+
+- **Result:** return value `int32_t` status code, 0 for success. `out_m` (64 values) and `out_defect`.
+### Example: division with remainder of integral octonions
+
+Divide `a = 3 + e1` by `b = 2 + e1` (doubled coordinates: 3 is stored as 6, 1 as 2). The quotient is 1 and the remainder is 1 (both stored as 2). The remainder is small: `2 norm(r) <= norm(b)`. Include `ricemath_algebras_exact.h` for these functions.
+
+<!-- example -->
+```c
+const int64_t a[8] = {6, 2, 0, 0, 0, 0, 0, 0};
+const int64_t b[8] = {4, 2, 0, 0, 0, 0, 0, 0};
+int64_t q[8], r[8];
+int32_t code = rm_algebras_octonion_div_rem_right(1, a, b, q, r, NULL);
+(void)printf("code=%d q=%" PRId64 " %" PRId64 " r=%" PRId64 " %" PRId64 "\n", (int)code, q[0], q[1], r[0], r[1]);
+```
+
+```text
+code=0 q=2 0 r=2 0
+```
+
+### Example: zero divisors of dimension 32
+
+The element `e1 + e10` of the algebra of 32 dimensions (5 doublings) is a zero divisor. The call tests it and counts the vectors of its left annihilator. The work area has `4^5 = 1024` entries (`rm_algebras_zero_divisor_work_len` gives this number).
+
+<!-- example -->
+```c
+const int8_t sig[] = {1, 1, 1, 1, 1};
+int64_t v[32] = {0};
+int64_t work[1024];
+int64_t out[1024];
+int32_t flag = 0;
+size_t count = 0;
+v[1] = 1;
+v[10] = 1;
+int32_t c1 = rm_algebras_is_zero_divisor_in(sig, 5, 0, v, 32, work, 1024, &flag, NULL);
+int32_t c2 = rm_algebras_annihilator_in(sig, 5, 0, v, 32, work, 1024, out, 1024, &count, NULL);
+(void)printf("code=%d,%d zero divisor=%d annihilator vectors=%d\n", (int)c1, (int)c2, (int)flag, (int)count);
+```
+
+```text
+code=0,0 zero divisor=1 annihilator vectors=8
+```
+
 ## Errors
 
 Numeric and property calls return `int32_t`: 0 means success. Otherwise:
