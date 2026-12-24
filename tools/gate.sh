@@ -38,6 +38,39 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "no scratch, build or binary file is tracked"
+# A tracked file fails the gate when it matches a scratch or build pattern or has a binary suffix.
+# GATE_TRACKED_LIST, when set, names a file that holds the list to check (used to show the step fails and passes).
+scratch_match() {
+  local f="$1" base
+  base="${f##*/}"
+  case "/$f/" in
+    */.scratch*/*|*/perl/blib/*|*/obj/*|*/python/build/*) return 0 ;;
+  esac
+  case "$f" in
+    perl/pm_to_blib|perl/MYMETA.*|*/perl/MYMETA.*) return 0 ;;
+  esac
+  case "$base" in
+    *.orig|*.tmp|.grok-write-*|*.o|*.so|*.a|*.dll|*.exe|*.class|*.pyc) return 0 ;;
+  esac
+  return 1
+}
+if [[ -n "${GATE_TRACKED_LIST:-}" ]]; then
+  tracked_list() { cat "$GATE_TRACKED_LIST"; }
+elif git rev-parse --git-dir >/dev/null 2>&1; then
+  tracked_list() { git ls-files; }
+else
+  tracked_list() { find . -path ./target -prune -o -path ./.git -prune -o -type f -print | sed 's|^\./||'; }
+fi
+scratch_bad=0
+while IFS= read -r tracked_file; do
+  if scratch_match "$tracked_file"; then
+    printf 'gate: tracked scratch or build file: %s\n' "$tracked_file" >&2
+    scratch_bad=1
+  fi
+done < <(tracked_list)
+(( scratch_bad == 0 )) || fail "tracked scratch, build or binary files found (git rm them and add a .gitignore pattern)"
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
