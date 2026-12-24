@@ -8,6 +8,16 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# Scratch and build leftovers: the gate refuses tracked files that match these.
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
 # Copied by wasm/build-npm.sh; never commit a built module.
 /wasm/js/algebras.wasm
 /wasm/js/LICENSE-MIT

@@ -229,4 +229,4 @@ The module `integral` (integral quaternions and octonions) is not ported yet. De
 
 ## Deferred: zero_divisors (any dimension)
 
-The module `zero_divisors` has new functions for every signature that are not ported yet. Deferred names: `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count`, `two_term_zero_divisor_planes`.
+The module `zero_divisors` has new functions for every signature that are not ported yet. Deferred names: `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count`, `two_term_zero_divisor_planes`, `annihilator_angles`, `zero_divisor_from_octonions`.
