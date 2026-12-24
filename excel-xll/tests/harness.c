@@ -27,7 +27,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     if (fn == xlGetName && count == 0 && out != NULL) { out->xltype = xltypeStr; out->val.str = name; return 0; }
     if (fn == xlFree && count == 1 && args != NULL) { ++frees; return 0; }
     if (fn == xlCoerce && count == 2 && args != NULL && out != NULL && args[0] != NULL && args[1] != NULL) {
-        check(args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti);
+        check(args[1]->xltype == xltypeInt && (args[1]->val.w == xltypeMulti || args[1]->val.w == xltypeStr));
         *out = *args[0]; return 0;
     }
     if (fn != xlfRegister || count != 10 || args == NULL || out == NULL) { ++failures; return 32; }
