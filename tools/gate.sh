@@ -545,6 +545,23 @@ grep -q '^hyper: ok' target/cobol/hyper.txt
 step "COBOL: the example of cobol/README.md prints the output shown there"
 diff <(awk '$0 == "Output:" { m = 1; next } m && $0 == "```" { if (c) exit; c = 1; next } c' cobol/README.md) target/cobol/example.txt
 
+step "R: build and install r/ into a temporary library, then run all testthat tests (r/)"
+require_tool R
+require_tool Rscript
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+rm -rf target/r
+mkdir -p target/r/lib target/r/src
+cp -R r/. target/r/src/
+RICEMATH_CAPI_DIR="$PWD" R CMD INSTALL --no-docs --library=target/r/lib target/r/src
+# The tests must run and none may fail or be skipped: a skip would hide a missing fixture folder.
+RICEMATH_ALGEBRAS_FIXTURES="$PWD/tests/fixtures" Rscript -e '
+  library(testthat)
+  .libPaths(c(normalizePath("target/r/lib"), .libPaths()))
+  library(ricemathalgebras)
+  res <- as.data.frame(test_dir("target/r/src/tests/testthat", reporter = "summary", stop_on_failure = FALSE))
+  if (nrow(res) == 0 || any(res$failed > 0) || any(res$error) || any(res$skipped)) quit(status = 1)
+  cat("R tests:", sum(res$nb), "expectations,", nrow(res), "tests, 0 failed\n")'
+
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
