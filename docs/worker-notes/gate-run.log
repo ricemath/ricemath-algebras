@@ -3391,3 +3391,16 @@ all doctests ran in 1.49s; merged doctests compilation took 1.44s
 
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
+   Compiling ricemath-algebras v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.19s
+   Compiling ricemath-algebras v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.19s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
