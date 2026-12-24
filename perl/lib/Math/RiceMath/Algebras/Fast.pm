@@ -4,11 +4,11 @@ use 5.020;
 ## no critic (Subroutines::ProhibitManyArgs) -- Retains the Rust argument order.
 use strict;
 use warnings;
-use Exporter                         qw(import);
-use Math::RiceMath::Algebras::Error  qw(invalid fit);
-use Math::RiceMath::Algebras::Scalar qw(scalar_type);
+use Exporter                            qw(import);
+use Math::RiceMath::Algebras::Error     qw(invalid fit);
+use Math::RiceMath::Algebras::Scalar    qw(scalar_type);
 use Math::RiceMath::Algebras::Signature ();
-use Math::RiceMath::Algebras::Cd ();
+use Math::RiceMath::Algebras::Cd        ();
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(quaternion_mul octonion_mul split_octonion_mul);
 
@@ -25,10 +25,10 @@ sub _ops {
 
 # Complex product with 3 multiplications.
 sub _cm {
-    my ( $o, $x, $y ) = @_;
+    my ( $o, $x, $y )       = @_;
     my ( $add, $sub, $mul ) = @{$o};
-    my ( $a, $b ) = @{$x};
-    my ( $c, $d ) = @{$y};
+    my ( $a, $b )           = @{$x};
+    my ( $c, $d )           = @{$y};
     my $k1 = $mul->( $c, $add->( $a, $b ) );
     my $k2 = $mul->( $a, $sub->( $d, $c ) );
     my $k3 = $mul->( $b, $add->( $c, $d ) );
@@ -46,14 +46,17 @@ sub _vadd {
 # Quaternion product with 12 multiplications.
 sub _qm {
     my ( $o, $a, $b ) = @_;
-    my ( $x, $y ) = ( [ @{$a}[ 0, 1 ] ], [ @{$a}[ 2, 3 ] ] );
-    my ( $z, $w ) = ( [ @{$b}[ 0, 1 ] ], [ @{$b}[ 2, 3 ] ] );
+    my ( $x, $y )     = ( [ @{$a}[ 0, 1 ] ], [ @{$a}[ 2, 3 ] ] );
+    my ( $z, $w )     = ( [ @{$b}[ 0, 1 ] ], [ @{$b}[ 2, 3 ] ] );
     my $lo = _vadd( $o, _cm( $o, $x, $z ), _cm( $o, _cconj( $o, $w ), $y ), 1 );
     my $hi = _vadd( $o, _cm( $o, $w, $x ), _cm( $o, $y, _cconj( $o, $z ) ), 0 );
     return [ @{$lo}, @{$hi} ];
 }
 
-sub _qconj { my ( $o, $a ) = @_; return [ $a->[0], map { $o->[3]->( $a->[$_] ) } 1 .. 3 ] }
+sub _qconj {
+    my ( $o, $a ) = @_;
+    return [ $a->[0], map { $o->[3]->( $a->[$_] ) } 1 .. 3 ];
+}
 
 sub _check {
     my ( $sig, $a, $b, $out, $type ) = @_;

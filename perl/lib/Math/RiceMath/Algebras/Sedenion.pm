@@ -3,9 +3,9 @@ use 5.020;
 ## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
 use strict;
 use warnings;
-use Exporter     qw(import);
-use Math::BigInt ();
-use Math::BigRat ();
+use Exporter                            qw(import);
+use Math::BigInt                        ();
+use Math::BigRat                        ();
 use Math::RiceMath::Algebras::Error     qw(invalid no_value);
 use Math::RiceMath::Algebras::Signature ();
 use Math::RiceMath::Algebras::Cd        qw(basis_product);
@@ -29,7 +29,9 @@ sub _ints {
         if ref $v ne 'ARRAY' || @{$v} != 16;
     for my $x ( @{$v} ) {
         invalid( 'v', 'a coefficient is not an i64 integer' )->throw
-            if !defined $x || "$x" !~ /\A-?[0-9]+\z/xms || Math::BigInt->new("$x") > $MAX
+            if !defined $x
+            || "$x" !~ /\A-?[0-9]+\z/xms
+            || Math::BigInt->new("$x") > $MAX
             || Math::BigInt->new("$x") < $MIN;
     }
     return [ map { Math::BigInt->new("$_") } @{$v} ];
@@ -101,7 +103,11 @@ sub _left_matrix {
     return [
         map {
             my $i = $_;
-            [ map { my $k = $i ^ $_; basis_product( $sig, $k, $_ )->[0] < 0 ? -$a->[$k] : $a->[$k] } 0 .. 15 ]
+            [   map {
+                    my $k = $i ^ $_;
+                    basis_product( $sig, $k, $_ )->[0] < 0 ? -$a->[$k] : $a->[$k]
+                } 0 .. 15
+            ]
         } 0 .. 15
     ];
 }
@@ -175,9 +181,10 @@ sub annihilator_float {
     my $lcm = Math::BigInt->new(1);
     for my $x ( @{$a} ) { $lcm = $lcm->copy->blcm( $x->denominator ) }
     my @ints = map { ( $_ * $lcm )->as_int } @{$a};
-    my $m = _left_matrix( \@ints );
+    my $m    = _left_matrix( \@ints );
     my ( $pivots, $scale ) = _reduce( $m, 0 );
     my $basis = _kernel( $m, $pivots, $scale, sub { $_[0] } );
+
     for my $w ( @{$basis} ) {
         my $g = Math::BigInt->bgcd( map { $_->copy->babs } @{$w} );
         $_ = big_ratio_to_f64( Math::BigRat->new( $_ / $g ) ) for @{$w};

@@ -23,7 +23,10 @@ sub elem {
     return [ map { my ( $a, $b ) = split /,/xms; surd( $d, $a, $b ) } split /;/xms, $text ];
 }
 
-sub show { my ($v) = @_; return join q{;}, map { my ( $a, $b ) = $_->parts; "$a,$b" } @{$v} }
+sub show {
+    my ($v) = @_;
+    return join q{;}, map { my ( $a, $b ) = $_->parts; "$a,$b" } @{$v};
+}
 
 # Exact quadratic coefficients: mul, inverse, both quotients, replayed from the fixture.
 my $rows = read_table('coefficients.tsv');
@@ -32,7 +35,7 @@ for my $r ( @{$rows} ) {
     my $sig = sig_of( $r->{gammas} );
     my $dim = $sig->dim;
     my ( $a, $b ) = ( elem( $d, $r->{a} ), elem( $d, $r->{b} ) );
-    my @out = (undef) x $dim;
+    my @out  = (undef) x $dim;
     my %call = (
         mul             => sub { mul_exact( $sig, $a, $b, \@out ) },
         inverse_exact   => sub { inverse_exact( $sig, $b, \@out ) },
@@ -44,7 +47,7 @@ for my $r ( @{$rows} ) {
         is( $error->kind, 'NoValue', "$r->{function} $r->{gammas} NoValue" );
     }
     else {
-        is( $error, undef, "$r->{function} runs" );
+        is( $error,        undef,                              "$r->{function} runs" );
         is( show( \@out ), show( elem( $d, $r->{expected} ) ), "$r->{function} $r->{gammas} d=$d" );
     }
 }
@@ -55,7 +58,8 @@ for my $r ( @{ read_table('big.tsv') } ) {
     my $got;
     if ( $k =~ /\A(?:add|sub|mul|quot|rem|gcd)\z/xms ) {
         my ( $x, $y ) = map { Math::BigInt->new($_) } @{$r}{qw(a b)};
-        $got = $k eq 'add' ? $x + $y
+        $got
+            = $k eq 'add'  ? $x + $y
             : $k eq 'sub'  ? $x - $y
             : $k eq 'mul'  ? $x * $y
             : $k eq 'quot' ? $x->copy->btdiv($y)
@@ -80,7 +84,7 @@ for my $r ( @{ read_table('big.tsv') } ) {
 }
 
 like( dies { surd( 4, 1, 1 ) }->message, qr/square-free/xms, 'a square radicand is invalid' );
-is( big_ratio_to_f64( big_ratio( 1, '1' . '0' x 400 ) ), 0, 'underflow gives zero' );
+is( big_ratio_to_f64( big_ratio( 1,               '1' . '0' x 400 ) ), 0, 'underflow gives zero' );
 is( big_ratio_to_f64( big_ratio( '1' . '0' x 400, 1 ) ), 9**9**9, 'overflow gives infinity' );
 
 done_testing;

@@ -3,10 +3,10 @@ use 5.020;
 ## no critic (Subroutines::ProtectPrivateSubs) -- Reuse the port's checked input validation.
 use strict;
 use warnings;
-use Exporter                         qw(import);
-use Math::BigInt                     ();
-use Math::RiceMath::Algebras::Error  qw(invalid fit);
-use Math::RiceMath::Algebras::Scalar qw(scalar_type);
+use Exporter                           qw(import);
+use Math::BigInt                       ();
+use Math::RiceMath::Algebras::Error    qw(invalid fit);
+use Math::RiceMath::Algebras::Scalar   qw(scalar_type);
 use Math::RiceMath::Algebras::Cd       ();
 use Math::RiceMath::Algebras::Division ();
 use Math::RiceMath::Algebras::Exact    ();
@@ -22,7 +22,7 @@ sub _bad { my ( $pos, $reason ) = @_; return invalid( 'steps', "$reason at $pos"
 
 sub _arity {
     my ($s) = @_;
-    return 0 if defined $s && !ref $s && $s =~ /\Ax[0-9]+\z/xms;
+    return 0          if defined $s && !ref $s && $s =~ /\Ax[0-9]+\z/xms;
     return $ARITY{$s} if defined $s && !ref $s && exists $ARITY{$s};
     return;
 }
@@ -49,22 +49,63 @@ sub _ops {
     my ( $sig, $type ) = @_;
     if ($type) {
         return (
-            mul => sub { my @o = ( $type->zero ) x $sig->dim; Math::RiceMath::Algebras::Cd::mul( $sig, $_[0], $_[1], \@o, $type ); \@o },
-            add => sub { my ( $a, $b ) = @_; [ map { fit( $type->checked_add( $a->[$_], $b->[$_] ) ) } 0 .. $#{$a} ] },
-            sub => sub { my ( $a, $b ) = @_; [ map { fit( $type->checked_sub( $a->[$_], $b->[$_] ) ) } 0 .. $#{$a} ] },
-            neg => sub { my ($a) = @_; [ map { fit( $type->checked_neg($_) ) } @{$a} ] },
-            conj => sub { my @o = ( $type->zero ) x $sig->dim; Math::RiceMath::Algebras::Cd::conj( $sig, $_[0], \@o, $type ); \@o },
-            inv => sub { my @o = ( $type->zero ) x $sig->dim; Math::RiceMath::Algebras::Division::inverse( $sig, $_[0], \@o, $type ); \@o },
+            mul => sub {
+                my @o = ( $type->zero ) x $sig->dim;
+                Math::RiceMath::Algebras::Cd::mul( $sig, $_[0], $_[1], \@o, $type );
+                \@o;
+            },
+            add => sub {
+                my ( $a, $b ) = @_;
+                [ map { fit( $type->checked_add( $a->[$_], $b->[$_] ) ) } 0 .. $#{$a} ];
+            },
+            sub => sub {
+                my ( $a, $b ) = @_;
+                [ map { fit( $type->checked_sub( $a->[$_], $b->[$_] ) ) } 0 .. $#{$a} ];
+            },
+            neg => sub {
+                my ($a) = @_;
+                [ map { fit( $type->checked_neg($_) ) } @{$a} ];
+            },
+            conj => sub {
+                my @o = ( $type->zero ) x $sig->dim;
+                Math::RiceMath::Algebras::Cd::conj( $sig, $_[0], \@o, $type );
+                \@o;
+            },
+            inv => sub {
+                my @o = ( $type->zero ) x $sig->dim;
+                Math::RiceMath::Algebras::Division::inverse( $sig, $_[0], \@o, $type );
+                \@o;
+            },
         );
     }
     my $z = sub { my @o = (undef) x $sig->dim; \@o };
     return (
-        mul => sub { my $o = $z->(); Math::RiceMath::Algebras::Exact::mul_exact( $sig, $_[0], $_[1], $o ); $o },
-        add => sub { my ( $a, $b ) = @_; [ map { $a->[$_] + $b->[$_] } 0 .. $#{$a} ] },
-        sub => sub { my ( $a, $b ) = @_; [ map { $a->[$_] - $b->[$_] } 0 .. $#{$a} ] },
-        neg => sub { [ map { -$_ } @{ $_[0] } ] },
-        conj => sub { my $o = $z->(); Math::RiceMath::Algebras::Exact::conj_exact( $sig, $_[0], $o ); $o },
-        inv => sub { my $o = $z->(); Math::RiceMath::Algebras::Exact::inverse_exact( $sig, $_[0], $o ); $o },
+        mul => sub {
+            my $o = $z->();
+            Math::RiceMath::Algebras::Exact::mul_exact( $sig, $_[0], $_[1], $o );
+            $o;
+        },
+        add => sub {
+            my ( $a, $b ) = @_;
+            [ map { $a->[$_] + $b->[$_] } 0 .. $#{$a} ];
+        },
+        sub => sub {
+            my ( $a, $b ) = @_;
+            [ map { $a->[$_] - $b->[$_] } 0 .. $#{$a} ];
+        },
+        neg => sub {
+            [ map { -$_ } @{ $_[0] } ]
+        },
+        conj => sub {
+            my $o = $z->();
+            Math::RiceMath::Algebras::Exact::conj_exact( $sig, $_[0], $o );
+            $o;
+        },
+        inv => sub {
+            my $o = $z->();
+            Math::RiceMath::Algebras::Exact::inverse_exact( $sig, $_[0], $o );
+            $o;
+        },
     );
 }
 
@@ -74,7 +115,8 @@ sub expression_evaluate {
     my ( $sig, $steps, $inputs, $out, $type ) = @_;
     invalid( 'inputs', 'must be an array of elements' )->throw if ref $inputs ne 'ARRAY';
     expression_check( $steps, scalar @{$inputs} );
-    my $exact = @{$inputs} && ref $inputs->[0] eq 'ARRAY' && @{ $inputs->[0] } && ref $inputs->[0][0];
+    my $exact
+        = @{$inputs} && ref $inputs->[0] eq 'ARRAY' && @{ $inputs->[0] } && ref $inputs->[0][0];
     $type = $exact ? undef : ( $type // scalar_type('f64') );
     for my $x ( @{$inputs} ) {
         if ($type) { Math::RiceMath::Algebras::Cd::_element( $sig, 'inputs', $x, $type ) }
@@ -101,7 +143,7 @@ sub left_bracketing {
 sub right_bracketing {
     my ($n) = @_;
     _count($n);
-    return [ ( map { "x$_" } 0 .. $n - 1 ), ('mul') x ( $n - 1 ) ];
+    return [ ( map {"x$_"} 0 .. $n - 1 ), ('mul') x ( $n - 1 ) ];
 }
 
 sub _balanced {
@@ -137,8 +179,8 @@ sub next_bracketing {
         my $s = $word->[$p];
         if ( $s =~ /\Ax[0-9]+\z/xms ) {
             if ( $height >= 2 ) {
-                my $h = $height - 1;
-                my $r = @{$word} - $p - 1;
+                my $h     = $height - 1;
+                my $r     = @{$word} - $p - 1;
                 my $two_a = $r + 1 - $h;
                 $best = [ $p, $two_a / 2 ] if $two_a >= 0 && $two_a % 2 == 0 && $two_a / 2 <= $r;
             }
@@ -151,7 +193,7 @@ sub next_bracketing {
         else { _bad( $p, 'not a bracketing: only input and mul steps' ) }
     }
     _bad( scalar @{$word}, 'not a bracketing' ) if $height != 1;
-    return 0 if !$best;
+    return 0                                    if !$best;
     my ( $p, $leaves ) = @{$best};
     for my $i ( $p .. $#{$word} ) {
         $word->[$i] = ( $i == $p || $i > $p + $leaves ) ? 'mul' : 'x0';
@@ -163,7 +205,7 @@ sub next_bracketing {
 
 sub _start {
     my ( $steps, $end ) = @_;
-    my ( $need, $i ) = ( 1, $end );
+    my ( $need,  $i )   = ( 1, $end );
     while (1) {
         $need = $need - 1 + _arity( $steps->[$i] );
         return $i if $need == 0;
@@ -184,8 +226,8 @@ my %SYMBOL = ( mul => '*', add => '+', sub => '-' );
 sub _node {
     my ( $steps, $end ) = @_;
     my $s = $steps->[$end];
-    return $s if _arity($s) == 0;
-    return '-' . _operand( $steps, $end - 1 ) if $s eq 'neg';
+    return $s                                      if _arity($s) == 0;
+    return '-' . _operand( $steps, $end - 1 )      if $s eq 'neg';
     return "$s(" . _node( $steps, $end - 1 ) . ')' if $s eq 'conj' || $s eq 'inv';
     my $right_end   = $end - 1;
     my $right_start = _start( $steps, $right_end );
@@ -237,7 +279,8 @@ sub expression_parse {
         if ( $eat->('*') ) {
             $factor->($depth);
             push @out, 'mul';
-            _bad( $pos, 'a product of three factors needs brackets' ) if substr( $text, $pos, 1 ) eq '*';
+            _bad( $pos, 'a product of three factors needs brackets' )
+                if substr( $text, $pos, 1 ) eq '*';
         }
         return;
     };

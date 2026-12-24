@@ -2,7 +2,7 @@ package Math::RiceMath::Algebras::Rotation;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter                        qw(import);
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(rotate rotation_to_matrix from_axis_angle from_rotation_vector);
@@ -45,13 +45,19 @@ sub _unit {
 
 sub rotation_to_matrix {
     my ($q) = @_;
-    my ( $w, $x, $y, $z ) = @{ _unit( 'q', $q, 4 ) };
+    my ( $w, $x, $y, $z )               = @{ _unit( 'q', $q, 4 ) };
     my ( $xx, $yy, $zz, $xy, $xz, $yz ) = ( $x * $x, $y * $y, $z * $z, $x * $y, $x * $z, $y * $z );
-    my ( $wx, $wy, $wz ) = ( $w * $x, $w * $y, $w * $z );
+    my ( $wx, $wy, $wz )                = ( $w * $x, $w * $y, $w * $z );
     return [
         map { _fin($_) } 1 - 2 * ( $yy + $zz ),
-        2 * ( $xy - $wz ), 2 * ( $xz + $wy ), 2 * ( $xy + $wz ), 1 - 2 * ( $xx + $zz ),
-        2 * ( $yz - $wx ), 2 * ( $xz - $wy ), 2 * ( $yz + $wx ), 1 - 2 * ( $xx + $yy ),
+        2 * ( $xy - $wz ),
+        2 * ( $xz + $wy ),
+        2 * ( $xy + $wz ),
+        1 - 2 * ( $xx + $zz ),
+        2 * ( $yz - $wx ),
+        2 * ( $xz - $wy ),
+        2 * ( $yz + $wx ),
+        1 - 2 * ( $xx + $yy ),
     ];
 }
 

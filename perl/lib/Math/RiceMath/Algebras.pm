@@ -27,10 +27,11 @@ use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_to_matrix
     split_quaternion_from_matrix split_quaternion_kind);
 use Math::RiceMath::Algebras::Exact qw(surd ratio mul_exact conj_exact norm_exact inverse_exact
     div_right_exact div_left_exact associator_exact);
-use Math::RiceMath::Algebras::Big qw(big_ratio big_ratio_from_f64 big_ratio_to_f64);
+use Math::RiceMath::Algebras::Big      qw(big_ratio big_ratio_from_f64 big_ratio_to_f64);
 use Math::RiceMath::Algebras::Sedenion qw(zero_divisor_quartic left_determinant is_zero_divisor
     is_zero_divisor_float annihilator annihilator_float zero_divisor_planes);
-use Math::RiceMath::Algebras::Uncertainty qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u
+use Math::RiceMath::Algebras::Uncertainty
+    qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u
     std_devs);
 use Math::RiceMath::Algebras::Rotation qw(rotate rotation_to_matrix from_axis_angle
     from_rotation_vector);

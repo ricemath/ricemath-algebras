@@ -3,9 +3,9 @@ use 5.020;
 ## no critic (Subroutines::ProtectPrivateSubs) -- Reuse the port's checked input validation.
 use strict;
 use warnings;
-use Exporter                         qw(import);
-use Math::RiceMath::Algebras::Error  qw(invalid fit);
-use Math::RiceMath::Algebras::Scalar qw(scalar_type);
+use Exporter                            qw(import);
+use Math::RiceMath::Algebras::Error     qw(invalid fit);
+use Math::RiceMath::Algebras::Scalar    qw(scalar_type);
 use Math::RiceMath::Algebras::Signature ();
 use Math::RiceMath::Algebras::Cd        ();
 our $VERSION   = 'v0.1.2';
@@ -15,11 +15,21 @@ our @EXPORT_OK = qw(octonion_table octonion_table_doubling octonion_table_cyclin
 
 sub _sig { return Math::RiceMath::Algebras::Signature->OCTONION }
 
-sub octonion_table { my ($t) = @_; return [ map { [ @{$_} ] } @{$t} ] }
+sub octonion_table {
+    my ($t) = @_;
+    return [ map { [ @{$_} ] } @{$t} ];
+}
 
 sub octonion_table_cycling {
-    return [ [ 1, 2, 4 ], [ 2, 3, 5 ], [ 3, 4, 6 ], [ 4, 5, 7 ], [ 5, 6, 1 ], [ 6, 7, 2 ],
-        [ 7, 1, 3 ] ];
+    return [
+        [ 1, 2, 4 ],
+        [ 2, 3, 5 ],
+        [ 3, 4, 6 ],
+        [ 4, 5, 7 ],
+        [ 5, 6, 1 ],
+        [ 6, 7, 2 ],
+        [ 7, 1, 3 ]
+    ];
 }
 
 sub octonion_table_doubling {
@@ -75,8 +85,8 @@ sub octonion_table_product {
 }
 
 sub octonion_table_validate {
-    my ($t) = @_;
-    my $g = _grid($t);
+    my ($t)   = @_;
+    my $g     = _grid($t);
     my $assoc = sub {
         my ( $a, $b, $c ) = @_;
         my ( $s1, $k1 ) = @{ $g->[$a][$b] };
@@ -88,7 +98,8 @@ sub octonion_table_validate {
     for my $a ( 0 .. 7 ) {
         for my $b ( 0 .. 7 ) {
             for my $c ( 0 .. 7 ) {
-                my ( $d, $e, $f ) = ( $assoc->( $a, $b, $c ), $assoc->( $b, $a, $c ), $assoc->( $a, $c, $b ) );
+                my ( $d, $e, $f )
+                    = ( $assoc->( $a, $b, $c ), $assoc->( $b, $a, $c ), $assoc->( $a, $c, $b ) );
                 invalid( 'triples', 'the table is not an octonion algebra' )->throw
                     if !defined $d || !defined $e || !defined $f || $d != -$e || $d != -$f;
             }
@@ -167,8 +178,15 @@ sub _convert {
     return;
 }
 
-sub octonion_table_to_crate   { my ( $t, $x, $out, $type ) = @_; return _convert( $t, $x, $out, $type, 0 ) }
-sub octonion_table_from_crate { my ( $t, $x, $out, $type ) = @_; return _convert( $t, $x, $out, $type, 1 ) }
+sub octonion_table_to_crate {
+    my ( $t, $x, $out, $type ) = @_;
+    return _convert( $t, $x, $out, $type, 0 );
+}
+
+sub octonion_table_from_crate {
+    my ( $t, $x, $out, $type ) = @_;
+    return _convert( $t, $x, $out, $type, 1 );
+}
 1;
 __END__
 

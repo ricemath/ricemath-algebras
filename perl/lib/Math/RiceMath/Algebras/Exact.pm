@@ -4,9 +4,9 @@ use 5.020;
 ## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
 use strict;
 use warnings;
-use Exporter       qw(import);
-use Math::BigRat   ();
-use Math::BigInt   ();
+use Exporter                        qw(import);
+use Math::BigRat                    ();
+use Math::BigInt                    ();
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
 use Math::RiceMath::Algebras::Cd    qw(basis_product);
 our $VERSION   = 'v0.1.2';
@@ -20,21 +20,19 @@ use 5.020;
 use strict;
 use warnings;
 use overload
-    '+'  => sub { $_[0]->_new_like( $_[0]{a} + $_[1]{a}, $_[0]{b} + $_[1]{b} ) },
-    '-'  => sub { $_[0]->_new_like( $_[0]{a} - $_[1]{a}, $_[0]{b} - $_[1]{b} ) },
-    '*'  => sub { $_[0]->_mul( $_[1] ) },
+    '+'   => sub { $_[0]->_new_like( $_[0]{a} + $_[1]{a}, $_[0]{b} + $_[1]{b} ) },
+    '-'   => sub { $_[0]->_new_like( $_[0]{a} - $_[1]{a}, $_[0]{b} - $_[1]{b} ) },
+    '*'   => sub { $_[0]->_mul( $_[1] ) },
     'neg' => sub { $_[0]->_new_like( -$_[0]{a}, -$_[0]{b} ) },
-    '==' => sub { $_[0]{a} == $_[1]{a} && $_[0]{b} == $_[1]{b} },
-    '""' => sub { "$_[0]{a},$_[0]{b}" };
+    '=='  => sub { $_[0]{a} == $_[1]{a} && $_[0]{b} == $_[1]{b} },
+    '""'  => sub {"$_[0]{a},$_[0]{b}"};
 
 sub _new_like { my ( $s, $a, $b ) = @_; return bless { d => $s->{d}, a => $a, b => $b }, ref $s }
 
 sub _mul {
     my ( $x, $y ) = @_;
-    return $x->_new_like(
-        $x->{a} * $y->{a} + $x->{d} * $x->{b} * $y->{b},
-        $x->{a} * $y->{b} + $x->{b} * $y->{a}
-    );
+    return $x->_new_like( $x->{a} * $y->{a} + $x->{d} * $x->{b} * $y->{b},
+        $x->{a} * $y->{b} + $x->{b} * $y->{a} );
 }
 sub is_zero { my ($s) = @_; return $s->{a}->is_zero && $s->{b}->is_zero }
 sub parts   { my ($s) = @_; return ( $s->{a}->copy, $s->{b}->copy ) }
@@ -59,7 +57,7 @@ sub _squarefree {
     my ($d) = @_;
     return 0 if $d == 0 || $d == 1;
     my $m = abs $d;
-    for ( my $p = 2 ; $p * $p <= $m ; $p++ ) { return 0 if $m % ( $p * $p ) == 0 }
+    for ( my $p = 2; $p * $p <= $m; $p++ ) { return 0 if $m % ( $p * $p ) == 0 }
     return 1;
 }
 
@@ -77,7 +75,8 @@ sub _check {
         if ref $v ne 'ARRAY' || @{$v} != $sig->dim;
     for my $x ( @{$v} ) {
         invalid( $name, 'a coefficient is not an exact number' )->throw
-            if !ref $x || !( $x->isa('Math::BigRat') || $x->isa('Math::RiceMath::Algebras::Exact::Surd') );
+            if !ref $x
+            || !( $x->isa('Math::BigRat') || $x->isa('Math::RiceMath::Algebras::Exact::Surd') );
     }
     return;
 }

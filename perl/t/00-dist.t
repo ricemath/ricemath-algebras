@@ -70,19 +70,20 @@ if ( -d $originals ) {
     }
 }
 is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
-    [ sort qw(Signature annihilator annihilator_float associator associator_exact basis_product 
-            big_ratio big_ratio_from_f64 big_ratio_to_f64 commutator conj conj_exact cos cosh cross7 
-            div_left div_left_exact div_right div_right_exact dual_acos dual_acosh dual_asin 
-            dual_asinh dual_atan dual_atanh dual_cos dual_cosh dual_exp_m1 dual_ln_1p dual_powf 
-            dual_sin dual_sinh dual_sqrt dual_tan dual_tanh exp fit from_axis_angle from_null_basis 
-            from_rotation_vector invalid inverse inverse_exact is_alternative is_associative 
-            is_commutative is_composition is_flexible is_zero_divisor is_zero_divisor_float 
-            is_zero_divisor_pair left_determinant left_mul_matrix ln moufang_left moufang_middle 
-            moufang_right mul mul_exact no_value norm norm_exact powf ratio right_mul_matrix rotate 
-            rotation_to_matrix scalar_type sin sinh split_cos split_from_polar split_polar 
-            split_quaternion_from_matrix split_quaternion_kind split_quaternion_to_matrix split_sin 
+    [   sort qw(Signature annihilator annihilator_float associator associator_exact basis_product
+            big_ratio big_ratio_from_f64 big_ratio_to_f64 commutator conj conj_exact cos cosh cross7
+            div_left div_left_exact div_right div_right_exact dual_acos dual_acosh dual_asin
+            dual_asinh dual_atan dual_atanh dual_cos dual_cosh dual_exp_m1 dual_ln_1p dual_powf
+            dual_sin dual_sinh dual_sqrt dual_tan dual_tanh exp fit from_axis_angle from_null_basis
+            from_rotation_vector invalid inverse inverse_exact is_alternative is_associative
+            is_commutative is_composition is_flexible is_zero_divisor is_zero_divisor_float
+            is_zero_divisor_pair left_determinant left_mul_matrix ln moufang_left moufang_middle
+            moufang_right mul mul_exact no_value norm norm_exact powf ratio right_mul_matrix rotate
+            rotation_to_matrix scalar_type sin sinh split_cos split_from_polar split_polar
+            split_quaternion_from_matrix split_quaternion_kind split_quaternion_to_matrix split_sin
             split_sqrt surd to_null_basis two_term_zero_divisors zero_divisor_planes
-            zero_divisor_quartic mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs) ],
+            zero_divisor_quartic mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs)
+    ],
     'export list holds exactly the public names'
 );
 

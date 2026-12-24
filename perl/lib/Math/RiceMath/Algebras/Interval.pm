@@ -5,8 +5,8 @@ use 5.020;
 ## no critic (ControlStructures::ProhibitCascadingIfElse) -- Flat dispatch on the operation name.
 use strict;
 use warnings;
-use Exporter                        qw(import);
-use Math::RiceMath::Algebras::Error qw(invalid no_value);
+use Exporter                             qw(import);
+use Math::RiceMath::Algebras::Error      qw(invalid no_value);
 use Math::RiceMath::Algebras::Cd         ();
 use Math::RiceMath::Algebras::Expression ();
 our $VERSION   = 'v0.1.2';
@@ -16,8 +16,8 @@ our @EXPORT_OK = qw(interval interval_point mul_interval conj_interval norm_inte
 
 # An interval is a blessed [lo, hi] of finite doubles. Each operation rounds outward: an end
 # that is not shown exact moves by max(|x| eps, min_positive eps), one step at most.
-my $EPS = 2**-52;
-my $MINP = 2.2250738585072014e-308;
+my $EPS   = 2**-52;
+my $MINP  = 2.2250738585072014e-308;
 my $FLOOR = $MINP / ( $EPS * $EPS );
 
 sub _fin { my ($x) = @_; return ( $x - $x ) == 0 }
@@ -34,7 +34,8 @@ sub _iv { my ( $lo, $hi ) = @_; return bless [ $lo, $hi ], __PACKAGE__ }
 
 sub interval {
     my ( $lo, $hi ) = @_;
-    invalid( 'lo', 'an end is not finite' )->throw if !defined $lo || !defined $hi || !_fin($lo) || !_fin($hi);
+    invalid( 'lo', 'an end is not finite' )->throw
+        if !defined $lo || !defined $hi || !_fin($lo) || !_fin($hi);
     invalid( 'lo', 'the lower end is above the upper end' )->throw if $lo > $hi;
     return _iv( 0.0 + $lo, 0.0 + $hi );
 }
@@ -44,9 +45,9 @@ sub interval_point {
     invalid( 'x', 'the value is not finite' )->throw if !defined $x || !_fin($x);
     return _iv( 0.0 + $x, 0.0 + $x );
 }
-sub lo    { return $_[0][0] }
-sub hi    { return $_[0][1] }
-sub width { return $_[0][1] - $_[0][0] }
+sub lo       { return $_[0][0] }
+sub hi       { return $_[0][1] }
+sub width    { return $_[0][1] - $_[0][0] }
 sub contains { return $_[0][0] <= $_[1] && $_[1] <= $_[0][1] ? 1 : 0 }
 
 sub _pair {
@@ -69,8 +70,8 @@ sub _add_pair {
 
 sub _split {
     my ($a) = @_;
-    my $c  = ( 2**27 + 1 ) * $a;
-    my $hi = $c - ( $c - $a );
+    my $c   = ( 2**27 + 1 ) * $a;
+    my $hi  = $c - ( $c - $a );
     return ( $hi, $a - $hi );
 }
 
@@ -105,13 +106,20 @@ sub _lu {
 }
 
 sub _neg { return _iv( -$_[0][1], -$_[0][0] ) }
-sub _add { return _iv( ( _add_pair( $_[0][0], $_[1][0] ) )[0], ( _add_pair( $_[0][1], $_[1][1] ) )[1] ) }
+
+sub _add {
+    return _iv( ( _add_pair( $_[0][0], $_[1][0] ) )[0], ( _add_pair( $_[0][1], $_[1][1] ) )[1] );
+}
 sub _sub { return _add( $_[0], _neg( $_[1] ) ) }
 
 sub _mul {
     my ( $x, $y ) = @_;
-    return _lu( [ _mul_pair( $x->[0], $y->[0] ) ], [ _mul_pair( $x->[0], $y->[1] ) ],
-        [ _mul_pair( $x->[1], $y->[0] ) ], [ _mul_pair( $x->[1], $y->[1] ) ] );
+    return _lu(
+        [ _mul_pair( $x->[0], $y->[0] ) ],
+        [ _mul_pair( $x->[0], $y->[1] ) ],
+        [ _mul_pair( $x->[1], $y->[0] ) ],
+        [ _mul_pair( $x->[1], $y->[1] ) ]
+    );
 }
 
 sub _sqr {
@@ -119,7 +127,7 @@ sub _sqr {
     my ( $a, $b ) = ( [ _mul_pair( $x->[0], $x->[0] ) ], [ _mul_pair( $x->[1], $x->[1] ) ] );
     return _iv( $a->[0], $b->[1] ) if $x->[0] >= 0;
     return _iv( $b->[0], $a->[1] ) if $x->[1] <= 0;
-    return _iv( 0.0, $a->[1] > $b->[1] ? $a->[1] : $b->[1] );
+    return _iv( 0.0,     $a->[1] > $b->[1] ? $a->[1] : $b->[1] );
 }
 
 sub _holds_zero { return $_[0][0] <= 0 && $_[0][1] >= 0 }
@@ -127,12 +135,17 @@ sub _holds_zero { return $_[0][0] <= 0 && $_[0][1] >= 0 }
 sub _div {
     my ( $x, $y ) = @_;
     no_value('the divisor interval holds 0')->throw if _holds_zero($y);
-    return _lu( [ _div_pair( $x->[0], $y->[0] ) ], [ _div_pair( $x->[0], $y->[1] ) ],
-        [ _div_pair( $x->[1], $y->[0] ) ], [ _div_pair( $x->[1], $y->[1] ) ] );
+    return _lu(
+        [ _div_pair( $x->[0], $y->[0] ) ],
+        [ _div_pair( $x->[0], $y->[1] ) ],
+        [ _div_pair( $x->[1], $y->[0] ) ],
+        [ _div_pair( $x->[1], $y->[1] ) ]
+    );
 }
 
 sub _hull {
-    return _iv( $_[1][0] < $_[0][0] ? $_[1][0] : $_[0][0], $_[1][1] > $_[0][1] ? $_[1][1] : $_[0][1] );
+    return _iv( $_[1][0] < $_[0][0] ? $_[1][0] : $_[0][0],
+        $_[1][1] > $_[0][1] ? $_[1][1] : $_[0][1] );
 }
 
 sub _check {
@@ -140,7 +153,8 @@ sub _check {
     invalid( $name, 'length is not the dimension of the signature' )->throw
         if ref $x ne 'ARRAY' || @{$x} != $sig->dim;
     for my $v ( @{$x} ) {
-        invalid( $name, 'a coefficient is not an interval' )->throw if !ref $v || !$v->isa(__PACKAGE__);
+        invalid( $name, 'a coefficient is not an interval' )->throw
+            if !ref $v || !$v->isa(__PACKAGE__);
     }
     return;
 }
@@ -175,7 +189,10 @@ sub mul_interval {
     return;
 }
 
-sub _conj { my ($a) = @_; return [ map { $_ ? _neg( $a->[$_] ) : $a->[$_] } 0 .. $#{$a} ] }
+sub _conj {
+    my ($a) = @_;
+    return [ map { $_ ? _neg( $a->[$_] ) : $a->[$_] } 0 .. $#{$a} ];
+}
 
 sub conj_interval {
     my ( $sig, $a, $out ) = @_;
@@ -232,14 +249,22 @@ sub evaluate_interval {
     _check( $sig, 'inputs', $_ ) for @{$inputs};
     my @st;
     for my $s ( @{$steps} ) {
-        if ( $s =~ /\Ax([0-9]+)\z/xms ) { push @st, [ @{ $inputs->[$1] } ] }
-        elsif ( $s eq 'mul' ) { my $b = pop @st; my $a = pop @st; push @st, _mul_core( $sig, $a, $b ) }
+        if    ( $s =~ /\Ax([0-9]+)\z/xms ) { push @st, [ @{ $inputs->[$1] } ] }
+        elsif ( $s eq 'mul' ) {
+            my $b = pop @st;
+            my $a = pop @st;
+            push @st, _mul_core( $sig, $a, $b );
+        }
         elsif ( $s eq 'add' || $s eq 'sub' ) {
             my $b = pop @st;
             my $a = pop @st;
-            push @st, [ map { $s eq 'add' ? _add( $a->[$_], $b->[$_] ) : _sub( $a->[$_], $b->[$_] ) } 0 .. $#{$a} ];
+            push @st,
+                [ map { $s eq 'add' ? _add( $a->[$_], $b->[$_] ) : _sub( $a->[$_], $b->[$_] ) }
+                    0 .. $#{$a} ];
         }
-        elsif ( $s eq 'neg' )  { push @st, [ map { _neg($_) } @{ pop @st } ] }
+        elsif ( $s eq 'neg' ) {
+            push @st, [ map { _neg($_) } @{ pop @st } ];
+        }
         elsif ( $s eq 'conj' ) { push @st, _conj( pop @st ) }
         else                   { push @st, _inverse( $sig, pop @st ) }
     }
@@ -250,7 +275,8 @@ sub evaluate_interval {
 # One bound for every bracketing of the product of the factors, in the given order.
 sub product_all_orders_interval {
     my ( $sig, $factors, $out ) = @_;
-    invalid( 'factors', 'at least one factor is needed' )->throw if ref $factors ne 'ARRAY' || !@{$factors};
+    invalid( 'factors', 'at least one factor is needed' )->throw
+        if ref $factors ne 'ARRAY' || !@{$factors};
     _check( $sig, 'factors', $_ ) for @{$factors};
     my $n = @{$factors};
     my @w;
@@ -277,7 +303,7 @@ sub is_zero_interval {
     my $all = 1;
     for my $v ( @{$a} ) {
         return 'non_zero' if !_holds_zero($v);
-        $all = 0 if !( _zero( $v->[0] ) && _zero( $v->[1] ) );
+        $all = 0          if !( _zero( $v->[0] ) && _zero( $v->[1] ) );
     }
     return $all ? 'zero' : 'unknown';
 }

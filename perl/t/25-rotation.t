@@ -11,7 +11,10 @@ use Math::RiceMath::Algebras qw(rotate rotation_to_matrix from_axis_angle from_r
 
 my $eps = 2.220446049250313e-16;
 
-sub list { my ($t) = @_; return [ map { $_ + 0 } split /;/xms, $t ] }
+sub list {
+    my ($t) = @_;
+    return [ map { $_ + 0 } split /;/xms, $t ];
+}
 
 # Given an oracle row, the result lies within 256 eps max(1,|o|); a quaternion may have either sign.
 sub in_bound {
@@ -42,7 +45,7 @@ my %run = (
 
 my $count = 0;
 for my $r ( @{ read_table('rotation.tsv') } ) {
-    my $f = $run{ $r->{function} } or next;
+    my $f    = $run{ $r->{function} } or next;
     my $got  = $f->( $r->{args} );
     my $quat = $r->{function} =~ /\Afrom_/xms;
     ok( in_bound( $got, list( $r->{o} ), $quat ), "$r->{function} $r->{args}" );
@@ -50,8 +53,10 @@ for my $r ( @{ read_table('rotation.tsv') } ) {
 }
 ok( $count > 20, 'replayed the fixture rows' );
 
-like( dies { rotate( [ 0, 0, 0, 0 ], [ 1, 0, 0 ] ) }, qr/nonzero/xms, 'zero quaternion is rejected' );
-like( dies { rotate( [ 1, 0, 0, 0 ], [ 9**9**9, 0, 0 ] ) }, qr/finite/xms, 'infinite vector is rejected' );
+like( dies { rotate( [ 0, 0, 0, 0 ], [ 1, 0, 0 ] ) },
+    qr/nonzero/xms, 'zero quaternion is rejected' );
+like( dies { rotate( [ 1, 0, 0, 0 ], [ 9**9**9, 0, 0 ] ) },
+    qr/finite/xms, 'infinite vector is rejected' );
 is( rotate( [ 1, 0, 0, 0 ], [ 1, 2, 3 ] ), [ 1, 2, 3 ], 'identity keeps a vector' );
 
 done_testing;

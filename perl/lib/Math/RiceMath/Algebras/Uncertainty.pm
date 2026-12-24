@@ -22,7 +22,8 @@ sub _finite { my ($v) = @_; return defined $v && !ref $v && $v == $v && abs($v) 
 
 sub _cov {
     my ( $n, $u ) = @_;
-    invalid( 'std_dev', 'an uncertainty is { std_dev => [...] } or { covariance => [...] }' )->throw
+    invalid( 'std_dev', 'an uncertainty is { std_dev => [...] } or { covariance => [...] }' )
+        ->throw
         if ref $u ne 'HASH' || 1 != grep { exists $u->{$_} } qw(std_dev covariance);
     my @c = (0) x ( $n * $n );
     if ( exists $u->{std_dev} ) {
@@ -68,13 +69,18 @@ sub _gemm {
 
 sub _transpose {
     my ( $a, $r, $c ) = @_;
-    return [ map { my $j = $_; map { $a->[ $_ * $c + $j ] } 0 .. $r - 1 } 0 .. $c - 1 ];
+    return [
+        map {
+            my $j = $_;
+            map { $a->[ $_ * $c + $j ] } 0 .. $r - 1
+        } 0 .. $c - 1
+    ];
 }
 
 # J (r x c) C (c x c) J^T, added to $acc (r x r) when given.
 sub _sandwich {
     my ( $j, $r, $c, $cin, $acc ) = @_;
-    my $t = _gemm( $j, $r, $c, $cin, $c );
+    my $t = _gemm( $j, $r, $c, $cin,                     $c );
     my $o = _gemm( $t, $r, $c, _transpose( $j, $r, $c ), $r );
     return $o if !$acc;
     $acc->[$_] += $o->[$_] for 0 .. $#{$o};
@@ -152,10 +158,10 @@ sub _quotient {
         : \&Math::RiceMath::Algebras::Division::div_left;
     $divide->( $sig, $a, $b, $out, $type );
 
-    # right: a inv(b): d/da = R_inv, d/db = L_a J_inv. left: inv(b) a: d/da = L_inv, d/db = R_a J_inv.
+  # right: a inv(b): d/da = R_inv, d/db = L_a J_inv. left: inv(b) a: d/da = L_inv, d/db = R_a J_inv.
     my ( $ji, $inv ) = _inverse_jacobian( $sig, $b );
     my $c  = _sandwich( _mat( $right ? 0 : 1, $sig, $inv ), $n, $n, $ca );
-    my $jb = _gemm( _mat( $right ? 1 : 0, $sig, $a ), $n, $n, $ji, $n );
+    my $jb = _gemm( _mat( $right     ? 1 : 0, $sig, $a ), $n, $n, $ji, $n );
     return _sandwich( $jb, $n, $n, $cb, $c );
 }
 
