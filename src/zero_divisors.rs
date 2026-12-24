@@ -168,7 +168,10 @@ fn check_element_len<S>(sig: &Signature, v: &[S]) -> Result<(), Error> {
     if v.len() == sig.dim() {
         Ok(())
     } else {
-        Err(invalid("v", "the length must be the dimension of the signature"))
+        Err(invalid(
+            "v",
+            "the length must be the dimension of the signature",
+        ))
     }
 }
 
@@ -253,17 +256,16 @@ pub fn annihilator_in<S: ExactScalar>(
 
 /// The scale-aware tolerance of the float elimination.
 fn float_tol<T: Float>(work: &[T], n: usize) -> T {
-    let big = work.iter().take(n * n).fold(T::ZERO, |m, &x| if x.abs() > m { x.abs() } else { m });
+    let big = work
+        .iter()
+        .take(n * n)
+        .fold(T::ZERO, |m, &x| if x.abs() > m { x.abs() } else { m });
     big * T::EPSILON * T::from_f64(16.0 * n as f64)
 }
 
 /// Gauss-Jordan with column pivoting; returns the rank, the pivot columns and the smallest pivot
 /// magnitude that was accepted.
-fn eliminate_float<T: Float>(
-    work: &mut [T],
-    n: usize,
-    pivots: &mut [usize; 64],
-) -> (usize, T, T) {
+fn eliminate_float<T: Float>(work: &mut [T], n: usize, pivots: &mut [usize; 64]) -> (usize, T, T) {
     let tol = float_tol(work, n);
     let mut rank = 0;
     let mut smallest = T::MAX;
@@ -364,7 +366,11 @@ pub fn is_zero_divisor_float_in<T: Float>(
     let (rank, smallest, rejected) = eliminate_float(work, n, &mut pivots);
     let clear = T::from_f64(1024.0);
     if rank == n {
-        return Ok(if smallest > tol * clear { ZeroDivisorTest::No } else { ZeroDivisorTest::Unknown });
+        return Ok(if smallest > tol * clear {
+            ZeroDivisorTest::No
+        } else {
+            ZeroDivisorTest::Unknown
+        });
     }
     Ok(if rejected == T::ZERO && smallest > tol * clear {
         ZeroDivisorTest::Yes
@@ -434,7 +440,9 @@ pub fn annihilator_float_in<T: Float>(
                 }
             }
         }
-        let norm = (0..n).fold(T::ZERO, |s, i| s + out[a * n + i] * out[a * n + i]).sqrt();
+        let norm = (0..n)
+            .fold(T::ZERO, |s, i| s + out[a * n + i] * out[a * n + i])
+            .sqrt();
         if norm == T::ZERO {
             return Err(no_value("the annihilator basis is degenerate"));
         }
@@ -454,9 +462,13 @@ fn vanishes(sig: &Signature, i: usize, j: usize, s: i8, k: usize, l: usize, t: i
         (j ^ k, s * sign(sig, j, k)),
         (j ^ l, s * t * sign(sig, j, l)),
     ];
-    terms
-        .iter()
-        .all(|&(x, _)| terms.iter().map(|&(y, c)| if x == y { c } else { 0 }).sum::<i8>() == 0)
+    terms.iter().all(|&(x, _)| {
+        terms
+            .iter()
+            .map(|&(y, c)| if x == y { c } else { 0 })
+            .sum::<i8>()
+            == 0
+    })
 }
 
 /// Marks the two-term elements `e_i + s e_j` (`s = 1` slot 0, `s = -1` slot 1) that are a left
@@ -503,7 +515,10 @@ pub fn two_term_zero_divisor_count(levels: usize) -> Result<(usize, usize), Erro
     let sig = Signature::standard(levels)?;
     let mut flags = [[false; 2]; 4096];
     mark(&sig, &mut flags);
-    let elements = flags.iter().map(|f| usize::from(f[0]) + usize::from(f[1])).sum();
+    let elements = flags
+        .iter()
+        .map(|f| usize::from(f[0]) + usize::from(f[1]))
+        .sum();
     let planes = flags.iter().filter(|f| f[0] || f[1]).count();
     Ok((elements, planes))
 }
@@ -531,7 +546,10 @@ pub fn two_term_zero_divisor_planes(levels: usize, out: &mut [[u8; 2]]) -> Resul
     for (idx, f) in flags.iter().enumerate() {
         if f[0] || f[1] {
             if let Some(slot) = out.get_mut(count) {
-                *slot = [u8::try_from(idx / 64).unwrap_or(0), u8::try_from(idx % 64).unwrap_or(0)];
+                *slot = [
+                    u8::try_from(idx / 64).unwrap_or(0),
+                    u8::try_from(idx % 64).unwrap_or(0),
+                ];
             }
             count += 1;
         }

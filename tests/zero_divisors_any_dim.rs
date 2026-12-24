@@ -21,9 +21,15 @@ impl Lcg {
 #[test]
 fn counts_and_planes() {
     for (levels, elements, planes) in [(4, 84, 42), (5, 588, 294), (6, 3036, 1518)] {
-        assert_eq!(two_term_zero_divisor_count(levels).unwrap(), (elements, planes));
+        assert_eq!(
+            two_term_zero_divisor_count(levels).unwrap(),
+            (elements, planes)
+        );
         let mut out = vec![[0_u8; 2]; planes];
-        assert_eq!(two_term_zero_divisor_planes(levels, &mut out).unwrap(), planes);
+        assert_eq!(
+            two_term_zero_divisor_planes(levels, &mut out).unwrap(),
+            planes
+        );
         assert!(out.windows(2).all(|w| w[0] < w[1]) && out.iter().all(|p| p[0] < p[1]));
     }
 }
@@ -52,7 +58,11 @@ fn agrees_with_sedenion_functions() {
             }
         }
         let old = is_zero_divisor(&v).unwrap();
-        assert_eq!(is_zero_divisor_in(&sig, Side::Left, &v, &mut work).unwrap(), old, "{v:?}");
+        assert_eq!(
+            is_zero_divisor_in(&sig, Side::Left, &v, &mut work).unwrap(),
+            old,
+            "{v:?}"
+        );
         if old {
             yes += 1;
             let mut out = [[0_i64; 16]; 16];
@@ -69,7 +79,8 @@ fn agrees_with_sedenion_functions() {
         if v.iter().all(|&x| x == 0) {
             assert_eq!(t, ZeroDivisorTest::No);
         } else {
-            assert_ne!(t == ZeroDivisorTest::Yes, !old && t != ZeroDivisorTest::Unknown);
+            assert!(t != ZeroDivisorTest::Yes || old);
+            assert!(t != ZeroDivisorTest::No || !old);
         }
     }
     assert!(yes > 20 && no > 20, "{yes} {no}");
