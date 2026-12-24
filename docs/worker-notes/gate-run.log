@@ -3887,3 +3887,29 @@ All checks passed!
 
 == Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)
     Finished `release` profile [optimized] target(s) in 0.01s
+CoverageTest: 61 checks, 0 failed
+replayed 982 rows
+ReplayTest: 7840 checks, 0 failed
+ErrorsTest: 12 checks, 0 failed
+ThreadsTest: 16000 checks, 0 failed
+PageExampleTest: 4 checks, 0 failed
+replayed 982 rows
+ReplayTest: 7840 checks, 0 failed
+PlatformTest: 2 checks, 0 failed
+pom.xml ok
+
+== C#: dotnet build (no package source), dotnet format --verify-no-changes, console tests (csharp/)
+    Finished `release` profile [optimized] target(s) in 0.02s
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/csharp/src/RiceMath.Algebras.csproj (in 176 ms).
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/csharp/tests/RiceMath.Algebras.Tests.csproj (in 362 ms).
+  1 of 2 projects are up-to-date for restore.
+  RiceMath.Algebras -> /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/csharp/test/RiceMath.Algebras.dll
+  RiceMath.Algebras.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/csharp/test/RiceMath.Algebras.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.08
