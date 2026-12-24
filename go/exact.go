@@ -262,7 +262,7 @@ func InverseExact[T ExactScalar[T]](sig *Signature, a, out []T) error {
 		return err
 	}
 	result := make([]T, sig.Dim())
-	if err = ConjExact(sig, a, result); err != nil {
+	if err := ConjExact(sig, a, result); err != nil {
 		return err
 	}
 	for i, x := range result {
