@@ -63,6 +63,23 @@ Each UDF takes cell ranges (one row or one column) and numbers, and returns a ro
 | `ALGEBRAS.SPLIT_QUATERNION_FROM_MATRIX` | row of four coefficients | row of four coefficients | `rm_algebras_split_quaternion_from_matrix` |
 | `ALGEBRAS.SPLIT_QUATERNION_KIND` | row of four coefficients | number -1, 0 or 1 | `rm_algebras_split_quaternion_kind` |
 | `ALGEBRAS.SPLIT_FROM_POLAR` | radius rho, hyperbolic angle phi | row of two coefficients | `rm_algebras_split_from_polar` |
+| `ALGEBRAS.ROTATE` | quaternion row (w, x, y, z), vector row (x, y, z) in one unit | row of three numbers in the unit of the vector | `rm_algebras_rotate` |
+| `ALGEBRAS.ROTATION_TO_MATRIX` | quaternion row (w, x, y, z) | row of nine numbers, the 3 by 3 matrix row by row, no unit | `rm_algebras_rotation_to_matrix` |
+| `ALGEBRAS.FROM_AXIS_ANGLE` | axis row (x, y, z), angle in radian | row of four numbers, a unit quaternion, no unit | `rm_algebras_from_axis_angle` |
+| `ALGEBRAS.ANGLE_BETWEEN` | two quaternion rows | number, the angle in radian | `rm_algebras_angle_between` |
+| `ALGEBRAS.SLERP` | two quaternion rows, t (no unit) | row of four numbers, a quaternion | `rm_algebras_slerp` |
+| `ALGEBRAS.INTERVAL_MUL` | signature row, two interval rows lo, hi, lo, hi, ... (unit u and v) | row of pairs lo, hi that holds the product of all points (unit u v) | `rm_algebras_interval_mul` |
+| `ALGEBRAS.INTERVAL_INVERSE` | signature row, interval row (unit u) | row of pairs lo, hi (unit 1/u); #NUM! if the norm interval holds 0 | `rm_algebras_interval_inverse` |
+| `ALGEBRAS.INTERVAL_NORM` | signature row, interval row (unit u) | one pair lo, hi (unit u squared) | `rm_algebras_interval_norm` |
+| `ALGEBRAS.BIG_RATIO_NORMALIZE` | text p/q or p, any length | text in lowest terms | `rm_algebras_big_ratio_normalize` |
+| `ALGEBRAS.BIG_RATIO_QUOTIENT` | two texts p/q or p | text x/y exactly; #NUM! if y is 0 | `rm_algebras_big_ratio_quotient` |
+
+## Rotations, bounds and exact fractions
+
+The functions ROTATE, ROTATION_TO_MATRIX, FROM_AXIS_ANGLE, ANGLE_BETWEEN, SLERP, INTERVAL_MUL, INTERVAL_INVERSE, INTERVAL_NORM, BIG_RATIO_NORMALIZE and BIG_RATIO_QUOTIENT are in the table above. The harness replays each one against the C library bit for bit and checks one error case each.
+An interval row lists lo and hi for each part: for the quaternions (signature -1, -1) it has eight cells. A fraction is text, so that it can have any number of digits (up to 2000). The quotient of `1/3` and `2/9` is the text `3/2`.
+Not in Excel: the expression walk (the functions that read an expression tree) stays out, because an Excel cell holds a value and no tree. The functions with a covariance (`_u`) are also not in Excel: a covariance is a matrix argument and the sheet has no good place for the result pair. Use the MATLAB functions for them.
+The Office.js add-in (docs/excel.md) does not have these functions: its engine is the WebAssembly package, which does not export them. The XLL has them.
 
 ## Errors
 

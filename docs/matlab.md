@@ -1652,6 +1652,95 @@ disp(mat2str(ricemath.algebras.is_zero_divisor_pair([-1, -1, -1, -1], [0, 0, 0, 
 
 - **Method:** Multiplies the two elements and tests the result for zero.
 
+## Exact values, bounds, uncertainty and rotations
+
+These functions come from a second MEX file, `ricemath_algebras_exact_mex` (`matlab/src/mex_exact.c`). Build it with the same
+command as the first one, with `matlab/src/mex_exact.c` in place of `matlab/src/mex_core.c` and the output name
+`ricemath_algebras_exact_mex`. They have the same errors and the same two output forms as the functions above: one output throws
+`ricemath:algebras:<kind>`; `[out, err]` returns the error as a struct. The functions that return a covariance throw their errors.
+
+**Fractions.** A list of `n` fractions is a 2 by `n` array: row 1 holds the numerators, row 2 the denominators, each a whole number
+below 2^53. A result is in lowest terms with a positive denominator. A result part above 2^53 gives `ricemath:algebras:overflow`;
+use the text functions `big_ratio_normalize` and `big_ratio_quotient` for long fractions (any number of digits, text `'p/q'` or
+`'p'`). **Intervals.** A list of `n` intervals is a 2 by `n` array: row 1 holds `lo`, row 2 holds `hi`. The result interval holds
+the exact result for every point of the input intervals, and for every bracketing of a chain of products.
+**Uncertainty.** A covariance is a square matrix: 3 by 3 for a rotation (unit: angle squared, or the unit of the vector squared), and
+`2^n` by `2^n` for a product. The functions `rotate`, `compose`, `inverse_rotation` and `mul_std_dev` take the optional last argument
+`std_dev`; with it the result is a struct with the fields `value` and `covariance`.
+
+| Function | Inputs (unit) | Result (unit) |
+|---|---|---|
+| `ricemath.algebras.ratio_new(num, den)` | whole numbers | 2 by 1 `[num; den]` in lowest terms |
+| `ricemath.algebras.ratio_inverse(num, den)` | whole numbers (unit u) | 2 by 1 `[num; den]` (unit 1/u); 0 is `no_value` |
+| `ricemath.algebras.exact_mul(sig, a, b)` | `sig`, fractions `a` (u), `b` (v) | 2 by 2^n fractions (u v) |
+| `ricemath.algebras.exact_conj(sig, a)` | `sig`, fractions `a` (u) | 2 by 2^n fractions (u) |
+| `ricemath.algebras.exact_norm(sig, a)` | `sig`, fractions `a` (u) | 2 by 1 fraction (u^2) |
+| `ricemath.algebras.big_ratio_normalize(x)` | text (any unit) | text in lowest terms |
+| `ricemath.algebras.big_ratio_quotient(x, y)` | text `x` (u), text `y` (v) | text `x/y` (u/v); `y = 0` is `no_value` |
+| `ricemath.algebras.interval_mul(sig, a, b)` | `sig`, intervals `a` (u), `b` (v) | 2 by 2^n intervals (u v) |
+| `ricemath.algebras.interval_inverse(sig, a)` | `sig`, intervals `a` (u) | 2 by 2^n intervals (1/u); a norm interval that holds 0 is `no_value` |
+| `ricemath.algebras.interval_norm(sig, a)` | `sig`, intervals `a` (u) | 2 by 1 interval (u^2) |
+| `ricemath.algebras.quaternion_mul(a, b)` | 4 coefficients each (u, v) | 4 by 1 (u v) |
+| `ricemath.algebras.octonion_mul(a, b)` | 8 coefficients each (u, v) | 8 by 1 (u v) |
+| `ricemath.algebras.split_octonion_mul(a, b)` | 8 coefficients each (u, v) | 8 by 1 (u v) |
+| `ricemath.algebras.octonion_table_product(table, i, j)` | table 0 (doubling) or 1 (cycling); basis numbers 0 to 7 | `[sign; index]` |
+| `ricemath.algebras.rotate(q, v, std_dev)` | quaternion `q`, vector `v` (u), optional `{cq, cv}` | 3 by 1 (u); with `std_dev` a struct (covariance in u^2) |
+| `ricemath.algebras.rotate_u(q, cq, v, cv)` | as `rotate`, covariances required | `[value, covariance]` |
+| `ricemath.algebras.compose(a, b, std_dev)` | quaternions, optional `{ca, cb}` (angle^2) | 4 by 1; with `std_dev` a struct |
+| `ricemath.algebras.compose_u(a, ca, b, cb)` | as `compose`, covariances required | `[value, covariance]` |
+| `ricemath.algebras.inverse_rotation(q, std_dev)` | quaternion, optional covariance (angle^2) | 4 by 1; with `std_dev` a struct |
+| `ricemath.algebras.inverse_rotation_u(q, cq)` | quaternion and covariance | `[value, covariance]` |
+| `ricemath.algebras.mul_std_dev(sig, a, b, std_dev)` | `sig`, `a` (u), `b` (v), optional `{ca, cb}` (u^2, v^2) | 2^n by 1 (u v); with `std_dev` a struct |
+| `ricemath.algebras.mul_u(sig, a, ca, b, cb)` | as `mul_std_dev`, covariances required | `[value, covariance]` ((u v)^2) |
+| `ricemath.algebras.rotation_to_matrix(q)` | quaternion (w, x, y, z) | 3 by 3 matrix |
+| `ricemath.algebras.from_axis_angle(axis, angle)` | axis (3 numbers), angle (radian) | 4 by 1 unit quaternion |
+| `ricemath.algebras.angle_between(a, b)` | quaternions | angle (radian) |
+| `ricemath.algebras.slerp(a, b, t)` | quaternions, `t` unitless | 4 by 1 quaternion |
+
+The sedenion zero divisors are `ricemath.algebras.two_term_zero_divisors` and `ricemath.algebras.is_zero_divisor_pair` (above).
+
+### Three examples
+
+An exact inverse: the inverse of the quaternion 1/2 + (1/3) i (`sig` with two gammas of -1 is the quaternions; the other parts are zero).
+
+```matlab
+a = [1 1 0 0; 2 3 1 1];
+n = ricemath.algebras.exact_norm([-1, -1], a);
+c = ricemath.algebras.exact_conj([-1, -1], a);
+inv = ricemath.algebras.exact_mul([-1, -1], c, [n(2) 0 0 0; n(1) 1 1 1]);
+fprintf('%d/%d ', inv); fprintf('\n');
+```
+
+```text
+18/13 -12/13 0/1 0/1
+```
+
+A bound over all bracketings: the hull of `(a b) c` and `a (b c)` for three interval elements.
+
+```matlab
+a = [1 0; 2 1]; b = [0.5 0; 0.75 1]; c = [-1 0; 2 1];
+left = ricemath.algebras.interval_mul(-1, ricemath.algebras.interval_mul(-1, a, b), c);
+right = ricemath.algebras.interval_mul(-1, a, ricemath.algebras.interval_mul(-1, b, c));
+hull = [min(left(1, :), right(1, :)); max(left(2, :), right(2, :))];
+fprintf('%g ', hull); fprintf('\n');
+```
+
+```text
+-6.25 4 -3.75 7
+```
+
+A rotation with uncertainty: rotate the vector `(1, 0, 0)` by 120 degrees about `(1, 1, 1)`, with the standard covariance `1e-4` on the
+rotation and none on the vector. The value and the diagonal of the covariance:
+
+```matlab
+r = ricemath.algebras.rotate([0.5; 0.5; 0.5; 0.5], [1; 0; 0], {1e-4 * eye(3), zeros(3)});
+fprintf('%g ', r.value); fprintf('| '); fprintf('%g ', diag(r.covariance)); fprintf('\n');
+```
+
+```text
+0 1 0 | 0.0001 0 0.0001
+```
+
 ## Errors
 
 There are two output forms:

@@ -156,6 +156,7 @@ static XLOPER12 *polar(double rho, double phi) {
 #define UDF(c, id, shape, help) MAKE_##shape(c)
 #include "udf_list.h"
 #undef UDF
+#include "exact_udf.h"
 static XLOPER12 string(const char *text, XCHAR buffer[256]) {
     const size_t length = strlen(text);
     const size_t n = length < 255 ? length : 255;
@@ -181,6 +182,7 @@ int WINAPI xlAutoOpen(void) {
     int ok = 1;
 #define UDF(c, id, shape, help) ok = registration(&module, "xll_" #c, TYPE_##shape, "ALGEBRAS." #id, help) & ok;
 #include "udf_list.h"
+#include "udf_exact.h"
 #undef UDF
     XLOPER12 *args[] = {&module}; (void)callback(xlFree, 1, args, NULL); return ok;
 }

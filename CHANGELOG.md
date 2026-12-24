@@ -5,6 +5,10 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Excel (XLL): rotations, interval bounds and exact fractions as text (ROTATE, ROTATION_TO_MATRIX, FROM_AXIS_ANGLE,
+  ANGLE_BETWEEN, SLERP, INTERVAL_MUL, INTERVAL_INVERSE, INTERVAL_NORM, BIG_RATIO_NORMALIZE, BIG_RATIO_QUOTIENT;
+  `docs/excel-xll.md`). Not in Excel: the expression walk (a cell holds no tree), the `_u` functions, and the
+  Office.js add-in (its WebAssembly engine does not export them).
 - R, Fortran and COBOL: exact fractions, big fractions (text), interval bounds, fast products,
   rotations with `std_dev` (R) or `_u` routines (Fortran), octonion tables and the sedenion zero
   divisors, with the inputs, units and results on each user page. Not yet: exact square roots
