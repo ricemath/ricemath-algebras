@@ -150,6 +150,37 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`split_quaternion_to_matrix`](#split_quaternion_to_matrix) | q = `[r,e,h,m]` (four coefficients) | Row-major `[r+m, e+h, h-e, r-m]` |
 | [`split_quaternion_from_matrix`](#split_quaternion_from_matrix) | m (four row-major entries) | Four split-quaternion coefficients; float type required |
 | [`split_quaternion_kind`](#split_quaternion_kind) | q (four coefficients) | `1` elliptic, `0` parabolic, `-1` hyperbolic, from vector norm sign |
+| [`surd`](#surd) | d, a, b | A surd object. `->parts` returns the two `Math::BigRat` numbers `(a, b)`. |
+| [`ratio`](#ratio) | text | A `Math::BigRat` object. |
+| [`mul_exact`](#mul_exact) | a, b | Nothing. The product is written into `out`. |
+| [`conj_exact`](#conj_exact) | a | Nothing. The conjugate is written into `out`. |
+| [`norm_exact`](#norm_exact) | a | One surd: the norm, real part of `a * conj(a)`. |
+| [`inverse_exact`](#inverse_exact) | a | Nothing. The inverse is written into `out`. |
+| [`div_right_exact`](#div_right_exact) | a, b | Nothing. `a inverse(b)` is written into `out`. |
+| [`div_left_exact`](#div_left_exact) | a, b | Nothing. `inverse(b) a` is written into `out`. |
+| [`associator_exact`](#associator_exact) | a, b, c | Nothing. `(a b) c - a (b c)` is written into `out`. |
+| [`big_ratio`](#big_ratio) | numerator, denominator | A `Math::BigRat` object. |
+| [`big_ratio_from_f64`](#big_ratio_from_f64) | x | A `Math::BigRat` object equal to `x`. |
+| [`big_ratio_to_f64`](#big_ratio_to_f64) | r | A double. A value too big gives infinity. |
+| [`zero_divisor_quartic`](#zero_divisor_quartic) | v | One number: the quartic form of `v`. |
+| [`left_determinant`](#left_determinant) | v | One number: the determinant. |
+| [`is_zero_divisor`](#is_zero_divisor) | v | 1 or 0. |
+| [`is_zero_divisor_float`](#is_zero_divisor_float) | v | 1 or 0. |
+| [`annihilator`](#annihilator) | v, out | The number of basis vectors; 0 when `v` is not a zero divisor. Each vector is written into `out`. |
+| [`annihilator_float`](#annihilator_float) | v, out | The number of basis vectors; 0 when `v` is not a zero divisor. |
+| [`zero_divisor_planes`](#zero_divisor_planes) | none | A list of `[i, j]` pairs. |
+| [`rotate`](#rotate) | q, v | A list ref of 3 numbers: `v` turned by the unit quaternion `q`. |
+| [`rotation_to_matrix`](#rotation_to_matrix) | q | A list ref of 9 numbers: the row-major rotation matrix. |
+| [`from_axis_angle`](#from_axis_angle) | axis, angle | A list ref of 4 numbers: the unit quaternion w x y z. |
+| [`from_rotation_vector`](#from_rotation_vector) | vector | A list ref of 4 numbers: the unit quaternion w x y z. |
+| [`mul_u`](#mul_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the product, row by row. One sigma, first derivative. |
+| [`norm_u`](#norm_u) | sig, a, ua | A list of 2 numbers: the norm N(a), and its variance. |
+| [`inverse_u`](#inverse_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of the inverse. |
+| [`div_right_u`](#div_right_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the quotient. |
+| [`div_left_u`](#div_left_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the quotient. |
+| [`exp_u`](#exp_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of exp(a). |
+| [`ln_u`](#ln_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of ln(a). |
+| [`std_devs`](#std_devs) | cov, n | A list ref of n numbers: the square roots of the diagonal. |
 
 ### `Signature`
 
@@ -2084,6 +2115,894 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```
 
 - **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
+
+### `surd`
+
+- **In plain words:** Builds an exact number a + b sqrt(D), with a and b rational. You need it for exact coefficients.
+- **Call:** `surd($d, $a, $b)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `d` | integer | none | The square-free number under the root. | Not 0, not 1, no square factor |
+  | `a` | number or string | none | The rational part. | A fraction such as `3/4`, default 0 |
+  | `b` | number or string | none | The factor of the root. | A fraction, default 0 |
+
+- **Result:** A surd object. `->parts` returns the two `Math::BigRat` numbers `(a, b)`.
+- **Errors:** It fails when: `D` is not square-free, or a part is not rational (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(surd);
+  my $x = surd( 2, "1/2", 3 );
+  my ( $a, $b ) = $x->parts;
+  print "$a $b\n";
+  ```
+
+  ```text
+  1/2 3
+  ```
+
+### `ratio`
+
+- **In plain words:** Reads a fraction from text and gives an exact `Math::BigRat`.
+- **Call:** `ratio($text)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `text` | string or number | none | The fraction. | An integer, a fraction `p/q`, or a decimal |
+
+- **Result:** A `Math::BigRat` object.
+- **Errors:** It fails when: The text is not a finite rational number (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(ratio);
+  print ratio("6/8"), "\n";
+  ```
+
+  ```text
+  3/4
+  ```
+
+### `mul_exact`
+
+- **In plain words:** Multiplies two elements with exact surd coefficients.
+- **Call:** `mul_exact($sig, \@a, \@b, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The left element. | Exactly `dim` surds with the same `D` |
+  | `b` | array ref of surds | none | The right element. | Exactly `dim` surds |
+
+- **Result:** Nothing. The product is written into `out`.
+- **Errors:** It fails when: An input has the wrong length or `D` differs, or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd mul_exact);
+  my $q = Signature()->QUATERNION;
+  my @a = map { surd( 2, $_, 0 ) } 0, 1, 0, 0;
+  my @b = map { surd( 2, $_, 0 ) } 0, 0, 1, 0;
+  my @out = (0) x 4;
+  mul_exact( $q, \@a, \@b, \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  0,0 0,0 0,0 1,0
+  ```
+
+### `conj_exact`
+
+- **In plain words:** Flips the sign of every part of an exact element except its real part.
+- **Call:** `conj_exact($sig, \@a, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The element. | Exactly `dim` surds |
+
+- **Result:** Nothing. The conjugate is written into `out`.
+- **Errors:** It fails when: An input has the wrong length or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd conj_exact);
+  my $c = Signature()->COMPLEX;
+  my @out = (0) x 2;
+  conj_exact( $c, [ surd( 2, 1, 1 ), surd( 2, 0, 3 ) ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1,1 0,-3
+  ```
+
+### `norm_exact`
+
+- **In plain words:** Tells you the exact squared size of an element.
+- **Call:** `norm_exact($sig, \@a)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The element. | Exactly `dim` surds |
+
+- **Result:** One surd: the norm, real part of `a * conj(a)`.
+- **Errors:** It fails when: An input has the wrong length (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd norm_exact);
+  my $c = Signature()->COMPLEX;
+  my $n = norm_exact( $c, [ surd( 2, 3, 0 ), surd( 2, 4, 0 ) ] );
+  print join( ",", $n->parts ), "\n";
+  ```
+
+  ```text
+  25,0
+  ```
+
+### `inverse_exact`
+
+- **In plain words:** Gives the exact inverse of an element.
+- **Call:** `inverse_exact($sig, \@a, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The element. | Exactly `dim` surds; norm not 0 |
+
+- **Result:** Nothing. The inverse is written into `out`.
+- **Errors:** It fails when: An input is invalid (`InvalidInput`); the norm is 0 (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd inverse_exact);
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  inverse_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 1, 1, 1 ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1/4,0 -1/4,0 -1/4,0 -1/4,0
+  ```
+
+### `div_right_exact`
+
+- **In plain words:** Divides `a` by `b` exactly, with `b` on the right.
+- **Call:** `div_right_exact($sig, \@a, \@b, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The dividend. | Exactly `dim` surds |
+  | `b` | array ref of surds | none | The divisor. | Exactly `dim` surds; norm not 0 |
+
+- **Result:** Nothing. `a inverse(b)` is written into `out`.
+- **Errors:** It fails when: An input is invalid (`InvalidInput`); `b` has no inverse (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd div_right_exact);
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  div_right_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1/2,0 1,0 3/2,0 2,0
+  ```
+
+### `div_left_exact`
+
+- **In plain words:** Divides `a` by `b` exactly, with `b` on the left.
+- **Call:** `div_left_exact($sig, \@a, \@b, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The dividend. | Exactly `dim` surds |
+  | `b` | array ref of surds | none | The divisor. | Exactly `dim` surds; norm not 0 |
+
+- **Result:** Nothing. `inverse(b) a` is written into `out`.
+- **Errors:** It fails when: An input is invalid (`InvalidInput`); `b` has no inverse (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd div_left_exact);
+  my $q = Signature()->QUATERNION;
+  my @out = (0) x 4;
+  div_left_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  1/2,0 1,0 3/2,0 2,0
+  ```
+
+### `associator_exact`
+
+- **In plain words:** Measures exactly how much three elements fail to associate.
+- **Call:** `associator_exact($sig, \@a, \@b, \@c, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of surds | none | The first element. | Exactly `dim` surds |
+  | `b` | array ref of surds | none | The second element. | Exactly `dim` surds |
+  | `c` | array ref of surds | none | The third element. | Exactly `dim` surds |
+
+- **Result:** Nothing. `(a b) c - a (b c)` is written into `out`.
+- **Errors:** It fails when: An input has the wrong length or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature surd associator_exact);
+  my $o = Signature()->OCTONION;
+  my $e = sub { my $i = shift; [ map { surd( 2, $_ == $i ? 1 : 0, 0 ) } 0 .. 7 ] };
+  my @out = (0) x 8;
+  associator_exact( $o, $e->(1), $e->(2), $e->(4), \@out );
+  print join( " ", map { join ",", $_->parts } @out ), "\n";
+  ```
+
+  ```text
+  0,0 0,0 0,0 0,0 0,0 0,0 0,0 2,0
+  ```
+
+### `big_ratio`
+
+- **In plain words:** Builds an exact fraction from two decimal integer strings of any size.
+- **Call:** `big_ratio($numerator [, $denominator])`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `numerator` | string | none | The top. | Decimal integer |
+  | `denominator` | string | none | The bottom, default 1. | Decimal integer, not 0 |
+
+- **Result:** A `Math::BigRat` object.
+- **Errors:** It fails when: A part is not a decimal integer (`InvalidInput`); the denominator is 0 (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(big_ratio);
+  print big_ratio( "10", "-4" ), "\n";
+  ```
+
+  ```text
+  -5/2
+  ```
+
+### `big_ratio_from_f64`
+
+- **In plain words:** Gives the exact fraction that a double holds.
+- **Call:** `big_ratio_from_f64($x)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | number | none | A double. | Finite |
+
+- **Result:** A `Math::BigRat` object equal to `x`.
+- **Errors:** It fails when: `x` is NaN or infinite (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(big_ratio_from_f64);
+  print big_ratio_from_f64(0.75), "\n";
+  ```
+
+  ```text
+  3/4
+  ```
+
+### `big_ratio_to_f64`
+
+- **In plain words:** Rounds an exact fraction to the nearest double, ties to even.
+- **Call:** `big_ratio_to_f64($r)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r` | `Math::BigRat` | none | The fraction. | Any |
+
+- **Result:** A double. A value too big gives infinity.
+- **Errors:** It fails when: None. The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(big_ratio big_ratio_to_f64);
+  print big_ratio_to_f64( big_ratio( "1", "3" ) ), "\n";
+  ```
+
+  ```text
+  0.333333333333333
+  ```
+
+### `zero_divisor_quartic`
+
+- **In plain words:** Gives the quartic number that is 0 exactly when a sedenion is a zero divisor.
+- **Call:** `zero_divisor_quartic(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+
+- **Result:** One number: the quartic form of `v`.
+- **Errors:** It fails when: `v` has the wrong length or a part is not an integer (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(zero_divisor_quartic);
+  print zero_divisor_quartic( [ 1, (0) x 15 ] ), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+### `left_determinant`
+
+- **In plain words:** Gives the exact determinant of the left-multiplication matrix of a sedenion.
+- **Call:** `left_determinant(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+
+- **Result:** One number: the determinant.
+- **Errors:** It fails when: `v` has the wrong length or a part is not an integer (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(left_determinant);
+  print left_determinant( [ 2, (0) x 15 ] ), "\n";
+  ```
+
+  ```text
+  65536
+  ```
+
+### `is_zero_divisor`
+
+- **In plain words:** Tells you whether a nonzero sedenion with integer parts is a zero divisor.
+- **Call:** `is_zero_divisor(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+
+- **Result:** 1 or 0.
+- **Errors:** It fails when: `v` has the wrong length or a part is not an integer (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_zero_divisor);
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
+  print is_zero_divisor( \@v ) ? "yes" : "no", "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+### `is_zero_divisor_float`
+
+- **In plain words:** Tells you whether a sedenion with double parts is a zero divisor. It tests the exact value of the doubles.
+- **Call:** `is_zero_divisor_float(\@v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of numbers | none | A sedenion. | 16 finite doubles |
+
+- **Result:** 1 or 0.
+- **Errors:** It fails when: `v` has the wrong length or a part is not finite (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_zero_divisor_float);
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1.5, 1.5 );
+  print is_zero_divisor_float( \@v ) ? "yes" : "no", "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+### `annihilator`
+
+- **In plain words:** Finds an exact basis of the elements that a zero divisor sends to 0.
+- **Call:** `annihilator(\@v, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of integers | none | A sedenion. | 16 integers |
+  | `out` | array ref | none | Room for the basis vectors. | At least as many slots as the basis |
+
+- **Result:** The number of basis vectors; 0 when `v` is not a zero divisor. Each vector is written into `out`.
+- **Errors:** It fails when: An input is invalid or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(annihilator);
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
+  my @out = (0) x 16;
+  my $n = annihilator( \@v, \@out );
+  print "$n\n";
+  ```
+
+  ```text
+  4
+  ```
+
+### `annihilator_float`
+
+- **In plain words:** Finds a basis of the annihilator of a double sedenion. Each entry is rounded once.
+- **Call:** `annihilator_float(\@v, \@out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref of numbers | none | A sedenion. | 16 finite doubles |
+  | `out` | array ref | none | Room for the basis vectors. | At least as many slots as the basis |
+
+- **Result:** The number of basis vectors; 0 when `v` is not a zero divisor.
+- **Errors:** It fails when: An input is invalid or `out` is too short (`InvalidInput`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(annihilator_float);
+  my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
+  my @out = (0) x 16;
+  my $n = annihilator_float( \@v, \@out );
+  print "$n\n";
+  ```
+
+  ```text
+  4
+  ```
+
+### `zero_divisor_planes`
+
+- **In plain words:** Lists every pair of basis indices i < j for which `e_i + e_j` is a zero divisor.
+- **Call:** `zero_divisor_planes()`
+- **Inputs:** none
+- **Result:** A list of `[i, j]` pairs.
+- **Errors:** It fails when: None. The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(zero_divisor_planes);
+  my @p = zero_divisor_planes();
+  print scalar(@p), "\n";
+  ```
+
+  ```text
+  42
+  ```
+
+### `rotate`
+
+- **In plain words:** Turns a vector by a rotation quaternion.
+- **Call:** `rotate(q, v)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | array ref of numbers | none | A rotation quaternion, w x y z; it is scaled to length 1. | 4 finite numbers, not all 0 |
+  | `v` | array ref of numbers | any | The vector. | 3 finite numbers |
+
+- **Result:** A list ref of 3 numbers: `v` turned by the unit quaternion `q`.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(rotate);
+  print join( ' ', @{ rotate( [ 1, 0, 0, 0 ], [ 1, 2, 3 ] ) } ), "\n";
+  ```
+
+  ```text
+  1 2 3
+  ```
+
+### `rotation_to_matrix`
+
+- **In plain words:** Gives the 3 by 3 matrix of a rotation quaternion.
+- **Call:** `rotation_to_matrix(q)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | array ref of numbers | none | A rotation quaternion, w x y z; it is scaled to length 1. | 4 finite numbers, not all 0 |
+
+- **Result:** A list ref of 9 numbers: the row-major rotation matrix.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(rotation_to_matrix);
+  print join( ' ', @{ rotation_to_matrix( [ 1, 0, 0, 0 ] ) } ), "\n";
+  ```
+
+  ```text
+  1 0 0 0 1 0 0 0 1
+  ```
+
+### `from_axis_angle`
+
+- **In plain words:** Builds a rotation quaternion from an axis and an angle in radians.
+- **Call:** `from_axis_angle(axis, angle)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `axis` | array ref of numbers | none | The axis of the rotation; it is scaled to length 1. | 3 finite numbers, not all 0 |
+  | `angle` | number | radians | The turn about the axis. | finite |
+
+- **Result:** A list ref of 4 numbers: the unit quaternion w x y z.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(from_axis_angle);
+  print join( ' ', @{ from_axis_angle( [ 0, 0, 1 ], 0 ) } ), "\n";
+  ```
+
+  ```text
+  1 0 0 0
+  ```
+
+### `from_rotation_vector`
+
+- **In plain words:** Builds a rotation quaternion from a rotation vector; the length of the vector is the angle in radians.
+- **Call:** `from_rotation_vector(vector)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vector` | array ref of numbers | radians | The axis times the angle. | 3 finite numbers |
+
+- **Result:** A list ref of 4 numbers: the unit quaternion w x y z.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or the quaternion or axis is zero (`InvalidInput`), or a step overflows (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(from_rotation_vector);
+  print join( ' ', @{ from_rotation_vector( [ 0, 0, 0 ] ) } ), "\n";
+  ```
+
+  ```text
+  1 0 0 0
+  ```
+
+### `mul_u`
+
+- **In plain words:** Multiplies two elements and gives the covariance of the product. The product is written into `out`.
+- **Call:** `mul_u(sig, a, ua, b, ub, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `b` | array ref of numbers | none | The second input element. | dim finite numbers |
+  | `ub` | hash ref | same as b | The uncertainty of `b`, as `ua`. | as `ua` |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the product, row by row. One sigma, first derivative.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature mul_u std_devs);
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = mul_u( $q, [ 1, 2, 3, 4 ], $s, [ 0, 1, 0, 0 ], $z, \@out );
+  print "@out\n";
+  printf "%.3f\n", $_ for @{ std_devs( $cov, 4 ) };
+  ```
+
+  ```text
+  -2 1 4 -3
+  0.100
+  0.100
+  0.100
+  0.100
+  ```
+
+### `norm_u`
+
+- **In plain words:** Gives the norm of an element and the variance of the norm.
+- **Call:** `norm_u(sig, a, ua)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+
+- **Result:** A list of 2 numbers: the norm N(a), and its variance.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature norm_u);
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my ($n, $var) = norm_u( $q, [ 1, 2, 3, 4 ], $s );
+  print "$n $var\n";
+  ```
+
+  ```text
+  30 1.2
+  ```
+
+### `inverse_u`
+
+- **In plain words:** Gives the inverse of an element and its covariance. The inverse is written into `out`.
+- **Call:** `inverse_u(sig, a, ua, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the inverse.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature inverse_u std_devs);
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = inverse_u( $q, [ 1, 2, 3, 4 ], $s, \@out );
+  printf "%.4f ", $_ for @out;
+  print "\n";
+  printf "%.5f\n", $_ for @{ std_devs( $cov, 4 ) };
+  ```
+
+  ```text
+  0.0333 -0.0667 -0.1000 -0.1333 
+  0.00333
+  0.00333
+  0.00333
+  0.00333
+  ```
+
+### `div_right_u`
+
+- **In plain words:** Gives the right quotient a inverse(b) and its covariance. The quotient is written into `out`.
+- **Call:** `div_right_u(sig, a, ua, b, ub, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `b` | array ref of numbers | none | The second input element. | dim finite numbers |
+  | `ub` | hash ref | same as b | The uncertainty of `b`, as `ua`. | as `ua` |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the quotient.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature div_right_u);
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = div_right_u( $q, [ 1, 2, 3, 4 ], $s, [ 1, 1, 0, 0 ], $z, \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  1.5 0.5 -0.5 3.5
+  ```
+
+### `div_left_u`
+
+- **In plain words:** Gives the left quotient inverse(b) a and its covariance. The quotient is written into `out`.
+- **Call:** `div_left_u(sig, a, ua, b, ub, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `b` | array ref of numbers | none | The second input element. | dim finite numbers |
+  | `ub` | hash ref | same as b | The uncertainty of `b`, as `ua`. | as `ua` |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the quotient.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature div_left_u);
+  my $z = { std_dev => [ 0, 0, 0, 0 ] };
+  my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = div_left_u( $q, [ 1, 2, 3, 4 ], $s, [ 1, 1, 0, 0 ], $z, \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  1.5 0.5 3.5 0.5
+  ```
+
+### `exp_u`
+
+- **In plain words:** Gives exp(a) and its covariance (the Jacobian is a central difference). The result is written into `out`.
+- **Call:** `exp_u(sig, a, ua, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of exp(a).
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature exp_u);
+  my $r = Signature()->REAL;
+  my @out = (0);
+  my $cov = exp_u( $r, [1], { std_dev => [0.1] }, \@out );
+  printf "%.4f %.4f\n", $out[0], $cov->[0];
+  ```
+
+  ```text
+  2.7183 0.0739
+  ```
+
+### `ln_u`
+
+- **In plain words:** Gives ln(a) and its covariance (the Jacobian is a central difference). The result is written into `out`.
+- **Call:** `ln_u(sig, a, ua, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `a` | array ref of numbers | none | The input element. | dim finite numbers |
+  | `ua` | hash ref | same as a | The uncertainty of `a`: `{ std_dev => [...] }` (one value for each component) or `{ covariance => [...] }` (dim * dim values). | not negative, finite; a covariance is symmetric and positive |
+  | `out` | array ref | same as a | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of ln(a).
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature ln_u);
+  my $r = Signature()->REAL;
+  my @out = (0);
+  my $cov = ln_u( $r, [2], { std_dev => [0.1] }, \@out );
+  printf "%.4f %.4f\n", $out[0], $cov->[0];
+  ```
+
+  ```text
+  0.6931 0.0025
+  ```
+
+### `std_devs`
+
+- **In plain words:** Turns a covariance matrix into standard uncertainties.
+- **Call:** `std_devs(cov, n)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cov` | array ref of numbers | square of the unit | A covariance matrix, row by row. | n * n values |
+  | `n` | integer | none | The number of components. | at least 1 |
+
+- **Result:** A list ref of n numbers: the square roots of the diagonal.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or an uncertainty is negative, not finite, or a covariance is not symmetric and positive (`InvalidInput`, name `std_dev`), or the plain function has no value (`NoValue`). The error is an object; `InvalidInput` has `name` and `message`, `NoValue` has `message`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(std_devs);
+  my $s = std_devs( [ 4, 0, 0, 9 ], 2 );
+  print "@{$s}\n";
+  ```
+
+  ```text
+  2 3
+  ```
+
+### Modules that are not re-exported
+
+Import these from their own module. Each function keeps the names and errors of the Rust function.
+
+| Module | Functions | Inputs and result |
+|---|---|---|
+| `Math::RiceMath::Algebras::Interval` | `interval`, `interval_point`, `mul_interval`, `conj_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero_interval` | Elements are lists of intervals `[lo, hi]` (doubles, no unit); the result is an interval that holds the exact value (rounded outward). |
+| `Math::RiceMath::Algebras::Expression` | `expression_check`, `expression_evaluate`, `expression_parse`, `expression_write`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing` | Steps are the words `x0`, `x1`, ..., `mul`, `add`, `sub`, `neg`, `conj`, `inv`; the result is a value, a step list or a text. |
+| `Math::RiceMath::Algebras::Fast` | `quaternion_mul`, `octonion_mul`, `split_octonion_mul` | Two elements and an `out` array; the product has the bits of `mul`. |
+| `Math::RiceMath::Algebras::OctonionTable` | `octonion_table`, `octonion_table_cycling`, `octonion_table_doubling`, `octonion_table_product`, `octonion_table_validate`, `octonion_table_to_crate`, `octonion_table_from_crate` | A table of 7 triples of basis indices (no unit); the result is a table, a signed basis product or a checked element. |
+
+Example: a bound over all bracketings. The product `e1 e2 e4` is `e7` or `-e7`, by the bracketing, so the bound is `[-1, 1]`.
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature);
+  use Math::RiceMath::Algebras::Interval qw(interval_point product_all_orders_interval);
+  my $o = Signature()->OCTONION;
+  my @f = map { [ map { interval_point($_) } @{$_} ] }
+      [ 0, 1, 0, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 0, 0, 0, 0, 0 ], [ 0, 0, 0, 0, 1, 0, 0, 0 ];
+  my @out = map { interval_point(0) } 1 .. 8;
+  product_all_orders_interval( $o, \@f, \@out );
+  printf "[%s, %s]\n", $out[7]->lo, $out[7]->hi;
+  ```
+
+  ```text
+  [-1, 1]
+  ```
+
+Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` (the uncertainty of a rotation). Use `mul_u` on the unit quaternion for now.
 
 ## Errors
 
