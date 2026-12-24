@@ -7,7 +7,7 @@ use ricemath_algebras::integral::{
     octonion_for_each, octonion_mul, octonion_nearest, octonion_nearest_exact, octonion_norm,
     octonion_unit,
 };
-use ricemath_algebras::{Error, Ratio};
+use ricemath_algebras::{Error, Ratio, Scalar};
 
 struct Rng(u64);
 impl Rng {
@@ -101,11 +101,111 @@ fn counts_match_the_divisor_formulas() {
     assert!(hurwitz_count(0).is_err() && octonion_count(0).is_err());
 }
 
-fn dist4(p: &[Ratio; 4], x: &[i64; 4]) -> Ratio {
+fn dist<const N: usize>(p: &[Ratio; N], x: &[i64; N]) -> Ratio {
     let mut s = Ratio::ZERO;
     for (a, &b) in p.iter().zip(x) {
-        let d = a.checked_sub_for_test(Ratio::new(i128::from(b), 2).unwrap());
-        s = s + d * d;
+        let d = a.checked_sub(Ratio::new(i128::from(b), 2).unwrap()).unwrap();
+        s = s.checked_add(d.checked_mul(d).unwrap()).unwrap();
     }
     s
+}
+
+fn at_most_half(r: Ratio) -> bool {
+    2 * r.numerator() <= r.denominator()
+}
+
+fn random_point<const N: usize>(rng: &mut Rng) -> [Ratio; N] {
+    let mut p = [Ratio::ZERO; N];
+    for v in &mut p {
+        *v = Ratio::new(i128::from(rng.range(-60, 60)), i128::from(rng.range(1, 9))).unwrap();
+    }
+    p
+}
+
+#[test]
+fn nearest_is_within_half() {
+    let mut rng = Rng(7);
+    for _ in 0..300 {
+        let p: [Ratio; 4] = random_point(&mut rng);
+        let x = hurwitz_nearest_exact(&p).unwrap();
+        assert!(is_hurwitz(&x) && at_most_half(dist(&p, &x)));
+        for k in 1..=7 {
+            let p: [Ratio; 8] = random_point(&mut rng);
+            let x = octonion_nearest_exact(k, &p).unwrap();
+            assert!(is_integral_octonion(k, &x).unwrap() && at_most_half(dist(&p, &x)));
+        }
+    }
+}
+
+#[test]
+fn nearest_float_and_ties() {
+    assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5]), Ok([1, 1, 1, 1]));
+    // Equal distance between the whole and the half lattice: the whole lattice wins.
+    assert_eq!(hurwitz_nearest(&[0.25, 0.25, 0.25, 0.25]), Ok([0, 0, 0, 0]));
+    assert_eq!(hurwitz_nearest(&[2.4, -0.1, 0.0, 0.0]), Ok([4, 0, 0, 0]));
+    assert_eq!(octonion_nearest(3, &[0.0; 8]), Ok([0; 8]));
+    assert!(octonion_nearest(0, &[0.0; 8]).is_err());
+    assert!(octonion_nearest(1, &[f64::NAN; 8]).is_err());
+    assert!(matches!(hurwitz_nearest(&[1e30, 0.0, 0.0, 0.0]), Err(Error::NoValue { .. })));
+    let x = octonion_nearest(2, &[0.4, 0.5, 0.4, 0.5, 0.5, 0.4, 0.6, 0.5]).unwrap();
+    assert!(is_integral_octonion(2, &x).unwrap());
+}
+
+fn random_member4(rng: &mut Rng) -> [i64; 4] {
+    hurwitz_nearest_exact(&random_point(rng)).unwrap()
+}
+
+fn random_member8(rng: &mut Rng, k: usize) -> [i64; 8] {
+    octonion_nearest_exact(k, &random_point(rng)).unwrap()
+}
+
+fn add4(a: &[i64; 4], b: &[i64; 4]) -> [i64; 4] {
+    let mut o = *a;
+    for (x, y) in o.iter_mut().zip(b) {
+        *x += y;
+    }
+    o
+}
+
+fn add8(a: &[i64; 8], b: &[i64; 8]) -> [i64; 8] {
+    let mut o = *a;
+    for (x, y) in o.iter_mut().zip(b) {
+        *x += y;
+    }
+    o
+}
+
+#[test]
+fn division_with_remainder_1000_pairs() {
+    let mut rng = Rng(2026);
+    let mut n = 0;
+    while n < 500 {
+        let (a, b) = (random_member4(&mut rng), random_member4(&mut rng));
+        if b == [0; 4] {
+            continue;
+        }
+        n += 1;
+        let (q, r) = hurwitz_div_rem_right(&a, &b).unwrap();
+        assert_eq!(add4(&hurwitz_mul(&q, &b).unwrap(), &r), a);
+        assert!(2 * hurwitz_norm(&r).unwrap() <= hurwitz_norm(&b).unwrap());
+        let (q, r) = hurwitz_div_rem_left(&a, &b).unwrap();
+        assert_eq!(add4(&hurwitz_mul(&b, &q).unwrap(), &r), a);
+        assert!(2 * hurwitz_norm(&r).unwrap() <= hurwitz_norm(&b).unwrap());
+    }
+    let mut n = 0;
+    while n < 500 {
+        let k = usize::try_from(rng.range(1, 7)).unwrap();
+        let (a, b) = (random_member8(&mut rng, k), random_member8(&mut rng, k));
+        if b == [0; 8] {
+            continue;
+        }
+        n += 1;
+        let (q, r) = octonion_div_rem_right(k, &a, &b).unwrap();
+        assert_eq!(add8(&octonion_mul(k, &q, &b).unwrap(), &r), a);
+        assert!(2 * octonion_norm(k, &r).unwrap() <= octonion_norm(k, &b).unwrap());
+        let (q, r) = octonion_div_rem_left(k, &a, &b).unwrap();
+        assert_eq!(add8(&octonion_mul(k, &b, &q).unwrap(), &r), a);
+        assert!(2 * octonion_norm(k, &r).unwrap() <= octonion_norm(k, &b).unwrap());
+    }
+    assert!(hurwitz_div_rem_right(&[2, 0, 0, 0], &[0; 4]).is_err());
 }
