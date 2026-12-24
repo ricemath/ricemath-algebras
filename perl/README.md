@@ -6,7 +6,7 @@ It needs Perl 5.20 or later.
 It has no runtime dependency outside Perl core.
 Tests need `Test2::V0`.
 
-After the owner uploads the release, install it from CPAN:
+Install release 0.1.2 from CPAN:
 
 ```sh
 cpanm Math::RiceMath::Algebras

@@ -44,7 +44,7 @@ The Languages line at the top of this page links to the page of each language.
 - Go: run `go get ricemath.com/algebras@v0.1.2`. Or build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/go.md) shows.
 - Ada: native Ada 2022 port; build from a checkout. See [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md).
 - Perl: run `cpanm Math::RiceMath::Algebras`. See [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md).
-- C, MATLAB and Octave, Excel: in the repository, in no package registry. Build from a checkout. See [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md).
+- C, MATLAB and Octave, Excel: in the repository, in no package registry. Build from a checkout. See [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md).
 
 ## Quick start
 
