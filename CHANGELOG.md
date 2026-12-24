@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- R: `tools/gate.sh` now installs the package from `r/` into a temporary library and runs all its testthat tests. The package `DESCRIPTION` now gives the maintainer an email address, which `R CMD INSTALL` requires.
+
 - New functions in `zero_divisors` (Rust): `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count` and `two_term_zero_divisor_planes` find zero divisors in every dimension up to 64. Two-term counts: 84 elements in dimension 16, 588 in dimension 32, 3036 in dimension 64.
 
 - New module `integral` (Rust): Hurwitz integral quaternions and the seven integral octonion orders (doubled coordinates), with nearest element, division with remainder, unit lists and norm counts.
