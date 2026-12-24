@@ -60,9 +60,9 @@ const BASIS_PAIRS: [(usize, usize); 14] = [
     (2, 5),
     (2, 6),
     (2, 7),
-    (3, 4),
-    (3, 5),
-    (3, 6),
+    (4, 5),
+    (4, 6),
+    (4, 7),
 ];
 
 fn at<S: Scalar>(m: &Matrix8<S>, i: usize, j: usize) -> S {

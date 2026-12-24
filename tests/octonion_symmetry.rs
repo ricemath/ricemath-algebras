@@ -130,7 +130,7 @@ fn automorphism_from_triples() {
             assert_eq!(v, i64::from(i == j));
         }
     }
-    let m = automorphism_from_triple(&[e::<i64>(5), e(2), e(7)]).unwrap();
+    let m = automorphism_from_triple(&[e::<i64>(5), e(2), e(4)]).unwrap();
     assert!(is_automorphism(&m).unwrap());
     assert_eq!(m[0][0], 1);
     // orthogonal: M^T M = I
