@@ -447,8 +447,17 @@ impl Point for f64 {
         if !(-4.0e18..4.0e18).contains(&r) {
             return Err(no_value("coordinate too large"));
         }
-        #[expect(clippy::cast_possible_truncation, reason = "range checked above")]
-        Ok(r as i64)
+        // r is a whole number in range: rebuild it bit by bit (no cast).
+        let mut rest = r.abs();
+        let mut m = 0_i64;
+        for k in (0..62_i32).rev() {
+            let p = libm::ldexp(1.0, k);
+            if rest >= p {
+                rest -= p;
+                m |= 1_i64 << k;
+            }
+        }
+        Ok(if r < 0.0 { -m } else { m })
     }
     fn less(self, o: Self) -> bool {
         self < o
