@@ -3404,3 +3404,5 @@ all doctests ran in 1.49s; merged doctests compilation took 1.44s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/algebras	17.317s
+?   	ricemath.com/algebras/internal/fixture	[no test files]
