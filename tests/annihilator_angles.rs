@@ -70,8 +70,8 @@ fn same_annihilator_gives_zero_angles() {
     }
 }
 
-/// Given a sedenion that is not a zero divisor, when annihilator_angles is called, then the
-/// result is InvalidInput.
+/// Given a sedenion that is not a zero divisor, when `annihilator_angles` is called, then the
+/// result is `InvalidInput`.
 #[test]
 fn non_zero_divisor_is_invalid() {
     let (v, _, _) = &rows()[0];
