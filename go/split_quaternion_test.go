@@ -162,6 +162,8 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"annihilator_float_in":         "zero_divisors",
 		"two_term_zero_divisor_count":  "zero_divisors",
 		"two_term_zero_divisor_planes": "zero_divisors",
+		"annihilator_angles":           "zero_divisors",
+		"zero_divisor_from_octonions":  "zero_divisors",
 	}
 	doc := string(repoFile(t, "docs/go.md"))
 	for name, module := range pendingGo {
