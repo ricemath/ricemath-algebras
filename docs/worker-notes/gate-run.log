@@ -3730,3 +3730,10 @@ t/00-dist.t ......... ok
 t/12-scalar.t ....... ok
 t/13-signature.t .... ok
 t/14-division.t ..... ok
+t/15-dual.t ......... ok
+t/16-exp_log.t ...... ok
+t/17-properties.t ... ok
+t/20-docs.t ......... skipped: repository checkout required
+t/21-dist.t ......... skipped: repository checkout required
+t/22-pod.t .......... ok
+t/23-hyper.t ........ ok
