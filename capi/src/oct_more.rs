@@ -76,15 +76,32 @@ fn flat<T: Copy, const N: usize>(m: &[[T; N]]) -> Vec<T> {
     m.iter().flatten().copied().collect()
 }
 
+/// The caller's input slice.
+fn sl<'a, T>(p: *const T, n: usize) -> &'a [T] {
+    // SAFETY: `p` is not null and valid for `n` reads (the caller's promise).
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+
+/// The caller's output slice.
+fn slm<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
+    // SAFETY: `p` is not null and valid for `n` writes (the caller's promise).
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+
 fn mat<T: Copy + Default>(p: *const T) -> [[T; 8]; 8] {
-    let v: [T; 64] = rd(p);
     let mut m = [[T::default(); 8]; 8];
-    for (i, row) in m.iter_mut().enumerate() {
-        for (j, x) in row.iter_mut().enumerate() {
-            *x = v[i * 8 + j];
-        }
+    for (row, src) in m.iter_mut().zip(sl(p, 64).chunks_exact(8)) {
+        row.copy_from_slice(src);
     }
     m
+}
+
+fn triple<T: Copy + Default>(p: *const T) -> [[T; 8]; 3] {
+    let mut t = [[T::default(); 8]; 3];
+    for (row, src) in t.iter_mut().zip(sl(p, 24).chunks_exact(8)) {
+        row.copy_from_slice(src);
+    }
+    t
 }
 
 fn wmat<T: Copy>(p: *mut T, m: &[[T; 8]; 8]) {
