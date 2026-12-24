@@ -120,22 +120,14 @@ fn side(code: i32) -> Result<Side, Error> {
     }
 }
 
-fn sig_of<'a>(gammas: *const i8, len: usize) -> Result<Signature, Error> {
-    // SAFETY: `gammas` is not null and valid for `len` reads (the caller's promise).
-    let g: &'a [i8] = unsafe { core::slice::from_raw_parts(gammas, len) };
-    Signature::new(g)
+fn sig_of(gammas: *const i8, len: usize) -> Result<Signature, Error> {
+    Signature::new(sl(gammas, len))
 }
 
 fn ratios(num: *const i64, den: *const i64, n: usize) -> Result<Vec<Ratio>, Error> {
-    // SAFETY: both pointers are not null and valid for `n` reads (the caller's promise).
-    let (a, b) = unsafe {
-        (
-            core::slice::from_raw_parts(num, n),
-            core::slice::from_raw_parts(den, n),
-        )
-    };
-    a.iter()
-        .zip(b)
+    sl(num, n)
+        .iter()
+        .zip(sl(den, n))
         .map(|(x, y)| Ratio::new(i128::from(*x), i128::from(*y)))
         .collect()
 }
@@ -330,7 +322,7 @@ cfn!(
     rm_algebras_is_zero_divisor_in(sig: *const i8, sig_len: usize, side_code: i32, v: *const i64, v_len: usize, work: *mut i64, work_len: usize, out: *mut i32) {
         let sig = sig_of(sig, sig_len)?;
         // SAFETY: `v` and `work` are not null and valid for their lengths.
-        let (v, w) = unsafe { (core::slice::from_raw_parts(v, v_len), core::slice::from_raw_parts_mut(work, work_len)) };
+        let (v, w) = (sl(v, v_len), slm(work, work_len));
         let r = zd::is_zero_divisor_in(&sig, side(side_code)?, v, w)?;
         // SAFETY: `out` is not null and valid for one write.
         unsafe { put(out, i32::from(r)) };
@@ -342,7 +334,7 @@ cfn!(
     rm_algebras_is_zero_divisor_float_in(sig: *const i8, sig_len: usize, side_code: i32, v: *const f64, v_len: usize, work: *mut f64, work_len: usize, out: *mut i32) {
         let sig = sig_of(sig, sig_len)?;
         // SAFETY: `v` and `work` are not null and valid for their lengths.
-        let (v, w) = unsafe { (core::slice::from_raw_parts(v, v_len), core::slice::from_raw_parts_mut(work, work_len)) };
+        let (v, w) = (sl(v, v_len), slm(work, work_len));
         let r = zd::is_zero_divisor_float_in(&sig, side(side_code)?, v, w)?;
         let code = match r {
             zd::ZeroDivisorTest::Yes => 1,
@@ -359,7 +351,7 @@ cfn!(
     rm_algebras_annihilator_in(sig: *const i8, sig_len: usize, side_code: i32, v: *const i64, v_len: usize, work: *mut i64, work_len: usize, out: *mut i64, out_len: usize, out_count: *mut usize) {
         let sig = sig_of(sig, sig_len)?;
         // SAFETY: the slices are not null and valid for their lengths.
-        let (v, w, o) = unsafe { (core::slice::from_raw_parts(v, v_len), core::slice::from_raw_parts_mut(work, work_len), core::slice::from_raw_parts_mut(out, out_len)) };
+        let (v, w, o) = (sl(v, v_len), slm(work, work_len), slm(out, out_len));
         let n = zd::annihilator_in(&sig, side(side_code)?, v, w, o)?;
         // SAFETY: `out_count` is not null and valid for one write.
         unsafe { put(out_count, n) };
@@ -371,7 +363,7 @@ cfn!(
     rm_algebras_annihilator_float_in(sig: *const i8, sig_len: usize, side_code: i32, v: *const f64, v_len: usize, work: *mut f64, work_len: usize, out: *mut f64, out_len: usize, out_count: *mut usize) {
         let sig = sig_of(sig, sig_len)?;
         // SAFETY: the slices are not null and valid for their lengths.
-        let (v, w, o) = unsafe { (core::slice::from_raw_parts(v, v_len), core::slice::from_raw_parts_mut(work, work_len), core::slice::from_raw_parts_mut(out, out_len)) };
+        let (v, w, o) = (sl(v, v_len), slm(work, work_len), slm(out, out_len));
         let n = zd::annihilator_float_in(&sig, side(side_code)?, v, w, o)?;
         // SAFETY: `out_count` is not null and valid for one write.
         unsafe { put(out_count, n) };
@@ -382,11 +374,10 @@ cfn!(
     /// The number of two-term zero-divisor elements and planes for `levels` (1 to 6).
     rm_algebras_two_term_zero_divisor_count(levels: usize, out_elements: *mut usize, out_planes: *mut usize) {
         let (e, p) = zd::two_term_zero_divisor_count(levels)?;
-        // SAFETY: both outputs are not null and valid for one write.
-        unsafe {
-            put(out_elements, e);
-            put(out_planes, p);
-        }
+        // SAFETY: `out_elements` is not null and valid for one write.
+        unsafe { put(out_elements, e) };
+        // SAFETY: `out_planes` is not null and valid for one write.
+        unsafe { put(out_planes, p) };
         Ok(())
     }
 );
@@ -394,7 +385,7 @@ cfn!(
     /// The planes `[i, j]` of the two-term zero divisors (`2 * out_len` `uint8_t`); `out_count` gets the total.
     rm_algebras_two_term_zero_divisor_planes(levels: usize, out: *mut u8, out_len: usize, out_count: *mut usize) {
         // SAFETY: `out` is not null and valid for `2 * out_len` writes.
-        let o = unsafe { core::slice::from_raw_parts_mut(out.cast::<[u8; 2]>(), out_len) };
+        let o = slm(out.cast::<[u8; 2]>(), out_len);
         let n = zd::two_term_zero_divisor_planes(levels, o)?;
         // SAFETY: `out_count` is not null and valid for one write.
         unsafe { put(out_count, n) };
@@ -405,7 +396,7 @@ cfn!(
     /// The 4 annihilator angles (radians) of the zero divisors `v` and `u` of dimension 16.
     rm_algebras_annihilator_angles(v: *const f64, v_len: usize, u: *const f64, u_len: usize, out: *mut f64, out_len: usize) {
         // SAFETY: the slices are not null and valid for their lengths.
-        let (v, u, o) = unsafe { (core::slice::from_raw_parts(v, v_len), core::slice::from_raw_parts(u, u_len), core::slice::from_raw_parts_mut(out, out_len)) };
+        let (v, u, o) = (sl(v, v_len), sl(u, u_len), slm(out, out_len));
         zd::annihilator_angles(v, u, o)
     }
 );
@@ -413,7 +404,7 @@ cfn!(
     /// The zero divisor of dimension 16 (`out`) of the orthonormal imaginary octonions `a`, `b` (7 doubles each).
     rm_algebras_zero_divisor_from_octonions(a: *const f64, a_len: usize, b: *const f64, b_len: usize, out: *mut f64, out_len: usize) {
         // SAFETY: the slices are not null and valid for their lengths.
-        let (a, b, o) = unsafe { (core::slice::from_raw_parts(a, a_len), core::slice::from_raw_parts(b, b_len), core::slice::from_raw_parts_mut(out, out_len)) };
+        let (a, b, o) = (sl(a, a_len), sl(b, b_len), slm(out, out_len));
         zd::zero_divisor_from_octonions(a, b, o)
     }
 );
