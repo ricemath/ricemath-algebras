@@ -37,40 +37,26 @@ use crate::exact::Ratio;
 use crate::scalar::Scalar;
 use crate::signature::Signature;
 
-/// The lines of the table: `{i, j, i xor j}`; the seven bit masks of the places (bit 0 is place 0).
+/// The seven lines `{a, b, a xor b}` of the table, as masks of the places (bit i is place i).
 const LINES: [u8; 7] = [
     0b0000_1110,
     0b0011_0010,
+    0b1100_0010,
     0b0101_0100,
-    0b0110_0110 & 0b0110_0110,
-    0b1001_0010 & 0b1001_0010,
-    0b1010_1000 | 0b0000_0100 & 0,
-    0b1100_0000,
+    0b1010_0100,
+    0b1001_1000,
+    0b0110_1000,
 ];
 
-/// The odd-place masks of the 16 cosets of the octonions, in the order of `coset_code`.
+/// The odd-place mask of the coset number `c` (0 to 15): whole coordinates, all halves, the
+/// place 0 with a line, then the 4 places left.
 fn coset_code(c: usize) -> u8 {
     match c {
         0 => 0,
         1 => 0xFF,
-        2..=8 => {
-            let line = line_mask(c.saturating_sub(2));
-            line | 1
-        }
-        _ => !(line_mask(c.saturating_sub(9)) | 1),
+        2..=8 => LINES.get(c - 2).map_or(0, |l| l | 1),
+        _ => LINES.get(c - 9).map_or(0, |l| !(l | 1)),
     }
-}
-
-/// The mask of the line number `n` (0 to 6): `{a, b, a xor b}` for the pairs in a fixed order.
-fn line_mask(n: usize) -> u8 {
-    const PAIRS: [(u8, u8); 7] = [(1, 2), (1, 4), (1, 6), (2, 4), (2, 5), (3, 4), (3, 5)];
-    // Seven lines of the plane on the places 1 to 7: pairs (a, b) with a xor b the third place.
-    let (a, b) = PAIRS.get(n).copied().unwrap_or((1, 2));
-    (1_u8 << a) | (1_u8 << b) | (1_u8 << (a ^ b))
-}
-
-fn is_line_pair(c: usize) -> bool {
-    c < 16
 }
 
 fn odd_mask<const N: usize>(x: &[i64; N]) -> u8 {
@@ -107,7 +93,7 @@ fn check_order(order: usize) -> Result<(), Error> {
 /// True when `x` is in the set `S` (before the exchange of places).
 fn in_s(x: &[i64; 8]) -> bool {
     let m = odd_mask(x);
-    (0..15).any(|c| is_line_pair(c) && coset_code(c) == m)
+    (0..16).any(|c| coset_code(c) == m)
 }
 
 /// Whether `x` is a Hurwitz quaternion: all doubled coordinates have the same parity.
@@ -382,14 +368,10 @@ fn nearest<S: Point, const N: usize>(
             let h = S::from_half(odd);
             let t = fit(c.checked_sub(h))?;
             let m = t.round_up()?;
-            let back = fit(S::from_sign(1).checked_mul(S::ONE))?;
-            let _ = back;
-            let mut mm = S::ZERO;
-            // m as a coordinate: build by repeated doubling is not needed; use the sign trick.
-            mm = fit(mm.checked_add(small(m)?))?;
+            let mm: S = small(m)?;
             let d = fit(t.checked_sub(mm))?;
             dist = fit(dist.checked_add(fit(d.checked_mul(d))?))?;
-            *slot = fit(m.checked_mul(2))?.checked_add(i64::from(odd)).ok_or_else(overflow_err)?;
+            *slot = fit(fit(m.checked_mul(2))?.checked_add(i64::from(odd)))?;
         }
         let better = best.as_ref().is_none_or(|(bd, _)| dist.less(*bd));
         if better {
@@ -397,10 +379,6 @@ fn nearest<S: Point, const N: usize>(
         }
     }
     best.map(|(_, c)| c).ok_or_else(|| no_value("no coset"))
-}
-
-fn overflow_err() -> Error {
-    no_value("overflow")
 }
 
 /// A whole number as a coordinate, by binary expansion with checked steps.
@@ -442,7 +420,7 @@ fn check_finite(p: &[f64]) -> Result<(), Error> {
 }
 
 fn octonion_masks() -> impl Iterator<Item = u8> {
-    (0..15).map(coset_code)
+    (0..16).map(coset_code)
 }
 
 fn octonion_nearest_with<S: Point>(order: usize, p: &[S; 8]) -> Result<[i64; 8], Error> {

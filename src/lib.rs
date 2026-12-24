@@ -61,6 +61,7 @@ pub mod dual;
 pub mod exact;
 pub mod exp_log;
 pub mod fast;
+pub mod integral;
 pub mod interval;
 pub mod matrix;
 pub mod octonion_table;
