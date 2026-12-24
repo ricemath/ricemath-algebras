@@ -1,9 +1,12 @@
-//! Zero divisors of the standard sedenions: an exact test, the annihilator and the 42 planes.
+//! Zero divisors of the standard sedenions and of every dimension up to 64: an exact test, the
+//! annihilator and the planes.
 //!
-//! Status: implemented. Row `ALGEBRAS-HYPER-SEDENION-ZERO-DIVISORS`. The functions live in
-//! [`crate::matrix`] (the function module of the zero-divisor searches); this module is a short
-//! path to them. Tests are in `tests/sedenion_zero_divisors.rs`, the specification in
-//! `spec/sedenion_zero_divisors.yaml`.
+//! Status: implemented. Row `ALGEBRAS-HYPER-SEDENION-ZERO-DIVISORS` (sedenions): those functions
+//! live in [`crate::matrix`] and this module re-exports them. Row
+//! `ALGEBRAS-OCT-ZERO-DIVISORS-IN-DIMENSION-32-AND-64`: this module also holds the functions for
+//! every dimension up to 64 (`is_zero_divisor_in`, `annihilator_in`, `two_term_zero_divisor_count`
+//! and others, see below). Tests are in `tests/sedenion_zero_divisors.rs` and
+//! `tests/zero_divisors_any_dim.rs`, the specification in `spec/sedenion_zero_divisors.yaml`.
 //!
 //! For `v = (v1, v2)` with octonion halves, let `N = |v|^2` (the sum of the 16 squares) and let
 //! `a`, `b` be the imaginary parts (7 numbers each) of `v1` and `v2`. Then
