@@ -3595,3 +3595,138 @@ perl/t/20-docs.t ......... ok
 perl/t/21-dist.t ......... ok
 perl/t/22-pod.t .......... ok
 perl/t/23-hyper.t ........ ok
+perl/t/24-sedenion.t ..... ok
+perl/t/25-rotation.t ..... ok
+perl/t/26-uncertainty.t .. ok
+perl/t/27-bounds.t ....... ok
+All tests successful.
+Files=15, Tests=20941, 98 wallclock secs ( 2.32 usr  0.13 sys + 94.59 cusr  3.04 csys = 100.08 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Algebras
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Algebras-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Algebras-v0.1.2', 'best');"
+mkdir Math-RiceMath-Algebras-v0.1.2
+mkdir Math-RiceMath-Algebras-v0.1.2/t
+mkdir Math-RiceMath-Algebras-v0.1.2/t/fixtures
+mkdir Math-RiceMath-Algebras-v0.1.2/lib
+mkdir Math-RiceMath-Algebras-v0.1.2/lib/Math
+mkdir Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras
+mkdir Math-RiceMath-Algebras-v0.1.2/examples
+mkdir Math-RiceMath-Algebras-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Algebras-v0.1.2.tar Math-RiceMath-Algebras-v0.1.2
+Math-RiceMath-Algebras-v0.1.2/
+Math-RiceMath-Algebras-v0.1.2/META.json
+Math-RiceMath-Algebras-v0.1.2/META.yml
+Math-RiceMath-Algebras-v0.1.2/MANIFEST
+Math-RiceMath-Algebras-v0.1.2/.perltidyrc
+Math-RiceMath-Algebras-v0.1.2/LICENSE
+Math-RiceMath-Algebras-v0.1.2/README.md
+Math-RiceMath-Algebras-v0.1.2/Makefile.PL
+Math-RiceMath-Algebras-v0.1.2/examples/
+Math-RiceMath-Algebras-v0.1.2/examples/example.pl
+Math-RiceMath-Algebras-v0.1.2/.perlcriticrc
+Math-RiceMath-Algebras-v0.1.2/lib/
+Math-RiceMath-Algebras-v0.1.2/lib/Math/
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/OctonionTable.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Big.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Sedenion.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Interval.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/ExpLog.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Signature.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Uncertainty.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Scalar.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Error.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Dual.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Exact.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Cd.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/SplitQuaternion.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Properties.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/SplitComplex.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Division.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Matrix.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Rotation.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Expression.pm
+Math-RiceMath-Algebras-v0.1.2/lib/Math/RiceMath/Algebras/Fast.pm
+Math-RiceMath-Algebras-v0.1.2/t/
+Math-RiceMath-Algebras-v0.1.2/t/12-scalar.t
+Math-RiceMath-Algebras-v0.1.2/t/24-sedenion.t
+Math-RiceMath-Algebras-v0.1.2/t/23-hyper.t
+Math-RiceMath-Algebras-v0.1.2/t/15-dual.t
+Math-RiceMath-Algebras-v0.1.2/t/21-dist.t
+Math-RiceMath-Algebras-v0.1.2/t/17-properties.t
+Math-RiceMath-Algebras-v0.1.2/t/16-exp_log.t
+Math-RiceMath-Algebras-v0.1.2/t/00-dist.t
+Math-RiceMath-Algebras-v0.1.2/t/25-rotation.t
+Math-RiceMath-Algebras-v0.1.2/t/20-docs.t
+Math-RiceMath-Algebras-v0.1.2/t/14-division.t
+Math-RiceMath-Algebras-v0.1.2/t/26-uncertainty.t
+Math-RiceMath-Algebras-v0.1.2/t/13-signature.t
+Math-RiceMath-Algebras-v0.1.2/t/lib/
+Math-RiceMath-Algebras-v0.1.2/t/lib/Fixture.pm
+Math-RiceMath-Algebras-v0.1.2/t/22-pod.t
+Math-RiceMath-Algebras-v0.1.2/t/27-bounds.t
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/zero_divisors.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/split_functions_f32.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/sedenion.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/big.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/element_trig.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/dual_inverse.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/rotation.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/moufang.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/values_f32.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/coefficients.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/dual_inverse_f32.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/values.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/split_functions.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/element_trig_f32.tsv
+Math-RiceMath-Algebras-v0.1.2/t/fixtures/exact.tsv
+Math-RiceMath-Algebras-v0.1.2/Changes
+rm -rf Math-RiceMath-Algebras-v0.1.2
+gzip --best Math-RiceMath-Algebras-v0.1.2.tar
+Created Math-RiceMath-Algebras-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Algebras
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Algebras/Properties.pm blib/lib/Math/RiceMath/Algebras/Properties.pm
+cp lib/Math/RiceMath/Algebras/Scalar.pm blib/lib/Math/RiceMath/Algebras/Scalar.pm
+cp lib/Math/RiceMath/Algebras/SplitQuaternion.pm blib/lib/Math/RiceMath/Algebras/SplitQuaternion.pm
+cp lib/Math/RiceMath/Algebras/ExpLog.pm blib/lib/Math/RiceMath/Algebras/ExpLog.pm
+cp lib/Math/RiceMath/Algebras/Big.pm blib/lib/Math/RiceMath/Algebras/Big.pm
+cp lib/Math/RiceMath/Algebras/Dual.pm blib/lib/Math/RiceMath/Algebras/Dual.pm
+cp lib/Math/RiceMath/Algebras/Uncertainty.pm blib/lib/Math/RiceMath/Algebras/Uncertainty.pm
+cp lib/Math/RiceMath/Algebras/Cd.pm blib/lib/Math/RiceMath/Algebras/Cd.pm
+cp lib/Math/RiceMath/Algebras.pm blib/lib/Math/RiceMath/Algebras.pm
+cp lib/Math/RiceMath/Algebras/SplitComplex.pm blib/lib/Math/RiceMath/Algebras/SplitComplex.pm
+cp lib/Math/RiceMath/Algebras/Error.pm blib/lib/Math/RiceMath/Algebras/Error.pm
+cp lib/Math/RiceMath/Algebras/Signature.pm blib/lib/Math/RiceMath/Algebras/Signature.pm
+cp lib/Math/RiceMath/Algebras/Rotation.pm blib/lib/Math/RiceMath/Algebras/Rotation.pm
+cp lib/Math/RiceMath/Algebras/Exact.pm blib/lib/Math/RiceMath/Algebras/Exact.pm
+cp lib/Math/RiceMath/Algebras/OctonionTable.pm blib/lib/Math/RiceMath/Algebras/OctonionTable.pm
+cp lib/Math/RiceMath/Algebras/Fast.pm blib/lib/Math/RiceMath/Algebras/Fast.pm
+cp lib/Math/RiceMath/Algebras/Division.pm blib/lib/Math/RiceMath/Algebras/Division.pm
+cp lib/Math/RiceMath/Algebras/Interval.pm blib/lib/Math/RiceMath/Algebras/Interval.pm
+cp lib/Math/RiceMath/Algebras/Expression.pm blib/lib/Math/RiceMath/Algebras/Expression.pm
+cp lib/Math/RiceMath/Algebras/Sedenion.pm blib/lib/Math/RiceMath/Algebras/Sedenion.pm
+cp lib/Math/RiceMath/Algebras/Matrix.pm blib/lib/Math/RiceMath/Algebras/Matrix.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ......... ok
+t/12-scalar.t ....... ok
+t/13-signature.t .... ok
+t/14-division.t ..... ok
