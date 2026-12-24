@@ -4,11 +4,12 @@
 
 ## What the library does
 
-This library does arithmetic with numbers that have more than one part. A complex number has two
-parts. A quaternion has four. You use such numbers to describe turns in space, motion in
-space-time and slopes of curves. The R package gives you the product, the inverse, the
-exponential and more, for 1 to 64 parts. It calls the same C library as the other languages, so
-the answers agree with them.
+This library does arithmetic with quaternions, octonions, sedenions and other numbers that have more than one part.
+
+- A complex number has 2 parts, a quaternion has 4, an octonion has 8 and a sedenion has 16.
+- You use such numbers to describe turns in space, motion in space-time and slopes of curves.
+- The R package gives you the product, the inverse, the exponential and more, for 1 to 64 parts.
+- It calls the same C library as the other languages, so the answers agree with them.
 
 ## Install
 
