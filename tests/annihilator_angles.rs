@@ -1,10 +1,10 @@
 //! Principal angles between the annihilators of two sedenion zero divisors, and the zero divisor
 //! made of two orthonormal imaginary octonions.
 
-use ricemath_algebras::Error;
 use ricemath_algebras::zero_divisors::{
     annihilator_angles, annihilator_float, is_zero_divisor, zero_divisor_from_octonions,
 };
+use ricemath_algebras::{Error, Float};
 
 fn rows() -> Vec<(Vec<f64>, Vec<f64>, Vec<f64>)> {
     let text = std::fs::read_to_string(concat!(
@@ -12,7 +12,11 @@ fn rows() -> Vec<(Vec<f64>, Vec<f64>, Vec<f64>)> {
         "/tests/fixtures/annihilator_angles.tsv"
     ))
     .unwrap();
-    let list = |s: &str| s.split(';').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<_>>();
+    let list = |s: &str| {
+        s.split(';')
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect::<Vec<_>>()
+    };
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("case"))
         .map(|l| {
@@ -36,8 +40,8 @@ fn thousand_pairs_match_the_oracle() {
             worst64 = worst64.max((g - w).abs());
         }
         let (v32, u32_): (Vec<f32>, Vec<f32>) = (
-            v.iter().map(|&x| x as f32).collect(),
-            u.iter().map(|&x| x as f32).collect(),
+            v.iter().map(|&x| <f32 as Float>::from_f64(x)).collect(),
+            u.iter().map(|&x| <f32 as Float>::from_f64(x)).collect(),
         );
         let mut o32 = [0.0_f32; 4];
         annihilator_angles(&v32, &u32_, &mut o32).unwrap();
@@ -47,7 +51,10 @@ fn thousand_pairs_match_the_oracle() {
         assert!(out.windows(2).all(|p| p[0] <= p[1]));
     }
     assert!(worst64 < 64.0 * f64::EPSILON, "f64 worst {worst64:e}");
-    assert!(worst32 < 64.0 * f64::from(f32::EPSILON), "f32 worst {worst32:e}");
+    assert!(
+        worst32 < 64.0 * f64::from(f32::EPSILON),
+        "f32 worst {worst32:e}"
+    );
 }
 
 /// Given v and u = v or u = 3 v, when the angles are computed, then all four are 0.
@@ -72,8 +79,14 @@ fn non_zero_divisor_is_invalid() {
     bad[0] = 1.0;
     bad[3] = 2.0;
     let mut out = [0.0_f64; 4];
-    assert!(matches!(annihilator_angles(&bad, v, &mut out), Err(Error::InvalidInput { .. })));
-    assert!(matches!(annihilator_angles(v, &bad, &mut out), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        annihilator_angles(&bad, v, &mut out),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        annihilator_angles(v, &bad, &mut out),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(annihilator_angles(v, v, &mut out[..3]).is_err());
     assert!(annihilator_angles(&v[..15], v, &mut out).is_err());
 }
@@ -102,7 +115,14 @@ fn octonion_pairs_make_zero_divisors() {
         b[j] = 1.0;
         let mut v = [0.0_f64; 16];
         zero_divisor_from_octonions(&a, &b, &mut v).unwrap();
-        let exact: Vec<i64> = v.iter().map(|&x| x as i64).collect();
+        let mut exact = [0_i64; 16];
+        exact[1 + i] = 1;
+        exact[9 + j] = 1;
+        assert!(
+            v.iter()
+                .zip(exact)
+                .all(|(x, e)| (x - f64::from(i32::try_from(e).unwrap())).abs() < 1e-300)
+        );
         assert!(is_zero_divisor(&exact).unwrap());
     }
     // a rotated pair: (0.6, 0.8) and (-0.8, 0.6) in the plane e1, e2, with e5 for b
@@ -121,7 +141,7 @@ fn octonion_pairs_make_zero_divisors() {
     assert!(out.iter().all(|x| *x < 16.0 * f64::EPSILON));
 }
 
-/// Given vectors that are not orthonormal, then the result is InvalidInput.
+/// Given vectors that are not orthonormal, then the result is `InvalidInput`.
 #[test]
 fn non_orthonormal_octonions_are_invalid() {
     let mut a = [0.0_f64; 7];

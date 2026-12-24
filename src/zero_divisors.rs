@@ -665,7 +665,9 @@ pub fn annihilator_angles<T: Float>(v: &[T], u: &[T], out: &mut [T]) -> Result<(
             return Err(invalid("v", "the input is not a zero divisor"));
         }
         if annihilator_float(x, basis)? != ANGLES {
-            return Err(no_value("the test cannot decide that the input is a zero divisor"));
+            return Err(no_value(
+                "the test cannot decide that the input is a zero divisor",
+            ));
         }
     }
     let [a, b] = &bases;
@@ -675,7 +677,10 @@ pub fn annihilator_angles<T: Float>(v: &[T], u: &[T], out: &mut [T]) -> Result<(
         let bj = &bj;
         for i in 0..ANGLES {
             let ai = cell(a, i)?;
-            let m = ai.iter().zip(bj.iter()).fold(T::ZERO, |s, (&x, &y)| s + x * y);
+            let m = ai
+                .iter()
+                .zip(bj.iter())
+                .fold(T::ZERO, |s, (&x, &y)| s + x * y);
             put(col, i, m)?;
         }
         for k in 0..DIM_SED {
@@ -690,8 +695,9 @@ pub fn annihilator_angles<T: Float>(v: &[T], u: &[T], out: &mut [T]) -> Result<(
     let mut found = [T::ZERO; ANGLES];
     for (slot, col) in found.iter_mut().zip(&cols) {
         let norm = |range: core::ops::Range<usize>| {
-            col.get(range)
-                .map_or(T::ZERO, |s| s.iter().fold(T::ZERO, |t, &x| t + x * x).sqrt())
+            col.get(range).map_or(T::ZERO, |s| {
+                s.iter().fold(T::ZERO, |t, &x| t + x * x).sqrt()
+            })
         };
         *slot = norm(ANGLES..STACK).atan2(norm(0..ANGLES));
     }
@@ -734,16 +740,17 @@ pub fn annihilator_angles<T: Float>(v: &[T], u: &[T], out: &mut [T]) -> Result<(
 /// [`annihilator_angles`].
 pub fn zero_divisor_from_octonions<T: Float>(a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {
     if a.len() != 7 || b.len() != 7 || out.len() < DIM_SED {
-        return Err(invalid("a", "7 + 7 coefficients and 16 output entries are needed"));
+        return Err(invalid(
+            "a",
+            "7 + 7 coefficients and 16 output entries are needed",
+        ));
     }
     if !a.iter().chain(b).all(|x| x.is_finite()) {
         return Err(invalid("a", "finite coefficients are needed"));
     }
     let dot = |x: &[T], y: &[T]| x.iter().zip(y).fold(T::ZERO, |s, (&p, &q)| s + p * q);
     let tol = T::EPSILON * T::from_f64(1024.0);
-    if (dot(a, a) - T::ONE).abs() > tol
-        || (dot(b, b) - T::ONE).abs() > tol
-        || dot(a, b).abs() > tol
+    if (dot(a, a) - T::ONE).abs() > tol || (dot(b, b) - T::ONE).abs() > tol || dot(a, b).abs() > tol
     {
         return Err(invalid("a", "a and b must be orthonormal"));
     }
