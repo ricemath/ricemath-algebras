@@ -3058,7 +3058,7 @@ The Perl module uses the same formulas and the same coefficient order as the Rus
 
 ## Release notes
 
-- Perl, version 0.1.2: the module `Math::RiceMath::Algebras` is in this repository. It has the algebra functions, checked scalar arithmetic, signature constructors and typed errors. It is not on CPAN.
+- Perl, version 0.1.2: install it with `cpanm Math::RiceMath::Algebras`. The module is on CPAN. It has the algebra functions, checked scalar arithmetic, signature constructors and typed errors. The source is also in this repository.
 
 The full list of changes for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-algebras/blob/main/CHANGELOG.md).
 

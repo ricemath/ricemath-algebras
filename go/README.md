@@ -11,9 +11,8 @@ It also covers split and dual forms.
 
 ## Install
 
-The Go module is not released as of 2026-12-13.
-`go get ricemath.com/algebras` does not work yet.
-Build from a checkout instead:
+Run `go get ricemath.com/algebras@v0.1.2`.
+Or build from a checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-algebras
