@@ -90,10 +90,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 }
 
-func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
-	t.Helper()
-	// Whole modules deferred under the packet size limit; each name has a documented reason.
-	pendingGo := map[string]string{
+// pendingGoNames lists whole modules deferred under the packet size limit; each name has a documented reason.
+func pendingGoNames() map[string]string {
+	return map[string]string{
 		"check_expression":               "expression",
 		"evaluate":                       "expression",
 		"left_bracketing":                "expression",
@@ -176,8 +175,12 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"triality_matrices":              "octonion_symmetry",
 		"triality_identity_holds":        "octonion_symmetry",
 	}
+}
+
+func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
+	t.Helper()
 	doc := string(repoFile(t, "docs/go.md"))
-	for name, module := range pendingGo {
+	for name, module := range pendingGoNames() {
 		scalarRequire(t, found[name], name)
 		_, ported := ports[name]
 		scalarRequire(t, !ported && strings.Contains(doc, "`"+name+"`") && strings.Contains(doc, "`"+module+"`"), name+" needs a documented deferral")
