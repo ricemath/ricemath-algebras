@@ -89,7 +89,7 @@ fn angles_come_in_two_equal_pairs() {
         annihilator_angles(v, u, &mut a).unwrap();
         worst = worst.max((a[0] - a[1]).abs()).max((a[2] - a[3]).abs());
     }
-    assert!(worst < 1e-7, "pairs differ by {worst:e}");
+    assert!(worst < 1e-14, "pairs differ by {worst:e}");
     println!("pair difference f64: {worst:e}");
 }
 
@@ -97,12 +97,13 @@ fn angles_come_in_two_equal_pairs() {
 #[test]
 fn octonion_pairs_make_zero_divisors() {
     for (i, j) in [(0, 1), (2, 5), (6, 3)] {
-        let (mut a, mut b) = ([0_i64; 7], [0_i64; 7]);
-        a[i] = 1;
-        b[j] = 1;
-        let mut v = [0_i64; 16];
+        let (mut a, mut b) = ([0.0_f64; 7], [0.0_f64; 7]);
+        a[i] = 1.0;
+        b[j] = 1.0;
+        let mut v = [0.0_f64; 16];
         zero_divisor_from_octonions(&a, &b, &mut v).unwrap();
-        assert!(is_zero_divisor(&v).unwrap());
+        let exact: Vec<i64> = v.iter().map(|&x| x as i64).collect();
+        assert!(is_zero_divisor(&exact).unwrap());
     }
     // a rotated pair: (0.6, 0.8) and (-0.8, 0.6) in the plane e1, e2, with e5 for b
     let mut a = [0.0_f64; 7];

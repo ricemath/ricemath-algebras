@@ -587,7 +587,8 @@ const STACK: usize = 4 + DIM_SED;
 const DIM_SED: usize = 16;
 
 fn jacobi_angles<T: Float>(cols: &mut [[T; STACK]; ANGLES]) -> Result<(), Error> {
-    let tiny = T::EPSILON * T::from_f64(0.25);
+    let tiny = T::EPSILON;
+    let floor = tiny * tiny;
     for _ in 0..60 {
         let mut rotated = false;
         for p in 0..ANGLES {
@@ -600,7 +601,10 @@ fn jacobi_angles<T: Float>(cols: &mut [[T; STACK]; ANGLES]) -> Result<(), Error>
                     beta = beta + y * y;
                     gamma = gamma + x * y;
                 }
-                if gamma == T::ZERO || gamma.abs() <= tiny * (alpha * beta).sqrt() {
+                if gamma == T::ZERO
+                    || gamma.abs() <= tiny * (alpha * beta).sqrt()
+                    || (alpha <= floor && beta <= floor)
+                {
                     continue;
                 }
                 rotated = true;
