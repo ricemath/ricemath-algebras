@@ -276,10 +276,26 @@ macro_rules! div_rem8 {
         );
     };
 }
-div_rem4!(rm_algebras_hurwitz_div_rem_right, ig::hurwitz_div_rem_right, "Division with remainder `a = q b + r` of Hurwitz quaternions (4 `int64_t` each).");
-div_rem4!(rm_algebras_hurwitz_div_rem_left, ig::hurwitz_div_rem_left, "Division with remainder `a = b q + r` of Hurwitz quaternions (4 `int64_t` each).");
-div_rem8!(rm_algebras_octonion_div_rem_right, ig::octonion_div_rem_right, "Division with remainder `a = q b + r` of integral octonions of `order` (8 `int64_t` each).");
-div_rem8!(rm_algebras_octonion_div_rem_left, ig::octonion_div_rem_left, "Division with remainder `a = b q + r` of integral octonions of `order` (8 `int64_t` each).");
+div_rem4!(
+    rm_algebras_hurwitz_div_rem_right,
+    ig::hurwitz_div_rem_right,
+    "Division with remainder `a = q b + r` of Hurwitz quaternions (4 `int64_t` each)."
+);
+div_rem4!(
+    rm_algebras_hurwitz_div_rem_left,
+    ig::hurwitz_div_rem_left,
+    "Division with remainder `a = b q + r` of Hurwitz quaternions (4 `int64_t` each)."
+);
+div_rem8!(
+    rm_algebras_octonion_div_rem_right,
+    ig::octonion_div_rem_right,
+    "Division with remainder `a = q b + r` of integral octonions of `order` (8 `int64_t` each)."
+);
+div_rem8!(
+    rm_algebras_octonion_div_rem_left,
+    ig::octonion_div_rem_left,
+    "Division with remainder `a = b q + r` of integral octonions of `order` (8 `int64_t` each)."
+);
 
 // ---------------------------------------------------------------------------------------------
 // Zero divisors of any dimension to 64. `side` is 0 (left) or 1 (right).
@@ -459,8 +475,28 @@ macro_rules! sym_fns {
         );
     };
 }
-sym_fns!(f64, "double", rm_algebras_derivation_matrix, rm_algebras_is_derivation, rm_algebras_is_automorphism, rm_algebras_derivation_basis, rm_algebras_automorphism_from_triple, rm_algebras_triality_matrices, rm_algebras_triality_identity_holds);
-sym_fns!(i64, "int64_t", rm_algebras_derivation_matrix_i64, rm_algebras_is_derivation_i64, rm_algebras_is_automorphism_i64, rm_algebras_derivation_basis_i64, rm_algebras_automorphism_from_triple_i64, rm_algebras_triality_matrices_i64, rm_algebras_triality_identity_holds_i64);
+sym_fns!(
+    f64,
+    "double",
+    rm_algebras_derivation_matrix,
+    rm_algebras_is_derivation,
+    rm_algebras_is_automorphism,
+    rm_algebras_derivation_basis,
+    rm_algebras_automorphism_from_triple,
+    rm_algebras_triality_matrices,
+    rm_algebras_triality_identity_holds
+);
+sym_fns!(
+    i64,
+    "int64_t",
+    rm_algebras_derivation_matrix_i64,
+    rm_algebras_is_derivation_i64,
+    rm_algebras_is_automorphism_i64,
+    rm_algebras_derivation_basis_i64,
+    rm_algebras_automorphism_from_triple_i64,
+    rm_algebras_triality_matrices_i64,
+    rm_algebras_triality_identity_holds_i64
+);
 
 cfn!(
     /// The size of the defect of the derivation `m` (64 doubles); `out` is one double.
