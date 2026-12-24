@@ -445,20 +445,14 @@ macro_rules! sym_fns {
             $db(out: *mut $t) {
                 let b = sym::derivation_basis::<$t>()?;
                 let v: Vec<$t> = b.iter().flat_map(|m| flat(m)).collect();
-                // SAFETY: `out` is not null and valid for 896 writes.
-                unsafe { core::slice::from_raw_parts_mut(out, 896) }.copy_from_slice(&v);
+                slm(out, 896).copy_from_slice(&v);
                 Ok(())
             }
         );
         cfn!(
             #[doc = concat!("The automorphism of a basic triple `u` (3 octonions, 24 values, ", $sfx, "); `out` 64.")]
             $aft(u: *const $t, out: *mut $t) {
-                let v: [$t; 24] = rd(u);
-                let mut t = [[<$t>::default(); 8]; 3];
-                for (k, row) in t.iter_mut().enumerate() {
-                    row.copy_from_slice(&v[k * 8..k * 8 + 8]);
-                }
-                wmat(out, &sym::automorphism_from_triple(&t)?);
+                wmat(out, &sym::automorphism_from_triple(&triple::<$t>(u))?);
                 Ok(())
             }
         );
@@ -467,8 +461,7 @@ macro_rules! sym_fns {
             $tm(u: *const $t, out: *mut $t) {
                 let m = sym::triality_matrices(&rd::<$t, 8>(u))?;
                 let v: Vec<$t> = m.iter().flat_map(|x| flat(x)).collect();
-                // SAFETY: `out` is not null and valid for 192 writes.
-                unsafe { core::slice::from_raw_parts_mut(out, 192) }.copy_from_slice(&v);
+                slm(out, 192).copy_from_slice(&v);
                 Ok(())
             }
         );
@@ -525,12 +518,7 @@ cfn!(
 cfn!(
     /// The automorphism of a triple `u` (24 doubles) that is basic within `tol`; `out` 64.
     rm_algebras_automorphism_from_triple_float(u: *const f64, tol: f64, out: *mut f64) {
-        let v: [f64; 24] = rd(u);
-        let mut t = [[0.0_f64; 8]; 3];
-        for (k, row) in t.iter_mut().enumerate() {
-            row.copy_from_slice(&v[k * 8..k * 8 + 8]);
-        }
-        wmat(out, &sym::automorphism_from_triple_float(&t, tol)?);
+        wmat(out, &sym::automorphism_from_triple_float(&triple::<f64>(u), tol)?);
         Ok(())
     }
 );
