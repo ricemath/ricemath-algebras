@@ -12,7 +12,10 @@ use ricemath_algebras::{Error, Ratio, Scalar};
 struct Rng(u64);
 impl Rng {
     fn next(&mut self) -> i64 {
-        self.0 = self.0.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         i64::try_from(self.0 >> 33).unwrap_or(0)
     }
     fn range(&mut self, lo: i64, hi: i64) -> i64 {
@@ -73,8 +76,17 @@ fn hurwitz_units_and_product() {
         }
     }
     assert!(hurwitz_unit(24).is_err());
-    assert_eq!(hurwitz_mul(&[1, 0, 0, 0], &[2, 0, 0, 0]), Err(Error::InvalidInput { name: "a", reason: "not a Hurwitz quaternion" }));
-    assert!(matches!(hurwitz_norm(&[i64::MAX - 1, 0, 0, 0]), Err(Error::NoValue { .. })));
+    assert_eq!(
+        hurwitz_mul(&[1, 0, 0, 0], &[2, 0, 0, 0]),
+        Err(Error::InvalidInput {
+            name: "a",
+            reason: "not a Hurwitz quaternion"
+        })
+    );
+    assert!(matches!(
+        hurwitz_norm(&[i64::MAX - 1, 0, 0, 0]),
+        Err(Error::NoValue { .. })
+    ));
     assert!(octonion_unit(0, 0).is_err());
     assert!(!is_integral_octonion(1, &[1, 0, 0, 0, 0, 0, 0, 0]).unwrap());
 }
@@ -104,7 +116,9 @@ fn counts_match_the_divisor_formulas() {
 fn dist<const N: usize>(p: &[Ratio; N], x: &[i64; N]) -> Ratio {
     let mut s = Ratio::ZERO;
     for (a, &b) in p.iter().zip(x) {
-        let d = a.checked_sub(Ratio::new(i128::from(b), 2).unwrap()).unwrap();
+        let d = a
+            .checked_sub(Ratio::new(i128::from(b), 2).unwrap())
+            .unwrap();
         s = s.checked_add(d.checked_mul(d).unwrap()).unwrap();
     }
     s
@@ -146,7 +160,10 @@ fn nearest_float_and_ties() {
     assert_eq!(octonion_nearest(3, &[0.0; 8]), Ok([0; 8]));
     assert!(octonion_nearest(0, &[0.0; 8]).is_err());
     assert!(octonion_nearest(1, &[f64::NAN; 8]).is_err());
-    assert!(matches!(hurwitz_nearest(&[1e30, 0.0, 0.0, 0.0]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        hurwitz_nearest(&[1e30, 0.0, 0.0, 0.0]),
+        Err(Error::NoValue { .. })
+    ));
     let x = octonion_nearest(2, &[0.4, 0.5, 0.4, 0.5, 0.5, 0.4, 0.6, 0.5]).unwrap();
     assert!(is_integral_octonion(2, &x).unwrap());
 }

@@ -98,14 +98,35 @@ fn in_s(x: &[i64; 8]) -> bool {
 
 /// Whether `x` is a Hurwitz quaternion: all doubled coordinates have the same parity.
 #[must_use]
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::is_hurwitz;
+/// assert!(is_hurwitz(&[1, 1, 1, 1]));
+/// assert!(!is_hurwitz(&[1, 0, 0, 0]));
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn is_hurwitz(x: &[i64; 4]) -> bool {
     let m = odd_mask(x);
     m == 0 || m == 0b1111
 }
 
 /// Whether `x` is an integral octonion of the order `order` (1 to 7).
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` when `order` is not from 1 to 7.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::is_integral_octonion;
+/// assert!(is_integral_octonion(1, &[2, 0, 0, 0, 0, 0, 0, 0])?);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn is_integral_octonion(order: usize, x: &[i64; 8]) -> Result<bool, Error> {
     check_order(order)?;
     Ok(in_s(&swapped(x, order)))
@@ -119,8 +140,18 @@ fn halve(v: i64) -> Result<i64, Error> {
 }
 
 /// The product of two Hurwitz quaternions, in doubled coordinates.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for an input that is not a Hurwitz quaternion; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::hurwitz_mul;
+/// assert_eq!(hurwitz_mul(&[0, 2, 0, 0], &[0, 0, 2, 0])?, [0, 0, 0, 2]);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_mul(a: &[i64; 4], b: &[i64; 4]) -> Result<[i64; 4], Error> {
     if !is_hurwitz(a) || !is_hurwitz(b) {
         return Err(invalid("a", "not a Hurwitz quaternion"));
@@ -134,8 +165,18 @@ pub fn hurwitz_mul(a: &[i64; 4], b: &[i64; 4]) -> Result<[i64; 4], Error> {
 }
 
 /// The norm of a Hurwitz quaternion (a whole number).
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a non-member; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::hurwitz_norm;
+/// assert_eq!(hurwitz_norm(&[1, 1, 1, 1])?, 1);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_norm(a: &[i64; 4]) -> Result<i64, Error> {
     if !is_hurwitz(a) {
         return Err(invalid("a", "not a Hurwitz quaternion"));
@@ -152,8 +193,19 @@ fn sum_squares(a: &[i64]) -> Result<i64, Error> {
 }
 
 /// The product of two integral octonions of the order `order`, in doubled coordinates.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a bad order or a non-member; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::octonion_mul;
+/// let one = [2, 0, 0, 0, 0, 0, 0, 0];
+/// assert_eq!(octonion_mul(1, &one, &one)?, one);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_mul(order: usize, a: &[i64; 8], b: &[i64; 8]) -> Result<[i64; 8], Error> {
     if !is_integral_octonion(order, a)? || !is_integral_octonion(order, b)? {
         return Err(invalid("a", "not an integral octonion of this order"));
@@ -167,8 +219,18 @@ pub fn octonion_mul(order: usize, a: &[i64; 8], b: &[i64; 8]) -> Result<[i64; 8]
 }
 
 /// The norm of an integral octonion (a whole number).
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a bad order or a non-member; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::octonion_norm;
+/// assert_eq!(octonion_norm(1, &[2, 0, 0, 0, 0, 0, 0, 0])?, 1);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_norm(order: usize, a: &[i64; 8]) -> Result<i64, Error> {
     if !is_integral_octonion(order, a)? {
         return Err(invalid("a", "not an integral octonion of this order"));
@@ -177,8 +239,18 @@ pub fn octonion_norm(order: usize, a: &[i64; 8]) -> Result<i64, Error> {
 }
 
 /// Number of Hurwitz quaternions of norm `n`: 24 times the sum of the odd divisors of `n`.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for `n = 0`; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::hurwitz_count;
+/// assert_eq!(hurwitz_count(3)?, 96);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_count(n: u64) -> Result<u64, Error> {
     if n == 0 {
         return Err(invalid("n", "must be positive"));
@@ -195,8 +267,18 @@ pub fn hurwitz_count(n: u64) -> Result<u64, Error> {
 }
 
 /// Number of integral octonions of norm `n`: 240 times the sum of the cubes of the divisors.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for `n = 0`; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::octonion_count;
+/// assert_eq!(octonion_count(1)?, 240);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_count(n: u64) -> Result<u64, Error> {
     if n == 0 {
         return Err(invalid("n", "must be positive"));
@@ -213,8 +295,20 @@ pub fn octonion_count(n: u64) -> Result<u64, Error> {
 }
 
 /// Call `f` once for each Hurwitz quaternion of norm `n` (doubled coordinates).
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for `n = 0`; `NoValue` when `4 n` does not fit.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::hurwitz_for_each;
+/// let mut n = 0;
+/// hurwitz_for_each(1, &mut |_| n += 1)?;
+/// assert_eq!(n, 24);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_for_each(n: u64, f: &mut dyn FnMut(&[i64; 4])) -> Result<(), Error> {
     let target = target_of(n)?;
     let mut x = [0_i64; 4];
@@ -223,17 +317,27 @@ pub fn hurwitz_for_each(n: u64, f: &mut dyn FnMut(&[i64; 4])) -> Result<(), Erro
 }
 
 /// Call `f` once for each integral octonion of the order `order` with norm `n`.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a bad order or `n = 0`; `NoValue` when `4 n` does not fit.
-pub fn octonion_for_each(
-    order: usize,
-    n: u64,
-    f: &mut dyn FnMut(&[i64; 8]),
-) -> Result<(), Error> {
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::octonion_for_each;
+/// let mut n = 0;
+/// octonion_for_each(1, 1, &mut |_| n += 1)?;
+/// assert_eq!(n, 240);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+pub fn octonion_for_each(order: usize, n: u64, f: &mut dyn FnMut(&[i64; 8])) -> Result<(), Error> {
     check_order(order)?;
     let target = target_of(n)?;
     let mut x = [0_i64; 8];
-    walk(&mut x, 0, target, f, &|v: &[i64; 8]| in_s(&swapped(v, order)));
+    walk(&mut x, 0, target, f, &|v: &[i64; 8]| {
+        in_s(&swapped(v, order))
+    });
     Ok(())
 }
 
@@ -280,8 +384,18 @@ fn walk<const N: usize>(
 }
 
 /// The `index`-th Hurwitz unit (0 to 23), in the order of `hurwitz_for_each`.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` when `index` is 24 or more.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::{hurwitz_norm, hurwitz_unit};
+/// assert_eq!(hurwitz_norm(&hurwitz_unit(5)?)?, 1);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_unit(index: usize) -> Result<[i64; 4], Error> {
     let mut k = 0_usize;
     let mut out = None;
@@ -295,8 +409,18 @@ pub fn hurwitz_unit(index: usize) -> Result<[i64; 4], Error> {
 }
 
 /// The `index`-th unit (0 to 239) of the order `order`, in the order of `octonion_for_each`.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a bad order or when `index` is 240 or more.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::{octonion_norm, octonion_unit};
+/// assert_eq!(octonion_norm(2, &octonion_unit(2, 100)?)?, 1);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_unit(order: usize, index: usize) -> Result<[i64; 8], Error> {
     let mut k = 0_usize;
     let mut out = None;
@@ -393,20 +517,45 @@ fn small<S: Scalar>(m: i64) -> Result<S, Error> {
         bit = fit(bit.checked_add(bit))?;
         u >>= 1;
     }
-    if m < 0 { fit(acc.checked_neg()) } else { Ok(acc) }
+    if m < 0 {
+        fit(acc.checked_neg())
+    } else {
+        Ok(acc)
+    }
 }
 
 /// The nearest Hurwitz quaternion to a float point (doubled coordinates of the result).
 /// Equal distances: see the module doc.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a point that is not finite; `NoValue` when a coordinate is too large.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::hurwitz_nearest;
+/// assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5])?, [1, 1, 1, 1]);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_nearest(p: &[f64; 4]) -> Result<[i64; 4], Error> {
     nearest(p, &mut [0_u8, 0b1111].into_iter())
 }
 
 /// The nearest Hurwitz quaternion to an exact point.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Ratio, integral::hurwitz_nearest_exact};
+/// let half = Ratio::new(1, 2)?;
+/// assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_nearest_exact(p: &[Ratio; 4]) -> Result<[i64; 4], Error> {
     nearest(p, &mut [0_u8, 0b1111].into_iter())
 }
@@ -444,16 +593,36 @@ fn swapped_generic<S: Copy>(x: &[S; 8], order: usize) -> [S; 8] {
 }
 
 /// The nearest integral octonion of the order `order` to a float point.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a bad order or a point that is not finite; `NoValue` when too large.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::octonion_nearest;
+/// assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_nearest(order: usize, p: &[f64; 8]) -> Result<[i64; 8], Error> {
     check_finite(p)?;
     octonion_nearest_with(order, p)
 }
 
 /// The nearest integral octonion of the order `order` to an exact point.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a bad order; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::{Ratio, Scalar, integral::octonion_nearest_exact};
+/// assert_eq!(octonion_nearest_exact(1, &[Ratio::ZERO; 8])?, [0; 8]);
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_nearest_exact(order: usize, p: &[Ratio; 8]) -> Result<[i64; 8], Error> {
     octonion_nearest_with(order, p)
 }
@@ -483,8 +652,19 @@ fn quotient_den(n: i64) -> Result<i64, Error> {
 
 /// Division with remainder of Hurwitz quaternions from the right: `a = q b + r`, `2 norm(r) <= norm(b)`.
 /// Returns `(q, r)` in doubled coordinates.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a non-member or `b = 0`; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::hurwitz_div_rem_right;
+/// let (q, r) = hurwitz_div_rem_right(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
+/// assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_div_rem_right(a: &[i64; 4], b: &[i64; 4]) -> Result<([i64; 4], [i64; 4]), Error> {
     let den = quotient_den(hurwitz_norm(b)?)?;
     hurwitz_norm(a)?;
@@ -496,8 +676,19 @@ pub fn hurwitz_div_rem_right(a: &[i64; 4], b: &[i64; 4]) -> Result<([i64; 4], [i
 }
 
 /// Division with remainder from the left: `a = b q + r`, `2 norm(r) <= norm(b)`.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// As [`hurwitz_div_rem_right`].
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::hurwitz_div_rem_left;
+/// let (q, r) = hurwitz_div_rem_left(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
+/// assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
 pub fn hurwitz_div_rem_left(a: &[i64; 4], b: &[i64; 4]) -> Result<([i64; 4], [i64; 4]), Error> {
     let den = quotient_den(hurwitz_norm(b)?)?;
     hurwitz_norm(a)?;
@@ -509,8 +700,20 @@ pub fn hurwitz_div_rem_left(a: &[i64; 4], b: &[i64; 4]) -> Result<([i64; 4], [i6
 }
 
 /// Division with remainder of integral octonions from the right: `a = q b + r`, `2 norm(r) <= norm(b)`.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// `InvalidInput` for a bad order, a non-member or `b = 0`; `NoValue` on overflow.
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::octonion_div_rem_right;
+/// let one = [2, 0, 0, 0, 0, 0, 0, 0];
+/// let (q, r) = octonion_div_rem_right(1, &one, &one)?;
+/// assert_eq!((q, r), (one, [0; 8]));
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_div_rem_right(
     order: usize,
     a: &[i64; 8],
@@ -526,8 +729,20 @@ pub fn octonion_div_rem_right(
 }
 
 /// Division with remainder from the left: `a = b q + r`, `2 norm(r) <= norm(b)`.
+/// # Usage
+/// Pass doubled coordinates (the value 1/2 is stored as 1).
 /// # Errors
 /// As [`octonion_div_rem_right`].
+/// # Examples
+/// ```
+/// use ricemath_algebras::integral::octonion_div_rem_left;
+/// let one = [2, 0, 0, 0, 0, 0, 0, 0];
+/// let (q, r) = octonion_div_rem_left(1, &one, &one)?;
+/// assert_eq!((q, r), (one, [0; 8]));
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// # See also
+/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_div_rem_left(
     order: usize,
     a: &[i64; 8],
