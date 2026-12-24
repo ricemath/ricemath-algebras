@@ -391,7 +391,7 @@ pub fn automorphism_defect<T: Float>(m: &Matrix8<T>) -> Result<T, Error> {
 /// Gives 14 derivations that span all derivations of the octonions.
 ///
 /// The matrices are `D(e_i, e_j)` (see [`derivation_matrix`]) for 14 pairs of imaginary units.
-/// The entries are whole numbers (from `-6` to `6`). The 14 matrices are linearly independent
+/// The entries are whole numbers. The 14 matrices are linearly independent
 /// over the rationals and the space of all derivations has dimension 14 (a test proves both by
 /// exact elimination).
 ///
@@ -404,7 +404,7 @@ pub fn automorphism_defect<T: Float>(m: &Matrix8<T>) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::NoValue`] only when the type cannot hold a whole number of size 6.
+/// [`Error::NoValue`] only when the type cannot hold a small whole number.
 ///
 /// # Examples
 ///
