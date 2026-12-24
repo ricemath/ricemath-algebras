@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- New module `integral` (Rust): Hurwitz integral quaternions and the seven integral octonion orders (doubled coordinates), with nearest element, division with remainder, unit lists and norm counts.
+
 - Excel (XLL): rotations, interval bounds and exact fractions as text (ROTATE, ROTATION_TO_MATRIX, FROM_AXIS_ANGLE,
   ANGLE_BETWEEN, SLERP, INTERVAL_MUL, INTERVAL_INVERSE, INTERVAL_NORM, BIG_RATIO_NORMALIZE, BIG_RATIO_QUOTIENT;
   `docs/excel-xll.md`). Not in Excel: the expression walk (a cell holds no tree), the `_u` functions, and the

@@ -76,7 +76,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"cd", "division", "dual", "exp_log", "matrix", "properties", "split_complex", "split_quaternion", "exact", "exact_scalar", "big/mod", "big/ratio", "expression", "interval", "uncertainty", "zero_divisors", "rotation", "fast", "octonion_table"} {
+	for _, module := range []string{"cd", "division", "dual", "exp_log", "matrix", "properties", "split_complex", "split_quaternion", "exact", "exact_scalar", "big/mod", "big/ratio", "expression", "interval", "uncertainty", "zero_divisors", "rotation", "fast", "octonion_table", "integral"} {
 		source := strings.SplitN(string(repoFile(t, "src/"+module+".rs")), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true
@@ -136,6 +136,26 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"rotate_u":                    "rotation",
 		"compose_u":                   "rotation",
 		"inverse_rotation_u":          "rotation",
+		"is_hurwitz":                  "integral",
+		"is_integral_octonion":        "integral",
+		"hurwitz_mul":                 "integral",
+		"hurwitz_norm":                "integral",
+		"integral_octonion_mul":       "integral",
+		"octonion_norm":               "integral",
+		"hurwitz_count":               "integral",
+		"octonion_count":              "integral",
+		"hurwitz_for_each":            "integral",
+		"octonion_for_each":           "integral",
+		"hurwitz_unit":                "integral",
+		"octonion_unit":               "integral",
+		"hurwitz_nearest":             "integral",
+		"hurwitz_nearest_exact":       "integral",
+		"octonion_nearest":            "integral",
+		"octonion_nearest_exact":      "integral",
+		"hurwitz_div_rem_right":       "integral",
+		"hurwitz_div_rem_left":        "integral",
+		"octonion_div_rem_right":      "integral",
+		"octonion_div_rem_left":       "integral",
 	}
 	doc := string(repoFile(t, "docs/go.md"))
 	for name, module := range pendingGo {

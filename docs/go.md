@@ -222,3 +222,7 @@ quadratic value to zero exactly. BigRatio constructors require an unsigned decim
 positive denominator; use a sign on the numerator for negative values.
 
 The new fixture replays read the repository tables directly and skip when Go is tested alone outside the checkout. Exact inverse, field arithmetic, overflow and kernel regression tests run in the standalone module as well. This avoids duplicating 1337 generated fixture lines within the task size limit.
+
+## Deferred: integral
+
+The module `integral` (integral quaternions and octonions) is not ported yet. Deferred names: `is_hurwitz`, `is_integral_octonion`, `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `hurwitz_nearest_exact`, `octonion_nearest`, `octonion_nearest_exact`, `hurwitz_div_rem_right`, `hurwitz_div_rem_left`, `octonion_div_rem_right`, `octonion_div_rem_left`.
