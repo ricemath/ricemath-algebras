@@ -3951,3 +3951,152 @@ fpm: Entering directory '/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147
 [  8%]                ricemath_shim.c
 [ 16%]                ricemath_shim.c  done.
 [ 16%]    ricemath_algebras_hyper.f90
+[ 25%]    ricemath_algebras_hyper.f90  done.
+[ 25%]                quaternions.f90
+[ 33%]                quaternions.f90  done.
+[ 33%]                     errors.f90
+[ 41%]                     errors.f90  done.
+[ 41%]                     replay.f90
+[ 50%]                     replay.f90  done.
+[ 50%]         libricemath-algebras.a
+[ 58%]         libricemath-algebras.a  done.
+[ 58%]                      hyper.f90
+[ 66%]                      hyper.f90  done.
+[ 66%]                    quaternions
+[ 75%]                    quaternions  done.
+[ 75%]                         errors
+[ 83%]                         errors  done.
+[ 83%]                          hyper
+[ 91%]                          hyper  done.
+[ 91%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+errors: ok
+hyper: ok
+replay: 3952 rows, 0 differ
+fpm: Leaving directory '/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/fortran'
+
+== Fortran: the example of fortran/README.md prints the output shown there
+
+== COBOL: build and test the binding over the C library (cobol/)
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob: in paragraph 'RUN-FUNCTION':
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:352: warning: duplicate USING BY REFERENCE item 'IN-V (8)' [-Wothers]
+  350 |                    MOVE 7 TO GOT-N
+  351 |                    CALL "rm_algebras_cross7" USING
+  352 >                        BY REFERENCE IN-V(1) BY REFERENCE IN-V(8)
+  353 |                        BY REFERENCE GOT-V(1) BY REFERENCE RM-DETAIL
+  354 |                        RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob: in paragraph 'RUN-SIG-FUNCTION':
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:601: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  599 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  600 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  601 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  602 |                        BY REFERENCE FLAG-V BY REFERENCE RM-DETAIL
+  603 |                        RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:632: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  630 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  631 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  632 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  633 |                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  634 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:633: warning: duplicate USING BY REFERENCE item 'IN-V (C-OFF)' [-Wothers]
+  631 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  632 |                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  633 >                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  634 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  635 |                        BY REFERENCE RM-DETAIL RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:644: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  642 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  643 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  644 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  645 |                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  646 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:645: warning: duplicate USING BY REFERENCE item 'IN-V (C-OFF)' [-Wothers]
+  643 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  644 |                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  645 >                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  646 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  647 |                        BY REFERENCE RM-DETAIL RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:656: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  654 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  655 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  656 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  657 |                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  658 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:657: warning: duplicate USING BY REFERENCE item 'IN-V (C-OFF)' [-Wothers]
+  655 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  656 |                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  657 >                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  658 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  659 |                        BY REFERENCE RM-DETAIL RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:668: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  666 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  667 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  668 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  669 |                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  670 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:669: warning: duplicate USING BY REFERENCE item 'IN-V (C-OFF)' [-Wothers]
+  667 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  668 |                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  669 >                        BY REFERENCE IN-V(C-OFF) BY VALUE C-LEN
+  670 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  671 |                        BY REFERENCE RM-DETAIL RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:679: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  677 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  678 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  679 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  680 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  681 |                        BY REFERENCE RM-DETAIL RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:689: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  687 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  688 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  689 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  690 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  691 |                        BY REFERENCE RM-DETAIL RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:699: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  697 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  698 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  699 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  700 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  701 |                        BY REFERENCE RM-DETAIL RETURNING RC
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/replay.cob:709: warning: duplicate USING BY REFERENCE item 'IN-V (B-OFF)' [-Wothers]
+  707 |                        BY REFERENCE SIG(1) BY VALUE SIGLEN
+  708 |                        BY REFERENCE IN-V(A-OFF) BY VALUE A-LEN
+  709 >                        BY REFERENCE IN-V(B-OFF) BY VALUE B-LEN
+  710 |                        BY REFERENCE GOT-V(1) BY VALUE OUT-LEN
+  711 |                        BY REFERENCE RM-DETAIL RETURNING RC
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/cobol/test/errors.cob:50: warning: duplicate USING BY REFERENCE item 'ONE (1)' [-Wothers]
+   48 |                BY REFERENCE SIG(1) BY VALUE SIG-LEN
+   49 |                BY REFERENCE ONE(1) BY VALUE ELEM-LEN
+   50 >                BY REFERENCE ONE(1) BY VALUE TWO-LEN
+   51 |                BY REFERENCE OUT(1) BY VALUE ELEM-LEN
+   52 |                BY REFERENCE RM-DETAIL RETURNING RC
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+replay: +0000003952 rows, +0000000000 differ
+errors: ok
+hyper: ok
+product:    24.0     2.0   -26.0   -37.0
+inverse of zero: no_value: the element is 0
+
+== COBOL: the example of cobol/README.md prints the output shown there
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 38 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Lint Summary: 38 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Metric Summary: 38 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4478 warnings generated.
+4500 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
