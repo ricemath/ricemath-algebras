@@ -2135,7 +2135,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(surd);
-  
   my $x = surd( 2, "1/2", 3 );
   my ( $a, $b ) = $x->parts;
   print "$a $b\n";
@@ -2144,8 +2143,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   1/2 3
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `ratio`
 
@@ -2164,15 +2161,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(ratio);
-  
   print ratio("6/8"), "\n";
   ```
 
   ```text
   3/4
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `mul_exact`
 
@@ -2192,7 +2186,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature surd mul_exact);
-  
   my $q = Signature()->QUATERNION;
   my @a = map { surd( 2, $_, 0 ) } 0, 1, 0, 0;
   my @b = map { surd( 2, $_, 0 ) } 0, 0, 1, 0;
@@ -2204,8 +2197,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   0,0 0,0 0,0 1,0
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `conj_exact`
 
@@ -2224,7 +2215,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature surd conj_exact);
-  
   my $c = Signature()->COMPLEX;
   my @out = (0) x 2;
   conj_exact( $c, [ surd( 2, 1, 1 ), surd( 2, 0, 3 ) ], \@out );
@@ -2234,8 +2224,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   1,1 0,-3
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `norm_exact`
 
@@ -2254,7 +2242,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature surd norm_exact);
-  
   my $c = Signature()->COMPLEX;
   my $n = norm_exact( $c, [ surd( 2, 3, 0 ), surd( 2, 4, 0 ) ] );
   print join( ",", $n->parts ), "\n";
@@ -2263,8 +2250,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   25,0
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `inverse_exact`
 
@@ -2283,7 +2268,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature surd inverse_exact);
-  
   my $q = Signature()->QUATERNION;
   my @out = (0) x 4;
   inverse_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 1, 1, 1 ], \@out );
@@ -2293,8 +2277,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   1/4,0 -1/4,0 -1/4,0 -1/4,0
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `div_right_exact`
 
@@ -2314,7 +2296,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature surd div_right_exact);
-  
   my $q = Signature()->QUATERNION;
   my @out = (0) x 4;
   div_right_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out );
@@ -2324,8 +2305,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   1/2,0 1,0 3/2,0 2,0
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `div_left_exact`
 
@@ -2345,7 +2324,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature surd div_left_exact);
-  
   my $q = Signature()->QUATERNION;
   my @out = (0) x 4;
   div_left_exact( $q, [ map { surd( 2, $_, 0 ) } 1, 2, 3, 4 ], [ map { surd( 2, $_, 0 ) } 2, 0, 0, 0 ], \@out );
@@ -2355,8 +2333,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   1/2,0 1,0 3/2,0 2,0
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `associator_exact`
 
@@ -2377,7 +2353,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature surd associator_exact);
-  
   my $o = Signature()->OCTONION;
   my $e = sub { my $i = shift; [ map { surd( 2, $_ == $i ? 1 : 0, 0 ) } 0 .. 7 ] };
   my @out = (0) x 8;
@@ -2388,8 +2363,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   0,0 0,0 0,0 0,0 0,0 0,0 0,0 2,0
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `big_ratio`
 
@@ -2409,15 +2382,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(big_ratio);
-  
   print big_ratio( "10", "-4" ), "\n";
   ```
 
   ```text
   -5/2
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `big_ratio_from_f64`
 
@@ -2436,15 +2406,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(big_ratio_from_f64);
-  
   print big_ratio_from_f64(0.75), "\n";
   ```
 
   ```text
   3/4
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `big_ratio_to_f64`
 
@@ -2463,15 +2430,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(big_ratio big_ratio_to_f64);
-  
   print big_ratio_to_f64( big_ratio( "1", "3" ) ), "\n";
   ```
 
   ```text
   0.333333333333333
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `zero_divisor_quartic`
 
@@ -2490,15 +2454,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(zero_divisor_quartic);
-  
   print zero_divisor_quartic( [ 1, (0) x 15 ] ), "\n";
   ```
 
   ```text
   1
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `left_determinant`
 
@@ -2517,15 +2478,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(left_determinant);
-  
   print left_determinant( [ 2, (0) x 15 ] ), "\n";
   ```
 
   ```text
   65536
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `is_zero_divisor`
 
@@ -2544,7 +2502,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(is_zero_divisor);
-  
   my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
   print is_zero_divisor( \@v ) ? "yes" : "no", "\n";
   ```
@@ -2552,8 +2509,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   yes
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `is_zero_divisor_float`
 
@@ -2572,7 +2527,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(is_zero_divisor_float);
-  
   my @v = (0) x 16; @v[ 3, 10 ] = ( 1.5, 1.5 );
   print is_zero_divisor_float( \@v ) ? "yes" : "no", "\n";
   ```
@@ -2580,8 +2534,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   yes
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `annihilator`
 
@@ -2601,7 +2553,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(annihilator);
-  
   my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
   my @out = (0) x 16;
   my $n = annihilator( \@v, \@out );
@@ -2611,8 +2562,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   4
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `annihilator_float`
 
@@ -2632,7 +2581,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(annihilator_float);
-  
   my @v = (0) x 16; @v[ 3, 10 ] = ( 1, 1 );
   my @out = (0) x 16;
   my $n = annihilator_float( \@v, \@out );
@@ -2642,8 +2590,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   4
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `zero_divisor_planes`
 
@@ -2658,7 +2604,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(zero_divisor_planes);
-  
   my @p = zero_divisor_planes();
   print scalar(@p), "\n";
   ```
@@ -2666,8 +2611,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   42
   ```
-
-- **Method:** Exact integer and `Math::BigRat` arithmetic; rounding happens only in the `_float` and `_to_f64` functions.
 
 ### `rotate`
 
@@ -2687,15 +2630,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(rotate);
-  
   print join( ' ', @{ rotate( [ 1, 0, 0, 0 ], [ 1, 2, 3 ] ) } ), "\n";
   ```
 
   ```text
   1 2 3
   ```
-
-- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
 
 ### `rotation_to_matrix`
 
@@ -2714,15 +2654,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(rotation_to_matrix);
-  
   print join( ' ', @{ rotation_to_matrix( [ 1, 0, 0, 0 ] ) } ), "\n";
   ```
 
   ```text
   1 0 0 0 1 0 0 0 1
   ```
-
-- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
 
 ### `from_axis_angle`
 
@@ -2742,15 +2679,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(from_axis_angle);
-  
   print join( ' ', @{ from_axis_angle( [ 0, 0, 1 ], 0 ) } ), "\n";
   ```
 
   ```text
   1 0 0 0
   ```
-
-- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
 
 ### `from_rotation_vector`
 
@@ -2769,15 +2703,12 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(from_rotation_vector);
-  
   print join( ' ', @{ from_rotation_vector( [ 0, 0, 0 ] ) } ), "\n";
   ```
 
   ```text
   1 0 0 0
   ```
-
-- **Method:** Unit quaternion algebra in double precision; the input is scaled before it is normalized.
 
 ### `mul_u`
 
@@ -2801,7 +2732,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature mul_u std_devs);
-  
   my $z = { std_dev => [ 0, 0, 0, 0 ] };
   my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
   my @out = (0) x 4;
@@ -2818,8 +2748,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   0.100
   0.100
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### `norm_u`
 
@@ -2840,7 +2768,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature norm_u);
-  
   my $z = { std_dev => [ 0, 0, 0, 0 ] };
   my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
   my @out = (0) x 4;
@@ -2852,8 +2779,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   30 1.2
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### `inverse_u`
 
@@ -2875,7 +2800,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature inverse_u std_devs);
-  
   my $z = { std_dev => [ 0, 0, 0, 0 ] };
   my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
   my @out = (0) x 4;
@@ -2893,8 +2817,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   0.00333
   0.00333
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### `div_right_u`
 
@@ -2918,7 +2840,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature div_right_u);
-  
   my $z = { std_dev => [ 0, 0, 0, 0 ] };
   my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
   my @out = (0) x 4;
@@ -2930,8 +2851,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   1.5 0.5 -0.5 3.5
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### `div_left_u`
 
@@ -2955,7 +2874,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature div_left_u);
-  
   my $z = { std_dev => [ 0, 0, 0, 0 ] };
   my $s = { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] };
   my @out = (0) x 4;
@@ -2967,8 +2885,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   1.5 0.5 3.5 0.5
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### `exp_u`
 
@@ -2990,7 +2906,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature exp_u);
-  
   my $r = Signature()->REAL;
   my @out = (0);
   my $cov = exp_u( $r, [1], { std_dev => [0.1] }, \@out );
@@ -3000,8 +2915,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   2.7183 0.0739
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### `ln_u`
 
@@ -3023,7 +2936,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(Signature ln_u);
-  
   my $r = Signature()->REAL;
   my @out = (0);
   my $cov = ln_u( $r, [2], { std_dev => [0.1] }, \@out );
@@ -3033,8 +2945,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   0.6931 0.0025
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### `std_devs`
 
@@ -3054,7 +2964,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   use strict;
   use warnings;
   use Math::RiceMath::Algebras qw(std_devs);
-  
   my $s = std_devs( [ 4, 0, 0, 9 ], 2 );
   print "@{$s}\n";
   ```
@@ -3062,8 +2971,6 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   ```text
   2 3
   ```
-
-- **Method:** First-order propagation of uncertainty, C_out = J C J^T, in double precision. It is a standard uncertainty (one sigma), not a guaranteed bound.
 
 ### Modules that are not re-exported
 
@@ -3083,7 +2990,6 @@ Example: a bound over all bracketings. The product `e1 e2 e4` is `e7` or `-e7`, 
   use warnings;
   use Math::RiceMath::Algebras qw(Signature);
   use Math::RiceMath::Algebras::Interval qw(interval_point product_all_orders_interval);
-  
   my $o = Signature()->OCTONION;
   my @f = map { [ map { interval_point($_) } @{$_} ] }
       [ 0, 1, 0, 0, 0, 0, 0, 0 ], [ 0, 0, 1, 0, 0, 0, 0, 0 ], [ 0, 0, 0, 0, 1, 0, 0, 0 ];
