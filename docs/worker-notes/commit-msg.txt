@@ -1,3 +1,0 @@
-ALGEBRAS-OCT-ZERO-DIVISORS-IN-DIMENSION-32-AND-64: changelog entry and module doc
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
