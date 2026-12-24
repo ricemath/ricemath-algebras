@@ -16,11 +16,14 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 
 **The numbers it works with:**
 
-- [Complex numbers](https://en.wikipedia.org/wiki/Complex_number): 2 parts.
-- [Quaternions](https://en.wikipedia.org/wiki/Quaternion): 4 parts.
-- [Octonions](https://en.wikipedia.org/wiki/Octonion): 8 parts.
-- [Sedenions](https://en.wikipedia.org/wiki/Sedenion): 16 parts. The same rule goes on to 32 and 64 parts.
-- [Split-complex numbers](https://en.wikipedia.org/wiki/Split-complex_number), [split quaternions](https://en.wikipedia.org/wiki/Split-quaternion) and [dual numbers](https://en.wikipedia.org/wiki/Dual_number).
+- [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction): one doubling rule builds each algebra from the one before. Every algebra of this library comes from it.
+- [Complex numbers](https://en.wikipedia.org/wiki/Complex_number): 2 parts. They describe turns in a plane.
+- [Quaternions](https://en.wikipedia.org/wiki/Quaternion): 4 parts. They describe turns in 3D space ([quaternions and spatial rotation](https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation)).
+- [Octonions](https://en.wikipedia.org/wiki/Octonion) and [sedenions](https://en.wikipedia.org/wiki/Sedenion): 8 and 16 parts. The same rule goes on to 32 and 64 parts. They lose the rules of ordering and grouping.
+- [Split-complex numbers](https://en.wikipedia.org/wiki/Split-complex_number): 2 parts. They describe boosts in a space-time with one space dimension.
+- [Split quaternions](https://en.wikipedia.org/wiki/Split-quaternion): 4 parts. They are the same as 2 by 2 real matrices.
+- [Dual numbers](https://en.wikipedia.org/wiki/Dual_number): 2 parts, a value and a slope. They give exact derivatives.
+- [Commutative](https://en.wikipedia.org/wiki/Commutative_property), [associative](https://en.wikipedia.org/wiki/Associative_property), [alternative](https://en.wikipedia.org/wiki/Alternative_algebra) and [composition](https://en.wikipedia.org/wiki/Composition_algebra) laws: the rules that the tests in this library check.
 
 **Three words to know first** (more in [Words to know](#words-to-know)):
 
@@ -46,17 +49,6 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 - A physicist adds speeds that are near the speed of light with [split-complex numbers](https://en.wikipedia.org/wiki/Split-complex_number) and their [rapidity](https://en.wikipedia.org/wiki/Rapidity).
 - A scientist or engineer gets the exact derivative of a formula with [dual numbers](https://en.wikipedia.org/wiki/Dual_number) and does not need a finite-difference step ([automatic differentiation](https://en.wikipedia.org/wiki/Automatic_differentiation)).
 - A student or mathematician tests the rules of the [octonions](https://en.wikipedia.org/wiki/Octonion) and [sedenions](https://en.wikipedia.org/wiki/Sedenion), where the rules of school arithmetic fail one by one.
-
-**Main topics:**
-
-- [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction): one doubling rule builds each algebra from the one before. Every algebra of this library comes from it.
-- [complex numbers](https://en.wikipedia.org/wiki/Complex_number): 2 parts. They describe turns in a plane.
-- [quaternions](https://en.wikipedia.org/wiki/Quaternion): 4 parts. They describe turns in 3D space ([quaternions and spatial rotation](https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation)).
-- [Octonions](https://en.wikipedia.org/wiki/Octonion) and [sedenions](https://en.wikipedia.org/wiki/Sedenion): 8 and 16 parts. They lose the rules of ordering and grouping.
-- [Split-complex numbers](https://en.wikipedia.org/wiki/Split-complex_number): 2 parts. They describe boosts in a space-time with one space dimension.
-- [Split quaternions](https://en.wikipedia.org/wiki/Split-quaternion): 4 parts. They are the same as 2 by 2 real matrices.
-- [Dual numbers](https://en.wikipedia.org/wiki/Dual_number): 2 parts, a value and a slope. They give exact derivatives.
-- [Commutative](https://en.wikipedia.org/wiki/Commutative_property), [associative](https://en.wikipedia.org/wiki/Associative_property), [alternative](https://en.wikipedia.org/wiki/Alternative_algebra) and [composition](https://en.wikipedia.org/wiki/Composition_algebra) laws: the rules that the tests in this library check.
 
 **A small example.** In the quaternion algebra, `[1, 2, 3, 4] * [5, 6, 7, 8]` gives `[-60, 12, 30, 24]`, and the norm of `[1, 2, 3, 4]` is 30. In code:
 
