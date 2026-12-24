@@ -96,7 +96,7 @@ fn side(code: i32) -> Result<Side, Error> {
     match code {
         0 => Ok(Side::Left),
         1 => Ok(Side::Right),
-        _ => Err(ricemath_algebras::Error::InvalidInput {
+        _ => Err(Error::InvalidInput {
             name: "side",
             reason: "0 is left, 1 is right",
         }),
