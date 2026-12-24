@@ -24,10 +24,16 @@ sub elem {
     return [ map { my ( $a, $b ) = split /,/xms; surd( $d, $a, $b ) } split /;/xms, $text ];
 }
 
-sub show { my ($v) = @_; return join q{;}, map { my ( $a, $b ) = $_->parts; "$a,$b" } @{$v} }
+sub show {
+    my ($v) = @_;
+    return join q{;}, map { my ( $a, $b ) = $_->parts; "$a,$b" } @{$v};
+}
 
 # Sedenion zero divisors.
-sub ints_of { my ($t) = @_; return [ map { 0 + $_ } split /;/xms, $t ] }
+sub ints_of {
+    my ($t) = @_;
+    return [ map { 0 + $_ } split /;/xms, $t ];
+}
 my $sed = Signature()->SEDENION;
 for my $r ( @{ read_table('sedenion.tsv') } ) {
     my ( $f, $v ) = ( $r->{function}, $r->{args} eq q{-} ? undef : ints_of( $r->{args} ) );
@@ -35,13 +41,17 @@ for my $r ( @{ read_table('sedenion.tsv') } ) {
     if ( $f eq 'zero_divisor_planes' ) {
         is( join( q{;}, map { @{$_} } zero_divisor_planes() ), $want, 'planes' );
     }
-    elsif ( $f eq 'zero_divisor_quartic' ) { is( zero_divisor_quartic($v), $want, "$f $r->{case}" ) }
-    elsif ( $f eq 'left_determinant' )     { is( left_determinant($v),     $want, "$f $r->{case}" ) }
-    elsif ( $f eq 'is_zero_divisor' )      { is( is_zero_divisor($v),      $want, "$f $r->{case}" ) }
-    elsif ( $f eq 'is_zero_divisor_float' ) { is( is_zero_divisor_float($v), $want, "$f $r->{case}" ) }
+    elsif ( $f eq 'zero_divisor_quartic' ) {
+        is( zero_divisor_quartic($v), $want, "$f $r->{case}" );
+    }
+    elsif ( $f eq 'left_determinant' ) { is( left_determinant($v), $want, "$f $r->{case}" ) }
+    elsif ( $f eq 'is_zero_divisor' )  { is( is_zero_divisor($v),  $want, "$f $r->{case}" ) }
+    elsif ( $f eq 'is_zero_divisor_float' ) {
+        is( is_zero_divisor_float($v), $want, "$f $r->{case}" );
+    }
     else {
         my @out = (undef) x 16;
-        my $n = $f eq 'annihilator' ? annihilator( $v, \@out ) : annihilator_float( $v, \@out );
+        my $n   = $f eq 'annihilator' ? annihilator( $v, \@out ) : annihilator_float( $v, \@out );
         is( $n, $want, "$f $r->{case} dimension" );
         for my $w ( @out[ 0 .. $n - 1 ] ) {
             my @p = (9) x 16;
@@ -52,7 +62,7 @@ for my $r ( @{ read_table('sedenion.tsv') } ) {
 }
 
 is( dies { zero_divisor_quartic( [ (0) x 15 ] ) }->kind, 'InvalidInput', 'short element' );
-is( dies { zero_divisor_quartic( [ ( 4611686018427387904 ) x 16 ] ) }->kind, 'NoValue', 'overflow' );
+is( dies { zero_divisor_quartic( [ (4611686018427387904) x 16 ] ) }->kind, 'NoValue', 'overflow' );
 
 done_testing;
 
