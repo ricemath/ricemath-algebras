@@ -3594,3 +3594,4 @@ perl/t/17-properties.t ... ok
 perl/t/20-docs.t ......... ok
 perl/t/21-dist.t ......... ok
 perl/t/22-pod.t .......... ok
+perl/t/23-hyper.t ........ ok
