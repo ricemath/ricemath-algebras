@@ -3913,3 +3913,28 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:08.08
+csharp tests: ok
+
+== C#: dotnet pack for this platform into target/, replay from the package alone (no library variable), version equals Cargo.toml
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/csharp/src/RiceMath.Algebras.csproj (in 289 ms).
+  RiceMath.Algebras -> /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/csharp/bin/RiceMath.Algebras/Release/net10.0/RiceMath.Algebras.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/csharp/pkg/RiceMath.Algebras.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/csharp/pkgtest/PackageReplay.csproj (in 518 ms).
+  PackageReplay -> /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/csharp/pkgtest/out/PackageReplay.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.85
+csharp tests: ok
+
+== NuGet workflow: v* tag publishes from the environment nuget, pins, no foreign workflow
+
+== Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
