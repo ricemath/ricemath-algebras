@@ -69,7 +69,7 @@ Use the baseline archive. It is the normal archive and the recommended one. It r
 | `ricemath-algebras-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | Windows x64 (MSVC) | `x86-64-v4` | `.dll` and `.dll.lib`; `.lib` when built |
 
 The level archives are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
-Each level archive is replayed against the baseline fixture results before release.
+Each level archive is replayed against the baseline reference results before release.
 When the build runner has no `x86-64-v4` processor, the archive is built and not run.
 The release text then has the line `<target> <level>: built and not run`.
 

@@ -112,9 +112,15 @@ fn documents_prebuilt_archives_and_checksum_verification() {
 fn matrix_has_ten_entries_with_fma_off_levels_and_count() {
     // Given the workflow, when the matrix is read, then it has 10 entries, the level flags and the count.
     let text = workflow();
-    let build = text.split_once("\n  release:\n").map_or("", |parts| parts.0);
-    let matrix = build.split_once("        include:\n").map_or("", |parts| parts.1);
-    let matrix = matrix.split_once("    runs-on:").map_or("", |parts| parts.0);
+    let build = text
+        .split_once("\n  release:\n")
+        .map_or("", |parts| parts.0);
+    let matrix = build
+        .split_once("        include:\n")
+        .map_or("", |parts| parts.1);
+    let matrix = matrix
+        .split_once("    runs-on:")
+        .map_or("", |parts| parts.0);
     assert_eq!(matrix.matches("          - target: ").count(), 10);
     assert_eq!(matrix.matches("level: baseline").count(), 6);
     for level in ["x86-64-v3", "x86-64-v4"] {
@@ -136,11 +142,21 @@ fn archive_table_lists_normal_archive_first() {
     // Given the C guide, when read, then the table starts with the normal archive and lists the levels.
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md");
     let page = std::fs::read_to_string(path).unwrap_or_default();
-    let table = page.split_once("## Prebuilt archives").map_or("", |parts| parts.1);
-    let rows: Vec<_> = table.lines().filter(|line| line.starts_with("| `ricemath")).collect();
+    let table = page
+        .split_once("## Prebuilt archives")
+        .map_or("", |parts| parts.1);
+    let rows: Vec<_> = table
+        .lines()
+        .filter(|line| line.starts_with("| `ricemath"))
+        .collect();
     assert_eq!(rows.len(), 10);
     assert!(rows[0].contains("normal, recommended"));
-    for needle in ["aarch64-pc-windows-msvc", "x86-64-v3", "x86-64-v4", "/lib64/ld-linux-x86-64.so.2 --help"] {
+    for needle in [
+        "aarch64-pc-windows-msvc",
+        "x86-64-v3",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
         assert!(table.contains(needle), "missing {needle}");
     }
 }
