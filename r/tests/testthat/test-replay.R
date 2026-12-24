@@ -61,9 +61,10 @@ replay <- function(file, float) {
     label <- paste(file, fn, r[2])
     sig <- parse_sig(r[3])
     args <- parse_args(r[4])
-    # The exact rows with an overflow case test the 64-bit integer arithmetic of the Rust crate.
-    # The R package works in doubles, which do not overflow at these sizes: no row applies.
-    if (!float && r[5] == "NoValue" && grepl("overflow", r[2], fixed = TRUE)) {
+    # The exact rows with an overflow or minimum case test the 64-bit integer arithmetic of the
+    # Rust crate (the checked sum, product and negation). The R package works in doubles, which
+    # have no such limit at these sizes: no row applies.
+    if (!float && r[5] == "NoValue" && grepl("overflow|_min$", r[2])) {
       next
     }
     if (r[5] != "-") {

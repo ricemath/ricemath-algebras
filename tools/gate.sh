@@ -525,7 +525,7 @@ RICEMATH_ALGEBRAS_FIXTURES="$PWD/tests/fixtures" Rscript -e '
   library(testthat)
   .libPaths(c(normalizePath("target/r/lib"), .libPaths()))
   library(ricemathalgebras)
-  res <- as.data.frame(test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = FALSE))
+  res <- as.data.frame(test_dir("target/r/src/tests/testthat", reporter = "summary", stop_on_failure = FALSE))
   if (nrow(res) == 0 || any(res$failed > 0) || any(res$error) || any(res$skipped)) quit(status = 1)
   cat("R tests:", sum(res$nb), "expectations,", nrow(res), "tests, 0 failed\n")'
 
