@@ -414,7 +414,8 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
-  assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-algebras/);
+  assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
+  assert.match(workflow, /^  LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-algebras$/m);
   const steps = publish.split(/^      - /m).slice(1);
   const publishSteps = steps.filter((step) => step.startsWith('run: cargo publish --locked\n'));
   assert.equal(publishSteps.length, 1, 'one cargo publish step exists');
