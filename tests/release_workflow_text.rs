@@ -11,7 +11,10 @@ fn read(rel: &str) -> String {
 #[test]
 fn release_workflow_uses_trusted_publishing_without_secrets() {
     let wf = read(".github/workflows/release.yml");
-    assert!(!wf.contains("secrets."), "no stored secret may be referenced");
+    assert!(
+        !wf.contains("secrets."),
+        "no stored secret may be referenced"
+    );
     assert!(wf.contains("id-token: write"));
     assert!(wf.contains("environment: crates-io"));
     assert!(wf.contains("tags: [\"v*\"]"));
@@ -55,7 +58,9 @@ fn go_install_command_comes_before_the_checkout_build() {
         let install = text
             .find("go get ricemath.com/algebras@v0.1.2")
             .unwrap_or_else(|| panic!("{page} lacks the install command"));
-        let build = text.find("Build from a checkout").or_else(|| text.find("build from a checkout"));
+        let build = text
+            .find("Build from a checkout")
+            .or_else(|| text.find("build from a checkout"));
         if let Some(build) = build {
             assert!(install < build, "{page}: install must come first");
         }
