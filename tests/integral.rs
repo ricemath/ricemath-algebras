@@ -2,10 +2,10 @@
 
 use ricemath_algebras::integral::{
     hurwitz_count, hurwitz_div_rem_left, hurwitz_div_rem_right, hurwitz_for_each, hurwitz_mul,
-    hurwitz_nearest, hurwitz_nearest_exact, hurwitz_norm, hurwitz_unit, is_hurwitz,
-    is_integral_octonion, octonion_count, octonion_div_rem_left, octonion_div_rem_right,
-    octonion_for_each, integral_octonion_mul, octonion_nearest, octonion_nearest_exact, octonion_norm,
-    octonion_unit,
+    hurwitz_nearest, hurwitz_nearest_exact, hurwitz_norm, hurwitz_unit, integral_octonion_mul,
+    is_hurwitz, is_integral_octonion, octonion_count, octonion_div_rem_left,
+    octonion_div_rem_right, octonion_for_each, octonion_nearest, octonion_nearest_exact,
+    octonion_norm, octonion_unit,
 };
 use ricemath_algebras::{Error, Ratio, Scalar};
 
