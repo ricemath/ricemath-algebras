@@ -31,12 +31,12 @@ fn rank(mut rows: Vec<Vec<Ratio>>) -> usize {
         };
         rows.swap(rk, p);
         let piv = rows[rk].clone();
-        for i in 0..rows.len() {
-            if i != rk && rows[i][c] != Ratio::ZERO {
-                let f = rows[i][c].exact_div(&piv[c]).unwrap();
-                for k in 0..cols {
-                    let t = f.exact_mul(&piv[k]).unwrap();
-                    rows[i][k] = rows[i][k].exact_sub(&t).unwrap();
+        for (i, row) in rows.iter_mut().enumerate() {
+            if i != rk && row[c] != Ratio::ZERO {
+                let f = row[c].exact_div(&piv[c]).unwrap();
+                for (cell, pv) in row.iter_mut().zip(&piv) {
+                    let t = f.exact_mul(pv).unwrap();
+                    *cell = cell.exact_sub(&t).unwrap();
                 }
             }
         }
@@ -172,12 +172,14 @@ fn exp_and_float_triples() {
     let mut d = [[0.0_f64; 8]; 8];
     for (k, b) in basis.iter().enumerate() {
         for (x, y) in d.iter_mut().flatten().zip(b.iter().flatten()) {
-            *x += *y * (0.07 * (k as f64 + 1.0)).sin();
+            *x += *y * (0.07 * f64::from(u8::try_from(k + 1).unwrap())).sin();
         }
     }
     assert!(derivation_defect(&d).unwrap() < 1e-12);
     let (m, defect) = exp_derivation(&d).unwrap();
-    assert!(defect < 1e-12 && defect == automorphism_defect(&m).unwrap());
+    assert!(
+        defect < 1e-12 && (defect - automorphism_defect(&m).unwrap()).abs() < f64::MIN_POSITIVE
+    );
     assert!((m[0][0] - 1.0).abs() < 1e-12);
     // orthogonal
     for a in 0..8 {
