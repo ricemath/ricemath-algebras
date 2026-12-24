@@ -3938,3 +3938,16 @@ csharp tests: ok
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathalgebras/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/target/wheels/pyrmathalgebras-0.1.2-cp311-abi3-linux_x86_64.whl
+...........                                                              [100%]
+11 passed in 1.30s
+
+== Fortran: build with warnings as errors and tests under fpm (fortran/)
+fpm: Entering directory '/home/kevin/.cache/skybuild-keeper-runs/run-156667-d147477251ec4f24abcc7a4a925c3f15/demand-22437de8ad2c4c0e9f95b47de74b096f-20261224-002039/work/fortran'
+ + mkdir -p build/dependencies
+[  0%]          ricemath_algebras.f90
+[  8%]          ricemath_algebras.f90  done.
+[  8%]                ricemath_shim.c
+[ 16%]                ricemath_shim.c  done.
+[ 16%]    ricemath_algebras_hyper.f90
