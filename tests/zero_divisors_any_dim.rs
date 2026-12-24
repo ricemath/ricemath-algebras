@@ -73,7 +73,10 @@ fn agrees_with_sedenion_functions() {
         } else {
             no += 1;
         }
-        let f: Vec<f64> = v.iter().map(|&x| x as f64).collect();
+        let f: Vec<f64> = v
+            .iter()
+            .map(|&x| f64::from(i32::try_from(x).unwrap()))
+            .collect();
         let mut fw = vec![0.0_f64; 256];
         let t = is_zero_divisor_float_in(&sig, Side::Left, &f, &mut fw).unwrap();
         if v.iter().all(|&x| x == 0) {
