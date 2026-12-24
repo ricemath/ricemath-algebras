@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- New module `octonion_symmetry` (Rust): derivations of two octonions, tests for derivations and automorphisms, a basis of the 14 derivations, automorphisms from a basic triple, the exponential of a derivation (with its measured defect) and the three triality maps of a unit octonion.
+
 - R: `tools/gate.sh` now installs the package from `r/` into a temporary library and runs all its testthat tests. The package `DESCRIPTION` now gives the maintainer an email address, which `R CMD INSTALL` requires.
 - New functions in `zero_divisors` (Rust): `annihilator_angles` gives the four principal angles between the annihilators of two sedenion zero divisors (f32 and f64; error below 64 eps against a 50-digit oracle on 1000 seeded pairs). `zero_divisor_from_octonions` makes a zero divisor from two orthonormal imaginary octonions. Observed on those pairs: the four angles come in two equal pairs (largest difference 4.4e-16 in f64).
 
