@@ -4,7 +4,7 @@ use ricemath_algebras::integral::{
     hurwitz_count, hurwitz_div_rem_left, hurwitz_div_rem_right, hurwitz_for_each, hurwitz_mul,
     hurwitz_nearest, hurwitz_nearest_exact, hurwitz_norm, hurwitz_unit, is_hurwitz,
     is_integral_octonion, octonion_count, octonion_div_rem_left, octonion_div_rem_right,
-    octonion_for_each, octonion_mul, octonion_nearest, octonion_nearest_exact, octonion_norm,
+    octonion_for_each, integral_octonion_mul, octonion_nearest, octonion_nearest_exact, octonion_norm,
     octonion_unit,
 };
 use ricemath_algebras::{Error, Ratio, Scalar};
@@ -35,7 +35,7 @@ fn units_are_closed_under_product_for_each_exchange() {
         for a in &u {
             assert_eq!(octonion_norm(k, a), Ok(1));
             for b in &u {
-                let p = octonion_mul(k, a, b).unwrap();
+                let p = integral_octonion_mul(k, a, b).unwrap();
                 assert!(u.contains(&p), "k={k}");
             }
         }
@@ -218,10 +218,10 @@ fn division_with_remainder_1000_pairs() {
         }
         n += 1;
         let (q, r) = octonion_div_rem_right(k, &a, &b).unwrap();
-        assert_eq!(add8(&octonion_mul(k, &q, &b).unwrap(), &r), a);
+        assert_eq!(add8(&integral_octonion_mul(k, &q, &b).unwrap(), &r), a);
         assert!(2 * octonion_norm(k, &r).unwrap() <= octonion_norm(k, &b).unwrap());
         let (q, r) = octonion_div_rem_left(k, &a, &b).unwrap();
-        assert_eq!(add8(&octonion_mul(k, &b, &q).unwrap(), &r), a);
+        assert_eq!(add8(&integral_octonion_mul(k, &b, &q).unwrap(), &r), a);
         assert!(2 * octonion_norm(k, &r).unwrap() <= octonion_norm(k, &b).unwrap());
     }
     assert!(hurwitz_div_rem_right(&[2, 0, 0, 0], &[0; 4]).is_err());

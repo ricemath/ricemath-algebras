@@ -126,7 +126,7 @@ pub fn is_hurwitz(x: &[i64; 4]) -> bool {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn is_integral_octonion(order: usize, x: &[i64; 8]) -> Result<bool, Error> {
     check_order(order)?;
     Ok(in_s(&swapped(x, order)))
@@ -199,14 +199,14 @@ fn sum_squares(a: &[i64]) -> Result<i64, Error> {
 /// `InvalidInput` for a bad order or a non-member; `NoValue` on overflow.
 /// # Examples
 /// ```
-/// use ricemath_algebras::integral::octonion_mul;
+/// use ricemath_algebras::integral::integral_octonion_mul;
 /// let one = [2, 0, 0, 0, 0, 0, 0, 0];
-/// assert_eq!(octonion_mul(1, &one, &one)?, one);
+/// assert_eq!(integral_octonion_mul(1, &one, &one)?, one);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
-pub fn octonion_mul(order: usize, a: &[i64; 8], b: &[i64; 8]) -> Result<[i64; 8], Error> {
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+pub fn integral_octonion_mul(order: usize, a: &[i64; 8], b: &[i64; 8]) -> Result<[i64; 8], Error> {
     if !is_integral_octonion(order, a)? || !is_integral_octonion(order, b)? {
         return Err(invalid("a", "not an integral octonion of this order"));
     }
@@ -230,7 +230,7 @@ pub fn octonion_mul(order: usize, a: &[i64; 8], b: &[i64; 8]) -> Result<[i64; 8]
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_norm(order: usize, a: &[i64; 8]) -> Result<i64, Error> {
     if !is_integral_octonion(order, a)? {
         return Err(invalid("a", "not an integral octonion of this order"));
@@ -278,7 +278,7 @@ pub fn hurwitz_count(n: u64) -> Result<u64, Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_count(n: u64) -> Result<u64, Error> {
     if n == 0 {
         return Err(invalid("n", "must be positive"));
@@ -330,7 +330,7 @@ pub fn hurwitz_for_each(n: u64, f: &mut dyn FnMut(&[i64; 4])) -> Result<(), Erro
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_for_each(order: usize, n: u64, f: &mut dyn FnMut(&[i64; 8])) -> Result<(), Error> {
     check_order(order)?;
     let target = target_of(n)?;
@@ -420,7 +420,7 @@ pub fn hurwitz_unit(index: usize) -> Result<[i64; 4], Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_unit(order: usize, index: usize) -> Result<[i64; 8], Error> {
     let mut k = 0_usize;
     let mut out = None;
@@ -613,7 +613,7 @@ fn swapped_generic<S: Copy>(x: &[S; 8], order: usize) -> [S; 8] {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_nearest(order: usize, p: &[f64; 8]) -> Result<[i64; 8], Error> {
     check_finite(p)?;
     octonion_nearest_with(order, p)
@@ -631,7 +631,7 @@ pub fn octonion_nearest(order: usize, p: &[f64; 8]) -> Result<[i64; 8], Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_nearest_exact(order: usize, p: &[Ratio; 8]) -> Result<[i64; 8], Error> {
     octonion_nearest_with(order, p)
 }
@@ -722,7 +722,7 @@ pub fn hurwitz_div_rem_left(a: &[i64; 4], b: &[i64; 4]) -> Result<([i64; 4], [i6
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_div_rem_right(
     order: usize,
     a: &[i64; 8],
@@ -733,7 +733,7 @@ pub fn octonion_div_rem_right(
     let mut t = [0_i64; 8];
     mul(&Signature::OCTONION, a, &conj_doubled(b)?, &mut t)?;
     let q = octonion_nearest_exact(order, &ratio_point(&t, den)?)?;
-    let qb = octonion_mul(order, &q, b)?;
+    let qb = integral_octonion_mul(order, &q, b)?;
     Ok((q, sub(a, &qb)?))
 }
 
@@ -751,7 +751,7 @@ pub fn octonion_div_rem_right(
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also
-/// [`octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
+/// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
 pub fn octonion_div_rem_left(
     order: usize,
     a: &[i64; 8],
@@ -762,7 +762,7 @@ pub fn octonion_div_rem_left(
     let mut t = [0_i64; 8];
     mul(&Signature::OCTONION, &conj_doubled(b)?, a, &mut t)?;
     let q = octonion_nearest_exact(order, &ratio_point(&t, den)?)?;
-    let bq = octonion_mul(order, b, &q)?;
+    let bq = integral_octonion_mul(order, b, &q)?;
     Ok((q, sub(a, &bq)?))
 }
 

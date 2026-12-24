@@ -140,7 +140,7 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 		"is_integral_octonion":        "integral",
 		"hurwitz_mul":                 "integral",
 		"hurwitz_norm":                "integral",
-		"octonion_mul":                "integral",
+		"integral_octonion_mul":               "integral",
 		"octonion_norm":               "integral",
 		"hurwitz_count":               "integral",
 		"octonion_count":              "integral",
