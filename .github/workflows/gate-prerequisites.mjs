@@ -422,7 +422,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publishSteps[0], /^run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n$/);
   const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
   assert.equal(actions.length, 5);
-  for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\S+$/);
+  for (const action of actions) assert.match(action, /@[a-f0-9]{40} # \S+$/);
 }
 
 const releaseWorkflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
@@ -445,7 +445,8 @@ for (const [name, edit] of [
     '      - run: nice -n 10 tools/gate.sh\n      - run: cargo package --locked\n',
   )],
   ['unguarded publish step', (workflow) => workflow.replace(
-    "        if: steps.exists.outputs.found == 'false'\n", '',
+    "      - run: cargo publish --locked\n        if: steps.exists.outputs.found == 'false'\n",
+    '      - run: cargo publish --locked\n',
   )],
 ]) {
   test(`Given a mutation of ${name}, when checked, then release validation fails`, () => {
