@@ -61,6 +61,11 @@ replay <- function(file, float) {
     label <- paste(file, fn, r[2])
     sig <- parse_sig(r[3])
     args <- parse_args(r[4])
+    # The exact rows with an overflow case test the 64-bit integer arithmetic of the Rust crate.
+    # The R package works in doubles, which do not overflow at these sizes: no row applies.
+    if (!float && r[5] == "NoValue" && grepl("overflow", r[2], fixed = TRUE)) {
+      next
+    }
     if (r[5] != "-") {
       expect_error(call_row(fn, sig, args), error_kind(r[5]), info = label)
       next

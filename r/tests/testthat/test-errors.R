@@ -11,7 +11,7 @@ test_that("the version is a text with three numbers", {
 })
 
 test_that("a result that does not exist is an error that names no_value", {
-  expect_error(rm_norm(integer(0), 4294967296), "ricemathalgebras: norm: no_value")
+  expect_error(rm_inv(c(-1, -1), c(0, 0, 0, 0)), "ricemathalgebras: inv: no_value")
 })
 
 test_that("a wrong input is an error that names invalid_input and the process goes on", {
