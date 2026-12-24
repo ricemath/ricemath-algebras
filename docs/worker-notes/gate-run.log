@@ -3590,3 +3590,7 @@ perl/t/13-signature.t .... ok
 perl/t/14-division.t ..... ok
 perl/t/15-dual.t ......... ok
 perl/t/16-exp_log.t ...... ok
+perl/t/17-properties.t ... ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+perl/t/22-pod.t .......... ok
