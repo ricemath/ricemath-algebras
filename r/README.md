@@ -22,7 +22,7 @@ R CMD INSTALL r
 
 The package needs R, a C compiler and the package `testthat` (only to run the tests).
 
-To run the tests, install the package, then set `RICEMATH_ALGEBRAS_FIXTURES` to the folder `tests/fixtures` and run `testthat::test_dir("r/tests/testthat")`. `tools/gate.sh` does this in a temporary library and stops when R or `testthat` is missing. The exact fixture rows that test 64-bit integer overflow are not replayed: the R package works in doubles, which have no such limit.
+To run the tests, install the package and run `testthat::test_dir("r/tests/testthat")`. `tools/gate.sh` does this in a temporary library and stops when R or `testthat` is missing. The reference rows that test 64-bit integer overflow are not replayed: the R package works in doubles, which have no such limit.
 
 ## Quick start
 
