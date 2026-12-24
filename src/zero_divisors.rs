@@ -37,7 +37,7 @@ pub use crate::matrix::{
 
 use crate::error::{Error, check_element, fit, invalid, no_value};
 use crate::exact_scalar::ExactScalar;
-use crate::scalar::{Float, Scalar};
+use crate::scalar::Float;
 use crate::signature::Signature;
 
 /// The side of the product: `Left` means the elements `w` with `v w = 0`, `Right` with `w v = 0`.
@@ -63,25 +63,69 @@ pub const fn zero_divisor_work_len(levels: usize) -> usize {
     1 << (2 * levels)
 }
 
-fn fill<S: Scalar>(sig: &Signature, side: Side, v: &[S], work: &mut [S]) -> Result<usize, Error> {
-    check_element(sig, "v", v)?;
-    let n = sig.dim();
+/// Checked read of one cell.
+fn cell<S: Clone>(w: &[S], i: usize) -> Result<S, Error> {
+    w.get(i)
+        .cloned()
+        .ok_or_else(|| no_value("an index is out of range"))
+}
+
+/// Checked write of one cell.
+fn put<S>(w: &mut [S], i: usize, x: S) -> Result<(), Error> {
+    *w.get_mut(i)
+        .ok_or_else(|| no_value("an index is out of range"))? = x;
+    Ok(())
+}
+
+fn check_work<S>(n: usize, work: &[S]) -> Result<(), Error> {
     if work.len() < n * n {
         return Err(invalid("work", "must hold dim * dim entries"));
     }
+    Ok(())
+}
+
+/// The sign (as a Scalar sign) of the coefficient of `w_j` in the product row `k`.
+fn entry_sign(sig: &Signature, side: Side, k: usize, j: usize) -> i8 {
+    let i = k ^ j;
+    if side == Side::Left {
+        crate::cd::sign(sig, i, j)
+    } else {
+        crate::cd::sign(sig, j, i)
+    }
+}
+
+fn fill<S: ExactScalar>(
+    sig: &Signature,
+    side: Side,
+    v: &[S],
+    work: &mut [S],
+) -> Result<usize, Error> {
+    if v.len() != sig.dim() {
+        return Err(invalid(
+            "v",
+            "the length must be the dimension of the signature",
+        ));
+    }
+    if !v.iter().all(ExactScalar::exact_valid) {
+        return Err(invalid("v", "a coefficient is NaN or infinite"));
+    }
+    let n = sig.dim();
+    check_work(n, work)?;
     for k in 0..n {
         for j in 0..n {
-            let i = k ^ j;
-            let (a, b) = if side == Side::Left { (i, j) } else { (j, i) };
-            let s = S::from_sign(crate::cd::sign(sig, a, b));
-            // Left: (v w)_k = sum v_i w_j sign(i, j); right: (w v)_k = sum w_j v_i sign(j, i).
-            work[k * n + j] = fit(v[i].checked_mul(s))?;
+            let x = cell(v, k ^ j)?;
+            let x = if entry_sign(sig, side, k, j) >= 0 {
+                x
+            } else {
+                fit(x.exact_neg())?
+            };
+            put(work, k * n + j, x)?;
         }
     }
     Ok(n)
 }
 
-/// Fraction-free Gauss-Jordan; returns the rank and fills `pivots` (column per pivot row).
+/// Fraction-free Gauss-Jordan; returns the rank and the last pivot, and fills `pivots`.
 fn eliminate<S: ExactScalar>(
     work: &mut [S],
     n: usize,
@@ -90,40 +134,34 @@ fn eliminate<S: ExactScalar>(
     let mut prev = S::exact_one();
     let mut rank = 0;
     for col in 0..n {
-        let Some(p) = (rank..n).find(|&r| work[r * n + col] != S::exact_zero()) else {
-            continue;
-        };
+        let mut found = None;
+        for r in rank..n {
+            if cell(work, r * n + col)? != S::exact_zero() {
+                found = Some(r);
+                break;
+            }
+        }
+        let Some(p) = found else { continue };
         if p != rank {
             for j in 0..n {
                 work.swap(p * n + j, rank * n + j);
             }
         }
-        let piv = work[rank * n + col].clone();
-        for i in 0..n {
-            if i == rank {
-                continue;
-            }
-            let a = work[i * n + col].clone();
+        let piv = cell(work, rank * n + col)?;
+        for i in (0..n).filter(|&i| i != rank) {
+            let a = cell(work, i * n + col)?;
             for j in 0..n {
-                let t1 = fit(piv.exact_mul(&work[i * n + j]))?;
-                let t2 = fit(a.exact_mul(&work[rank * n + j]))?;
+                let t1 = fit(piv.exact_mul(&cell(work, i * n + j)?))?;
+                let t2 = fit(a.exact_mul(&cell(work, rank * n + j)?))?;
                 let d = fit(t1.exact_sub(&t2))?;
-                work[i * n + j] = fit(d.exact_div(&prev))?;
+                put(work, i * n + j, fit(d.exact_div(&prev))?)?;
             }
         }
-        pivots[rank] = col;
+        put(pivots, rank, col)?;
         prev = piv;
         rank += 1;
     }
     Ok((rank, prev))
-}
-
-fn exact_input<S: ExactScalar>(v: &[S]) -> Result<(), Error> {
-    if v.iter().all(ExactScalar::exact_valid) {
-        Ok(())
-    } else {
-        Err(invalid("v", "a coefficient is NaN or infinite"))
-    }
 }
 
 /// Exact test: is `v` a zero divisor of the given side in the algebra of `sig`?
@@ -154,50 +192,12 @@ pub fn is_zero_divisor_in<S: ExactScalar>(
     v: &[S],
     work: &mut [S],
 ) -> Result<bool, Error> {
-    exact_input(v)?;
+    let n = fill(sig, side, v, work)?;
     if v.iter().all(|x| *x == S::exact_zero()) {
-        check_element_len(sig, v)?;
         return Ok(false);
     }
-    let n = fill_exact(sig, side, v, work)?;
     let mut pivots = [0_usize; 64];
     Ok(eliminate(work, n, &mut pivots)?.0 < n)
-}
-
-fn check_element_len<S>(sig: &Signature, v: &[S]) -> Result<(), Error> {
-    if v.len() == sig.dim() {
-        Ok(())
-    } else {
-        Err(invalid(
-            "v",
-            "the length must be the dimension of the signature",
-        ))
-    }
-}
-
-fn fill_exact<S: ExactScalar>(
-    sig: &Signature,
-    side: Side,
-    v: &[S],
-    work: &mut [S],
-) -> Result<usize, Error> {
-    check_element_len(sig, v)?;
-    let n = sig.dim();
-    if work.len() < n * n {
-        return Err(invalid("work", "must hold dim * dim entries"));
-    }
-    for k in 0..n {
-        for j in 0..n {
-            let i = k ^ j;
-            let (a, b) = if side == Side::Left { (i, j) } else { (j, i) };
-            work[k * n + j] = if crate::cd::sign(sig, a, b) >= 0 {
-                v[i].clone()
-            } else {
-                fit(v[i].exact_neg())?
-            };
-        }
-    }
-    Ok(n)
 }
 
 /// A basis of all `w` with `v w = 0` (`Left`) or `w v = 0` (`Right`), exact.
@@ -230,23 +230,23 @@ pub fn annihilator_in<S: ExactScalar>(
     work: &mut [S],
     out: &mut [S],
 ) -> Result<usize, Error> {
-    exact_input(v)?;
-    let n = fill_exact(sig, side, v, work)?;
+    let n = fill(sig, side, v, work)?;
     let mut pivots = [0_usize; 64];
     let (rank, d) = eliminate(work, n, &mut pivots)?;
-    let mut count = 0;
     let mut is_pivot = [false; 64];
     for &c in pivots.iter().take(rank) {
-        is_pivot[c] = true;
+        put(&mut is_pivot, c, true)?;
     }
-    for f in (0..n).filter(|&f| !is_pivot[f]) {
+    let mut count = 0;
+    for f in 0..n {
+        if cell(&is_pivot, f)? {
+            continue;
+        }
         if let Some(slot) = out.get_mut(count * n..(count + 1) * n) {
-            for x in slot.iter_mut() {
-                *x = S::exact_zero();
-            }
-            slot[f] = d.clone();
+            slot.fill(S::exact_zero());
+            put(slot, f, d.clone())?;
             for (r, &c) in pivots.iter().take(rank).enumerate() {
-                slot[c] = fit(work[r * n + f].exact_neg())?;
+                put(slot, c, fit(cell(work, r * n + f)?.exact_neg())?)?;
             }
         }
         count += 1;
@@ -260,53 +260,57 @@ fn float_tol<T: Float>(work: &[T], n: usize) -> T {
         .iter()
         .take(n * n)
         .fold(T::ZERO, |m, &x| if x.abs() > m { x.abs() } else { m });
-    big * T::EPSILON * T::from_f64(16.0 * n as f64)
+    big * T::EPSILON * T::from_f64(16.0 * f64::from(u8::try_from(n).unwrap_or(64)))
 }
 
-/// Gauss-Jordan with column pivoting; returns the rank, the pivot columns and the smallest pivot
-/// magnitude that was accepted.
-fn eliminate_float<T: Float>(work: &mut [T], n: usize, pivots: &mut [usize; 64]) -> (usize, T, T) {
+/// Gauss-Jordan with column pivoting; returns the rank, the smallest accepted pivot magnitude
+/// and the largest rejected one.
+fn eliminate_float<T: Float>(
+    work: &mut [T],
+    n: usize,
+    pivots: &mut [usize; 64],
+) -> Result<(usize, T, T), Error> {
     let tol = float_tol(work, n);
     let mut rank = 0;
     let mut smallest = T::MAX;
-    let mut largest_rejected = T::ZERO;
+    let mut rejected = T::ZERO;
     for col in 0..n {
         let mut best = rank;
         let mut mag = T::ZERO;
         for r in rank..n {
-            if work[r * n + col].abs() > mag {
-                mag = work[r * n + col].abs();
+            let m = cell(work, r * n + col)?.abs();
+            if m > mag {
+                mag = m;
                 best = r;
             }
         }
-        if rank == n || mag <= tol {
-            if mag > largest_rejected {
-                largest_rejected = mag;
+        if mag <= tol {
+            if mag > rejected {
+                rejected = mag;
             }
             continue;
         }
         for j in 0..n {
             work.swap(best * n + j, rank * n + j);
         }
-        let p = work[rank * n + col];
+        let p = cell(work, rank * n + col)?;
         for j in 0..n {
-            work[rank * n + j] = work[rank * n + j] / p;
+            put(work, rank * n + j, cell(work, rank * n + j)? / p)?;
         }
-        for i in 0..n {
-            if i != rank {
-                let a = work[i * n + col];
-                for j in 0..n {
-                    work[i * n + j] = work[i * n + j] - a * work[rank * n + j];
-                }
+        for i in (0..n).filter(|&i| i != rank) {
+            let a = cell(work, i * n + col)?;
+            for j in 0..n {
+                let x = cell(work, i * n + j)? - a * cell(work, rank * n + j)?;
+                put(work, i * n + j, x)?;
             }
         }
         if mag < smallest {
             smallest = mag;
         }
-        pivots[rank] = col;
+        put(pivots, rank, col)?;
         rank += 1;
     }
-    (rank, smallest, largest_rejected)
+    Ok((rank, smallest, rejected))
 }
 
 fn float_fill<T: Float>(
@@ -315,15 +319,16 @@ fn float_fill<T: Float>(
     v: &[T],
     work: &mut [T],
 ) -> Result<usize, Error> {
-    if v.len() != sig.dim() || !v.iter().all(|x| x.is_finite()) {
-        return Err(invalid("v", "dim finite coefficients are needed"));
-    }
     check_element(sig, "v", v)?;
     let n = sig.dim();
-    if work.len() < n * n {
-        return Err(invalid("work", "must hold dim * dim entries"));
+    check_work(n, work)?;
+    for k in 0..n {
+        for j in 0..n {
+            let x = cell(v, k ^ j)? * T::from_sign(entry_sign(sig, side, k, j));
+            put(work, k * n + j, x)?;
+        }
     }
-    fill(sig, side, v, work)
+    Ok(n)
 }
 
 /// Three-way float test: `Yes` when the elimination finds a pivot column that is exactly zero
@@ -363,17 +368,14 @@ pub fn is_zero_divisor_float_in<T: Float>(
     }
     let tol = float_tol(work, n);
     let mut pivots = [0_usize; 64];
-    let (rank, smallest, rejected) = eliminate_float(work, n, &mut pivots);
+    let (rank, smallest, rejected) = eliminate_float(work, n, &mut pivots)?;
     let clear = T::from_f64(1024.0);
-    if rank == n {
-        return Ok(if smallest > tol * clear {
+    Ok(if rank == n {
+        if smallest > tol * clear {
             ZeroDivisorTest::No
         } else {
             ZeroDivisorTest::Unknown
-        });
-    }
-    Ok(if rejected == T::ZERO && smallest > tol * clear {
-        ZeroDivisorTest::Yes
+        }
     } else if rejected * clear < smallest {
         ZeroDivisorTest::Yes
     } else {
@@ -414,40 +416,51 @@ pub fn annihilator_float_in<T: Float>(
 ) -> Result<usize, Error> {
     let n = float_fill(sig, side, v, work)?;
     let mut pivots = [0_usize; 64];
-    let (rank, _, _) = eliminate_float(work, n, &mut pivots);
+    let (rank, _, _) = eliminate_float(work, n, &mut pivots)?;
     let mut is_pivot = [false; 64];
     for &c in pivots.iter().take(rank) {
-        is_pivot[c] = true;
+        put(&mut is_pivot, c, true)?;
     }
     let mut count = 0;
-    for f in (0..n).filter(|&f| !is_pivot[f]) {
+    for f in 0..n {
+        if cell(&is_pivot, f)? {
+            continue;
+        }
         if let Some(slot) = out.get_mut(count * n..(count + 1) * n) {
             slot.fill(T::ZERO);
-            slot[f] = T::ONE;
+            put(slot, f, T::ONE)?;
             for (r, &c) in pivots.iter().take(rank).enumerate() {
-                slot[c] = -work[r * n + f];
+                put(slot, c, -cell(work, r * n + f)?)?;
             }
         }
         count += 1;
     }
-    let kept = count.min(out.len() / n);
-    for a in 0..kept {
+    for a in 0..count.min(out.len() / n) {
         for _ in 0..2 {
             for b in 0..a {
-                let dot = (0..n).fold(T::ZERO, |s, i| s + out[a * n + i] * out[b * n + i]);
+                let mut dot = T::ZERO;
                 for i in 0..n {
-                    out[a * n + i] = out[a * n + i] - dot * out[b * n + i];
+                    dot = dot + cell(out, a * n + i)? * cell(out, b * n + i)?;
+                }
+                for i in 0..n {
+                    put(
+                        out,
+                        a * n + i,
+                        cell(out, a * n + i)? - dot * cell(out, b * n + i)?,
+                    )?;
                 }
             }
         }
-        let norm = (0..n)
-            .fold(T::ZERO, |s, i| s + out[a * n + i] * out[a * n + i])
-            .sqrt();
+        let mut sum = T::ZERO;
+        for i in 0..n {
+            sum = sum + cell(out, a * n + i)? * cell(out, a * n + i)?;
+        }
+        let norm = sum.sqrt();
         if norm == T::ZERO {
             return Err(no_value("the annihilator basis is degenerate"));
         }
         for i in 0..n {
-            out[a * n + i] = out[a * n + i] / norm;
+            put(out, a * n + i, cell(out, a * n + i)? / norm)?;
         }
     }
     Ok(count)
@@ -471,18 +484,20 @@ fn vanishes(sig: &Signature, i: usize, j: usize, s: i8, k: usize, l: usize, t: i
     })
 }
 
-/// Marks the two-term elements `e_i + s e_j` (`s = 1` slot 0, `s = -1` slot 1) that are a left
-/// factor of a zero product with another two-term element. Index `i * 64 + j`.
-fn mark(sig: &Signature, flags: &mut [[bool; 2]; 4096]) {
+/// Marks the two-term elements `e_i + s e_j` (bit 0 for `s = 1`, bit 1 for `s = -1`) that are a
+/// left factor of a zero product with another two-term element. Index `i * 64 + j`.
+fn mark(sig: &Signature, flags: &mut [u8; 4096]) {
     let n = sig.dim();
     for i in 0..n {
         for j in i + 1..n {
-            for (slot, s) in [1_i8, -1].into_iter().enumerate() {
+            for (bit, s) in [1_i8, -1].into_iter().enumerate() {
                 'search: for k in 0..n {
                     for l in k + 1..n {
                         for t in [1_i8, -1] {
                             if (k, l, t) != (i, j, s) && vanishes(sig, i, j, s, k, l, t) {
-                                flags[i * 64 + j][slot] = true;
+                                if let Some(f) = flags.get_mut(i * 64 + j) {
+                                    *f |= 1 << bit;
+                                }
                                 break 'search;
                             }
                         }
@@ -513,13 +528,10 @@ fn mark(sig: &Signature, flags: &mut [[bool; 2]; 4096]) {
 /// [`two_term_zero_divisor_planes`].
 pub fn two_term_zero_divisor_count(levels: usize) -> Result<(usize, usize), Error> {
     let sig = Signature::standard(levels)?;
-    let mut flags = [[false; 2]; 4096];
+    let mut flags = [0_u8; 4096];
     mark(&sig, &mut flags);
-    let elements = flags
-        .iter()
-        .map(|f| usize::from(f[0]) + usize::from(f[1]))
-        .sum();
-    let planes = flags.iter().filter(|f| f[0] || f[1]).count();
+    let elements = flags.iter().map(|f| f.count_ones() as usize).sum();
+    let planes = flags.iter().filter(|&&f| f != 0).count();
     Ok((elements, planes))
 }
 
@@ -540,19 +552,17 @@ pub fn two_term_zero_divisor_count(levels: usize) -> Result<(usize, usize), Erro
 /// [`two_term_zero_divisor_count`].
 pub fn two_term_zero_divisor_planes(levels: usize, out: &mut [[u8; 2]]) -> Result<usize, Error> {
     let sig = Signature::standard(levels)?;
-    let mut flags = [[false; 2]; 4096];
+    let mut flags = [0_u8; 4096];
     mark(&sig, &mut flags);
     let mut count = 0;
-    for (idx, f) in flags.iter().enumerate() {
-        if f[0] || f[1] {
-            if let Some(slot) = out.get_mut(count) {
-                *slot = [
-                    u8::try_from(idx / 64).unwrap_or(0),
-                    u8::try_from(idx % 64).unwrap_or(0),
-                ];
-            }
-            count += 1;
+    for (idx, _) in flags.iter().enumerate().filter(|(_, f)| **f != 0) {
+        if let Some(slot) = out.get_mut(count) {
+            *slot = [
+                u8::try_from(idx / 64).unwrap_or(0),
+                u8::try_from(idx % 64).unwrap_or(0),
+            ];
         }
+        count += 1;
     }
     Ok(count)
 }
