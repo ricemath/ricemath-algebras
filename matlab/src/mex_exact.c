@@ -777,6 +777,374 @@ static int32_t h_octonion_div_rem_left(const mxArray *const args[], mxArray *res
     return code;
 }
 
+/* Zero divisors to dimension 64 and octonion symmetries. Signatures are gamma lists as above;
+ * a side is 0 (left) or 1 (right); an 8 by 8 matrix is a MATLAB matrix; a list of matrices is an
+ * 8 by 8 by K array. */
+#define RM_ZD_MAX_DIM 64U
+
+static int32_t side_in(const mxArray *arr)
+{
+    const double value = real_scalar(arr);
+    if (value != 0.0 && value != 1.0) {
+        fail("invalid_input", "a side is 0 (left) or 1 (right)");
+    }
+    return (int32_t)value;
+}
+
+static mxArray *matrices_out(const double *rows, size_t count, int ok)
+{
+    const mwSize dims[3] = {8, 8, (mwSize)(ok ? count : 0U)};
+    mxArray *res = mxCreateNumericArray(3, dims, mxDOUBLE_CLASS, mxREAL);
+    double *out = mxGetPr(res);
+    for (size_t k = 0; ok && k < count; ++k) {
+        for (size_t i = 0; i < 8U; ++i) {
+            for (size_t j = 0; j < 8U; ++j) {
+                out[(k * 64U) + (j * 8U) + i] = rows[(k * 64U) + (i * 8U) + j];
+            }
+        }
+    }
+    return res;
+}
+
+static double *int_matrix_rows(const mxArray *arr)
+{
+    double *rows = matrix_rows(arr, 8U);
+    for (size_t k = 0; k < 64U; ++k) {
+        rows[k] = (double)whole_i64(rows[k]);
+    }
+    return rows;
+}
+
+static int64_t *to_ints(const double *values, size_t n)
+{
+    int64_t *res = mxCalloc(n, sizeof(int64_t));
+    for (size_t k = 0; k < n; ++k) {
+        res[k] = (int64_t)values[k];
+    }
+    return res;
+}
+
+static double *from_ints(const int64_t *values, size_t n)
+{
+    double *res = mxCalloc(n, sizeof(double));
+    for (size_t k = 0; k < n; ++k) {
+        res[k] = narrow(values[k]);
+    }
+    return res;
+}
+
+static int32_t h_zero_divisor_work_len(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    size_t out = 0U;
+    const int32_t code = rm_algebras_zero_divisor_work_len((size_t)count_in(args[0]), &out, detail);
+    res[0] = mxCreateDoubleScalar((double)out);
+    return code;
+}
+
+static int32_t h_is_zero_divisor_in(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const size_t work_len = dim * dim;
+    int32_t flag = 0;
+    const int32_t code = rm_algebras_is_zero_divisor_in(sig, sig_len, side_in(args[1]), ints_in(args[2], dim), dim,
+                                                        mxCalloc(work_len, sizeof(int64_t)), work_len, &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t h_is_zero_divisor_float_in(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const size_t work_len = dim * dim;
+    int32_t flag = 0;
+    const int32_t code = rm_algebras_is_zero_divisor_float_in(sig, sig_len, side_in(args[1]), vector_of(args[2], dim),
+                                                              dim, mxCalloc(work_len, sizeof(double)), work_len,
+                                                              &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t h_annihilator_in(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const size_t work_len = dim * dim;
+    int64_t *out = mxCalloc(work_len, sizeof(int64_t));
+    size_t count = 0U;
+    const int32_t code = rm_algebras_annihilator_in(sig, sig_len, side_in(args[1]), ints_in(args[2], dim), dim,
+                                                    mxCalloc(work_len, sizeof(int64_t)), work_len, out, work_len,
+                                                    &count, detail);
+    res[0] = ints_out(out, code == 0 ? dim : 0U, code == 0 ? count : 0U);
+    return code;
+}
+
+static int32_t h_annihilator_float_in(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const size_t work_len = dim * dim;
+    double *out = mxCalloc(work_len, sizeof(double));
+    size_t count = 0U;
+    const int32_t code = rm_algebras_annihilator_float_in(sig, sig_len, side_in(args[1]), vector_of(args[2], dim), dim,
+                                                          mxCalloc(work_len, sizeof(double)), work_len, out, work_len,
+                                                          &count, detail);
+    mxArray *mat = mxCreateDoubleMatrix((mwSize)(code == 0 ? dim : 0U), (mwSize)(code == 0 ? count : 0U), mxREAL);
+    if (code == 0 && count > 0U) {
+        (void)memcpy(mxGetPr(mat), out, dim * count * sizeof(double));
+    }
+    res[0] = mat;
+    return code;
+}
+
+static int32_t h_two_term_zero_divisor_count(const mxArray *const args[], mxArray *res[],
+                                             RmAlgebrasErrorDetail *detail)
+{
+    size_t elements = 0U;
+    size_t planes = 0U;
+    const int32_t code = rm_algebras_two_term_zero_divisor_count((size_t)count_in(args[0]), &elements, &planes, detail);
+    res[0] = mxCreateDoubleMatrix(code == 0 ? 2 : 0, 1, mxREAL);
+    if (code == 0) {
+        mxGetPr(res[0])[0] = (double)elements;
+        mxGetPr(res[0])[1] = (double)planes;
+    }
+    return code;
+}
+
+static int32_t h_two_term_zero_divisor_planes(const mxArray *const args[], mxArray *res[],
+                                              RmAlgebrasErrorDetail *detail)
+{
+    const size_t levels = (size_t)count_in(args[0]);
+    size_t elements = 0U;
+    size_t planes = 0U;
+    int32_t code = rm_algebras_two_term_zero_divisor_count(levels, &elements, &planes, detail);
+    uint8_t *out = mxCalloc((2U * planes) + 2U, 1U);
+    size_t total = 0U;
+    if (code == 0) {
+        code = rm_algebras_two_term_zero_divisor_planes(levels, out, planes, &total, detail);
+    }
+    res[0] = mxCreateDoubleMatrix(code == 0 ? 2 : 0, (mwSize)(code == 0 ? planes : 0U), mxREAL);
+    for (size_t k = 0; code == 0 && k < 2U * planes; ++k) {
+        mxGetPr(res[0])[k] = (double)out[k];
+    }
+    return code;
+}
+
+static int32_t h_annihilator_angles(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    double out[4] = {0.0};
+    const int32_t code = rm_algebras_annihilator_angles(vector_of(args[0], 16U), 16U, vector_of(args[1], 16U), 16U,
+                                                        out, 4U, detail);
+    res[0] = column_out(out, code == 0 ? 4U : 0U);
+    return code;
+}
+
+static int32_t h_zero_divisor_from_octonions(const mxArray *const args[], mxArray *res[],
+                                             RmAlgebrasErrorDetail *detail)
+{
+    double out[16] = {0.0};
+    const int32_t code = rm_algebras_zero_divisor_from_octonions(vector_of(args[0], 7U), 7U, vector_of(args[1], 7U),
+                                                                 7U, out, 16U, detail);
+    res[0] = column_out(out, code == 0 ? 16U : 0U);
+    return code;
+}
+
+typedef int32_t (*RmMat2)(const double *a, const double *b, double *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmMat2I)(const int64_t *a, const int64_t *b, int64_t *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmFlagM)(const double *m, int32_t *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmFlagMI)(const int64_t *m, int32_t *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmScalarM)(const double *m, double *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmMatOf)(const double *u, double *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmMatOfI)(const int64_t *u, int64_t *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmTri)(const double *u, const double *x, const double *y, int32_t *out, RmAlgebrasErrorDetail *detail);
+typedef int32_t (*RmTriI)(const int64_t *u, const int64_t *x, const int64_t *y, int32_t *out,
+                          RmAlgebrasErrorDetail *detail);
+
+static int32_t sym_matrix2(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmMat2 func)
+{
+    double out[64] = {0.0};
+    const int32_t code = func(vector_of(args[0], 8U), vector_of(args[1], 8U), out, detail);
+    res[0] = code == 0 ? matrix_out(out, 8U) : column_out(out, 0U);
+    return code;
+}
+
+static int32_t sym_matrix2_i(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmMat2I func)
+{
+    int64_t out[64] = {0};
+    const int32_t code = func(ints_in(args[0], 8U), ints_in(args[1], 8U), out, detail);
+    res[0] = code == 0 ? matrix_out(from_ints(out, 64U), 8U) : column_out(NULL, 0U);
+    return code;
+}
+
+static int32_t sym_flag(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmFlagM func)
+{
+    int32_t flag = 0;
+    const int32_t code = func(matrix_rows(args[0], 8U), &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t sym_flag_i(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmFlagMI func)
+{
+    int32_t flag = 0;
+    const int32_t code = func(to_ints(int_matrix_rows(args[0]), 64U), &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t sym_scalar(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmScalarM func)
+{
+    double out = 0.0;
+    const int32_t code = func(matrix_rows(args[0], 8U), &out, detail);
+    res[0] = mxCreateDoubleScalar(out);
+    return code;
+}
+
+static int32_t sym_list(mxArray *res[], const double *rows, size_t count, int32_t code)
+{
+    res[0] = matrices_out(rows, count, code == 0);
+    return code;
+}
+
+static int32_t sym_triple(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmMatOf func,
+                          size_t count)
+{
+    double out[192] = {0.0};
+    const int32_t code = func(vector_of(args[0], 24U), out, detail);
+    return sym_list(res, out, count, code);
+}
+
+static int32_t sym_triple_i(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail,
+                            RmMatOfI func, size_t count)
+{
+    int64_t out[192] = {0};
+    const int32_t code = func(ints_in(args[0], 24U), out, detail);
+    return sym_list(res, from_ints(out, 192U), count, code);
+}
+
+static int32_t sym_tri(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmTri func)
+{
+    int32_t flag = 0;
+    const int32_t code = func(vector_of(args[0], 8U), vector_of(args[1], 8U), vector_of(args[2], 8U), &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t sym_tri_i(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, RmTriI func)
+{
+    int32_t flag = 0;
+    const int32_t code = func(ints_in(args[0], 8U), ints_in(args[1], 8U), ints_in(args[2], 8U), &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t h_derivation_matrix(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_matrix2(a, r, d, rm_algebras_derivation_matrix);
+}
+
+static int32_t h_derivation_matrix_i64(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_matrix2_i(a, r, d, rm_algebras_derivation_matrix_i64);
+}
+
+static int32_t h_is_derivation(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_flag(a, r, d, rm_algebras_is_derivation);
+}
+
+static int32_t h_is_derivation_i64(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_flag_i(a, r, d, rm_algebras_is_derivation_i64);
+}
+
+static int32_t h_is_automorphism(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_flag(a, r, d, rm_algebras_is_automorphism);
+}
+
+static int32_t h_is_automorphism_i64(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_flag_i(a, r, d, rm_algebras_is_automorphism_i64);
+}
+
+static int32_t h_derivation_defect(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_scalar(a, r, d, rm_algebras_derivation_defect);
+}
+
+static int32_t h_automorphism_defect(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_scalar(a, r, d, rm_algebras_automorphism_defect);
+}
+
+static int32_t h_derivation_basis(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    (void)a;
+    double out[896] = {0.0};
+    const int32_t code = rm_algebras_derivation_basis(out, d);
+    return sym_list(r, out, 14U, code);
+}
+
+static int32_t h_derivation_basis_i64(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    (void)a;
+    int64_t out[896] = {0};
+    const int32_t code = rm_algebras_derivation_basis_i64(out, d);
+    return sym_list(r, from_ints(out, 896U), 14U, code);
+}
+
+static int32_t h_automorphism_from_triple(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_triple(a, r, d, rm_algebras_automorphism_from_triple, 1U);
+}
+
+static int32_t h_automorphism_from_triple_i64(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_triple_i(a, r, d, rm_algebras_automorphism_from_triple_i64, 1U);
+}
+
+static int32_t h_automorphism_from_triple_float(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    double out[64] = {0.0};
+    const int32_t code = rm_algebras_automorphism_from_triple_float(vector_of(a[0], 24U), real_scalar(a[1]), out, d);
+    r[0] = code == 0 ? matrix_out(out, 8U) : column_out(out, 0U);
+    return code;
+}
+
+static int32_t h_triality_matrices(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    double out[192] = {0.0};
+    const int32_t code = rm_algebras_triality_matrices(vector_of(a[0], 8U), out, d);
+    return sym_list(r, out, 3U, code);
+}
+
+static int32_t h_triality_matrices_i64(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    int64_t out[192] = {0};
+    const int32_t code = rm_algebras_triality_matrices_i64(ints_in(a[0], 8U), out, d);
+    return sym_list(r, from_ints(out, 192U), 3U, code);
+}
+
+static int32_t h_triality_identity_holds(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_tri(a, r, d, rm_algebras_triality_identity_holds);
+}
+
+static int32_t h_triality_identity_holds_i64(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return sym_tri_i(a, r, d, rm_algebras_triality_identity_holds_i64);
+}
+
+static int32_t h_exp_derivation(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    double out[64] = {0.0};
+    double defect = 0.0;
+    const int32_t code = rm_algebras_exp_derivation(matrix_rows(a[0], 8U), out, &defect, d);
+    r[0] = code == 0 ? matrix_out(out, 8U) : column_out(out, 0U);
+    r[1] = mxCreateDoubleScalar(defect);
+    return code;
+}
+
 static const RmExactEntry exact_table[] = {
     {"ratio_new", 2U, 1, h_ratio_new},
     {"ratio_inverse", 2U, 1, h_ratio_inverse},
@@ -821,6 +1189,33 @@ static const RmExactEntry exact_table[] = {
     {"hurwitz_div_rem_left", 2U, 1, h_hurwitz_div_rem_left},
     {"octonion_div_rem_right", 3U, 1, h_octonion_div_rem_right},
     {"octonion_div_rem_left", 3U, 1, h_octonion_div_rem_left},
+    {"zero_divisor_work_len", 1U, 1, h_zero_divisor_work_len},
+    {"is_zero_divisor_in", 3U, 1, h_is_zero_divisor_in},
+    {"is_zero_divisor_float_in", 3U, 1, h_is_zero_divisor_float_in},
+    {"annihilator_in", 3U, 1, h_annihilator_in},
+    {"annihilator_float_in", 3U, 1, h_annihilator_float_in},
+    {"two_term_zero_divisor_count", 1U, 1, h_two_term_zero_divisor_count},
+    {"two_term_zero_divisor_planes", 1U, 1, h_two_term_zero_divisor_planes},
+    {"annihilator_angles", 2U, 1, h_annihilator_angles},
+    {"zero_divisor_from_octonions", 2U, 1, h_zero_divisor_from_octonions},
+    {"derivation_matrix", 2U, 1, h_derivation_matrix},
+    {"is_derivation", 1U, 1, h_is_derivation},
+    {"is_automorphism", 1U, 1, h_is_automorphism},
+    {"derivation_basis", 0U, 1, h_derivation_basis},
+    {"automorphism_from_triple", 1U, 1, h_automorphism_from_triple},
+    {"triality_matrices", 1U, 1, h_triality_matrices},
+    {"triality_identity_holds", 3U, 1, h_triality_identity_holds},
+    {"derivation_matrix_i64", 2U, 1, h_derivation_matrix_i64},
+    {"is_derivation_i64", 1U, 1, h_is_derivation_i64},
+    {"is_automorphism_i64", 1U, 1, h_is_automorphism_i64},
+    {"derivation_basis_i64", 0U, 1, h_derivation_basis_i64},
+    {"automorphism_from_triple_i64", 1U, 1, h_automorphism_from_triple_i64},
+    {"triality_matrices_i64", 1U, 1, h_triality_matrices_i64},
+    {"triality_identity_holds_i64", 3U, 1, h_triality_identity_holds_i64},
+    {"derivation_defect", 1U, 1, h_derivation_defect},
+    {"automorphism_defect", 1U, 1, h_automorphism_defect},
+    {"automorphism_from_triple_float", 2U, 1, h_automorphism_from_triple_float},
+    {"exp_derivation", 1U, 2, h_exp_derivation},
 };
 
 #define RM_EXACT_LEN (sizeof exact_table / sizeof exact_table[0])
