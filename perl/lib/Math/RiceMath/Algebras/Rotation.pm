@@ -4,8 +4,9 @@ use strict;
 use warnings;
 use Exporter                        qw(import);
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
-our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(rotate rotation_to_matrix from_axis_angle from_rotation_vector angle_between slerp);
+our $VERSION = 'v0.1.2';
+our @EXPORT_OK
+    = qw(rotate rotation_to_matrix from_axis_angle from_rotation_vector angle_between slerp);
 
 my $INF = 9**9**9;
 
@@ -104,7 +105,7 @@ sub from_rotation_vector {
 
 # Relative rotation conj(a) * b of two unit quaternions (w x y z).
 sub _relative {
-    my ( $a, $b ) = @_;
+    my ( $a, $b )             = @_;
     my ( $aw, $ax, $ay, $az ) = @{$a};
     my ( $bw, $bx, $by, $bz ) = @{$b};
     ( $ax, $ay, $az ) = ( -$ax, -$ay, -$az );

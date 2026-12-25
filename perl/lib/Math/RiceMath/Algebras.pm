@@ -27,7 +27,8 @@ use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_to_matrix
     split_quaternion_from_matrix split_quaternion_kind);
 use Math::RiceMath::Algebras::Exact qw(surd ratio mul_exact conj_exact norm_exact inverse_exact
     div_right_exact div_left_exact associator_exact);
-use Math::RiceMath::Algebras::Big      qw(big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient);
+use Math::RiceMath::Algebras::Big
+    qw(big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient);
 use Math::RiceMath::Algebras::Sedenion qw(zero_divisor_quartic left_determinant is_zero_divisor
     is_zero_divisor_float annihilator annihilator_float zero_divisor_planes);
 use Math::RiceMath::Algebras::Uncertainty
