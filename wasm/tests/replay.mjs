@@ -145,10 +145,9 @@ if (fresh.size !== FRESH_FUNCTIONS) {
 const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 const coreVersion = /^version = "([^"]+)"/m.exec(cargo)?.[1];
 if (m.version !== coreVersion) fail(`wasm version ${m.version}, core ${coreVersion}`);
-const header = readFileSync(
-  new URL('../../capi/include/ricemath_algebras.h', import.meta.url),
-  'utf8',
-);
+const header = ['ricemath_algebras.h', 'ricemath_algebras_octonion.h']
+  .map((f) => readFileSync(new URL('../../capi/include/' + f, import.meta.url), 'utf8'))
+  .join('\n');
 for (const n of m.functionNames) {
   if (!header.includes(`${n}(`)) fail(`wasm function ${n} is not declared in the C header`);
 }
