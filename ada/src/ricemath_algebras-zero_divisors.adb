@@ -16,28 +16,26 @@ is
 
    subtype Int is Long_Long_Integer;
 
-   S_V       : aliased constant String := "v";
-   S_Work    : aliased constant String := "work";
-   S_Out     : aliased constant String := "out";
-   S_A       : aliased constant String := "a";
-   S_Levels  : aliased constant String := "levels";
-   S_Len     : aliased constant String :=
+   S_V      : aliased constant String := "v";
+   S_Work   : aliased constant String := "work";
+   S_Out    : aliased constant String := "out";
+   S_A      : aliased constant String := "a";
+   S_Levels : aliased constant String := "levels";
+   S_Len    : aliased constant String :=
      "the length must be the dimension of the signature";
-   S_Work_Y  : aliased constant String := "must hold dim * dim entries";
-   S_Fin     : aliased constant String := "a coefficient is NaN or infinite";
-   S_Lev_Y   : aliased constant String := "must be from 0 to 6";
-   S_4       : aliased constant String := "4 entries are needed";
-   S_Not_ZD  : aliased constant String := "the input is not a zero divisor";
-   S_16      : aliased constant String := "16 entries are needed";
-   S_Ortho   : aliased constant String := "a and b must be orthonormal";
-   S_7       : aliased constant String :=
+   S_Work_Y : aliased constant String := "must hold dim * dim entries";
+   S_Fin    : aliased constant String := "a coefficient is NaN or infinite";
+   S_Lev_Y  : aliased constant String := "must be from 0 to 6";
+   S_4      : aliased constant String := "4 entries are needed";
+   S_Not_ZD : aliased constant String := "the input is not a zero divisor";
+   S_16     : aliased constant String := "16 entries are needed";
+   S_Ortho  : aliased constant String := "a and b must be orthonormal";
+   S_7      : aliased constant String :=
      "7 + 7 coefficients and 16 output entries are needed";
-   S_Undec   : aliased constant String :=
+   S_Undec  : aliased constant String :=
      "the test cannot decide that the input is a zero divisor";
-   S_Degen   : aliased constant String :=
-     "the annihilator basis is degenerate";
-   S_Conv    : aliased constant String :=
-     "the Jacobi sweeps did not converge";
+   S_Degen  : aliased constant String := "the annihilator basis is degenerate";
+   S_Conv   : aliased constant String := "the Jacobi sweeps did not converge";
 
    function Bad (Name, Why : not null access constant String) return Error
    is (Invalid (Text (Name), Text (Why)));
@@ -88,12 +86,12 @@ is
       Rank   : out Natural;
       Last   : out Int)
    is
-      B    : constant Natural := Work'First;
-      Prev : Int := 1;
-      P    : Natural;
+      B     : constant Natural := Work'First;
+      Prev  : Int := 1;
+      P     : Natural;
       Found : Boolean;
-      Piv  : Int;
-      A    : Int;
+      Piv   : Int;
+      A     : Int;
    begin
       Pivots := [others => 0];
       Rank := 0;
@@ -124,7 +122,8 @@ is
                   A := Work (B + I * N + Col);
                   for J in 0 .. N - 1 loop
                      Work (B + I * N + J) :=
-                       (Piv * Work (B + I * N + J)
+                       (Piv
+                        * Work (B + I * N + J)
                         - A * Work (B + Rank * N + J))
                        / Prev;
                   end loop;
@@ -139,15 +138,9 @@ is
    end Eliminate;
 
    procedure Fill_Int
-     (Sg   : Signature;
-      S    : Side;
-      V    : Int_Array;
-      Work : in out Int_Array);
+     (Sg : Signature; S : Side; V : Int_Array; Work : in out Int_Array);
    procedure Fill_Int
-     (Sg   : Signature;
-      S    : Side;
-      V    : Int_Array;
-      Work : in out Int_Array)
+     (Sg : Signature; S : Side; V : Int_Array; Work : in out Int_Array)
    is
       N : constant Natural := Dim (Sg);
    begin
@@ -446,7 +439,7 @@ is
          end loop;
          Sum := 0.0;
          for I in 0 .. N - 1 loop
-            Sum := Sum + Out_V (O + A * N + I) ** 2;
+            Sum := Sum + Out_V (O + A * N + I)**2;
          end loop;
          Norm := Sqrt (Sum);
          if Norm = 0.0 then
@@ -474,17 +467,11 @@ is
    type Flags is array (0 .. 4095) of Interfaces.Unsigned_8;
 
    function Vanishes
-     (Sg   : Signature;
-      I, J : Natural;
-      S    : Integer;
-      K, L : Natural;
-      T    : Integer) return Boolean;
+     (Sg : Signature; I, J : Natural; S : Integer; K, L : Natural; T : Integer)
+      return Boolean;
    function Vanishes
-     (Sg   : Signature;
-      I, J : Natural;
-      S    : Integer;
-      K, L : Natural;
-      T    : Integer) return Boolean
+     (Sg : Signature; I, J : Natural; S : Integer; K, L : Natural; T : Integer)
+      return Boolean
    is
       Idx  : constant array (1 .. 4) of Natural :=
         [Xr (I, K), Xr (I, L), Xr (J, K), Xr (J, L)];
@@ -511,9 +498,9 @@ is
 
    procedure Mark (Sg : Signature; F : out Flags);
    procedure Mark (Sg : Signature; F : out Flags) is
-      N : constant Natural := Dim (Sg);
-      S : Integer;
-      T : Integer;
+      N    : constant Natural := Dim (Sg);
+      S    : Integer;
+      T    : Integer;
       Done : Boolean;
    begin
       F := [others => 0];
@@ -533,7 +520,7 @@ is
                            F (I * 64 + J) :=
                              F (I * 64 + J)
                              or Interfaces.Shift_Left
-                                 (Interfaces.Unsigned_8'(1), Bit);
+                                  (Interfaces.Unsigned_8'(1), Bit);
                            Done := True;
                         end if;
                      end loop;
@@ -563,7 +550,9 @@ is
       for X of F loop
          if X /= 0 then
             Planes := Planes + 1;
-            Elements := Elements + (if (X and 1) /= 0 then 1 else 0)
+            Elements :=
+              Elements
+              + (if (X and 1) /= 0 then 1 else 0)
               + (if (X and 2) /= 0 then 1 else 0);
          end if;
       end loop;
@@ -601,9 +590,11 @@ is
 
    procedure Jacobi (Cols : in out Columns; Ok : out Boolean);
    procedure Jacobi (Cols : in out Columns; Ok : out Boolean) is
-      Tiny    : constant Long_Float := Long_Float'Epsilon;
-      Floor   : constant Long_Float := Tiny * Tiny;
-      Rotated : Boolean;
+      Tiny                                            : constant Long_Float :=
+        Long_Float'Epsilon;
+      Floor                                           : constant Long_Float :=
+        Tiny * Tiny;
+      Rotated                                         : Boolean;
       Alpha, Beta, Gamma_V, Zeta, Sg, T, Cs, Sn, X, Y : Long_Float;
    begin
       Ok := False;
@@ -648,23 +639,21 @@ is
    end Jacobi;
 
    procedure Annihilator_Angles
-     (V, U  : Float_Array;
-      Out_A : in out Float_Array;
-      Err   : out Error)
+     (V, U : Float_Array; Out_A : in out Float_Array; Err : out Error)
    is
-      Sed    : constant Signature := Signatures.Sedenion;
+      Sed   : constant Signature := Signatures.Sedenion;
       type Basis is array (0 .. 3, 0 .. 15) of Long_Float;
-      A, B   : Basis;
-      Cols   : Columns := [others => [others => 0.0]];
-      Found  : array (0 .. Angles - 1) of Long_Float;
-      Ok     : Boolean;
+      A, B  : Basis;
+      Cols  : Columns := [others => [others => 0.0]];
+      Found : array (0 .. Angles - 1) of Long_Float;
+      Ok    : Boolean;
 
       procedure Get (X : Float_Array; Dest : out Basis; E : out Error);
       procedure Get (X : Float_Array; Dest : out Basis; E : out Error) is
-         Work   : Float_Array (0 .. 255);
-         Slots  : Float_Array (0 .. 255);
-         Test   : Test_Result;
-         N      : Natural;
+         Work  : Float_Array (0 .. 255);
+         Slots : Float_Array (0 .. 255);
+         Test  : Test_Result;
+         N     : Natural;
       begin
          Dest := [others => [others => 0.0]];
          Is_Zero_Divisor_Float_In (Sed, Left, X, Work, Test, E);
@@ -742,8 +731,8 @@ is
          return;
       end if;
       for I in 0 .. Angles - 1 loop
-         Found (I) := Arctan (Norm (Cols (I), 4, Stack - 1),
-                              Norm (Cols (I), 0, 3));
+         Found (I) :=
+           Arctan (Norm (Cols (I), 4, Stack - 1), Norm (Cols (I), 0, 3));
       end loop;
       for I in 1 .. Angles - 1 loop
          declare
@@ -764,9 +753,7 @@ is
    end Annihilator_Angles;
 
    procedure Zero_Divisor_From_Octonions
-     (A, B  : Float_Array;
-      Out_V : in out Float_Array;
-      Err   : out Error)
+     (A, B : Float_Array; Out_V : in out Float_Array; Err : out Error)
    is
       Tol : constant Long_Float := Long_Float'Epsilon * 1024.0;
       function Dot (X, Y : Float_Array) return Long_Float;

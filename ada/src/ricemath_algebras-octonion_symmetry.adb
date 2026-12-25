@@ -21,8 +21,7 @@ is
    S_Triple  : aliased constant String :=
      "not a basic triple of unit imaginary octonions";
    S_Tol_Why : aliased constant String := "must be finite and not negative";
-   S_Zero    : aliased constant String :=
-     "a word of the generators is zero";
+   S_Zero    : aliased constant String := "a word of the generators is zero";
 
    function Chk (X : Num) return Num;
    function Chk (X : Num) return Num is
@@ -33,9 +32,12 @@ is
       return X;
    end Chk;
 
-   function Add (A, B : Num) return Num is (Chk (A + B));
-   function Sub (A, B : Num) return Num is (Chk (A - B));
-   function Mul (A, B : Num) return Num is (Chk (A * B));
+   function Add (A, B : Num) return Num
+   is (Chk (A + B));
+   function Sub (A, B : Num) return Num
+   is (Chk (A - B));
+   function Mul (A, B : Num) return Num
+   is (Chk (A * B));
 
    function Unit (K : Natural) return Vector8;
    function Unit (K : Natural) return Vector8 is
@@ -200,8 +202,10 @@ is
       Result := False;
       Err := (Kind => No_Error);
       if not Valid_Matrix (M) then
-         Err := Invalid (Text'(S_M'Unrestricted_Access),
-                         Text'(S_Fin'Unrestricted_Access));
+         Err :=
+           Invalid
+             (Text'(S_M'Unrestricted_Access),
+              Text'(S_Fin'Unrestricted_Access));
          return;
       end if;
       for I in 0 .. 7 loop
@@ -234,8 +238,10 @@ is
       Result := Zero;
       Err := (Kind => No_Error);
       if not Valid_Matrix (M) then
-         Err := Invalid (Text'(S_M'Unrestricted_Access),
-                         Text'(S_Fin'Unrestricted_Access));
+         Err :=
+           Invalid
+             (Text'(S_M'Unrestricted_Access),
+              Text'(S_Fin'Unrestricted_Access));
          return;
       end if;
       for I in 0 .. 7 loop
@@ -257,8 +263,8 @@ is
          Err := Overflow;
    end Largest_Gap;
 
-   procedure Is_Derivation
-     (M : Matrix8; Result : out Boolean; Err : out Error) is
+   procedure Is_Derivation (M : Matrix8; Result : out Boolean; Err : out Error)
+   is
    begin
       All_Gaps (M, False, Result, Err);
    end Is_Derivation;
@@ -269,8 +275,8 @@ is
       All_Gaps (M, True, Result, Err);
    end Is_Automorphism;
 
-   procedure Derivation_Defect
-     (M : Matrix8; Result : out Num; Err : out Error) is
+   procedure Derivation_Defect (M : Matrix8; Result : out Num; Err : out Error)
+   is
    begin
       Largest_Gap (M, False, Result, Err);
    end Derivation_Defect;
@@ -283,8 +289,20 @@ is
 
    procedure Derivation_Basis (Result : out Basis14; Err : out Error) is
       Pairs : constant array (1 .. 14, 1 .. 2) of Natural :=
-        [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3],
-         [2, 4], [2, 5], [2, 6], [2, 7], [4, 5], [4, 6], [4, 7]];
+        [[1, 2],
+         [1, 3],
+         [1, 4],
+         [1, 5],
+         [1, 6],
+         [1, 7],
+         [2, 3],
+         [2, 4],
+         [2, 5],
+         [2, 6],
+         [2, 7],
+         [4, 5],
+         [4, 6],
+         [4, 7]];
    begin
       Err := (Kind => No_Error);
       Result := [others => [others => [others => Zero]]];
@@ -299,13 +317,26 @@ is
    function Word (K : Natural; G : Vector_Triple) return Vector8 is
    begin
       case K is
-         when 0 => return G (1);
-         when 1 => return G (2);
-         when 2 => return Omul (G (1), G (2));
-         when 3 => return G (3);
-         when 4 => return Omul (G (1), G (3));
-         when 5 => return Omul (G (2), G (3));
-         when others => return Omul (Omul (G (1), G (2)), G (3));
+         when 0      =>
+            return G (1);
+
+         when 1      =>
+            return G (2);
+
+         when 2      =>
+            return Omul (G (1), G (2));
+
+         when 3      =>
+            return G (3);
+
+         when 4      =>
+            return Omul (G (1), G (3));
+
+         when 5      =>
+            return Omul (G (2), G (3));
+
+         when others =>
+            return Omul (Omul (G (1), G (2)), G (3));
       end case;
    end Word;
 
@@ -357,17 +388,20 @@ is
    begin
       Err := (Kind => No_Error);
       Result := [others => [others => Zero]];
-      if not Strict and then not (Valid (Tol) and then not (Tol < Zero))
-      then
-         Err := Invalid (Text'(S_Tol'Unrestricted_Access),
-                         Text'(S_Tol_Why'Unrestricted_Access));
+      if not Strict and then not (Valid (Tol) and then not (Tol < Zero)) then
+         Err :=
+           Invalid
+             (Text'(S_Tol'Unrestricted_Access),
+              Text'(S_Tol_Why'Unrestricted_Access));
          return;
       end if;
       for K in 1 .. 3 loop
          for I in 0 .. 7 loop
             if not Valid (U (K) (I)) then
-               Err := Invalid (Text'(S_U'Unrestricted_Access),
-                               Text'(S_Fin'Unrestricted_Access));
+               Err :=
+                 Invalid
+                   (Text'(S_U'Unrestricted_Access),
+                    Text'(S_Fin'Unrestricted_Access));
                return;
             end if;
          end loop;
@@ -389,8 +423,10 @@ is
          end if;
       end loop;
       if Bad then
-         Err := Invalid (Text'(S_U'Unrestricted_Access),
-                         Text'(S_Triple'Unrestricted_Access));
+         Err :=
+           Invalid
+             (Text'(S_U'Unrestricted_Access),
+              Text'(S_Triple'Unrestricted_Access));
          return;
       end if;
       Result := Triple_Matrix (U);
@@ -412,10 +448,7 @@ is
    end Automorphism_From_Triple_Tol;
 
    procedure Exp_Derivation
-     (D      : Matrix8;
-      Result : out Matrix8;
-      Defect : out Num;
-      Err    : out Error)
+     (D : Matrix8; Result : out Matrix8; Defect : out Num; Err : out Error)
    is
       Half  : constant Num := One / Two;
       Norm  : Num := Zero;
@@ -429,8 +462,10 @@ is
       Defect := Zero;
       Err := (Kind => No_Error);
       if not Valid_Matrix (D) then
-         Err := Invalid (Text'(S_M'Unrestricted_Access),
-                         Text'(S_Fin'Unrestricted_Access));
+         Err :=
+           Invalid
+             (Text'(S_M'Unrestricted_Access),
+              Text'(S_Fin'Unrestricted_Access));
          return;
       end if;
       for I in 0 .. 7 loop

@@ -1,7 +1,7 @@
 with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Fixture;
-with Ricemath_Algebras.Errors;   use Ricemath_Algebras.Errors;
+with Ricemath_Algebras.Errors; use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Integral;
 with Ricemath_Algebras.Octonion_Symmetry_Float;
 with Ricemath_Algebras.Octonion_Symmetry_Int;
@@ -180,7 +180,8 @@ package body Symmetry_Tests is
                begin
                   SI.Automorphism_From_Triple
                     ([Vec (Parts (1)), Vec (Parts (2)), Vec (Parts (3))],
-                     M, E);
+                     M,
+                     E);
                   Put (if E.Kind = No_Error then Text (M) else Failure (E));
                end;
             elsif Fn = "automorphism_from_triple_float" then
@@ -268,13 +269,21 @@ package body Symmetry_Tests is
             else
                Put ("unknown function " & Fn);
             end if;
-            Assert (E.Kind = No_Error or else Fn = "automorphism_from_triple"
-                    or else Fn = "automorphism_from_triple_float",
-                    "case " & Row (1) & " unexpected error");
+            Assert
+              (E.Kind = No_Error
+               or else Fn = "automorphism_from_triple"
+               or else Fn = "automorphism_from_triple_float",
+               "case " & Row (1) & " unexpected error");
             Assert
               (Res (1 .. Last) = Row (4),
-               "case " & Row (1) & " " & Fn & ": got " & Res (1 .. Last)
-               & " want " & Row (4));
+               "case "
+               & Row (1)
+               & " "
+               & Fn
+               & ": got "
+               & Res (1 .. Last)
+               & " want "
+               & Row (4));
             for Name of Names loop
                if Name = Fn then
                   Got := True;
@@ -339,9 +348,9 @@ package body Symmetry_Tests is
    procedure Test_Any_Dim (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Any_Dim (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      E, P  : Natural;
-      Err   : Error;
-      Sig   : constant Sg.Signature := Sg.Sedenion;
+      E, P : Natural;
+      Err  : Error;
+      Sig  : constant Sg.Signature := Sg.Sedenion;
    begin
       --  Given standard algebras of 16, 32 and 64 elements, then the
       --  two-term counts are 84/42, 588/294 and 3036/1518.

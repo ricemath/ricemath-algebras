@@ -4,9 +4,9 @@ with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Fixture;
 with Interfaces;
-with Ricemath_Algebras.Errors;   use Ricemath_Algebras.Errors;
+with Ricemath_Algebras.Errors;              use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Exact;
-with Ricemath_Algebras.Integral; use Ricemath_Algebras.Integral;
+with Ricemath_Algebras.Integral;            use Ricemath_Algebras.Integral;
 
 package body Integral_Tests is
 
@@ -91,11 +91,11 @@ package body Integral_Tests is
      (Fn : String; Order : Integer; Args : Fixture.Field_Vectors.Vector)
       return String
    is
-      E : Error;
-      B : Boolean;
-      N : Int;
-      U : Interfaces.Unsigned_64;
-      H, H2, Q, R : Hurwitz;
+      E             : Error;
+      B             : Boolean;
+      N             : Int;
+      U             : Interfaces.Unsigned_64;
+      H, H2, Q, R   : Hurwitz;
       O, O2, QO, RO : Octonion;
 
       function Pair (X, Y : Int_Array) return String
@@ -119,8 +119,8 @@ package body Integral_Tests is
       elsif Fn = "hurwitz_norm" then
          H := Ints (Args (1));
          Hurwitz_Norm (H, N, E);
-         return Out_Of (Ada.Strings.Fixed.Trim (Int'Image (N),
-                        Ada.Strings.Left));
+         return
+           Out_Of (Ada.Strings.Fixed.Trim (Int'Image (N), Ada.Strings.Left));
       elsif Fn = "integral_octonion_mul" then
          O := Ints (Args (1));
          O2 := Ints (Args (2));
@@ -129,8 +129,8 @@ package body Integral_Tests is
       elsif Fn = "octonion_norm" then
          O := Ints (Args (1));
          Octonion_Norm (Order, O, N, E);
-         return Out_Of (Ada.Strings.Fixed.Trim (Int'Image (N),
-                        Ada.Strings.Left));
+         return
+           Out_Of (Ada.Strings.Fixed.Trim (Int'Image (N), Ada.Strings.Left));
       elsif Fn = "hurwitz_count" or else Fn = "octonion_count" then
          if Fn = "hurwitz_count" then
             Hurwitz_Count (Interfaces.Unsigned_64'Value (Args (1)), U, E);
@@ -138,7 +138,8 @@ package body Integral_Tests is
             Octonion_Count (Interfaces.Unsigned_64'Value (Args (1)), U, E);
          end if;
          return
-           Out_Of (Ada.Strings.Fixed.Trim
+           Out_Of
+             (Ada.Strings.Fixed.Trim
                 (Interfaces.Unsigned_64'Image (U), Ada.Strings.Left));
       elsif Fn = "hurwitz_unit" then
          Hurwitz_Unit (Integer'Value (Args (1)), Q, E);
@@ -234,14 +235,19 @@ package body Integral_Tests is
                Args.Append (Parts (I));
             end loop;
             declare
-               Rest : constant String :=
-                 Call (Row (2), Order, Args);
+               Rest : constant String := Call (Row (2), Order, Args);
             begin
                --  A pair result keeps its bar, so compare the whole text.
                Assert
                  (Rest = Row (4),
-                  "case " & Row (1) & " " & Row (2) & ": got " & Rest
-                  & " want " & Row (4));
+                  "case "
+                  & Row (1)
+                  & " "
+                  & Row (2)
+                  & ": got "
+                  & Rest
+                  & " want "
+                  & Row (4));
             end;
             for Name of Names loop
                if Name = Row (2) then
@@ -261,11 +267,11 @@ package body Integral_Tests is
    procedure Test_Overflow (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Overflow (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Big : constant Int := 2**62;
-      H   : Hurwitz;
-      N   : Int;
-      E   : Error;
-      Cnt : Interfaces.Unsigned_64;
+      Big   : constant Int := 2**62;
+      H     : Hurwitz;
+      N     : Int;
+      E     : Error;
+      Cnt   : Interfaces.Unsigned_64;
       Total : Natural := 0;
 
       procedure Count (X : Octonion);

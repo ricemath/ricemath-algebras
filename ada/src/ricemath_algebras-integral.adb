@@ -285,10 +285,7 @@ is
    end Is_Hurwitz;
 
    procedure Is_Integral_Octonion
-     (Order  : Integer;
-      X      : Octonion;
-      Result : out Boolean;
-      Err    : out Error) is
+     (Order : Integer; X : Octonion; Result : out Boolean; Err : out Error) is
    begin
       Result := False;
       Err := Order_Error (Order);
@@ -309,10 +306,8 @@ is
    end Hurwitz_Norm;
 
    procedure Integral_Octonion_Mul
-     (Order  : Integer;
-      A, B   : Octonion;
-      Result : out Octonion;
-      Err    : out Error) is
+     (Order : Integer; A, B : Octonion; Result : out Octonion; Err : out Error)
+   is
    begin
       Result := [others => 0];
       Err := Order_Error (Order);
@@ -332,7 +327,7 @@ is
    end Octonion_Norm;
 
    procedure Hurwitz_Count
-     (N : Interfaces.Unsigned_64;
+     (N      : Interfaces.Unsigned_64;
       Result : out Interfaces.Unsigned_64;
       Err    : out Error)
    is
@@ -361,7 +356,7 @@ is
    end Hurwitz_Count;
 
    procedure Octonion_Count
-     (N : Interfaces.Unsigned_64;
+     (N      : Interfaces.Unsigned_64;
       Result : out Interfaces.Unsigned_64;
       Err    : out Error)
    is
@@ -629,20 +624,20 @@ is
    procedure Exact_Nearest
      (P : Frac_Array; Masks : Mask_Array; Q : out Int_Array; Err : out Error)
    is
-      Zero     : constant Big_Integer := To_Big_Integer (0);
-      One      : constant Big_Integer := To_Big_Integer (1);
-      Two      : constant Big_Integer := To_Big_Integer (2);
-      Low      : constant Big_Integer := Conv.To_Big_Integer (Int'First);
-      High     : constant Big_Integer := Conv.To_Big_Integer (Int'Last);
-      Best     : Frac := (Zero, One);
-      Dist     : Frac;
-      Have     : Boolean := False;
-      Cand     : Int_Array (0 .. P'Length - 1);
-      TN, TD   : Big_Integer;
-      A, B, R  : Big_Integer;
-      Delta_N  : Big_Integer;
-      Is_Odd   : Boolean;
-      M        : Int;
+      Zero    : constant Big_Integer := To_Big_Integer (0);
+      One     : constant Big_Integer := To_Big_Integer (1);
+      Two     : constant Big_Integer := To_Big_Integer (2);
+      Low     : constant Big_Integer := Conv.To_Big_Integer (Int'First);
+      High    : constant Big_Integer := Conv.To_Big_Integer (Int'Last);
+      Best    : Frac := (Zero, One);
+      Dist    : Frac;
+      Have    : Boolean := False;
+      Cand    : Int_Array (0 .. P'Length - 1);
+      TN, TD  : Big_Integer;
+      A, B, R : Big_Integer;
+      Delta_N : Big_Integer;
+      Is_Odd  : Boolean;
+      M       : Int;
    begin
       Q := [others => 0];
       Err := (Kind => No_Error);
@@ -777,13 +772,13 @@ is
       Q, R  : out Int_Array;
       Err   : out Error)
    is
-      Levels : constant Positive := (if Order = 0 then 2 else 3);
+      Levels      : constant Positive := (if Order = 0 then 2 else 3);
       NB, NA, Den : Int;
-      CB     : Int_Array (0 .. B'Length - 1) := B;
-      T      : Int_Array (0 .. B'Length - 1);
-      Prod   : Int_Array (0 .. B'Length - 1);
-      Pts    : Frac_Array (0 .. B'Length - 1);
-      Near   : Int_Array (0 .. B'Length - 1);
+      CB          : Int_Array (0 .. B'Length - 1) := B;
+      T           : Int_Array (0 .. B'Length - 1);
+      Prod        : Int_Array (0 .. B'Length - 1);
+      Pts         : Frac_Array (0 .. B'Length - 1);
+      Near        : Int_Array (0 .. B'Length - 1);
    begin
       Q := [others => 0];
       R := [others => 0];
@@ -854,10 +849,8 @@ is
    end Hurwitz_Div_Rem_Left;
 
    procedure Octonion_Div_Rem_Right
-     (Order : Integer;
-      A, B  : Octonion;
-      Q, R  : out Octonion;
-      Err   : out Error) is
+     (Order : Integer; A, B : Octonion; Q, R : out Octonion; Err : out Error)
+   is
    begin
       Q := [others => 0];
       R := [others => 0];
@@ -868,10 +861,8 @@ is
    end Octonion_Div_Rem_Right;
 
    procedure Octonion_Div_Rem_Left
-     (Order : Integer;
-      A, B  : Octonion;
-      Q, R  : out Octonion;
-      Err   : out Error) is
+     (Order : Integer; A, B : Octonion; Q, R : out Octonion; Err : out Error)
+   is
    begin
       Q := [others => 0];
       R := [others => 0];
