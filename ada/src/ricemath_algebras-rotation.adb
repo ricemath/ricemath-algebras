@@ -151,7 +151,7 @@ package body Ricemath_Algebras.Rotation is
        then Invalid (Name, Bad_Zero'Access)
        else (Kind => No_Error));
 
-   function To_Matrix (Q : Quat) return Mat_Result is
+   function Rotation_To_Matrix (Q : Quat) return Mat_Result is
       E : constant Error := Check (Name_Q'Access, Q);
    begin
       if E.Kind /= No_Error then
@@ -161,7 +161,7 @@ package body Ricemath_Algebras.Rotation is
    exception
       when Arithmetic_Failure =>
          return (Item => [others => 0.0], Err => Overflow);
-   end To_Matrix;
+   end Rotation_To_Matrix;
 
    function Rotate (Q : Quat; V : Vec3) return Vec_Result is
       E : constant Error := Check (Name_Q'Access, Q);

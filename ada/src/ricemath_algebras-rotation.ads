@@ -30,7 +30,7 @@ is
    --  Errors: Invalid_Input names q, v, axis, angle, a, b or t for a zero
    --  or nonfinite input (t also outside 0 .. 1); No_Value on overflow.
    --  The active rotation matrix of q, row-major. Unit 1.
-   function To_Matrix (Q : Quat) return Mat_Result;
+   function Rotation_To_Matrix (Q : Quat) return Mat_Result;
    --  The vector V turned by the rotation of q. Unit of v.
    function Rotate (Q : Quat; V : Vec3) return Vec_Result;
    --  The quaternion of the turn by Angle (radians) about Axis. Unit 1.

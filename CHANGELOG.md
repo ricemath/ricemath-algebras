@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Ada: the unit `Ricemath_Algebras.Rotation` with `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`, replayed against `rotation.tsv`. `Cd_Conj` and `Cd_Norm` are the `Conj` and `Norm` of `Cd`. The other names of the task list (interval, integral division, table product, the uncertainty forms of `compose` and `inverse_rotation`, `big_ratio_quotient`, `for_each`, the fast products, `split_quaternion` matrix forms) are not yet in Ada.
 - Go: the rotation functions `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween` and `Slerp`, with a test that reads the C header and names a missing Go function. Interval products, integral division, the octonion table product and the rotation uncertainty forms are not yet in Go; `docs/go.md` names each with its module.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
 - Python: the release workflow builds a source package (`extra-sdist`, no built C library) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.

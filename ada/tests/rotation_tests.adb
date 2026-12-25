@@ -67,7 +67,8 @@ package body Rotation_Tests is
             if Name = "rotation_to_matrix" then
                declare
                   Q : constant Real_Array := Numbers (Args (1));
-                  Y : constant R.Mat_Result := R.To_Matrix (R.Quat (Q));
+                  Y : constant R.Mat_Result :=
+                    R.Rotation_To_Matrix (R.Quat (Q));
                begin
                   Assert (Y.Err.Kind = No_Error, Name & ": error");
                   Compare (Real_Array (Y.Item), Want, Scale, K, Name, 1.0);
@@ -125,7 +126,9 @@ package body Rotation_Tests is
          "half turn");
       --  Given invalid input, when a function is called, then Invalid_Input
       --  names the argument.
-      Assert (To_Matrix ([0.0, 0.0, 0.0, 0.0]).Err.Kind = Invalid_Input, "q");
+      Assert
+        (Rotation_To_Matrix ([0.0, 0.0, 0.0, 0.0]).Err.Kind = Invalid_Input,
+         "q");
       Assert
         (Rotate (Identity, [0.0, Huge, 0.0]).Err.Kind = Invalid_Input, "v");
       Assert
