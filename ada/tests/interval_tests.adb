@@ -129,7 +129,8 @@ package body Interval_Tests is
          P.Pos := P.Pos + 1;
       elsif P.Text (P.Pos) in 'c' | 'i' then
          declare
-            K : constant Step_Kind := (if P.Text (P.Pos) = 'c' then Conj else Inv);
+            K : constant Step_Kind :=
+              (if P.Text (P.Pos) = 'c' then Conj else Inv);
          begin
             while Peek (P) /= '(' loop
                P.Pos := P.Pos + 1;
@@ -299,9 +300,12 @@ package body Interval_Tests is
          end loop;
          return R;
       end Pt;
-      PA : constant C64.Element (0 .. 7) := [1.0, 2.0, -1.0, 0.0, 3.0, 1.0, -2.0, 1.0];
-      PB : constant C64.Element (0 .. 7) := [0.0, 1.0, 2.0, -1.0, 1.0, 1.0, 0.0, 2.0];
-      PC : constant C64.Element (0 .. 7) := [2.0, -1.0, 1.0, 1.0, 0.0, -2.0, 1.0, 1.0];
+      PA : constant C64.Element (0 .. 7) :=
+        [1.0, 2.0, -1.0, 0.0, 3.0, 1.0, -2.0, 1.0];
+      PB : constant C64.Element (0 .. 7) :=
+        [0.0, 1.0, 2.0, -1.0, 1.0, 1.0, 0.0, 2.0];
+      PC : constant C64.Element (0 .. 7) :=
+        [2.0, -1.0, 1.0, 1.0, 0.0, -2.0, 1.0, 1.0];
       AB, BC, L, R : C64.Element (0 .. 7);
       Cj, As, All1 : Bounds_Array (0 .. 7);
       One          : Bounds_Array (0 .. 7);
@@ -354,10 +358,12 @@ package body Interval_Tests is
       Assert (E.Kind = Invalid_Input, "associator length");
       I64.Interval_Product_All_Orders (Complex, 0, Good (1 .. 0), Item, E);
       Assert (E.Kind = Invalid_Input, "no factor");
-      I64.Interval_Evaluate (Complex, [(Input, 0), (Mul, 0)], 1, Good, Item, E);
+      I64.Interval_Evaluate
+        (Complex, [(Input, 0), (Mul, 0)], 1, Good, Item, E);
       Assert (E.Kind = Invalid_Input, "bad expression");
       I64.Interval_Evaluate
-        (Complex, [(Input, 0), (Inv, 0)], 1, [(-1.0, 1.0), (0.0, 0.0)], Item, E);
+        (Complex, [(Input, 0), (Inv, 0)], 1,
+         [(-1.0, 1.0), (0.0, 0.0)], Item, E);
       Assert (E.Kind = No_Value, "inverse across zero");
       Check_Expression ([(Input, 0), (Input, 2), (Mul, 0)], 2, Stack, E);
       Assert (E.Kind = Invalid_Input, "input out of range");
