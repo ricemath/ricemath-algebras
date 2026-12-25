@@ -70,7 +70,8 @@ if ( -d $originals ) {
     }
 }
 is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
-    [   sort qw(Signature annihilator annihilator_float associator associator_exact basis_product
+    [   sort
+            qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions zero_divisor_work_len annihilator annihilator_float associator associator_exact basis_product
             big_ratio big_ratio_from_f64 big_ratio_to_f64 commutator conj conj_exact cos cosh cross7
             div_left div_left_exact div_right div_right_exact dual_acos dual_acosh dual_asin
             dual_asinh dual_atan dual_atanh dual_cos dual_cosh dual_exp_m1 dual_ln_1p dual_powf
