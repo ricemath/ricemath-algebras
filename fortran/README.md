@@ -1198,11 +1198,113 @@ call rm_from_axis_angle([0.0_c_double, 0.0_c_double, 1.0_c_double], angle, q, er
 call rm_rotate_u(q, cq, v, cv, out, cov, err)   ! cov is in the unit of v squared
 ```
 
+## Integral octonions, zero divisors and octonion symmetries
+
+These routines are in the module `ricemath_algebras_oct`. Every routine ends with `err`. An integral
+element is an array of `integer(c_int64_t)` that holds the DOUBLED coordinates (the value 1/2 is the
+number 1): 4 numbers for a Hurwitz quaternion, 8 for an integral octonion. A matrix of 8 by 8 is 64
+numbers, row by row. Angles are in radians; every other value has no unit. A wrong array length gives
+`RM_INVALID_INPUT` with the argument name in `err%field`.
+
+### Integral quaternions
+| Routine | Inputs | Result |
+|---|---|---|
+| `rm_is_hurwitz(x, flag)` | x(4) int64, doubled coordinates | flag: true when x is a Hurwitz quaternion |
+| `rm_hurwitz_mul(a, b, out)` | a(4), b(4) int64 | out(4): the product |
+| `rm_hurwitz_norm(a, out)` | a(4) | out: the norm, the sum of the squares of the true coordinates (a whole number) |
+| `rm_hurwitz_count(n, out)` | n int64 | out: how many Hurwitz quaternions have norm n or less |
+| `rm_hurwitz_for_each(n, list)` | n int64 | list(4, count) allocatable: all of them |
+| `rm_hurwitz_unit(index, out)` | index, 0 or more | out(4): the unit with that index |
+| `rm_hurwitz_nearest(p, out)` | p(4) real | out(4): the nearest Hurwitz quaternion |
+| `rm_hurwitz_nearest_exact(num, den, out)` | num(4), den(4) int64 | out(4): the nearest to num/den |
+| `rm_hurwitz_div_rem_right(a, b, quotient, remainder)` | a(4), b(4) | a = quotient * b + remainder, the remainder has a smaller norm than b |
+| `rm_hurwitz_div_rem_left(a, b, quotient, remainder)` | a(4), b(4) | a = b * quotient + remainder |
+
+### Integral octonions
+| Routine | Inputs | Result |
+|---|---|---|
+| `rm_is_integral_octonion(order, x, flag)` | order = order of the integral octonions; x(8) int64, doubled coordinates | flag: true when x is a integral octonion |
+| `rm_integral_octonion_mul(order, a, b, out)` | order = order of the integral octonions; a(8), b(8) int64 | out(8): the product |
+| `rm_octonion_norm(order, a, out)` | order = order of the integral octonions; a(8) | out: the norm, the sum of the squares of the true coordinates (a whole number) |
+| `rm_octonion_count(order, n, out)` | order = order of the integral octonions; n int64 | out: how many integral octonions have norm n or less |
+| `rm_octonion_for_each(order, n, list)` | order = order of the integral octonions; n int64 | list(4, count) allocatable: all of them |
+| `rm_octonion_unit(order, index, out)` | order = order of the integral octonions; index, 0 or more | out(8): the unit with that index |
+| `rm_octonion_nearest(order, p, out)` | order = order of the integral octonions; p(8) real | out(8): the nearest integral octonion |
+| `rm_octonion_nearest_exact(order, num, den, out)` | order = order of the integral octonions; num(8), den(8) int64 | out(8): the nearest to num/den |
+| `rm_octonion_div_rem_right(order, a, b, quotient, remainder)` | order = order of the integral octonions; a(8), b(8) | a = quotient * b + remainder, the remainder has a smaller norm than b |
+| `rm_octonion_div_rem_left(order, a, b, quotient, remainder)` | order = order of the integral octonions; a(8), b(8) | a = b * quotient + remainder |
+
+### Zero divisors to dimension 64
+| Routine | Inputs | Result |
+|---|---|---|
+| `rm_zero_divisor_work_len(levels, out)` | levels, 0 or more | out: the size of the work array that the C library uses (the module allocates it for you) |
+| `rm_is_zero_divisor_in(sig, side, v, flag)` | sig(levels) values -1, 0 or 1 (at most 6), side RM_LEFT or RM_RIGHT, v(2**levels) whole numbers | flag: true when v is a zero divisor |
+| `rm_is_zero_divisor_float_in(sig, side, v, flag, decided)` | as above, v real | flag; decided is false when the float test cannot decide |
+| `rm_annihilator_in(sig, side, v, basis)` | as above | basis(2**levels, count): one annihilator vector in each column |
+| `rm_annihilator_float_in(sig, side, v, basis)` | as above, v real | basis(2**levels, count) |
+| `rm_two_term_zero_divisor_count(levels, elements, planes)` | levels | the number of elements and of planes |
+| `rm_two_term_zero_divisor_planes(levels, planes)` | levels | planes(2, count): the index pairs |
+| `rm_annihilator_angles(v, u, out)` | v(16), u(16) real, zero divisors of dimension 16 | out(4): four angles, in radians |
+| `rm_zero_divisor_from_octonions(a, b, out)` | a(7), b(7) real, orthonormal | out(16): the zero divisor of dimension 16 |
+
+### Octonion symmetries (float)
+| Routine | Inputs | Result |
+|---|---|---|
+| `rm_derivation_matrix(a, b, out)` | a(8), b(8) real | out(64): the derivation matrix, row by row |
+| `rm_is_derivation(m, flag)` | m(64) | flag |
+| `rm_is_automorphism(m, flag)` | m(64) | flag |
+| `rm_derivation_basis(out)` | none | out(896): the 14 derivation matrices, one after the other |
+| `rm_automorphism_from_triple(u, out)` | u(8) | out(64) |
+| `rm_triality_matrices(u, out)` | u(8) | out(192): three matrices |
+| `rm_triality_identity_holds(u, x, y, flag)` | u(8), x(8), y(8) | flag |
+| `rm_derivation_defect(m, out)` | m(64) | out: the size of the failure of the derivation rule (no unit) |
+| `rm_automorphism_defect(m, out)` | m(64) | out: the size of the failure of the automorphism rule (no unit) |
+| `rm_automorphism_from_triple_float(u, tol, out)` | u(8), tol real | out(64) |
+| `rm_exp_derivation(d, out_m, out_defect)` | d(64) real | out_m(64): the matrix exponential; out_defect: its defect |
+
+### Octonion symmetries (exact, 64-bit integers)
+The routines with the suffix `_i64` take and give `integer(c_int64_t)`.
+
+| Routine | Inputs | Result |
+|---|---|---|
+| `rm_derivation_matrix_i64(a, b, out)` | a(8), b(8) int64 | out(64): the derivation matrix, row by row |
+| `rm_is_derivation_i64(m, flag)` | m(64) | flag |
+| `rm_is_automorphism_i64(m, flag)` | m(64) | flag |
+| `rm_derivation_basis_i64(out)` | none | out(896): the 14 derivation matrices, one after the other |
+| `rm_automorphism_from_triple_i64(u, out)` | u(8) | out(64) |
+| `rm_triality_matrices_i64(u, out)` | u(8) | out(192): three matrices |
+| `rm_triality_identity_holds_i64(u, x, y, flag)` | u(8), x(8), y(8) | flag |
+
+### Example: division with remainder of integral octonions
+
+```fortran
+use ricemath_algebras_oct
+integer(c_int64_t) :: a(8), b(8), q(8), r(8)
+a = [6, 2, 0, 0, 0, 0, 0, 0]
+b = [4, 2, 0, 0, 0, 0, 0, 0]
+call rm_octonion_div_rem_right(1, a, b, q, r, err)   ! a = b q + r, norm of r < norm of b
+```
+
+### Example: the zero divisors of dimension 32
+
+```fortran
+real(c_double) :: v(32)
+real(c_double), allocatable :: basis(:, :)
+logical :: flag
+v = 0
+v(2) = 1                  ! e1 + e10 is a zero divisor of dimension 32
+v(11) = 1
+call rm_is_zero_divisor_in([-1, -1, -1, -1, -1], RM_LEFT, v, flag, err)   ! flag is true
+call rm_annihilator_in([-1, -1, -1, -1, -1], RM_LEFT, v, basis, err)     ! basis is 32 by count
+call rm_two_term_zero_divisor_count(5, elements, planes, err)            ! 588 and 294
+```
+
 ## Release notes
 
 **Unreleased**
 
 - First version of the Fortran module.
+- Integral quaternions and octonions, zero divisors to dimension 64 and octonion symmetries (module `ricemath_algebras_oct`).
 
 ## Source
 
