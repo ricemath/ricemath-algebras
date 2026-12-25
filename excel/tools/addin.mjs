@@ -40,7 +40,10 @@ function metadata() {
       const description = doc.split("@")[0].trim();
       if (!description) fail(`${id}: missing description`);
       const parameters = args
-        ? args.split(",").map((arg) => {
+        ? args
+            .split(",")
+            .filter((arg) => arg.trim() !== "")
+            .map((arg) => {
             const [param, value] = arg.trim().split(/:\s*/);
             const text = new RegExp(`@param ${param}([^\\n]*)`).exec(doc)?.[1]?.trim();
             if (!text) fail(`${id}: missing @param ${param} text`);
