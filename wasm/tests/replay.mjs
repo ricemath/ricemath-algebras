@@ -215,7 +215,7 @@ if (fresh.size !== FRESH_FUNCTIONS) {
       m.f64[fn](...a);
       fail(`rotation ${fn}: no error for invalid input`);
     } catch (e) {
-      if (!(e instanceof AlgebrasError) || e.status !== 1 || e.input !== field) fail(`rotation ${fn}: wrong error ${e}`);
+      if (!(e instanceof AlgebrasError) || e.code !== 'invalid_input' || e.input !== field) fail(`rotation ${fn}: wrong error ${e}`);
     }
   }
 }
