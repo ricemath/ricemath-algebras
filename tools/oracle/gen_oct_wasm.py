@@ -13,6 +13,7 @@ import platform
 import sys
 from collections.abc import Callable
 from importlib import import_module
+from itertools import chain
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -188,7 +189,7 @@ def part_zero_divisors(rng: Signed, add: Callable[..., None]) -> None:
 def part_symmetry(rng: Signed, add: Callable[..., None]) -> None:
     """Octonion symmetries."""
     e = [[int(i == j) for j in range(8)] for i in range(8)]
-    ident = [v for r in e for v in r]
+    ident = list(chain.from_iterable(e))
     zero8 = [0] * 64
     for i in range(1, 8):
         for j in range(i + 1, 8):
@@ -207,7 +208,7 @@ def part_symmetry(rng: Signed, add: Callable[..., None]) -> None:
     add("derivation_basis", [])
     add("derivation_basis_i64", [])
     for t in ((1, 2, 4), (1, 2, 3), (2, 4, 6), (1, 4, 5)):
-        triple = [v for k in t for v in e[k]]
+        triple = list(chain.from_iterable(e[k] for k in t))
         add("automorphism_from_triple", triple)
         add("automorphism_from_triple_i64", triple)
         add("automorphism_from_triple_float", [*triple, 1e-09])
