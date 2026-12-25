@@ -1792,6 +1792,60 @@ r = [0 0 0 0 0 0 2 0]
 norm b = 2, norm r = 1
 ```
 
+## Zero divisors and octonion symmetries
+
+These functions cover the zero divisors of the Cayley-Dickson algebras to dimension 64, the annihilator angles of sedenion zero divisors, and the symmetries of the octonions (derivations, automorphisms and triality). Every numeric result comes from the C library; the wrappers do no arithmetic. A signature `sig` lists the gammas of the doublings, so `[-1 -1 -1 -1 -1]` is the standard algebra of dimension 32. A matrix argument is a MATLAB matrix, and a list of matrices is an 8 by 8 by K array. The functions with the suffix `_i64` are exact: every input must be a whole number below 2^53. A wrong size, a gamma outside -1, 0 and 1, or a side other than 0 and 1 throws `ricemath:algebras:invalid_input`; an overflow of an exact result throws `ricemath:algebras:no_value`. With two outputs, `[out, err] = ...` returns the error as a struct (`exp_derivation` returns `[m, defect]` and throws its errors).
+
+| Function | Inputs (unit) | Result (unit) |
+|---|---|---|
+| `ricemath.algebras.zero_divisor_work_len(levels)` | levels integer 0 to 6, the number of doublings; unitless. | scalar 4^levels, the entries of a work array; unitless. |
+| `ricemath.algebras.is_zero_divisor_in(sig, side, v)` | sig gamma list, each -1, 0 or 1, at most 6 entries (dimension 2^length); unitless.; side 0 (left: v w = 0) or 1 (right: w v = 0); unitless.; v 2^length(sig) whole numbers; unit u. | scalar 1 (zero divisor) or 0; the zero element gives 0. |
+| `ricemath.algebras.is_zero_divisor_float_in(sig, side, v)` | sig gamma list, each -1, 0 or 1, at most 6 entries (dimension 2^length); unitless.; side 0 (left: v w = 0) or 1 (right: w v = 0); unitless.; v 2^length(sig) finite numbers; unit u. | scalar 1 (zero divisor), 0 (not) or 2 (the test cannot decide). |
+| `ricemath.algebras.annihilator_in(sig, side, v)` | sig gamma list, each -1, 0 or 1, at most 6 entries (dimension 2^length); unitless.; side 0 (left: v w = 0) or 1 (right: w v = 0); unitless.; v 2^length(sig) whole numbers; unit u. | matrix of 2^length(sig) rows, one basis vector per column, scaled to a common pivot; unit u^-1. |
+| `ricemath.algebras.annihilator_float_in(sig, side, v)` | sig gamma list, each -1, 0 or 1, at most 6 entries (dimension 2^length); unitless.; side 0 (left: v w = 0) or 1 (right: w v = 0); unitless.; v 2^length(sig) finite numbers; unit u. | matrix of 2^length(sig) rows, one orthonormal basis vector per column; unitless. |
+| `ricemath.algebras.two_term_zero_divisor_count(levels)` | levels integer 1 to 6, the number of doublings; unitless. | 2 by 1 column: elements, planes; unitless. |
+| `ricemath.algebras.two_term_zero_divisor_planes(levels)` | levels integer 1 to 6, the number of doublings; unitless. | 2 by K array, one plane per column, in order; indices from 0; unitless. |
+| `ricemath.algebras.annihilator_angles(v, u)` | v 16 numbers, a sedenion zero divisor; unit u.; u 16 numbers, a sedenion zero divisor; unit v. | 4 by 1 angles from smallest to largest, in [0, pi/2]; unit rad. |
+| `ricemath.algebras.zero_divisor_from_octonions(a, b)` | a 7 numbers (e1 to e7), unit length; unitless.; b 7 numbers (e1 to e7), unit length, orthogonal to a; unitless. | 16 by 1 sedenion with a in entries 2 to 8 and b in entries 10 to 16 (e1 to e7, e9 to e15); unitless. |
+| `ricemath.algebras.derivation_matrix(a, b)` | a 8 by 1 octonion (e0 to e7); unit u.; b 8 by 1 octonion (e0 to e7); unit u. | 8 by 8 matrix; unit u v. |
+| `ricemath.algebras.is_derivation(m)` | m 8 by 8 matrix; unit u. | scalar 1 or 0. |
+| `ricemath.algebras.is_automorphism(m)` | m 8 by 8 matrix; unit u. | scalar 1 or 0. |
+| `ricemath.algebras.derivation_basis()` | none | 8 by 8 by 14 array; unitless. |
+| `ricemath.algebras.automorphism_from_triple(u)` | u 8 by 3 array: three octonions, one per column; unit u. | 8 by 8 matrix; unitless. |
+| `ricemath.algebras.triality_matrices(u)` | u 8 by 1 octonion (e0 to e7); unit u. | 8 by 8 by 3 array; unit u. |
+| `ricemath.algebras.triality_identity_holds(u, x, y)` | u 8 by 1 octonion (e0 to e7); unit u.; x 8 by 1 octonion (e0 to e7); unit v.; y 8 by 1 octonion (e0 to e7); unit w. | scalar 1 or 0. |
+| `ricemath.algebras.derivation_defect(m)` | m 8 by 8 matrix; unit u. | scalar, 0 for a derivation; unit u. |
+| `ricemath.algebras.automorphism_defect(m)` | m 8 by 8 matrix; unit u. | scalar, 0 for an automorphism; unit u. |
+| `ricemath.algebras.automorphism_from_triple_float(u, tol)` | u 8 by 3 array: three octonions, one per column; unit u.; tol non-negative number, the tolerance of the checks; unit u. | 8 by 8 matrix; unitless. |
+| `ricemath.algebras.exp_derivation(d)` | d 8 by 8 derivation matrix; unit u. | [m, defect]: 8 by 8 automorphism and the scalar defect; unit u. |
+| `ricemath.algebras.derivation_matrix_i64(a, b)` | a 8 by 1 octonion of whole numbers (e0 to e7); unit u.; b 8 by 1 octonion of whole numbers (e0 to e7); unit u. | 8 by 8 matrix; unit u v. |
+| `ricemath.algebras.is_derivation_i64(m)` | m 8 by 8 matrix of whole numbers; unit u. | scalar 1 or 0. |
+| `ricemath.algebras.is_automorphism_i64(m)` | m 8 by 8 matrix of whole numbers; unit u. | scalar 1 or 0. |
+| `ricemath.algebras.derivation_basis_i64()` | none | 8 by 8 by 14 array; unitless. |
+| `ricemath.algebras.automorphism_from_triple_i64(u)` | u 8 by 3 array of whole numbers: three octonions, one per column; unit u. | 8 by 8 matrix; unitless. |
+| `ricemath.algebras.triality_matrices_i64(u)` | u 8 by 1 octonion of whole numbers (e0 to e7); unit u. | 8 by 8 by 3 array; unit u. |
+| `ricemath.algebras.triality_identity_holds_i64(u, x, y)` | u 8 by 1 octonion of whole numbers (e0 to e7); unit u.; x 8 by 1 octonion of whole numbers (e0 to e7); unit v.; y 8 by 1 octonion of whole numbers (e0 to e7); unit w. | scalar 1 or 0. |
+
+### Example: the zero divisors of dimension 32
+
+The element `e1 + e10` of the algebra of dimension 32 is a zero divisor. Test it, count the vectors of its left annihilator, and count the two-term zero divisors of the algebra.
+
+```matlab
+sig = [-1 -1 -1 -1 -1];
+v = zeros(32, 1); v(2) = 1; v(11) = 1;
+fprintf('zero divisor: %d\n', ricemath.algebras.is_zero_divisor_in(sig, 0, v));
+w = ricemath.algebras.annihilator_in(sig, 0, v);
+fprintf('annihilator: %d vectors of %d coordinates\n', size(w, 2), size(w, 1));
+c = ricemath.algebras.two_term_zero_divisor_count(5);
+fprintf('two-term: %d elements in %d planes\n', c(1), c(2));
+```
+
+```text
+zero divisor: 1
+annihilator: 8 vectors of 32 coordinates
+two-term: 588 elements in 294 planes
+```
+
 ## Errors
 
 There are two output forms:
