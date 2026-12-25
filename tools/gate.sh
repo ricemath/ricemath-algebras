@@ -547,6 +547,8 @@ bash cobol/build.sh "$PWD/target/release" "$PWD/target/cobol/fixture_results.tsv
 grep -qE '^replay: \+0*[1-9][0-9]* rows, \+0+ differ' target/cobol/replay.txt
 grep -q '^errors: ok' target/cobol/errors.txt
 grep -q '^hyper: ok' target/cobol/hyper.txt
+grep -q '^oct: ok' target/cobol/oct.txt
+grep -qE '^oct replay: +0*[1-9][0-9]* rows' target/cobol/oct.txt
 step "COBOL: the example of cobol/README.md prints the output shown there"
 diff <(awk '$0 == "Output:" { m = 1; next } m && $0 == "```" { if (c) exit; c = 1; next } c' cobol/README.md) target/cobol/example.txt
 
