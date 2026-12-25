@@ -13,7 +13,7 @@ use ricemath_algebras_capi as capi;
 
 /// C export names in call order; the call number is the index.
 #[rustfmt::skip]
-pub(crate) const NAMES: [&CStr; 47] = [
+pub const NAMES: [&CStr; 47] = [
     c"rm_algebras_is_hurwitz", c"rm_algebras_is_integral_octonion", c"rm_algebras_hurwitz_mul", c"rm_algebras_hurwitz_norm",
     c"rm_algebras_integral_octonion_mul", c"rm_algebras_octonion_norm", c"rm_algebras_hurwitz_count", c"rm_algebras_octonion_count",
     c"rm_algebras_hurwitz_for_each", c"rm_algebras_octonion_for_each", c"rm_algebras_hurwitz_unit", c"rm_algebras_octonion_unit",
