@@ -1032,9 +1032,9 @@ public final class Algebras {
             MemorySegment stub = Linker.nativeLinker().upcallStub(target,
                     FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS), arena);
             if (hurwitz) {
-                call("hurwitz_for_each", arena, n, stub, MemorySegment.NULL);
+                call("hurwitz_for_each", arena, n, stub, arena.allocate(8, 8));
             } else {
-                call("octonion_for_each", arena, order, n, stub, MemorySegment.NULL);
+                call("octonion_for_each", arena, order, n, stub, arena.allocate(8, 8));
             }
         } catch (NoSuchMethodException | IllegalAccessException e) {
             throw new IllegalStateException(e);
