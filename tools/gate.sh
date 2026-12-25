@@ -523,13 +523,15 @@ step "Fortran: build with warnings as errors and tests under fpm (fortran/)"
 mkdir -p target/fortran
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --c-api > target/fortran/fixture_results.tsv
 # The two -Wno flags: the tests compare bits on purpose; gfortran warns wrongly on allocatables.
-RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" LD_LIBRARY_PATH="$PWD/target/release" \
-  fpm test -C fortran \
+RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" RICEMATH_ALGEBRAS_FIXTURES="$PWD/tests/fixtures" \
+  LD_LIBRARY_PATH="$PWD/target/release" fpm test -C fortran \
   --flag "-Wall -Wextra -Werror -Wno-compare-reals -Wno-maybe-uninitialized -fimplicit-none" \
   --link-flag "-L$PWD/target/release" | tee target/fortran/test.txt
 # fpm can print its usage and exit 0 without running anything: ask for the lines of both tests.
 grep -q '^errors: ok' target/fortran/test.txt
 grep -q '^hyper: ok' target/fortran/test.txt
+grep -q '^oct: ok' target/fortran/test.txt
+grep -qE '^oct replay: [1-9][0-9]* rows' target/fortran/test.txt
 grep -qE '^replay: [1-9][0-9]* rows, 0 differ' target/fortran/test.txt
 step "Fortran: the example of fortran/README.md prints the output shown there"
 LD_LIBRARY_PATH="$PWD/target/release" fpm run -C fortran \
