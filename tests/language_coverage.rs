@@ -40,7 +40,7 @@ fn missing(header: &BTreeSet<String>, have: &dyn Fn(&str) -> bool, exceptions: &
 
 fn xll_names() -> BTreeSet<String> {
     let mut names = BTreeSet::new();
-    for file in ["udf_list.h", "udf_exact.h", "udf_oct.h"] {
+    for file in ["udf_list.h", "udf_exact.h", "udf_oct.h", "udf_unc.h"] {
         for line in read(&format!("excel-xll/src/{file}")).lines() {
             if let Some(rest) = line.strip_prefix("UDF(") {
                 if let Some(end) = rest.find(',') {
@@ -53,7 +53,7 @@ fn xll_names() -> BTreeSet<String> {
 }
 
 /// Functions of the task that the XLL must have (each is in a UDF list), and the exceptions with reasons.
-const XLL_REQUIRED: [&str; 10] = [
+const XLL_REQUIRED: [&str; 14] = [
     "cd_conj",
     "division_associator",
     "division_commutator",
@@ -64,6 +64,10 @@ const XLL_REQUIRED: [&str; 10] = [
     "split_octonion_mul",
     "octonion_table_product",
     "rotate",
+    "rotate_u",
+    "compose_u",
+    "inverse_rotation_u",
+    "mul_u",
 ];
 const XLL_EXCEPTIONS: [(&str, &str); 4] = [
     ("ratio_inverse", "an exact fraction has 128-bit parts; an Excel number has 53 bits. Use big_ratio_quotient with the text 1 as x."),
