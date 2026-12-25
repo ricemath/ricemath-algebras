@@ -3435,7 +3435,7 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print join q{;}, @{ hurwitz_mul([2,0,0,0],[0,2,0,0]) }, "\n";
+  print join( q{;}, @{ hurwitz_mul([2,0,0,0],[0,2,0,0]) } ), "\n";
   ```
 
   ```text
@@ -3481,7 +3481,7 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print join q{;}, @{ integral_octonion_mul(1, [2,0,0,0,0,0,0,0], [0,2,0,0,0,0,0,0]) }, "\n";
+  print join( q{;}, @{ integral_octonion_mul(1, [2,0,0,0,0,0,0,0], [0,2,0,0,0,0,0,0]) } ), "\n";
   ```
 
   ```text
@@ -3573,7 +3573,9 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print my $c = 0; hurwitz_for_each(1, sub { $c++ }); $c, "\n";
+  my $count = 0;
+  hurwitz_for_each( 1, sub { $count++ } );
+  print "$count\n";
   ```
 
   ```text
@@ -3596,7 +3598,9 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print my $c = 0; octonion_for_each(1, 1, sub { $c++ }); $c, "\n";
+  my $count = 0;
+  octonion_for_each( 1, 1, sub { $count++ } );
+  print "$count\n";
   ```
 
   ```text
@@ -3642,7 +3646,7 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print scalar @{ octonion_unit(1, 0) }, "\n";
+  print scalar @{ octonion_unit( 1, 0 ) }, "\n";
   ```
 
   ```text
@@ -3665,7 +3669,7 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print join q{;}, @{ hurwitz_nearest([0.4,0.4,0.4,0.4]) }, "\n";
+  print join( q{;}, @{ hurwitz_nearest([0.4,0.4,0.4,0.4]) } ), "\n";
   ```
 
   ```text
@@ -3688,7 +3692,7 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print join q{;}, @{ hurwitz_nearest_exact(['1/3','0','0','0']) }, "\n";
+  print join( q{;}, @{ hurwitz_nearest_exact(['1/3',0,0,0]) } ), "\n";
   ```
 
   ```text
@@ -3711,7 +3715,7 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print join q{;}, @{ octonion_nearest(1, [1,0,0,0,0,0,0,0]) }, "\n";
+  print join( q{;}, @{ octonion_nearest( 1, [1,0,0,0,0,0,0,0] ) } ), "\n";
   ```
 
   ```text
@@ -3734,7 +3738,7 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print join q{;}, @{ octonion_nearest_exact(1, ['1',0,0,0,0,0,0,0]) }, "\n";
+  print join( q{;}, @{ octonion_nearest_exact( 1, ['1',0,0,0,0,0,0,0] ) } ), "\n";
   ```
 
   ```text
@@ -3757,11 +3761,12 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print my ($q, $r) = hurwitz_div_rem_right([4,0,0,0],[2,0,0,0]); join q{;}, @{$q}, @{$r}, "\n";
+  my ( $q, $r ) = hurwitz_div_rem_right( [4,0,0,0], [2,0,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
   ```
 
   ```text
-  2;0;0;0;0;0;0;0
+  4;0;0;0|0;0;0;0
   ```
 
 - **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
@@ -3780,11 +3785,12 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print my ($q, $r) = hurwitz_div_rem_left([4,0,0,0],[2,0,0,0]); join q{;}, @{$q}, @{$r}, "\n";
+  my ( $q, $r ) = hurwitz_div_rem_left( [4,0,0,0], [2,0,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
   ```
 
   ```text
-  2;0;0;0;0;0;0;0
+  4;0;0;0|0;0;0;0
   ```
 
 - **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
@@ -3803,11 +3809,12 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print my ($q, $r) = octonion_div_rem_right(1, [14,2,0,0,0,0,0,0], [4,2,0,0,0,2,0,0]); join q{;}, @{$q}, q{|}, @{$r}, "\n";
+  my ( $q, $r ) = octonion_div_rem_right( 1, [14,2,0,0,0,0,0,0], [4,2,0,0,0,2,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
   ```
 
   ```text
-  6;-2;0;0;0;-2;0;0|;-2;0;0;0;0;-2;0;0
+  6;-2;0;0;0;-2;0;0|-2;0;0;0;0;-2;0;0
   ```
 
 - **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
@@ -3826,11 +3833,12 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   use warnings;
   use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
-  print my ($q, $r) = octonion_div_rem_left(1, [4,0,0,0,0,0,0,0], [2,0,0,0,0,0,0,0]); join q{;}, @{$q}, "\n";
+  my ( $q, $r ) = octonion_div_rem_left( 1, [4,0,0,0,0,0,0,0], [2,0,0,0,0,0,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
   ```
 
   ```text
-  2;0;0;0;0;0;0;0
+  4;0;0;0;0;0;0;0|0;0;0;0;0;0;0;0
   ```
 
 - **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
