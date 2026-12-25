@@ -93,6 +93,24 @@ int32_t rm_algebras_to_euler(const double *q, int32_t order, double *angles, int
 int32_t rm_algebras_mean_rotation(const double *quaternions, const double *weights, size_t n, double *out, RmAlgebrasErrorDetail *detail);
 /* Product with covariance; cov_a, cov_b, cov_out hold dim*dim doubles. */
 int32_t rm_algebras_mul_u(const int8_t *sig, size_t sig_len, const double *a, const double *cov_a, const double *b, const double *cov_b, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+/* Exact associator (a b) c - a (b c); out holds 2^sig_len fractions (unit: product of the three units). */
+int32_t rm_algebras_associator_exact(const int8_t *sig, size_t sig_len, const RmAlgebrasRatio *a, size_t a_len, const RmAlgebrasRatio *b, size_t b_len, const RmAlgebrasRatio *c, size_t c_len, RmAlgebrasRatio *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Exact inverse of a; out holds 2^sig_len fractions; a zero norm is NO_VALUE (unit: inverse of the unit of a). */
+int32_t rm_algebras_inverse_exact(const int8_t *sig, size_t sig_len, const RmAlgebrasRatio *a, size_t a_len, RmAlgebrasRatio *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Exact right quotient a inverse(b); out holds 2^sig_len fractions; a zero norm of b is NO_VALUE (unit: unit of a over unit of b). */
+int32_t rm_algebras_div_right_exact(const int8_t *sig, size_t sig_len, const RmAlgebrasRatio *a, size_t a_len, const RmAlgebrasRatio *b, size_t b_len, RmAlgebrasRatio *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Exact left quotient inverse(b) a; same buffer rule (unit: unit of a over unit of b). */
+int32_t rm_algebras_div_left_exact(const int8_t *sig, size_t sig_len, const RmAlgebrasRatio *a, size_t a_len, const RmAlgebrasRatio *b, size_t b_len, RmAlgebrasRatio *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Quartic of a sedenion v (v_len = 16 fractions); written to *out (unit: fourth power of the unit of v). */
+int32_t rm_algebras_zero_divisor_quartic(const RmAlgebrasRatio *v, size_t v_len, RmAlgebrasRatio *out, RmAlgebrasErrorDetail *detail);
+/* Determinant of the left multiplication matrix of a sedenion v (v_len = 16 fractions); *out (unit: 16th power of the unit of v). */
+int32_t rm_algebras_left_determinant(const RmAlgebrasRatio *v, size_t v_len, RmAlgebrasRatio *out, RmAlgebrasErrorDetail *detail);
+/* Right quotient a inverse(b) with covariance; a, b, out hold 2^sig_len doubles; cov_a, cov_b, cov_out hold dim*dim doubles (row by row). */
+int32_t rm_algebras_div_right_u(const int8_t *sig, size_t sig_len, const double *a, const double *cov_a, const double *b, const double *cov_b, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+/* Left quotient inverse(b) a with covariance; same buffer rule. */
+int32_t rm_algebras_div_left_u(const int8_t *sig, size_t sig_len, const double *a, const double *cov_a, const double *b, const double *cov_b, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+/* Evaluates a postfix expression (step codes as above) with covariance. inputs holds input_count * dim doubles and covs holds input_count * dim * dim doubles, one input after the other; out holds dim doubles and cov_out dim * dim. */
+int32_t rm_algebras_evaluate_u(const int8_t *sig, size_t sig_len, const int32_t *steps, size_t steps_len, const double *inputs, const double *covs, size_t input_count, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
 /* Octonion table product; table 0 doubling, 1 cycling; i, j in 0..7. */
 int32_t rm_algebras_octonion_table_product(int32_t table, size_t i, size_t j, int8_t *sign, size_t *index, RmAlgebrasErrorDetail *detail);
 #ifdef __cplusplus
