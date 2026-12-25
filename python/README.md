@@ -126,7 +126,7 @@ Python has no `_f32` forms.
 - Seven-dimensional cross product: [`cross7`](#cross7).
 - Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
 - Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
-- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul).
+- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul), [`hurwitz_nearest_exact`](#hurwitz_nearest_exact), [`octonion_nearest_exact`](#octonion_nearest_exact), [`hurwitz_div_rem_right`](#hurwitz_div_rem_right), [`hurwitz_div_rem_left`](#hurwitz_div_rem_left), [`octonion_div_rem_right`](#octonion_div_rem_right), [`octonion_div_rem_left`](#octonion_div_rem_left).
 
 ### basis_product
 
@@ -3134,6 +3134,233 @@ Output:
 ```
 
 **Method:** Applies the multiplication table of the algebra directly.
+
+### hurwitz_nearest_exact
+
+**In plain words:** Finds the Hurwitz quaternion that is nearest to an exact point of fractions.
+
+**Call:** `hurwitz_nearest_exact(p: _Q) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `_Q` | 1 | Exact point | Exactly 4 fractions |
+
+**Result:** `list[int]` of 4 integers in doubled coordinates: the nearest Hurwitz quaternion.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `p` does not have 4 entries. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+from fractions import Fraction
+
+print(algebra.hurwitz_nearest_exact([Fraction(1, 2)] * 4))
+```
+
+Output:
+
+```text
+[1, 1, 1, 1]
+```
+
+**Method:** Rounds in exact fractions.
+
+### octonion_nearest_exact
+
+**In plain words:** Finds the integral octonion of one order that is nearest to an exact point.
+
+**Call:** `octonion_nearest_exact(order: int, p: _Q) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order of the integral octonions | 1 to 7 |
+| `p` | `_Q` | 1 | Exact point | Exactly 8 fractions |
+
+**Result:** `list[int]` of 8 integers in doubled coordinates: the nearest integral octonion.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the order is bad or `p` does not have 8 entries. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.octonion_nearest_exact(1, [0] * 8))
+```
+
+Output:
+
+```text
+[0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+**Method:** Rounds in exact fractions.
+
+### hurwitz_div_rem_right
+
+**In plain words:** Divides one Hurwitz quaternion by another and gives a quotient and a remainder.
+
+**Call:** `hurwitz_div_rem_right(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | Hurwitz quaternion, doubled coordinates | Exactly 4 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 4 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = q b + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_div_rem_right([2, 0, 0, 0], [2, 0, 0, 0]))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0], [0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+### hurwitz_div_rem_left
+
+**In plain words:** Divides one Hurwitz quaternion by another from the left and gives a quotient and a remainder.
+
+**Call:** `hurwitz_div_rem_left(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | Hurwitz quaternion, doubled coordinates | Exactly 4 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 4 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = b q + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_div_rem_left([2, 0, 0, 0], [2, 0, 0, 0]))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0], [0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+### octonion_div_rem_right
+
+**In plain words:** Divides one integral octonion by another and gives a quotient and a remainder.
+
+**Call:** `octonion_div_rem_right(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order of the integral octonions | 1 to 7 |
+| `a` | `Sequence[int]` | 1 | Integral octonion, doubled coordinates | Exactly 8 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 8 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = q b + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the order is bad, a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+one = [2, 0, 0, 0, 0, 0, 0, 0]
+print(algebra.octonion_div_rem_right(1, one, one))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+### octonion_div_rem_left
+
+**In plain words:** Divides one integral octonion by another from the left and gives a quotient and a remainder.
+
+**Call:** `octonion_div_rem_left(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order of the integral octonions | 1 to 7 |
+| `a` | `Sequence[int]` | 1 | Integral octonion, doubled coordinates | Exactly 8 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 8 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = b q + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the order is bad, a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+one = [2, 0, 0, 0, 0, 0, 0, 0]
+print(algebra.octonion_div_rem_left(1, one, one))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
 
 ## Errors
 

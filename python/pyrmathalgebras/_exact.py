@@ -8,11 +8,11 @@ other functions.
 
 import ctypes as ct
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from itertools import chain
 
-from ._errors import check
+from ._errors import InvalidInputError, check
 from ._native import LIB, ErrorDetail
 
 _BYTES = 16
@@ -58,10 +58,6 @@ _PROTOTYPES = {
     "octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
     "split_octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
 }
-for _name, _args in _PROTOTYPES.items():
-    _fn = getattr(LIB, "rm_algebras_" + _name)
-    _fn.argtypes = _args
-    _fn.restype = ct.c_int32
 
 
 class _Ratios:
@@ -229,6 +225,83 @@ def split_octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, .
     """Fast split-octonion product of two 8-coefficient sequences."""
     return _fast("split_octonion_mul", 8, a, b)
 
+
+def _ints(values: Sequence[int]) -> ct.Array:
+    return (ct.c_int64 * len(values))(*values)
+
+
+def _length(field: str, values: Sequence[object], size: int) -> None:
+    if len(values) != size:
+        detail = ErrorDetail(code=1, expected=size, found=len(values), field=field.encode())
+        raise InvalidInputError(1, detail)
+
+
+def _nearest_exact(function: str, order: tuple[int, ...], p: Sequence[Fraction | int]) -> list[int]:
+    """Call a nearest_exact function: numerators and denominators go as two int64 arrays."""
+    fractions = [Fraction(v) for v in p]
+    _length("p", fractions, 4 if function.startswith("hurwitz") else 8)
+    num = _ints([f.numerator for f in fractions])
+    den = _ints([f.denominator for f in fractions])
+    out = _ints([0] * len(fractions))
+    _run(function, *order, num, den, out)
+    return list(out)
+
+
+def _div_rem(
+    function: str, order: tuple[int, ...], a: Sequence[int], b: Sequence[int]
+) -> tuple[list[int], list[int]]:
+    """Call a div_rem function on doubled integer coordinates; return (quotient, remainder)."""
+    size = 4 if function.startswith("hurwitz") else 8
+    _length("a", a, size)
+    _length("b", b, size)
+    quotient, remainder = _ints([0] * size), _ints([0] * size)
+    _run(function, *order, _ints(a), _ints(b), quotient, remainder)
+    return list(quotient), list(remainder)
+
+
+def hurwitz_nearest_exact(p: Sequence[Fraction | int]) -> list[int]:
+    """Nearest Hurwitz integer (doubled coordinates) to the exact point p of 4 fractions."""
+    return _nearest_exact("hurwitz_nearest_exact", (), p)
+
+
+def octonion_nearest_exact(order: int, p: Sequence[Fraction | int]) -> list[int]:
+    """Nearest integral octonion of the given order to the exact point p of 8 fractions."""
+    return _nearest_exact("octonion_nearest_exact", (order,), p)
+
+
+def _div_rem_function(name: str) -> Callable[..., tuple[list[int], list[int]]]:
+    """Build the public div_rem function: right means a = q*b + r, left means a = b*q + r."""
+    if name.startswith("hurwitz"):
+
+        def hurwitz(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+            return _div_rem(name, (), a, b)
+
+        hurwitz.__name__ = name
+        return hurwitz
+
+    def octonion(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+        return _div_rem(name, (order,), a, b)
+
+    octonion.__name__ = name
+    return octonion
+
+
+for _kind in ("hurwitz", "octonion"):
+    for _side in ("right", "left"):
+        globals()[f"{_kind}_div_rem_{_side}"] = _div_rem_function(f"{_kind}_div_rem_{_side}")
+
+_PROTOTYPES |= {
+    "hurwitz_nearest_exact": [_PTR(ct.c_int64)] * 3 + [_DETAIL],
+    "octonion_nearest_exact": [_Z] + [_PTR(ct.c_int64)] * 3 + [_DETAIL],
+    "hurwitz_div_rem_right": [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "hurwitz_div_rem_left": [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "octonion_div_rem_right": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "octonion_div_rem_left": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+}
+for _name, _args in _PROTOTYPES.items():
+    _fn = getattr(LIB, "rm_algebras_" + _name)
+    _fn.argtypes = _args
+    _fn.restype = ct.c_int32
 
 _Pair = tuple[float, float]
 

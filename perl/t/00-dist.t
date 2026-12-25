@@ -72,7 +72,7 @@ if ( -d $originals ) {
 is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
     [   sort
             qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions zero_divisor_work_len is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left annihilator annihilator_float associator associator_exact basis_product
-            big_ratio big_ratio_from_f64 big_ratio_to_f64 commutator conj conj_exact cos cosh cross7
+            angle_between slerp big_ratio_quotient big_ratio big_ratio_from_f64 big_ratio_to_f64 commutator conj conj_exact cos cosh cross7
             div_left div_left_exact div_right div_right_exact dual_acos dual_acosh dual_asin
             dual_asinh dual_atan dual_atanh dual_cos dual_cosh dual_exp_m1 dual_ln_1p dual_powf
             dual_sin dual_sinh dual_sqrt dual_tan dual_tanh exp fit from_axis_angle from_null_basis
