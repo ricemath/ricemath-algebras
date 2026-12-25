@@ -15,6 +15,8 @@ module ricemath_algebras_hyper
   public :: rm_quaternion_mul, rm_octonion_mul, rm_split_octonion_mul
   public :: rm_octonion_table_product
   public :: rm_rotate, rm_rotation_to_matrix, rm_from_axis_angle, rm_angle_between, rm_slerp
+  public :: rm_rotation_from_matrix, rm_to_axis_angle, rm_from_rotation_vector, rm_to_rotation_vector
+  public :: rm_from_euler, rm_to_euler, rm_mean_rotation
   public :: rm_rotate_u, rm_compose_u, rm_inverse_rotation_u, rm_mul_u
 
   interface
@@ -157,6 +159,53 @@ module ricemath_algebras_hyper
       import
       real(c_double), intent(in) :: a(*), b(*)
       real(c_double), value :: t
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_rotation_from_matrix(m, out, detail) bind(c, name='rm_algebras_rotation_from_matrix')
+      import
+      real(c_double), intent(in) :: m(*)
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_to_axis_angle(q, axis, angle, detail) bind(c, name='rm_algebras_to_axis_angle')
+      import
+      real(c_double), intent(in) :: q(*)
+      real(c_double), intent(inout) :: axis(*), angle
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_from_rotation_vector(v, out, detail) &
+      bind(c, name='rm_algebras_from_rotation_vector')
+      import
+      real(c_double), intent(in) :: v(*)
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_to_rotation_vector(q, out, detail) bind(c, name='rm_algebras_to_rotation_vector')
+      import
+      real(c_double), intent(in) :: q(*)
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_from_euler(angles, order, out, detail) bind(c, name='rm_algebras_from_euler')
+      import
+      real(c_double), intent(in) :: angles(*)
+      integer(c_int32_t), value :: order
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_to_euler(q, order, angles, gimbal, detail) bind(c, name='rm_algebras_to_euler')
+      import
+      real(c_double), intent(in) :: q(*)
+      integer(c_int32_t), value :: order
+      real(c_double), intent(inout) :: angles(*)
+      integer(c_int32_t), intent(inout) :: gimbal
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_mean_rotation(qs, w, n, out, detail) bind(c, name='rm_algebras_mean_rotation')
+      import
+      real(c_double), intent(in) :: qs(*), w(*)
+      integer(c_size_t), value :: n
       real(c_double), intent(inout) :: out(*)
       type(c_detail), intent(inout) :: detail
     end function
@@ -463,6 +512,80 @@ contains
     type(rm_error), intent(out) :: err
     type(c_detail) :: detail
     call finish(c_slerp(a, b, t, out, detail), detail, err)
+  end subroutine
+
+  !> Quaternion of a 3 by 3 rotation matrix (indexed m(row, column)).
+  subroutine rm_rotation_from_matrix(m, out, err)
+    real(c_double), intent(in) :: m(3, 3)
+    real(c_double), intent(inout) :: out(4)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_rotation_from_matrix(reshape(transpose(m), [9]), out, detail), detail, err)
+  end subroutine
+
+  !> Unit axis and angle (radians) of the unit quaternion q.
+  subroutine rm_to_axis_angle(q, axis, angle, err)
+    real(c_double), intent(in) :: q(4)
+    real(c_double), intent(inout) :: axis(3), angle
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_to_axis_angle(q, axis, angle, detail), detail, err)
+  end subroutine
+
+  !> Quaternion of a rotation vector (its length is the angle in radians).
+  subroutine rm_from_rotation_vector(v, out, err)
+    real(c_double), intent(in) :: v(3)
+    real(c_double), intent(inout) :: out(4)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_from_rotation_vector(v, out, detail), detail, err)
+  end subroutine
+
+  !> Rotation vector of the unit quaternion q.
+  subroutine rm_to_rotation_vector(q, out, err)
+    real(c_double), intent(in) :: q(4)
+    real(c_double), intent(inout) :: out(3)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_to_rotation_vector(q, out, detail), detail, err)
+  end subroutine
+
+  !> Quaternion of 3 Euler angles; order 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy,
+  !> 9 yzy, 10 zxz, 11 zyz (another number is an invalid input).
+  subroutine rm_from_euler(angles, order, out, err)
+    real(c_double), intent(in) :: angles(3)
+    integer(c_int32_t), intent(in) :: order
+    real(c_double), intent(inout) :: out(4)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    call finish(c_from_euler(angles, order, out, detail), detail, err)
+  end subroutine
+
+  !> Euler angles of q for `order` (as in rm_from_euler); locked is true at gimbal lock.
+  subroutine rm_to_euler(q, order, angles, locked, err)
+    real(c_double), intent(in) :: q(4)
+    integer(c_int32_t), intent(in) :: order
+    real(c_double), intent(inout) :: angles(3)
+    logical, intent(out) :: locked
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_int32_t) :: gimbal
+    gimbal = 0
+    call finish(c_to_euler(q, order, angles, gimbal, detail), detail, err)
+    locked = gimbal /= 0
+  end subroutine
+
+  !> Weighted mean of n rotations (n at most 64); qs(:, i) is the i-th quaternion.
+  subroutine rm_mean_rotation(qs, w, out, err)
+    real(c_double), intent(in) :: qs(:, :), w(:)
+    real(c_double), intent(inout) :: out(4)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(qs, 1) /= 4 .or. size(qs, 2) /= size(w)) then
+      call finish(1_c_int32_t, detail, err)
+      return
+    end if
+    call finish(c_mean_rotation(reshape(qs, [size(qs)]), w, int(size(w), c_size_t), out, detail), detail, err)
   end subroutine
 
   !> Rotation with std_dev: cq and cv are the 3 by 3 covariances of q and v; cov is that of out.
