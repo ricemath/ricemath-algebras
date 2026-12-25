@@ -2095,7 +2095,6 @@ fmt.Println(value)
 **Call:** `func RotationToMatrix[T float32 | float64](q [4]T) ([9]T, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `q` | `[4]T` | 1 | `[w, x, y, z]`, four finite numbers; the function scales q to length 1 | Not all zero |
@@ -2105,12 +2104,10 @@ fmt.Println(value)
 **Errors:** `q` is zero, or holds NaN or infinity (`ErrInvalidInput`, name `q`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
-
 ```go
 m, _ := algebras.RotationToMatrix([4]float64{1, 0, 0, 0})
 fmt.Println(m)
 ```
-
 ```text
 [1 0 0 0 1 0 0 0 1]
 ```
@@ -2124,7 +2121,6 @@ fmt.Println(m)
 **Call:** `func Rotate[T float32 | float64](q [4]T, v [3]T) ([3]T, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `q` | `[4]T` | 1 | `[w, x, y, z]`, four finite numbers; the function scales q to length 1 | Not all zero |
@@ -2135,12 +2131,10 @@ fmt.Println(m)
 **Errors:** `q` is zero or not finite (`ErrInvalidInput`, name `q`); `v` holds NaN or infinity (`ErrInvalidInput`, name `v`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
-
 ```go
 y, _ := algebras.Rotate([4]float64{1, 0, 0, 0}, [3]float64{1, 2, 3})
 fmt.Println(y)
 ```
-
 ```text
 [1 2 3]
 ```
@@ -2154,7 +2148,6 @@ fmt.Println(y)
 **Call:** `func FromAxisAngle[T float32 | float64](axis [3]T, angle T) ([4]T, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `axis` | `[3]T` | 1 | The axis of the turn; the function scales it to length 1 | Finite, not all zero |
@@ -2165,12 +2158,10 @@ fmt.Println(y)
 **Errors:** `axis` is zero or not finite (`ErrInvalidInput`, name `axis`); `angle` is NaN or infinite (`ErrInvalidInput`, name `angle`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
-
 ```go
 q, _ := algebras.FromAxisAngle([3]float64{0, 0, 1}, 0)
 fmt.Println(q)
 ```
-
 ```text
 [1 0 0 0]
 ```
@@ -2184,7 +2175,6 @@ fmt.Println(q)
 **Call:** `func AngleBetween[T float32 | float64](a, b [4]T) (T, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `[4]T` | 1 | First quaternion `[w, x, y, z]` | Finite, not all zero |
@@ -2195,12 +2185,10 @@ fmt.Println(q)
 **Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
-
 ```go
 angle, _ := algebras.AngleBetween([4]float64{1, 0, 0, 0}, [4]float64{0, 1, 0, 0})
 fmt.Println(angle)
 ```
-
 ```text
 3.141592653589793
 ```
@@ -2214,7 +2202,6 @@ fmt.Println(angle)
 **Call:** `func Slerp[T float32 | float64](a, b [4]T, t T) ([4]T, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `[4]T` | 1 | Start quaternion | Finite, not all zero |
@@ -2226,12 +2213,10 @@ fmt.Println(angle)
 **Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); `t` is NaN, infinite or outside 0 to 1 (`ErrInvalidInput`, name `t`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Example:**
-
 ```go
 q, _ := algebras.Slerp([4]float64{1, 0, 0, 0}, [4]float64{1, 0, 0, 0}, 0.5)
 fmt.Println(q)
 ```
-
 ```text
 [1 0 0 0]
 ```
@@ -2245,7 +2230,6 @@ fmt.Println(q)
 **Call:** `func IntervalMul(sig *Signature, a, b []Interval) ([]Interval, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
@@ -2259,7 +2243,6 @@ fmt.Println(q)
 **Method:** Multiplies the four end pairs of each coefficient pair, keeps the lowest and highest end, and adds the signed terms. Same as Rust `mul_interval`.
 
 **Example:**
-
 ```go
 sig, _ := algebras.NewSignature([]int8{-1})
 a := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 0, Hi: 0}}
@@ -2267,7 +2250,6 @@ b := []algebras.Interval{{Lo: 2, Hi: 2}, {Lo: 0, Hi: 0}}
 v, _ := algebras.IntervalMul(sig, a, b)
 fmt.Println(v)
 ```
-
 ```text
 [{2 2} {0 0}]
 ```
@@ -2279,7 +2261,6 @@ fmt.Println(v)
 **Call:** `func IntervalNorm(sig *Signature, a []Interval) (Interval, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
@@ -2292,14 +2273,12 @@ fmt.Println(v)
 **Method:** Adds the signed squares of the coefficient intervals; a square of an interval that holds 0 starts at 0. Same as Rust `norm_interval`.
 
 **Example:**
-
 ```go
 sig, _ := algebras.NewSignature([]int8{-1})
 a := []algebras.Interval{{Lo: 3, Hi: 3}, {Lo: 4, Hi: 4}}
 v, _ := algebras.IntervalNorm(sig, a)
 fmt.Println(v)
 ```
-
 ```text
 {25 25}
 ```
@@ -2311,7 +2290,6 @@ fmt.Println(v)
 **Call:** `func OctonionTableProduct(table int32, i, j int) (sign int8, index int, err error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `table` | `int32` | 1 | Table number | 0 (index doubling) or 1 (cycling) |
@@ -2325,12 +2303,10 @@ fmt.Println(v)
 **Method:** Finds the pair in the seven oriented triples of the table. Same as Rust `OctonionTable::product`.
 
 **Example:**
-
 ```go
 s, k, _ := algebras.OctonionTableProduct(1, 1, 2)
 fmt.Println(s, k)
 ```
-
 ```text
 1 4
 ```
@@ -2342,7 +2318,6 @@ fmt.Println(s, k)
 **Call:** `func ComposeU[T float32 | float64](a [4]T, ca [9]T, b [4]T, cb [9]T) ([4]T, [9]T, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `[4]T` | 1 | Left quaternion | Finite, not all zero |
@@ -2357,13 +2332,11 @@ fmt.Println(s, k)
 **Method:** Normalizes both quaternions, multiplies them and moves the covariance of `b` with the matrix of `a`. Same as Rust `compose_u`.
 
 **Example:**
-
 ```go
 id := [4]float64{1, 0, 0, 0}
 q, _, _ := algebras.ComposeU(id, [9]float64{}, id, [9]float64{})
 fmt.Println(q)
 ```
-
 ```text
 [1 0 0 0]
 ```
@@ -2375,7 +2348,6 @@ fmt.Println(q)
 **Call:** `func InverseRotationU[T float32 | float64](q [4]T, cq [9]T) ([4]T, [9]T, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `q` | `[4]T` | 1 | Quaternion | Finite, not all zero |
@@ -2388,12 +2360,10 @@ fmt.Println(q)
 **Method:** Normalizes `q`, takes the conjugate and moves the covariance with its matrix. Same as Rust `inverse_rotation_u`.
 
 **Example:**
-
 ```go
 q, _, _ := algebras.InverseRotationU([4]float64{1, 0, 0, 0}, [9]float64{})
 fmt.Println(q[0])
 ```
-
 ```text
 1
 ```
@@ -2405,7 +2375,6 @@ fmt.Println(q[0])
 **Call:** `func HurwitzNearestExact(p [4]Ratio) ([4]int64, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `p` | `[4]Ratio` | 1 | Point | Exact fractions |
@@ -2417,13 +2386,11 @@ fmt.Println(q[0])
 **Method:** Tests the two cosets (all even, all odd), rounds each coordinate and keeps the smaller squared distance. Same as Rust `hurwitz_nearest_exact`.
 
 **Example:**
-
 ```go
 one, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(1))
 v, _ := algebras.HurwitzNearestExact([4]algebras.Ratio{one})
 fmt.Println(v)
 ```
-
 ```text
 [2 0 0 0]
 ```
@@ -2435,7 +2402,6 @@ fmt.Println(v)
 **Call:** `func OctonionNearestExact(order int, p [8]Ratio) ([8]int64, error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `order` | `int` | 1 | Order | 1 to 7 |
@@ -2448,12 +2414,10 @@ fmt.Println(v)
 **Method:** Tests the 16 parity patterns and keeps the smallest squared distance. Same as Rust `octonion_nearest_exact`.
 
 **Example:**
-
 ```go
 v, _ := algebras.OctonionNearestExact(1, [8]algebras.Ratio{})
 fmt.Println(v)
 ```
-
 ```text
 [0 0 0 0 0 0 0 0]
 ```
@@ -2465,7 +2429,6 @@ fmt.Println(v)
 **Call:** `func HurwitzDivRemRight(a, b [4]int64) (q, r [4]int64, err error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `[4]int64` | 1 | Dividend, doubled coordinates | Hurwitz quaternion |
@@ -2478,12 +2441,10 @@ fmt.Println(v)
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `hurwitz_div_rem_right`.
 
 **Example:**
-
 ```go
 q, r, _ := algebras.HurwitzDivRemRight([4]int64{2, 0, 0, 0}, [4]int64{2, 0, 0, 0})
 fmt.Println(q, r)
 ```
-
 ```text
 [2 0 0 0] [0 0 0 0]
 ```
@@ -2495,7 +2456,6 @@ fmt.Println(q, r)
 **Call:** `func HurwitzDivRemLeft(a, b [4]int64) (q, r [4]int64, err error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `[4]int64` | 1 | Dividend, doubled coordinates | Hurwitz quaternion |
@@ -2508,12 +2468,10 @@ fmt.Println(q, r)
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `hurwitz_div_rem_left`.
 
 **Example:**
-
 ```go
 q, r, _ := algebras.HurwitzDivRemLeft([4]int64{2, 0, 0, 0}, [4]int64{2, 0, 0, 0})
 fmt.Println(q, r)
 ```
-
 ```text
 [2 0 0 0] [0 0 0 0]
 ```
@@ -2525,7 +2483,6 @@ fmt.Println(q, r)
 **Call:** `func OctonionDivRemRight(order int, a, b [8]int64) (q, r [8]int64, err error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `order` | `int` | 1 | Order | 1 to 7 |
@@ -2539,12 +2496,10 @@ fmt.Println(q, r)
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `octonion_div_rem_right`.
 
 **Example:**
-
 ```go
 q, r, _ := algebras.OctonionDivRemRight(1, [8]int64{2}, [8]int64{2})
 fmt.Println(q, r)
 ```
-
 ```text
 [2 0 0 0 0 0 0 0] [0 0 0 0 0 0 0 0]
 ```
@@ -2556,7 +2511,6 @@ fmt.Println(q, r)
 **Call:** `func OctonionDivRemLeft(order int, a, b [8]int64) (q, r [8]int64, err error)`
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `order` | `int` | 1 | Order | 1 to 7 |
@@ -2570,12 +2524,10 @@ fmt.Println(q, r)
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `octonion_div_rem_left`.
 
 **Example:**
-
 ```go
 q, r, _ := algebras.OctonionDivRemLeft(1, [8]int64{2}, [8]int64{2})
 fmt.Println(q, r)
 ```
-
 ```text
 [2 0 0 0 0 0 0 0] [0 0 0 0 0 0 0 0]
 ```

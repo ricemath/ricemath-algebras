@@ -180,7 +180,8 @@ func integralConj(a []int64) ([]int64, error) {
 // integralDivRem divides a by b on one side. right: q = nearest(a conj(b)/N(b)), r = a - q b;
 // left: q = nearest(conj(b) a/N(b)), r = a - b q.
 func integralDivRem(sig *Signature, right bool, norm func([]int64) (int64, error), mulI func(a, b []int64) ([]int64, error),
-	nearest func([]Ratio) ([]int64, error), a, b []int64) ([]int64, []int64, error) {
+	nearest func([]Ratio) ([]int64, error), a, b []int64,
+) ([]int64, []int64, error) {
 	nb, e := norm(b)
 	if e == nil {
 		_, e = norm(a)
