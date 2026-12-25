@@ -8,3 +8,4 @@ wrote ada zero_divisors ads/adb (uncompiled)
 ada tests pass (26 ok; 2 env errors from /tmp build dir). next: docs/ada.md, gate.mjs check, CHANGELOG
 FOUND: Perl lacks integral module entirely; writing perl Integral.pm port from go/integral.go; then docs for ada/perl
 ada docs+tests done; perl Integral next
+perl Integral.pm + t/29 pass; wiring Algebras.pm exports/POD, MANIFEST, 00-dist, docs/perl.md next
