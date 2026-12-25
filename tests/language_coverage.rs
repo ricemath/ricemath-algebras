@@ -78,10 +78,22 @@ const XLL_REQUIRED: [&str; 14] = [
     "mul_u",
 ];
 const XLL_EXCEPTIONS: [(&str, &str); 4] = [
-    ("ratio_inverse", "an exact fraction has 128-bit parts; an Excel number has 53 bits. Use big_ratio_quotient with the text 1 as x."),
-    ("error_kind", "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!."),
-    ("error_kind_name", "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!."),
-    ("version", "the add-in shows its version in the add-in list; no cell needs it."),
+    (
+        "ratio_inverse",
+        "an exact fraction has 128-bit parts; an Excel number has 53 bits. Use big_ratio_quotient with the text 1 as x.",
+    ),
+    (
+        "error_kind",
+        "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!.",
+    ),
+    (
+        "error_kind_name",
+        "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!.",
+    ),
+    (
+        "version",
+        "the add-in shows its version in the add-in list; no cell needs it.",
+    ),
 ];
 
 #[test]
