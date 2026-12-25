@@ -36,12 +36,10 @@ def test_import_keeps_the_gil_state() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "check = getattr(sys, '_is_gil_enabled', None)\n"
-            "before = None if check is None else check()\n"
-            "import pyrmathalgebras\n"
-            "after = None if check is None else check()\n"
-            "print(before, after)\n",
+            (
+                "import sys; c = getattr(sys, '_is_gil_enabled', None); b = c and c(); "
+                "import pyrmathalgebras; print(b, c and c())"
+            ),
         ],
         check=True,
         capture_output=True,
