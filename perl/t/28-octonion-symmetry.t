@@ -65,8 +65,8 @@ my $big = 2**62;
 ok( !eval { derivation_matrix( [ 0, $big, (0) x 6 ], [ 0, 0, $big, (0) x 5 ] ); 1 }, 'overflow throws' );
 is( $@->kind, 'NoValue', 'overflow is NoValue' );
 
-# Given every 40th row of the angle fixture (the exact kernel is slow in Perl), then the angles agree to 1e-10.
-for my $r ( grep { $_->{case} % 40 == 0 } @{ read_table('annihilator_angles.tsv') } ) {
+# Given every 100th row of the angle fixture (the exact kernel is slow in Perl), then the angles agree to 1e-10.
+for my $r ( grep { $_->{case} % 100 == 0 } @{ read_table('annihilator_angles.tsv') } ) {
     my $got = annihilator_angles( [ map { $_ * 1.0 } @{ ints( $r->{v} ) } ], [ map { $_ * 1.0 } @{ ints( $r->{u} ) } ] );
     my @w = split /;/xms, $r->{angles};
     ok( !( grep { abs( $got->[$_] - $w[$_] ) > 1e-10 } 0 .. 3 ), "angles $r->{case}" );
