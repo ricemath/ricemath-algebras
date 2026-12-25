@@ -35,6 +35,13 @@ use Math::RiceMath::Algebras::Uncertainty
     std_devs);
 use Math::RiceMath::Algebras::Rotation qw(rotate rotation_to_matrix from_axis_angle
     from_rotation_vector);
+use Math::RiceMath::Algebras::Symmetry qw(derivation_matrix is_derivation derivation_defect
+    is_automorphism automorphism_defect derivation_basis automorphism_from_triple
+    automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds);
+use Math::RiceMath::Algebras::ZeroDivisors qw(is_zero_divisor_in annihilator_in
+    is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
+    two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
+    zero_divisor_work_len);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = 'v0.1.2';
@@ -49,7 +56,13 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64
     zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float annihilator
     annihilator_float zero_divisor_planes rotate rotation_to_matrix from_axis_angle
-    from_rotation_vector mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs);
+    from_rotation_vector mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs
+    derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect
+    derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation
+    triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in
+    is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
+    two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
+    zero_divisor_work_len);
 
 1;
 

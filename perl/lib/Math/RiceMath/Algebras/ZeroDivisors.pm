@@ -245,13 +245,11 @@ sub two_term_zero_divisor_count {
 sub two_term_zero_divisor_planes {
     my ( $levels, $out ) = @_;
     my $flags = _marks($levels);
-    my @planes = map { [ split /,/xms ] } sort {
-        my ( $ai, $aj ) = split /,/xms, $a;
-        my ( $bi, $bj ) = split /,/xms, $b;
-        $ai <=> $bi || $aj <=> $bj
-    } keys %{$flags};
+    my @planes = map { [ split /,/xms ] } keys %{$flags};
+    @planes = sort { $a->[0] <=> $b->[0] || $a->[1] <=> $b->[1] } @planes;
     if ( ref $out eq 'ARRAY' ) {
-        @{$out}[ 0 .. ( @planes < @{$out} ? $#planes : $#{$out} ) ] = @planes[ 0 .. ( @planes < @{$out} ? $#planes : $#{$out} ) ] if @{$out} && @planes;
+        my $last = ( @planes < @{$out} ? scalar @planes : scalar @{$out} ) - 1;
+        @{$out}[ 0 .. $last ] = @planes[ 0 .. $last ];
     }
     return scalar @planes;
 }
@@ -283,18 +281,18 @@ sub _angle_basis {
 
 sub annihilator_angles {
     my ( $v, $u ) = @_;
-    my ( $a, $b ) = ( _angle_basis($v), _angle_basis($u) );
+    my ( $ba, $bb ) = ( _angle_basis($v), _angle_basis($u) );
     my @cols;
     for my $j ( 0 .. 3 ) {
         my @col;
         for my $i ( 0 .. 3 ) {
             my $m = 0.0;
-            $m += $a->[$i][$_] * $b->[$j][$_] for 0 .. 15;
+            $m += $ba->[$i][$_] * $bb->[$j][$_] for 0 .. 15;
             $col[$i] = $m;
         }
         for my $k ( 0 .. 15 ) {
-            my $r = $b->[$j][$k];
-            $r -= $col[$_] * $a->[$_][$k] for 0 .. 3;
+            my $r = $bb->[$j][$k];
+            $r -= $col[$_] * $ba->[$_][$k] for 0 .. 3;
             $col[ 4 + $k ] = $r;
         }
         push @cols, \@col;
