@@ -18,8 +18,6 @@ func (d *rotEval[T]) add(a, b T) T { return d.checked(d.CheckedAdd(a, b)) }
 func (d *rotEval[T]) sub(a, b T) T { return d.checked(d.CheckedSub(a, b)) }
 func (d *rotEval[T]) mul(a, b T) T { return d.checked(d.CheckedMul(a, b)) }
 func (d *rotEval[T]) div(a, b T) T { return d.checked(scalarResult(T(a/b), b != 0)) }
-func (d *rotEval[T]) neg(a T) T    { return -a }
-func (d *rotEval[T]) fin(v T) T    { return d.checked(scalarResult(v, true)) }
 
 func rotCheck[T float32 | float64](name string, a ...T) error {
 	for _, x := range a {
