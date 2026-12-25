@@ -67,7 +67,6 @@ func addExtraPorts(ports map[string]any) {
 	ports["quaternion_mul"] = QuaternionMul[float64]
 	ports["octonion_mul"] = OctonionMul[float64]
 	ports["split_octonion_mul"] = SplitOctonionMul[float64]
-<<<<<<< HEAD
 	ports["rotate"] = Rotate[float64]
 	ports["rotation_to_matrix"] = RotationToMatrix[float64]
 	ports["from_axis_angle"] = FromAxisAngle[float64]
@@ -75,17 +74,11 @@ func addExtraPorts(ports map[string]any) {
 	ports["slerp"] = Slerp[float64]
 	ports["mul_interval"], ports["norm_interval"] = IntervalMul, IntervalNorm
 	ports["compose_u"], ports["inverse_rotation_u"] = ComposeU[float64], InverseRotationU[float64]
-	ports["is_hurwitz"], ports["is_integral_octonion"] = isHurwitz, isIntegralOctonion
-	ports["hurwitz_nearest_exact"], ports["octonion_nearest_exact"] = HurwitzNearestExact, OctonionNearestExact
-	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft
-	ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = OctonionDivRemRight, OctonionDivRemLeft
-=======
 	ports["is_hurwitz"], ports["is_integral_octonion"], ports["hurwitz_mul"], ports["hurwitz_norm"] = IsHurwitz, IsIntegralOctonion, HurwitzMul, HurwitzNorm
 	ports["integral_octonion_mul"], ports["octonion_norm"], ports["hurwitz_count"], ports["octonion_count"] = IntegralOctonionMul, OctonionNorm, HurwitzCount, OctonionCount
 	ports["hurwitz_for_each"], ports["octonion_for_each"], ports["hurwitz_unit"], ports["octonion_unit"] = HurwitzForEach, OctonionForEach, HurwitzUnit, OctonionUnit
 	ports["hurwitz_nearest"], ports["hurwitz_nearest_exact"], ports["octonion_nearest"], ports["octonion_nearest_exact"] = HurwitzNearest, HurwitzNearestExact, OctonionNearest, OctonionNearestExact
 	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"], ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft, OctonionDivRemRight, OctonionDivRemLeft
->>>>>>> a71e2efb3eb39743b247f08397b15072215b7770
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -124,71 +117,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 // pendingGoNames lists whole modules deferred under the packet size limit; each name has a documented reason.
 func pendingGoNames() map[string]string {
 	return map[string]string{
-<<<<<<< HEAD
-		"check_expression":             "expression",
-		"evaluate":                     "expression",
-		"left_bracketing":              "expression",
-		"right_bracketing":             "expression",
-		"balanced_bracketing":          "expression",
-		"bracketing_count":             "expression",
-		"next_bracketing":              "expression",
-		"write_expression":             "expression",
-		"parse_expression":             "expression",
-		"conj_interval":                "interval",
-		"inverse_interval":             "interval",
-		"associator_interval":          "interval",
-		"evaluate_interval":            "interval",
-		"product_all_orders_interval":  "interval",
-		"is_zero":                      "interval",
-		"std_devs":                     "uncertainty",
-		"mul_u":                        "uncertainty",
-		"norm_u":                       "uncertainty",
-		"inverse_u":                    "uncertainty",
-		"div_right_u":                  "uncertainty",
-		"div_left_u":                   "uncertainty",
-		"exp_u":                        "uncertainty",
-		"ln_u":                         "uncertainty",
-		"evaluate_u_work_len":          "uncertainty",
-		"evaluate_u":                   "uncertainty",
-		"rotation_from_matrix":         "rotation",
-		"to_axis_angle":                "rotation",
-		"from_rotation_vector":         "rotation",
-		"to_rotation_vector":           "rotation",
-		"from_euler":                   "rotation",
-		"to_euler":                     "rotation",
-		"mean_rotation":                "rotation",
-		"rotate_u":                     "rotation",
-		"hurwitz_mul":                  "integral",
-		"hurwitz_norm":                 "integral",
-		"integral_octonion_mul":        "integral",
-		"octonion_norm":                "integral",
-		"hurwitz_count":                "integral",
-		"octonion_count":               "integral",
-		"hurwitz_for_each":             "integral",
-		"octonion_for_each":            "integral",
-		"hurwitz_unit":                 "integral",
-		"octonion_unit":                "integral",
-		"hurwitz_nearest":              "integral",
-		"octonion_nearest":             "integral",
-		"is_zero_divisor_in":           "zero_divisors",
-		"annihilator_in":               "zero_divisors",
-		"is_zero_divisor_float_in":     "zero_divisors",
-		"annihilator_float_in":         "zero_divisors",
-		"two_term_zero_divisor_count":  "zero_divisors",
-		"two_term_zero_divisor_planes": "zero_divisors",
-		"annihilator_angles":           "zero_divisors",
-		"zero_divisor_from_octonions":  "zero_divisors",
-	}
-}
-
-// pendingSymmetryNames lists the functions of the octonion_symmetry module, not yet ported.
-func pendingSymmetryNames() []string {
-	return []string{
-		"derivation_matrix", "is_derivation", "derivation_defect", "is_automorphism",
-		"automorphism_defect", "derivation_basis", "automorphism_from_triple",
-		"automorphism_from_triple_float", "exp_derivation", "triality_matrices",
-		"triality_identity_holds",
-=======
 		"check_expression":            "expression",
 		"evaluate":                    "expression",
 		"left_bracketing":             "expression",
@@ -198,9 +126,7 @@ func pendingSymmetryNames() []string {
 		"next_bracketing":             "expression",
 		"write_expression":            "expression",
 		"parse_expression":            "expression",
-		"mul_interval":                "interval",
 		"conj_interval":               "interval",
-		"norm_interval":               "interval",
 		"inverse_interval":            "interval",
 		"associator_interval":         "interval",
 		"evaluate_interval":           "interval",
@@ -216,23 +142,14 @@ func pendingSymmetryNames() []string {
 		"ln_u":                        "uncertainty",
 		"evaluate_u_work_len":         "uncertainty",
 		"evaluate_u":                  "uncertainty",
-		"rotate":                      "rotation",
-		"rotation_to_matrix":          "rotation",
 		"rotation_from_matrix":        "rotation",
-		"from_axis_angle":             "rotation",
 		"to_axis_angle":               "rotation",
 		"from_rotation_vector":        "rotation",
 		"to_rotation_vector":          "rotation",
 		"from_euler":                  "rotation",
 		"to_euler":                    "rotation",
-		"angle_between":               "rotation",
-		"slerp":                       "rotation",
 		"mean_rotation":               "rotation",
-		"rotate_u":                    "rotation",
-		"compose_u":                   "rotation",
-		"inverse_rotation_u":          "rotation",
->>>>>>> a71e2efb3eb39743b247f08397b15072215b7770
-	}
+		"rotate_u":                    "rotation"}
 }
 
 func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
