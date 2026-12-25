@@ -403,15 +403,8 @@ def exp_derivation(d: Sequence[float]) -> tuple[tuple[float, ...], float]:
     return tuple(out), defect.value
 
 
-NAMES = (
-    *(
-        n
-        for n in _PROTOTYPES
-        if not n.startswith(("derivation_matrix", "is_derivation", "is_automorphism"))
-        and not n.startswith(("derivation_basis", "automorphism_from_triple", "triality"))
-        and n != "zero_divisor_work_len"
-        or n in ("automorphism_from_triple_float",)
-    ),
-    "zero_divisor_work_len",
-    *_SYMMETRY_NAMES,
+NAMES = tuple(
+    name
+    for name, value in tuple(globals().items())
+    if callable(value) and getattr(value, "__module__", None) == __name__ and name[0] != "_"
 )
