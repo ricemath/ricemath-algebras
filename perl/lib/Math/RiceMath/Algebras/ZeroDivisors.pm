@@ -279,8 +279,9 @@ sub _angle_basis {
     my ($v) = @_;
     my $test = is_zero_divisor_float($v);
     invalid( 'v', 'the input is not a zero divisor' )->throw if !$test;
-    my @basis;
-    my $n = annihilator_float( $v, \@basis );
+    my @basis = (undef) x 16;
+    my $n     = annihilator_float( $v, \@basis );
+    $#basis = $n - 1;
     no_value('the test cannot decide that the input is a zero divisor')->throw if $n != 4;
     _orthonormalize( \@basis );
     return \@basis;

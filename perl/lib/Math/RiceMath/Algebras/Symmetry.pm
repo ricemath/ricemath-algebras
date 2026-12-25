@@ -16,7 +16,9 @@ our @EXPORT_OK = qw(derivation_matrix is_derivation derivation_defect is_automor
 my @PAIRS = ( [ 1, 2 ], [ 1, 3 ], [ 1, 4 ], [ 1, 5 ], [ 1, 6 ], [ 1, 7 ], [ 2, 3 ], [ 2, 4 ],
     [ 2, 5 ], [ 2, 6 ], [ 2, 7 ], [ 4, 5 ], [ 4, 6 ], [ 4, 7 ] );
 
-sub _type { my ($float) = @_; return scalar_type( $float ? 'f64' : 'i64' ) }
+my $FAST = bless { exact => scalar_type('i64') }, 'Math::RiceMath::Algebras::Symmetry::FastInt';
+
+sub _type { my ($float) = @_; return $float ? scalar_type('f64') : $FAST }
 
 sub _unit {
     my ( $t, $k ) = @_;
@@ -257,6 +259,34 @@ sub triality_identity_holds {
     my $rhs = _omul( $t, _omul( $t, $u, $x ), _omul( $t, $y, $u ) );
     return ( grep { $lhs->[$_] != $rhs->[$_] } 0 .. 7 ) ? 0 : 1;
 }
+
+## no critic (Modules::ProhibitMultiplePackages) -- the fast i64 type is private to this file
+package Math::RiceMath::Algebras::Symmetry::FastInt;
+use strict;
+use warnings;
+use Math::RiceMath::Algebras::Error qw(fit);
+my $LIMIT = 2**52;
+
+# Native integers are exact below 2**52; larger values go through the checked i64 type.
+sub zero { return 0 }
+sub one  { return 1 }
+sub is_valid  { return 1 }
+sub is_finite { return 1 }
+
+sub _op {
+    my ( $self, $op, $x, $y ) = @_;
+    my $r = $op eq 'add' ? $x + $y : $op eq 'sub' ? $x - $y : $x * $y;
+    return 0 + $r if abs $r < $LIMIT && abs $x < $LIMIT && abs $y < $LIMIT;
+    my $m = "checked_$op";
+    return $self->{exact}->$m( $x, $y );
+}
+sub checked_add { my ( $self, $x, $y ) = @_; return $self->_op( 'add', $x, $y ) }
+sub checked_sub { my ( $self, $x, $y ) = @_; return $self->_op( 'sub', $x, $y ) }
+sub checked_mul { my ( $self, $x, $y ) = @_; return $self->_op( 'mul', $x, $y ) }
+sub checked_neg { my ( $self, $x ) = @_; return $self->{exact}->checked_neg($x) }
+sub add         { my ( $self, $x, $y ) = @_; return fit( $self->checked_add( $x, $y ) ) }
+sub sub_        { my ( $self, $x, $y ) = @_; return fit( $self->checked_sub( $x, $y ) ) }
+sub mul         { my ( $self, $x, $y ) = @_; return fit( $self->checked_mul( $x, $y ) ) }
 
 1;
 
