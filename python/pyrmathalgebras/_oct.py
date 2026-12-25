@@ -142,7 +142,7 @@ def octonion_count(n: int) -> int:
 def _each(function: str, width: int, *args: object) -> tuple[tuple[int, ...], ...]:
     found: list[tuple[int, ...]] = []
 
-    def collect(element: ct.Array[ct.c_int64], _ctx: object) -> None:
+    def collect(element: ct._Pointer[ct.c_int64], _ctx: object) -> None:
         found.append(tuple(element[i] for i in range(width)))
 
     callback = _CALLBACK(collect)
