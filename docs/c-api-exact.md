@@ -24,9 +24,20 @@ Types:
 | `rm_algebras_interval_mul` | `sig`, `a`, `b`, `out` (intervals) | product of the units | Interval that holds the product of any elements of `a` and `b`. |
 | `rm_algebras_interval_inverse` | `sig`, `a`, `out` | inverse of the unit of `a` | Interval inverse. A norm interval that holds 0 is `NO_VALUE`. |
 | `rm_algebras_interval_norm` | `sig`, `a`, `out` (one interval) | square of the unit of `a` | Interval norm. |
+| `rm_algebras_bracketing_length` | `n`, `out` (one `size_t`) | none | Step count `2n - 1` of a bracketing of `n` factors. `n` = 0 is `INVALID_INPUT`. |
+| `rm_algebras_check_expression` | `steps`, `input_count`, `stack` (one `size_t`) | none | Checks a postfix expression and gives its stack size. A bad step is `INVALID_INPUT` with field `steps`. |
+| `rm_algebras_left_bracketing`, `rm_algebras_right_bracketing`, `rm_algebras_balanced_bracketing` | `n`, `out` (`int32_t` step codes), `out_len`, `written` | none | One bracketing of `n` factors. Use `rm_algebras_bracketing_length` for the size of `out`. |
+| `rm_algebras_bracketing_count` | `n`, `out` (one `uint64_t`) | none | Catalan number of `n` factors. `n` = 0 or an overflow is `NO_VALUE`. |
+| `rm_algebras_next_bracketing` | `word`, `word_len`, `more` | none | Replaces `word` by the next bracketing. `more` is 0 for the last one. |
+| `rm_algebras_conj_interval` | `sig`, `a`, `out` | same as `a` | Interval conjugate. |
+| `rm_algebras_associator_interval` | `sig`, `a`, `b`, `c`, `out` | product of three units | Interval associator `(a b) c - a (b c)`. |
+| `rm_algebras_evaluate_interval` | `sig`, `steps`, `inputs` (`input_count` elements, one after the other), `out` | depends on the steps | Interval bound of a postfix expression. The stack is inside the call. An inverse of a norm interval that holds 0 is `NO_VALUE`. |
+| `rm_algebras_product_all_orders_interval` | `sig`, `factors` (`factor_count` elements, one after the other), `out` | product of the units | Interval bound over every bracketing. |
 | `rm_algebras_quaternion_mul` | `a`, `b`, `out` (four doubles each) | product of the units | Fast quaternion product. |
 | `rm_algebras_octonion_mul` | `a`, `b`, `out` (eight doubles each) | product of the units | Fast octonion product. |
 | `rm_algebras_split_octonion_mul` | `a`, `b`, `out` (eight doubles each) | product of the units | Fast split-octonion product. |
+
+A step of an expression is one `int32_t`: `k >= 0` is input `k`; -1 is `Mul`, -2 `Add`, -3 `Sub`, -4 `Neg`, -5 `Conj`, -6 `Inv`. Only `double` exists for these functions, as for the other interval functions: `RmAlgebrasInterval` holds doubles, so there is no `float` export.
 
 The tests are `capi/tests/exact.c` (run by `tools/gate.sh` with the address and undefined-behaviour
 sanitizers) and the unit tests in `capi/src/hyper.rs`.
