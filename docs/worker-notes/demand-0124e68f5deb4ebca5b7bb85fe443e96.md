@@ -5,3 +5,4 @@ plan: write src/large.rs (mul_large etc), tests/large.rs, docs. Start 13:29:38
 - src/large.rs written, unit test (fast==direct N<=256, count==measured) passes. next: clippy, tests/large.rs, oracle fixture, docs, bench
 - tests/large.rs + gen_large.py + fixture done; measured f64 err/(eps*scale): direct 1.20, fast 0.50 (N=8..1024). next: bench example, spec/large.yaml, docs, PLAN/CHANGELOG/PROVENANCE, lang README lines
 - spec/large.yaml, bench_large, fixture rows for all fns, clippy clean, tests pass. DIRECT_MAX=4 (bench: fast faster from N=4; fewer mults from N=8). next: docs/pages/functions.md, docs/expansion note, PLAN/CHANGELOG/PROVENANCE, README, lang READMEs 'Not in this language', check_pages
+- docs/expansion, functions.md, changelog, provenance done; running broad cargo test
