@@ -21,7 +21,7 @@ macro_rules! params {
 }
 
 /// The items of a sequence of numbers.
-fn items<'py, T: FromPyObject<'py, 'py>>(value: &Bound<'py, PyAny>) -> PyResult<Vec<T>> {
+fn items<'py, T: FromPyObjectOwned<'py>>(value: &Bound<'py, PyAny>) -> PyResult<Vec<T>> {
     value.len()?;
     value
         .try_iter()?
@@ -30,7 +30,7 @@ fn items<'py, T: FromPyObject<'py, 'py>>(value: &Bound<'py, PyAny>) -> PyResult<
 }
 
 /// A fixed array; another length raises the `ValueError` of the ctypes layer.
-fn fixed<'py, T: FromPyObject<'py, 'py>, const N: usize>(
+fn fixed<'py, T: FromPyObjectOwned<'py>, const N: usize>(
     key: &str,
     value: &Bound<'py, PyAny>,
 ) -> PyResult<[T; N]> {
@@ -74,7 +74,7 @@ fn flat<T: Copy>(m: &[[T; 8]]) -> Vec<T> {
 }
 
 /// The matrix of 64 numbers.
-fn matrix<'py, T: FromPyObject<'py, 'py> + Copy + Default>(
+fn matrix<'py, T: FromPyObjectOwned<'py> + Copy + Default>(
     key: &str,
     value: &Bound<'py, PyAny>,
 ) -> PyResult<[[T; 8]; 8]> {
@@ -90,7 +90,7 @@ fn matrix<'py, T: FromPyObject<'py, 'py> + Copy + Default>(
 }
 
 /// The triple of 24 numbers.
-fn triple<'py, T: FromPyObject<'py, 'py> + Copy + Default>(
+fn triple<'py, T: FromPyObjectOwned<'py> + Copy + Default>(
     value: &Bound<'py, PyAny>,
 ) -> PyResult<[[T; 8]; 3]> {
     let v = items::<T>(value)?;
@@ -118,7 +118,8 @@ fn side(code: i32) -> Result<zd::Side, Error> {
 
 /// The fractions of 4 or 8 values.
 fn ratios<const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<(Vec<i64>, Vec<i64>)> {
-    let fractions = items::<Bound<'_, PyAny>>(value)?;
+    value.len()?;
+    let fractions = value.try_iter()?.collect::<PyResult<Vec<_>>>()?;
     if fractions.len() != N {
         return Err(PyValueError::new_err(format!("p needs {N} numbers")));
     }
@@ -389,7 +390,7 @@ const ZA: super::functions::Params = params!(
 
 /// `is_zero_divisor_in(sig, side, v)`.
 #[pyfunction]
-#[pyo3(pass_module)]
+#[pyo3(pass_module, signature = (sig, side, v))]
 fn is_zero_divisor_in(
     module: &Bound<'_, PyModule>,
     sig: &Bound<'_, PyAny>,
@@ -406,7 +407,7 @@ fn is_zero_divisor_in(
 
 /// `is_zero_divisor_float_in(sig, side, v)`: 1 is a zero divisor, 0 is not, 2 is unknown.
 #[pyfunction]
-#[pyo3(pass_module)]
+#[pyo3(pass_module, signature = (sig, side, v))]
 fn is_zero_divisor_float_in(
     module: &Bound<'_, PyModule>,
     sig: &Bound<'_, PyAny>,
@@ -428,7 +429,7 @@ fn is_zero_divisor_float_in(
 
 /// `annihilator_in(sig, side, v)`: the rows of the exact basis.
 #[pyfunction]
-#[pyo3(pass_module)]
+#[pyo3(pass_module, signature = (sig, side, v))]
 fn annihilator_in<'py>(
     module: &Bound<'py, PyModule>,
     sig: &Bound<'py, PyAny>,
@@ -450,7 +451,7 @@ fn annihilator_in<'py>(
 
 /// `annihilator_float_in(sig, side, v)`: the rows of the float basis.
 #[pyfunction]
-#[pyo3(pass_module)]
+#[pyo3(pass_module, signature = (sig, side, v))]
 fn annihilator_float_in<'py>(
     module: &Bound<'py, PyModule>,
     sig: &Bound<'py, PyAny>,
