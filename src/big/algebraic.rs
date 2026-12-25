@@ -231,6 +231,8 @@ impl NumberField {
     /// constant term up, with the leading coefficient 1 included, so its length is 2 to 9
     /// (degree 1 to 8). The polynomial has no repeated root, and exactly one real root lies in
     /// `(low, high)`; `low < high` and neither end is a root.
+    /// # Usage
+    /// Use it to build the exact object from checked input.
     /// # Errors
     /// `InvalidInput` (`poly`) for a length outside 2 to 9, a leading coefficient that is not 1
     /// or a repeated root; (`low`, `high`) for an interval that is empty, has an end that is a
@@ -277,6 +279,8 @@ impl NumberField {
     }
 
     /// The degree `d` of the polynomial; a value has `d` coefficients.
+    /// # Usage
+    /// Use it to read the degree of the field polynomial.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -294,6 +298,8 @@ impl NumberField {
     }
 
     /// The polynomial, from the constant term up, with the leading 1.
+    /// # Usage
+    /// Use it to read the defining polynomial.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -311,6 +317,8 @@ impl NumberField {
     }
 
     /// The interval `(low, high)` that selects the root.
+    /// # Usage
+    /// Use it to read the isolating interval.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -328,6 +336,8 @@ impl NumberField {
     }
 
     /// The generator `t` as a value of this field.
+    /// # Usage
+    /// Use it to get the root `t` as a value, the base of all other values.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -352,6 +362,8 @@ impl NumberField {
     /// The polynomial is `x^4 - 2 (a + b) x^2 + (a - b)^2`, and `sqrt(a) = (t^2 + a - b) / (2 t)`,
     /// `sqrt(b) = (t^2 - a + b) / (2 t)` (derived for this row; read: via the task text).
     /// **Range:** `a > 0`, `b > 0`, and none of `a`, `b`, `a b` is a perfect square.
+    /// # Usage
+    /// Use it to work with sqrt(a) and sqrt(b) together, exactly.
     /// # Errors
     /// `InvalidInput` (`a` or `b`) for a value that is not positive or a square, (`b`) when
     /// `a b` is a square.
@@ -465,6 +477,8 @@ impl Algebraic {
 
     /// The value with the given coefficients (constant term first) in `field`.
     /// **Range:** at most `degree` coefficients.
+    /// # Usage
+    /// Use it to build the exact object from checked input.
     /// # Errors
     /// `InvalidInput` (`coeffs`) when there are more coefficients than the degree.
     /// # Examples
@@ -490,6 +504,8 @@ impl Algebraic {
     }
 
     /// A plain fraction with no field yet.
+    /// # Usage
+    /// Use it to embed a plain fraction in the field.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -505,6 +521,8 @@ impl Algebraic {
     }
 
     /// A plain integer with no field yet.
+    /// # Usage
+    /// Use it to embed an integer in the field.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -520,6 +538,8 @@ impl Algebraic {
     }
 
     /// The field, or `None` for a plain fraction.
+    /// # Usage
+    /// Use it to read the shared field of a value.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -535,6 +555,8 @@ impl Algebraic {
     }
 
     /// The coefficients, constant term first (`degree` of them, or one for a plain fraction).
+    /// # Usage
+    /// Use it to read the coefficients, constant term first.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -550,6 +572,8 @@ impl Algebraic {
     }
 
     /// `self + o`.
+    /// # Usage
+    /// Use it to add two values of one field exactly.
     /// # Errors
     /// `InvalidInput` (`field`) when the fields differ.
     /// # Examples
@@ -567,6 +591,8 @@ impl Algebraic {
     }
 
     /// `self - o`.
+    /// # Usage
+    /// Use it to subtract two values of one field exactly.
     /// # Errors
     /// `InvalidInput` (`field`) when the fields differ.
     /// # Examples
@@ -584,6 +610,8 @@ impl Algebraic {
     }
 
     /// `-self`.
+    /// # Usage
+    /// Use it to get the exact negative of a value.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -599,6 +627,8 @@ impl Algebraic {
     }
 
     /// `self * o`, reduced by the polynomial of the field.
+    /// # Usage
+    /// Use it to multiply two values of one field exactly.
     /// # Errors
     /// `InvalidInput` (`field`) when the fields differ.
     /// # Examples
@@ -619,6 +649,8 @@ impl Algebraic {
     }
 
     /// The inverse `1 / self`, by the extended Euclid method on polynomials.
+    /// # Usage
+    /// Use it to get the exact inverse of a non-zero value.
     /// # Errors
     /// `NoValue` when the value is zero (a zero divisor).
     /// # Examples
@@ -664,6 +696,8 @@ impl Algebraic {
     }
 
     /// `self / o`.
+    /// # Usage
+    /// Use it to divide two values of one field exactly.
     /// # Errors
     /// `InvalidInput` (`field`) when the fields differ; `NoValue` when `o` is zero.
     /// # Examples
@@ -721,6 +755,8 @@ impl Algebraic {
 
     /// The exact sign of the value: -1, 0 or 1. Zero is found by the gcd with the polynomial of
     /// the field, so a value that is zero in the field but not as a list gives 0.
+    /// # Usage
+    /// Use it to get the exact sign (-1, 0 or 1) of a value.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
@@ -753,6 +789,8 @@ impl Algebraic {
     }
 
     /// The exact order of two values.
+    /// # Usage
+    /// Use it to order two values of one field exactly.
     /// # Errors
     /// `InvalidInput` (`field`) when the fields differ.
     /// # Examples
@@ -773,6 +811,8 @@ impl Algebraic {
     /// The value as an `f64`, correctly rounded when the halving limit is not reached (error at
     /// most 1 unit in the last place). **Range:** a result beyond the `f64` range is not
     /// meaningful.
+    /// # Usage
+    /// Use it to get a float within 1 unit in the last place.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
