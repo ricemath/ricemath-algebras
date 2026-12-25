@@ -220,7 +220,7 @@ sub _walk {
 sub hurwitz_for_each {
     my ( $n, $f ) = @_;
     my $target = _target($n);
-    _walk( [ (0) x 4 ], 0, 0 + "$target", sub { $f->( [ @{ $_[0] } ] ) if is_hurwitz( $_[0] ) } );
+    _walk( [ (0) x 4 ], 0, _num($target), sub { $f->( [ @{ $_[0] } ] ) if is_hurwitz( $_[0] ) } );
     return;
 }
 
@@ -228,7 +228,7 @@ sub octonion_for_each {
     my ( $order, $n, $f ) = @_;
     _order($order);
     my $target = _target($n);
-    _walk( [ (0) x 8 ], 0, 0 + "$target", sub { $f->( [ @{ $_[0] } ] ) if _in_s( _swap( $_[0], $order ) ) } );
+    _walk( [ (0) x 8 ], 0, _num($target), sub { $f->( [ @{ $_[0] } ] ) if _in_s( _swap( $_[0], $order ) ) } );
     return;
 }
 
@@ -329,7 +329,16 @@ sub _rats {
     return [ map { ref $_ && $_->isa('Math::BigRat') ? $_->copy : Math::BigRat->new("$_") } @{$p} ];
 }
 
-sub _plain { return [ map { 0 + "$_" } @{ $_[0] } ] }
+sub _num {
+    my ($x) = @_;
+    my $text = "$x";
+    return $text + 0;
+}
+
+sub _plain {
+    my ($list) = @_;
+    return [ map { _num($_) } @{$list} ];
+}
 
 sub hurwitz_nearest {
     my ($p) = @_;
@@ -373,20 +382,20 @@ sub _den {
 }
 
 sub _div_rem {
-    my ( $levels, $order, $a, $b, $left ) = @_;
+    my ( $levels, $order, $a, $b, $from_left ) = @_;
     my $oct = $levels == 3;
     my $nb  = $oct ? octonion_norm( $order, $b ) : hurwitz_norm($b);
     my $den = _den($nb);
     $oct ? octonion_norm( $order, $a ) : hurwitz_norm($a);
     my $cb = _conj($b);
-    my $t  = $left ? _prod( $levels, $cb, $a ) : _prod( $levels, $a, $cb );
+    my $t  = $from_left ? _prod( $levels, $cb, $a ) : _prod( $levels, $a, $cb );
     my @pts = map { Math::BigRat->new( Math::BigInt->new("$_"), Math::BigInt->new("$den") ) } @{$t};
     my $q;
     if ($oct) { $q = _swap( _plain( _rat_nearest( _swap( \@pts, $order ), _octonion_masks() ) ), $order ) }
     else      { $q = _plain( _rat_nearest( \@pts, [ 0, 0b1111 ] ) ) }
     my $prod;
-    if ($oct) { $prod = $left ? integral_octonion_mul( $order, $b, $q ) : integral_octonion_mul( $order, $q, $b ) }
-    else      { $prod = $left ? hurwitz_mul( $b, $q ) : hurwitz_mul( $q, $b ) }
+    if ($oct) { $prod = $from_left ? integral_octonion_mul( $order, $b, $q ) : integral_octonion_mul( $order, $q, $b ) }
+    else      { $prod = $from_left ? hurwitz_mul( $b, $q ) : hurwitz_mul( $q, $b ) }
     return ( $q, _sub( $a, $prod ) );
 }
 
