@@ -230,13 +230,6 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Functions that Ada does not have yet
 
 These C functions have no Ada function in this release. Each is open work of the modules named here, and a later change adds it.
@@ -248,3 +241,10 @@ These C functions have no Ada function in this release. Each is open work of the
 - `fast` and others: `big_ratio_quotient`, `for_each`, `cd_mul` (use `Cd.Mul`), `quaternion_mul`, `split_octonion_mul`.
 
 `cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`; `split_quaternion_from_matrix` and `split_quaternion_to_matrix` are `SQ.From_Matrix` and `SQ.To_Matrix`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
