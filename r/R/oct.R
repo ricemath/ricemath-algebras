@@ -48,8 +48,8 @@ rm_octonion_div_rem_right <- function(order, a, b) setNames(.oct(0L, "octonion_d
 rm_octonion_div_rem_left <- function(order, a, b) setNames(.oct(0L, "octonion_div_rem_left", .ints(order), .ints(a), .ints(b)), c("quotient", "remainder"))
 
 .side <- function(side) {
-  if (identical(side, "left")) return(0L)
-  if (identical(side, "right")) return(1L)
+  if (identical(side, "left")) return(0)
+  if (identical(side, "right")) return(1)
   stop("ricemathalgebras: invalid_input: side must be \"left\" or \"right\"")
 }
 
