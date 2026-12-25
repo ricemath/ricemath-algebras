@@ -9,6 +9,7 @@ tuples of numbers. A C failure raises the same errors as the other functions.
 
 import ctypes as ct
 from collections.abc import Sequence
+from fractions import Fraction
 
 from ._exact import _run, _sig
 from ._native import LIB
@@ -129,12 +130,12 @@ def _count(function: str, n: int) -> int:
 
 
 def hurwitz_count(n: int) -> int:
-    """Number of Hurwitz quaternions of norm n."""
+    """Return the number of Hurwitz quaternions of norm n."""
     return _count("hurwitz_count", n)
 
 
 def octonion_count(n: int) -> int:
-    """Number of integral octonions of norm n (the same for each order)."""
+    """Return the number of integral octonions of norm n (the same for each order)."""
     return _count("octonion_count", n)
 
 
@@ -160,17 +161,17 @@ def octonion_for_each(order: int, n: int) -> tuple[tuple[int, ...], ...]:
 
 
 def hurwitz_unit(index: int) -> tuple[int, ...]:
-    """The unit number `index` (0 to 23) of the Hurwitz quaternions."""
+    """Return the unit number `index` (0 to 23) of the Hurwitz quaternions."""
     return _int_out("hurwitz_unit", 4, index)
 
 
 def octonion_unit(order: int, index: int) -> tuple[int, ...]:
-    """The unit number `index` (0 to 239) of the integral octonions of `order`."""
+    """Return the unit number `index` (0 to 239) of the integral octonions of `order`."""
     return _int_out("octonion_unit", 8, order, index)
 
 
 def hurwitz_nearest(p: Sequence[float]) -> tuple[int, ...]:
-    """The Hurwitz quaternion nearest to p (4 floats, in the unit of the element)."""
+    """Return the Hurwitz quaternion nearest to p (4 floats, in the unit of the element)."""
     return _int_out("hurwitz_nearest", 4, _floats(p, 4, "p"))
 
 
@@ -183,21 +184,17 @@ def _split(fractions: Sequence, count: int) -> tuple[ct.Array, ct.Array]:
 
 
 def hurwitz_nearest_exact(p: Sequence) -> tuple[int, ...]:
-    """The Hurwitz quaternion nearest to p (4 `Fraction` or int values), by exact arithmetic."""
-    from fractions import Fraction
-
+    """Return the Hurwitz quaternion nearest to p (4 `Fraction` or int values), exactly."""
     return _int_out("hurwitz_nearest_exact", 4, *_split([Fraction(v) for v in p], 4))
 
 
 def octonion_nearest(order: int, p: Sequence[float]) -> tuple[int, ...]:
-    """The integral octonion of `order` nearest to p (8 floats)."""
+    """Return the integral octonion of `order` nearest to p (8 floats)."""
     return _int_out("octonion_nearest", 8, order, _floats(p, 8, "p"))
 
 
 def octonion_nearest_exact(order: int, p: Sequence) -> tuple[int, ...]:
-    """The integral octonion of `order` nearest to p (8 `Fraction` or int values), exactly."""
-    from fractions import Fraction
-
+    """Return the integral octonion of `order` nearest to p (8 `Fraction` or int)."""
     return _int_out("octonion_nearest_exact", 8, order, *_split([Fraction(v) for v in p], 8))
 
 
@@ -278,14 +275,14 @@ def annihilator_float_in(
 
 
 def two_term_zero_divisor_count(levels: int) -> tuple[int, int]:
-    """Number of elements and of planes of the two-term zero divisors of dimension 2**levels."""
+    """Return the numbers of elements and planes of the two-term zero divisors of 2**levels."""
     elements, planes = ct.c_size_t(), ct.c_size_t()
     _call("two_term_zero_divisor_count", levels, ct.byref(elements), ct.byref(planes))
     return elements.value, planes.value
 
 
 def two_term_zero_divisor_planes(levels: int) -> tuple[tuple[int, int], ...]:
-    """The planes `(i, j)` of the two-term zero divisors of dimension 2**levels."""
+    """Return the planes `(i, j)` of the two-term zero divisors of dimension 2**levels."""
     planes = two_term_zero_divisor_count(levels)[1]
     out = (ct.c_uint8 * (2 * planes))()
     count = ct.c_size_t()
@@ -294,7 +291,7 @@ def two_term_zero_divisor_planes(levels: int) -> tuple[tuple[int, int], ...]:
 
 
 def annihilator_angles(v: Sequence[float], u: Sequence[float]) -> tuple[float, ...]:
-    """The 4 annihilator angles (radians) of two zero divisors of dimension 16."""
+    """Return the 4 annihilator angles (radians) of two zero divisors of dimension 16."""
     a, b = (ct.c_double * len(v))(*v), (ct.c_double * len(u))(*u)
     out = (ct.c_double * 4)()
     _call("annihilator_angles", a, len(v), b, len(u), out, 4)
@@ -302,7 +299,7 @@ def annihilator_angles(v: Sequence[float], u: Sequence[float]) -> tuple[float, .
 
 
 def zero_divisor_from_octonions(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:
-    """The zero divisor (16 floats) of the orthonormal imaginary octonions a and b (7 each)."""
+    """Return the zero divisor (16 floats) of the orthonormal imaginary octonions a, b (7 each)."""
     x, y = (ct.c_double * len(a))(*a), (ct.c_double * len(b))(*b)
     out = (ct.c_double * 16)()
     _call("zero_divisor_from_octonions", x, len(a), y, len(b), out, 16)
@@ -310,12 +307,12 @@ def zero_divisor_from_octonions(a: Sequence[float], b: Sequence[float]) -> tuple
 
 
 def derivation_matrix(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:
-    """The derivation D(a, b) as 64 floats (8 by 8, row by row) from octonions a and b."""
+    """Return the derivation D(a, b) as 64 floats (8 by 8, row by row) from octonions a and b."""
     return _float_out("derivation_matrix", 64, _floats(a, 8, "a"), _floats(b, 8, "b"))
 
 
 def derivation_matrix_i64(a: Sequence[int], b: Sequence[int]) -> tuple[int, ...]:
-    """The derivation D(a, b) as 64 exact integers."""
+    """Return the derivation D(a, b) as 64 exact integers."""
     return _int_out("derivation_matrix_i64", 64, _ints(a, 8, "a"), _ints(b, 8, "b"))
 
 
@@ -340,32 +337,32 @@ def is_automorphism_i64(m: Sequence[int]) -> bool:
 
 
 def derivation_basis() -> tuple[tuple[float, ...], ...]:
-    """The 14 basis derivations as 14 matrices of 64 floats."""
+    """Return the 14 basis derivations as 14 matrices of 64 floats."""
     return _rows(_float_out("derivation_basis", 896), 64, 14)
 
 
 def derivation_basis_i64() -> tuple[tuple[int, ...], ...]:
-    """The 14 basis derivations as 14 matrices of 64 integers."""
+    """Return the 14 basis derivations as 14 matrices of 64 integers."""
     return _rows(_int_out("derivation_basis_i64", 896), 64, 14)
 
 
 def automorphism_from_triple(u: Sequence[float]) -> tuple[float, ...]:
-    """The automorphism (64 floats) of a basic triple u (3 octonions, 24 floats)."""
+    """Return the automorphism (64 floats) of a basic triple u (3 octonions, 24 floats)."""
     return _float_out("automorphism_from_triple", 64, _floats(u, 24, "u"))
 
 
 def automorphism_from_triple_i64(u: Sequence[int]) -> tuple[int, ...]:
-    """The automorphism (64 integers) of a basic triple u (3 octonions, 24 integers)."""
+    """Return the automorphism (64 integers) of a basic triple u (3 octonions, 24 integers)."""
     return _int_out("automorphism_from_triple_i64", 64, _ints(u, 24, "u"))
 
 
 def triality_matrices(u: Sequence[float]) -> tuple[tuple[float, ...], ...]:
-    """The three triality matrices (64 floats each) of the unit octonion u (8 floats)."""
+    """Return the three triality matrices (64 floats each) of the unit octonion u (8 floats)."""
     return _rows(_float_out("triality_matrices", 192, _floats(u, 8, "u")), 64, 3)
 
 
 def triality_matrices_i64(u: Sequence[int]) -> tuple[tuple[int, ...], ...]:
-    """The three triality matrices (64 integers each) of the unit octonion u (8 integers)."""
+    """Return the three triality matrices (64 integers each) of the unit octonion u (8 integers)."""
     return _rows(_int_out("triality_matrices_i64", 192, _ints(u, 8, "u")), 64, 3)
 
 
@@ -394,7 +391,7 @@ def automorphism_defect(m: Sequence[float]) -> float:
 
 
 def automorphism_from_triple_float(u: Sequence[float], tol: float) -> tuple[float, ...]:
-    """The automorphism (64 floats) of a triple u (24 floats) that is basic within tol."""
+    """Return the automorphism (64 floats) of a triple u (24 floats) that is basic within tol."""
     return _float_out("automorphism_from_triple_float", 64, _floats(u, 24, "u"), tol)
 
 
