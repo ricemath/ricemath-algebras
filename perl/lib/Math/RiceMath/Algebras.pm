@@ -35,6 +35,15 @@ use Math::RiceMath::Algebras::Uncertainty
     std_devs);
 use Math::RiceMath::Algebras::Rotation qw(rotate rotation_to_matrix from_axis_angle
     from_rotation_vector);
+use Math::RiceMath::Algebras::Symmetry qw(derivation_matrix is_derivation derivation_defect
+    is_automorphism automorphism_defect derivation_basis automorphism_from_triple
+    automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds);
+use Math::RiceMath::Algebras::ZeroDivisors qw(is_zero_divisor_in annihilator_in
+    is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
+    two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
+    zero_divisor_work_len);
+use Math::RiceMath::Algebras::Integral
+    qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = 'v0.1.2';
@@ -49,7 +58,13 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64
     zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float annihilator
     annihilator_float zero_divisor_planes rotate rotation_to_matrix from_axis_angle
-    from_rotation_vector mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs);
+    from_rotation_vector mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs
+    derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect
+    derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation
+    triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in
+    is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
+    two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
+    zero_divisor_work_len is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
 1;
 
@@ -457,6 +472,86 @@ Gives ln(a) and its covariance (the Jacobian is a central difference). B<Call:> 
 
 Turns a covariance matrix into standard uncertainties. B<Call:> C<std_devs(cov, n)> B<Returns:> A list ref of n numbers: the square roots of the diagonal. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = std_devs( ... ); >>
 
+=head2 derivation_matrix
+
+Builds the derivation D(x) = [[a, b], x] - 3 [a, b, x] of two octonions. B<Call:> C<derivation_matrix(a, b)> B<Returns:> An 8 by 8 array ref of integers; column j holds D(e_j). B<Errors:> Wrong length (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 is_derivation
+
+Tests exactly whether a map obeys M(xy) = M(x)y + xM(y). B<Call:> C<is_derivation(m)> B<Returns:> 1 or 0. B<Errors:> A bad matrix (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 derivation_defect
+
+Measures how far a map is from a derivation. B<Call:> C<derivation_defect(m)> B<Returns:> The largest gap, a double. B<Errors:> A bad matrix (C<InvalidInput>).
+
+=head2 is_automorphism
+
+Tests exactly whether a map obeys M(xy) = M(x)M(y). B<Call:> C<is_automorphism(m)> B<Returns:> 1 or 0. B<Errors:> A bad matrix (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 automorphism_defect
+
+Measures how far a map is from an automorphism. B<Call:> C<automorphism_defect(m)> B<Returns:> The largest gap, a double. B<Errors:> A bad matrix (C<InvalidInput>).
+
+=head2 derivation_basis
+
+Gives 14 matrices that span the derivations of the octonions. B<Call:> C<derivation_basis()> B<Returns:> An array ref of 14 matrices. B<Errors:> None for the standard types.
+
+=head2 automorphism_from_triple
+
+Builds the automorphism that sends e1, e2, e4 to a basic triple. B<Call:> C<automorphism_from_triple(u)> B<Returns:> An 8 by 8 array ref. B<Errors:> A triple that is not basic (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 automorphism_from_triple_float
+
+Builds the automorphism for a floating triple within a tolerance. B<Call:> C<automorphism_from_triple_float(u, tol)> B<Returns:> An 8 by 8 array ref of doubles. B<Errors:> A bad tolerance or a triple not basic within it (C<InvalidInput>).
+
+=head2 exp_derivation
+
+Computes the exponential of a derivation, an automorphism up to rounding. B<Call:> C<exp_derivation(d)> B<Returns:> The list (matrix, defect). B<Errors:> A bad matrix (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 triality_matrices
+
+Gives the three triality maps L(x) = u x, R(x) = x u, B(x) = u x u. B<Call:> C<triality_matrices(u)> B<Returns:> An array ref of the matrices L, R, B. B<Errors:> Wrong length (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 triality_identity_holds
+
+Tests exactly the Moufang rule u(xy)u = (ux)(yu). B<Call:> C<triality_identity_holds(u, x, y)> B<Returns:> 1 or 0. B<Errors:> Wrong length (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 is_zero_divisor_in
+
+Tests exactly whether a nonzero element of any standard algebra up to dimension 64 is a zero divisor on one side. B<Call:> C<is_zero_divisor_in(sig, side, v)> B<Returns:> 1 or 0. B<Errors:> Wrong length or side (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 annihilator_in
+
+Gives an integer basis of the kernel of one-sided multiplication by v. B<Call:> C<annihilator_in(sig, side, v, out)> B<Returns:> The kernel dimension; the basis is written into out. B<Errors:> Wrong length, side or a short out (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 is_zero_divisor_float_in
+
+Tests with rounding whether an element is a zero divisor, in any dimension up to 64. B<Call:> C<is_zero_divisor_float_in(sig, side, v)> B<Returns:> The text yes, no or unknown. B<Errors:> Wrong length, side or a nonfinite value (C<InvalidInput>).
+
+=head2 annihilator_float_in
+
+Gives an orthonormal kernel basis of one-sided multiplication, in any dimension up to 64. B<Call:> C<annihilator_float_in(sig, side, v, out)> B<Returns:> The kernel dimension; the basis is written into out. B<Errors:> Wrong input or a short out (C<InvalidInput>); a degenerate basis (C<NoValue>).
+
+=head2 two_term_zero_divisor_count
+
+Counts the two-term zero divisors and their planes. B<Call:> C<two_term_zero_divisor_count(levels)> B<Returns:> The list (elements, planes); dimension 32 gives 588 and 294. B<Errors:> Levels outside 1 to 6 (C<InvalidInput>).
+
+=head2 two_term_zero_divisor_planes
+
+Lists the planes [i, j] that hold a two-term zero divisor. B<Call:> C<two_term_zero_divisor_planes(levels, out)> B<Returns:> The number of planes; those that fit are written into out. B<Errors:> Levels outside 1 to 6 (C<InvalidInput>).
+
+=head2 annihilator_angles
+
+Gives the four principal angles in radians between the annihilators of two sedenion zero divisors. B<Call:> C<annihilator_angles(v, u)> B<Returns:> An array ref of 4 angles, smallest first. B<Errors:> An input that is not a zero divisor (C<InvalidInput>); no decision (C<NoValue>).
+
+=head2 zero_divisor_from_octonions
+
+Builds a sedenion zero divisor from two orthonormal imaginary octonions. B<Call:> C<zero_divisor_from_octonions(a, b)> B<Returns:> An array ref of 16 numbers. B<Errors:> Wrong length or vectors not orthonormal (C<InvalidInput>).
+
+=head2 zero_divisor_work_len
+
+Gives 4 to the power levels, the work length of the other languages. B<Call:> C<zero_divisor_work_len(levels)> B<Returns:> An integer. B<Errors:> None.
+
 =head1 ERRORS
 
 Errors are objects derived from L<Math::RiceMath::Algebras::Error>. Catch a call with C<eval>. Copy C<$@> at once. Use C<ref> and C<isa> to check its class. Pass on errors you do not expect. C<Math::RiceMath::Algebras::Error::InvalidInput> stores C<name> and C<reason> fields. It reports a wrong length, a short output array, a nonfinite float input or an unknown scalar kind. C<name()> gives the argument name. C<kind()> returns C<InvalidInput>. C<message()> returns C<invalid input NAME: REASON>. C<Math::RiceMath::Algebras::Error::NoValue> stores a C<reason> field. It reports overflow, a nonfinite intermediate result or a value outside a function's real domain. A zero norm prevents inversion. C<kind()> returns C<NoValue>. C<message()> returns C<no value: REASON>. Both classes inherit C<new(%fields)> and C<throw(%fields)>. A class call to C<throw> constructs an object and dies with it. An object call dies with that object. Printing either object uses C<message>. The reason is a stored field; there is no C<reason()> accessor. A checked step can overflow even when a different order of steps would fit.
@@ -480,5 +575,85 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 =head1 COPYRIGHT AND LICENSE
 
 Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the LICENSE file in this distribution. See also L<https://justanyone.com>.
+
+=head2 is_hurwitz
+
+Tells you whether four doubled coordinates give a Hurwitz quaternion (all even or all odd). B<Call:> C<is_hurwitz(x)> B<Returns:> 1 or 0. B<Errors:> C<InvalidInput> for a wrong length.
+
+=head2 is_integral_octonion
+
+Tells you whether eight doubled coordinates give an integral octonion of the order. B<Call:> C<is_integral_octonion(order, x)> B<Returns:> 1 or 0. B<Errors:> C<InvalidInput> for an order outside 1 to 7 or a wrong length.
+
+=head2 hurwitz_mul
+
+Multiplies two Hurwitz quaternions. B<Call:> C<hurwitz_mul(a, b)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for an argument that is not Hurwitz; C<NoValue> on overflow of the 64-bit integer.
+
+=head2 hurwitz_norm
+
+Gives the norm of a Hurwitz quaternion, an integer. B<Call:> C<hurwitz_norm(a)> B<Returns:> The norm. B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
+
+=head2 integral_octonion_mul
+
+Multiplies two integral octonions of one order. B<Call:> C<integral_octonion_mul(order, a, b)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order, an element outside the order or a product that is not integral; C<NoValue> on overflow.
+
+=head2 octonion_norm
+
+Gives the norm of an integral octonion, an integer. B<Call:> C<octonion_norm(order, a)> B<Returns:> The norm. B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
+
+=head2 hurwitz_count
+
+Counts the Hurwitz quaternions of norm n: 24 times the sum of the odd divisors. B<Call:> C<hurwitz_count(n)> B<Returns:> A count. B<Errors:> C<InvalidInput> for n = 0; C<NoValue> on overflow.
+
+=head2 octonion_count
+
+Counts the integral octonions of norm n: 240 times the sum of the cubes of the divisors. B<Call:> C<octonion_count(n)> B<Returns:> A count. B<Errors:> C<InvalidInput> for n = 0; C<NoValue> on overflow.
+
+=head2 hurwitz_for_each
+
+Calls the callback with each Hurwitz quaternion of norm n, in a fixed order. B<Call:> C<hurwitz_for_each(n, callback)> B<Returns:> Nothing; the callback gets an array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for n = 0; C<NoValue> when 4 n does not fit.
+
+=head2 octonion_for_each
+
+Calls the callback with each integral octonion of the order and norm n. B<Call:> C<octonion_for_each(order, n, callback)> B<Returns:> Nothing; the callback gets an array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order or n = 0; C<NoValue> when 4 n does not fit.
+
+=head2 hurwitz_unit
+
+Gives unit number index (0 to 23) in the order of hurwitz_for_each. B<Call:> C<hurwitz_unit(index)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for an index outside 0 to 23.
+
+=head2 octonion_unit
+
+Gives unit number index (0 to 239) in the order of octonion_for_each. B<Call:> C<octonion_unit(order, index)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order or an index outside 0 to 239.
+
+=head2 hurwitz_nearest
+
+Gives the nearest Hurwitz quaternion to a point. B<Call:> C<hurwitz_nearest(p)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for a nonfinite coordinate; C<NoValue> for a coordinate that is too large.
+
+=head2 hurwitz_nearest_exact
+
+Gives the nearest Hurwitz quaternion to an exact point. Fractions are strings such as `1/3`. B<Call:> C<hurwitz_nearest_exact(p)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<NoValue> for a coordinate that is too large.
+
+=head2 octonion_nearest
+
+Gives the nearest integral octonion of the order to a point. B<Call:> C<octonion_nearest(order, p)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order or a nonfinite coordinate; C<NoValue>.
+
+=head2 octonion_nearest_exact
+
+Gives the nearest integral octonion of the order to an exact point. B<Call:> C<octonion_nearest_exact(order, p)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order; C<NoValue>.
+
+=head2 hurwitz_div_rem_right
+
+Divides with remainder: a = q b + r with N(r) <= N(b)/2. B<Call:> C<hurwitz_div_rem_right(a, b)> B<Returns:> The list (q, r) of array refs of doubled coordinates. B<Errors:> C<InvalidInput> for an argument that is not Hurwitz or b zero; C<NoValue> on overflow.
+
+=head2 hurwitz_div_rem_left
+
+Divides with remainder on the other side: a = b q + r. B<Call:> C<hurwitz_div_rem_left(a, b)> B<Returns:> The list (q, r). B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
+
+=head2 octonion_div_rem_right
+
+Divides integral octonions with remainder: r = a - q b. B<Division with remainder:> order 1, a = (14,2,0,0,0,0,0,0) and b = (4,2,0,0,0,2,0,0) give q = (6,-2,0,0,0,-2,0,0) and r = (-2,0,0,0,0,-2,0,0). B<Call:> C<octonion_div_rem_right(order, a, b)> B<Returns:> The list (q, r) of array refs of doubled coordinates. B<Errors:> C<InvalidInput> for a bad order, an element outside the order or b zero; C<NoValue> on overflow.
+
+=head2 octonion_div_rem_left
+
+Divides on the other side: r = a - b q. B<Call:> C<octonion_div_rem_left(order, a, b)> B<Returns:> The list (q, r). B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
 
 =cut
