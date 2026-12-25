@@ -280,15 +280,3 @@ positive denominator; use a sign on the numerator for negative values.
 The new fixture replays read the repository tables directly and skip when Go is tested alone outside the checkout. Exact inverse, field arithmetic, overflow and kernel regression tests run in the standalone module as well. This avoids duplicating 1337 generated fixture lines within the task size limit.
 
 
-<<<<<<< HEAD
-The module `integral` (integral quaternions and octonions) is not ported yet. Ported: `HurwitzNearestExact`, `OctonionNearestExact`, `HurwitzDivRemLeft`, `HurwitzDivRemRight`, `OctonionDivRemLeft` and `OctonionDivRemRight` (doubled coordinates, exact fractions). Deferred names: `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `octonion_nearest`.
-
-## Deferred: zero_divisors (any dimension)
-
-The module `zero_divisors` has new functions for every signature that are not ported yet. Deferred names: `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count`, `two_term_zero_divisor_planes`, `annihilator_angles`, `zero_divisor_from_octonions`.
-
-## Deferred: octonion_symmetry
-
-The module `octonion_symmetry` (derivations, automorphisms and triality maps of the octonions) is not ported yet. Deferred names: `derivation_matrix`, `is_derivation`, `derivation_defect`, `is_automorphism`, `automorphism_defect`, `derivation_basis`, `automorphism_from_triple`, `automorphism_from_triple_float`, `exp_derivation`, `triality_matrices`, `triality_identity_holds`.
-=======
->>>>>>> a71e2efb3eb39743b247f08397b15072215b7770
