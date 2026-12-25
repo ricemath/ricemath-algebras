@@ -40,7 +40,7 @@ def test_import_keeps_the_gil_state() -> None:
     env = dict(os.environ)
     if env.get("PYRMATHALGEBRAS_WHEEL") != "1":
         env["PYTHONPATH"] = str(SOURCE)
-    done = subprocess.run(
+    done = subprocess.run(  # noqa: S603 - fixed program and fixed probe text
         [sys.executable, "-c", PROBE],
         check=True,
         capture_output=True,
