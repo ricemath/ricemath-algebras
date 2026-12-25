@@ -96,6 +96,21 @@ package body Symmetry_Tests is
       return R (1 .. N);
    end Text;
 
+   procedure Test_Div_Rem (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Div_Rem (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Q, R : Ricemath_Algebras.Integral.Octonion;
+      E    : Error;
+   begin
+      --  Given a and b of order 1, when divided, then q and r are as in
+      --  docs/ada.md.
+      Ricemath_Algebras.Integral.Octonion_Div_Rem_Right
+        (1, [14, 2, 0, 0, 0, 0, 0, 0], [4, 2, 0, 0, 0, 2, 0, 0], Q, R, E);
+      Assert (E.Kind = No_Error, "no error");
+      Assert (Q = [6, -2, 0, 0, 0, -2, 0, 0], "quotient");
+      Assert (R = [-2, 0, 0, 0, 0, -2, 0, 0], "remainder");
+   end Test_Div_Rem;
+
    function Failure (E : Error) return String
    is (if E.Kind = Invalid_Input
        then "InvalidInput:" & E.Name.all
@@ -397,6 +412,8 @@ package body Symmetry_Tests is
    begin
       Register_Routine (T, Test_Replay'Access, "symmetry fixtures replay");
       Register_Routine (T, Test_Overflow'Access, "symmetry overflow");
+      Register_Routine
+        (T, Test_Div_Rem'Access, "octonion division with remainder");
       Register_Routine (T, Test_Angles'Access, "annihilator angles replay");
       Register_Routine (T, Test_Any_Dim'Access, "zero divisors any dimension");
    end Register_Tests;
