@@ -140,9 +140,6 @@ static SEXP integral(const char *nm, SEXP args)
     int h = strncmp(nm, "hurwitz_", 8) == 0 || strcmp(nm, "is_hurwitz") == 0;
     size_t dim = h ? 4 : 8;
     size_t order = 0;
-    int has_order = !h && strcmp(nm, "octonion_count") != 0 && strcmp(nm, "octonion_nearest_exact") != 0 &&
-                    0;
-    (void)has_order;
     int ai = 0;
     if (!h && strcmp(nm, "octonion_count") != 0) {
         order = size_in(arg(args, 0), "order");
