@@ -49,16 +49,38 @@ cc -std=c99 -I capi/include main.c -L target/release -lricemath_algebras_capi \
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-algebras/releases).
-Each archive has the name `ricemath-algebras-capi-<version>-<target>.tar.gz`.
+Each baseline archive has the name `ricemath-algebras-capi-<version>-<target>.tar.gz`.
 Windows archives use `ricemath-algebras-capi-<version>-<target>.zip`.
+An archive for a fixed processor level has the name `ricemath-algebras-capi-<version>-<target>-<level>` with the same extension.
 
-| Target | System | Libraries in `lib/` |
-|---|---|---|
-| `x86_64-unknown-linux-gnu` | Linux x86-64 (GNU) | `.so` and `.a` |
-| `aarch64-unknown-linux-gnu` | Linux ARM64 (GNU) | `.so` and `.a` |
-| `x86_64-apple-darwin` | macOS Intel | `.dylib` and `.a` |
-| `aarch64-apple-darwin` | macOS Apple silicon | `.dylib` and `.a` |
-| `x86_64-pc-windows-msvc` | Windows x64 (MSVC) | `.dll` and `.dll.lib`; `.lib` when built |
+Use the baseline archive. It is the normal archive and the recommended one. It runs on every processor of its target.
+
+| Archive | Target | System | Level | Libraries in `lib/` |
+|---|---|---|---|---|
+| `ricemath-algebras-capi-<version>-x86_64-unknown-linux-gnu` (normal, recommended) | `x86_64-unknown-linux-gnu` | Linux x86-64 (GNU) | baseline | `.so` and `.a` |
+| `ricemath-algebras-capi-<version>-aarch64-unknown-linux-gnu` (normal, recommended) | `aarch64-unknown-linux-gnu` | Linux ARM64 (GNU) | baseline | `.so` and `.a` |
+| `ricemath-algebras-capi-<version>-x86_64-apple-darwin` (normal, recommended) | `x86_64-apple-darwin` | macOS Intel | baseline | `.dylib` and `.a` |
+| `ricemath-algebras-capi-<version>-aarch64-apple-darwin` (normal, recommended) | `aarch64-apple-darwin` | macOS Apple silicon | baseline | `.dylib` and `.a` |
+| `ricemath-algebras-capi-<version>-x86_64-pc-windows-msvc` (normal, recommended) | `x86_64-pc-windows-msvc` | Windows x64 (MSVC) | baseline | `.dll` and `.dll.lib`; `.lib` when built |
+| `ricemath-algebras-capi-<version>-aarch64-pc-windows-msvc` (normal, recommended) | `aarch64-pc-windows-msvc` | Windows on ARM64 (MSVC) | baseline | `.dll` and `.dll.lib`; `.lib` when built |
+| `ricemath-algebras-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | Linux x86-64 (GNU) | `x86-64-v3` | `.so` and `.a` |
+| `ricemath-algebras-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | Linux x86-64 (GNU) | `x86-64-v4` | `.so` and `.a` |
+| `ricemath-algebras-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | Windows x64 (MSVC) | `x86-64-v3` | `.dll` and `.dll.lib`; `.lib` when built |
+| `ricemath-algebras-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | Windows x64 (MSVC) | `x86-64-v4` | `.dll` and `.dll.lib`; `.lib` when built |
+
+The level archives are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+Each level archive is replayed against the baseline reference results before release.
+When the build runner has no `x86-64-v4` processor, the archive is built and not run.
+The release text then has the line `<target> <level>: built and not run`.
+
+A program built with a level archive stops on a processor below that level.
+To see the level of a Linux processor, run:
+
+```sh
+/lib64/ld-linux-x86-64.so.2 --help
+```
+
+The list at the end of the output marks each level with `supported`. Use a level archive only when its level is marked.
 
 Each archive contains one folder with the same name as the archive, without its extension.
 The folder contains `include/ricemath_algebras.h`, `lib/`, `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
@@ -68,7 +90,7 @@ Linux archives are built on Ubuntu 24.04.
 They need a compatible GNU C library.
 
 Download `SHA256SUMS.txt` from the same release.
-Put it and all five archives in one folder.
+Put it and all the archives that you downloaded in one folder.
 Run this command in that folder before you extract an archive:
 
 ```sh
