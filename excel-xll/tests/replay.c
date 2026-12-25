@@ -22,6 +22,22 @@ static const char *const required[] = {
     "exp", "ln", "powf", "sin", "cos", "sinh", "cosh", "left_mul_matrix", "right_mul_matrix", "cross7", "two_term_zero_divisors", "is_zero_divisor_pair",
     "is_commutative", "is_associative", "is_alternative", "is_flexible", "is_composition", "split_polar", "to_null_basis", "from_null_basis", "split_sqrt", "split_sin", "split_cos", "split_quaternion_to_matrix", "split_quaternion_from_matrix", "split_from_polar", "split_quaternion_kind"
 };
+#define FUNCTIONS 102
+#define FIRST_OCT 55
+static const char *const oct_names[] = {
+#define UDF(c, id, shape, help) #c,
+#include "udf_oct.h"
+#undef UDF
+};
+static const char *const oct_shapes[] = {
+#define UDF(c, id, shape, help) #shape,
+#include "udf_oct.h"
+#undef UDF
+};
+static const char *function_name(size_t function) {
+    if (function >= FUNCTIONS) { return NULL; }
+    return function >= FIRST_OCT ? oct_names[function - FIRST_OCT] : required[function];
+}
 static int listed(const char *name) {
     static const char *const names[] = {
 #define UDF(c, id, shape, help) #c,
@@ -29,6 +45,7 @@ static int listed(const char *name) {
 #undef UDF
     };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { if (strcmp(name, names[i]) == 0) { return 1; } }
+    for (size_t i = 0; i < sizeof(oct_names) / sizeof(oct_names[0]); ++i) { if (strcmp(name, oct_names[i]) == 0) { return 1; } }
     return 0;
 }
 static int decode(char *field, double *out, size_t capacity, size_t *count) {
@@ -61,9 +78,37 @@ static const XLOPER12 *invoke_signature(FARPROC address, size_t function, XLOPER
     if (function >= 40 && function <= 44) { return ((Dual)(void (*)(void))address)(sig); }
     return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))(void (*)(void))address)(sig, &x);
 }
+typedef XLOPER12 * (WINAPI *OctB)(double);
+typedef XLOPER12 * (WINAPI *OctBB)(double, double);
+typedef XLOPER12 * (WINAPI *OctBQ)(double, XLOPER12 *);
+typedef XLOPER12 * (WINAPI *OctQB)(XLOPER12 *, double);
+typedef XLOPER12 * (WINAPI *OctBQQ)(double, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 * (WINAPI *OctQBQ)(XLOPER12 *, double, XLOPER12 *);
+typedef XLOPER12 * (WINAPI *Oct0)(void);
+typedef XLOPER12 * (WINAPI *OctQQQ)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
+/* The wire slots of a function of numbers 55 and up are the arguments in order; a signature has its length first. */
+static const XLOPER12 *invoke_oct(FARPROC address, size_t function, double *slots, size_t count) {
+    XLOPER12 storage[3][256]; const char *shape = oct_shapes[function - FIRST_OCT]; void (*raw)(void) = (void (*)(void))address;
+    if (strcmp(shape, "o_none") == 0) { return count == 0 ? ((Oct0)raw)() : NULL; }
+    if (strcmp(shape, "o_b") == 0) { return count == 1 ? ((OctB)raw)(slots[0]) : NULL; }
+    if (strcmp(shape, "o_bb") == 0) { return count == 2 ? ((OctBB)raw)(slots[0], slots[1]) : NULL; }
+    if (strcmp(shape, "o_q") == 0) { XLOPER12 x = range(slots, count, storage[0]); return ((Dual)raw)(&x); }
+    if (strcmp(shape, "o_bq") == 0) { if (count == 0) { return NULL; } XLOPER12 x = range(slots + 1, count - 1, storage[0]); return ((OctBQ)raw)(slots[0], &x); }
+    if (strcmp(shape, "o_qb") == 0) { if (count == 0) { return NULL; } XLOPER12 x = range(slots, count - 1, storage[0]); return ((OctQB)raw)(&x, slots[count - 1]); }
+    if (strcmp(shape, "o_qq") == 0) { const size_t h = count / 2; XLOPER12 x = range(slots, h, storage[0]); XLOPER12 y = range(slots + h, count - h, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))raw)(&x, &y); }
+    if (strcmp(shape, "o_bqq") == 0) { if (count == 0) { return NULL; } const size_t h = (count - 1) / 2; XLOPER12 x = range(slots + 1, h, storage[0]); XLOPER12 y = range(slots + 1 + h, count - 1 - h, storage[1]); return ((OctBQQ)raw)(slots[0], &x, &y); }
+    if (strcmp(shape, "o_qqq") == 0) { const size_t h = count / 3; XLOPER12 x = range(slots, h, storage[0]); XLOPER12 y = range(slots + h, h, storage[1]); XLOPER12 z = range(slots + 2 * h, count - 2 * h, storage[2]); return ((OctQQQ)raw)(&x, &y, &z); }
+    if (strcmp(shape, "o_qbq") == 0) {
+        if (count == 0 || !(slots[0] >= 0 && slots[0] <= 6) || floor(slots[0]) != slots[0] || (size_t)slots[0] + 2 > count) { return NULL; }
+        const size_t n = (size_t)slots[0]; XLOPER12 x = range(slots + 1, n, storage[0]); XLOPER12 y = range(slots + n + 2, count - n - 2, storage[1]);
+        return ((OctQBQ)raw)(&x, slots[n + 1], &y);
+    }
+    return NULL;
+}
 static int has_signature(size_t function) { return function == 0 || (function >= 28 && function <= 36) || (function >= 38 && function <= 44); }
 static const XLOPER12 *invoke(FARPROC address, size_t function, double *slots, size_t count) {
     XLOPER12 storage[2][256];
+    if (function >= FIRST_OCT) { return invoke_oct(address, function, slots, count); }
     if (has_signature(function)) {
         if (count == 0 || !(slots[0] >= -DBL_MAX && slots[0] <= DBL_MAX) || slots[0] < 0 || slots[0] > 6 || floor(slots[0]) != slots[0] || (size_t)slots[0] + 1 > count) { return NULL; }
         const size_t offset = (size_t)slots[0] + 1; XLOPER12 sig = range(slots + 1, offset - 1, storage[0]);
@@ -122,15 +167,15 @@ int xll_samples(HMODULE dll) {
 #undef UDF
     return failures == 0;
 }
-static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *skipped) {
+static int replay_line(HMODULE dll, char *line, unsigned success[FUNCTIONS], unsigned *skipped) {
     char *fields[9]; char *context = NULL;
     for (size_t i = 0; i < 9; ++i) { fields[i] = strtok_s(i == 0 ? line : NULL, "\t\r\n", &context); if (fields[i] == NULL) { return 0; } }
     char *end = NULL; const unsigned long function = strtoul(fields[2], &end, 10);
-    if (strcmp(fields[0], "R") != 0 || end == NULL || *end != '\0' || function >= 55) { return 0; }
-    if (required[function] == NULL) { ++*skipped; return 1; }
-    char procedure[96]; (void)snprintf(procedure, sizeof(procedure), "xll_%s", required[function]);
+    if (strcmp(fields[0], "R") != 0 || end == NULL || *end != '\0' || function >= FUNCTIONS) { return 0; }
+    if (function_name(function) == NULL) { ++*skipped; return 1; }
+    char procedure[96]; (void)snprintf(procedure, sizeof(procedure), "xll_%s", function_name(function));
     FARPROC address = GetProcAddress(dll, procedure);
-    if (!listed(required[function]) || address == NULL || strcmp(fields[3], required[function]) != 0) { return 0; }
+    if (!listed(function_name(function)) || address == NULL || strcmp(fields[3], function_name(function)) != 0) { return 0; }
     double slots[256]; double expected[4096]; size_t n = 0; size_t count = 0;
     if (!decode(fields[5], slots, 256, &n) || !decode(fields[6], expected, 4096, &count)) { return 0; }
     const long status = strtol(fields[7], &end, 10); if (end == NULL || *end != '\0') { return 0; }
@@ -139,7 +184,7 @@ static int replay_line(HMODULE dll, char *line, unsigned success[55], unsigned *
 }
 int xll_replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); return 0; }
-    char line[131072]; unsigned rows = 0; unsigned differences = 0; unsigned skipped = 0; unsigned success[55] = {0}; unsigned end = 0;
+    char line[131072]; unsigned rows = 0; unsigned differences = 0; unsigned skipped = 0; unsigned success[FUNCTIONS] = {0}; unsigned end = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { end = (unsigned)strtoul(line + 4, NULL, 10); continue; }
         ++rows; char label[160]; (void)snprintf(label, sizeof(label), "%.150s", line);
@@ -147,7 +192,7 @@ int xll_replay(HMODULE dll, const char *path) {
     }
     if (ferror(file) != 0 || end != rows || rows == 0) { ++differences; }
     (void)fclose(file);
-    for (size_t i = 0; i < 55; ++i) { if (required[i] != NULL && (!listed(required[i]) || success[i] == 0)) { (void)fprintf(stderr, "Missing UDF row or valid replay: rm_algebras_%s\n", required[i]); ++differences; } }
+    for (size_t i = 0; i < FUNCTIONS; ++i) { if (function_name(i) != NULL && (!listed(function_name(i)) || success[i] == 0)) { (void)fprintf(stderr, "Missing UDF row or valid replay: rm_algebras_%s\n", function_name(i)); ++differences; } }
     (void)printf("XLL replay: %u rows, %u replayed, %u unregistered, %u differences\n", rows, rows - skipped, skipped, differences);
     return differences == 0;
 }
