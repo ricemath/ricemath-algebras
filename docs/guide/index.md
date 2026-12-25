@@ -15,6 +15,7 @@ These task groups follow the order in the [README](../../README.md#what-you-can-
 - [Compute forward-mode derivatives with dual numbers](dual-number-derivatives.md): Seed and propagate derivatives through elementary functions.
 - [Build multiplication matrices and a seven-dimensional cross product](multiplication-matrices-and-seven-dimensional-cross-product.md): Represent multiplication as a linear map or cross imaginary octonion vectors.
 - [Bound a result with intervals](bounds-and-standard-uncertainty.md): Get guaranteed bounds for one bracketing and for every bracketing, and see why a bound is not a standard uncertainty.
+- [Read the multiplication tables and their conventions](multiplication-tables.md): See the tables of the complex numbers up to the sedenions, the two octonion tables, and how to change a result from the table of a paper.
 
 ## Which function do I need?
 

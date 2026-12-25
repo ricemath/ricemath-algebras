@@ -7,6 +7,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 - Ada: the unit `Ricemath_Algebras.Rotation` with `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between`, `Slerp`, `Compose_U` and `Inverse_Rotation_U`, and the unit `Octonion_Table` with `Table_Product`. Some C names are other names: `Cd.Mul` (`cd_mul`, `quaternion_mul`, `split_octonion_mul`), `Cd.Conj`, `Cd.Norm`, `To_Matrix` and `From_Matrix` of `Split_Quaternion`. The unit `Interval` has `Interval_Mul` and `Interval_Norm`; the unit `Integral` has the nearest-element, division-with-remainder and `for_each` functions; `Exact` has `Big_Ratio_Quotient`. The coverage test reads the C header and names a missing function.
 - Go: `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween`, `Slerp`, `ComposeU`, `InverseRotationU`, `OctonionTableProduct`, `NewInterval`, `IntervalMul`, `IntervalNorm`, `IsHurwitz`, `IsIntegralOctonion`, the nearest-element functions and the four division-with-remainder functions of the integral module, with a test that reads the C header and names a missing Go function.
+- JavaScript: new functions for integral quaternions and octonions (products, norms, counts, units, nearest element, division with remainder), zero divisors to dimension 64 (exact and float tests, annihilators, two-term planes, annihilator angles) and octonion symmetries (derivations, automorphisms, triality, exponential of a derivation). JavaScript has them as `octonion` of the loaded module; Python follows in a later row. JavaScript has a test of every function. JavaScript also replays the new fixture `tests/fixtures/oct_wasm.tsv` (generator `tools/oracle/gen_oct_wasm.py`): every one of the 47 calls has rows, compared bit for bit with the native build and with an exact oracle where one exists.
+- Documentation: new page `docs/guide/multiplication-tables.md` with the multiplication tables from the complex numbers to the sedenions, the two named octonion tables with a drawing of both Fano planes, the conventions of other authors and an example that changes a product from the table `CYCLING`. The tables are made by `examples/tables.rs`, and the gate checks the page.
 - The function page now has a section for each public function of the exact, interval, expression and uncertainty modules (`Ratio`, `Surd`, `BigRatio`, `mul_exact`, `Interval`, `evaluate_interval`, `parse_expression`, `mul_u`, `evaluate_u` and the others), each with an example that is run in `tests/function_page_examples.rs`. `tools/check_pages.py` checks that no public function of these modules is left out.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
 - Python: the release workflow builds a source package (`extra-sdist`, no built C library) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
@@ -64,10 +66,18 @@ Each package has its own version. The Python and JavaScript packages follow the 
 - New module `uncertainty` (Rust only for now): `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u` and `evaluate_u` give the covariance matrix (standard uncertainty, one sigma, first derivative) of the result from a `std_dev` or a covariance matrix of each input. The value part has the bits of the function without uncertainty. Element dimension is at most 32.
 
 - C library: 55 numeric and property functions, three utilities and a checked example. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
-- Plain-language pages for the library and for every function. See [docs/pages/functions.md](docs/pages/functions.md).
 
 - Rust: the module `expression` holds expressions that keep their brackets (`Step`, `evaluate`, the bracketings of n factors, `parse_expression` and `write_expression`). The table [docs/expressions-for-hand-check.tsv](docs/expressions-for-hand-check.tsv) has 30 octonion expressions to check by hand.
 - Rust: the module `interval` gives guaranteed interval bounds (`Interval`, `mul_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval` for one bracketing, `product_all_orders_interval` for every bracketing, `is_zero`). See [docs/guide/bounds-and-standard-uncertainty.md](docs/guide/bounds-and-standard-uncertainty.md).
+
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-15
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 
 ## JavaScript 0.1.1 (2026-12-12)
 
