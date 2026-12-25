@@ -166,8 +166,10 @@ def main() -> None:
         if int(n) >= 25:
             break
         add("annihilator_angles", v.split(";") + u.split(";"), want.split(";"), "~")
-    for _ in range(4):
-        add("zero_divisor_from_octonions", [rng.signed(4) for _ in range(14)])
+    for i in range(7):
+        j = (i + 1 + rng.below(6)) % 7
+        add("zero_divisor_from_octonions", [int(k == i) for k in range(7)] + [int(k == j) for k in range(7)])
+    add("zero_divisor_from_octonions", [rng.signed(4) for _ in range(14)])
     e = [[int(i == j) for j in range(8)] for i in range(8)]
     ident = [v for r in e for v in r]
     zero8 = [0] * 64

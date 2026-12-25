@@ -135,7 +135,7 @@ try {
 The module has a second group of numbered calls for the functions of `integral`, `zero_divisors` and `octonion_symmetry`. It does not change the calls 0 to 54. The exports `rm_algebras_wasm_octonion_count`, `rm_algebras_wasm_octonion_name(n)` and `rm_algebras_wasm_octonion_call(n)` work like the exports of the first group and share the argument and result slots, the error detail and the status codes. The wrapper gives the group as `m.octonion` (`m.octonionNames` has the C names). `m.octonion.call(name, args)` takes wire slots.
 
 - Every slot is an `f64`. An integer slot holds an integer of at most 2^53 in size; a larger or fractional value gives status 100. An integer result of more than 2^53 also gives status 100.
-- An integral element is 4 slots (Hurwitz quaternion) or 8 slots (octonion), in doubled coordinates: the element is `x / 2`. Norms are integers with no unit. `order` is 0 (Gravesian order) or 1 (maximal order).
+- An integral element is 4 slots (Hurwitz quaternion) or 8 slots (octonion), in doubled coordinates: the element is `x / 2`. Norms are integers with no unit. `order` is from 1 to 7 (one of the seven maximal orders; other values give a core error).
 - A signature is a count slot and its gammas. `side` is 0 (left) or 1 (right). The vector has `2**levels` slots. Dimensions go to 64. Angles are in radians.
 - A matrix of 8 by 8 is 64 slots, row by row. The calls with `I64` in the member name take and give exact integers.
 - Division with remainder returns the quotient and the remainder (`{ quotient, remainder }`).
@@ -209,6 +209,8 @@ v[10] = 1; // e1 + e10
 console.log(m.octonion.isZeroDivisorIn(sig, 0, v)); // true
 console.log(m.octonion.annihilatorIn(sig, 0, v).length, 'vectors in the annihilator');
 ```
+
+The replay of this group: `fixture_results -- --octonion` runs every row of `tests/fixtures/oct_wasm.tsv` natively and writes one `O` line per row (function number, name, case, argument slots, result slots, status, detail field). `wasm/tests/replay.mjs` replays each line through `m.octonion.call`, compares status, field and bits, and checks the exact integer oracle of the fixture (a leading `~` is a float oracle within 64 eps). Each of the 47 calls has at least one line. The JavaScript tests have no pending list of names of these three modules.
 
 ## Tests and proof of equal bits
 
