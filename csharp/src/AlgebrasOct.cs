@@ -52,28 +52,10 @@ public static unsafe partial class Algebras
         return rows;
     }
 
-    private static double[][] RowsF(double[] flat, int dim, int count)
-    {
-        var rows = new double[count][];
-        for (var i = 0; i < count; i++)
-        {
-            rows[i] = flat.AsSpan(i * dim, dim).ToArray();
-        }
-
-        return rows;
-    }
-
     private static bool Flag(int code, in Detail d, int flag)
     {
         Check(code, in d);
         return flag != 0;
-    }
-
-    private static long[] Fill(int n, Func<long[], int> call)
-    {
-        var o = new long[n];
-        Check(call(o), default);
-        return o;
     }
 
     /// <summary>Tests whether the element is a Hurwitz quaternion.</summary>
@@ -332,22 +314,25 @@ public static unsafe partial class Algebras
         return o;
     }
 
-    private static DivRem DivRemCall(int dim, int offset, ReadOnlySpan<long> a, ReadOnlySpan<long> b, Func<nint, nint, nint, nint, nint, int> call)
+    private delegate int DivCall(long* a, long* b, long* q, long* r, Detail* det);
+
+    private static DivRem DivRemDetail(int dim, int offset, ReadOnlySpan<long> a, ReadOnlySpan<long> b, DivCall call)
     {
         Len(a, "a", offset, dim);
         Len(b, "b", offset + 1, dim);
         var q = new long[dim];
         var r = new long[dim];
+        var det = default(Detail);
         int code;
         fixed (long* ap = a)
         fixed (long* bp = b)
         fixed (long* qp = q)
         fixed (long* rp = r)
         {
-            code = call((nint)ap, (nint)bp, (nint)qp, (nint)rp, 0);
+            code = call(ap, bp, qp, rp, &det);
         }
 
-        Check(code, default);
+        Check(code, in det);
         return new DivRem(q, r);
     }
 
