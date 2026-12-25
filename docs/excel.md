@@ -133,6 +133,53 @@ The table is the index of the functions. Each link goes to the section of that f
 | `ALGEBRAS.SPLIT_QUATERNION_FROM_MATRIX(m)` | `m`: Four finite row-major 2 by 2 matrix entries; no prescribed units. Read row by row. | [SPLIT_QUATERNION_FROM_MATRIX](#split_quaternion_from_matrix) |
 | `ALGEBRAS.SPLIT_QUATERNION_KIND(q)` | `q`: Four finite coefficients [q0,q1,q2,q3]; no prescribed units. Read row by row. | [SPLIT_QUATERNION_KIND](#split_quaternion_kind) |
 | `ALGEBRAS.SPLIT_FROM_POLAR(rho, phi)` | `rho`: Finite radius >= 0, in output units.; `phi`: Finite dimensionless rapidity. | [SPLIT_FROM_POLAR](#split_from_polar) |
+| `ALGEBRAS.IS_HURWITZ(x)` | `x`: Four whole numbers, the doubled coordinates, read row by row. | [IS_HURWITZ](#is_hurwitz) |
+| `ALGEBRAS.IS_INTEGRAL_OCTONION(order, x)` | `order`: Dimensionless integer order, 1 through 7.; `x`: Eight whole numbers, the doubled coordinates, read row by row. | [IS_INTEGRAL_OCTONION](#is_integral_octonion) |
+| `ALGEBRAS.HURWITZ_MUL(a, b)` | `a`: Four whole numbers, the doubled coordinates, read row by row.; `b`: Four whole numbers, the doubled coordinates, read row by row. | [HURWITZ_MUL](#hurwitz_mul) |
+| `ALGEBRAS.HURWITZ_NORM(a)` | `a`: Four whole numbers, the doubled coordinates, read row by row. | [HURWITZ_NORM](#hurwitz_norm) |
+| `ALGEBRAS.INTEGRAL_OCTONION_MUL(order, a, b)` | `order`: Dimensionless integer order, 1 through 7.; `a`: Eight whole numbers, the doubled coordinates, read row by row.; `b`: Eight whole numbers, the doubled coordinates, read row by row. | [INTEGRAL_OCTONION_MUL](#integral_octonion_mul) |
+| `ALGEBRAS.OCTONION_NORM(order, a)` | `order`: Dimensionless integer order, 1 through 7.; `a`: Eight whole numbers, the doubled coordinates, read row by row. | [OCTONION_NORM](#octonion_norm) |
+| `ALGEBRAS.HURWITZ_COUNT(n)` | `n`: Dimensionless non-negative whole number norm. | [HURWITZ_COUNT](#hurwitz_count) |
+| `ALGEBRAS.OCTONION_COUNT(n)` | `n`: Dimensionless non-negative whole number norm. | [OCTONION_COUNT](#octonion_count) |
+| `ALGEBRAS.HURWITZ_FOR_EACH(n)` | `n`: Dimensionless non-negative whole number norm. | [HURWITZ_FOR_EACH](#hurwitz_for_each) |
+| `ALGEBRAS.OCTONION_FOR_EACH(order, n)` | `order`: Dimensionless integer order, 1 through 7.; `n`: Dimensionless non-negative whole number norm. | [OCTONION_FOR_EACH](#octonion_for_each) |
+| `ALGEBRAS.HURWITZ_UNIT(index)` | `index`: Dimensionless integer index, 0 through 23. | [HURWITZ_UNIT](#hurwitz_unit) |
+| `ALGEBRAS.OCTONION_UNIT(order, index)` | `order`: Dimensionless integer order, 1 through 7.; `index`: Dimensionless integer index, 0 through 239. | [OCTONION_UNIT](#octonion_unit) |
+| `ALGEBRAS.HURWITZ_NEAREST(p)` | `p`: Four finite coordinates, read row by row. | [HURWITZ_NEAREST](#hurwitz_nearest) |
+| `ALGEBRAS.HURWITZ_NEAREST_EXACT(num, den)` | `num`: Four whole numerators, read row by row.; `den`: Four positive whole denominators, read row by row. | [HURWITZ_NEAREST_EXACT](#hurwitz_nearest_exact) |
+| `ALGEBRAS.OCTONION_NEAREST(order, p)` | `order`: Dimensionless integer order, 1 through 7.; `p`: Eight finite coordinates, read row by row. | [OCTONION_NEAREST](#octonion_nearest) |
+| `ALGEBRAS.OCTONION_NEAREST_EXACT(order, num, den)` | `order`: Dimensionless integer order, 1 through 7.; `num`: Eight whole numerators, read row by row.; `den`: Eight positive whole denominators, read row by row. | [OCTONION_NEAREST_EXACT](#octonion_nearest_exact) |
+| `ALGEBRAS.HURWITZ_DIV_REM_RIGHT(a, b)` | `a`: Four whole numbers, the doubled coordinates, read row by row.; `b`: Four whole numbers, the doubled coordinates, read row by row. | [HURWITZ_DIV_REM_RIGHT](#hurwitz_div_rem_right) |
+| `ALGEBRAS.HURWITZ_DIV_REM_LEFT(a, b)` | `a`: Four whole numbers, the doubled coordinates, read row by row.; `b`: Four whole numbers, the doubled coordinates, read row by row. | [HURWITZ_DIV_REM_LEFT](#hurwitz_div_rem_left) |
+| `ALGEBRAS.OCTONION_DIV_REM_RIGHT(order, a, b)` | `order`: Dimensionless integer order, 1 through 7.; `a`: Eight whole numbers, the doubled coordinates, read row by row.; `b`: Eight whole numbers, the doubled coordinates, read row by row. | [OCTONION_DIV_REM_RIGHT](#octonion_div_rem_right) |
+| `ALGEBRAS.OCTONION_DIV_REM_LEFT(order, a, b)` | `order`: Dimensionless integer order, 1 through 7.; `a`: Eight whole numbers, the doubled coordinates, read row by row.; `b`: Eight whole numbers, the doubled coordinates, read row by row. | [OCTONION_DIV_REM_LEFT](#octonion_div_rem_left) |
+| `ALGEBRAS.ZERO_DIVISOR_WORK_LEN(levels)` | `levels`: Dimensionless integer number of doublings. 0 through 6. | [ZERO_DIVISOR_WORK_LEN](#zero_divisor_work_len) |
+| `ALGEBRAS.IS_ZERO_DIVISOR_IN(sig, side, v)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `side`: Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).; `v`: Whole coordinates, exactly dimension entries, read row by row. | [IS_ZERO_DIVISOR_IN](#is_zero_divisor_in) |
+| `ALGEBRAS.IS_ZERO_DIVISOR_FLOAT_IN(sig, side, v)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `side`: Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).; `v`: Finite coordinates, exactly dimension entries, read row by row. | [IS_ZERO_DIVISOR_FLOAT_IN](#is_zero_divisor_float_in) |
+| `ALGEBRAS.ANNIHILATOR_IN(sig, side, v)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `side`: Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).; `v`: Whole coordinates, exactly dimension entries, read row by row. | [ANNIHILATOR_IN](#annihilator_in) |
+| `ALGEBRAS.ANNIHILATOR_FLOAT_IN(sig, side, v)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `side`: Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).; `v`: Finite coordinates, exactly dimension entries, read row by row. | [ANNIHILATOR_FLOAT_IN](#annihilator_float_in) |
+| `ALGEBRAS.TWO_TERM_ZERO_DIVISOR_COUNT(levels)` | `levels`: Dimensionless integer number of doublings. 1 through 6. | [TWO_TERM_ZERO_DIVISOR_COUNT](#two_term_zero_divisor_count) |
+| `ALGEBRAS.TWO_TERM_ZERO_DIVISOR_PLANES(levels)` | `levels`: Dimensionless integer number of doublings. 1 through 6. | [TWO_TERM_ZERO_DIVISOR_PLANES](#two_term_zero_divisor_planes) |
+| `ALGEBRAS.ANNIHILATOR_ANGLES(v, u)` | `v`: Sixteen finite coordinates of a sedenion zero divisor, read row by row.; `u`: Sixteen finite coordinates of a sedenion zero divisor, read row by row. | [ANNIHILATOR_ANGLES](#annihilator_angles) |
+| `ALGEBRAS.ZERO_DIVISOR_FROM_OCTONIONS(a, b)` | `a`: Seven coefficients e1 to e7 of unit length, read row by row.; `b`: Seven coefficients e1 to e7 of unit length, orthogonal to a, read row by row. | [ZERO_DIVISOR_FROM_OCTONIONS](#zero_divisor_from_octonions) |
+| `ALGEBRAS.DERIVATION_MATRIX(a, b)` | `a`: Eight finite coefficients e0 to e7, read row by row.; `b`: Eight finite coefficients e0 to e7, read row by row. | [DERIVATION_MATRIX](#derivation_matrix) |
+| `ALGEBRAS.IS_DERIVATION(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [IS_DERIVATION](#is_derivation) |
+| `ALGEBRAS.IS_AUTOMORPHISM(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [IS_AUTOMORPHISM](#is_automorphism) |
+| `ALGEBRAS.DERIVATION_BASIS()` | none | [DERIVATION_BASIS](#derivation_basis) |
+| `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE(u)` | `u`: Twenty-four finite coefficients: three octonions of eight, read row by row. | [AUTOMORPHISM_FROM_TRIPLE](#automorphism_from_triple) |
+| `ALGEBRAS.TRIALITY_MATRICES(u)` | `u`: Eight finite coefficients e0 to e7, read row by row. | [TRIALITY_MATRICES](#triality_matrices) |
+| `ALGEBRAS.TRIALITY_IDENTITY_HOLDS(u, x, y)` | `u`: Eight finite coefficients e0 to e7, read row by row.; `x`: Eight finite coefficients e0 to e7, read row by row.; `y`: Eight finite coefficients e0 to e7, read row by row. | [TRIALITY_IDENTITY_HOLDS](#triality_identity_holds) |
+| `ALGEBRAS.DERIVATION_MATRIX_I64(a, b)` | `a`: Eight whole numbers e0 to e7, read row by row.; `b`: Eight whole numbers e0 to e7, read row by row. | [DERIVATION_MATRIX_I64](#derivation_matrix_i64) |
+| `ALGEBRAS.IS_DERIVATION_I64(m)` | `m`: Sixty-four whole numbers of an 8 by 8 matrix, read row by row. | [IS_DERIVATION_I64](#is_derivation_i64) |
+| `ALGEBRAS.IS_AUTOMORPHISM_I64(m)` | `m`: Sixty-four whole numbers of an 8 by 8 matrix, read row by row. | [IS_AUTOMORPHISM_I64](#is_automorphism_i64) |
+| `ALGEBRAS.DERIVATION_BASIS_I64()` | none | [DERIVATION_BASIS_I64](#derivation_basis_i64) |
+| `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_I64(u)` | `u`: Twenty-four whole numbers: three octonions of eight, read row by row. | [AUTOMORPHISM_FROM_TRIPLE_I64](#automorphism_from_triple_i64) |
+| `ALGEBRAS.TRIALITY_MATRICES_I64(u)` | `u`: Eight whole numbers e0 to e7, read row by row. | [TRIALITY_MATRICES_I64](#triality_matrices_i64) |
+| `ALGEBRAS.TRIALITY_IDENTITY_HOLDS_I64(u, x, y)` | `u`: Eight whole numbers e0 to e7, read row by row.; `x`: Eight whole numbers e0 to e7, read row by row.; `y`: Eight whole numbers e0 to e7, read row by row. | [TRIALITY_IDENTITY_HOLDS_I64](#triality_identity_holds_i64) |
+| `ALGEBRAS.DERIVATION_DEFECT(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [DERIVATION_DEFECT](#derivation_defect) |
+| `ALGEBRAS.AUTOMORPHISM_DEFECT(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [AUTOMORPHISM_DEFECT](#automorphism_defect) |
+| `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT(u, tol)` | `u`: Twenty-four finite coefficients: three octonions of eight, read row by row.; `tol`: Finite non-negative tolerance of the checks, in input units. | [AUTOMORPHISM_FROM_TRIPLE_FLOAT](#automorphism_from_triple_float) |
+| `ALGEBRAS.EXP_DERIVATION(d)` | `d`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [EXP_DERIVATION](#exp_derivation) |
 
 Rules for the domain of the functions:
 
@@ -1455,6 +1502,1176 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ```
 
 - **Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
+
+### `IS_HURWITZ`
+
+**In plain words:** Test whether four doubled coordinates are a Hurwitz quaternion.
+
+- **Call:** `=ALGEBRAS.IS_HURWITZ(x)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_HURWITZ({1,1,1,1}) | TRUE
+```
+
+- **Method:** Calls the library function `is_hurwitz` through the wasm module; the Excel layer does no arithmetic.
+
+### `IS_INTEGRAL_OCTONION`
+
+**In plain words:** Test whether eight doubled coordinates are an integral octonion of an order.
+
+- **Call:** `=ALGEBRAS.IS_INTEGRAL_OCTONION(order, x)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `x` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_INTEGRAL_OCTONION(1,{2,0,0,0,0,0,0,0}) | TRUE
+```
+
+- **Method:** Calls the library function `is_integral_octonion` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_MUL`
+
+**In plain words:** Multiply two Hurwitz quaternions.
+
+- **Call:** `=ALGEBRAS.HURWITZ_MUL(a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+| `b` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of four doubled coordinates, in the product of the input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_MUL({2,0,0,0},{1,1,1,1}) | 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000
+```
+
+- **Method:** Calls the library function `hurwitz_mul` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_NORM`
+
+**In plain words:** Compute the norm of a Hurwitz quaternion.
+
+- **Call:** `=ALGEBRAS.HURWITZ_NORM(a)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** One cell with a number. Scalar whole number norm, in squared input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_NORM({1,1,1,1}) | 1.00000000000
+```
+
+- **Method:** Calls the library function `hurwitz_norm` through the wasm module; the Excel layer does no arithmetic.
+
+### `INTEGRAL_OCTONION_MUL`
+
+**In plain words:** Multiply two integral octonions of an order.
+
+- **Call:** `=ALGEBRAS.INTEGRAL_OCTONION_MUL(order, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `a` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+| `b` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of eight doubled coordinates, in the product of the input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.INTEGRAL_OCTONION_MUL(1,{2,0,0,0,0,0,0,0},{0,2,0,0,0,0,0,0}) | 0.00000000000; 2.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Calls the library function `integral_octonion_mul` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_NORM`
+
+**In plain words:** Compute the norm of an integral octonion of an order.
+
+- **Call:** `=ALGEBRAS.OCTONION_NORM(order, a)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `a` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** One cell with a number. Scalar whole number norm, in squared input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_NORM(1,{0,2,0,0,0,0,0,0}) | 1.00000000000
+```
+
+- **Method:** Calls the library function `octonion_norm` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_COUNT`
+
+**In plain words:** Count the Hurwitz quaternions of a norm.
+
+- **Call:** `=ALGEBRAS.HURWITZ_COUNT(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | see the limits | input | Dimensionless non-negative whole number norm. |
+
+- **Result:** One cell with a number. Dimensionless count.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_COUNT(3) | 96.0000000000
+```
+
+- **Method:** Calls the library function `hurwitz_count` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_COUNT`
+
+**In plain words:** Count the integral octonions of a norm.
+
+- **Call:** `=ALGEBRAS.OCTONION_COUNT(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | see the limits | input | Dimensionless non-negative whole number norm. |
+
+- **Result:** One cell with a number. Dimensionless count.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_COUNT(2) | 2160.00000000
+```
+
+- **Method:** Calls the library function `octonion_count` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_FOR_EACH`
+
+**In plain words:** List the Hurwitz quaternions of a norm.
+
+- **Call:** `=ALGEBRAS.HURWITZ_FOR_EACH(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | see the limits | input | Dimensionless non-negative whole number norm. |
+
+- **Result:** A column of cells (it spills down). Column of all elements, four doubled coordinates each, in order.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_FOR_EACH(1) | 0.00000000000; 0.00000000000; 0.00000000000; 2.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -2.00000000000; 0.00000000000; 0.00000000000; 2.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -2.00000000000; 0.00000000000; 0.00000000000; 2.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -2.00000000000; 0.00000000000; 0.00000000000; ... (96 cells)
+```
+
+- **Method:** Calls the library function `hurwitz_for_each` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_FOR_EACH`
+
+**In plain words:** List the integral octonions of an order and a norm.
+
+- **Call:** `=ALGEBRAS.OCTONION_FOR_EACH(order, n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `n` | number | see the limits | input | Dimensionless non-negative whole number norm. |
+
+- **Result:** A column of cells (it spills down). Column of all elements, eight doubled coordinates each, in order.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_FOR_EACH(1,1) | 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 2.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -2.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 2.00000000000; 0.00000000000; ... (1920 cells)
+```
+
+- **Method:** Calls the library function `octonion_for_each` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_UNIT`
+
+**In plain words:** Return a unit of the Hurwitz order.
+
+- **Call:** `=ALGEBRAS.HURWITZ_UNIT(index)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `index` | number | see the limits | input | Dimensionless integer index, 0 through 23. |
+
+- **Result:** A column of cells (it spills down). Column of four doubled coordinates, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_UNIT(3) | 0.00000000000; 0.00000000000; -2.00000000000; 0.00000000000
+```
+
+- **Method:** Calls the library function `hurwitz_unit` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_UNIT`
+
+**In plain words:** Return a unit of the integral octonions of an order.
+
+- **Call:** `=ALGEBRAS.OCTONION_UNIT(order, index)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `index` | number | see the limits | input | Dimensionless integer index, 0 through 239. |
+
+- **Result:** A column of cells (it spills down). Column of eight doubled coordinates, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_UNIT(1,5) | 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -2.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Calls the library function `octonion_unit` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_NEAREST`
+
+**In plain words:** Find the Hurwitz quaternion nearest to a point.
+
+- **Call:** `=ALGEBRAS.HURWITZ_NEAREST(p)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | range of numbers | see the limits | input | Four finite coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of four doubled coordinates, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_NEAREST({0.3,0.4,0.9,1.2}) | 0.00000000000; 0.00000000000; 2.00000000000; 2.00000000000
+```
+
+- **Method:** Calls the library function `hurwitz_nearest` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_NEAREST_EXACT`
+
+**In plain words:** Find the Hurwitz quaternion nearest to a rational point.
+
+- **Call:** `=ALGEBRAS.HURWITZ_NEAREST_EXACT(num, den)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `num` | range of numbers | see the limits | input | Four whole numerators, read row by row. |
+| `den` | range of numbers | see the limits | input | Four positive whole denominators, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of four doubled coordinates, in the units of num over den.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_NEAREST_EXACT({1,2,3,4},{3,3,5,7}) | 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000
+```
+
+- **Method:** Calls the library function `hurwitz_nearest_exact` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_NEAREST`
+
+**In plain words:** Find the integral octonion of an order nearest to a point.
+
+- **Call:** `=ALGEBRAS.OCTONION_NEAREST(order, p)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `p` | range of numbers | see the limits | input | Eight finite coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of eight doubled coordinates, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_NEAREST(1,{0.3,0.4,0.9,1.2,0.1,0.2,0.7,0.8}) | 1.00000000000; 1.00000000000; 2.00000000000; 2.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 1.00000000000
+```
+
+- **Method:** Calls the library function `octonion_nearest` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_NEAREST_EXACT`
+
+**In plain words:** Find the integral octonion of an order nearest to a rational point.
+
+- **Call:** `=ALGEBRAS.OCTONION_NEAREST_EXACT(order, num, den)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `num` | range of numbers | see the limits | input | Eight whole numerators, read row by row. |
+| `den` | range of numbers | see the limits | input | Eight positive whole denominators, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of eight doubled coordinates, in the units of num over den.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_NEAREST_EXACT(1,{1,1,1,1,1,1,1,1},{3,3,3,3,3,3,3,3}) | 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000
+```
+
+- **Method:** Calls the library function `octonion_nearest_exact` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_DIV_REM_RIGHT`
+
+**In plain words:** Divide Hurwitz quaternions with remainder, a = q b + r.
+
+- **Call:** `=ALGEBRAS.HURWITZ_DIV_REM_RIGHT(a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+| `b` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of eight doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_DIV_REM_RIGHT({9,5,3,7},{2,2,0,0}) | 8.00000000000; -2.00000000000; -2.00000000000; 6.00000000000; -1.00000000000; -1.00000000000; -1.00000000000; -1.00000000000
+```
+
+- **Method:** Calls the library function `hurwitz_div_rem_right` through the wasm module; the Excel layer does no arithmetic.
+
+### `HURWITZ_DIV_REM_LEFT`
+
+**In plain words:** Divide Hurwitz quaternions with remainder, a = b q + r.
+
+- **Call:** `=ALGEBRAS.HURWITZ_DIV_REM_LEFT(a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+| `b` | range of numbers | see the limits | input | Four whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of eight doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.HURWITZ_DIV_REM_LEFT({9,5,3,7},{2,2,0,0}) | 8.00000000000; -2.00000000000; 6.00000000000; 2.00000000000; -1.00000000000; -1.00000000000; -1.00000000000; -1.00000000000
+```
+
+- **Method:** Calls the library function `hurwitz_div_rem_left` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_DIV_REM_RIGHT`
+
+**In plain words:** Divide integral octonions of an order with remainder, a = q b + r.
+
+- **Call:** `=ALGEBRAS.OCTONION_DIV_REM_RIGHT(order, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `a` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+| `b` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of sixteen doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_DIV_REM_RIGHT(1,{9,5,3,7,1,1,1,1},{0,2,0,0,0,0,0,0}) | 5.00000000000; -9.00000000000; -7.00000000000; 3.00000000000; -1.00000000000; 1.00000000000; 1.00000000000; -1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Calls the library function `octonion_div_rem_right` through the wasm module; the Excel layer does no arithmetic.
+
+### `OCTONION_DIV_REM_LEFT`
+
+**In plain words:** Divide integral octonions of an order with remainder, a = b q + r.
+
+- **Call:** `=ALGEBRAS.OCTONION_DIV_REM_LEFT(order, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | number | see the limits | input | Dimensionless integer order, 1 through 7. |
+| `a` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+| `b` | range of numbers | see the limits | input | Eight whole numbers, the doubled coordinates, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of sixteen doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.OCTONION_DIV_REM_LEFT(1,{9,5,3,7,1,1,1,1},{0,2,0,0,0,0,0,0}) | 5.00000000000; -9.00000000000; 7.00000000000; -3.00000000000; 1.00000000000; -1.00000000000; -1.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Calls the library function `octonion_div_rem_left` through the wasm module; the Excel layer does no arithmetic.
+
+### `ZERO_DIVISOR_WORK_LEN`
+
+**In plain words:** Return the length of the work array of the zero-divisor routines.
+
+- **Call:** `=ALGEBRAS.ZERO_DIVISOR_WORK_LEN(levels)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | number | see the limits | input | Dimensionless integer number of doublings. 0 through 6. |
+
+- **Result:** One cell with a number. Dimensionless scalar, 4 to the power levels.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ZERO_DIVISOR_WORK_LEN(4) | 256.000000000
+```
+
+- **Method:** Calls the library function `zero_divisor_work_len` through the wasm module; the Excel layer does no arithmetic.
+
+### `IS_ZERO_DIVISOR_IN`
+
+**In plain words:** Test whether a whole-number element is a zero divisor.
+
+- **Call:** `=ALGEBRAS.IS_ZERO_DIVISOR_IN(sig, side, v)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `side` | number | see the limits | input | Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0). |
+| `v` | range of numbers | see the limits | input | Whole coordinates, exactly dimension entries, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE; the zero element gives FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_ZERO_DIVISOR_IN({-1,-1,-1,-1},0,{0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | TRUE
+```
+
+- **Method:** Calls the library function `is_zero_divisor_in` through the wasm module; the Excel layer does no arithmetic.
+
+### `IS_ZERO_DIVISOR_FLOAT_IN`
+
+**In plain words:** Test whether a finite element is a zero divisor.
+
+- **Call:** `=ALGEBRAS.IS_ZERO_DIVISOR_FLOAT_IN(sig, side, v)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `side` | number | see the limits | input | Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0). |
+| `v` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
+
+- **Result:** One cell with a number. Dimensionless scalar: 1 zero divisor, 0 not, 2 undecided.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_ZERO_DIVISOR_FLOAT_IN({-1,-1,-1,-1},0,{0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | 1.00000000000
+```
+
+- **Method:** Calls the library function `is_zero_divisor_float_in` through the wasm module; the Excel layer does no arithmetic.
+
+### `ANNIHILATOR_IN`
+
+**In plain words:** Compute the annihilator basis of a whole-number element.
+
+- **Call:** `=ALGEBRAS.ANNIHILATOR_IN(sig, side, v)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `side` | number | see the limits | input | Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0). |
+| `v` | range of numbers | see the limits | input | Whole coordinates, exactly dimension entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column: the count k of basis vectors (dimensionless), then the k vectors one after the other, dimension entries each, in reciprocal input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ANNIHILATOR_IN({-1,-1,-1,-1},0,{0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | 4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 16.0000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 16.0000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -16.0000000000; ... (65 cells)
+```
+
+- **Method:** Calls the library function `annihilator_in` through the wasm module; the Excel layer does no arithmetic.
+
+### `ANNIHILATOR_FLOAT_IN`
+
+**In plain words:** Compute the orthonormal annihilator basis of a finite element.
+
+- **Call:** `=ALGEBRAS.ANNIHILATOR_FLOAT_IN(sig, side, v)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `side` | number | see the limits | input | Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0). |
+| `v` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column: the count k of basis vectors, then the k vectors one after the other, dimension entries each, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ANNIHILATOR_FLOAT_IN({-1,-1,-1,-1},1,{0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | 4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.707106781187; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.707106781187; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -0.707106781187; ... (65 cells)
+```
+
+- **Method:** Calls the library function `annihilator_float_in` through the wasm module; the Excel layer does no arithmetic.
+
+### `TWO_TERM_ZERO_DIVISOR_COUNT`
+
+**In plain words:** Count the two-term zero divisors of an algebra.
+
+- **Call:** `=ALGEBRAS.TWO_TERM_ZERO_DIVISOR_COUNT(levels)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | number | see the limits | input | Dimensionless integer number of doublings. 1 through 6. |
+
+- **Result:** A column of cells (it spills down). Column [elements, planes], dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TWO_TERM_ZERO_DIVISOR_COUNT(4) | 84.0000000000; 42.0000000000
+```
+
+- **Method:** Calls the library function `two_term_zero_divisor_count` through the wasm module; the Excel layer does no arithmetic.
+
+### `TWO_TERM_ZERO_DIVISOR_PLANES`
+
+**In plain words:** List the planes of two-term zero divisors of an algebra.
+
+- **Call:** `=ALGEBRAS.TWO_TERM_ZERO_DIVISOR_PLANES(levels)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | number | see the limits | input | Dimensionless integer number of doublings. 1 through 6. |
+
+- **Result:** A column of cells (it spills down). Column: the count k of planes, then two indices per plane, counted from 0, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TWO_TERM_ZERO_DIVISOR_PLANES(4) | 42.0000000000; 1.00000000000; 10.0000000000; 1.00000000000; 11.0000000000; 1.00000000000; 12.0000000000; 1.00000000000; 13.0000000000; 1.00000000000; 14.0000000000; 1.00000000000; 15.0000000000; 2.00000000000; 9.00000000000; 2.00000000000; 11.0000000000; 2.00000000000; 12.0000000000; 2.00000000000; 13.0000000000; 2.00000000000; 14.0000000000; 2.00000000000; ... (85 cells)
+```
+
+- **Method:** Calls the library function `two_term_zero_divisor_planes` through the wasm module; the Excel layer does no arithmetic.
+
+### `ANNIHILATOR_ANGLES`
+
+**In plain words:** Compute the annihilator angles of two sedenion zero divisors.
+
+- **Call:** `=ALGEBRAS.ANNIHILATOR_ANGLES(v, u)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | range of numbers | see the limits | input | Sixteen finite coordinates of a sedenion zero divisor, read row by row. |
+| `u` | range of numbers | see the limits | input | Sixteen finite coordinates of a sedenion zero divisor, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of four angles from smallest to largest, in radians.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ANNIHILATOR_ANGLES({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0},{0,1,0,0,0,0,0,0,0,0,-1,0,0,0,0,0}) | 1.57079632679; 1.57079632679; 1.57079632679; 1.57079632679
+```
+
+- **Method:** Calls the library function `annihilator_angles` through the wasm module; the Excel layer does no arithmetic.
+
+### `ZERO_DIVISOR_FROM_OCTONIONS`
+
+**In plain words:** Build a sedenion zero divisor from two octonions.
+
+- **Call:** `=ALGEBRAS.ZERO_DIVISOR_FROM_OCTONIONS(a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of numbers | see the limits | input | Seven coefficients e1 to e7 of unit length, read row by row. |
+| `b` | range of numbers | see the limits | input | Seven coefficients e1 to e7 of unit length, orthogonal to a, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of sixteen dimensionless sedenion coefficients.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ZERO_DIVISOR_FROM_OCTONIONS({1,0,0,0,0,0,0},{0,1,0,0,0,0,0}) | 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Calls the library function `zero_divisor_from_octonions` through the wasm module; the Excel layer does no arithmetic.
+
+### `DERIVATION_MATRIX`
+
+**In plain words:** Compute the derivation matrix of two octonions.
+
+- **Call:** `=ALGEBRAS.DERIVATION_MATRIX(a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of numbers | see the limits | input | Eight finite coefficients e0 to e7, read row by row. |
+| `b` | range of numbers | see the limits | input | Eight finite coefficients e0 to e7, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 64 entries of an 8 by 8 matrix, row by row, in the product of the input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DERIVATION_MATRIX({0,1,0,0,0,0,0,0},{0,0,1,0,0,0,0,0}) | 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (64 cells)
+```
+
+- **Method:** Calls the library function `derivation_matrix` through the wasm module; the Excel layer does no arithmetic.
+
+### `IS_DERIVATION`
+
+**In plain words:** Test whether a matrix is a derivation of the octonions.
+
+- **Call:** `=ALGEBRAS.IS_DERIVATION(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | see the limits | input | Sixty-four finite entries of an 8 by 8 matrix, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_DERIVATION({0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}) | TRUE
+```
+
+- **Method:** Calls the library function `is_derivation` through the wasm module; the Excel layer does no arithmetic.
+
+### `IS_AUTOMORPHISM`
+
+**In plain words:** Test whether a matrix is an automorphism of the octonions.
+
+- **Call:** `=ALGEBRAS.IS_AUTOMORPHISM(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | see the limits | input | Sixty-four finite entries of an 8 by 8 matrix, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_AUTOMORPHISM({1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1}) | TRUE
+```
+
+- **Method:** Calls the library function `is_automorphism` through the wasm module; the Excel layer does no arithmetic.
+
+### `DERIVATION_BASIS`
+
+**In plain words:** Return the basis of the derivations of the octonions.
+
+- **Call:** `=ALGEBRAS.DERIVATION_BASIS()`
+- **Inputs:**
+
+This function has no inputs.
+
+- **Result:** A column of cells (it spills down). Column of 14 matrices of 64 entries, row by row, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DERIVATION_BASIS() | 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (896 cells)
+```
+
+- **Method:** Calls the library function `derivation_basis` through the wasm module; the Excel layer does no arithmetic.
+
+### `AUTOMORPHISM_FROM_TRIPLE`
+
+**In plain words:** Build an automorphism from a triple of octonions.
+
+- **Call:** `=ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE(u)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | range of numbers | see the limits | input | Twenty-four finite coefficients: three octonions of eight, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 64 entries of an 8 by 8 matrix, row by row, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0}) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (64 cells)
+```
+
+- **Method:** Calls the library function `automorphism_from_triple` through the wasm module; the Excel layer does no arithmetic.
+
+### `TRIALITY_MATRICES`
+
+**In plain words:** Compute the three triality matrices of an octonion.
+
+- **Call:** `=ALGEBRAS.TRIALITY_MATRICES(u)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | range of numbers | see the limits | input | Eight finite coefficients e0 to e7, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 3 matrices of 64 entries, row by row, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TRIALITY_MATRICES({0,1,0,0,0,0,0,0}) | 0.00000000000; -1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (192 cells)
+```
+
+- **Method:** Calls the library function `triality_matrices` through the wasm module; the Excel layer does no arithmetic.
+
+### `TRIALITY_IDENTITY_HOLDS`
+
+**In plain words:** Test the triality identity for three octonions.
+
+- **Call:** `=ALGEBRAS.TRIALITY_IDENTITY_HOLDS(u, x, y)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | range of numbers | see the limits | input | Eight finite coefficients e0 to e7, read row by row. |
+| `x` | range of numbers | see the limits | input | Eight finite coefficients e0 to e7, read row by row. |
+| `y` | range of numbers | see the limits | input | Eight finite coefficients e0 to e7, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TRIALITY_IDENTITY_HOLDS({0,1,0,0,0,0,0,0},{0,0,1,0,0,0,0,0},{0,0,0,0,1,0,0,0}) | TRUE
+```
+
+- **Method:** Calls the library function `triality_identity_holds` through the wasm module; the Excel layer does no arithmetic.
+
+### `DERIVATION_MATRIX_I64`
+
+**In plain words:** Compute the derivation matrix of two whole-number octonions.
+
+- **Call:** `=ALGEBRAS.DERIVATION_MATRIX_I64(a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of numbers | see the limits | input | Eight whole numbers e0 to e7, read row by row. |
+| `b` | range of numbers | see the limits | input | Eight whole numbers e0 to e7, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 64 entries of an 8 by 8 matrix, row by row, in the product of the input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DERIVATION_MATRIX_I64({0,1,0,0,0,0,0,0},{0,0,1,0,0,0,0,0}) | 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (64 cells)
+```
+
+- **Method:** Calls the library function `derivation_matrix_i64` through the wasm module; the Excel layer does no arithmetic.
+
+### `IS_DERIVATION_I64`
+
+**In plain words:** Test whether a whole-number matrix is a derivation.
+
+- **Call:** `=ALGEBRAS.IS_DERIVATION_I64(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | see the limits | input | Sixty-four whole numbers of an 8 by 8 matrix, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_DERIVATION_I64({0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}) | TRUE
+```
+
+- **Method:** Calls the library function `is_derivation_i64` through the wasm module; the Excel layer does no arithmetic.
+
+### `IS_AUTOMORPHISM_I64`
+
+**In plain words:** Test whether a whole-number matrix is an automorphism.
+
+- **Call:** `=ALGEBRAS.IS_AUTOMORPHISM_I64(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | see the limits | input | Sixty-four whole numbers of an 8 by 8 matrix, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.IS_AUTOMORPHISM_I64({1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1}) | TRUE
+```
+
+- **Method:** Calls the library function `is_automorphism_i64` through the wasm module; the Excel layer does no arithmetic.
+
+### `DERIVATION_BASIS_I64`
+
+**In plain words:** Return the whole-number basis of the derivations of the octonions.
+
+- **Call:** `=ALGEBRAS.DERIVATION_BASIS_I64()`
+- **Inputs:**
+
+This function has no inputs.
+
+- **Result:** A column of cells (it spills down). Column of 14 matrices of 64 entries, row by row, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DERIVATION_BASIS_I64() | 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 4.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (896 cells)
+```
+
+- **Method:** Calls the library function `derivation_basis_i64` through the wasm module; the Excel layer does no arithmetic.
+
+### `AUTOMORPHISM_FROM_TRIPLE_I64`
+
+**In plain words:** Build an automorphism from a triple of whole-number octonions.
+
+- **Call:** `=ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_I64(u)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | range of numbers | see the limits | input | Twenty-four whole numbers: three octonions of eight, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 64 entries of an 8 by 8 matrix, row by row, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_I64({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0}) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (64 cells)
+```
+
+- **Method:** Calls the library function `automorphism_from_triple_i64` through the wasm module; the Excel layer does no arithmetic.
+
+### `TRIALITY_MATRICES_I64`
+
+**In plain words:** Compute the triality matrices of a whole-number octonion.
+
+- **Call:** `=ALGEBRAS.TRIALITY_MATRICES_I64(u)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | range of numbers | see the limits | input | Eight whole numbers e0 to e7, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 3 matrices of 64 entries, row by row, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TRIALITY_MATRICES_I64({0,1,0,0,0,0,0,0}) | 0.00000000000; -1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; -1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (192 cells)
+```
+
+- **Method:** Calls the library function `triality_matrices_i64` through the wasm module; the Excel layer does no arithmetic.
+
+### `TRIALITY_IDENTITY_HOLDS_I64`
+
+**In plain words:** Test the triality identity for three whole-number octonions.
+
+- **Call:** `=ALGEBRAS.TRIALITY_IDENTITY_HOLDS_I64(u, x, y)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | range of numbers | see the limits | input | Eight whole numbers e0 to e7, read row by row. |
+| `x` | range of numbers | see the limits | input | Eight whole numbers e0 to e7, read row by row. |
+| `y` | range of numbers | see the limits | input | Eight whole numbers e0 to e7, read row by row. |
+
+- **Result:** One cell, `TRUE` or `FALSE`. Dimensionless TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TRIALITY_IDENTITY_HOLDS_I64({0,1,0,0,0,0,0,0},{0,0,1,0,0,0,0,0},{0,0,0,0,1,0,0,0}) | TRUE
+```
+
+- **Method:** Calls the library function `triality_identity_holds_i64` through the wasm module; the Excel layer does no arithmetic.
+
+### `DERIVATION_DEFECT`
+
+**In plain words:** Measure how far a matrix is from a derivation.
+
+- **Call:** `=ALGEBRAS.DERIVATION_DEFECT(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | see the limits | input | Sixty-four finite entries of an 8 by 8 matrix, read row by row. |
+
+- **Result:** One cell with a number. Scalar, 0 for a derivation, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DERIVATION_DEFECT({1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1}) | 1.00000000000
+```
+
+- **Method:** Calls the library function `derivation_defect` through the wasm module; the Excel layer does no arithmetic.
+
+### `AUTOMORPHISM_DEFECT`
+
+**In plain words:** Measure how far a matrix is from an automorphism.
+
+- **Call:** `=ALGEBRAS.AUTOMORPHISM_DEFECT(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | see the limits | input | Sixty-four finite entries of an 8 by 8 matrix, read row by row. |
+
+- **Result:** One cell with a number. Scalar, 0 for an automorphism, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.AUTOMORPHISM_DEFECT({1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1}) | 0.00000000000
+```
+
+- **Method:** Calls the library function `automorphism_defect` through the wasm module; the Excel layer does no arithmetic.
+
+### `AUTOMORPHISM_FROM_TRIPLE_FLOAT`
+
+**In plain words:** Build an automorphism from a triple of finite octonions with a tolerance.
+
+- **Call:** `=ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT(u, tol)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | range of numbers | see the limits | input | Twenty-four finite coefficients: three octonions of eight, read row by row. |
+| `tol` | number | see the limits | input | Finite non-negative tolerance of the checks, in input units. |
+
+- **Result:** A column of cells (it spills down). Column of 64 entries of an 8 by 8 matrix, row by row, dimensionless.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0},1e-12) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (64 cells)
+```
+
+- **Method:** Calls the library function `automorphism_from_triple_float` through the wasm module; the Excel layer does no arithmetic.
+
+### `EXP_DERIVATION`
+
+**In plain words:** Exponentiate a derivation of the octonions.
+
+- **Call:** `=ALGEBRAS.EXP_DERIVATION(d)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | range of numbers | see the limits | input | Sixty-four finite entries of an 8 by 8 matrix, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 64 entries of the automorphism, then the scalar defect, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.EXP_DERIVATION({0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; ... (65 cells)
+```
+
+- **Method:** Calls the library function `exp_derivation` through the wasm module; the Excel layer does no arithmetic.
+
+## Worked examples
+
+<!-- worked examples of excel/examples/new_functions.ts -->
+
+Two examples use the functions for integral octonions and zero divisors. Integral octonions are written in doubled coordinates: the pair `[4 2 0 0 0 0 0 0]` is the octonion 2 + e1.
+
+**Division with remainder of integral octonions.** `OCTONION_DIV_REM_RIGHT` divides `a` by `b` in order 1 and returns the quotient `q` and the remainder `r` with `a = q b + r`. The norm of `r` is at most half the norm of `b`.
+
+**The zero divisors of dimension 32.** The element `e1 + e10` of the algebra of five doublings is a zero divisor. `IS_ZERO_DIVISOR_IN` tests it, `ANNIHILATOR_IN` gives the vectors that it kills (the first cell is their count), and `TWO_TERM_ZERO_DIVISOR_COUNT` counts the two-term zero divisors of the algebra.
+
+```typescript
+import { readFile } from "node:fs/promises";
+import { load } from "../../wasm/js/algebras.js";
+import { setEngine } from "../src/engine.ts";
+import {
+  annihilator_in,
+  is_zero_divisor_in,
+  octonion_div_rem_right,
+  octonion_norm,
+  two_term_zero_divisor_count,
+} from "../src/functions.ts";
+
+const modulePath = process.argv[2];
+if (!modulePath)
+  throw new Error("Usage: node --experimental-strip-types new_functions.ts <module.wasm>");
+setEngine(await load(await readFile(modulePath)));
+
+// Division with remainder of integral octonions of order 1, in doubled coordinates: a = q b + r.
+const a = [[9, 5, 3, 7, 1, 1, 1, 1]];
+const b = [[4, 2, 0, 0, 0, 0, 0, 0]];
+const result = octonion_div_rem_right(1, a, b).map((row): number => row[0] ?? NaN);
+const q = result.slice(0, 8);
+const r = result.slice(8);
+console.log("q = [" + q.join(" ") + "]");
+console.log("r = [" + r.join(" ") + "]");
+console.log(
+  "norm b = " + String(octonion_norm(1, b)) + ", norm r = " + String(octonion_norm(1, [r])),
+);
+
+// The zero divisors of dimension 32: e1 + e10 in the algebra of five doublings.
+const sig = [[-1, -1, -1, -1, -1]];
+const v = [Array.from({ length: 32 }, (_, i): number => (i === 1 || i === 10 ? 1 : 0))];
+console.log("zero divisor: " + (is_zero_divisor_in(sig, 0, v) ? "TRUE" : "FALSE"));
+console.log("annihilator: " + String(annihilator_in(sig, 0, v)[0]?.[0]) + " vectors of 32 cells");
+const count = two_term_zero_divisor_count(5);
+console.log(
+  "two-term: " + String(count[0]?.[0]) + " elements in " + String(count[1]?.[0]) + " planes",
+);
+```
+
+```text
+q = [4 0 0 4 0 0 0 0]
+r = [1 1 -1 -1 1 1 1 1]
+norm b = 5, norm r = 2
+zero divisor: TRUE
+annihilator: 8 vectors of 32 cells
+two-term: 588 elements in 294 planes
+```
 
 ## Errors
 

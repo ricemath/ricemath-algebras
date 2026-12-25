@@ -455,7 +455,8 @@ cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --octonion > target/wasm/oct_results.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv target/wasm/oct_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --part-three > target/wasm/part_three.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv target/wasm/oct_results.tsv target/wasm/part_three.tsv
 RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" node --test wasm/tests/readme.mjs
 node wasm/tests/octonion.mjs target/wasm/ricemath_algebras_wasm.wasm
 
@@ -559,13 +560,15 @@ step "Fortran: build with warnings as errors and tests under fpm (fortran/)"
 mkdir -p target/fortran
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --c-api > target/fortran/fixture_results.tsv
 # The two -Wno flags: the tests compare bits on purpose; gfortran warns wrongly on allocatables.
-RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" LD_LIBRARY_PATH="$PWD/target/release" \
-  fpm test -C fortran \
+RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" RICEMATH_ALGEBRAS_FIXTURES="$PWD/tests/fixtures" \
+  LD_LIBRARY_PATH="$PWD/target/release" fpm test -C fortran \
   --flag "-Wall -Wextra -Werror -Wno-compare-reals -Wno-maybe-uninitialized -fimplicit-none" \
   --link-flag "-L$PWD/target/release" | tee target/fortran/test.txt
 # fpm can print its usage and exit 0 without running anything: ask for the lines of both tests.
 grep -q '^errors: ok' target/fortran/test.txt
 grep -q '^hyper: ok' target/fortran/test.txt
+grep -q '^oct: ok' target/fortran/test.txt
+grep -qE '^oct replay: [1-9][0-9]* rows' target/fortran/test.txt
 grep -qE '^replay: [1-9][0-9]* rows, 0 differ' target/fortran/test.txt
 step "Fortran: the example of fortran/README.md prints the output shown there"
 LD_LIBRARY_PATH="$PWD/target/release" fpm run -C fortran \
@@ -581,6 +584,8 @@ bash cobol/build.sh "$PWD/target/release" "$PWD/target/cobol/fixture_results.tsv
 grep -qE '^replay: \+0*[1-9][0-9]* rows, \+0+ differ' target/cobol/replay.txt
 grep -q '^errors: ok' target/cobol/errors.txt
 grep -q '^hyper: ok' target/cobol/hyper.txt
+grep -q '^oct: ok' target/cobol/oct.txt
+grep -qE '^oct replay: \+0*[1-9][0-9]* rows' target/cobol/oct.txt
 step "COBOL: the example of cobol/README.md prints the output shown there"
 diff <(awk '$0 == "Output:" { m = 1; next } m && $0 == "```" { if (c) exit; c = 1; next } c' cobol/README.md) target/cobol/example.txt
 
@@ -679,6 +684,7 @@ E_TARGETS=$(rustup target list --installed)
 if command -v node >/dev/null && grep -qx wasm32-unknown-unknown <<< "$E_TARGETS"; then
   RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" \
     RICEMATH_ALGEBRAS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    RICEMATH_ALGEBRAS_PART_THREE="$PWD/target/wasm/part_three.tsv" \
     node --experimental-strip-types --test excel/tests/*.test.ts
 else echo "SKIPPED: node or wasm32-unknown-unknown target missing"; fi
 
@@ -725,6 +731,7 @@ step "XLL: UDF harness under wine"
 if xll_ready; then
   if command -v wine >/dev/null; then
     cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/xll/fixture_results.tsv
+    cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --part-three >> target/xll/fixture_results.tsv
     XLL_WINE_START=$SECONDS
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_algebras.xll target/xll/fixture_results.tsv tests/fixtures
     echo "XLL harness: $((SECONDS - XLL_WINE_START)) s"

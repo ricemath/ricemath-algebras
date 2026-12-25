@@ -15,9 +15,9 @@ TAIL = (ROOT / "csharp/tools/tail.md").read_text()
 def signatures() -> dict[str, str]:
     """Map the lower-case method name to its C# signature."""
     found: dict[str, str] = {}
-    for name in ("Algebras.cs", "Algebras.g.cs"):
+    for name in ("Algebras.cs", "Algebras.g.cs", "AlgebrasOct.cs", "AlgebrasOct2.cs"):
         text = (ROOT / "csharp/src" / name).read_text()
-        for m in re.finditer(r"^    public static (.+?\b(\w+)\(.*\))$", text, re.MULTILINE):
+        for m in re.finditer(r"^    public static (.+?\b(\w+)\(.*\))(?: =>)?$", text, re.MULTILINE):
             found[m.group(2).lower()] = m.group(1)
     return found
 
@@ -47,7 +47,7 @@ def main() -> None:
                 body,
                 flags=re.MULTILINE,
             )
-        body = body.replace("Java", "C#")
+        body = body.replace("Java", "C#").replace("`side0`", "`side`")
         out.append((name, body))
     out.sort(key=lambda t: t[0].lower())
     index = "\n".join(f"- [`{n}`](#{n.lower()})" for n, _ in out)

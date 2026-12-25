@@ -56,6 +56,53 @@
 \alias{rm_to_null_basis}
 \alias{rm_two_term_zero_divisors}
 \alias{rm_version}
+\alias{rm_is_hurwitz}
+\alias{rm_hurwitz_mul}
+\alias{rm_hurwitz_norm}
+\alias{rm_hurwitz_count}
+\alias{rm_hurwitz_for_each}
+\alias{rm_hurwitz_unit}
+\alias{rm_hurwitz_nearest}
+\alias{rm_hurwitz_nearest_exact}
+\alias{rm_hurwitz_div_rem_right}
+\alias{rm_hurwitz_div_rem_left}
+\alias{rm_is_integral_octonion}
+\alias{rm_integral_octonion_mul}
+\alias{rm_octonion_norm}
+\alias{rm_octonion_count}
+\alias{rm_octonion_for_each}
+\alias{rm_octonion_unit}
+\alias{rm_octonion_nearest}
+\alias{rm_octonion_nearest_exact}
+\alias{rm_octonion_div_rem_right}
+\alias{rm_octonion_div_rem_left}
+\alias{rm_zero_divisor_work_len}
+\alias{rm_is_zero_divisor_in}
+\alias{rm_is_zero_divisor_float_in}
+\alias{rm_annihilator_in}
+\alias{rm_annihilator_float_in}
+\alias{rm_two_term_zero_divisor_count}
+\alias{rm_two_term_zero_divisor_planes}
+\alias{rm_annihilator_angles}
+\alias{rm_zero_divisor_from_octonions}
+\alias{rm_derivation_matrix}
+\alias{rm_is_derivation}
+\alias{rm_is_automorphism}
+\alias{rm_derivation_basis}
+\alias{rm_automorphism_from_triple}
+\alias{rm_triality_matrices}
+\alias{rm_triality_identity_holds}
+\alias{rm_derivation_matrix_i64}
+\alias{rm_is_derivation_i64}
+\alias{rm_is_automorphism_i64}
+\alias{rm_derivation_basis_i64}
+\alias{rm_automorphism_from_triple_i64}
+\alias{rm_triality_matrices_i64}
+\alias{rm_triality_identity_holds_i64}
+\alias{rm_derivation_defect}
+\alias{rm_automorphism_defect}
+\alias{rm_automorphism_from_triple_float}
+\alias{rm_exp_derivation}
 \title{Cayley-Dickson and related algebras}
 \description{
   Functions of the C library of ricemath-algebras. An element is a numeric vector of
@@ -64,6 +111,53 @@
   \code{invalid_input} or \code{no_value}.
 }
 \usage{
+rm_is_hurwitz(x)
+rm_hurwitz_mul(a, b)
+rm_hurwitz_norm(a)
+rm_hurwitz_count(n)
+rm_hurwitz_for_each(n)
+rm_hurwitz_unit(index)
+rm_hurwitz_nearest(p)
+rm_hurwitz_nearest_exact(num, den)
+rm_hurwitz_div_rem_right(a, b)
+rm_hurwitz_div_rem_left(a, b)
+rm_is_integral_octonion(order, x)
+rm_integral_octonion_mul(order, a, b)
+rm_octonion_norm(order, a)
+rm_octonion_count(n)
+rm_octonion_for_each(order, n)
+rm_octonion_unit(order, index)
+rm_octonion_nearest(order, p)
+rm_octonion_nearest_exact(order, num, den)
+rm_octonion_div_rem_right(order, a, b)
+rm_octonion_div_rem_left(order, a, b)
+rm_zero_divisor_work_len(levels)
+rm_is_zero_divisor_in(sig, side, v)
+rm_is_zero_divisor_float_in(sig, side, v)
+rm_annihilator_in(sig, side, v)
+rm_annihilator_float_in(sig, side, v)
+rm_two_term_zero_divisor_count(levels)
+rm_two_term_zero_divisor_planes(levels)
+rm_annihilator_angles(v, u)
+rm_zero_divisor_from_octonions(a, b)
+rm_derivation_matrix(a, b)
+rm_is_derivation(m)
+rm_is_automorphism(m)
+rm_derivation_basis()
+rm_automorphism_from_triple(u)
+rm_triality_matrices(u)
+rm_triality_identity_holds(u, x, y)
+rm_derivation_matrix_i64(a, b)
+rm_is_derivation_i64(m)
+rm_is_automorphism_i64(m)
+rm_derivation_basis_i64()
+rm_automorphism_from_triple_i64(u)
+rm_triality_matrices_i64(u)
+rm_triality_identity_holds_i64(u, x, y)
+rm_derivation_defect(m)
+rm_automorphism_defect(m)
+rm_automorphism_from_triple_float(u, tol)
+rm_exp_derivation(d)
 rm_associator(sig, a, b, c)
 rm_basis_product(sig, i, j)
 rm_commutator(sig, a, b)

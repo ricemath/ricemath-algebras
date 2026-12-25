@@ -111,6 +111,55 @@ const TABLE = [
   ['splitQuaternionFromMatrix', 'split_quaternion_from_matrix', 'm:R', 'e'],
   ['splitFromPolar', 'split_from_polar', 'rho:N,phi:N', 'e'],
   ['splitQuaternionKind', 'split_quaternion_kind', 'q:R', 's'],
+  // Integral octonions (integers are exact up to 2^53; coordinates are doubled), zero divisors and
+  // octonion symmetries. Fixed-size lists have no length slot; the matrices have 64 entries by row.
+  ['isHurwitz', 'is_hurwitz', 'x:R', 'b'],
+  ['isIntegralOctonion', 'is_integral_octonion', 'order:N,x:R', 'b'],
+  ['hurwitzMul', 'hurwitz_mul', 'a:R,b:R', 'e'],
+  ['hurwitzNorm', 'hurwitz_norm', 'a:R', 's'],
+  ['integralOctonionMul', 'integral_octonion_mul', 'order:N,a:R,b:R', 'e'],
+  ['octonionNorm', 'octonion_norm', 'order:N,a:R', 's'],
+  ['hurwitzCount', 'hurwitz_count', 'n:N', 's'],
+  ['octonionCount', 'octonion_count', 'n:N', 's'],
+  ['hurwitzForEach', 'hurwitz_for_each', 'n:N', 'e'],
+  ['octonionForEach', 'octonion_for_each', 'order:N,n:N', 'e'],
+  ['hurwitzUnit', 'hurwitz_unit', 'index:N', 'e'],
+  ['octonionUnit', 'octonion_unit', 'order:N,index:N', 'e'],
+  ['hurwitzNearest', 'hurwitz_nearest', 'p:R', 'e'],
+  ['hurwitzNearestExact', 'hurwitz_nearest_exact', 'num:R,den:R', 'e'],
+  ['octonionNearest', 'octonion_nearest', 'order:N,p:R', 'e'],
+  ['octonionNearestExact', 'octonion_nearest_exact', 'order:N,num:R,den:R', 'e'],
+  ['hurwitzDivRemRight', 'hurwitz_div_rem_right', 'a:R,b:R', 'e'],
+  ['hurwitzDivRemLeft', 'hurwitz_div_rem_left', 'a:R,b:R', 'e'],
+  ['octonionDivRemRight', 'octonion_div_rem_right', 'order:N,a:R,b:R', 'e'],
+  ['octonionDivRemLeft', 'octonion_div_rem_left', 'order:N,a:R,b:R', 'e'],
+  ['zeroDivisorWorkLen', 'zero_divisor_work_len', 'levels:N', 's'],
+  ['isZeroDivisorIn', 'is_zero_divisor_in', 'sig:S,side:N,v:R', 'b'],
+  ['isZeroDivisorFloatIn', 'is_zero_divisor_float_in', 'sig:S,side:N,v:R', 's'],
+  ['annihilatorIn', 'annihilator_in', 'sig:S,side:N,v:R', 'e'],
+  ['annihilatorFloatIn', 'annihilator_float_in', 'sig:S,side:N,v:R', 'e'],
+  ['twoTermZeroDivisorCount', 'two_term_zero_divisor_count', 'levels:N', 'e'],
+  ['twoTermZeroDivisorPlanes', 'two_term_zero_divisor_planes', 'levels:N', 'e'],
+  ['annihilatorAngles', 'annihilator_angles', 'v:R,u:R', 'e'],
+  ['zeroDivisorFromOctonions', 'zero_divisor_from_octonions', 'a:R,b:R', 'e'],
+  ['derivationMatrix', 'derivation_matrix', 'a:R,b:R', 'e'],
+  ['isDerivation', 'is_derivation', 'm:R', 'b'],
+  ['isAutomorphism', 'is_automorphism', 'm:R', 'b'],
+  ['derivationBasis', 'derivation_basis', '', 'e'],
+  ['automorphismFromTriple', 'automorphism_from_triple', 'u:R', 'e'],
+  ['trialityMatrices', 'triality_matrices', 'u:R', 'e'],
+  ['trialityIdentityHolds', 'triality_identity_holds', 'u:R,x:R,y:R', 'b'],
+  ['derivationMatrixI64', 'derivation_matrix_i64', 'a:R,b:R', 'e'],
+  ['isDerivationI64', 'is_derivation_i64', 'm:R', 'b'],
+  ['isAutomorphismI64', 'is_automorphism_i64', 'm:R', 'b'],
+  ['derivationBasisI64', 'derivation_basis_i64', '', 'e'],
+  ['automorphismFromTripleI64', 'automorphism_from_triple_i64', 'u:R', 'e'],
+  ['trialityMatricesI64', 'triality_matrices_i64', 'u:R', 'e'],
+  ['trialityIdentityHoldsI64', 'triality_identity_holds_i64', 'u:R,x:R,y:R', 'b'],
+  ['derivationDefect', 'derivation_defect', 'm:R', 's'],
+  ['automorphismDefect', 'automorphism_defect', 'm:R', 's'],
+  ['automorphismFromTripleFloat', 'automorphism_from_triple_float', 'u:R,tol:N', 'e'],
+  ['expDerivation', 'exp_derivation', 'd:R', 'e'],
 ];
 
 // The group of integral elements, zero divisors and octonion symmetries. Integers are exact up to
@@ -252,7 +301,7 @@ class Precision {
     this.#names = names;
     this.#caller = caller;
     for (const [member, name, args, result] of table) {
-      const spec = args.split(',').filter((a) => a !== '').map((a) => a.split(':'));
+      const spec = args === '' ? [] : args.split(',').map((a) => a.split(':'));
       const full = PREFIX + name;
       Object.defineProperty(this, member, {
         enumerable: true,

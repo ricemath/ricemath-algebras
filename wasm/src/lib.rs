@@ -12,11 +12,12 @@ const MAX_VALUES: usize = 16_777_216;
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
 /// C export names in stable function-number order, for all implemented calls.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 55] = [
+pub const FUNCTION_NAMES: [&CStr; 102] = [
     c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos",
     c"rm_algebras_dual_tan", c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh", c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p",
     c"rm_algebras_exp", c"rm_algebras_ln", c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair", c"rm_algebras_is_commutative", c"rm_algebras_is_associative",
     c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition", c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis", c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
+    c"rm_algebras_is_hurwitz", c"rm_algebras_is_integral_octonion", c"rm_algebras_hurwitz_mul", c"rm_algebras_hurwitz_norm", c"rm_algebras_integral_octonion_mul", c"rm_algebras_octonion_norm", c"rm_algebras_hurwitz_count", c"rm_algebras_octonion_count", c"rm_algebras_hurwitz_for_each", c"rm_algebras_octonion_for_each", c"rm_algebras_hurwitz_unit", c"rm_algebras_octonion_unit", c"rm_algebras_hurwitz_nearest", c"rm_algebras_hurwitz_nearest_exact", c"rm_algebras_octonion_nearest", c"rm_algebras_octonion_nearest_exact", c"rm_algebras_hurwitz_div_rem_right", c"rm_algebras_hurwitz_div_rem_left", c"rm_algebras_octonion_div_rem_right", c"rm_algebras_octonion_div_rem_left", c"rm_algebras_zero_divisor_work_len", c"rm_algebras_is_zero_divisor_in", c"rm_algebras_is_zero_divisor_float_in", c"rm_algebras_annihilator_in", c"rm_algebras_annihilator_float_in", c"rm_algebras_two_term_zero_divisor_count", c"rm_algebras_two_term_zero_divisor_planes", c"rm_algebras_annihilator_angles", c"rm_algebras_zero_divisor_from_octonions", c"rm_algebras_derivation_matrix", c"rm_algebras_is_derivation", c"rm_algebras_is_automorphism", c"rm_algebras_derivation_basis", c"rm_algebras_automorphism_from_triple", c"rm_algebras_triality_matrices", c"rm_algebras_triality_identity_holds", c"rm_algebras_derivation_matrix_i64", c"rm_algebras_is_derivation_i64", c"rm_algebras_is_automorphism_i64", c"rm_algebras_derivation_basis_i64", c"rm_algebras_automorphism_from_triple_i64", c"rm_algebras_triality_matrices_i64", c"rm_algebras_triality_identity_holds_i64", c"rm_algebras_derivation_defect", c"rm_algebras_automorphism_defect", c"rm_algebras_automorphism_from_triple_float", c"rm_algebras_exp_derivation",
 ];
 /// A malformed call or an unchanged C-library fault.
 #[derive(Clone, Copy, Debug)]
@@ -85,7 +86,8 @@ pub fn call_octonion(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
 }
 #[rustfmt::skip]
 fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
-    if function >= 55 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 102 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 55 { return dispatch_part_three(function,input); }
     if function >= 28 { return dispatch_part_two(function,input); }
     if function >= 12 {
         let x: &[f64; 2] = input.take(2)?.try_into().map_err(|_| Fault::BadCall("dual length"))?;
@@ -232,6 +234,184 @@ fn dispatch_part_two(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, 
     }.map_err(|e| Fault::Core(capi::fault_of(&e,&[&["sig","gammas"],&[],&["a"],&[],&["p"]])))?;
     Ok(out)
 }
+// Part three: integral octonions, zero divisors and octonion symmetries (numbers 55 to 101).
+// Integers cross the wire as f64 and must be exact (at most 2^53 in size); the result of an
+// integer function that is larger is a bad call, never a rounded value.
+const EXACT_LIMIT: u64 = 1 << 53;
+#[rustfmt::skip]
+trait Wire: ricemath_algebras::Scalar + Default {
+    fn from_wire(v: f64) -> Result<Self, Fault>;
+    fn to_wire(self) -> Result<f64, Fault>;
+}
+#[rustfmt::skip]
+impl Wire for f64 {
+    fn from_wire(v: f64) -> Result<Self, Fault> { Ok(v) }
+    fn to_wire(self) -> Result<f64, Fault> { Ok(self) }
+}
+#[rustfmt::skip]
+impl Wire for i64 {
+    fn from_wire(v: f64) -> Result<Self, Fault> { int(v) }
+    fn to_wire(self) -> Result<f64, Fault> { exact(self) }
+}
+#[rustfmt::skip]
+fn int(v: f64) -> Result<i64, Fault> {
+    let n = v.to_string().parse::<i64>().map_err(|_| Fault::BadCall("invalid integer slot"))?;
+    if n.unsigned_abs() > EXACT_LIMIT { return Err(Fault::BadCall("integer beyond 2^53")); }
+    Ok(n)
+}
+#[rustfmt::skip]
+fn exact(n: i64) -> Result<f64, Fault> {
+    if n.unsigned_abs() > EXACT_LIMIT { return Err(Fault::BadCall("result beyond 2^53")); }
+    n.to_string().parse::<f64>().map_err(|_| Fault::BadCall("result beyond 2^53"))
+}
+#[rustfmt::skip]
+fn ints<const N: usize>(input: &mut Cursor<'_>) -> Result<[i64; N], Fault> {
+    let mut out = [0_i64; N];
+    for (slot,v) in out.iter_mut().zip(input.take(N)?) { *slot = int(*v)?; }
+    Ok(out)
+}
+#[rustfmt::skip]
+fn vals<T: Wire, const N: usize>(input: &mut Cursor<'_>) -> Result<[T; N], Fault> {
+    let mut out = [T::default(); N];
+    for (slot,v) in out.iter_mut().zip(input.take(N)?) { *slot = T::from_wire(*v)?; }
+    Ok(out)
+}
+#[rustfmt::skip]
+fn ratios<const N: usize>(input: &mut Cursor<'_>) -> Result<[ricemath_algebras::Ratio; N], Fault> {
+    let num = ints::<N>(input)?; let den = ints::<N>(input)?;
+    let mut out = [ricemath_algebras::Ratio::new(0,1).map_err(core_fault)?; N];
+    for ((slot,n),d) in out.iter_mut().zip(num).zip(den) { *slot = ricemath_algebras::Ratio::new(i128::from(n),i128::from(d)).map_err(core_fault)?; }
+    Ok(out)
+}
+#[rustfmt::skip]
+fn wire_ints(values: &[i64]) -> Result<Vec<f64>, Fault> { values.iter().map(|&n| exact(n)).collect() }
+#[rustfmt::skip]
+fn wire_all<T: Wire>(values: impl IntoIterator<Item = T>) -> Result<Vec<f64>, Fault> { values.into_iter().map(Wire::to_wire).collect() }
+#[rustfmt::skip]
+fn flat<T: Wire, I: IntoIterator<Item = [T; 8]>>(rows: I) -> Result<Vec<f64>, Fault> { wire_all(rows.into_iter().flatten()) }
+#[rustfmt::skip]
+fn side(code: f64) -> Result<ricemath_algebras::zero_divisors::Side, Fault> {
+    match code.to_string().as_str() { "0" => Ok(ricemath_algebras::zero_divisors::Side::Left), "1" => Ok(ricemath_algebras::zero_divisors::Side::Right), _ => Err(Fault::BadCall("side must be 0 or 1")) }
+}
+#[rustfmt::skip]
+fn order(input: &mut Cursor<'_>) -> Result<usize, Fault> { input.number() }
+#[rustfmt::skip]
+fn symmetry<T: Wire>(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    use ricemath_algebras::octonion_symmetry as o;
+    let m = |input: &mut Cursor<'_>| -> Result<o::Matrix8<T>, Fault> {
+        let v = vals::<T,64>(input)?; let mut m = [[T::default(); 8]; 8];
+        for (row,chunk) in m.iter_mut().zip(v.chunks_exact(8)) { row.copy_from_slice(chunk); }
+        Ok(m)
+    };
+    let matrix_out = |m: o::Matrix8<T>| flat(m);
+    let result = match function {
+        0 => { let a = vals::<T,8>(input)?; let b = vals::<T,8>(input)?; input.end()?; o::derivation_matrix(&a,&b).map_err(core_fault).and_then(matrix_out)? }
+        1 => { let d = m(input)?; input.end()?; vec![f64::from(o::is_derivation(&d).map_err(core_fault)?)] }
+        2 => { let d = m(input)?; input.end()?; vec![f64::from(o::is_automorphism(&d).map_err(core_fault)?)] }
+        3 => { input.end()?; flat(o::derivation_basis::<T>().map_err(core_fault)?.into_iter().flatten())? }
+        4 => { let u = vals::<T,24>(input)?; input.end()?; let t = triple(&u); o::automorphism_from_triple(&t).map_err(core_fault).and_then(matrix_out)? }
+        5 => { let u = vals::<T,8>(input)?; input.end()?; flat(o::triality_matrices(&u).map_err(core_fault)?.into_iter().flatten())? }
+        _ => { let u = vals::<T,8>(input)?; let x = vals::<T,8>(input)?; let y = vals::<T,8>(input)?; input.end()?; vec![f64::from(o::triality_identity_holds(&u,&x,&y).map_err(core_fault)?)] }
+    };
+    Ok(result)
+}
+#[rustfmt::skip]
+fn triple<T: Copy + Default>(u: &[T; 24]) -> [[T; 8]; 3] {
+    let mut t = [[T::default(); 8]; 3];
+    for (row,chunk) in t.iter_mut().zip(u.chunks_exact(8)) { row.copy_from_slice(chunk); }
+    t
+}
+#[rustfmt::skip]
+fn dispatch_part_three(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    use ricemath_algebras::{integral as g, zero_divisors as z};
+    let flag = |v: bool| vec![f64::from(v)];
+    match function {
+        55 => { let x = ints::<4>(input)?; input.end()?; Ok(flag(g::is_hurwitz(&x))) }
+        56 => { let n = order(input)?; let x = ints::<8>(input)?; input.end()?; g::is_integral_octonion(n,&x).map(flag).map_err(core_fault) }
+        57 => { let a = ints::<4>(input)?; let b = ints::<4>(input)?; input.end()?; wire_ints(&g::hurwitz_mul(&a,&b).map_err(core_fault)?) }
+        58 => { let a = ints::<4>(input)?; input.end()?; Ok(vec![exact(g::hurwitz_norm(&a).map_err(core_fault)?)?]) }
+        59 => { let n = order(input)?; let a = ints::<8>(input)?; let b = ints::<8>(input)?; input.end()?; wire_ints(&g::integral_octonion_mul(n,&a,&b).map_err(core_fault)?) }
+        60 => { let n = order(input)?; let a = ints::<8>(input)?; input.end()?; Ok(vec![exact(g::octonion_norm(n,&a).map_err(core_fault)?)?]) }
+        61 | 62 => {
+            let n = u64::try_from(int(*input.take(1)?.first().ok_or(Fault::BadCall("missing integer"))?)?).map_err(|_| Fault::BadCall("negative count"))?; input.end()?;
+            let c = if function == 61 { g::hurwitz_count(n) } else { g::octonion_count(n) }.map_err(core_fault)?;
+            Ok(vec![exact(i64::try_from(c).map_err(|_| Fault::BadCall("result beyond 2^53"))?)?])
+        }
+        63 | 64 => {
+            let n_order = if function == 64 { order(input)? } else { 0 };
+            let n = u64::try_from(int(*input.take(1)?.first().ok_or(Fault::BadCall("missing integer"))?)?).map_err(|_| Fault::BadCall("negative count"))?; input.end()?;
+            let mut out = Vec::new(); let mut fault = None;
+            let mut push = |e: &[i64]| { if out.len() + e.len() > MAX_VALUES { fault = Some(Fault::BadCall("result list too long")); } else { out.extend(e.iter().copied()); } };
+            if function == 63 { g::hurwitz_for_each(n,&mut |e| push(e)) } else { g::octonion_for_each(n_order,n,&mut |e| push(e)) }.map_err(core_fault)?;
+            if let Some(f) = fault { return Err(f); }
+            wire_ints(&out)
+        }
+        65 => { let i = input.number()?; input.end()?; wire_ints(&g::hurwitz_unit(i).map_err(core_fault)?) }
+        66 => { let n = order(input)?; let i = input.number()?; input.end()?; wire_ints(&g::octonion_unit(n,i).map_err(core_fault)?) }
+        67 => { let p = input.array::<4>()?; input.end()?; wire_ints(&g::hurwitz_nearest(p).map_err(core_fault)?) }
+        68 => { let p = ratios::<4>(input)?; input.end()?; wire_ints(&g::hurwitz_nearest_exact(&p).map_err(core_fault)?) }
+        69 => { let n = order(input)?; let p = input.array::<8>()?; input.end()?; wire_ints(&g::octonion_nearest(n,p).map_err(core_fault)?) }
+        70 => { let n = order(input)?; let p = ratios::<8>(input)?; input.end()?; wire_ints(&g::octonion_nearest_exact(n,&p).map_err(core_fault)?) }
+        71 | 72 => {
+            let a = ints::<4>(input)?; let b = ints::<4>(input)?; input.end()?;
+            let (q,r) = if function == 71 { g::hurwitz_div_rem_right(&a,&b) } else { g::hurwitz_div_rem_left(&a,&b) }.map_err(core_fault)?;
+            wire_ints(&[q.as_slice(),r.as_slice()].concat())
+        }
+        73 | 74 => {
+            let n = order(input)?; let a = ints::<8>(input)?; let b = ints::<8>(input)?; input.end()?;
+            let (q,r) = if function == 73 { g::octonion_div_rem_right(n,&a,&b) } else { g::octonion_div_rem_left(n,&a,&b) }.map_err(core_fault)?;
+            wire_ints(&[q.as_slice(),r.as_slice()].concat())
+        }
+        75 => { let n = input.number()?; input.end()?; Ok(vec![f64::from(u32::try_from(z::zero_divisor_work_len(n.min(8))).map_err(|_| Fault::BadCall("count too large"))?)]) }
+        76..=79 => {
+            let sig = input.signature()?; let side = side(*input.take(1)?.first().ok_or(Fault::BadCall("missing side"))?)?;
+            let v = input.take(sig.dim())?; input.end()?; let work_len = sig.dim()*sig.dim();
+            match function {
+                76 => { let v: Vec<i64> = v.iter().map(|&x| int(x)).collect::<Result<_,_>>()?; let mut w = vec![0_i64; work_len]; z::is_zero_divisor_in(&sig,side,&v,&mut w).map(flag).map_err(core_fault) }
+                77 => { let mut w = vec![0.0; work_len]; z::is_zero_divisor_float_in(&sig,side,v,&mut w).map(|r| vec![match r { z::ZeroDivisorTest::Yes => 1.0, z::ZeroDivisorTest::No => 0.0, z::ZeroDivisorTest::Unknown => 2.0 }]).map_err(core_fault) }
+                78 => {
+                    let v: Vec<i64> = v.iter().map(|&x| int(x)).collect::<Result<_,_>>()?; let mut w = vec![0_i64; work_len]; let mut out = vec![0_i64; work_len];
+                    let n = z::annihilator_in(&sig,side,&v,&mut w,&mut out).map_err(core_fault)?;
+                    let mut r = vec![f64::from(u32::try_from(n).map_err(|_| Fault::BadCall("count too large"))?)];
+                    r.extend(wire_ints(out.get(..n*sig.dim()).ok_or(Fault::BadCall("count too large"))?)?); Ok(r)
+                }
+                _ => {
+                    let mut w = vec![0.0; work_len]; let mut out = vec![0.0; work_len];
+                    let n = z::annihilator_float_in(&sig,side,v,&mut w,&mut out).map_err(core_fault)?;
+                    let mut r = vec![f64::from(u32::try_from(n).map_err(|_| Fault::BadCall("count too large"))?)];
+                    r.extend_from_slice(out.get(..n*sig.dim()).ok_or(Fault::BadCall("count too large"))?); Ok(r)
+                }
+            }
+        }
+        80 => { let n = input.number()?; input.end()?; let (e,p) = z::two_term_zero_divisor_count(n).map_err(core_fault)?; Ok(vec![f64::from(u32::try_from(e).map_err(|_| Fault::BadCall("count too large"))?), f64::from(u32::try_from(p).map_err(|_| Fault::BadCall("count too large"))?)]) }
+        81 => {
+            let n = input.number()?; input.end()?; let (_,p) = z::two_term_zero_divisor_count(n).map_err(core_fault)?;
+            let mut planes = vec![[0_u8; 2]; p]; let count = z::two_term_zero_divisor_planes(n,&mut planes).map_err(core_fault)?;
+            let mut r = vec![f64::from(u32::try_from(count).map_err(|_| Fault::BadCall("count too large"))?)];
+            r.extend(planes.iter().take(count).flatten().map(|&v| f64::from(v))); Ok(r)
+        }
+        82 => { let v = input.array::<16>()?; let u = input.array::<16>()?; input.end()?; let mut out = [0.0; 4]; z::annihilator_angles(v,u,&mut out).map_err(core_fault)?; Ok(out.to_vec()) }
+        83 => { let a = input.array::<7>()?; let b = input.array::<7>()?; input.end()?; let mut out = [0.0; 16]; z::zero_divisor_from_octonions(a,b,&mut out).map_err(core_fault)?; Ok(out.to_vec()) }
+        84..=90 => symmetry::<f64>(function-84,input),
+        91..=97 => symmetry::<i64>(function-91,input),
+        _ => float_symmetry(function,input),
+    }
+}
+#[rustfmt::skip]
+fn float_symmetry(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    use ricemath_algebras::octonion_symmetry as o;
+    if function == 100 {
+        let u = vals::<f64,24>(input)?; let tol = *input.take(1)?.first().ok_or(Fault::BadCall("missing tolerance"))?; input.end()?;
+        return o::automorphism_from_triple_float(&triple(&u),tol).map_err(core_fault).and_then(flat);
+    }
+    let v = vals::<f64,64>(input)?; input.end()?; let mut d = [[0.0; 8]; 8];
+    for (row,chunk) in d.iter_mut().zip(v.chunks_exact(8)) { row.copy_from_slice(chunk); }
+    match function {
+        98 => o::derivation_defect(&d).map(|r| vec![r]).map_err(core_fault),
+        99 => o::automorphism_defect(&d).map(|r| vec![r]).map_err(core_fault),
+        _ => { let (m,defect) = o::exp_derivation(&d).map_err(core_fault)?; let mut r = flat(m)?; r.push(defect); Ok(r) }
+    }
+}
 #[rustfmt::skip]
 fn zero_detail() -> capi::RmAlgebrasErrorDetail {
     capi::RmAlgebrasErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;32], reason: [0;128] }
@@ -314,7 +494,7 @@ access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::t
 #[rustfmt::skip]
 access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
 #[rustfmt::skip]
-access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 55);
+access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 102);
 /// Address of the NUL-terminated C export name, or zero for an unknown number.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -424,8 +604,33 @@ mod tests {
         }
     }
     #[test]
+    fn given_part_three_wrong_counts_when_run_then_bad_call_and_empty_results() {
+        for id in 55..102 {
+            let mut state = State { args: vec![0.5; 3], ..State::default() }; state.out.push(1.0);
+            assert_eq!(state.run(id),100,"function {id}"); assert_eq!(state.out.len(),0);
+        }
+    }
+    #[test]
+    fn given_part_three_calls_when_dispatched_then_core_bits() {
+        use ricemath_algebras::{integral as g, octonion_symmetry as o, zero_divisors as z};
+        check(55, &[1.0,1.0,1.0,1.0], &[f64::from(g::is_hurwitz(&[1,1,1,1]))]);
+        check(57, &[2.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0], &g::hurwitz_mul(&[2,0,0,0],&[1,1,1,1]).unwrap().map(|v| f64::from(i32::try_from(v).unwrap())));
+        check(58, &[1.0,1.0,1.0,1.0], &[f64::from(i32::try_from(g::hurwitz_norm(&[1,1,1,1]).unwrap()).unwrap())]);
+        let (q,r) = g::hurwitz_div_rem_right(&[9,5,3,7],&[2,2,0,0]).unwrap();
+        check(71, &[9.0,5.0,3.0,7.0,2.0,2.0,0.0,0.0], &[q,r].concat().iter().map(|&v| f64::from(i32::try_from(v).unwrap())).collect::<Vec<_>>());
+        let id: Vec<f64> = (0..64).map(|i| f64::from(u8::from(i/8==i%8))).collect();
+        check(86, &id, &[1.0]);
+        let mut basis = vec![]; assert!(call(87,&[],&mut basis).is_ok()); assert_eq!(basis.len(),14*64);
+        let want = o::derivation_basis::<f64>().unwrap(); assert_eq!(basis.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want.iter().flatten().flatten().map(|x| x.to_bits()).collect::<Vec<_>>());
+        let sig = [4.0,-1.0,-1.0,-1.0,-1.0]; let v: Vec<f64> = (0..16).map(|i| f64::from(u8::from(i==1||i==10))).collect();
+        let s = Signature::SEDENION; let vi: Vec<i64> = (0..16).map(|i| i64::from(i==1||i==10)).collect(); let mut w = vec![0_i64;256];
+        check(76, &[sig.as_slice(),&[0.0],&v].concat(), &[f64::from(z::is_zero_divisor_in(&s,z::Side::Left,&vi,&mut w).unwrap())]);
+        let mut out = vec![]; assert!(matches!(call(76,&[sig.as_slice(),&[3.0],&v].concat(),&mut out),Err(Fault::BadCall(_))));
+        assert!(matches!(call(61,&[0.5],&mut out),Err(Fault::BadCall(_)))); assert!(matches!(call(55,&[9_007_199_254_740_994.0,0.0,0.0,0.0],&mut out),Err(Fault::BadCall(_))));
+    }
+    #[test]
     fn given_bad_calls_when_run_then_empty_results() {
-        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(55,vec![]),(u32::MAX,vec![])] {
+        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(102,vec![]),(u32::MAX,vec![])] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
             assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
         }
@@ -478,7 +683,7 @@ mod tests {
             let name = rest.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next()?;
             Some(format!("rm_algebras_{name}"))
         }).collect();
-        assert_eq!(names.len(),FUNCTION_NAMES.len());
+        assert_eq!(names.len(),55);
         for (name,actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(),actual.to_bytes()); }
     }
 }

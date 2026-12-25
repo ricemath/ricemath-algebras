@@ -81,6 +81,190 @@ const examples: readonly [string, Arg[]][] = [
   ["SPLIT_QUATERNION_FROM_MATRIX", [q]],
   ["SPLIT_QUATERNION_KIND", [q]],
   ["SPLIT_FROM_POLAR", [2, 0.5]],
+  ["IS_HURWITZ", [[1, 1, 1, 1]]],
+  ["IS_INTEGRAL_OCTONION", [1, [2, 0, 0, 0, 0, 0, 0, 0]]],
+  [
+    "HURWITZ_MUL",
+    [
+      [2, 0, 0, 0],
+      [1, 1, 1, 1],
+    ],
+  ],
+  ["HURWITZ_NORM", [[1, 1, 1, 1]]],
+  ["INTEGRAL_OCTONION_MUL", [1, [2, 0, 0, 0, 0, 0, 0, 0], [0, 2, 0, 0, 0, 0, 0, 0]]],
+  ["OCTONION_NORM", [1, [0, 2, 0, 0, 0, 0, 0, 0]]],
+  ["HURWITZ_COUNT", [3]],
+  ["OCTONION_COUNT", [2]],
+  ["HURWITZ_FOR_EACH", [1]],
+  ["OCTONION_FOR_EACH", [1, 1]],
+  ["HURWITZ_UNIT", [3]],
+  ["OCTONION_UNIT", [1, 5]],
+  ["HURWITZ_NEAREST", [[0.3, 0.4, 0.9, 1.2]]],
+  [
+    "HURWITZ_NEAREST_EXACT",
+    [
+      [1, 2, 3, 4],
+      [3, 3, 5, 7],
+    ],
+  ],
+  ["OCTONION_NEAREST", [1, [0.3, 0.4, 0.9, 1.2, 0.1, 0.2, 0.7, 0.8]]],
+  ["OCTONION_NEAREST_EXACT", [1, [1, 1, 1, 1, 1, 1, 1, 1], [3, 3, 3, 3, 3, 3, 3, 3]]],
+  [
+    "HURWITZ_DIV_REM_RIGHT",
+    [
+      [9, 5, 3, 7],
+      [2, 2, 0, 0],
+    ],
+  ],
+  [
+    "HURWITZ_DIV_REM_LEFT",
+    [
+      [9, 5, 3, 7],
+      [2, 2, 0, 0],
+    ],
+  ],
+  ["OCTONION_DIV_REM_RIGHT", [1, [9, 5, 3, 7, 1, 1, 1, 1], [0, 2, 0, 0, 0, 0, 0, 0]]],
+  ["OCTONION_DIV_REM_LEFT", [1, [9, 5, 3, 7, 1, 1, 1, 1], [0, 2, 0, 0, 0, 0, 0, 0]]],
+  ["ZERO_DIVISOR_WORK_LEN", [4]],
+  ["IS_ZERO_DIVISOR_IN", [[-1, -1, -1, -1], 0, [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]]],
+  [
+    "IS_ZERO_DIVISOR_FLOAT_IN",
+    [[-1, -1, -1, -1], 0, [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]],
+  ],
+  ["ANNIHILATOR_IN", [[-1, -1, -1, -1], 0, [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]]],
+  ["ANNIHILATOR_FLOAT_IN", [[-1, -1, -1, -1], 1, [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]]],
+  ["TWO_TERM_ZERO_DIVISOR_COUNT", [4]],
+  ["TWO_TERM_ZERO_DIVISOR_PLANES", [4]],
+  [
+    "ANNIHILATOR_ANGLES",
+    [
+      [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+      [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0],
+    ],
+  ],
+  [
+    "ZERO_DIVISOR_FROM_OCTONIONS",
+    [
+      [1, 0, 0, 0, 0, 0, 0],
+      [0, 1, 0, 0, 0, 0, 0],
+    ],
+  ],
+  [
+    "DERIVATION_MATRIX",
+    [
+      [0, 1, 0, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 0],
+    ],
+  ],
+  [
+    "IS_DERIVATION",
+    [
+      [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0,
+      ],
+    ],
+  ],
+  [
+    "IS_AUTOMORPHISM",
+    [
+      [
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+        0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+        0, 1,
+      ],
+    ],
+  ],
+  ["DERIVATION_BASIS", []],
+  [
+    "AUTOMORPHISM_FROM_TRIPLE",
+    [[0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]],
+  ],
+  ["TRIALITY_MATRICES", [[0, 1, 0, 0, 0, 0, 0, 0]]],
+  [
+    "TRIALITY_IDENTITY_HOLDS",
+    [
+      [0, 1, 0, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 1, 0, 0, 0],
+    ],
+  ],
+  [
+    "DERIVATION_MATRIX_I64",
+    [
+      [0, 1, 0, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 0],
+    ],
+  ],
+  [
+    "IS_DERIVATION_I64",
+    [
+      [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0,
+      ],
+    ],
+  ],
+  [
+    "IS_AUTOMORPHISM_I64",
+    [
+      [
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+        0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+        0, 1,
+      ],
+    ],
+  ],
+  ["DERIVATION_BASIS_I64", []],
+  [
+    "AUTOMORPHISM_FROM_TRIPLE_I64",
+    [[0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]],
+  ],
+  ["TRIALITY_MATRICES_I64", [[0, 1, 0, 0, 0, 0, 0, 0]]],
+  [
+    "TRIALITY_IDENTITY_HOLDS_I64",
+    [
+      [0, 1, 0, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 1, 0, 0, 0],
+    ],
+  ],
+  [
+    "DERIVATION_DEFECT",
+    [
+      [
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+        0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+        0, 1,
+      ],
+    ],
+  ],
+  [
+    "AUTOMORPHISM_DEFECT",
+    [
+      [
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+        0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+        0, 1,
+      ],
+    ],
+  ],
+  [
+    "AUTOMORPHISM_FROM_TRIPLE_FLOAT",
+    [[0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], 1e-12],
+  ],
+  [
+    "EXP_DERIVATION",
+    [
+      [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0,
+      ],
+    ],
+  ],
 ];
 
 /** Write an argument the way a person types it in a cell. */
@@ -91,6 +275,15 @@ function typed(arg: Arg): string {
 function format(value: unknown): string {
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
   if (typeof value === "number") return value.toPrecision(12);
+  const cells = (value as number[][]).flat();
+  // A long result shows its first 24 cells and the count of all cells.
+  if (cells.length > 24)
+    return (
+      cells
+        .slice(0, 24)
+        .map((c): string => c.toPrecision(12))
+        .join("; ") + `; ... (${String(cells.length)} cells)`
+    );
   return (value as number[][])
     .map((row): string => row.map((c): string => c.toPrecision(12)).join(", "))
     .join("; ");
