@@ -1,8 +1,8 @@
 """Check .github/workflows/wheels.yml with plain text rules (standard library only).
 
 The workflow cannot run in the factory, so the gate checks its structure offline:
-the py-v* trigger, the job order (publish needs wheels), the id-token permission only on
-publish, the version check before the upload, and a 40-hex commit pin with a version
+the py-v* trigger, the job order (publish needs wheels; sdist and freethreaded upload only
+extra- artifacts), the id-token permission only on publish, the version check before the upload, and a 40-hex commit pin with a version
 comment on every uses: line. No workflow file may name the retired runners macos-13 or
 macos-14. Run with --self-test to check that each rule rejects a bad file.
 """
@@ -91,17 +91,37 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, publish; found {names}")
         return
-    if "id-token" in "\n".join(jobs[0][1]):
+    if "id-token" in "\n".join("\n".join(lines) for _, lines in jobs[:3]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    check_extra_jobs(jobs[1:3], errors)
+    publish_lines = jobs[3][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
         errors.append("publish must not use a token or a secret")
     check_publish_steps(publish_lines, errors)
+
+
+def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
+    """Check that the jobs that publish does not need name every artifact with the prefix extra-."""
+    for name, lines in jobs:
+        text = "\n".join(lines)
+        artifacts = re.findall(r"^          name: (.+?)\s*$", text, ML)
+        if not artifacts or not all(a.startswith("extra-") for a in artifacts):
+            errors.append(f"job {name} must upload only extra- artifacts")
+    sdist = "\n".join(jobs[0][1])
+    if re.search(r"capi|_lib|cargo build", sdist):
+        errors.append("job sdist must not build or copy the C library")
+    free = "\n".join(jobs[1][1])
+    needed = (
+        'python: ["3.14t"]',
+        "fail-fast: false",
+        "--no-default-features --features free-threaded",
+    )
+    errors.extend(f"job freethreaded needs '{n}'" for n in needed if n not in free)
 
 
 def find_steps(lines: list[str]) -> tuple[int | None, int | None, int | None]:
@@ -189,6 +209,11 @@ MUTATIONS = (
     ("e97e2d8cc328f1b50210efc529dca0028893a2d9", "stable"),
     (" # stable", ""),
     ("  publish:\n", "  upload:\n"),
+    ("          name: extra-sdist\n", "          name: wheels-sdist\n"),
+    ("          name: extra-freethreaded-", "          name: freethreaded-"),
+    ("--no-default-features --features free-threaded", "--features free-threaded"),
+    ('        python: ["3.14t"]\n', '        python: ["3.12"]\n'),
+    ("          cmp LICENSE-MIT python/LICENSE-MIT\n", "          cargo build --release -p x\n"),
     ("os: macos-15-intel,", "os: macos-13,"),
     ("os: macos-15,", "os: macos-14,"),
 )
