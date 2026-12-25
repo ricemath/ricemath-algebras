@@ -649,7 +649,7 @@ Divides with remainder on the other side: a = b q + r. B<Call:> C<hurwitz_div_re
 
 =head2 octonion_div_rem_right
 
-Divides integral octonions with remainder: r = a - q b. B<Division with remainder:B< order 1, a = (14,2,0,0,0,0,0,0) and b = (4,2,0,0,0,2,0,0) give q = (6,-2,0,0,0,-2,0,0) and r = (-2,0,0,0,0,-2,0,0). B<Call:> C<octonion_div_rem_right(order, a, b)> B<Returns:> The list (q, r) of array refs of doubled coordinates. B<Errors:> C<InvalidInput> for a bad order, an element outside the order or b zero; C<NoValue> on overflow.
+Divides integral octonions with remainder: r = a - q b. B<Division with remainder:> order 1, a = (14,2,0,0,0,0,0,0) and b = (4,2,0,0,0,2,0,0) give q = (6,-2,0,0,0,-2,0,0) and r = (-2,0,0,0,0,-2,0,0). B<Call:> C<octonion_div_rem_right(order, a, b)> B<Returns:> The list (q, r) of array refs of doubled coordinates. B<Errors:> C<InvalidInput> for a bad order, an element outside the order or b zero; C<NoValue> on overflow.
 
 =head2 octonion_div_rem_left
 

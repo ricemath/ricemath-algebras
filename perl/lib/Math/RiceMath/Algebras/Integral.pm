@@ -413,4 +413,12 @@ Math::RiceMath::Algebras::Integral - integral quaternions and octonions
 Doubled coordinates: the value 1/2 is stored as 1. Each function throws C<InvalidInput> or
 C<NoValue>; an overflow of the 64-bit integer is C<NoValue>. See L<Math::RiceMath::Algebras>.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
+
 =cut
