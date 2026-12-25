@@ -1,8 +1,7 @@
 //! Expressions that keep their brackets: `Step`, `check_expression`, `evaluate`, the bracketing
 //! walkers and the text form (`parse_expression`, `write_expression`).
 //!
-//! Status: implemented. Row `ALGEBRAS-HYPER-EXPRESSIONS-WITH-BRACKETS`; tests in
-//! `tests/expression.rs`. From the octonions on, `(ab)c` and `a(bc)` differ, so an expression is a
+//! The tests are in `tests/expression.rs`. From the octonions on, `(ab)c` and `a(bc)` differ, so an expression is a
 //! slice of [`Step`] in postfix order. The module allocates nothing: the caller gives the stack.
 //!
 //! Citations: none (`read: none`); every formula is derived here and tested exactly.
