@@ -38,7 +38,7 @@ fn from_rotation_vector_and_euler_replay_fixture() {
             nv += 1;
         } else if let Some(o) = f[0].strip_prefix("from_euler_") {
             let v = nums(f[1]);
-            let order = ORDERS.iter().position(|x| *x == o).unwrap() as i32;
+            let order = i32::try_from(ORDERS.iter().position(|x| *x == o).unwrap()).unwrap();
             // SAFETY: valid pointers.
             let c =
                 unsafe { rm_algebras_from_euler(v.as_ptr(), order, out.as_mut_ptr(), null_mut()) };
