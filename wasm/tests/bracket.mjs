@@ -107,13 +107,14 @@ for (let i = 0; i < 8; i += 1) {
 }
 
 // Given invalid input, then the usual error comes back.
-const throws = (fn, kind) => assert.throws(fn, (e) => e instanceof AlgebrasError && e.kind === kind);
+const throws = (fn, kind) => assert.throws(fn, (e) => e instanceof AlgebrasError && e.code === kind);
 throws(() => b.leftBracketing(0), 'invalid_input');
 throws(() => b.checkExpression(2, [0, MUL]), 'invalid_input');
 throws(() => b.checkExpression(1, [0, 3, MUL]), 'invalid_input');
 throws(() => b.nextBracketing([0, NEG, MUL]), 'invalid_input');
-throws(() => b.conjInterval([-1], [1, 1]), 'invalid_input');
+throws(() => b.conjInterval([-1], [1, 1]), 'bad_call'); // a wrong length is a bad wire call
+throws(() => b.conjInterval([-1], [2, 1, 0, 0]), 'invalid_input'); // lo above hi
 throws(() => b.productAllOrdersInterval([-1], 0, []), 'invalid_input');
 throws(() => b.evaluateInterval([-1], [0, INV], 1, [-1, 1, 0, 0]), 'no_value');
-assert.throws(() => b.bracketingCount(0), (e) => e instanceof AlgebrasError && e.kind === 'bad_call');
+assert.throws(() => b.bracketingCount(0), (e) => e instanceof AlgebrasError && e.code === 'bad_call');
 console.log(`bracket: ${rows} table rows, all bracketings of 1 to 8 factors, errors`);

@@ -78,7 +78,7 @@ fn zero() -> Interval<f64> {
 }
 
 fn bracketing(function: u32, n: usize) -> Result<Vec<f64>, Fault> {
-    let len = n.checked_mul(2).and_then(|v| v.checked_sub(1)).ok_or(bad("n too large"))?;
+    let len = n.checked_mul(2).ok_or(bad("n too large"))?.saturating_sub(1).max(1);
     if len > super::MAX_VALUES {
         return Err(bad("result list too long"));
     }
