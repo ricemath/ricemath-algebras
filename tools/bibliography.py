@@ -197,7 +197,7 @@ def check_specs(reg: Register) -> list[str]:
     errs = []
     for path in sorted((reg.root / "spec").glob("*.yaml")):
         cur = {}
-        for line in read_text(path).splitlines() + ["  - source:"]:
+        for line in read_text(path).splitlines() + ["  - source: end"]:
             m = re.match(r"\s+(?:- )?(source|work|read):\s*(\S+)", line)
             if not m:
                 continue
@@ -400,6 +400,7 @@ def main(argv: list[str]) -> int:
     if args.write:
         for p, text in outputs(reg).items():
             if read_text(reg.root / p) != text:
+                (reg.root / p).parent.mkdir(parents=True, exist_ok=True)
                 (reg.root / p).write_text(text, encoding="utf-8")
     if args.check:
         errs = check(reg)
