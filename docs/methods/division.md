@@ -66,7 +66,7 @@ All functions use `cd::mul`, `cd::conj`-style negation and `cd::norm` on element
 
 ## moufang_right
 
-**What it calculates:** `x ((z y) z)`-form defect: `x (z (y z)) - ((x z) y) z`.
+**What it calculates:** the defect of the right Moufang identity: `x (z (y z)) - ((x z) y) z`.
 
 **Steps the code does:** forms both sides with `cd::mul` and subtracts with checked operations.
 

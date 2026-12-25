@@ -36,7 +36,7 @@ is not 0; (high, high) multiplies by `g_k`, flips the sign when the lower part o
 
 **Equation:** `(a b)_k = sum over i xor j = k of s(i, j) a_i b_j`.
 
-**Steps the code does:** checks both elements and the output size; for each pair (i, j) it takes `s(i, j)` from the sign rule, skips a zero sign, forms `a_i b_j` with a checked multiply and adds or subtracts it in slot `i xor j` with a checked operation; it copies the slots to `out` at the end, so `out` may not be read early.
+**Steps the code does:** checks both elements and the output size; for each pair (i, j) it takes `s(i, j)` from the sign rule, skips a zero sign, forms `a_i b_j` with a checked multiply and adds or subtracts it in slot `i xor j` with a checked operation; it copies the slots to `out` at the end.
 
 **Range and errors:** every overflow of an `i64` or a non-finite float is NoValue; a wrong length is Invalid.
 
