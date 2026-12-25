@@ -75,7 +75,7 @@ for my $r ( @{ read_table('annihilator_angles.tsv') } ) {
 # Given dimension 32, when the counts run, then they are 588 elements in 294 planes.
 is( [ two_term_zero_divisor_count(5) ], [ 588, 294 ], 'dimension 32 counts' );
 is( [ two_term_zero_divisor_count(4) ], [ 84, 42 ], 'dimension 16 counts' );
-my @planes;
+my @planes = (undef) x 294;
 is( two_term_zero_divisor_planes( 5, \@planes ), 294, 'dimension 32 planes' );
 is( $planes[0], [ 1, 10 ], 'first plane' );
 ok( !eval { two_term_zero_divisor_count(7); 1 }, 'levels above 6 fail' );
@@ -84,14 +84,14 @@ my $sig = Signature()->standard(5);
 my @v   = (0) x 32;
 @v[ 1, 10 ] = ( 1, 1 );
 is( is_zero_divisor_in( $sig, 'left', \@v ), 1, 'exact test' );
-my @kernel;
+my @kernel = (undef) x 32;
 my $n = annihilator_in( $sig, 'left', \@v, \@kernel );
 ok( $n > 0, 'exact kernel' );
 my @prod = (0) x 32;
 mul( $sig, \@v, [ map { 0 + $_ } @{ $kernel[0] } ], \@prod, Math::RiceMath::Algebras::Scalar::scalar_type('i64') );
 is( [ grep { $_ != 0 } @prod ], [], 'kernel vector annihilates' );
 is( is_zero_divisor_float_in( $sig, 'left', [ map { $_ * 1.0 } @v ] ), 'yes', 'float test' );
-my @fk;
+my @fk = (undef) x 32;
 is( annihilator_float_in( $sig, 'left', [ map { $_ * 1.0 } @v ], \@fk ), $n, 'float kernel size' );
 my $z = zero_divisor_from_octonions( [ 1, (0) x 6 ], [ 0, 1, (0) x 5 ] );
 is( [ $z->[1], $z->[10] ], [ 1, 1 ], 'octonion pair' );

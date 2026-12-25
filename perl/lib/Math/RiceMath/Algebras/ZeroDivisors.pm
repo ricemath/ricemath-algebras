@@ -207,9 +207,16 @@ sub _vanishes {
     return 1;
 }
 
+my %MARKS;
+
 sub _marks {
     my ($levels) = @_;
     invalid( 'levels', 'levels is 1 to 6' )->throw if !defined $levels || $levels !~ /\A[1-6]\z/xms;
+    return $MARKS{$levels} //= _enumerate($levels);
+}
+
+sub _enumerate {
+    my ($levels) = @_;
     my $sig = Math::RiceMath::Algebras::Signature->standard($levels);
     my $n   = $sig->dim;
     my %flags;
