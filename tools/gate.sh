@@ -414,13 +414,16 @@ mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_algebras_capi.so | awk '{print $3}' | grep '^rm_algebras_' | sort > target/capi/exported.txt
-cat capi/include/ricemath_algebras.h capi/include/ricemath_algebras_exact.h | grep -v '^/\*' | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
+cat capi/include/ricemath_algebras.h capi/include/ricemath_algebras_exact.h capi/include/ricemath_algebras_octonion.h | grep -v '^/\*' | grep -oE 'rm_algebras_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
 echo '#include "ricemath_algebras.h"' > target/capi/header_check.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c
 c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c
+echo '#include "ricemath_algebras_octonion.h"' > target/capi/header_octonion.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_octonion.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_octonion.c
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_algebras_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
@@ -493,7 +496,7 @@ command -v maturin >/dev/null 2>&1 || fail "required program maturin is missing"
   S_DIR="$PWD/target/sdist-out"
   mkdir -p "$S_DIR"
   find "$S_DIR" -maxdepth 1 -name 'pyrmathalgebras-*.tar.gz' -delete
-  (cd python && maturin sdist --quiet --out "$S_DIR")
+  (cd python && maturin sdist --out "$S_DIR")
   python3 -I - "$S_DIR" <<'PY_SDIST'
 import pathlib
 import sys

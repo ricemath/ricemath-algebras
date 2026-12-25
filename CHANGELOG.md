@@ -6,6 +6,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 ## Unreleased
 
 - Python: the release workflow builds a source package (`extra-sdist`, no built C library) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
+- C: new functions for integral quaternions and octonions (products, norms, counts, units, nearest element, division with remainder), zero divisors to dimension 64 (exact and float tests, annihilators, two-term planes, annihilator angles) and octonion symmetries (derivations, automorphisms, triality, exponential of a derivation). They are in the new header `ricemath_algebras_octonion.h` and on the C page. The other languages do not have them yet.
 - C: the release has archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows. Every level archive is built without fused multiply-add and is replayed against the baseline results. The baseline archives stay the recommended ones.
 - New module `octonion_symmetry` (Rust): derivations of two octonions, tests for derivations and automorphisms, a basis of the 14 derivations, automorphisms from a basic triple, the exponential of a derivation (with its measured defect) and the three triality maps of a unit octonion.
 

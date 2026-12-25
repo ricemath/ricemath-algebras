@@ -28,6 +28,8 @@ mod hyper;
 pub use hyper::*;
 mod hyper_more;
 pub use hyper_more::*;
+mod oct_more;
+pub use oct_more::*;
 
 /// Success.
 pub const RM_ALGEBRAS_OK: i32 = 0;
