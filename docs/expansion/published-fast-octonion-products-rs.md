@@ -35,12 +35,11 @@ at the positions of `SPARSE` in `src/fast.rs`). `B1` factors with the Hadamard m
 two 4 by 4 parts `E4 = A4 + B4` and `F4 = A4 - B4`; each splits into a symmetric block part that
 needs 4 products and a first-row part with 4 products (`b4, b1, b2, b3`). The count is
 8 (products with `c_0 .. c_7 / 8`) + 4 + 4 (first rows of `E4`, `F4`) + 12 (sparse part) =
-**28 multiplications**. Additions in this code: 24 for the sums of `b` (the paper's count), 36 before
-and after the 8 products and 32 for the rest; the total is the paper's 92 within the way that
-sums of `x` are counted (this note does not claim more than the paper: the code was not tuned to
-92). Halvings: 24 (three per result part, because `c_k / 8` is not made in the integers). A
-halving of an odd integer is an error (`NoValue`); it cannot occur when the result part `B1 x`
-is an integer, which it is for integer input.
+**28 multiplications**, checked by `split_octonion_mul_28_counted` (the count of the run, not of
+a formula). The paper counts 92 additions; this note did not recount the additions of the code
+(the code does not aim at 92). The code does 24 halvings: `c_k / 8` is not formed in the
+integers; the sums are divided by 8 at the end. A halving of an odd integer is an error
+(`NoValue`); it cannot occur for integer input, because `B1 x` is then an integer.
 
 ## Hyperbolic octonions (arXiv:1502.06250)
 
@@ -61,28 +60,34 @@ row.
 fixture file) equal `cd::mul` exactly over `i64` and `Ratio`; the counted call gives 28 for `i64`
 and `f64`.
 
-## Benchmark (`cargo run --release --example bench_split28`, nanoseconds per product, best of 12 blocks)
+## Benchmark (`cargo run --release --example bench_split28`)
 
-Three runs on the same machine (noise is about 10 to 20 percent between runs):
+Nanoseconds per product. The three methods run in turn in each of 40 rounds and the table shows
+the smallest block time of each; the machine is shared, so single numbers move by 10 to 30
+percent between runs. Two complete runs (the first two of three; the third did not finish in
+the time of the session):
 
-| type | `cd::mul` | 48 products | 28 products |
-|---|---|---|---|
-| f64 | 894 to 942 | 269 to 334 | 200 to 237 |
-| i64 | 832 to 1024 | 203 to 258 | 180 to 207 |
-| Ratio, small parts (3/7 ..) | 40000 to 48000 | 47000 to 53000 | 69000 to 75000 |
-| Ratio, parts of 101/103 size | 69000 to 74000 | 77000 to 80000 | 139000 to 142000 |
+| type | `cd::mul` | 48 products | 28 products | 28 against 48 |
+|---|---|---|---|---|
+| f64 | 998 / 896 | 284 / 205 | 228 / 175 | 25 / 17 percent faster |
+| i64 | 693 / 643 | 97 / 102 | 116 / 118 | 17 / 13 percent slower |
+| Ratio 3/7 .. | 34540 / 34266 | 42297 / 45151 | 53697 / 59675 | 21 / 24 percent slower |
+| Ratio 101/103 .. | 55007 | 69400 | 114648 | 40 percent slower |
 
-Result: the 28-product version is 12 to 30 percent faster than the 48-product version for `f64`
-and `i64` (more than 10 percent in each run for `f64`; for `i64` once only 2 percent, in one run
-of three), and about 4 times faster than `cd::mul`. For `Ratio` it is slower: a `Ratio` addition
-(a gcd of two `i128`) costs about as much as a multiplication, and the method has more additions.
-The task expected the opposite for the number types where a multiplication is dear; with `Ratio`
-of `i128` parts that is not the case. `BigRatio` with numerators of 10 and 50 words is not a
-`Scalar` of this crate (`fast` works on `Scalar`), so it was not measured; nothing is claimed
-for it. Rows for numerators of 1, 10 and 50 machine words are therefore **not** measured, only
-the two sizes of `Ratio` above. The product is public because it is more than 10 percent faster
-for `f64`.
+Earlier runs of a first version of the program (not interleaved, kept out of the table) gave
+the 28-product version faster for `i64` in some runs and slower in others; the interleaved runs
+settle it as slower. An `i64` multiplication costs about as much as an addition, so 28 products
+with more additions and 24 halvings do not win; a `Ratio` addition (a gcd of two `i128`) costs
+about as much as a multiplication.
+
+Result: the 28-product version is more than 10 percent faster than the 48-product version for
+`f64` only, so the product is public, and its document text says that it is for `f64` (and
+`f32`, not measured) and not for `i64` or `Ratio`. It is about 4 times faster than `cd::mul` for
+`f64`, but the 48-product `fast::split_octonion_mul` is already 3 to 4 times faster.
+`BigRatio` with numerators of 10 and 50 words is not a `Scalar` of this crate (`fast` works on
+`Scalar`), so it was not measured and the rows for numerators of 1, 10 and 50 machine words are
+**not** in this note; nothing is claimed for them. The expectation of the task (a gain for the
+exact types) is not shown by the numbers for `Ratio` of `i128` parts.
 
 Rounding: in `f32` and `f64` the error of the 28-product version is larger than that of
-`cd::mul` (sums before the products and a division of the sums by 8; both are exact in binary
-floating point, but the sums lose low bits).
+`cd::mul` (sums before the products; the division by 8 is exact in binary floating point).

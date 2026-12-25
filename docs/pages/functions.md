@@ -225,7 +225,7 @@ These functions are in the module `fast`, not at the crate root.
 
 **In plain words:** Multiplies two split octonions with 28 multiplications instead of 48 (the product `fast::split_octonion_mul`) or 64 (the direct product).
 
-**More detail:** The method is from a published paper (see `docs/expansion/published-fast-octonion-products-rs.md`). It is faster than `fast::split_octonion_mul` for `f64` and `i64` (about 12 to 26 percent in the measurement of the note). For `Ratio` it is slower, because one addition costs about as much as one multiplication there. In `f32` and `f64` the rounding error is larger than that of `cd::mul` and of `fast::split_octonion_mul`.
+**More detail:** The method is from a published paper (see `docs/expansion/published-fast-octonion-products-rs.md`). It is faster than `fast::split_octonion_mul` for `f64` (about 17 to 25 percent in the measurement of the note). For `i64` and `Ratio` it is slower (13 to 40 percent), because one addition costs about as much as one multiplication there; use `fast::split_octonion_mul` for them. In `f32` and `f64` the rounding error is larger than that of `cd::mul` and of `fast::split_octonion_mul`.
 
 **How it fits:** `cd::mul` with `Signature::SPLIT_OCTONION` gives the same result in exact arithmetic.
 

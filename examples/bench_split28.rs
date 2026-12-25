@@ -10,14 +10,10 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 type Product<S> = fn(&[S], &[S], &mut [S]) -> Result<(), Error>;
+type Method<'a, S> = &'a dyn Fn(&[S], &[S], &mut [S]) -> Result<(), Error>;
 
 /// Time of one block of `n` calls, in nanoseconds per call.
-fn block<S: Scalar>(
-    a: &[S],
-    b: &[S],
-    n: u32,
-    f: &dyn Fn(&[S], &[S], &mut [S]) -> Result<(), Error>,
-) -> Option<f64> {
+fn block<S: Scalar>(a: &[S], b: &[S], n: u32, f: Method<'_, S>) -> Option<f64> {
     let mut out = [S::ZERO; 8];
     let t = Instant::now();
     for _ in 0..n {
