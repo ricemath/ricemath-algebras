@@ -920,6 +920,112 @@ A bound over all bracketings: call `rm_algebras_interval_mul` for `(a b) c` and 
 
 A rotation with uncertainty: `CALL "rm_algebras_from_axis_angle"` and then `CALL "rm_algebras_rotate_u"` with the nine numbers of each covariance; the program `test/hyper.cob` does this with zero covariances and checks that the result covariance stays zero.
 
+## Integral octonions, zero divisors and octonion symmetries
+
+These functions are in the C header `ricemath_algebras_octonion.h`. Call them as the examples
+above do: `CALL "<name>" USING ... BY REFERENCE RM-DETAIL RETURNING RC`. The test program
+[test/oct.cob](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/test/oct.cob) shows each kind of call.
+
+- An integral element is an array of `USAGE BINARY-DOUBLE SIGNED` (64 bits) that holds DOUBLED
+  coordinates (the value 1/2 is the number 1): 4 numbers for a Hurwitz quaternion, 8 for an integral
+  octonion. `order` (the order of the integral octonions) and the lengths are
+  `USAGE BINARY-DOUBLE UNSIGNED`, passed BY VALUE.
+- A float element is an array of `USAGE COMP-2`. A matrix of 8 by 8 is 64 values, row by row.
+- `side_code` is `USAGE BINARY-LONG`, BY VALUE: 0 is the left side, 1 is the right side.
+- A flag is `USAGE BINARY-LONG`: 0 or 1 (the float zero divisor test gives 2 when it cannot decide).
+- `work` of the zero divisor functions has at least `rm_algebras_zero_divisor_work_len(levels)` entries,
+  of the same type as the element. `levels` is the number of gamma values (at most 6).
+- The list functions `rm_algebras_hurwitz_for_each` and `rm_algebras_octonion_for_each` call a callback.
+  COBOL can pass a program pointer with `SET ptr TO ENTRY "name"`; use `rm_algebras_hurwitz_count` and
+  `rm_algebras_octonion_count` first to size the table.
+- Angles are in radians; every other value has no unit. The status code and the detail are as in
+  "How to read an error".
+
+| Function | Arguments (in order, before the detail) | Result |
+|---|---|---|
+| `rm_algebras_is_hurwitz` | `x` BY REFERENCE, input, int64; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_is_integral_octonion` | `order` BY VALUE; `x` BY REFERENCE, input, int64; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_hurwitz_mul` | `a` BY REFERENCE, input, int64; `b` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_hurwitz_norm` | `a` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_integral_octonion_mul` | `order` BY VALUE; `a` BY REFERENCE, input, int64; `b` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_octonion_norm` | `order` BY VALUE; `a` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_hurwitz_count` | `n` BY VALUE; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_octonion_count` | `n` BY VALUE; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_hurwitz_for_each` | `n` BY VALUE; `callback` BY VALUE; `ctx` BY REFERENCE, output, size_t/int32 | the output arguments (ctx) |
+| `rm_algebras_octonion_for_each` | `order` BY VALUE; `n` BY VALUE; `callback` BY VALUE; `ctx` BY REFERENCE, output, size_t/int32 | the output arguments (ctx) |
+| `rm_algebras_hurwitz_unit` | `index` BY VALUE; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_octonion_unit` | `order` BY VALUE; `index` BY VALUE; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_hurwitz_nearest` | `p` BY REFERENCE, input, double; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_hurwitz_nearest_exact` | `num` BY REFERENCE, input, int64; `den` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_octonion_nearest` | `order` BY VALUE; `p` BY REFERENCE, input, double; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_octonion_nearest_exact` | `order` BY VALUE; `num` BY REFERENCE, input, int64; `den` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_hurwitz_div_rem_right` | `a` BY REFERENCE, input, int64; `b` BY REFERENCE, input, int64; `quotient` BY REFERENCE, output, int64; `remainder` BY REFERENCE, output, int64 | the output arguments (quotient, remainder) |
+| `rm_algebras_hurwitz_div_rem_left` | `a` BY REFERENCE, input, int64; `b` BY REFERENCE, input, int64; `quotient` BY REFERENCE, output, int64; `remainder` BY REFERENCE, output, int64 | the output arguments (quotient, remainder) |
+| `rm_algebras_octonion_div_rem_right` | `order` BY VALUE; `a` BY REFERENCE, input, int64; `b` BY REFERENCE, input, int64; `quotient` BY REFERENCE, output, int64; `remainder` BY REFERENCE, output, int64 | the output arguments (quotient, remainder) |
+| `rm_algebras_octonion_div_rem_left` | `order` BY VALUE; `a` BY REFERENCE, input, int64; `b` BY REFERENCE, input, int64; `quotient` BY REFERENCE, output, int64; `remainder` BY REFERENCE, output, int64 | the output arguments (quotient, remainder) |
+| `rm_algebras_zero_divisor_work_len` | `levels` BY VALUE; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_is_zero_divisor_in` | `sig` BY REFERENCE, input, int8; `sig_len` BY VALUE; `side_code` BY VALUE; `v` BY REFERENCE, input, int64; `v_len` BY VALUE; `work` BY REFERENCE, output, int64; `work_len` BY VALUE; `out` BY REFERENCE, output, size_t/int32 | the output arguments (work, out) |
+| `rm_algebras_is_zero_divisor_float_in` | `sig` BY REFERENCE, input, int8; `sig_len` BY VALUE; `side_code` BY VALUE; `v` BY REFERENCE, input, double; `v_len` BY VALUE; `work` BY REFERENCE, output, double; `work_len` BY VALUE; `out` BY REFERENCE, output, size_t/int32 | the output arguments (work, out) |
+| `rm_algebras_annihilator_in` | `sig` BY REFERENCE, input, int8; `sig_len` BY VALUE; `side_code` BY VALUE; `v` BY REFERENCE, input, int64; `v_len` BY VALUE; `work` BY REFERENCE, output, int64; `work_len` BY VALUE; `out` BY REFERENCE, output, int64; `out_len` BY VALUE; `out_count` BY REFERENCE, output, size_t/int32 | the output arguments (work, out, out_count) |
+| `rm_algebras_annihilator_float_in` | `sig` BY REFERENCE, input, int8; `sig_len` BY VALUE; `side_code` BY VALUE; `v` BY REFERENCE, input, double; `v_len` BY VALUE; `work` BY REFERENCE, output, double; `work_len` BY VALUE; `out` BY REFERENCE, output, double; `out_len` BY VALUE; `out_count` BY REFERENCE, output, size_t/int32 | the output arguments (work, out, out_count) |
+| `rm_algebras_two_term_zero_divisor_count` | `levels` BY VALUE; `out_elements` BY REFERENCE, output, size_t/int32; `out_planes` BY REFERENCE, output, size_t/int32 | the output arguments (out_elements, out_planes) |
+| `rm_algebras_two_term_zero_divisor_planes` | `levels` BY VALUE; `out` BY REFERENCE, output, int8; `out_len` BY VALUE; `out_count` BY REFERENCE, output, size_t/int32 | the output arguments (out, out_count) |
+| `rm_algebras_annihilator_angles` | `v` BY REFERENCE, input, double; `v_len` BY VALUE; `u` BY REFERENCE, input, double; `u_len` BY VALUE; `out` BY REFERENCE, output, double; `out_len` BY VALUE | the output arguments (out) |
+| `rm_algebras_zero_divisor_from_octonions` | `a` BY REFERENCE, input, double; `a_len` BY VALUE; `b` BY REFERENCE, input, double; `b_len` BY VALUE; `out` BY REFERENCE, output, double; `out_len` BY VALUE | the output arguments (out) |
+| `rm_algebras_derivation_matrix` | `a` BY REFERENCE, input, double; `b` BY REFERENCE, input, double; `out` BY REFERENCE, output, double | the output arguments (out) |
+| `rm_algebras_is_derivation` | `m` BY REFERENCE, input, double; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_is_automorphism` | `m` BY REFERENCE, input, double; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_derivation_basis` | `out` BY REFERENCE, output, double | the output arguments (out) |
+| `rm_algebras_automorphism_from_triple` | `u` BY REFERENCE, input, double; `out` BY REFERENCE, output, double | the output arguments (out) |
+| `rm_algebras_triality_matrices` | `u` BY REFERENCE, input, double; `out` BY REFERENCE, output, double | the output arguments (out) |
+| `rm_algebras_triality_identity_holds` | `u` BY REFERENCE, input, double; `x` BY REFERENCE, input, double; `y` BY REFERENCE, input, double; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_derivation_matrix_i64` | `a` BY REFERENCE, input, int64; `b` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_is_derivation_i64` | `m` BY REFERENCE, input, int64; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_is_automorphism_i64` | `m` BY REFERENCE, input, int64; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_derivation_basis_i64` | `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_automorphism_from_triple_i64` | `u` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_triality_matrices_i64` | `u` BY REFERENCE, input, int64; `out` BY REFERENCE, output, int64 | the output arguments (out) |
+| `rm_algebras_triality_identity_holds_i64` | `u` BY REFERENCE, input, int64; `x` BY REFERENCE, input, int64; `y` BY REFERENCE, input, int64; `out` BY REFERENCE, output, size_t/int32 | the output arguments (out) |
+| `rm_algebras_derivation_defect` | `m` BY REFERENCE, input, double; `out` BY REFERENCE, output, double | the output arguments (out) |
+| `rm_algebras_automorphism_defect` | `m` BY REFERENCE, input, double; `out` BY REFERENCE, output, double | the output arguments (out) |
+| `rm_algebras_automorphism_from_triple_float` | `u` BY REFERENCE, input, double; `tol` BY VALUE; `out` BY REFERENCE, output, double | the output arguments (out) |
+| `rm_algebras_exp_derivation` | `d` BY REFERENCE, input, double; `out_m` BY REFERENCE, output, double; `out_defect` BY REFERENCE, output, double | the output arguments (out_m, out_defect) |
+
+### Example: division with remainder of integral octonions
+
+```cobol
+01  IA  USAGE BINARY-DOUBLE SIGNED OCCURS 8.
+01  IB  USAGE BINARY-DOUBLE SIGNED OCCURS 8.
+01  IQ  USAGE BINARY-DOUBLE SIGNED OCCURS 8.
+01  IR  USAGE BINARY-DOUBLE SIGNED OCCURS 8.
+01  ORDER-1 USAGE BINARY-DOUBLE UNSIGNED VALUE 1.
+    MOVE 6 TO IA(1)  MOVE 2 TO IA(2)  MOVE 4 TO IB(1)  MOVE 2 TO IB(2)
+    CALL "rm_algebras_octonion_div_rem_right" USING
+        BY VALUE ORDER-1 BY REFERENCE IA(1) BY REFERENCE IB(1)
+        BY REFERENCE IQ(1) BY REFERENCE IR(1)
+        BY REFERENCE RM-DETAIL RETURNING RC
+*>  a = q b + r; the norm of r is smaller than the norm of b
+```
+
+### Example: the zero divisors of dimension 32
+
+```cobol
+    MOVE 1 TO V32(2) V32(11)         *> e1 + e10, 32 values, the others 0
+    CALL "rm_algebras_zero_divisor_work_len" USING
+        BY VALUE LEVELS BY REFERENCE WORK-LEN BY REFERENCE RM-DETAIL RETURNING RC
+    CALL "rm_algebras_is_zero_divisor_in" USING
+        BY REFERENCE SIG(1) BY VALUE SIG-LEN BY VALUE SIDE-LEFT
+        BY REFERENCE V32(1) BY VALUE V32-LEN
+        BY REFERENCE WORK(1) BY VALUE WORK-LEN
+        BY REFERENCE FLAG BY REFERENCE RM-DETAIL RETURNING RC
+*>  FLAG is 1. SIG holds five values -1 and LEVELS is 5.
+    CALL "rm_algebras_two_term_zero_divisor_count" USING
+        BY VALUE LEVELS BY REFERENCE ELEMENTS BY REFERENCE PLANES
+        BY REFERENCE RM-DETAIL RETURNING RC
+*>  ELEMENTS is 588 and PLANES is 294.
+```
+
+
 ## Release notes
 
 First release of the COBOL package. It calls every function of the C library.
