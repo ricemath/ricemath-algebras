@@ -303,6 +303,31 @@ fn row(kind: &str, line: &str, c_api: bool) -> Result<String, String> {
     ))
 }
 
+/// Status code and detail field of one octonion call; the results go into `out`.
+fn octonion_status(
+    function: usize,
+    slots: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(i32, String), String> {
+    let id = u32::try_from(function).map_err(|e| e.to_string())?;
+    Ok(match call_octonion(id, slots, out) {
+        Ok(()) => (0, "-".to_string()),
+        Err(Fault::BadCall(_)) => (100, "-".to_string()),
+        Err(Fault::Core(fault)) => {
+            let d = fault.detail();
+            let field = detail_text(&d.field);
+            (
+                d.code,
+                if field.is_empty() {
+                    "-".to_string()
+                } else {
+                    field
+                },
+            )
+        }
+    })
+}
+
 /// The `O` lines of the octonion group: `O`, number, function, case, argument slots, result slots,
 /// status, detail field. Pass `--octonion`; the rows come from `tests/fixtures/oct_wasm.tsv`.
 fn octonion_rows() -> Result<(Vec<String>, usize), String> {
@@ -329,26 +354,7 @@ fn octonion_rows() -> Result<(Vec<String>, usize), String> {
             args.split(',').map(number).collect::<Result<_, _>>()?
         };
         let mut out = Vec::new();
-        let (status, field) = match call_octonion(
-            u32::try_from(function).map_err(|e| e.to_string())?,
-            &slots,
-            &mut out,
-        ) {
-            Ok(()) => (0, "-".to_string()),
-            Err(Fault::BadCall(_)) => (100, "-".to_string()),
-            Err(Fault::Core(fault)) => {
-                let d = fault.detail();
-                let field = detail_text(&d.field);
-                (
-                    d.code,
-                    if field.is_empty() {
-                        "-".to_string()
-                    } else {
-                        field
-                    },
-                )
-            }
-        };
+        let (status, field) = octonion_status(function, &slots, &mut out)?;
         lines.push(format!(
             "O\t{function}\t{name}\t{case}\t{}\t{}\t{status}\t{field}",
             hex(&slots),
@@ -359,23 +365,28 @@ fn octonion_rows() -> Result<(Vec<String>, usize), String> {
     Ok((lines, count))
 }
 
+/// The `--octonion` run: print the `O` lines, then `END <count>`.
+fn run_octonion() -> std::process::ExitCode {
+    match octonion_rows() {
+        Ok((lines, count)) => {
+            let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
+            for l in lines {
+                let _ = writeln!(stdout, "{l}");
+            }
+            let _ = writeln!(stdout, "END {count}");
+            let _ = stdout.flush();
+            std::process::ExitCode::SUCCESS
+        }
+        Err(e) => {
+            let _ = writeln!(std::io::stderr(), "{e}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> std::process::ExitCode {
     if std::env::args().any(|arg| arg == "--octonion") {
-        return match octonion_rows() {
-            Ok((lines, count)) => {
-                let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
-                for l in lines {
-                    let _ = writeln!(stdout, "{l}");
-                }
-                let _ = writeln!(stdout, "END {count}");
-                let _ = stdout.flush();
-                std::process::ExitCode::SUCCESS
-            }
-            Err(e) => {
-                let _ = writeln!(std::io::stderr(), "{e}");
-                std::process::ExitCode::FAILURE
-            }
-        };
+        return run_octonion();
     }
     let c_api = std::env::args().any(|arg| arg == "--c-api");
     let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
