@@ -284,9 +284,7 @@ def rewrite_block(lines: list[str], fn_at: int, block: list[str]) -> int:
     end = start
     while end < fn_at and lines[end].lstrip().startswith("///"):
         end += 1
-    head = lines[start].lstrip()
     ind = lines[fn_at][:len(lines[fn_at]) - len(lines[fn_at].lstrip())]
-    del head
     doc = lines[start:end]
     has = [k for k, d in enumerate(doc) if d.strip() == "/// # References"]
     if has:
@@ -353,7 +351,7 @@ def readme_text(reg: Register) -> str:
     done, total = counts(reg)
     line = (f"Sources: {done} of {total} public functions show a complete source and method; "
             "the others are listed in docs/missing-citations.txt. "
-            "See the [bibliography](docs/pages/bibliography.md).")
+            "See the [bibliography](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/bibliography.md).")
     head, rest = old.split(MARK_START, 1)
     return head + MARK_START + "\n" + line + "\n" + MARK_END + rest.split(MARK_END, 1)[1]
 

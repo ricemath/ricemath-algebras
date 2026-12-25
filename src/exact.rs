@@ -45,6 +45,10 @@ impl Ratio {
     /// assert_eq!(Ratio::new(2, 4)?, Ratio::new(1, 2)?);
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#rationew
+    ///
     /// # See also
     /// [`Ratio::numerator`], [`Ratio::denominator`].
     pub fn new(numerator: i128, denominator: i128) -> Result<Self, Error> {
@@ -85,6 +89,10 @@ impl Ratio {
     /// assert_eq!(ricemath_algebras::Ratio::new(2, 4)?.numerator(), 1);
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#rationumerator
+    ///
     /// # See also
     /// [`Ratio::denominator`].
     #[must_use]
@@ -100,6 +108,10 @@ impl Ratio {
     /// assert_eq!(ricemath_algebras::Ratio::new(2, 4)?.denominator(), 2);
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#ratiodenominator
+    ///
     /// # See also
     /// [`Ratio::numerator`].
     #[must_use]
@@ -118,6 +130,10 @@ impl Ratio {
     /// assert_eq!(Ratio::new(2, 3)?.inverse()?, Ratio::new(3, 2)?);
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#ratioinverse
+    ///
     /// # See also
     /// [`Exact::checked_div`].
     pub fn inverse(self) -> Result<Self, Error> {
@@ -255,6 +271,10 @@ impl<const D: i32> Surd<D> {
     /// let _ = Surd::<2>::new(Ratio::ONE, Ratio::ONE)?;
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#surdnew
+    ///
     /// # See also
     /// [`Surd::coefficients`], [`Surd::inverse`].
     pub fn new(a: Ratio, b: Ratio) -> Result<Self, Error> {
@@ -272,6 +292,10 @@ impl<const D: i32> Surd<D> {
     /// use ricemath_algebras::{Ratio, Scalar, Surd};
     /// assert_eq!(Surd::<2>::default().coefficients(), (Ratio::ZERO, Ratio::ZERO));
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#surdcoefficients
+    ///
     /// # See also
     /// [`Surd::new`].
     #[must_use]
@@ -291,6 +315,10 @@ impl<const D: i32> Surd<D> {
     /// assert_eq!(x.checked_mul(x.inverse()?), Some(Surd::<2>::ONE));
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#surdinverse
+    ///
     /// # See also
     /// [`Exact::checked_div`].
     pub fn inverse(self) -> Result<Self, Error> {
@@ -308,6 +336,10 @@ impl<const D: i32> Surd<D> {
     /// assert_eq!(Surd::<2>::new(Ratio::ONE, Ratio::ONE)?.sign()?, 1);
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
+    /// # References
+    ///
+    /// - method: docs/methods/exact.md#surdsign
+    ///
     /// # See also
     /// [`Surd::coefficients`].
     pub fn sign(self) -> Result<i8, Error> {

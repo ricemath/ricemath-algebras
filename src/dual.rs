@@ -141,6 +141,10 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
 /// assert_eq!([s, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
 ///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_sin
+///
 /// # See also
 ///
 /// [`dual_cos`] evaluates cosine and its derivative; [`dual_tan`] evaluates tangent.
@@ -182,6 +186,10 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// assert_eq!(d.abs().to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_cos
+///
 /// # See also
 ///
 /// [`dual_sin`] evaluates sine; [`dual_cosh`] is the hyperbolic counterpart.
@@ -221,6 +229,10 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// let [t, d] = dual_tan(&[0.0_f64, 1.0]).unwrap();
 /// assert_eq!([t, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_tan
 ///
 /// # See also
 ///
@@ -264,6 +276,10 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// assert_eq!([s, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
 ///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_sinh
+///
 /// # See also
 ///
 /// [`dual_cosh`] evaluates hyperbolic cosine; [`dual_tanh`] evaluates their bounded ratio.
@@ -302,6 +318,10 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// let [c, d] = dual_cosh(&[0.0_f64, 1.0]).unwrap();
 /// assert_eq!([c, d].map(f64::to_bits), [1.0_f64, 0.0].map(f64::to_bits));
 /// ```
+///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_cosh
 ///
 /// # See also
 ///
@@ -342,6 +362,10 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// let [h, d] = dual_tanh(&[0.0_f64, 1.0]).unwrap();
 /// assert_eq!([h, d].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_tanh
 ///
 /// # See also
 ///
@@ -384,6 +408,10 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// let [angle, slope] = dual_atan(&[0.0_f64, 1.0]).unwrap();
 /// assert_eq!([angle, slope].map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// ```
+///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_atan
 ///
 /// # See also
 ///
@@ -431,6 +459,10 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// assert_eq!([root, slope].map(f64::to_bits), [2.0_f64, 0.5].map(f64::to_bits));
 /// ```
 ///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_sqrt
+///
 /// # See also
 ///
 /// [`dual_powf`] evaluates general real powers; [`crate::mul`] can square a dual element.
@@ -473,6 +505,10 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// assert_eq!([value, slope].map(f64::to_bits), [16.0_f64, 8.0].map(f64::to_bits));
 /// ```
 ///
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_powf
+///
 /// # See also
 ///
 /// [`dual_sqrt`] specializes the square root; [`crate::powf`] uses a signature and caller output;
@@ -507,6 +543,10 @@ fn circular_root<T: Float>(a: T) -> Result<T, Error> {
 /// ```
 /// assert!(ricemath_algebras::dual::dual_asin(&[0.5_f64, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_asin
+///
 /// # See also
 /// [`dual_sin`] evaluates the related dual function.
 pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
@@ -524,6 +564,10 @@ pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// assert!(ricemath_algebras::dual::dual_acos(&[0.5_f64, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_acos
+///
 /// # See also
 /// [`dual_asin`] evaluates the related dual function.
 pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
@@ -541,6 +585,10 @@ pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// assert!(ricemath_algebras::dual::dual_asinh(&[0.5_f64, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_asinh
+///
 /// # See also
 /// [`dual_sinh`] evaluates the related dual function.
 pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
@@ -572,6 +620,10 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// assert!(ricemath_algebras::dual::dual_acosh(&[2.0_f64, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_acosh
+///
 /// # See also
 /// [`dual_cosh`] evaluates the related dual function.
 pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
@@ -601,6 +653,10 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// assert!(ricemath_algebras::dual::dual_atanh(&[0.5_f64, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_atanh
+///
 /// # See also
 /// [`dual_tanh`] evaluates the related dual function.
 pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
@@ -623,6 +679,10 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// assert!(ricemath_algebras::dual::dual_exp_m1(&[0.5_f64, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_exp_m1
+///
 /// # See also
 /// [`dual_ln_1p`] evaluates the related dual function.
 pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
@@ -639,6 +699,10 @@ pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// assert!(ricemath_algebras::dual::dual_ln_1p(&[0.5_f64, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: docs/methods/dual.md#dual_ln_1p
+///
 /// # See also
 /// [`dual_exp_m1`] evaluates the related dual function.
 pub fn dual_ln_1p<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
