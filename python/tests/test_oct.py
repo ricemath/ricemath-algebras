@@ -63,6 +63,10 @@ def args_of(name: str, a: list) -> tuple:
         return (a[:24], a[24])
     if name.startswith("derivation_basis"):
         return ()
+    if name in {"hurwitz_count", "octonion_count", "hurwitz_for_each", "hurwitz_unit"} or (
+        name.startswith(("zero_divisor_work", "two_term"))
+    ):
+        return (a[0],)
     return (a,)
 
 
