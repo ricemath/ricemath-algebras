@@ -1,12 +1,12 @@
-"""Tests of tools/bibliography.py on a small sample tree: python3 -I tests/bibliography/test_check.py."""
+"""Tests of tools/bibliography.py on a sample: python3 -I tests/bibliography/test_check.py."""
 
 import contextlib
 import importlib.util
 import io
 import pathlib
-from typing import NamedTuple
 import tempfile
 import unittest
+from typing import NamedTuple
 
 SPEC = importlib.util.spec_from_file_location(
     "bibliography", pathlib.Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
@@ -41,28 +41,29 @@ pub fn two() -> i32 {
     2
 }
 """
-WORKS = '[smith2000]\nkind = "paper"\nauthors = ["Smith, A."]\ntitle = "T"\nyear = 2000\nchecked = "no"\n'
+WORKS = (
+    '[smith2000]\nkind = "paper"\nauthors = ["Smith, A."]\n'
+    'title = "T"\nyear = 2000\nchecked = "no"\n'
+)
 METHODS = "## one\n\n**Definition:** one is 1.\n\n## two\n\n**Source:** a paper.\n"
 FUNCS = '["one"]\nkind = "definition"\nmethod = "docs/methods/m.md#one"\n'
-TWO = '["two"]\nkind = "algorithm"\nmethod = "docs/methods/m.md#two"\nrefs = [{work = "smith2000", locator = "p. 1", read = "direct", role = "formula"}]\n'
+TWO = (
+    '["two"]\nkind = "algorithm"\nmethod = "docs/methods/m.md#two"\n'
+    'refs = [{work = "smith2000", locator = "p. 1", read = "direct", role = "formula"}]\n'
+)
 
 
-def sample(
-    root: pathlib.Path,
-    funcs: str = FUNCS + TWO,
-    gaps: str = "",
-    first: str = "",
-    methods: str = METHODS,
-    works: str = WORKS,
-) -> None:
+def sample(root: pathlib.Path, **changes: str) -> None:
     """Write a small repository and bring its written files up to date."""
+    given = {"funcs": FUNCS + TWO, "gaps": "", "first": "", "methods": METHODS, "works": WORKS}
+    given.update(changes)
     files = {
         "src/m.rs": RS,
-        "docs/bibliography/works.toml": works,
-        "docs/bibliography/functions.toml": funcs,
-        "docs/methods/m.md": methods,
-        "docs/missing-citations.txt": gaps,
-        "docs/bibliography/first-gaps.txt": first,
+        "docs/bibliography/works.toml": given["works"],
+        "docs/bibliography/functions.toml": given["funcs"],
+        "docs/methods/m.md": given["methods"],
+        "docs/missing-citations.txt": given["gaps"],
+        "docs/bibliography/first-gaps.txt": given["first"],
     }
     for name, text in files.items():
         path = root / name
@@ -83,10 +84,12 @@ class CheckTest(unittest.TestCase):
     """Each failure of --check, on a sample."""
 
     def setUp(self) -> None:
+        """Make an empty sample folder."""
         self.tmp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.tmp.name)
 
     def tearDown(self) -> None:
+        """Remove the sample folder."""
         self.tmp.cleanup()
 
     def fails(self, *words: str) -> None:
@@ -185,7 +188,8 @@ class CheckTest(unittest.TestCase):
         spec = self.root / "spec"
         spec.mkdir()
         (spec / "s.yaml").write_text(
-            'citations:\n  - source: "Smith"\n    work: smith2000\n    locator: "p. 1"\n    read: direct\n',
+            'citations:\n  - source: "Smith"\n    work: smith2000\n'
+            '    locator: "p. 1"\n    read: direct\n',
             encoding="utf-8",
         )
         self.fails("s.yaml: citation of smith2000 says read: direct, more than the register")

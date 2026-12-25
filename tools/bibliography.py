@@ -1,6 +1,6 @@
 """Bibliography register: check it and write the files made from it (standard library only).
 
-python3 -I tools/bibliography.py --check   fail when the register is wrong or a written file is stale
+python3 -I tools/bibliography.py --check   fail when the register or a written file is wrong
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
                                            "# References" parts, the Sources lines of
                                            docs/pages/functions.md and the README line
@@ -87,6 +87,7 @@ class Register:
     """The register files of one repository."""
 
     def __init__(self, root: pathlib.Path) -> None:
+        """Read the register files under a repository root."""
         self.root = root
         bib = root / "docs" / "bibliography"
         self.works = tomllib.loads(read_text(bib / "works.toml"))
@@ -135,16 +136,19 @@ class Register:
         )
 
 
-def check(reg: Register) -> list[str]:
-    """Return the errors of the register."""
+def check_works(reg: Register) -> list[str]:
+    """Return the errors of works.toml."""
+    need = ("authors", "title", "year", "checked")
+    return [
+        f"works.toml [{key}]: needs a kind of {sorted(WORK_KINDS)} and {', '.join(need)}"
+        for key, w in reg.works.items()
+        if w.get("kind") not in WORK_KINDS or not all(k in w for k in need)
+    ]
+
+
+def check_entries(reg: Register) -> list[str]:
+    """Return the errors of the entries of functions.toml."""
     errs: list[str] = []
-    for key, w in reg.works.items():
-        if w.get("kind") not in WORK_KINDS or not all(
-            k in w for k in ("authors", "title", "year", "checked")
-        ):
-            errs.append(
-                f"works.toml [{key}]: needs a kind of {sorted(WORK_KINDS)}, authors, title, year, checked"
-            )
     for name, e in reg.funcs.items():
         if name not in reg.public:
             errs.append(f"{name}: not a public function of src/; remove its entry")
@@ -154,37 +158,44 @@ def check(reg: Register) -> list[str]:
             if e.get("of") not in reg.funcs:
                 errs.append(f"{name}: same-as needs `of` = the name of an entry")
             continue
-        method = e.get("method", "")
         if reg.section(name) is None:
-            errs.append(
-                f"{name}: method {method!r} has no heading; write the section in docs/methods/"
-            )
+            method = e.get("method", "")
+            errs.append(f"{name}: method {method!r} has no heading; write it in docs/methods/")
         for r in e.get("refs", []):
             errs.extend(check_ref(reg, name, r))
+    return errs
+
+
+def check_gaps(reg: Register) -> list[str]:
+    """Return the errors of the gap list, of first-gaps.txt and of the entries that they need."""
+    errs: list[str] = []
+    gap_file = "docs/missing-citations.txt"
     for name in sorted(reg.public):
         done = reg.complete(name)
         if name not in reg.funcs and name not in reg.gaps:
             errs.append(
-                f"{name}: no entry; add it to functions.toml or write `{name}<TAB>reason` in docs/missing-citations.txt"
+                f"{name}: no entry; add it to functions.toml or write `{name}<TAB>reason` "
+                f"in {gap_file}"
             )
         if done and name in reg.gaps:
-            errs.append(f"{name}: complete but in docs/missing-citations.txt; remove the line")
+            errs.append(f"{name}: complete but in {gap_file}; remove the line")
         if name in reg.funcs and not done and name not in reg.gaps:
-            errs.append(
-                f"{name}: not complete; write `{name}<TAB>reason` in docs/missing-citations.txt"
-            )
+            errs.append(f"{name}: not complete; write `{name}<TAB>reason` in {gap_file}")
     for name in sorted(reg.gaps):
         if name not in reg.public:
-            errs.append(f"{name}: in docs/missing-citations.txt but not a public function of src/")
+            errs.append(f"{name}: in {gap_file} but not a public function of src/")
         if name not in reg.first:
-            errs.append(
-                f"{name}: in docs/missing-citations.txt but not in docs/bibliography/first-gaps.txt"
-            )
+            errs.append(f"{name}: in {gap_file} but not in docs/bibliography/first-gaps.txt")
     errs.extend(
         f"{n}: in first-gaps.txt but not a public function of src/"
         for n in sorted(reg.first - set(reg.public))
     )
-    errs.extend(check_specs(reg))
+    return errs
+
+
+def check(reg: Register) -> list[str]:
+    """Return the errors of the register."""
+    errs = check_works(reg) + check_entries(reg) + check_gaps(reg) + check_specs(reg)
     errs.extend(
         f"{p}: differs from `--write`; run python3 -I tools/bibliography.py --write"
         for p, text in sorted(outputs(reg).items())
@@ -219,7 +230,7 @@ def register_read(reg: Register, work: str) -> int:
 
 
 def check_specs(reg: Register) -> list[str]:
-    """A spec citation with `work:` names a work of the register and claims no more than it."""
+    """Check that a spec citation with `work:` claims no more than the register."""
     errs = []
     for path in sorted((reg.root / "spec").glob("*.yaml")):
         cur = {}
@@ -232,7 +243,8 @@ def check_specs(reg: Register) -> list[str]:
                     errs.append(f"{path.name}: citation work {cur['work']} is not in works.toml")
                 elif RANK.get(cur.get("read"), 0) > register_read(reg, cur["work"]):
                     errs.append(
-                        f"{path.name}: citation of {cur['work']} says read: {cur['read']}, more than the register"
+                        f"{path.name}: citation of {cur['work']} says read: {cur['read']}, "
+                        "more than the register"
                     )
             if m.group(1) == "source":
                 cur = {}
@@ -261,7 +273,10 @@ def ref_line(reg: Register, r: dict) -> str:
     """Return one plain line for a ref."""
     w = reg.works.get(r.get("work"), {})
     loc = r.get("locator", "missing")
-    return f"{label(reg, r.get('work'))}, {w.get('title', '?')}; locator {loc}; {read_words(reg, r)}; for the {r.get('role')}"
+    return (
+        f"{label(reg, r.get('work'))}, {w.get('title', '?')}; locator {loc}; "
+        f"{read_words(reg, r)}; for the {r.get('role')}"
+    )
 
 
 def source_items(reg: Register, name: str) -> list[str]:
@@ -421,8 +436,9 @@ def functions_page(reg: Register) -> str:
             name = m.group(1)
             body = re.sub(r"(?m)^\*\*Sources:\*\*.*\n?", "", part).rstrip("\n")
             text = "; ".join(source_items(reg, name)) if name in reg.funcs else "not yet listed"
-            part = f"{body}\n\n**Sources:** {text}.\n\n"
-        out.append(part)
+            out.append(f"{body}\n\n**Sources:** {text}.\n\n")
+        else:
+            out.append(part)
     return "".join(out)
 
 
