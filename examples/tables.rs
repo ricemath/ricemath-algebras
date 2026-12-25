@@ -4,7 +4,8 @@
 //! oriented triples of the two octonion tables (one line per triple). The argument `convert`
 //! prints the table conversion example and one pair of zero divisors. `tools/gate.sh` compares
 //! each output with the text between the marker lines of the page.
-use std::fmt::Write as _;
+use core::fmt::Write as _;
+use std::io::Write as _;
 use std::process::ExitCode;
 
 use ricemath_algebras::matrix::two_term_zero_divisors;
@@ -166,15 +167,17 @@ fn main() -> ExitCode {
         Some("convert") => match convert() {
             Ok(s) => s,
             Err(e) => {
-                eprintln!("error: {e:?}");
+                let _ = writeln!(std::io::stderr(), "error: {e:?}");
                 return ExitCode::FAILURE;
             }
         },
         Some(_) => {
-            eprintln!("usage: tables [triples|convert]");
+            let _ = writeln!(std::io::stderr(), "usage: tables [triples|convert]");
             return ExitCode::FAILURE;
         }
     };
-    print!("{out}");
+    if std::io::stdout().write_all(out.as_bytes()).is_err() {
+        return ExitCode::FAILURE;
+    }
     ExitCode::SUCCESS
 }
