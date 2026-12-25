@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the bracketing and interval-bound functions, when called, then results match known values."""
+"""Given bracketing and interval-bound functions, when called, then results match known values."""
 
 import pyrmathalgebras as algebra
 import pytest

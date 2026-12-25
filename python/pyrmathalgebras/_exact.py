@@ -10,6 +10,7 @@ import ctypes as ct
 import sys
 from collections.abc import Sequence
 from fractions import Fraction
+from itertools import chain
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
@@ -237,7 +238,7 @@ def _codes(steps: Sequence[int]) -> ct.Array:
 
 
 def _flat(items: Sequence[Sequence[_Pair]]) -> ct.Array:
-    return _intervals([pair for item in items for pair in item])
+    return _intervals(list(chain.from_iterable(items)))
 
 
 def check_expression(steps: Sequence[int], input_count: int) -> int:
@@ -250,20 +251,23 @@ def check_expression(steps: Sequence[int], input_count: int) -> int:
     return stack.value
 
 
+def _scalar(function: str, n: int, ctype: type) -> int:
+    out = ctype()
+    _run(function, n, ct.byref(out))
+    return out.value
+
+
 def bracketing_length(n: int) -> int:
-    """Number of steps (2n - 1) of a bracketing of n factors; n = 0 raises InvalidInputError."""
-    length = ct.c_size_t()
-    _run("bracketing_length", n, ct.byref(length))
-    return length.value
+    """Return the step count (2n - 1) of a bracketing; n = 0 raises InvalidInputError."""
+    return _scalar("bracketing_length", n, ct.c_size_t)
 
 
 def _word(function: str, n: int) -> list[int]:
-    length = ct.c_size_t()
-    _run("bracketing_length", n, ct.byref(length))
-    out = (ct.c_int32 * length.value)()
+    length = bracketing_length(n)
+    out = (ct.c_int32 * length)()
     written = ct.c_size_t()
-    _run(function, n, out, length.value, ct.byref(written))
-    return list(out[: written.value])
+    _run(function, n, out, length, ct.byref(written))
+    return out[: written.value]
 
 
 def left_bracketing(n: int) -> list[int]:
@@ -282,17 +286,15 @@ def balanced_bracketing(n: int) -> list[int]:
 
 
 def bracketing_count(n: int) -> int:
-    """Number of bracketings of n factors (Catalan number); NoValueError for 0 or overflow."""
-    out = ct.c_uint64()
-    _run("bracketing_count", n, ct.byref(out))
-    return out.value
+    """Return the number of bracketings of n factors; NoValueError for 0 or overflow."""
+    return _scalar("bracketing_count", n, ct.c_uint64)
 
 
 def next_bracketing(word: Sequence[int]) -> list[int] | None:
-    """The next bracketing after word, or None when word is the last one."""
+    """Return the next bracketing after word, or None when word is the last one."""
     codes, more = _codes(word), ct.c_int32()
     _run("next_bracketing", codes, len(word), ct.byref(more))
-    return list(codes) if more.value else None
+    return codes[:] if more.value else None
 
 
 def conj_interval(sig: Sequence[int], a: Sequence[_Pair]) -> list[_Pair]:
