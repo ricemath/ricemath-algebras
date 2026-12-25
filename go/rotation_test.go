@@ -204,7 +204,7 @@ func conversionReplay[T float32 | float64](t *testing.T, file string) {
 	col := func(n string) int { return table.Col(n) }
 	for _, row := range table.Rows {
 		name := row[col("function")]
-		got, err, ok := replayCall[T](name, floatArgs[T](row[col("args")]))
+		got, ok, err := replayCall[T](name, floatArgs[T](row[col("args")]))
 		if !ok {
 			continue // rotate, rotation_to_matrix and from_axis_angle are not in this row
 		}
@@ -216,7 +216,7 @@ func conversionReplay[T float32 | float64](t *testing.T, file string) {
 }
 
 // replayCall runs the conversion that a table row names; ok is false for other rows.
-func replayCall[T float32 | float64](name string, args [][]T) (got []T, err error, ok bool) {
+func replayCall[T float32 | float64](name string, args [][]T) (got []T, ok bool, err error) {
 	var q [4]T
 	switch {
 	case name == "from_rotation_vector":
@@ -231,9 +231,9 @@ func replayCall[T float32 | float64](name string, args [][]T) (got []T, err erro
 			}
 		}
 	default:
-		return nil, nil, false
+		return nil, false, nil
 	}
-	return q[:], err, true
+	return q[:], true, err
 }
 
 func checkReplayRow[T float32 | float64](t *testing.T, name string, row []string, col func(string) int, got []T) {
