@@ -143,32 +143,52 @@ package body Rotation_Tests is
       --  inverted, then the covariance follows Ca + Ra Cb Ra^T and R^T C R.
       declare
          Zero_Cov : constant Mat3 := [others => 0.0];
-         Cov      : constant Mat3 := [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.5];
+         Cov      : constant Mat3 :=
+           [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.5];
          Quarter  : constant Quat_Result :=
            From_Axis_Angle ([0.0, 0.0, 1.0], 1.57079632679489661923);
          Comp     : constant Quat_Cov_Result :=
            Compose_U (Quarter.Item, Zero_Cov, Identity, Cov);
          Inv      : constant Quat_Cov_Result :=
            Inverse_Rotation_U (Quarter.Item, Cov);
-         Want     : constant Mat3 := [1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.5];
+         Want     : constant Mat3 :=
+           [1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.5];
       begin
-         Assert (Comp.Err.Kind = No_Error and Inv.Err.Kind = No_Error, "u err");
+         Assert
+           (Comp.Err.Kind = No_Error and Inv.Err.Kind = No_Error, "u err");
          for I in Want'Range loop
             Assert (abs (Comp.Cov (I) - Want (I)) <= 1.0e-12, "compose cov");
             Assert (abs (Inv.Cov (I) - Want (I)) <= 1.0e-12, "inverse cov");
          end loop;
-         Assert (abs (Comp.Item (1) - Quarter.Item (1)) <= 1.0e-12, "compose q");
-         Assert (abs (Inv.Item (4) + Quarter.Item (4)) <= 1.0e-12, "inverse q");
+         Assert
+           (abs (Comp.Item (1) - Quarter.Item (1)) <= 1.0e-12, "compose q");
+         Assert
+           (abs (Inv.Item (4) + Quarter.Item (4)) <= 1.0e-12, "inverse q");
       end;
       Assert
-        (Compose_U ([0.0, 0.0, 0.0, 0.0], [others => 0.0], Identity, [others => 0.0]).Err.Kind
-         = Invalid_Input, "u a");
+        (Compose_U
+           ([0.0, 0.0, 0.0, 0.0], [others => 0.0], Identity, [others => 0.0])
+           .Err
+           .Kind
+         = Invalid_Input,
+         "u a");
       Assert
-        (Compose_U (Identity, [1.0, 5.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], Identity, [others => 0.0]).Err.Kind
-         = Invalid_Input, "u ca");
+        (Compose_U
+           (Identity,
+            [1.0, 5.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+            Identity,
+            [others => 0.0])
+           .Err
+           .Kind
+         = Invalid_Input,
+         "u ca");
       Assert
-        (Inverse_Rotation_U (Identity, [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]).Err.Kind
-         = Invalid_Input, "u cq");
+        (Inverse_Rotation_U
+           (Identity, [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0])
+           .Err
+           .Kind
+         = Invalid_Input,
+         "u cq");
    end Check_Shapes;
 
    overriding

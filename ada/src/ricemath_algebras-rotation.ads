@@ -47,10 +47,9 @@ is
    --  Composes the rotations A B (B acts first) with the covariances CA and
    --  CB (row-major, symmetric, positive semidefinite). Item is the unit
    --  product, Cov is CA + Ra CB Ra^T. Invalid_Input names a, ca, b or cb.
-   function Compose_U (A : Quat; CA : Mat3; B : Quat; CB : Mat3)
-      return Quat_Cov_Result;
+   function Compose_U
+     (A : Quat; CA : Mat3; B : Quat; CB : Mat3) return Quat_Cov_Result;
    --  The inverse rotation of Q: the conjugate and R^T C R.
    --  Invalid_Input names q or covariance_q.
-   function Inverse_Rotation_U (Q : Quat; CQ : Mat3)
-      return Quat_Cov_Result;
+   function Inverse_Rotation_U (Q : Quat; CQ : Mat3) return Quat_Cov_Result;
 end Ricemath_Algebras.Rotation;

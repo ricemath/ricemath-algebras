@@ -296,11 +296,11 @@ package body Ricemath_Algebras.Rotation is
          return Overflow_Q;
    end Slerp;
 
-   Name_Ca   : aliased constant String := "ca";
-   Name_Cb   : aliased constant String := "cb";
-   Name_Cq   : aliased constant String := "covariance_q";
-   Bad_Psd   : aliased constant String := "must be positive semidefinite";
-   Bad_Sym   : aliased constant String := "must be symmetric";
+   Name_Ca : aliased constant String := "ca";
+   Name_Cb : aliased constant String := "cb";
+   Name_Cq : aliased constant String := "covariance_q";
+   Bad_Psd : aliased constant String := "must be positive semidefinite";
+   Bad_Sym : aliased constant String := "must be symmetric";
 
    function Check_Cov (Name : Text; C : Mat3) return Error;
    function Propagate (J, C : Mat3) return Mat3;
@@ -393,17 +393,20 @@ package body Ricemath_Algebras.Rotation is
       return R;
    end Propagate;
 
-   function Compose_U (A : Quat; CA : Mat3; B : Quat; CB : Mat3)
-      return Quat_Cov_Result
+   function Compose_U
+     (A : Quat; CA : Mat3; B : Quat; CB : Mat3) return Quat_Cov_Result
    is
       Ea  : constant Error := Check (Name_A'Access, A);
       Eca : constant Error := Check_Cov (Name_Ca'Access, CA);
       Eb  : constant Error := Check (Name_B'Access, B);
       Ecb : constant Error := Check_Cov (Name_Cb'Access, CB);
       Bad : constant Error :=
-        (if Ea.Kind /= No_Error then Ea
-         elsif Eca.Kind /= No_Error then Eca
-         elsif Eb.Kind /= No_Error then Eb
+        (if Ea.Kind /= No_Error
+         then Ea
+         elsif Eca.Kind /= No_Error
+         then Eca
+         elsif Eb.Kind /= No_Error
+         then Eb
          else Ecb);
    begin
       if Bad.Kind /= No_Error then
