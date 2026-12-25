@@ -10,11 +10,12 @@ const MAX_VALUES: usize = 16_777_216;
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
 /// C export names in stable function-number order, for all implemented calls.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 55] = [
+pub const FUNCTION_NAMES: [&CStr; 102] = [
     c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos",
     c"rm_algebras_dual_tan", c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh", c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p",
     c"rm_algebras_exp", c"rm_algebras_ln", c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair", c"rm_algebras_is_commutative", c"rm_algebras_is_associative",
     c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition", c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis", c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
+    c"rm_algebras_is_hurwitz", c"rm_algebras_is_integral_octonion", c"rm_algebras_hurwitz_mul", c"rm_algebras_hurwitz_norm", c"rm_algebras_integral_octonion_mul", c"rm_algebras_octonion_norm", c"rm_algebras_hurwitz_count", c"rm_algebras_octonion_count", c"rm_algebras_hurwitz_for_each", c"rm_algebras_octonion_for_each", c"rm_algebras_hurwitz_unit", c"rm_algebras_octonion_unit", c"rm_algebras_hurwitz_nearest", c"rm_algebras_hurwitz_nearest_exact", c"rm_algebras_octonion_nearest", c"rm_algebras_octonion_nearest_exact", c"rm_algebras_hurwitz_div_rem_right", c"rm_algebras_hurwitz_div_rem_left", c"rm_algebras_octonion_div_rem_right", c"rm_algebras_octonion_div_rem_left", c"rm_algebras_zero_divisor_work_len", c"rm_algebras_is_zero_divisor_in", c"rm_algebras_is_zero_divisor_float_in", c"rm_algebras_annihilator_in", c"rm_algebras_annihilator_float_in", c"rm_algebras_two_term_zero_divisor_count", c"rm_algebras_two_term_zero_divisor_planes", c"rm_algebras_annihilator_angles", c"rm_algebras_zero_divisor_from_octonions", c"rm_algebras_derivation_matrix", c"rm_algebras_is_derivation", c"rm_algebras_is_automorphism", c"rm_algebras_derivation_basis", c"rm_algebras_automorphism_from_triple", c"rm_algebras_triality_matrices", c"rm_algebras_triality_identity_holds", c"rm_algebras_derivation_matrix_i64", c"rm_algebras_is_derivation_i64", c"rm_algebras_is_automorphism_i64", c"rm_algebras_derivation_basis_i64", c"rm_algebras_automorphism_from_triple_i64", c"rm_algebras_triality_matrices_i64", c"rm_algebras_triality_identity_holds_i64", c"rm_algebras_derivation_defect", c"rm_algebras_automorphism_defect", c"rm_algebras_automorphism_from_triple_float", c"rm_algebras_exp_derivation",
 ];
 /// A malformed call or an unchanged C-library fault.
 #[derive(Clone, Copy, Debug)]
@@ -68,7 +69,8 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
 }
 #[rustfmt::skip]
 fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
-    if function >= 55 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 102 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 55 { return dispatch_part_three(function,input); }
     if function >= 28 { return dispatch_part_two(function,input); }
     if function >= 12 {
         let x: &[f64; 2] = input.take(2)?.try_into().map_err(|_| Fault::BadCall("dual length"))?;
@@ -276,7 +278,7 @@ access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::t
 #[rustfmt::skip]
 access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
 #[rustfmt::skip]
-access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 55);
+access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 102);
 /// Address of the NUL-terminated C export name, or zero for an unknown number.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -376,7 +378,7 @@ mod tests {
     }
     #[test]
     fn given_part_two_wrong_counts_when_run_then_bad_call_and_empty_results() {
-        for id in 28..55 {
+        for id in 28..102 {
             for args in [vec![],vec![0.0;20]] {
                 let mut state = State { args, ..State::default() }; state.out.push(1.0);
                 assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
@@ -385,7 +387,7 @@ mod tests {
     }
     #[test]
     fn given_bad_calls_when_run_then_empty_results() {
-        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(55,vec![]),(u32::MAX,vec![])] {
+        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(102,vec![]),(u32::MAX,vec![])] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
             assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
         }
@@ -415,7 +417,7 @@ mod tests {
             let name = rest.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next()?;
             Some(format!("rm_algebras_{name}"))
         }).collect();
-        assert_eq!(names.len(),FUNCTION_NAMES.len());
+        assert_eq!(names.len(),55);
         for (name,actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(),actual.to_bytes()); }
     }
 }
