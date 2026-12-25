@@ -6,3 +6,4 @@ state: Go and Perl already have all 3 modules; Ada lacks zero_divisors(any dim, 
 plan: Ada: generic Octonion_Symmetry (+_Int/_Float instances), non-generic Zero_Divisors, tests, docs/ada.md; then run Ada tests
 wrote ada zero_divisors ads/adb (uncompiled)
 ada tests pass (26 ok; 2 env errors from /tmp build dir). next: docs/ada.md, gate.mjs check, CHANGELOG
+FOUND: Perl lacks integral module entirely; writing perl Integral.pm port from go/integral.go; then docs for ada/perl
