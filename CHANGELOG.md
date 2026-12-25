@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Rust (feature `exact`): `NumberField` and `Algebraic` give exact coefficients from a real number field, such as the cube root of 2, `sqrt(2) + sqrt(3)` or `2 cos(2 pi / 7)`; they work with `mul_exact`, `norm_exact`, `associator_exact` and `evaluate`.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
 - Python: the release workflow builds a source package (`extra-sdist`, no built C library) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - MATLAB and Octave: the 20 functions for integral quaternions and octonions (Hurwitz and integral octonion products, norms, counts, lists, units, nearest element, division with remainder). They are on the MATLAB page.
