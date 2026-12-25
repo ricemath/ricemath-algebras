@@ -217,6 +217,10 @@ python3 -I tools/check_pages.py --self-test
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text has no plan row, no task name and no Row or task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "every public function has Usage, Examples, See also (and Errors) sections"
 python3 -I tools/lint/check_fn_docs.py
 
