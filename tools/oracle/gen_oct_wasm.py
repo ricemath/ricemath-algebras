@@ -90,13 +90,13 @@ def main() -> None:
         add("hurwitz_mul", a + b, hmul(a, b))
         add("hurwitz_norm", a, [hnorm(a)])
         add("is_integral_octonion", [1] + emb(a), [1])
-        add("is_integral_octonion", [0] + emb(a), None)
+        add("is_integral_octonion", [2 + _ % 6] + emb(a), None)
         add("integral_octonion_mul", [1] + emb(a) + emb(b), emb(hmul(a, b)))
         add("octonion_norm", [1] + emb(a), [hnorm(a)])
         x = [2 * rng.signed(3) for _ in range(8)]
         y = [2 * rng.signed(3) for _ in range(8)]
-        add("integral_octonion_mul", [0] + x + y)
-        add("octonion_norm", [0] + x, [sum(v * v for v in x) // 4])
+        add("integral_octonion_mul", [2 + _ % 6] + x + y)
+        add("octonion_norm", [2 + _ % 6] + x, [sum(v * v for v in x) // 4])
     for n in range(1, 7):
         add("hurwitz_count", [n], [24 * sigma_odd(n)])
         add("octonion_count", [n], [240 * sigma3(n)])
@@ -105,9 +105,10 @@ def main() -> None:
         add("hurwitz_for_each", [n])
         add("octonion_for_each", [1, n])
     add("octonion_for_each", [0, 1])
+    add("octonion_for_each", [2, 1])
     for i in (0, 5, 23, 24):
         add("hurwitz_unit", [i])
-    for o in (0, 1):
+    for o in (0, 1, 2, 7, 8):
         for i in (0, 7, 239, 240):
             add("octonion_unit", [o, i])
     for _ in range(5):
@@ -115,14 +116,14 @@ def main() -> None:
         q = [rng.signed(40) / 8 for _ in range(8)]
         add("hurwitz_nearest", p)
         add("octonion_nearest", [1] + q)
-        add("octonion_nearest", [0] + q)
+        add("octonion_nearest", [2 + _ % 6] + q)
         num = [rng.signed(30) for _ in range(4)]
         den = [1 + rng.below(6) for _ in range(4)]
         add("hurwitz_nearest_exact", num + den)
         num8 = [rng.signed(30) for _ in range(8)]
         den8 = [1 + rng.below(6) for _ in range(8)]
         add("octonion_nearest_exact", [1] + num8 + den8)
-        add("octonion_nearest_exact", [0] + num8 + den8)
+        add("octonion_nearest_exact", [2 + _ % 6] + num8 + den8)
     add("hurwitz_nearest", [1.0, 2.0, float("nan"), 0.0])
     for _ in range(6):
         a, b = hurwitz(rng), hurwitz(rng)
