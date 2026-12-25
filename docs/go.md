@@ -87,6 +87,11 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `split_cos` | `SplitCos` | input angles rad; output 1 |
 | `split_from_polar` | `SplitFromPolar` | 1 |
 | `split_polar` | `SplitPolar` | 1 |
+| `angle_between` | `AngleBetween` | rad |
+| `from_axis_angle` | `FromAxisAngle` | input angle rad; output 1 |
+| `rotation_to_matrix` | `RotationToMatrix` | 1 |
+| `rotate` | `Rotate` | 1 |
+| `slerp` | `Slerp` | 1 |
 | `split_quaternion_from_matrix` | `SplitQuaternionFromMatrix` | 1 |
 | `split_quaternion_kind` | `SplitQuaternionKind` | 1 |
 | `split_quaternion_to_matrix` | `SplitQuaternionToMatrix` | 1 |
@@ -211,7 +216,7 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 
 `uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`rotation`: `rotate`, `rotation_to_matrix`, `rotation_from_matrix`, `from_axis_angle`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `angle_between`, `slerp`, `mean_rotation`, `rotate_u`, `compose_u`, `inverse_rotation_u`. Deferred as a whole module to keep this change within the packet limits.
+`rotation` (`rotate`, `rotation_to_matrix`, `from_axis_angle`, `angle_between` and `slerp` are ported as `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween` and `Slerp`): `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`, `rotate_u`, `compose_u`, `inverse_rotation_u`. Deferred as a whole module to keep this change within the packet limits.
 
 `octonion_table`: the OctonionTable type and its product, validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
 

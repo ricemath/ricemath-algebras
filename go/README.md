@@ -170,6 +170,11 @@ sections explain how to select an algebra.
 | [`SplitFromPolar`](#splitfrompolar) | `split_from_polar` | 1 |
 | [`SplitPolar`](#splitpolar) | `split_polar` | 1 |
 | [`SplitQuaternionFromMatrix`](#splitquaternionfrommatrix) | `split_quaternion_from_matrix` | 1 |
+| [`AngleBetween`](#anglebetween) | `angle_between` | rad |
+| [`FromAxisAngle`](#fromaxisangle) | `from_axis_angle` | input angle rad; output 1 |
+| [`RotationToMatrix`](#rotationtomatrix) | `rotation_to_matrix` | 1 |
+| [`Rotate`](#rotate) | `rotate` | 1 |
+| [`Slerp`](#slerp) | `slerp` | 1 |
 | [`SplitQuaternionKind`](#splitquaternionkind) | `split_quaternion_kind` | 1 |
 | [`SplitQuaternionToMatrix`](#splitquaterniontomatrix) | `split_quaternion_to_matrix` | 1 |
 | [`SplitSin`](#splitsin) | `split_sin` | input angles rad; output 1 |
@@ -2082,6 +2087,171 @@ fmt.Println(value)
 ```
 
 **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
+
+### RotationToMatrix
+
+**In plain words:** Writes the rotation of a quaternion as a 3 by 3 matrix. You need it to turn many vectors with matrix tools.
+
+**Call:** `func RotationToMatrix[T float32 | float64](q [4]T) ([9]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | `[w, x, y, z]`, four finite numbers; the function scales q to length 1 | Not all zero |
+
+**Result:** `([9]T, error)`; the matrix in row order. The rotation is active: it turns vectors against the clock about the axis.
+
+**Errors:** `q` is zero, or holds NaN or infinity (`ErrInvalidInput`, name `q`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+m, err := algebras.RotationToMatrix([4]float64{1, 0, 0, 0})
+if err != nil {
+	panic(err)
+}
+fmt.Println(m)
+```
+
+```text
+[1 0 0 0 1 0 0 0 1]
+```
+
+**Method:** Scales `q` to length 1, then uses the usual formula with products of its parts. Same as Rust `rotation_to_matrix`.
+
+### Rotate
+
+**In plain words:** Turns a 3-D vector with the rotation of a quaternion.
+
+**Call:** `func Rotate[T float32 | float64](q [4]T, v [3]T) ([3]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | `[w, x, y, z]`, four finite numbers; the function scales q to length 1 | Not all zero |
+| `v` | `[3]T` | 1 | The vector to turn | Finite numbers |
+
+**Result:** `([3]T, error)`; the turned vector.
+
+**Errors:** `q` is zero or not finite (`ErrInvalidInput`, name `q`); `v` holds NaN or infinity (`ErrInvalidInput`, name `v`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+y, err := algebras.Rotate([4]float64{1, 0, 0, 0}, [3]float64{1, 2, 3})
+if err != nil {
+	panic(err)
+}
+fmt.Println(y)
+```
+
+```text
+[1 2 3]
+```
+
+**Method:** Builds the matrix of `RotationToMatrix` and multiplies it with `v`. Same as Rust `rotate`.
+
+### FromAxisAngle
+
+**In plain words:** Makes the quaternion of a turn by an angle about an axis.
+
+**Call:** `func FromAxisAngle[T float32 | float64](axis [3]T, angle T) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `axis` | `[3]T` | 1 | The axis of the turn; the function scales it to length 1 | Finite, not all zero |
+| `angle` | `T` | rad | The angle of the turn | Finite number |
+
+**Result:** `([4]T, error)`; the quaternion `[w, x, y, z]` of length 1.
+
+**Errors:** `axis` is zero or not finite (`ErrInvalidInput`, name `axis`); `angle` is NaN or infinite (`ErrInvalidInput`, name `angle`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+q, err := algebras.FromAxisAngle([3]float64{0, 0, 1}, 0)
+if err != nil {
+	panic(err)
+}
+fmt.Println(q)
+```
+
+```text
+[1 0 0 0]
+```
+
+**Method:** Uses `w = cos(angle/2)` and the unit axis times `sin(angle/2)`. Same as Rust `from_axis_angle`.
+
+### AngleBetween
+
+**In plain words:** Gives the smallest angle that turns one rotation into another.
+
+**Call:** `func AngleBetween[T float32 | float64](a, b [4]T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]T` | 1 | First quaternion `[w, x, y, z]` | Finite, not all zero |
+| `b` | `[4]T` | 1 | Second quaternion `[w, x, y, z]` | Finite, not all zero |
+
+**Result:** `(T, error)`; the angle in rad, from 0 to pi. The sign of a quaternion does not change it.
+
+**Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+angle, err := algebras.AngleBetween([4]float64{1, 0, 0, 0}, [4]float64{0, 1, 0, 0})
+if err != nil {
+	panic(err)
+}
+fmt.Println(angle)
+```
+
+```text
+3.141592653589793
+```
+
+**Method:** Multiplies the conjugate of `a` with `b` and takes `2 * atan2(length of the vector part, abs(w))`. Same as Rust `angle_between`.
+
+### Slerp
+
+**In plain words:** Gives a rotation on the short arc between two rotations.
+
+**Call:** `func Slerp[T float32 | float64](a, b [4]T, t T) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]T` | 1 | Start quaternion | Finite, not all zero |
+| `b` | `[4]T` | 1 | End quaternion | Finite, not all zero |
+| `t` | `T` | 1 | Place on the arc | 0 to 1 |
+
+**Result:** `([4]T, error)`; the quaternion of length 1. At a half turn, one of the two short arcs is used.
+
+**Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); `t` is NaN, infinite or outside 0 to 1 (`ErrInvalidInput`, name `t`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+q, err := algebras.Slerp([4]float64{1, 0, 0, 0}, [4]float64{1, 0, 0, 0}, 0.5)
+if err != nil {
+	panic(err)
+}
+fmt.Println(q)
+```
+
+```text
+[1 0 0 0]
+```
+
+**Method:** Takes the rotation vector of `conj(a) * b`, scales it by `t`, turns it into a quaternion and multiplies with `a`. Same as Rust `slerp`.
 
 ### SplitQuaternionToMatrix
 
