@@ -26,6 +26,21 @@ while (!File.Exists(Path.Combine(repo, "capi", "include", "ricemath_algebras.h")
 var exceptions = new[] { "rm_algebras_error_kind", "rm_algebras_error_kind_name" };
 var header = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras.h"))
     + File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras_octonion.h"));
+var exactHeader = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras_exact.h"));
+// Functions of ricemath_algebras_exact.h that the package must have; the test names a missing one.
+var exactRequired = new[]
+{
+    "ratio_inverse", "big_ratio_quotient", "interval_mul", "interval_norm", "rotate", "rotation_to_matrix",
+    "from_axis_angle", "angle_between", "slerp", "split_octonion_mul", "octonion_table_product", "rotate_u",
+    "compose_u", "inverse_rotation_u", "mul_u",
+};
+foreach (var c in exactRequired)
+{
+    Check(exactHeader.Contains($"rm_algebras_{c}(", StringComparison.Ordinal), $"the exact header declares {c}");
+    var method = string.Concat(c.Replace("octonion_table", "table").Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+    Check(typeof(Algebras).GetMethod(method) != null, $"rm_algebras_{c} has the method {method}");
+}
+
 var readme = File.ReadAllText(Path.Combine(repo, "csharp", "README.md"));
 var cNames = Regex.Matches(header, @"\b(rm_algebras_\w+)\(").Select(m => m.Groups[1].Value).Distinct().ToList();
 Check(cNames.Count > 100, "the headers list the functions");
@@ -305,6 +320,85 @@ threads.ForEach(t => t.Join());
     }
 
     Check(angleRows > 100, "annihilator angle replay rows");
+}
+
+// New functions: rotation fixture replay, one result of each other function, one invalid input of each.
+{
+    var rows = 0;
+    foreach (var line in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "rotation.tsv")).Where(l => l.Length > 0 && l[0] != '#').Skip(1))
+    {
+        var f = line.Split('\t');
+        var given = f[1].Split('|');
+        double[] got;
+        switch (f[0])
+        {
+            case "rotate": got = Algebras.Rotate(Elem(given[0]), Elem(given[1])); break;
+            case "rotation_to_matrix": got = Algebras.RotationToMatrix(Elem(given[0])); break;
+            case "from_axis_angle": got = Algebras.FromAxisAngle(Elem(given[0]), double.Parse(given[1], CultureInfo.InvariantCulture)); break;
+            default: continue;
+        }
+
+        rows++;
+        var want = Elem(f[2]);
+        var scale = Elem(f[4]);
+        var k = double.Parse(f[5], CultureInfo.InvariantCulture);
+        Check(got.Length == want.Length, "rotation length " + f[0]);
+        for (var i = 0; i < Math.Min(got.Length, want.Length); i++)
+        {
+            Check(Math.Abs(got[i] - want[i]) <= k * 2.220446049250313e-16 * scale[i], $"{f[0]}[{i}] {got[i]} {want[i]}");
+        }
+    }
+
+    Check(rows >= 15, "rotation replay rows");
+    double[] id = [1, 0, 0, 0];
+    var q = Algebras.FromAxisAngle([0, 0, 1], Math.PI / 2);
+    double[] c9 = new double[9];
+    Check(Algebras.AngleBetween(id, id) == 0 && Math.Abs(Algebras.AngleBetween(id, q) - Math.PI / 2) < 1e-12, "angle between");
+    Check(Math.Abs(Algebras.Slerp(id, q, 0)[0] - 1) < 1e-15, "slerp at 0");
+    Check(Algebras.SplitOctonionMul([1, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0])[1] == 1, "split octonion product");
+    Check(Math.Abs(Algebras.ComposeU(id, c9, q, c9).Value[3] - q[3]) < 1e-15, "compose_u");
+    Check(Math.Abs(Algebras.InverseRotationU(q, c9).Value[3] + q[3]) < 1e-15, "inverse_rotation_u");
+    Check(Math.Abs(Algebras.RotateU(id, c9, [1, 2, 3], c9).Value[1] - 2) < 1e-15, "rotate_u");
+    var mu = Algebras.MulU([-1], [1, 2], new double[4], [3, 4], new double[4]);
+    Check(Math.Abs(mu.Value[0] + 5) < 1e-15 && Math.Abs(mu.Value[1] - 10) < 1e-15 && mu.Covariance.Length == 4, "mul_u");
+    var im = Algebras.IntervalMul([-1], [new(1, 1), new(2, 2)], [new(3, 3), new(4, 4)]);
+    Check(im[0].Lo <= -5 && im[0].Hi >= -5 && im[1].Lo <= 10 && im[1].Hi >= 10, "interval_mul");
+    var inorm = Algebras.IntervalNorm([-1], [new(3, 3), new(4, 4)]);
+    Check(inorm.Lo <= 25 && inorm.Hi >= 25, "interval_norm");
+    Check(Algebras.BigRatioQuotient("1/2", "3/4") == "2/3", "big_ratio_quotient");
+    var ri = Algebras.RatioInverse(-2, 6);
+    Check(ri.Num == -3 && ri.Den == 1, "ratio_inverse");
+    var tp = Algebras.TableProduct(0, 1, 2);
+    Check(Math.Abs(tp.Sign) == 1 && tp.Index < 8, "table_product");
+
+    void Fails(Action act, ErrorKind? kind, string what)
+    {
+        try
+        {
+            act();
+            Check(false, what + " did not throw");
+        }
+        catch (AlgebrasException e)
+        {
+            Check(kind == null || e.Kind == kind, what + " " + e.Kind);
+        }
+    }
+
+    Fails(() => Algebras.Rotate(new double[3], new double[3]), ErrorKind.InvalidInput, "rotate");
+    Fails(() => Algebras.RotationToMatrix(new double[3]), ErrorKind.InvalidInput, "rotation_to_matrix");
+    Fails(() => Algebras.FromAxisAngle(new double[2], 1), ErrorKind.InvalidInput, "from_axis_angle");
+    Fails(() => Algebras.AngleBetween(new double[3], id), ErrorKind.InvalidInput, "angle_between");
+    Fails(() => Algebras.Slerp(id, new double[3], 0.5), ErrorKind.InvalidInput, "slerp");
+    Fails(() => Algebras.ComposeU(id, new double[3], id, c9), ErrorKind.InvalidInput, "compose_u");
+    Fails(() => Algebras.InverseRotationU(id, new double[3]), ErrorKind.InvalidInput, "inverse_rotation_u");
+    Fails(() => Algebras.RotateU(id, c9, new double[2], c9), ErrorKind.InvalidInput, "rotate_u");
+    Fails(() => Algebras.SplitOctonionMul(new double[7], new double[8]), null, "split_octonion_mul");
+    Fails(() => Algebras.MulU([-1], new double[3], new double[4], new double[2], new double[4]), ErrorKind.InvalidInput, "mul_u");
+    Fails(() => Algebras.IntervalMul([-1], [new(2, 1), new(0, 0)], [new(1, 1), new(1, 1)]), null, "interval_mul");
+    Fails(() => Algebras.IntervalNorm([-1], [new(1, 1)]), null, "interval_norm");
+    Fails(() => Algebras.BigRatioQuotient("1", "0"), ErrorKind.NoValue, "big_ratio_quotient");
+    Fails(() => Algebras.RatioInverse(0, 1), ErrorKind.NoValue, "ratio_inverse");
+    Fails(() => Algebras.TableProduct(0, 8, 0), ErrorKind.InvalidInput, "table_product");
 }
 
 foreach (var failure in failures.Take(20))
