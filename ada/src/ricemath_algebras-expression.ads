@@ -1,7 +1,8 @@
 with Interfaces;
 with Ricemath_Algebras.Errors;
 
-package Ricemath_Algebras.Expression with
+package Ricemath_Algebras.Expression
+  with
     SPARK_Mode => Off
     --  The unit uses error text access values.
 is

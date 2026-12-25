@@ -94,7 +94,6 @@ package body Interval_Tests is
       Assert (E.Kind = No_Value, "overflow");
    end Check_Errors;
 
-
    --  A parser of the expressions of docs/expressions-for-hand-check.tsv.
    type Parser is record
       Text  : String (1 .. 80) := [others => ' '];
@@ -300,11 +299,11 @@ package body Interval_Tests is
          end loop;
          return R;
       end Pt;
-      PA : constant C64.Element (0 .. 7) :=
+      PA           : constant C64.Element (0 .. 7) :=
         [1.0, 2.0, -1.0, 0.0, 3.0, 1.0, -2.0, 1.0];
-      PB : constant C64.Element (0 .. 7) :=
+      PB           : constant C64.Element (0 .. 7) :=
         [0.0, 1.0, 2.0, -1.0, 1.0, 1.0, 0.0, 2.0];
-      PC : constant C64.Element (0 .. 7) :=
+      PC           : constant C64.Element (0 .. 7) :=
         [2.0, -1.0, 1.0, 1.0, 0.0, -2.0, 1.0, 1.0];
       AB, BC, L, R : C64.Element (0 .. 7);
       Cj, As, All1 : Bounds_Array (0 .. 7);
@@ -316,8 +315,11 @@ package body Interval_Tests is
       C64.Mul (Octonion, PB, PC, BC, E);
       C64.Mul (Octonion, PA, BC, R, E);
       I64.Interval_Conj (Octonion, Pt (PA), Cj, E);
-      Assert (E.Kind = No_Error and then Cj (0) = (1.0, 1.0)
-              and then Cj (1) = (-2.0, -2.0), "conj");
+      Assert
+        (E.Kind = No_Error
+         and then Cj (0) = (1.0, 1.0)
+         and then Cj (1) = (-2.0, -2.0),
+         "conj");
       I64.Interval_Associator (Octonion, Pt (PA), Pt (PB), Pt (PC), As, E);
       Assert (E.Kind = No_Error, "associator error");
       for I in 0 .. 7 loop
@@ -327,8 +329,9 @@ package body Interval_Tests is
         (Octonion, 3, Pt (PA) & Pt (PB) & Pt (PC), All1, E);
       Assert (E.Kind = No_Error, "all orders error");
       for I in 0 .. 7 loop
-         Assert (Holds (All1 (I), L (I)) and then Holds (All1 (I), R (I)),
-                 "all orders value");
+         Assert
+           (Holds (All1 (I), L (I)) and then Holds (All1 (I), R (I)),
+            "all orders value");
       end loop;
       I64.Interval_Product_All_Orders (Octonion, 1, Pt (PA), One, E);
       Assert (E.Kind = No_Error and then One (2) = (-1.0, -1.0), "one factor");
@@ -336,8 +339,7 @@ package body Interval_Tests is
 
    procedure Check_Bracket_Errors
      (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Check_Bracket_Errors
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Check_Bracket_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       --  Given a wrong length, no factor or a bad expression, then
@@ -362,8 +364,12 @@ package body Interval_Tests is
         (Complex, [(Input, 0), (Mul, 0)], 1, Good, Item, E);
       Assert (E.Kind = Invalid_Input, "bad expression");
       I64.Interval_Evaluate
-        (Complex, [(Input, 0), (Inv, 0)], 1,
-         [(-1.0, 1.0), (0.0, 0.0)], Item, E);
+        (Complex,
+         [(Input, 0), (Inv, 0)],
+         1,
+         [(-1.0, 1.0), (0.0, 0.0)],
+         Item,
+         E);
       Assert (E.Kind = No_Value, "inverse across zero");
       Check_Expression ([(Input, 0), (Input, 2), (Mul, 0)], 2, Stack, E);
       Assert (E.Kind = Invalid_Input, "input out of range");

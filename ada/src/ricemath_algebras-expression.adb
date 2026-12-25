@@ -1,25 +1,25 @@
 package body Ricemath_Algebras.Expression is
    use type Interfaces.Unsigned_64;
 
-   Name_Steps  : aliased constant String := "steps";
-   Name_N      : aliased constant String := "n";
-   Name_Out    : aliased constant String := "out";
-   Name_Word   : aliased constant String := "word";
-   Range_Text  : aliased constant String := "input number out of range";
-   Few_Text    : aliased constant String := "too few elements on the stack";
-   One_Text    : aliased constant String :=
+   Name_Steps : aliased constant String := "steps";
+   Name_N     : aliased constant String := "n";
+   Name_Out   : aliased constant String := "out";
+   Name_Word  : aliased constant String := "word";
+   Range_Text : aliased constant String := "input number out of range";
+   Few_Text   : aliased constant String := "too few elements on the stack";
+   One_Text   : aliased constant String :=
      "the expression must leave exactly one element";
-   N_Text      : aliased constant String := "at least one factor is needed";
-   Small_Text  : aliased constant String := "the output is too short";
-   Shape_Text  : aliased constant String := "not a bracketing";
-   Kind_Text   : aliased constant String :=
+   N_Text     : aliased constant String := "at least one factor is needed";
+   Small_Text : aliased constant String := "the output is too short";
+   Shape_Text : aliased constant String := "not a bracketing";
+   Kind_Text  : aliased constant String :=
      "not a bracketing: only Input and Mul steps";
 
    function Arity (S : Step) return Natural
    is (case S.Kind is
-         when Input => 0,
+         when Input            => 0,
          when Neg | Conj | Inv => 1,
-         when Mul | Add | Sub => 2);
+         when Mul | Add | Sub  => 2);
 
    procedure Check_Expression
      (Steps       : Step_Array;
@@ -49,15 +49,9 @@ package body Ricemath_Algebras.Expression is
    end Check_Expression;
 
    procedure Prepare
-     (N     : Natural;
-      Item  : Step_Array;
-      Count : out Natural;
-      Err   : out Error);
+     (N : Natural; Item : Step_Array; Count : out Natural; Err : out Error);
    procedure Prepare
-     (N     : Natural;
-      Item  : Step_Array;
-      Count : out Natural;
-      Err   : out Error) is
+     (N : Natural; Item : Step_Array; Count : out Natural; Err : out Error) is
    begin
       Count := 0;
       Err := (Kind => No_Error);
@@ -71,10 +65,7 @@ package body Ricemath_Algebras.Expression is
    end Prepare;
 
    procedure Left_Bracketing
-     (N     : Natural;
-      Item  : out Step_Array;
-      Count : out Natural;
-      Err   : out Error)
+     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
    is
    begin
       Item := [others => (Input, 0)];
@@ -94,10 +85,7 @@ package body Ricemath_Algebras.Expression is
    end Left_Bracketing;
 
    procedure Right_Bracketing
-     (N     : Natural;
-      Item  : out Step_Array;
-      Count : out Natural;
-      Err   : out Error)
+     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
    is
    begin
       Item := [others => (Input, 0)];
@@ -131,10 +119,7 @@ package body Ricemath_Algebras.Expression is
    end Fill_Balanced;
 
    procedure Balanced_Bracketing
-     (N     : Natural;
-      Item  : out Step_Array;
-      Count : out Natural;
-      Err   : out Error)
+     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
    is
       Pos : Natural := 0;
    begin
@@ -174,12 +159,12 @@ package body Ricemath_Algebras.Expression is
       --  the common factor first so that no 128 bit product is needed.
       for I in 0 .. N - 2 loop
          declare
-            M  : constant Interfaces.Unsigned_64 :=
+            M : constant Interfaces.Unsigned_64 :=
               2 * (2 * Interfaces.Unsigned_64 (I) + 1);
-            D  : constant Interfaces.Unsigned_64 :=
+            D : constant Interfaces.Unsigned_64 :=
               Interfaces.Unsigned_64 (I) + 2;
-            G  : constant Interfaces.Unsigned_64 := Gcd (C, D);
-            Q  : constant Interfaces.Unsigned_64 := M / (D / G);
+            G : constant Interfaces.Unsigned_64 := Gcd (C, D);
+            Q : constant Interfaces.Unsigned_64 := M / (D / G);
          begin
             if Q /= 0 and then C / G > Interfaces.Unsigned_64'Last / Q then
                return;
@@ -204,7 +189,7 @@ package body Ricemath_Algebras.Expression is
       Err := (Kind => No_Error);
       for P in 0 .. Len - 1 loop
          case Word (Word'First + P).Kind is
-            when Input =>
+            when Input  =>
                if Height >= 2 then
                   declare
                      H     : constant Natural := Height - 1;
@@ -222,12 +207,14 @@ package body Ricemath_Algebras.Expression is
                   end;
                end if;
                Height := Height + 1;
-            when Mul =>
+
+            when Mul    =>
                if Height < 2 then
                   Err := Invalid (Name_Word'Access, Shape_Text'Access);
                   return;
                end if;
                Height := Height - 1;
+
             when others =>
                Err := Invalid (Name_Word'Access, Kind_Text'Access);
                return;

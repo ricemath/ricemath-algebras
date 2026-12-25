@@ -5,21 +5,21 @@ package body Ricemath_Algebras.Interval is
    package F is new Ricemath_Algebras.Real_Types (Real);
    package C is new Ricemath_Algebras.Cd (Real);
 
-   Name_A      : aliased constant String := "a";
-   Name_B      : aliased constant String := "b";
-   Name_Lo     : aliased constant String := "lo";
-   Name_Out    : aliased constant String := "out";
-   Length_Text : aliased constant String :=
+   Name_A       : aliased constant String := "a";
+   Name_B       : aliased constant String := "b";
+   Name_Lo      : aliased constant String := "lo";
+   Name_Out     : aliased constant String := "out";
+   Length_Text  : aliased constant String :=
      "length is not the dimension of the signature";
-   End_Text    : aliased constant String := "an end is not finite";
-   Order_Text  : aliased constant String :=
+   End_Text     : aliased constant String := "an end is not finite";
+   Order_Text   : aliased constant String :=
      "the lower end is above the upper end";
-   Small_Text  : aliased constant String := "the output is too short";
-   Name_C      : aliased constant String := "c";
-   Name_Inputs : aliased constant String := "inputs";
+   Small_Text   : aliased constant String := "the output is too short";
+   Name_C       : aliased constant String := "c";
+   Name_Inputs  : aliased constant String := "inputs";
    Name_Factors : aliased constant String := "factors";
-   Zero_Text   : aliased constant String := "the norm interval holds 0";
-   Count_Text  : aliased constant String := "at least one factor is needed";
+   Zero_Text    : aliased constant String := "the norm interval holds 0";
+   Count_Text   : aliased constant String := "at least one factor is needed";
 
    Epsilon      : constant Real := Real'Model_Epsilon;
    Min_Positive : constant Real := F.Min_Positive;
@@ -266,9 +266,9 @@ package body Ricemath_Algebras.Interval is
 
    function Div (D : in out Eval; A, B : Bounds) return Bounds;
    function Div (D : in out Eval; A, B : Bounds) return Bounds is
-      Lo   : Real := Real'Last;
-      Hi   : Real := -Real'Last;
-      L, H : Real;
+      Lo    : Real := Real'Last;
+      Hi    : Real := -Real'Last;
+      L, H  : Real;
       type Ends is array (1 .. 4, 1 .. 2) of Real;
       Pairs : constant Ends :=
         [[A.Lo, B.Lo], [A.Lo, B.Hi], [A.Hi, B.Lo], [A.Hi, B.Hi]];
@@ -463,45 +463,55 @@ package body Ricemath_Algebras.Interval is
                  (if Top >= 2 then (Top - 2) * N else 0);
             begin
                case S.Kind is
-                  when Input =>
+                  when Input     =>
                      for I in 0 .. N - 1 loop
-                        St (Top * N + I) := Inputs (Inputs'First
-                                                    + S.Input_No * N + I);
+                        St (Top * N + I) :=
+                          Inputs (Inputs'First + S.Input_No * N + I);
                      end loop;
                      Top := Top + 1;
-                  when Mul =>
+
+                  when Mul       =>
                      declare
                         T : constant Bounds_Array :=
                           Mul_Core
-                            (D, Sig,
-                             St (A0 .. A0 + N - 1), St (B0 .. B0 + N - 1));
+                            (D,
+                             Sig,
+                             St (A0 .. A0 + N - 1),
+                             St (B0 .. B0 + N - 1));
                      begin
                         St (A0 .. A0 + N - 1) := T;
                      end;
                      Top := Top - 1;
+
                   when Add | Sub =>
                      for I in 0 .. N - 1 loop
                         St (A0 + I) :=
-                          Add (D, St (A0 + I),
-                               (if S.Kind = Sub then Neg (St (B0 + I))
-                                else St (B0 + I)));
+                          Add
+                            (D,
+                             St (A0 + I),
+                             (if S.Kind = Sub
+                              then Neg (St (B0 + I))
+                              else St (B0 + I)));
                      end loop;
                      Top := Top - 1;
-                  when Neg =>
+
+                  when Neg       =>
                      for I in 0 .. N - 1 loop
                         St (B0 + I) := Neg (St (B0 + I));
                      end loop;
-                  when Conj =>
+
+                  when Conj      =>
                      St (B0 .. B0 + N - 1) :=
                        Conj_Core (St (B0 .. B0 + N - 1));
-                  when Inv =>
+
+                  when Inv       =>
                      declare
                         Nm : constant Bounds :=
                           Norm_Core (D, Sig, St (B0 .. B0 + N - 1));
-                        T  : Bounds_Array :=
-                          Conj_Core (St (B0 .. B0 + N - 1));
+                        T  : Bounds_Array := Conj_Core (St (B0 .. B0 + N - 1));
                      begin
-                        if not D.Failed and then Nm.Lo <= 0.0
+                        if not D.Failed
+                          and then Nm.Lo <= 0.0
                           and then Nm.Hi >= 0.0
                         then
                            Err := No_Value_Error (Zero_Text'Access);
@@ -579,12 +589,14 @@ package body Ricemath_Algebras.Interval is
                         R : constant Natural := Cell (K + 1, J);
                         P : constant Bounds_Array :=
                           Mul_Core
-                            (D, Sig,
-                             Tab (L .. L + N - 1), Tab (R .. R + N - 1));
+                            (D,
+                             Sig,
+                             Tab (L .. L + N - 1),
+                             Tab (R .. R + N - 1));
                      begin
                         for M in 0 .. N - 1 loop
-                           Best (M) := (if K = I then P (M)
-                                        else Hull (Best (M), P (M)));
+                           Best (M) :=
+                             (if K = I then P (M) else Hull (Best (M), P (M)));
                         end loop;
                      end;
                   end loop;
