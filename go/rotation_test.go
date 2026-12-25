@@ -231,24 +231,29 @@ func conversionReplay[T float32 | float64](t *testing.T, file string) {
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		for _, c := range []string{"o", "x"} {
-			want := nums(row[col(c)])
-			scales := nums(row[col("scale")])
-			k := num(row[col("k")])
-			sign := 1.0
-			if len(got) == 4 {
-				dot := 0.0
-				for i := range got {
-					dot += float64(got[i]) * want[i]
-				}
-				if dot < 0 {
-					sign = -1
-				}
-			}
+		checkReplayRow(t, name, row, col, got)
+	}
+}
+
+func checkReplayRow[T float32 | float64](t *testing.T, name string, row []string, col func(string) int, got []T) {
+	t.Helper()
+	for _, c := range []string{"o", "x"} {
+		want := nums(row[col(c)])
+		scales := nums(row[col("scale")])
+		k := num(row[col("k")])
+		sign := 1.0
+		if len(got) == 4 {
+			dot := 0.0
 			for i := range got {
-				if math.Abs(float64(got[i])*sign-want[i]) > k*eps[T]()*scales[i] {
-					t.Fatalf("%s %s[%d]: %v want %v", name, c, i, got[i], want[i])
-				}
+				dot += float64(got[i]) * want[i]
+			}
+			if dot < 0 {
+				sign = -1
+			}
+		}
+		for i := range got {
+			if math.Abs(float64(got[i])*sign-want[i]) > k*eps[T]()*scales[i] {
+				t.Fatalf("%s %s[%d]: %v want %v", name, c, i, got[i], want[i])
 			}
 		}
 	}
