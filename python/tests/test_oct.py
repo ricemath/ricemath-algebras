@@ -7,7 +7,9 @@ forms must still agree bit for bit), `~` marks a float oracle within 64 eps. The
 `pyrmathalgebras._oct`; the compiled form is the pyo3 module built from python/pyo3/src/lib.rs.
 """
 
+import contextlib
 import inspect
+import io
 import math
 import re
 import struct
@@ -223,3 +225,20 @@ def test_division_with_remainder_and_zero_divisors_examples(compiled: ModuleType
         assert len(form.two_term_zero_divisor_planes(5)) == planes
         assert elements >= planes > 0
         assert math.isfinite(elements)
+
+
+def test_the_python_page_documents_every_new_function_with_two_examples() -> None:
+    """Given the Python page, when read, then it lists each function and holds both examples."""
+    page = (FIXTURE.parents[2] / "docs" / "python.md").read_text(encoding="utf-8")
+    section = page.split("## Integral octonions, zero divisors and octonion symmetries\n", 1)[1]
+    listed = set(re.findall(r"`([a-z_0-9]+)\(", section))
+    assert set(ctypes_form.NAMES) <= listed
+    blocks = re.findall(r"```python\n(.*?)```\n\n```text\n(.*?)```", section, re.DOTALL)
+    assert len(blocks) == 2
+    assert "hurwitz_div_rem_right" in blocks[0][0]
+    assert "two_term_zero_divisor_count(5)" in blocks[1][0]
+    for code, expected in blocks:
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            exec(code, {})  # noqa: S102 - the page example is in this repository
+        assert shown.getvalue() == expected
