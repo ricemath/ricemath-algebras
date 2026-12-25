@@ -70,13 +70,19 @@ public static unsafe partial class Algebras
     /// <summary>Lists the Hurwitz quaternions of norm n or less. At most 5 000 000 are listed.</summary>
     /// <param name="n">The largest norm.</param>
     /// <returns>All of them, each 4 numbers (doubled coordinates).</returns>
-    public static long[][] HurwitzForEach(ulong n) => ListAll(0, n, 4, true);
+    public static long[][] HurwitzForEach(ulong n)
+    {
+        return ListAll(0, n, 4, true);
+    }
 
     /// <summary>Lists the integral octonions of norm n or less. At most 5 000 000 are listed.</summary>
     /// <param name="order">The order of the integral octonions.</param>
     /// <param name="n">The largest norm.</param>
     /// <returns>All of them, each 8 numbers (doubled coordinates).</returns>
-    public static long[][] OctonionForEach(nuint order, ulong n) => ListAll(order, n, 8, false);
+    public static long[][] OctonionForEach(nuint order, ulong n)
+    {
+        return ListAll(order, n, 8, false);
+    }
 
     private static void ZeroDivisorArguments(ReadOnlySpan<sbyte> sig, int vLength, out int dim, out nuint workLength)
     {
