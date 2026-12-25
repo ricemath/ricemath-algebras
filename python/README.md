@@ -2493,13 +2493,13 @@ Output:
 ```python
 import pyrmathalgebras as algebra
 
-print(algebra.inverse_exact([], [Fraction(2, 3)]))
+print(algebra.inverse_exact([], [2]))
 ```
 
 Output:
 
 ```text
-[Fraction(3, 2)]
+[Fraction(1, 2)]
 ```
 
 **Method:** Divides the conjugate by the exact norm.
