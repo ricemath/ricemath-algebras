@@ -19,8 +19,8 @@
 #define RM_MAX_SIG 6U
 #define RM_WHOLE_LIMIT 9007199254740992.0
 #define RM_ZERO_LEN 8192U
-#define RM_N8 8U
-#define RM_M8 64U
+#define RM_N8 ((size_t)8U)
+#define RM_M8 ((size_t)64U)
 
 typedef int32_t (*RmHandler)(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail);
 
@@ -200,8 +200,8 @@ static void f64_rows(const double *cols, double *rows)
     }
 }
 
-/* A stack of `count` matrices as an 8 by 8 by count array. */
-static mxArray *stack_out(const double *rows, size_t count, int exact)
+/* A stack of `count` matrices (rows inside) as an 8 by 8 by count array. */
+static mxArray *stack_out(const double *rows, size_t count)
 {
     const mwSize dims[3] = {8, 8, (mwSize)count};
     mxArray *res = mxCreateNumericArray(3, dims, mxDOUBLE_CLASS, mxREAL);
@@ -209,13 +209,25 @@ static mxArray *stack_out(const double *rows, size_t count, int exact)
     for (size_t s = 0; s < count; ++s) {
         for (size_t i = 0; i < RM_N8; ++i) {
             for (size_t j = 0; j < RM_N8; ++j) {
-                const size_t at = (s * RM_M8) + (i * RM_N8) + j;
-                const double value = exact ? (double)((const int64_t *)(const void *)rows)[at] : rows[at];
-                out[(s * RM_M8) + (j * RM_N8) + i] = value;
+                out[(s * RM_M8) + (j * RM_N8) + i] = rows[(s * RM_M8) + (i * RM_N8) + j];
             }
         }
     }
     return res;
+}
+
+/* The same stack from whole numbers; the values must fit a double. */
+static mxArray *stack_i64_out(const int64_t *rows, size_t count)
+{
+    double *values = mxCalloc(count * RM_M8, sizeof(double));
+    for (size_t k = 0; k < count * RM_M8; ++k) {
+        if (rows[k] > (int64_t)RM_WHOLE_LIMIT || rows[k] < -(int64_t)RM_WHOLE_LIMIT) {
+            fail("overflow", "a result coordinate does not fit a double");
+            break;
+        }
+        values[k] = (double)rows[k];
+    }
+    return stack_out(values, count);
 }
 
 static mxArray *flag_out(int32_t flag)
@@ -225,12 +237,12 @@ static mxArray *flag_out(int32_t flag)
 
 static mxArray *i64_matrix_out(const int64_t *rows)
 {
-    return stack_out((const double *)(const void *)rows, 1U, 1);
+    return stack_i64_out(rows, 1U);
 }
 
 static mxArray *f64_matrix_out(const double *rows)
 {
-    return stack_out(rows, 1U, 0);
+    return stack_out(rows, 1U);
 }
 
 static size_t octonion_order(const mxArray *arr)
@@ -608,18 +620,18 @@ static int32_t h_is_automorphism_i64(const mxArray *const args[], mxArray *res[]
 static int32_t h_derivation_basis(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
 {
     (void)args;
-    double *out = mxCalloc(14U * RM_M8, sizeof(double));
+    double *out = mxCalloc((size_t)14U * RM_M8, sizeof(double));
     const int32_t code = rm_algebras_derivation_basis(out, detail);
-    res[0] = stack_out(out, 14U, 0);
+    res[0] = stack_out(out, 14U);
     return code;
 }
 
 static int32_t h_derivation_basis_i64(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
 {
     (void)args;
-    int64_t *out = mxCalloc(14U * RM_M8, sizeof(int64_t));
+    int64_t *out = mxCalloc((size_t)14U * RM_M8, sizeof(int64_t));
     const int32_t code = rm_algebras_derivation_basis_i64(out, detail);
-    res[0] = stack_out((const double *)(const void *)out, 14U, 1);
+    res[0] = stack_i64_out(out, 14U);
     return code;
 }
 
@@ -651,17 +663,17 @@ static int32_t h_automorphism_from_triple_float(const mxArray *const args[], mxA
 
 static int32_t h_triality_matrices(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
 {
-    double *out = mxCalloc(3U * RM_M8, sizeof(double));
+    double *out = mxCalloc((size_t)3U * RM_M8, sizeof(double));
     const int32_t code = rm_algebras_triality_matrices(floats_in(args[0], 8U), out, detail);
-    res[0] = stack_out(out, 3U, 0);
+    res[0] = stack_out(out, 3U);
     return code;
 }
 
 static int32_t h_triality_matrices_i64(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
 {
-    int64_t *out = mxCalloc(3U * RM_M8, sizeof(int64_t));
+    int64_t *out = mxCalloc((size_t)3U * RM_M8, sizeof(int64_t));
     const int32_t code = rm_algebras_triality_matrices_i64(ints_in(args[0], 8U), out, detail);
-    res[0] = stack_out((const double *)(const void *)out, 3U, 1);
+    res[0] = stack_i64_out(out, 3U);
     return code;
 }
 
