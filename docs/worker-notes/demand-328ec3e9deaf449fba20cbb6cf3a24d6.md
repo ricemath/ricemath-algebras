@@ -1,1 +1,2 @@
 Continue: inspect diff vs base, find missing languages, run gate.
+- 2026-12-25T11:55:07Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-328ec3e9deaf449fba20cbb6cf3a24d6.md.
