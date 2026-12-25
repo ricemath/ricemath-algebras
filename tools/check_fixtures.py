@@ -32,7 +32,7 @@ def check_file(rel: str, digest: str, rows: str, errors: list[str]) -> None:
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
         own = {"coefficients.tsv": "gen_exact.py", "big.tsv": "gen_big.py",
-               "sedenion.tsv": "gen_sedenion.py",
+               "sedenion.tsv": "gen_sedenion.py", "large.tsv": "gen_large.py",
                "annihilator_angles.tsv": "gen_annihilator_angles.py",
                "rotation.tsv": "gen_rotation.py", "rotation_f32.tsv": "gen_rotation.py"}
         header = (f"# generator: tools/oracle/{own[path.name]} "

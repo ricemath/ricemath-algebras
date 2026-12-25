@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: large
+module: large
+status: implemented
+row: ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-RS
+functions: [large_work_len, mul_large, mul_large_fast, mul_large_direct, conj_large, norm_large, large_fast_multiplication_count, large_multiplication_count]
+signatures: |
+  pub fn large_work_len(n: usize) -> usize
+  pub fn mul_large<S: LargeScalar>(gammas: &[i8], a: &[S], b: &[S], out: &mut [S], work: &mut [S]) -> Result<(), Error>
+  pub fn mul_large_fast<S: LargeScalar>(gammas: &[i8], a: &[S], b: &[S], out: &mut [S], work: &mut [S]) -> Result<(), Error>
+  pub fn mul_large_direct<S: Scalar>(gammas: &[i8], a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn conj_large<S: Scalar>(gammas: &[i8], a: &[S], out: &mut [S]) -> Result<(), Error>
+  pub fn norm_large<S: Scalar>(gammas: &[i8], a: &[S]) -> Result<S, Error>
+  pub fn large_fast_multiplication_count(gammas: &[i8]) -> Result<u64, Error>
+  pub fn large_multiplication_count(gammas: &[i8]) -> Result<u64, Error>
+summary: "products of elements with 2 to 4096 parts with about N log N multiplications (Cayley-Dickson tower, gammas -1 or +1)"
+fixture: large.tsv all
+formula: "(a, b)(c, d) = (a c + m d* b, d a + b c*); x y = (p q - <X, Y>) + p Y + q X + C(X, Y), C = (X Y - Y X) / 2 with two recursive calls of half size; <x, y> = sum w_j x_j y_j"
+range_note: "i64 exact (an overflow of a partial sum is NoValue although the result may fit); f32 and f64 with finite inputs; N a power of 2 from 2 to 4096; work holds large_work_len(N) values"
+citations:
+  - source: "Lemley, H., Quasilinear multiplication in the Cayley-Dickson tower, arXiv 2609.11588v5 (2026)"
+    locator: "Proposition 2.4, Theorem 3.3, Corollary 3.4"
+    read: via
+    via: "task ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-RS (the equations of the task text)"
+  - source: "complex product with 3 real multiplications and the layout of the work memory (derived)"
+    locator: "derived in the task ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-RS"
+    read: via
+    via: "task ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-RS"
+validation:
+  - route: O
+    what: "exact Python integers, doubling rule on whole vectors (tools/oracle/gen_large.py, 28 rows, N = 2 to 1024), tests/fixtures/large.tsv"
+    test: tests/large.rs
+  - route: X
+    what: "none: no library has this function; route S is the direct sum of mul_large_direct and the crate product cd::mul for N up to 64"
+    test: tests/large.rs
+  - route: P
+    what: "fast equals direct for N = 2 to 512 with all gammas -1, all +1 and 20 mixed lists; the measured count of multiplications equals large_multiplication_count (unit test of src/large.rs); the f64 error is measured against exact integers"
+    test: tests/large.rs
+types: [i64, f32, f64]
