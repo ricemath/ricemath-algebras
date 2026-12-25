@@ -1,8 +1,13 @@
 //! Compiles each program and example block of docs/c-api.md and compares the output with the page.
-#![cfg(test)]
+// These tests compile C with `cc` and link the library, so they run on Unix only, not on musl.
+#![cfg(all(test, unix, not(target_env = "musl")))]
 use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
 
 const HEAD: &str = "#include \"ricemath_algebras.h\"\n#include \"ricemath_algebras_octonion.h\"\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n";
 
@@ -101,6 +106,9 @@ fn scratch(name: &str) -> PathBuf {
 
 #[test]
 fn quick_start_programs_print_what_the_page_shows() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).unwrap();
     let programs = blocks(&page, "<!-- program -->");
     assert_eq!(
@@ -117,6 +125,9 @@ fn quick_start_programs_print_what_the_page_shows() {
 
 #[test]
 fn every_function_example_prints_what_the_page_shows() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).unwrap();
     let examples = blocks(&page, "<!-- example -->");
     assert_eq!(
