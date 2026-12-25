@@ -2931,6 +2931,10 @@ int32_t c2 = rm_algebras_annihilator_in(sig, 5, 0, v, 32, work, 1024, out, 1024,
 code=0,0 zero divisor=1 annihilator vectors=8
 ```
 
+## Bracketed products and interval bounds
+
+The header `ricemath_algebras_exact.h` has ten functions for bracketed products and guaranteed bounds: `rm_algebras_check_expression`, `rm_algebras_left_bracketing`, `rm_algebras_right_bracketing`, `rm_algebras_balanced_bracketing`, `rm_algebras_bracketing_count`, `rm_algebras_next_bracketing`, `rm_algebras_conj_interval`, `rm_algebras_associator_interval`, `rm_algebras_evaluate_interval` and `rm_algebras_product_all_orders_interval`. The function `rm_algebras_bracketing_length` gives the size of the buffer of a bracketing. A step of an expression is one `int32_t`: `k >= 0` is input `k`; -1 is `Mul`, -2 `Add`, -3 `Sub`, -4 `Neg`, -5 `Conj`, -6 `Inv`. Only `double` exists, because `RmAlgebrasInterval` holds doubles. Each function returns a status code and fills `detail`. The table of `docs/c-api-exact.md` lists the arguments.
+
 ## Errors
 
 Numeric and property calls return `int32_t`: 0 means success. Otherwise:

@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- C and Python: the bracketed products and the guaranteed bounds (`check_expression`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `conj_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`) as `rm_algebras_*` exports for `double`. C#, Java, Perl, MATLAB, R, Fortran, COBOL and Excel XLL do not have them yet.
 - C and Python: the conversions between quaternions, matrices, axis and angle, rotation vectors and Euler angles (`rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`). The other languages do not have them yet.
 - The function page now has a section for each public function of the exact, interval, expression and uncertainty modules (`Ratio`, `Surd`, `BigRatio`, `mul_exact`, `Interval`, `evaluate_interval`, `parse_expression`, `mul_u`, `evaluate_u` and the others), each with an example that is run in `tests/function_page_examples.rs`. `tools/check_pages.py` checks that no public function of these modules is left out.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
