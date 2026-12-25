@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use POSIX ();
+use POSIX    ();
 use Math::BigInt;
 use Math::BigRat;
 use Math::RiceMath::Algebras::Error     qw(invalid no_value fit);
@@ -22,16 +22,17 @@ our @EXPORT_OK = qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm
 # is stored doubled: 1/2 is 1. Every step is checked; an overflow of the 64-bit integer is a
 # NoValue error. Citation: definitions; read: none; locator: missing.
 
-my $I64     = scalar_type('i64');
-my @LINES   = ( 0b0000_1110, 0b0011_0010, 0b1100_0010, 0b0101_0100, 0b1010_0100, 0b1001_1000, 0b0110_1000 );
+my $I64 = scalar_type('i64');
+my @LINES
+    = ( 0b0000_1110, 0b0011_0010, 0b1100_0010, 0b0101_0100, 0b1010_0100, 0b1001_1000, 0b0110_1000 );
 my $MAX_I64 = Math::BigInt->new('9223372036854775807');
 my $MIN_I64 = Math::BigInt->new('-9223372036854775808');
 my $MAX_U64 = Math::BigInt->new('18446744073709551615');
 
 sub _coset {
     my ($c) = @_;
-    return 0    if $c == 0;
-    return 0xFF if $c == 1;
+    return 0                    if $c == 0;
+    return 0xFF                 if $c == 1;
     return $LINES[ $c - 2 ] | 1 if $c <= 8;
     return ( ~( $LINES[ $c - 9 ] | 1 ) ) & 0xFF;
 }
@@ -124,7 +125,8 @@ sub _need_hurwitz {
 
 sub _need_octonion {
     my ( $order, $a ) = @_;
-    invalid( 'a', 'not an integral octonion of this order' )->throw if !is_integral_octonion( $order, $a );
+    invalid( 'a', 'not an integral octonion of this order' )->throw
+        if !is_integral_octonion( $order, $a );
     return;
 }
 
@@ -154,7 +156,8 @@ sub octonion_norm {
 
 sub _positive {
     my ($n) = @_;
-    invalid( 'n', 'must be positive' )->throw if !defined $n || $n !~ /\A[0-9]+\z/xms || Math::BigInt->new("$n") == 0;
+    invalid( 'n', 'must be positive' )->throw
+        if !defined $n || $n !~ /\A[0-9]+\z/xms || Math::BigInt->new("$n") == 0;
     return Math::BigInt->new("$n");
 }
 
@@ -162,7 +165,7 @@ sub _divisors {
     my ($n) = @_;
     my @d;
     my $r = $n->copy->bsqrt;
-    for ( my $k = Math::BigInt->new(1) ; $k <= $r ; $k->binc ) {
+    for ( my $k = Math::BigInt->new(1); $k <= $r; $k->binc ) {
         next if $n % $k != 0;
         push @d, $k->copy;
         my $q = $n / $k;
@@ -206,7 +209,7 @@ sub _walk {
         $visit->($x) if $rest == 0;
         return;
     }
-    for ( my $v = 0 ; $v * $v <= $rest ; $v++ ) {
+    for ( my $v = 0; $v * $v <= $rest; $v++ ) {
         for my $s ( $v, -$v ) {
             $x->[$i] = $s;
             _walk( $x, $i + 1, $rest - $v * $v, $visit );
@@ -228,7 +231,8 @@ sub octonion_for_each {
     my ( $order, $n, $f ) = @_;
     _order($order);
     my $target = _target($n);
-    _walk( [ (0) x 8 ], 0, _num($target), sub { $f->( [ @{ $_[0] } ] ) if _in_s( _swap( $_[0], $order ) ) } );
+    _walk( [ (0) x 8 ],
+        0, _num($target), sub { $f->( [ @{ $_[0] } ] ) if _in_s( _swap( $_[0], $order ) ) } );
     return;
 }
 
@@ -258,8 +262,9 @@ sub octonion_unit {
 
 # $coord->($i, $odd) returns (m, distance) where distance is comparable by $less.
 sub _nearest {
-    my ( $n, $masks, $coord, $add, $less, $zero ) = @_;
-    my ( $best, $best_dist );
+    my ( $n,     $masks, $ops ) = @_;
+    my ( $coord, $add,   $less, $zero ) = @{$ops}{qw(coord add less zero)};
+    my ( $best,  $best_dist );
     for my $mask ( @{$masks} ) {
         my $dist = $zero;
         my @cand;
@@ -281,17 +286,18 @@ sub _float_nearest {
     return _nearest(
         scalar @{$p},
         $masks,
-        sub {
-            my ( $i, $odd ) = @_;
-            my $t = $p->[$i] - ( $odd ? 0.5 : 0 );
-            my $r = POSIX::floor( $t + 0.5 );
-            no_value('coordinate too large')->throw if !( $r >= -4.0e18 && $r < 4.0e18 );
-            my $d = $t - $r;
-            return ( Math::BigInt->new( sprintf '%.0f', $r ), $d * $d );
-        },
-        sub { $_[0] + $_[1] },
-        sub { $_[0] < $_[1] },
-        0
+        {   coord => sub {
+                my ( $i, $odd ) = @_;
+                my $t = $p->[$i] - ( $odd ? 0.5 : 0 );
+                my $r = POSIX::floor( $t + 0.5 );
+                no_value('coordinate too large')->throw if !( $r >= -4.0e18 && $r < 4.0e18 );
+                my $d = $t - $r;
+                return ( Math::BigInt->new( sprintf '%.0f', $r ), $d * $d );
+            },
+            add  => sub { $_[0] + $_[1] },
+            less => sub { $_[0] < $_[1] },
+            zero => 0,
+        }
     );
 }
 
@@ -301,26 +307,31 @@ sub _rat_nearest {
     return _nearest(
         scalar @{$p},
         $masks,
-        sub {
-            my ( $i, $odd ) = @_;
-            my $t = $p->[$i]->copy;
-            $t->bsub($half) if $odd;
-            my $r = ( $t + $half )->bfloor->as_int;
-            no_value('coordinate too large')->throw if $r > $MAX_I64 || $r < $MIN_I64;
-            my $d = $t - Math::BigRat->new($r);
-            return ( $r, $d * $d );
-        },
-        sub { $_[0] + $_[1] },
-        sub { $_[0] < $_[1] },
-        Math::BigRat->new(0)
+        {   coord => sub {
+                my ( $i, $odd ) = @_;
+                my $t = $p->[$i]->copy;
+                $t->bsub($half) if $odd;
+                my $r = ( $t + $half )->bfloor->as_int;
+                no_value('coordinate too large')->throw if $r > $MAX_I64 || $r < $MIN_I64;
+                my $d = $t - Math::BigRat->new($r);
+                return ( $r, $d * $d );
+            },
+            add  => sub { $_[0] + $_[1] },
+            less => sub { $_[0] < $_[1] },
+            zero => Math::BigRat->new(0),
+        }
     );
 }
 
-sub _octonion_masks { return [ map { _coset($_) } 0 .. 15 ] }
+sub _octonion_masks {
+    return [ map { _coset($_) } 0 .. 15 ];
+}
 
 sub _finite {
     my ($p) = @_;
-    for my $v ( @{$p} ) { invalid( 'p', 'must be finite' )->throw if !defined $v || ( $v - $v ) != 0 }
+    for my $v ( @{$p} ) {
+        invalid( 'p', 'must be finite' )->throw if !defined $v || ( $v - $v ) != 0;
+    }
     return;
 }
 
@@ -387,20 +398,28 @@ sub _div_rem {
     my $nb  = $oct ? octonion_norm( $order, $b ) : hurwitz_norm($b);
     my $den = _den($nb);
     $oct ? octonion_norm( $order, $a ) : hurwitz_norm($a);
-    my $cb = _conj($b);
-    my $t  = $from_left ? _prod( $levels, $cb, $a ) : _prod( $levels, $a, $cb );
+    my $cb  = _conj($b);
+    my $t   = $from_left ? _prod( $levels, $cb, $a ) : _prod( $levels, $a, $cb );
     my @pts = map { Math::BigRat->new( Math::BigInt->new("$_"), Math::BigInt->new("$den") ) } @{$t};
     my $q;
-    if ($oct) { $q = _swap( _plain( _rat_nearest( _swap( \@pts, $order ), _octonion_masks() ) ), $order ) }
-    else      { $q = _plain( _rat_nearest( \@pts, [ 0, 0b1111 ] ) ) }
+
+    if ($oct) {
+        $q = _swap( _plain( _rat_nearest( _swap( \@pts, $order ), _octonion_masks() ) ), $order );
+    }
+    else { $q = _plain( _rat_nearest( \@pts, [ 0, 0b1111 ] ) ) }
     my $prod;
-    if ($oct) { $prod = $from_left ? integral_octonion_mul( $order, $b, $q ) : integral_octonion_mul( $order, $q, $b ) }
-    else      { $prod = $from_left ? hurwitz_mul( $b, $q ) : hurwitz_mul( $q, $b ) }
+    if ($oct) {
+        $prod
+            = $from_left
+            ? integral_octonion_mul( $order, $b, $q )
+            : integral_octonion_mul( $order, $q, $b );
+    }
+    else { $prod = $from_left ? hurwitz_mul( $b, $q ) : hurwitz_mul( $q, $b ) }
     return ( $q, _sub( $a, $prod ) );
 }
 
-sub hurwitz_div_rem_right { my ( $a, $b ) = @_; return _div_rem( 2, 1, $a, $b, 0 ) }
-sub hurwitz_div_rem_left  { my ( $a, $b ) = @_; return _div_rem( 2, 1, $a, $b, 1 ) }
+sub hurwitz_div_rem_right  { my ( $a, $b )     = @_; return _div_rem( 2, 1, $a, $b, 0 ) }
+sub hurwitz_div_rem_left   { my ( $a, $b )     = @_; return _div_rem( 2, 1, $a, $b, 1 ) }
 sub octonion_div_rem_right { my ( $o, $a, $b ) = @_; return _div_rem( 3, $o, $a, $b, 0 ) }
 sub octonion_div_rem_left  { my ( $o, $a, $b ) = @_; return _div_rem( 3, $o, $a, $b, 1 ) }
 
