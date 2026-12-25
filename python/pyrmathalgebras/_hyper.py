@@ -78,7 +78,9 @@ def rotate(q: Sequence[float], v: Sequence[float], std_dev: tuple | None = None)
     return tuple(out), tuple(cov)
 
 
-def _convert(name: str, values: Sequence[float], sizes: tuple[int, int], *middle: int) -> tuple[float, ...]:
+def _convert(
+    name: str, values: Sequence[float], sizes: tuple[int, int], *middle: int
+) -> tuple[float, ...]:
     """Call the conversion `name`: `values` has sizes[0] numbers, the result sizes[1]."""
     _need(values, sizes[0], "input")
     out = (ct.c_double * sizes[1])()
