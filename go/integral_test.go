@@ -54,10 +54,10 @@ func TestHurwitzDivRemProperties(t *testing.T) {
 	}
 }
 
+func TestOctonionDivRemProperties(t *testing.T) {
 	// Given integral octonions of order 1, when divided, then N(r) < N(b) and a = q b + r in the same product.
 	a := [8]int64{6, 2, 0, 4, 0, 0, 0, 0}
 	b := [8]int64{2, 2, 0, 0, 0, 0, 0, 0}
-	a = [8]int64{6, 2, 0, 4, 0, 0, 0, 0}
 	for _, right := range []bool{true, false} {
 		f := OctonionDivRemLeft
 		if right {
