@@ -58,6 +58,16 @@ int32_t rm_algebras_slerp(const double *a, const double *b, double t, double *ou
 int32_t rm_algebras_rotate_u(const double *q, const double *cq, const double *v, const double *cv, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
 int32_t rm_algebras_compose_u(const double *a, const double *ca, const double *b, const double *cb, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
 int32_t rm_algebras_inverse_rotation_u(const double *q, const double *cq, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
+/* Conversions: q is (w,x,y,z); matrix is 9 doubles row by row; vector is a rotation vector (length = angle in radians).
+   Euler order: 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz; other values give INVALID_INPUT.
+   to_euler writes gimbal 1 at gimbal lock, else 0. mean_rotation: quaternions has 4*n doubles, weights n doubles, n at most 64. */
+int32_t rm_algebras_rotation_from_matrix(const double *matrix, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_to_axis_angle(const double *q, double *axis, double *angle, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_from_rotation_vector(const double *vector, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_to_rotation_vector(const double *q, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_from_euler(const double *angles, int32_t order, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_to_euler(const double *q, int32_t order, double *angles, int32_t *gimbal, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_mean_rotation(const double *quaternions, const double *weights, size_t n, double *out, RmAlgebrasErrorDetail *detail);
 /* Product with covariance; cov_a, cov_b, cov_out hold dim*dim doubles. */
 int32_t rm_algebras_mul_u(const int8_t *sig, size_t sig_len, const double *a, const double *cov_a, const double *b, const double *cov_b, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
 /* Octonion table product; table 0 doubling, 1 cycling; i, j in 0..7. */

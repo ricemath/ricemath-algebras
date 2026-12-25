@@ -9,6 +9,7 @@ dim x dim for products), in the squared unit of its input. With `std_dev` a func
 
 import ctypes as ct
 from collections.abc import Sequence
+from itertools import chain
 
 from ._exact import _DBL, _DETAIL, _SIG, _Z, _run, _sig
 from ._native import LIB
@@ -20,6 +21,13 @@ _PROTOTYPES = {
     "from_axis_angle": [_DBL, ct.c_double, _DBL, _DETAIL],
     "angle_between": [_DBL, _DBL, _DBL, _DETAIL],
     "slerp": [_DBL, _DBL, ct.c_double, _DBL, _DETAIL],
+    "rotation_from_matrix": [_DBL, _DBL, _DETAIL],
+    "to_axis_angle": [_DBL, _DBL, _DBL, _DETAIL],
+    "from_rotation_vector": [_DBL, _DBL, _DETAIL],
+    "to_rotation_vector": [_DBL, _DBL, _DETAIL],
+    "from_euler": [_DBL, ct.c_int32, _DBL, _DETAIL],
+    "to_euler": [_DBL, ct.c_int32, _DBL, ct.POINTER(ct.c_int32), _DETAIL],
+    "mean_rotation": [_DBL, _DBL, _Z, _DBL, _DETAIL],
     "rotate_u": [_DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
     "compose_u": [_DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
     "inverse_rotation_u": [_DBL, _DBL, _DBL, _DBL, _DETAIL],
@@ -70,12 +78,19 @@ def rotate(q: Sequence[float], v: Sequence[float], std_dev: tuple | None = None)
     return tuple(out), tuple(cov)
 
 
+def _convert(
+    name: str, values: Sequence[float], sizes: tuple[int, int], *middle: int
+) -> tuple[float, ...]:
+    """Call the conversion `name`: `values` has sizes[0] numbers, the result sizes[1]."""
+    _need(values, sizes[0], "input")
+    out = (ct.c_double * sizes[1])()
+    _run(name, _arr(values), *middle, out)
+    return tuple(out)
+
+
 def rotation_to_matrix(q: Sequence[float]) -> tuple[float, ...]:
     """Row-by-row 3x3 matrix (9 numbers) of the rotation q."""
-    _need(q, 4, "q")
-    out = (ct.c_double * 9)()
-    _run("rotation_to_matrix", _arr(q), out)
-    return tuple(out)
+    return _convert("rotation_to_matrix", q, (4, 9))
 
 
 def from_axis_angle(axis: Sequence[float], angle: float) -> tuple[float, ...]:
@@ -101,6 +116,66 @@ def slerp(a: Sequence[float], b: Sequence[float], t: float) -> tuple[float, ...]
     _need(b, 4, "b")
     out = (ct.c_double * 4)()
     _run("slerp", _arr(a), _arr(b), t, out)
+    return tuple(out)
+
+
+EULER_ORDERS = ("xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz")
+
+
+def _order(order: str) -> int:
+    try:
+        return EULER_ORDERS.index(order)
+    except ValueError:
+        message = f"order must be one of {', '.join(EULER_ORDERS)}, got {order!r}"
+        raise ValueError(message) from None
+
+
+def rotation_from_matrix(matrix: Sequence[float]) -> tuple[float, ...]:
+    """Return the unit quaternion of a row-by-row 3x3 rotation matrix (9 numbers)."""
+    return _convert("rotation_from_matrix", matrix, (9, 4))
+
+
+def to_axis_angle(q: Sequence[float]) -> tuple[tuple[float, ...], float]:
+    """Return `(axis, angle)` of the unit quaternion q; the angle is in radians."""
+    _need(q, 4, "q")
+    axis, angle = (ct.c_double * 3)(), (ct.c_double * 1)()
+    _run("to_axis_angle", _arr(q), axis, angle)
+    return tuple(axis), angle[0]
+
+
+def from_rotation_vector(vector: Sequence[float]) -> tuple[float, ...]:
+    """Return the unit quaternion of a rotation vector (length = angle in radians)."""
+    return _convert("from_rotation_vector", vector, (3, 4))
+
+
+def to_rotation_vector(q: Sequence[float]) -> tuple[float, ...]:
+    """Return the rotation vector (3 numbers) of the unit quaternion q."""
+    return _convert("to_rotation_vector", q, (4, 3))
+
+
+def from_euler(angles: Sequence[float], order: str = "xyz") -> tuple[float, ...]:
+    """Return the unit quaternion of 3 Euler angles (radians) in the named order."""
+    return _convert("from_euler", angles, (3, 4), _order(order))
+
+
+def to_euler(q: Sequence[float], order: str = "xyz") -> tuple[tuple[float, ...], bool]:
+    """Return `(angles, gimbal_lock)` of the unit quaternion q for the given order."""
+    _need(q, 4, "q")
+    angles, gimbal = (ct.c_double * 3)(), ct.c_int32()
+    _run("to_euler", _arr(q), _order(order), angles, ct.byref(gimbal))
+    return tuple(angles), bool(gimbal.value)
+
+
+def mean_rotation(
+    quaternions: Sequence[Sequence[float]], weights: Sequence[float]
+) -> tuple[float, ...]:
+    """Weighted mean of up to 64 rotations; one weight per quaternion."""
+    for q in quaternions:
+        _need(q, 4, "each quaternion")
+    _need(weights, len(quaternions), "weights")
+    out = (ct.c_double * 4)()
+    flat = list(chain.from_iterable(quaternions))
+    _run("mean_rotation", _arr(flat), _arr(weights), len(quaternions), out)
     return tuple(out)
 
 
@@ -158,6 +233,13 @@ NAMES = (
     "from_axis_angle",
     "angle_between",
     "slerp",
+    "rotation_from_matrix",
+    "to_axis_angle",
+    "from_rotation_vector",
+    "to_rotation_vector",
+    "from_euler",
+    "to_euler",
+    "mean_rotation",
     "compose",
     "inverse_rotation",
     "mul_std_dev",
