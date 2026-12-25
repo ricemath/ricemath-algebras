@@ -1,3 +1,4 @@
+with Interfaces;
 with Ricemath_Algebras.Cd;
 with Ricemath_Algebras.Signatures;
 
@@ -6,6 +7,11 @@ package body Ricemath_Algebras.Octonion_Symmetry
     SPARK_Mode => Off
     --  The body has the same mode as its spec.
 is
+   use type Interfaces.Unsigned_32;
+
+   function Xr (A, B : Natural) return Natural
+   is (Natural (Interfaces.Unsigned_32 (A) xor Interfaces.Unsigned_32 (B)));
+
    package C is new Ricemath_Algebras.Cd (Long_Float);
 
    S_M       : aliased constant String := "m";
@@ -17,9 +23,6 @@ is
    S_Tol_Why : aliased constant String := "must be finite and not negative";
    S_Zero    : aliased constant String :=
      "a word of the generators is zero";
-
-   Not_Valid : exception;
-   --  A coefficient or a result is not finite.
 
    function Chk (X : Num) return Num;
    function Chk (X : Num) return Num is
@@ -42,16 +45,16 @@ is
       return R;
    end Unit;
 
-   function Omul (A, B : Vector8) return Vector8;
-   function Omul (A, B : Vector8) return Vector8 is
+   function Omul (Lft, Rgt : Vector8) return Vector8;
+   function Omul (Lft, Rgt : Vector8) return Vector8 is
       R : Vector8 := [others => Zero];
       K : Natural;
    begin
       for I in 0 .. 7 loop
          for J in 0 .. 7 loop
-            K := Natural (Interfaces_Xor (I, J));
+            K := Xr (I, J);
             declare
-               T : constant Num := Mul (A (I), B (J));
+               T : constant Num := Mul (Lft (I), Rgt (J));
             begin
                if C.Sign (Signatures.Octonion, I, J) >= 0 then
                   R (K) := Add (R (K), T);
@@ -131,7 +134,7 @@ is
       Err := (Kind => No_Error);
       Result := [others => [others => Zero]];
       AB := Omul (A, B);
-      C1 := Vsub (AB, Omul (B, A));
+      C1 := Vsub (AB, Omul (Lft => B, Rgt => A));
       for J in 0 .. 7 loop
          declare
             X  : constant Vector8 := Unit (J);
@@ -480,6 +483,47 @@ is
    end Exp_Derivation;
 
    procedure Triality_Matrices
-     (U : Vector8; Result : out Triality_Result; Err : out Error);
+     (U : Vector8; Result : out Matrix_Triple; Err : out Error)
+   is
+      L : Matrix8 := [others => [others => Zero]];
+      R : Matrix8 := [others => [others => Zero]];
+   begin
+      Err := (Kind => No_Error);
+      Result := [others => [others => [others => Zero]]];
+      for J in 0 .. 7 loop
+         declare
+            E  : constant Vector8 := Unit (J);
+            Lc : constant Vector8 := Omul (U, E);
+            Rc : constant Vector8 := Omul (E, U);
+         begin
+            for I in 0 .. 7 loop
+               L (I, J) := Lc (I);
+               R (I, J) := Rc (I);
+            end loop;
+         end;
+      end loop;
+      Result (1) := L;
+      Result (2) := R;
+      Result (3) := Matmul (L, R);
+   exception
+      when Constraint_Error =>
+         Err := Overflow;
+   end Triality_Matrices;
+
+   procedure Triality_Identity_Holds
+     (U, X, Y : Vector8; Result : out Boolean; Err : out Error)
+   is
+      Lhs : Vector8;
+      Rhs : Vector8;
+   begin
+      Err := (Kind => No_Error);
+      Result := False;
+      Lhs := Omul (Omul (U, Omul (X, Y)), U);
+      Rhs := Omul (Omul (U, X), Omul (Y, U));
+      Result := (for all K in 0 .. 7 => Lhs (K) = Rhs (K));
+   exception
+      when Constraint_Error =>
+         Err := Overflow;
+   end Triality_Identity_Holds;
 
 end Ricemath_Algebras.Octonion_Symmetry;
