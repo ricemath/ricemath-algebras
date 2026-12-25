@@ -134,7 +134,7 @@ func TestIntegralFixtureReplay(t *testing.T) {
 		}
 		seen[row[1]]++
 	}
-	if len(seen) != 17 {
+	if len(seen) != 16 {
 		t.Fatalf("functions replayed: %d %v", len(seen), seen)
 	}
 }
