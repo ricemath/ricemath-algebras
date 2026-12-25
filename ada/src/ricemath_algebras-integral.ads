@@ -95,7 +95,10 @@ is
 
    --  Unit number Index (0 to 239), in the order of Octonion_For_Each.
    procedure Octonion_Unit
-     (Order : Integer; Index : Integer; Result : out Octonion; Err : out Error);
+     (Order  : Integer;
+      Index  : Integer;
+      Result : out Octonion;
+      Err    : out Error);
 
    --  The nearest Hurwitz quaternion to P. Invalid_Input for a nonfinite
    --  coordinate; No_Value when a coordinate is too large.
