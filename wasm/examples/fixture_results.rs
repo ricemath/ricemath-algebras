@@ -323,7 +323,14 @@ fn main() -> std::process::ExitCode {
                 Err(Fault::Core(fault)) => {
                     let d = fault.detail();
                     let field = detail_text(&d.field);
-                    (d.code, if field.is_empty() { "-".to_string() } else { field })
+                    (
+                        d.code,
+                        if field.is_empty() {
+                            "-".to_string()
+                        } else {
+                            field
+                        },
+                    )
                 }
             };
             let _ = writeln!(
@@ -335,7 +342,11 @@ fn main() -> std::process::ExitCode {
             count += 1;
         }
     }
-    for (kind, text) in if std::env::args().any(|arg| arg == "--part-three") { &FILES[..0] } else { &FILES[..] } {
+    for (kind, text) in if std::env::args().any(|arg| arg == "--part-three") {
+        &FILES[..0]
+    } else {
+        &FILES[..]
+    } {
         for line in text
             .lines()
             .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))

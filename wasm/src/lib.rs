@@ -306,7 +306,7 @@ fn triple<T: Copy + Default>(u: &[T; 24]) -> [[T; 8]; 3] {
 }
 #[rustfmt::skip]
 fn dispatch_part_three(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
-    use ricemath_algebras::{integral as g, octonion_symmetry as o, zero_divisors as z};
+    use ricemath_algebras::{integral as g, zero_divisors as z};
     let flag = |v: bool| vec![f64::from(v)];
     match function {
         55 => { let x = ints::<4>(input)?; input.end()?; Ok(flag(g::is_hurwitz(&x))) }
