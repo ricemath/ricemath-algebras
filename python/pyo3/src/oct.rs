@@ -14,7 +14,7 @@ use ricemath_algebras::zero_divisors as zd;
 use ricemath_algebras::{Error, Signature};
 
 use super::functions::Params;
-use super::add;
+use super::functions::add;
 
 /// Runs `f` as `functions::run` and converts the result into the Python form `R`.
 fn run<T: Send, R: From<T>>(
@@ -288,7 +288,7 @@ fn octonion_count(module: &Bound<'_, PyModule>, n: u64) -> PyResult<u64> {
 #[pyfunction]
 #[pyo3(pass_module)]
 fn hurwitz_for_each<'py>(module: &Bound<'py, PyModule>, n: u64) -> PyResult<Bound<'py, PyTuple>> {
-    let all = run(module, params!(n, callback, ctx), move || {
+    let all: Vec<_> = run(module, params!(n, callback, ctx), move || {
         let mut all = Vec::new();
         ig::hurwitz_for_each(n, &mut |x| all.extend_from_slice(x))?;
         Ok(all)
@@ -304,7 +304,7 @@ fn octonion_for_each<'py>(
     order: usize,
     n: u64,
 ) -> PyResult<Bound<'py, PyTuple>> {
-    let all = run(module, params!(order, n, callback, ctx), move || {
+    let all: Vec<_> = run(module, params!(order, n, callback, ctx), move || {
         let mut all = Vec::new();
         ig::octonion_for_each(order, n, &mut |x| all.extend_from_slice(x))?;
         Ok(all)
@@ -406,7 +406,7 @@ fn two_term_zero_divisor_planes<'py>(
     module: &Bound<'py, PyModule>,
     levels: usize,
 ) -> PyResult<Bound<'py, PyTuple>> {
-    let planes = run(module, params!(levels, out, out_len, out_count), move || {
+    let planes: Vec<_> = run(module, params!(levels, out, out_len, out_count), move || {
         let (_, count) = zd::two_term_zero_divisor_count(levels)?;
         let mut buffer = vec![[0_u8; 2]; count];
         let total = zd::two_term_zero_divisor_planes(levels, &mut buffer)?;
@@ -487,7 +487,7 @@ fn annihilator_in<'py>(
     let (g, code, work_len) = zd_args(sig, side)?;
     let v = items::<i64>(v)?;
     let dim = v.len();
-    let basis = run(module, ZA, move || {
+    let basis: Vec<_> = run(module, ZA, move || {
         let mut work = vec![0_i64; work_len];
         let mut out = vec![0_i64; dim.saturating_mul(dim)];
         let n = zd::annihilator_in(&Signature::new(&g)?, side_of(code)?, &v, &mut work, &mut out)?;
@@ -509,7 +509,7 @@ fn annihilator_float_in<'py>(
     let (g, code, work_len) = zd_args(sig, side)?;
     let v = items::<f64>(v)?;
     let dim = v.len();
-    let basis = run(module, ZA, move || {
+    let basis: Vec<_> = run(module, ZA, move || {
         let mut work = vec![0.0_f64; work_len];
         let mut out = vec![0.0_f64; dim.saturating_mul(dim)];
         let n =
@@ -586,7 +586,7 @@ macro_rules! sym_fns {
         #[pyfunction]
         #[pyo3(pass_module)]
         fn $db<'py>(module: &Bound<'py, PyModule>) -> PyResult<Bound<'py, PyTuple>> {
-            let all = run(module, params!(out), || {
+            let all: Vec<_> = run(module, params!(out), || {
                 Ok(sym::derivation_basis::<$t>()?
                     .iter()
                     .flat_map(|m| flat(m))
@@ -611,7 +611,7 @@ macro_rules! sym_fns {
             u: &Bound<'py, PyAny>,
         ) -> PyResult<Bound<'py, PyTuple>> {
             let u = fixed::<$t, 8>("u", u)?;
-            let all = run(module, params!(u, out), move || {
+            let all: Vec<_> = run(module, params!(u, out), move || {
                 Ok(sym::triality_matrices(&u)?
                     .iter()
                     .flat_map(|m| flat(m))

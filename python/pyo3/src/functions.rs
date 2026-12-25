@@ -1015,6 +1015,7 @@ macro_rules! add {
         $($m.add_function(wrap_pyfunction!($name, $m)?)?;)*
     };
 }
+pub(crate) use add;
 
 /// Adds every public function of the ctypes package to the module `m`.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
