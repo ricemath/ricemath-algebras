@@ -39,14 +39,23 @@ fn same(a: &Algebraic, expected: &[BigRatio]) -> bool {
 #[test]
 fn given_fixture_rows_when_field_operations_run_then_they_match_python_fractions() {
     let mut seen = 0;
-    for l in FIXTURE.lines().filter(|l| !l.starts_with('#') && !l.starts_with("kind")) {
+    for l in FIXTURE
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("kind"))
+    {
         let f: Vec<&str> = l.split('\t').collect();
         let (lo, hi) = (frac(f[2]), frac(f[3]));
         let fld = Arc::new(NumberField::new(&list(f[1]), lo, hi).unwrap());
         let a = value(&fld, f[4]);
         match f[0] {
-            "add" => assert!(same(&a.try_add(&value(&fld, f[5])).unwrap(), &list(f[6])), "{l}"),
-            "mul" => assert!(same(&a.try_mul(&value(&fld, f[5])).unwrap(), &list(f[6])), "{l}"),
+            "add" => assert!(
+                same(&a.try_add(&value(&fld, f[5])).unwrap(), &list(f[6])),
+                "{l}"
+            ),
+            "mul" => assert!(
+                same(&a.try_mul(&value(&fld, f[5])).unwrap(), &list(f[6])),
+                "{l}"
+            ),
             "inv" => assert!(same(&a.inverse().unwrap(), &list(f[6])), "{l}"),
             "f64" => {
                 let want = u64::from_str_radix(f[6], 16).unwrap();
@@ -76,18 +85,26 @@ fn given_a_value_zero_in_the_field_but_not_as_a_list_when_sign_runs_then_it_is_z
     assert!(e.to_string().contains("zero divisor"), "{e}");
     // A non-zero value of the same field still has an inverse (x - 5 is not zero at sqrt 2).
     let u = value(&f, "-5/1;1/1");
-    assert_eq!(u.try_mul(&u.inverse().unwrap()).unwrap(), Algebraic::from_i64(1));
+    assert_eq!(
+        u.try_mul(&u.inverse().unwrap()).unwrap(),
+        Algebraic::from_i64(1)
+    );
 }
 
 #[test]
 fn given_the_square_root_field_when_the_roots_are_squared_then_they_are_a_and_b() {
-    for (a, b) in [(2_i64, 3_i64), (5, 7), (3, 2), (2, 6 + 5)] {
+    for (a, b) in [(2_i32, 3_i32), (5, 7), (3, 2), (2, 11)] {
+        let (a, b) = (i64::from(a), i64::from(b));
+        let (fa, fb) = (
+            f64::from(i32::try_from(a).unwrap()),
+            f64::from(i32::try_from(b).unwrap()),
+        );
         let (_, sa, sb) = NumberField::square_roots(a, b).unwrap();
         assert_eq!(sa.try_mul(&sa).unwrap(), Algebraic::from_i64(a));
         assert_eq!(sb.try_mul(&sb).unwrap(), Algebraic::from_i64(b));
         assert_eq!(sa.sign(), 1);
-        assert!((sa.to_f64() - (a as f64).sqrt()).abs() < 1e-14);
-        assert!((sb.to_f64() - (b as f64).sqrt()).abs() < 1e-14);
+        assert!((sa.to_f64() - fa.sqrt()).abs() < 1e-14);
+        assert!((sb.to_f64() - fb.sqrt()).abs() < 1e-14);
     }
     assert!(NumberField::square_roots(4, 3).is_err());
     assert!(NumberField::square_roots(2, 8).is_err());
@@ -96,16 +113,27 @@ fn given_the_square_root_field_when_the_roots_are_squared_then_they_are_a_and_b(
     assert!(NumberField::square_roots(3, 3).is_err());
 }
 
+fn small(i: usize) -> i64 {
+    i64::try_from(i).unwrap()
+}
+
 fn octonions(f: &Arc<NumberField>, gens: &[Algebraic]) -> (Vec<Algebraic>, Vec<Algebraic>) {
     // a_i = i + 1 + g_(i mod n) ; b_i = (3 - i) g_((i+1) mod n) - 1
     let n = gens.len();
-    let a = (0..8)
-        .map(|i| Algebraic::from_i64(i + 1).try_add(&gens[(i as usize) % n]).unwrap())
-        .collect();
-    let b = (0..8)
+    let a = (0..8_usize)
         .map(|i| {
-            let k = Algebraic::from_i64(3 - i);
-            k.try_mul(&gens[(i as usize + 1) % n]).unwrap().try_sub(&Algebraic::from_i64(1)).unwrap()
+            Algebraic::from_i64(small(i) + 1)
+                .try_add(&gens[i % n])
+                .unwrap()
+        })
+        .collect();
+    let b = (0..8_usize)
+        .map(|i| {
+            let k = Algebraic::from_i64(3 - small(i));
+            k.try_mul(&gens[(i + 1) % n])
+                .unwrap()
+                .try_sub(&Algebraic::from_i64(1))
+                .unwrap()
         })
         .collect();
     let _ = f;
@@ -118,12 +146,19 @@ fn check_norm_product(f: &Arc<NumberField>, gens: &[Algebraic]) {
     let mut ab = vec![Algebraic::exact_zero(); 8];
     mul_exact(&sig, &a, &b, &mut ab).unwrap();
     let lhs = norm_exact(&sig, &ab).unwrap();
-    let rhs = norm_exact(&sig, &a).unwrap().try_mul(&norm_exact(&sig, &b).unwrap()).unwrap();
+    let rhs = norm_exact(&sig, &a)
+        .unwrap()
+        .try_mul(&norm_exact(&sig, &b).unwrap())
+        .unwrap();
     assert_eq!(lhs, rhs);
     assert_eq!(lhs.sign(), 1);
     // the associator through `evaluate` equals the direct one
-    let c: Vec<Algebraic> = (0..8_i64)
-        .map(|i| Algebraic::from_i64((i * i) % 5 + 1).try_add(&gens[(i as usize) % gens.len()]).unwrap())
+    let c: Vec<Algebraic> = (0..8_usize)
+        .map(|i| {
+            Algebraic::from_i64(small(i * i % 5) + 1)
+                .try_add(&gens[i % gens.len()])
+                .unwrap()
+        })
         .collect();
     let mut direct = vec![Algebraic::exact_zero(); 8];
     associator_exact(&sig, &a, &b, &c, &mut direct).unwrap();
@@ -144,7 +179,10 @@ fn check_norm_product(f: &Arc<NumberField>, gens: &[Algebraic]) {
     let mut out = vec![Algebraic::exact_zero(); 8];
     evaluate(&sig, &steps, &[&a, &b, &c], &mut stack, &mut out).unwrap();
     assert_eq!(out, direct);
-    assert!(direct.iter().any(|x| x.sign() != 0), "octonions do not associate");
+    assert!(
+        direct.iter().any(|x| x.sign() != 0),
+        "octonions do not associate"
+    );
 }
 
 #[test]
@@ -173,7 +211,11 @@ fn given_values_of_one_field_when_they_differ_by_less_than_1e_40_then_sign_is_ex
     let f = field(&[-2, 0, 1], 1, 2);
     let t = NumberField::generator(&f).unwrap();
     // 1414213562373095048801688724209698078569 / 10^39 is below sqrt 2 by about 1e-40 or less
-    let c = BigRatio::from_decimal("1414213562373095048801688724209698078569", &format!("1{}", "0".repeat(39))).unwrap();
+    let c = BigRatio::from_decimal(
+        "1414213562373095048801688724209698078569",
+        &format!("1{}", "0".repeat(39)),
+    )
+    .unwrap();
     let below = Algebraic::from_ratio(&c);
     let d = t.try_sub(&below).unwrap();
     assert_eq!(d.sign(), 1);
@@ -188,23 +230,32 @@ fn given_invalid_fields_when_built_then_an_error_is_returned() {
     let p = |v: &[i64]| v.iter().map(|&c| r(c)).collect::<Vec<_>>();
     // degree 9
     let mut deg9 = vec![r(-2)];
-    deg9.extend(std::iter::repeat_n(r(0), 8));
+    deg9.extend(core::iter::repeat_n(r(0), 8));
     deg9.push(r(1));
-    assert!(matches!(NumberField::new(&deg9, r(1), r(2)), Err(Error::InvalidInput { name: "poly", .. })));
+    assert!(matches!(
+        NumberField::new(&deg9, r(1), r(2)),
+        Err(Error::InvalidInput { name: "poly", .. })
+    ));
     // degree 8 is allowed: x^8 - 2
     let mut deg8 = vec![r(-2)];
-    deg8.extend(std::iter::repeat_n(r(0), 7));
+    deg8.extend(core::iter::repeat_n(r(0), 7));
     deg8.push(r(1));
     assert!(NumberField::new(&deg8, r(1), r(2)).is_ok());
     // a degree 0 polynomial and a polynomial that is not monic
     assert!(NumberField::new(&p(&[1]), r(0), r(1)).is_err());
     assert!(NumberField::new(&p(&[-2, 0, 2]), r(1), r(2)).is_err());
     // two roots in the interval: x^2 - 2 on (-2, 2)
-    assert!(matches!(NumberField::new(&p(&[-2, 0, 1]), r(-2), r(2)), Err(Error::InvalidInput { name: "low", .. })));
+    assert!(matches!(
+        NumberField::new(&p(&[-2, 0, 1]), r(-2), r(2)),
+        Err(Error::InvalidInput { name: "low", .. })
+    ));
     // no root in the interval
     assert!(NumberField::new(&p(&[-2, 0, 1]), r(2), r(3)).is_err());
     // repeated root: (x - 1)^2 (x + 3)
-    assert!(matches!(NumberField::new(&p(&[3, -5, 1, 1]), r(0), r(2)), Err(Error::InvalidInput { name: "poly", .. })));
+    assert!(matches!(
+        NumberField::new(&p(&[3, -5, 1, 1]), r(0), r(2)),
+        Err(Error::InvalidInput { name: "poly", .. })
+    ));
     // empty interval and a root at an end
     assert!(NumberField::new(&p(&[-2, 0, 1]), r(2), r(1)).is_err());
     assert!(NumberField::new(&p(&[-1, 0, 1]), r(1), r(2)).is_err());
@@ -215,7 +266,10 @@ fn given_invalid_fields_when_built_then_an_error_is_returned() {
 fn given_values_of_two_fields_when_combined_then_an_error_and_never_a_panic() {
     let a = NumberField::generator(&field(&[-2, 0, 1], 1, 2)).unwrap();
     let b = NumberField::generator(&field(&[-3, 0, 1], 1, 2)).unwrap();
-    assert!(matches!(a.try_add(&b), Err(Error::InvalidInput { name: "field", .. })));
+    assert!(matches!(
+        a.try_add(&b),
+        Err(Error::InvalidInput { name: "field", .. })
+    ));
     assert!(a.try_mul(&b).is_err());
     assert!(a.try_div(&b).is_err());
     assert!(a.compare(&b).is_err());

@@ -7,9 +7,9 @@
 //! sequence and interval halving (read: none; locator: missing).
 
 use super::ratio::BigRatio;
+use crate::Error;
 use crate::error::{invalid, no_value};
 use crate::exact_scalar::ExactScalar;
-use crate::Error;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec;
@@ -111,7 +111,10 @@ fn pdivrem(a: &[BigRatio], b: &[BigRatio]) -> Option<(Poly, Poly)> {
 
 fn monic(p: &[BigRatio]) -> Poly {
     match p.last() {
-        Some(l) => p.iter().map(|c| c.quotient(l).unwrap_or_default()).collect(),
+        Some(l) => p
+            .iter()
+            .map(|c| c.quotient(l).unwrap_or_default())
+            .collect(),
         None => Vec::new(),
     }
 }
@@ -385,7 +388,13 @@ impl NumberField {
         let (fa, fb) = (BigRatio::from_i64(a), BigRatio::from_i64(b));
         let sum = &fa + &fb;
         let diff = &fa - &fb;
-        let poly = vec![&diff * &diff, zero(), &BigRatio::from_i64(-2) * &sum, zero(), one()];
+        let poly = vec![
+            &diff * &diff,
+            zero(),
+            &BigRatio::from_i64(-2) * &sum,
+            zero(),
+            one(),
+        ];
         let m = isqrt(i128::from(a.max(b)));
         let low = BigRatio::from_decimal(&(m + 1).to_string(), "1")?;
         let high = BigRatio::from_decimal(&(ra + rb + 2).to_string(), "1")?;
@@ -432,7 +441,10 @@ fn join(a: &Algebraic, b: &Algebraic) -> Result<Option<Arc<NumberField>>, Error>
             if Arc::ptr_eq(x, y) || x == y {
                 Ok(Some(Arc::clone(x)))
             } else {
-                Err(invalid("field", "the values belong to different number fields"))
+                Err(invalid(
+                    "field",
+                    "the values belong to different number fields",
+                ))
             }
         }
         (Some(x), None) | (None, Some(x)) => Ok(Some(Arc::clone(x))),
