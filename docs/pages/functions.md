@@ -880,7 +880,10 @@ use ricemath_algebras::{Ratio, Scalar, Surd};
 let x = Surd::<2>::new(Ratio::ONE, Ratio::ONE)?;
 assert_eq!(x.sign()?, 1);
 assert_eq!(x.checked_mul(x.inverse()?), Some(Surd::<2>::ONE));
-assert_eq!(Surd::<2>::default().coefficients(), (Ratio::ZERO, Ratio::ZERO));
+assert_eq!(
+    Surd::<2>::default().coefficients(),
+    (Ratio::ZERO, Ratio::ZERO)
+);
 ```
 
 ### Exact
@@ -950,7 +953,10 @@ assert_eq!(BigRatio::from_f64(0.75)?.to_string(), "3/4");
 let third = BigRatio::from_i64(1).quotient(&BigRatio::from_i64(3))?;
 assert_eq!(third.to_string(), "1/3");
 let five_sevenths = Ratio::new(5, 7)?;
-assert_eq!(BigRatio::from_ratio(five_sevenths).to_ratio(), Ok(five_sevenths));
+assert_eq!(
+    BigRatio::from_ratio(five_sevenths).to_ratio(),
+    Ok(five_sevenths)
+);
 ```
 
 ## Exact products and quotients
@@ -979,7 +985,10 @@ These functions multiply and divide elements whose parts are exact numbers. The 
 **Example:**
 
 ```rust
-use ricemath_algebras::{Ratio, Signature, exact_scalar::{ExactScalar, mul_exact}};
+use ricemath_algebras::{
+    Ratio, Signature,
+    exact_scalar::{ExactScalar, mul_exact},
+};
 let h = Ratio::new(1, 2)?;
 let mut out = [Ratio::exact_zero(), Ratio::exact_zero()];
 mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
@@ -1119,7 +1128,12 @@ assert_eq!(out[0], Ratio::new(3, 2)?);
 ```rust
 use ricemath_algebras::{Ratio, Scalar, Signature, division::div_right_exact};
 let mut out = [Ratio::ZERO];
-div_right_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
+div_right_exact(
+    &Signature::REAL,
+    &[Ratio::new(3, 1)?],
+    &[Ratio::new(2, 1)?],
+    &mut out,
+)?;
 assert_eq!(out[0], Ratio::new(3, 2)?);
 ```
 
@@ -1147,7 +1161,12 @@ assert_eq!(out[0], Ratio::new(3, 2)?);
 ```rust
 use ricemath_algebras::{Ratio, Scalar, Signature, division::div_left_exact};
 let mut out = [Ratio::ZERO];
-div_left_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
+div_left_exact(
+    &Signature::REAL,
+    &[Ratio::new(3, 1)?],
+    &[Ratio::new(2, 1)?],
+    &mut out,
+)?;
 assert_eq!(out[0], Ratio::new(3, 2)?);
 ```
 
@@ -1214,7 +1233,10 @@ assert!(Interval::new(2.0f64, 1.0).is_err());
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, interval::{Interval, mul_interval}};
+use ricemath_algebras::{
+    Signature,
+    interval::{Interval, mul_interval},
+};
 let a = [Interval::point(2.0f64)];
 let b = [Interval::point(3.0f64)];
 let mut out = [Interval::point(0.0f64)];
@@ -1244,7 +1266,10 @@ assert!(out[0].contains(6.0));
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, interval::{Interval, conj_interval}};
+use ricemath_algebras::{
+    Signature,
+    interval::{Interval, conj_interval},
+};
 let a = [Interval::point(2.0f64)];
 let mut out = [Interval::point(0.0f64)];
 conj_interval(&Signature::REAL, &a, &mut out)?;
@@ -1272,7 +1297,10 @@ assert!(out[0].contains(2.0));
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, interval::{Interval, norm_interval}};
+use ricemath_algebras::{
+    Signature,
+    interval::{Interval, norm_interval},
+};
 let a = [Interval::point(3.0f64)];
 let n = norm_interval(&Signature::REAL, &a)?;
 assert!(n.contains(9.0));
@@ -1300,7 +1328,10 @@ assert!(n.contains(9.0));
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, interval::{Interval, inverse_interval}};
+use ricemath_algebras::{
+    Signature,
+    interval::{Interval, inverse_interval},
+};
 let a = [Interval::point(4.0f64)];
 let mut out = [Interval::point(0.0f64)];
 inverse_interval(&Signature::REAL, &a, &mut out)?;
@@ -1331,7 +1362,10 @@ assert!(inverse_interval(&Signature::REAL, &z, &mut out).is_err());
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, interval::{Interval, associator_interval}};
+use ricemath_algebras::{
+    Signature,
+    interval::{Interval, associator_interval},
+};
 let x = [Interval::point(2.0f64)];
 let mut out = [Interval::point(1.0f64)];
 associator_interval(&Signature::REAL, &x, &x, &x, &mut out)?;
@@ -1362,8 +1396,11 @@ assert!(out[0].contains(0.0));
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, expression::{Step, check_expression}};
 use ricemath_algebras::interval::{Interval, evaluate_interval};
+use ricemath_algebras::{
+    Signature,
+    expression::{Step, check_expression},
+};
 let steps = [Step::Input(0), Step::Input(1), Step::Mul];
 let depth = check_expression(&steps, 2).unwrap();
 let a = [Interval::point(2.0f64)];
@@ -1397,7 +1434,10 @@ assert!(out[0].contains(6.0));
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, interval::{Interval, product_all_orders_interval}};
+use ricemath_algebras::{
+    Signature,
+    interval::{Interval, product_all_orders_interval},
+};
 let f = [Interval::point(2.0f64)];
 let mut work = vec![Interval::point(0.0f64); 9];
 let mut out = [Interval::point(0.0f64)];
@@ -1426,7 +1466,10 @@ assert!(out[0].contains(8.0));
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, interval::{Interval, Zeroness, is_zero}};
+use ricemath_algebras::{
+    Signature,
+    interval::{Interval, Zeroness, is_zero},
+};
 let z = [Interval::point(0.0f64)];
 assert_eq!(is_zero(&Signature::REAL, &z)?, Zeroness::Zero);
 let p = [Interval::new(1.0f64, 2.0)?];
@@ -1524,11 +1567,20 @@ assert!(check_expression(&steps, 1).is_err());
 **Example:**
 
 ```rust
-use ricemath_algebras::{Signature, expression::{Step, evaluate}};
+use ricemath_algebras::{
+    Signature,
+    expression::{Step, evaluate},
+};
 let steps = [Step::Input(0), Step::Input(1), Step::Mul];
 let mut stack = [0i64; 2];
 let mut out = [0i64; 1];
-evaluate(&Signature::REAL, &steps, &[&[2i64], &[3i64]], &mut stack, &mut out)?;
+evaluate(
+    &Signature::REAL,
+    &steps,
+    &[&[2i64], &[3i64]],
+    &mut stack,
+    &mut out,
+)?;
 assert_eq!(out, [6]);
 ```
 
@@ -1556,7 +1608,16 @@ assert_eq!(out, [6]);
 use ricemath_algebras::expression::{Step, left_bracketing};
 let mut steps = [Step::Mul; 5];
 assert_eq!(left_bracketing(3, &mut steps), Ok(5));
-assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
+assert_eq!(
+    steps,
+    [
+        Step::Input(0),
+        Step::Input(1),
+        Step::Mul,
+        Step::Input(2),
+        Step::Mul
+    ]
+);
 ```
 
 ### right_bracketing
@@ -1583,7 +1644,16 @@ assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), St
 use ricemath_algebras::expression::{Step, right_bracketing};
 let mut steps = [Step::Mul; 5];
 assert_eq!(right_bracketing(3, &mut steps), Ok(5));
-assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Input(2), Step::Mul, Step::Mul]);
+assert_eq!(
+    steps,
+    [
+        Step::Input(0),
+        Step::Input(1),
+        Step::Input(2),
+        Step::Mul,
+        Step::Mul
+    ]
+);
 ```
 
 ### balanced_bracketing
@@ -1658,7 +1728,7 @@ assert_eq!(bracketing_count(0), None);
 **Example:**
 
 ```rust
-use ricemath_algebras::expression::{Step, right_bracketing, next_bracketing};
+use ricemath_algebras::expression::{Step, next_bracketing, right_bracketing};
 let mut steps = [Step::Mul; 5];
 right_bracketing(3, &mut steps).unwrap();
 assert_eq!(next_bracketing(&mut steps), Ok(true));
@@ -1717,7 +1787,16 @@ assert_eq!(text, "x0*x1");
 use ricemath_algebras::expression::{Step, parse_expression};
 let mut steps = [Step::Mul; 5];
 assert_eq!(parse_expression("(x0*x1)*x2", &mut steps), Ok(5));
-assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
+assert_eq!(
+    steps,
+    [
+        Step::Input(0),
+        Step::Input(1),
+        Step::Mul,
+        Step::Input(2),
+        Step::Mul
+    ]
+);
 ```
 
 ## Standard uncertainty of a result
@@ -1887,7 +1966,7 @@ let mut out = [0.0_f64];
 let mut cov = [0.0_f64];
 inverse_u(&sig, &[2.0], &ua, &mut out, &mut cov)?;
 assert!((out[0] - 0.5).abs() < 1e-12);
-assert!((cov[0] - 0.015625).abs() < 1e-12);
+assert!((cov[0] - 1.0 / 64.0).abs() < 1e-12);
 ```
 
 ### div_right_u
@@ -1923,7 +2002,7 @@ let mut out = [0.0_f64];
 let mut cov = [0.0_f64];
 div_right_u(&sig, &[6.0], &ua, &[2.0], &ub, &mut out, &mut cov)?;
 assert!((out[0] - 3.0).abs() < 1e-12);
-assert!((cov[0] - 0.203125).abs() < 1e-12);
+assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 ```
 
 ### div_left_u
@@ -1959,7 +2038,7 @@ let mut out = [0.0_f64];
 let mut cov = [0.0_f64];
 div_left_u(&sig, &[6.0], &ua, &[2.0], &ub, &mut out, &mut cov)?;
 assert!((out[0] - 3.0).abs() < 1e-12);
-assert!((cov[0] - 0.203125).abs() < 1e-12);
+assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 ```
 
 ### exp_u
@@ -2091,7 +2170,16 @@ let mut work = vec![0.0_f64; evaluate_u_work_len(&sig, &steps, 1)?];
 let (mut stack, mut out, mut cov) = ([0.0_f64; 8], [0.0_f64], [0.0_f64]);
 let x = [2.0_f64];
 let u = [Uncertainty::StdDev(&[0.5])];
-evaluate_u(&sig, &steps, &[&x], &u, &mut stack, &mut work, &mut out, &mut cov)?;
+evaluate_u(
+    &sig,
+    &steps,
+    &[&x],
+    &u,
+    &mut stack,
+    &mut work,
+    &mut out,
+    &mut cov,
+)?;
 assert!((out[0] - 4.0).abs() < 1e-12);
 assert!((cov[0] - 4.0).abs() < 1e-12);
 ```
