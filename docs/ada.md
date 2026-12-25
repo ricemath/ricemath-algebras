@@ -222,6 +222,10 @@ The packages `Ricemath_Algebras.Integral`, `Ricemath_Algebras.Zero_Divisors` and
 **In plain words:** Tells you whether four doubled coordinates give a Hurwitz quaternion (all even or all odd). **Call:** `Is_Hurwitz (X : Hurwitz) return Boolean`. **Units:** Doubled coordinates (half of the unit). **Limits:** Four values. **Errors:** None. **Example:** `Is_Hurwitz ([1, 1, 1, 1])`
 ### Is_Integral_Octonion
 **In plain words:** Tells you whether eight doubled coordinates give an integral octonion of one of the seven orders. **Call:** `Is_Integral_Octonion (Order : Integer; X : Octonion; Result : out Boolean; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Order 1 .. 7. **Errors:** Invalid_Input for an order outside 1 .. 7. **Example:** `Is_Integral_Octonion (1, [2, 0, 0, 0, 0, 0, 0, 0], B, E)`
+### Valid
+**In plain words:** Tells whether a scalar of the symmetry instances is a usable number. **Call:** `Valid (A : Long_Float) return Boolean` in the float instance, `Valid (A : Int) return Boolean` in the integer instance. **Units:** None. **Limits:** None. **Errors:** None; it returns False for a NaN or an infinity, and for an Int that is not valid. **Example:** `Valid (1.0)` is True.
+### From_Natural
+**In plain words:** Turns a natural number into a scalar of the symmetry instances. **Call:** `From_Natural (K : Natural) return Long_Float` in the float instance, `From_Natural (K : Natural) return Int` in the integer instance. **Units:** None. **Limits:** K must fit the scalar type. **Errors:** None. **Example:** `From_Natural (3)` is 3.0.
 ### Hurwitz_Mul
 **In plain words:** Multiplies two Hurwitz quaternions. **Call:** `Hurwitz_Mul (A, B : Hurwitz; Result : out Hurwitz; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Both must be Hurwitz. **Errors:** Invalid_Input for a non-Hurwitz argument; No_Value on overflow. **Example:** `Hurwitz_Mul ([2, 0, 0, 0], [0, 2, 0, 0], R, E)`
 ### Hurwitz_Norm
