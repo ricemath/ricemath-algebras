@@ -208,7 +208,7 @@ package body Rotation_Tests is
       package R is new Ricemath_Algebras.Rotation (Long_Float);
       Zero : constant R.Quad := [others => 0.0];
       Skew : constant R.Mat9 := [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
-      Inf  : constant Long_Float := Long_Float'Last * 2.0;
+      Inf  : constant Long_Float := Fixture.Parse_Float ("inf");
    begin
       Assert
         (R.Rotation_From_Matrix (Skew).Err.Kind
