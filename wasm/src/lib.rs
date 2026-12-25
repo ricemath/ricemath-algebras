@@ -5,7 +5,9 @@ use ricemath_algebras::{
     Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion,
 };
 use ricemath_algebras_capi as capi;
+mod bracket;
 mod octonion;
+pub use bracket::NAMES as BRACKET_NAMES;
 pub use octonion::NAMES as OCTONION_NAMES;
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
@@ -82,6 +84,21 @@ pub fn call_octonion(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         return Err(Fault::BadCall("unknown function"));
     }
     *out = octonion::dispatch(function, &mut Cursor(args))?;
+    Ok(())
+}
+/// Dispatches one numbered call of the bracketed products and guaranteed bounds (`bracket::NAMES`).
+///
+/// # Errors
+/// As [`call`].
+pub fn call_bracket(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("argument list too long"));
+    }
+    if usize::try_from(function).map_or(true, |n| n >= bracket::NAMES.len()) {
+        return Err(Fault::BadCall("unknown function"));
+    }
+    *out = bracket::dispatch(function, &mut Cursor(args))?;
     Ok(())
 }
 #[rustfmt::skip]
@@ -432,6 +449,10 @@ impl State {
         let result = call_octonion(function, &self.args, &mut self.out);
         self.settle(result)
     }
+    fn run_bracket(&mut self, function: u32) -> i32 {
+        let result = call_bracket(function, &self.args, &mut self.out);
+        self.settle(result)
+    }
     fn settle(&mut self, result: Result<(), Fault>) -> i32 {
         self.detail = match result {
             Ok(()) => zero_detail(),
@@ -478,6 +499,19 @@ pub extern "C" fn rm_algebras_wasm_octonion_name(function: u32) -> u32 {
         .and_then(|n| octonion::NAMES.get(n))
         .map_or(0, |s| address(s.as_ptr()))
 }
+/// Runs the prepared call of the bracket and interval group; returns zero, a C error code, or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_bracket_call(function: u32) -> i32 {
+    STATE.with(|s| s.borrow_mut().run_bracket(function))
+}
+/// Address of the NUL-terminated C export name of a call of that group, or zero for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_bracket_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|n| bracket::NAMES.get(n))
+        .map_or(0, |s| address(s.as_ptr()))
+}
 macro_rules! access {
     ($name:ident,$doc:literal,$body:expr) => {
         #[doc = $doc]
@@ -505,6 +539,8 @@ pub extern "C" fn rm_algebras_wasm_function_name(function: u32) -> u32 { usize::
 pub extern "C" fn rm_algebras_wasm_status_name(status: i32) -> u32 { if status == RM_ALGEBRAS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_algebras_error_kind_name(status)) } }
 #[rustfmt::skip]
 access!(rm_algebras_wasm_octonion_count,"Number of calls of the integral, zero-divisor and symmetry group.",|_: &State| 47);
+#[rustfmt::skip]
+access!(rm_algebras_wasm_bracket_count,"Number of calls of the bracket and interval group.",|_: &State| 10);
 #[rustfmt::skip]
 access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.",|_: &State| address(capi::rm_algebras_version()));
 #[cfg(test)]
