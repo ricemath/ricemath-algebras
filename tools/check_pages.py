@@ -71,7 +71,32 @@ MODULES = [
     "src/interval.rs",
     "src/expression.rs",
     "src/uncertainty.rs",
+    "src/zero_divisors.rs",
+    "src/integral.rs",
+    "src/octonion_symmetry.rs",
+    "src/octonion_table.rs",
+    "src/fast.rs",
+    "src/rotation.rs",
 ]
+# Modules that are complete on the page only for the listed names (the rest is in the rustdoc).
+PART_MODULES = {
+    "src/matrix.rs": [
+        "two_term_zero_divisors",
+        "is_zero_divisor_pair",
+        "zero_divisor_quartic",
+        "left_determinant",
+        "is_zero_divisor",
+        "is_zero_divisor_float",
+        "annihilator",
+        "annihilator_float",
+        "zero_divisor_planes",
+    ],
+    "src/cd.rs": ["basis_sign"],
+    "src/division.rs": ["moufang_left", "moufang_right", "moufang_middle"],
+    "src/exp_log.rs": ["sin", "cos", "sinh", "cosh"],
+    "src/dual.rs": ["dual_asin", "dual_acos", "dual_asinh", "dual_acosh", "dual_atanh"],
+    "src/split_complex.rs": ["split_sqrt", "split_sin", "split_cos"],
+}
 PUB_FN = re.compile(r"^( *)pub (?:const )?fn (\w+)", re.MULTILINE)
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 NOT_IN = re.compile(r"^Not in this language:\s*(.+)$", re.MULTILINE)
@@ -86,7 +111,9 @@ def norm(name: str) -> str:
 def root_functions(lib: str) -> list[str]:
     """Return the function names that the crate root re-exports."""
     names: list[str] = []
-    for body in re.findall(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL):
+    for body in re.findall(
+        r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL
+    ):
         names.extend(i for i in re.findall(r"\w+", body) if i[0].islower())
     return names
 
@@ -120,14 +147,30 @@ def check_functions(text: str, names: list[str]) -> tuple[list[str], dict[str, s
     return errors, paras
 
 
-def check_module(text: str, source: str, label: str) -> list[str]:
-    """Check that each pub fn of a module has a section (function) or a table row (method)."""
+def check_module(
+    text: str, source: str, label: str, only: list[str] | None = None
+) -> list[str]:
+    """Check that each pub fn of a module has a section (function) or a table row (method).
+
+    With `only`, check just those names, and report a name that the module does not have.
+    """
     errors: list[str] = []
     heads = [norm(h) for h in re.findall(r"^### +`?(\w+)", text, re.MULTILINE)]
-    for indent, name in sorted(set(PUB_FN.findall(source))):
+    found = sorted(set(PUB_FN.findall(source)))
+    if only is not None:
+        have = {name for _, name in found}
+        errors += [
+            f"{label}: {name} is not a pub fn of the module"
+            for name in only
+            if name not in have
+        ]
+        found = [(i, n) for i, n in found if n in only]
+    for indent, name in found:
         if indent:
             if not re.search(rf"^\| `{name}\b", text, re.MULTILINE):
-                errors.append(f"functions.md: method {name} of {label} has no table row")
+                errors.append(
+                    f"functions.md: method {name} of {label} has no table row"
+                )
         elif heads.count(norm(name)) != 1:
             errors.append(f"functions.md: no single ### section for {name} of {label}")
     return errors
@@ -154,12 +197,15 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
         for n in re.findall(r"[\w]+", m.group(1))
     }
     secs = {
-        k[3:] if k.startswith("new") and k[3:] in paras else k: v for k, v in sections(text).items()
+        k[3:] if k.startswith("new") and k[3:] in paras else k: v
+        for k, v in sections(text).items()
     }
     for key, para in paras.items():
         if key in secs:
             if para not in text:
-                errors.append(f"{label}: In plain words of {key} differs from functions.md")
+                errors.append(
+                    f"{label}: In plain words of {key} differs from functions.md"
+                )
         elif key not in left_out:
             errors.append(
                 f"{label}: function {key} is not documented and has no Not in this language"
@@ -185,8 +231,16 @@ def run(root: pathlib.Path) -> list[str]:
             errors.append(f"{module} is missing")
         else:
             errors += check_module(ftext, mpath.read_text(), module)
+    for module, names in PART_MODULES.items():
+        mpath = root / module
+        if not mpath.exists():
+            errors.append(f"{module} is missing")
+        else:
+            errors += check_module(ftext, mpath.read_text(), module, names)
     files = [root / p for p in PAGES]
-    files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    files += sorted((root / "docs").glob("*.md")) + sorted(
+        (root / "docs/pages").glob("*.md")
+    )
     for path in files:
         if path.name != "functions.md" and path.exists():
             errors += check_page(str(path.relative_to(root)), path.read_text(), paras)
@@ -230,6 +284,14 @@ def self_test() -> int:
         failed.append("missing function name")
     if len(check_module(page, src + "    pub fn added(self) {}\n", "m.rs")) != 1:
         failed.append("missing method name")
+    if len(check_module(page, "pub const fn added() {}\n", "m.rs")) != 1:
+        failed.append("missing const fn name")
+    if check_module(page, src + "pub fn added() {}\n", "m.rs", ["run_it"]):
+        failed.append("only list ignored")
+    if len(check_module(page, src + "pub fn added() {}\n", "m.rs", ["added"])) != 1:
+        failed.append("only list misses a name")
+    if len(check_module(page, src, "m.rs", ["gone"])) != 1:
+        failed.append("only list accepts an unknown name")
     if failed:
         print("self-test failed:", ", ".join(failed))
         return 1

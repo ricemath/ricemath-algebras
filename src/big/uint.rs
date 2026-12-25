@@ -1,6 +1,6 @@
 //! Private natural number: little-endian `u32` limbs, no trailing zero limb.
 //!
-//! Row `ALGEBRAS-HYPER-BIG-FRACTIONS`. Schoolbook multiplication below `KARATSUBA_MIN` limbs,
+//! Schoolbook multiplication below `KARATSUBA_MIN` limbs,
 //! Karatsuba above it; division is binary long division (quotient bit by quotient bit), which
 //! costs `O(bits(q) * limbs)` and so keeps a whole Euclid run near `O(bits * limbs)`.
 //! Derived from the definitions only; read: none.

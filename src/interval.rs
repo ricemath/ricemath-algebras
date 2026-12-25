@@ -1,7 +1,7 @@
 //! Guaranteed interval bounds: `Interval`, the products and norms on intervals, a bound for one
 //! bracketing, a bound for every bracketing, and `is_zero`.
 //!
-//! Status: implemented. Row `ALGEBRAS-HYPER-GUARANTEED-BOUNDS`; tests in `tests/interval.rs`.
+//! The tests are in `tests/interval.rs`.
 //!
 //! Citations: none (`read: none`); every formula is derived here and tested exactly.
 //!

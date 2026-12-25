@@ -67,6 +67,13 @@ func addExtraPorts(ports map[string]any) {
 	ports["quaternion_mul"] = QuaternionMul[float64]
 	ports["octonion_mul"] = OctonionMul[float64]
 	ports["split_octonion_mul"] = SplitOctonionMul[float64]
+	ports["rotate"] = Rotate[float64]
+	ports["rotation_to_matrix"] = RotationToMatrix[float64]
+	ports["from_axis_angle"] = FromAxisAngle[float64]
+	ports["angle_between"] = AngleBetween[float64]
+	ports["slerp"] = Slerp[float64]
+	ports["mul_interval"], ports["norm_interval"] = IntervalMul, IntervalNorm
+	ports["compose_u"], ports["inverse_rotation_u"] = ComposeU[float64], InverseRotationU[float64]
 	ports["is_hurwitz"], ports["is_integral_octonion"], ports["hurwitz_mul"], ports["hurwitz_norm"] = IsHurwitz, IsIntegralOctonion, HurwitzMul, HurwitzNorm
 	ports["integral_octonion_mul"], ports["octonion_norm"], ports["hurwitz_count"], ports["octonion_count"] = IntegralOctonionMul, OctonionNorm, HurwitzCount, OctonionCount
 	ports["hurwitz_for_each"], ports["octonion_for_each"], ports["hurwitz_unit"], ports["octonion_unit"] = HurwitzForEach, OctonionForEach, HurwitzUnit, OctonionUnit
@@ -119,9 +126,7 @@ func pendingGoNames() map[string]string {
 		"next_bracketing":             "expression",
 		"write_expression":            "expression",
 		"parse_expression":            "expression",
-		"mul_interval":                "interval",
 		"conj_interval":               "interval",
-		"norm_interval":               "interval",
 		"inverse_interval":            "interval",
 		"associator_interval":         "interval",
 		"evaluate_interval":           "interval",
@@ -137,21 +142,14 @@ func pendingGoNames() map[string]string {
 		"ln_u":                        "uncertainty",
 		"evaluate_u_work_len":         "uncertainty",
 		"evaluate_u":                  "uncertainty",
-		"rotate":                      "rotation",
-		"rotation_to_matrix":          "rotation",
 		"rotation_from_matrix":        "rotation",
-		"from_axis_angle":             "rotation",
 		"to_axis_angle":               "rotation",
 		"from_rotation_vector":        "rotation",
 		"to_rotation_vector":          "rotation",
 		"from_euler":                  "rotation",
 		"to_euler":                    "rotation",
-		"angle_between":               "rotation",
-		"slerp":                       "rotation",
 		"mean_rotation":               "rotation",
 		"rotate_u":                    "rotation",
-		"compose_u":                   "rotation",
-		"inverse_rotation_u":          "rotation",
 	}
 }
 
