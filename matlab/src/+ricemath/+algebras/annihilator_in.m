@@ -1,0 +1,17 @@
+function [out, varargout] = annihilator_in(sig, side, v)
+    % ANNIHILATOR_IN Exact basis of the annihilator of v.
+    %   out = ricemath.algebras.annihilator_in(sig, side, v)
+    %
+    %   Inputs (real arrays, converted to double):
+    %     sig  gamma list, each -1, 0 or 1, at most 6 entries (dimension 2^length); unitless.
+    %     side  0 (left: v w = 0) or 1 (right: w v = 0); unitless.
+    %     v  2^length(sig) whole numbers; unit u.
+    %
+    %   Outputs:
+    %     matrix of 2^length(sig) rows, one basis vector per column, scaled to a common pivot; unit u^-1.
+    %
+    %   Errors: one output throws; [out, err] returns C error details or empty err.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+    [out, varargout{1:nargout - 1}] = ricemath_algebras_exact_call('annihilator_in', sig, side, v);
+end
