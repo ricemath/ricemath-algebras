@@ -76,8 +76,9 @@ func (e *exprParser) atom() {
 }
 
 func parseFloats(t *testing.T, s string) []float64 {
-	var r []float64
-	for _, f := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	r := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		v, e := strconv.ParseFloat(f, 64)
 		if e != nil {
 			t.Fatal(e)
@@ -162,6 +163,8 @@ func stepsText(s []Step) string {
 		case StepMul:
 			l, r := st[len(st)-2], st[len(st)-1]
 			st = append(st[:len(st)-2], "("+l+"*"+r+")")
+		case StepAdd, StepSub, StepNeg, StepConj, StepInv:
+			panic("unexpected step kind")
 		}
 	}
 	return st[0]

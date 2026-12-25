@@ -32,6 +32,8 @@ func (s Step) arity() int {
 		return 0
 	case StepNeg, StepConj, StepInv:
 		return 1
+	case StepMul, StepAdd, StepSub:
+		return 2
 	}
 	return 2
 }
@@ -44,7 +46,7 @@ func badStep(pos int, reason string) error {
 // inputCount is the number of inputs. A bad step, an input number at or above inputCount, or a final
 // stack that does not hold exactly one element gives InvalidInputError that names the position.
 func CheckExpression(steps []Step, inputCount int) (int, error) {
-	depth, max := 0, 0
+	depth, peak := 0, 0
 	for i, s := range steps {
 		if s.Kind == StepInput && (s.Input < 0 || s.Input >= inputCount) {
 			return 0, badStep(i, "input number out of range")
@@ -53,14 +55,14 @@ func CheckExpression(steps []Step, inputCount int) (int, error) {
 			return 0, badStep(i, "too few elements on the stack")
 		}
 		depth = depth - s.arity() + 1
-		if depth > max {
-			max = depth
+		if depth > peak {
+			peak = depth
 		}
 	}
 	if depth != 1 {
 		return 0, badStep(len(steps), "the expression must leave exactly one element")
 	}
-	return max, nil
+	return peak, nil
 }
 
 func bracketLen(n int) (int, error) {
@@ -199,6 +201,8 @@ func NextBracketing(word []Step) (bool, error) {
 				return false, badStep(p, "not a bracketing")
 			}
 			height--
+		case StepAdd, StepSub, StepNeg, StepConj, StepInv:
+			return false, badStep(p, "not a bracketing: only Input and Mul steps")
 		default:
 			return false, badStep(p, "not a bracketing: only Input and Mul steps")
 		}

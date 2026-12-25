@@ -316,10 +316,11 @@ func IntervalEvaluate(sig *Signature, steps []Step, inputs [][]Interval) ([]Inte
 				}
 			}
 			st = append(st[:len(st)-2], t)
-		default:
+		case StepNeg, StepConj, StepInv:
 			a := st[len(st)-1]
 			var t []Interval
 			switch s.Kind {
+			case StepInput, StepMul, StepAdd, StepSub:
 			case StepNeg:
 				t = make([]Interval, len(a))
 				for i, v := range a {
@@ -327,7 +328,7 @@ func IntervalEvaluate(sig *Signature, steps []Step, inputs [][]Interval) ([]Inte
 				}
 			case StepConj:
 				t = ivConjCore(a)
-			default:
+			case StepInv:
 				var e error
 				if t, e = ivInvCore(d, sig, a); e != nil {
 					return nil, e
@@ -357,9 +358,9 @@ func IntervalProductAllOrders(sig *Signature, factors [][]Interval) ([]Interval,
 	}
 	d := &ivEval{}
 	tab := make([][][]Interval, n)
-	for i := range tab {
+	for i, f := range factors {
 		tab[i] = make([][]Interval, n)
-		tab[i][i] = factors[i]
+		tab[i][i] = f
 	}
 	for length := 2; length <= n; length++ {
 		for i := 0; i+length <= n; i++ {
