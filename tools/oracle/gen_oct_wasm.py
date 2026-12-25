@@ -12,11 +12,11 @@ import pathlib
 import platform
 import sys
 from collections.abc import Callable
+from importlib import import_module
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-
-from gen_annihilator_angles import Lcg  # noqa: E402
+Lcg = import_module("gen_annihilator_angles").Lcg
 
 G5 = [-1] * 5
 
