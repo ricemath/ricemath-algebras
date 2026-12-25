@@ -2,6 +2,7 @@
 """ctypes ABI declarations; no C pointer escapes a public call."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -52,15 +53,27 @@ split_quaternion_kind DBE i\
 )
 
 
+def module_file() -> Path | None:
+    """Return the file of the compiled pyo3 module, found without an import, else None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ct.CDLL:
-    """Load the override, else the library of an installed wheel, else the repository build."""
+    """Load the override, else a wheel library, else the repository build, else the module file."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     name = ("" if sys.platform == "win32" else "lib") + "ricemath_algebras_capi" + suffix
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / name
     default = here.parents[1] / "target/release" / name
+    # The module file holds the exports of the C library (python/pyo3/src/keep.rs): a source package
+    # builds no separate C library.
+    compiled = module_file()
     override = os.environ.get("RICEMATH_ALGEBRAS_LIB")
-    path = bundled if bundled.is_file() else default
+    path = next((c for c in (bundled, default, compiled) if c is not None and c.is_file()), default)
     if override:
         path = Path(override).resolve()
     try:
@@ -68,7 +81,7 @@ def load() -> ct.CDLL:
     except OSError as error:
         message = (
             f"RICEMATH_ALGEBRAS_LIB={override!r}; wheel library: {bundled}; "
-            f"repository library: {default}: {error}"
+            f"repository library: {default}; pyo3 module file: {compiled}: {error}"
         )
         raise LibraryNotFoundError(message) from error
     for name, arguments, result in PROTOTYPES:
