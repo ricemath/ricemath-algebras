@@ -145,7 +145,7 @@ def _each(function: str, width: int, *args: object) -> tuple[tuple[int, ...], ..
         found.append(tuple(element[i] for i in range(width)))
 
     callback = _CALLBACK(collect)
-    _call(function, *args, callback, None)
+    _call(function, *args, callback, 1)
     return tuple(found)
 
 
@@ -296,13 +296,17 @@ def two_term_zero_divisor_planes(levels: int) -> tuple[tuple[int, int], ...]:
 def annihilator_angles(v: Sequence[float], u: Sequence[float]) -> tuple[float, ...]:
     """The 4 annihilator angles (radians) of two zero divisors of dimension 16."""
     a, b = (ct.c_double * len(v))(*v), (ct.c_double * len(u))(*u)
-    return _float_out("annihilator_angles", 4, a, len(v), b, len(u), 4)
+    out = (ct.c_double * 4)()
+    _call("annihilator_angles", a, len(v), b, len(u), out, 4)
+    return tuple(out)
 
 
 def zero_divisor_from_octonions(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:
     """The zero divisor (16 floats) of the orthonormal imaginary octonions a and b (7 each)."""
     x, y = (ct.c_double * len(a))(*a), (ct.c_double * len(b))(*b)
-    return _float_out("zero_divisor_from_octonions", 16, x, len(a), y, len(b), 16)
+    out = (ct.c_double * 16)()
+    _call("zero_divisor_from_octonions", x, len(a), y, len(b), out, 16)
+    return tuple(out)
 
 
 def derivation_matrix(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:
