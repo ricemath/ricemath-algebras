@@ -2624,7 +2624,7 @@ Two examples use the functions for integral octonions and zero divisors. Integra
 
 **The zero divisors of dimension 32.** The element `e1 + e10` of the algebra of five doublings is a zero divisor. `IS_ZERO_DIVISOR_IN` tests it, `ANNIHILATOR_IN` gives the vectors that it kills (the first cell is their count), and `TWO_TERM_ZERO_DIVISOR_COUNT` counts the two-term zero divisors of the algebra.
 
-```ts
+```typescript
 import { readFile } from "node:fs/promises";
 import { load } from "../../wasm/js/algebras.js";
 import { setEngine } from "../src/engine.ts";

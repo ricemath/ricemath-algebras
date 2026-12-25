@@ -137,7 +137,7 @@ await test("Given the worked examples, when the script runs, then the page holds
   assert.ok(start >= 0, "Missing worked examples marker");
   const part = document.slice(start);
   const source = readFileSync(new URL("excel/examples/new_functions.ts", root), "utf8");
-  const code = /```ts\n([\s\S]*?)```/.exec(part);
+  const code = /```typescript\n([\s\S]*?)```/.exec(part);
   assert.equal(code?.[1], source);
   const result = spawnSync(
     process.execPath,
