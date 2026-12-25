@@ -108,26 +108,21 @@ def main() -> None:
                 )
             if lv <= 6:
                 cj = join(conj(x))
-                rows.append("\t".join(["conj_large", lv_s, name, g_s, join(x), "-", cj]))
                 nrm = sum(w * v * v for w, v in zip(weights(gam), x, strict=True))
-                rows.append("\t".join(["norm_large", lv_s, name, g_s, join(x), "-", str(nrm)]))
-            fast_count = 1 + 3 * ((1 << lv) - 1) + calls(gam, 1)
-            rows.append(
-                "\t".join(
-                    ["large_fast_multiplication_count", lv_s, name, g_s, "-", "-", str(fast_count)]
+                rows.extend(
+                    (
+                        "\t".join(["conj_large", lv_s, name, g_s, join(x), "-", cj]),
+                        "\t".join(["norm_large", lv_s, name, g_s, join(x), "-", str(nrm)]),
+                    )
                 )
-            )
-            rows.append(
-                "\t".join(
-                    [
-                        "large_multiplication_count",
-                        lv_s,
-                        name,
-                        g_s,
-                        "-",
-                        "-",
-                        str(fast_count if lv > 2 else 4**lv),
-                    ]
+            fast_count = 1 + 3 * ((1 << lv) - 1) + calls(gam, 1)
+            fast_cnt = str(fast_count)
+            full_cnt = str(fast_count if lv > 2 else 4**lv)
+            rows.extend(
+                f"{fn}\t{lv_s}\t{name}\t{g_s}\t-\t-\t{cnt}"
+                for fn, cnt in (
+                    ("large_fast_multiplication_count", fast_cnt),
+                    ("large_multiplication_count", full_cnt),
                 )
             )
     for lv in range(1, 13):
