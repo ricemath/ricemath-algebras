@@ -11,7 +11,7 @@ import sys
 from collections.abc import Sequence
 from fractions import Fraction
 
-from ._errors import check
+from ._errors import InvalidInputError, check
 from ._native import LIB, ErrorDetail
 
 _BYTES = 16
@@ -222,9 +222,16 @@ def _ints(values: Sequence[int]) -> ct.Array:
     return (ct.c_int64 * len(values))(*values)
 
 
+def _length(field: str, values: Sequence[object], size: int) -> None:
+    if len(values) != size:
+        detail = ErrorDetail(code=1, expected=size, found=len(values), field=field.encode())
+        raise InvalidInputError(1, detail)
+
+
 def _nearest_exact(function: str, order: tuple[int, ...], p: Sequence[Fraction | int]) -> list[int]:
     """Call a nearest_exact function: numerators and denominators go as two int64 arrays."""
     fractions = [Fraction(v) for v in p]
+    _length("p", fractions, 4 if function.startswith("hurwitz") else 8)
     num = _ints([f.numerator for f in fractions])
     den = _ints([f.denominator for f in fractions])
     out = _ints([0] * len(fractions))
@@ -236,7 +243,10 @@ def _div_rem(
     function: str, order: tuple[int, ...], a: Sequence[int], b: Sequence[int]
 ) -> tuple[list[int], list[int]]:
     """Call a div_rem function on doubled integer coordinates; return (quotient, remainder)."""
-    quotient, remainder = _ints([0] * len(a)), _ints([0] * len(a))
+    size = 4 if function.startswith("hurwitz") else 8
+    _length("a", a, size)
+    _length("b", b, size)
+    quotient, remainder = _ints([0] * size), _ints([0] * size)
     _run(function, *order, _ints(a), _ints(b), quotient, remainder)
     return list(quotient), list(remainder)
 
