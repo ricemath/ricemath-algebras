@@ -121,6 +121,7 @@ Python has no `_f32` forms.
 - Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
 - Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
 - Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul).
+- Integral octonions, zero divisors and octonion symmetries (named imports): [`is_hurwitz`](#is_hurwitz), [`is_integral_octonion`](#is_integral_octonion), [`hurwitz_mul`](#hurwitz_mul), [`hurwitz_norm`](#hurwitz_norm), [`integral_octonion_mul`](#integral_octonion_mul), [`octonion_norm`](#octonion_norm), [`hurwitz_count`](#hurwitz_count), [`octonion_count`](#octonion_count), [`hurwitz_for_each`](#hurwitz_for_each), [`octonion_for_each`](#octonion_for_each), [`hurwitz_unit`](#hurwitz_unit), [`octonion_unit`](#octonion_unit), [`hurwitz_nearest`](#hurwitz_nearest), [`hurwitz_nearest_exact`](#hurwitz_nearest_exact), [`octonion_nearest`](#octonion_nearest), [`octonion_nearest_exact`](#octonion_nearest_exact), [`hurwitz_div_rem_right`](#hurwitz_div_rem_right), [`hurwitz_div_rem_left`](#hurwitz_div_rem_left), [`octonion_div_rem_right`](#octonion_div_rem_right), [`octonion_div_rem_left`](#octonion_div_rem_left), [`zero_divisor_work_len`](#zero_divisor_work_len), [`is_zero_divisor_in`](#is_zero_divisor_in), [`is_zero_divisor_float_in`](#is_zero_divisor_float_in), [`annihilator_in`](#annihilator_in), [`annihilator_float_in`](#annihilator_float_in), [`two_term_zero_divisor_count`](#two_term_zero_divisor_count), [`two_term_zero_divisor_planes`](#two_term_zero_divisor_planes), [`annihilator_angles`](#annihilator_angles), [`zero_divisor_from_octonions`](#zero_divisor_from_octonions), [`derivation_matrix`](#derivation_matrix), [`is_derivation`](#is_derivation), [`is_automorphism`](#is_automorphism), [`derivation_basis`](#derivation_basis), [`automorphism_from_triple`](#automorphism_from_triple), [`triality_matrices`](#triality_matrices), [`triality_identity_holds`](#triality_identity_holds), [`derivation_matrix_i64`](#derivation_matrix_i64), [`is_derivation_i64`](#is_derivation_i64), [`is_automorphism_i64`](#is_automorphism_i64), [`derivation_basis_i64`](#derivation_basis_i64), [`automorphism_from_triple_i64`](#automorphism_from_triple_i64), [`triality_matrices_i64`](#triality_matrices_i64), [`triality_identity_holds_i64`](#triality_identity_holds_i64), [`derivation_defect`](#derivation_defect), [`automorphism_defect`](#automorphism_defect), [`automorphism_from_triple_float`](#automorphism_from_triple_float), [`exp_derivation`](#exp_derivation).
 
 ### basis_product
 
@@ -2723,6 +2724,1882 @@ Output:
 ```
 
 **Method:** Applies the multiplication table of the algebra directly.
+
+### is_hurwitz
+
+**In plain words:** Whether x (4 integers, doubled coordinates) is a Hurwitz quaternion.
+
+**Call:** `is_hurwitz(x: Sequence[int]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `Sequence[int]` | 1 | Integral element in doubled coordinates | Exactly 4 integers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.is_hurwitz([1, 1, 1, 1]))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### is_integral_octonion
+
+**In plain words:** Whether x (8 integers, doubled coordinates) is an integral octonion of order.
+
+**Call:** `is_integral_octonion(order: int, x: Sequence[int]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `x` | `Sequence[int]` | 1 | Integral element in doubled coordinates | Exactly 8 integers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.is_integral_octonion(1, [4, 2, 0, 0, 0, 0, 0, 0]))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_mul
+
+**In plain words:** Product a b of Hurwitz quaternions (4 integers each, doubled coordinates).
+
+**Call:** `hurwitz_mul(a: Sequence[int], b: Sequence[int]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 4 integers |
+| `b` | `Sequence[int]` | 1 | Second factor, or the divisor (doubled coordinates) | Exactly 4 integers |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_mul([1, 1, 1, 1], [4, 0, 0, 0]))
+```
+
+Output:
+
+```text
+(2, 2, 2, 2)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_norm
+
+**In plain words:** Norm of a Hurwitz quaternion (an integer; the unit is the square of the unit of a).
+
+**Call:** `hurwitz_norm(a: Sequence[int]) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 4 integers |
+
+**Result:** `int`, unit `1`: the integer value.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_norm([1, 1, 1, 1]))
+```
+
+Output:
+
+```text
+1
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### integral_octonion_mul
+
+**In plain words:** Product a b of integral octonions of order (8 integers each, doubled coordinates).
+
+**Call:** `integral_octonion_mul(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 8 integers |
+| `b` | `Sequence[int]` | 1 | Second factor, or the divisor (doubled coordinates) | Exactly 8 integers |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.integral_octonion_mul(1, [4, 2, 0, 0, 0, 0, 0, 0], [4, 2, 0, 0, 0, 0, 0, 0]))
+```
+
+Output:
+
+```text
+(6, 8, 0, 0, 0, 0, 0, 0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_norm
+
+**In plain words:** Norm of an integral octonion of order (an integer).
+
+**Call:** `octonion_norm(order: int, a: Sequence[int]) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 8 integers |
+
+**Result:** `int`, unit `1`: the integer value.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.octonion_norm(1, [4, 2, 0, 0, 0, 0, 0, 0]))
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_count
+
+**In plain words:** Return the number of Hurwitz quaternions of norm n.
+
+**Call:** `hurwitz_count(n: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Norm | A nonnegative integer |
+
+**Result:** `int`, unit `1`: the integer value.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_count(1))
+```
+
+Output:
+
+```text
+24
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_count
+
+**In plain words:** Return the number of integral octonions of norm n (maximal order).
+
+**Call:** `octonion_count(n: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Norm | A nonnegative integer |
+
+**Result:** `int`, unit `1`: the integer value.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.octonion_count(1))
+```
+
+Output:
+
+```text
+240
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_for_each
+
+**In plain words:** All Hurwitz quaternions of norm n, each as 4 integers.
+
+**Call:** `hurwitz_for_each(n: int) -> list[tuple[int, ...]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Norm | A nonnegative integer |
+
+**Result:** `list[tuple[int, ...]]`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(len(algebra.hurwitz_for_each(1)))
+```
+
+Output:
+
+```text
+24
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_for_each
+
+**In plain words:** All integral octonions of order and norm n, each as 8 integers.
+
+**Call:** `octonion_for_each(order: int, n: int) -> list[tuple[int, ...]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `n` | `int` | 1 | Norm | A nonnegative integer |
+
+**Result:** `list[tuple[int, ...]]`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(len(algebra.octonion_for_each(1, 1)))
+```
+
+Output:
+
+```text
+240
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_unit
+
+**In plain words:** Return the unit number index of the Hurwitz quaternions (4 integers).
+
+**Call:** `hurwitz_unit(index: int) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `index` | `int` | 1 | Number of the unit | 0 up to the number of units less 1 |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_unit(0))
+```
+
+Output:
+
+```text
+(0, 0, 0, 2)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_unit
+
+**In plain words:** Return the unit number index of the integral octonions of order (8 integers).
+
+**Call:** `octonion_unit(order: int, index: int) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `index` | `int` | 1 | Number of the unit | 0 up to the number of units less 1 |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.octonion_unit(1, 0))
+```
+
+Output:
+
+```text
+(0, 0, 0, 0, 0, 0, 0, 2)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_nearest
+
+**In plain words:** Nearest Hurwitz quaternion to the point p (4 numbers), in doubled coordinates.
+
+**Call:** `hurwitz_nearest(p: Sequence[float]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `Sequence[float]` | 1 | Point in the space of the element | Exactly 4 numbers |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_nearest([1.9, 0.1, 0.0, 0.0]))
+```
+
+Output:
+
+```text
+(4, 0, 0, 0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_nearest_exact
+
+**In plain words:** Nearest Hurwitz quaternion to the exact point p (4 fractions).
+
+**Call:** `hurwitz_nearest_exact(p: Sequence[_Fraction | int]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `Sequence[_Fraction | int]` | 1 | Point as exact fractions | Exactly 4 or 8 fractions |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_nearest_exact([2, 0, 0, 0]))
+```
+
+Output:
+
+```text
+(4, 0, 0, 0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_nearest
+
+**In plain words:** Nearest integral octonion of order to the point p (8 numbers).
+
+**Call:** `octonion_nearest(order: int, p: Sequence[float]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `p` | `Sequence[float]` | 1 | Point in the space of the element | Exactly 8 numbers |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.octonion_nearest(1, [3.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+```
+
+Output:
+
+```text
+(6, 2, 0, 0, 0, 0, 0, 0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_nearest_exact
+
+**In plain words:** Nearest integral octonion of order to the exact point p (8 fractions).
+
+**Call:** `octonion_nearest_exact(order: int, p: Sequence[_Fraction | int]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `p` | `Sequence[_Fraction | int]` | 1 | Point as exact fractions | Exactly 4 or 8 fractions |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.octonion_nearest_exact(1, [3, 1, 0, 0, 0, 0, 0, 0]))
+```
+
+Output:
+
+```text
+(6, 2, 0, 0, 0, 0, 0, 0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_div_rem_right
+
+**In plain words:** Division with remainder a = q b + r of Hurwitz quaternions; returns (q, r).
+
+**Call:** `hurwitz_div_rem_right(a: Sequence[int], b: Sequence[int]) -> tuple`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 4 integers |
+| `b` | `Sequence[int]` | 1 | Second factor, or the divisor (doubled coordinates) | Exactly 4 integers |
+
+**Result:** `tuple`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_div_rem_right([1, 1, 1, 1], [2, 0, 0, 0]))
+```
+
+Output:
+
+```text
+((1, 1, 1, 1), (0, 0, 0, 0))
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### hurwitz_div_rem_left
+
+**In plain words:** Division with remainder a = b q + r of Hurwitz quaternions; returns (q, r).
+
+**Call:** `hurwitz_div_rem_left(a: Sequence[int], b: Sequence[int]) -> tuple`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 4 integers |
+| `b` | `Sequence[int]` | 1 | Second factor, or the divisor (doubled coordinates) | Exactly 4 integers |
+
+**Result:** `tuple`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_div_rem_left([1, 1, 1, 1], [2, 0, 0, 0]))
+```
+
+Output:
+
+```text
+((1, 1, 1, 1), (0, 0, 0, 0))
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_div_rem_right
+
+**In plain words:** Division with remainder a = q b + r of integral octonions of order; returns (q, r).
+
+**Call:** `octonion_div_rem_right(order: int, a: Sequence[int], b: Sequence[int]) -> tuple`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 8 integers |
+| `b` | `Sequence[int]` | 1 | Second factor, or the divisor (doubled coordinates) | Exactly 8 integers |
+
+**Result:** `tuple`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+q, r = algebra.octonion_div_rem_right(1, [6, 2, 0, 0, 0, 0, 0, 0], [4, 2, 0, 0, 0, 0, 0, 0])
+print(q, r)
+```
+
+Output:
+
+```text
+(2, 0, 0, 0, 0, 0, 0, 0) (2, 0, 0, 0, 0, 0, 0, 0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### octonion_div_rem_left
+
+**In plain words:** Division with remainder a = b q + r of integral octonions of order; returns (q, r).
+
+**Call:** `octonion_div_rem_left(order: int, a: Sequence[int], b: Sequence[int]) -> tuple`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order: 0 is the Gravesian order, 1 is the maximal order | 0 or 1 |
+| `a` | `Sequence[int]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 8 integers |
+| `b` | `Sequence[int]` | 1 | Second factor, or the divisor (doubled coordinates) | Exactly 8 integers |
+
+**Result:** `tuple`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+q, r = algebra.octonion_div_rem_left(1, [6, 2, 0, 0, 0, 0, 0, 0], [4, 2, 0, 0, 0, 0, 0, 0])
+print(q, r)
+```
+
+Output:
+
+```text
+(2, 0, 0, 0, 0, 0, 0, 0) (2, 0, 0, 0, 0, 0, 0, 0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### zero_divisor_work_len
+
+**In plain words:** Length of the work list for levels doublings: 4**levels.
+
+**Call:** `zero_divisor_work_len(levels: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | Number of doublings | 1 to 6 |
+
+**Result:** `int`, unit `1`: the integer value.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.zero_divisor_work_len(5))
+```
+
+Output:
+
+```text
+1024
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### is_zero_divisor_in
+
+**In plain words:** Return whether v (2**len(sig) integers) is a zero divisor of side (exact).
+
+**Call:** `is_zero_divisor_in(sig: Sequence[int], v: Sequence[int], side: str='left') -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 1 to 6 integers; each -1, 0 or 1 |
+| `v` | `Sequence[int]` | 1 | Element, integers | Exactly 2**len(sig) numbers, or 16 for the angles |
+| `side` | `str` | 1 | Side of the product | `"left"` or `"right"` |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+v = [0] * 32
+v[1] = v[10] = 1
+print(algebra.is_zero_divisor_in([-1] * 5, v))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### is_zero_divisor_float_in
+
+**In plain words:** Float test: 1 is yes, 0 is no, 2 is unknown.
+
+**Call:** `is_zero_divisor_float_in(sig: Sequence[int], v: Sequence[float], side: str='left') -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 1 to 6 integers; each -1, 0 or 1 |
+| `v` | `Sequence[float]` | 1 | Element, floats | Exactly 2**len(sig) numbers, or 16 for the angles |
+| `side` | `str` | 1 | Side of the product | `"left"` or `"right"` |
+
+**Result:** `int`, unit `1`: the integer value.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+v = [0.0] * 32
+v[1] = v[10] = 1.0
+print(algebra.is_zero_divisor_float_in([-1] * 5, v))
+```
+
+Output:
+
+```text
+1
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### annihilator_in
+
+**In plain words:** Exact basis of the annihilator of v: a list of vectors of 2**len(sig) integers.
+
+**Call:** `annihilator_in(sig: Sequence[int], v: Sequence[int], side: str='left') -> list`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 1 to 6 integers; each -1, 0 or 1 |
+| `v` | `Sequence[int]` | 1 | Element, integers | Exactly 2**len(sig) numbers, or 16 for the angles |
+| `side` | `str` | 1 | Side of the product | `"left"` or `"right"` |
+
+**Result:** `list`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+v = [0] * 32
+v[1] = v[10] = 1
+print(len(algebra.annihilator_in([-1] * 5, v)))
+```
+
+Output:
+
+```text
+8
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### annihilator_float_in
+
+**In plain words:** Float basis of the annihilator of v: a list of vectors of 2**len(sig) numbers.
+
+**Call:** `annihilator_float_in(sig: Sequence[int], v: Sequence[float], side: str='left') -> list`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 1 to 6 integers; each -1, 0 or 1 |
+| `v` | `Sequence[float]` | 1 | Element, floats | Exactly 2**len(sig) numbers, or 16 for the angles |
+| `side` | `str` | 1 | Side of the product | `"left"` or `"right"` |
+
+**Result:** `list`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+v = [0.0] * 32
+v[1] = v[10] = 1.0
+print(len(algebra.annihilator_float_in([-1] * 5, v)))
+```
+
+Output:
+
+```text
+8
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### two_term_zero_divisor_count
+
+**In plain words:** Return the number of elements and planes of the two-term zero divisors (levels 1 to 6).
+
+**Call:** `two_term_zero_divisor_count(levels: int) -> tuple[int, int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | Number of doublings | 1 to 6 |
+
+**Result:** `tuple[int, int]`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.two_term_zero_divisor_count(4))
+```
+
+Output:
+
+```text
+(84, 42)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### two_term_zero_divisor_planes
+
+**In plain words:** Return the planes (i, j) of the two-term zero divisors for levels (1 to 6).
+
+**Call:** `two_term_zero_divisor_planes(levels: int) -> list[tuple[int, int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | Number of doublings | 1 to 6 |
+
+**Result:** `list[tuple[int, int]]`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(len(algebra.two_term_zero_divisor_planes(4)))
+```
+
+Output:
+
+```text
+42
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### annihilator_angles
+
+**In plain words:** Return the 4 annihilator angles (radians) of the zero divisors v and u (16 numbers each).
+
+**Call:** `annihilator_angles(v: Sequence[float], u: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `Sequence[float]` | 1 | Zero divisor or element | Exactly 16 numbers |
+| `u` | `Sequence[float]` | 1 | Second zero divisor | Exactly 16 numbers |
+
+**Result:** `tuple[float, ...]`, unit `1` (angles in radians): the numbers, row by row for a matrix.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+v = [0.0] * 16
+v[1] = v[10] = 1.0
+print(algebra.annihilator_angles(v, v))
+```
+
+Output:
+
+```text
+(0.0, 0.0, 0.0, 0.0)
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### zero_divisor_from_octonions
+
+**In plain words:** Return the zero divisor of dimension 16 of the orthonormal imaginary octonions a, b.
+
+**Call:** `zero_divisor_from_octonions(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[float]` | 1 | First factor, or the dividend (doubled coordinates) | Exactly 8 integers |
+| `b` | `Sequence[float]` | 1 | Second factor, or the divisor (doubled coordinates) | Exactly 8 integers |
+
+**Result:** `tuple[float, ...]`, unit `1` (angles in radians): the numbers, row by row for a matrix.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+z = algebra.zero_divisor_from_octonions([1.0, 0, 0, 0, 0, 0, 0], [0, 1.0, 0, 0, 0, 0, 0])
+print(len(z))
+```
+
+Output:
+
+```text
+16
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### derivation_matrix
+
+**In plain words:** The derivation matrix D(a, b) (64 numbers, row by row); a, b have 8. Floats.
+
+**Call:** `derivation_matrix(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[float]` | 1 | Octonion | Exactly 8 numbers |
+| `b` | `Sequence[float]` | 1 | Octonion | Exactly 8 numbers |
+
+**Result:** `tuple[float, ...]`, unit `1` (angles in radians): the numbers, row by row for a matrix.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+print(len(algebra.derivation_matrix(ef(1), ef(2))))
+```
+
+Output:
+
+```text
+64
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### is_derivation
+
+**In plain words:** Whether the matrix m (64 numbers) is a derivation of the octonions. Floats.
+
+**Call:** `is_derivation(m: Sequence[float]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `Sequence[float]` | 1 | Matrix of 8 by 8, row by row | Exactly 64 numbers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+m = algebra.derivation_matrix(ef(1), ef(2))
+print(algebra.is_derivation(m))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### is_automorphism
+
+**In plain words:** Whether the matrix m (64 numbers) is an automorphism of the octonions. Floats.
+
+**Call:** `is_automorphism(m: Sequence[float]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `Sequence[float]` | 1 | Matrix of 8 by 8, row by row | Exactly 64 numbers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+t = [*ef(1), *ef(2), *ef(4)]
+m = algebra.automorphism_from_triple(t)
+print(algebra.is_automorphism(m))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### derivation_basis
+
+**In plain words:** The 14 basis derivations: 896 numbers, matrix after matrix. Floats.
+
+**Call:** `derivation_basis() -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+**Result:** `tuple[float, ...]`, unit `1` (angles in radians): the numbers, row by row for a matrix.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(len(algebra.derivation_basis()))
+```
+
+Output:
+
+```text
+896
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### automorphism_from_triple
+
+**In plain words:** The automorphism of a basic triple u (24 numbers); 64 numbers. Floats.
+
+**Call:** `automorphism_from_triple(u: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `Sequence[float]` | 1 | Basic triple of 3 octonions | Exactly 24 numbers |
+
+**Result:** `tuple[float, ...]`, unit `1` (angles in radians): the numbers, row by row for a matrix.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+t = [*ef(1), *ef(2), *ef(4)]
+print(len(algebra.automorphism_from_triple(t)))
+```
+
+Output:
+
+```text
+64
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### triality_matrices
+
+**In plain words:** The three triality matrices of the unit u (8 numbers); 192 numbers. Floats.
+
+**Call:** `triality_matrices(u: Sequence[float]) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `Sequence[float]` | 1 | Unit octonion | Exactly 8 numbers |
+
+**Result:** `tuple[float, ...]`, unit `1` (angles in radians): the numbers, row by row for a matrix.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+print(len(algebra.triality_matrices(ef(0))))
+```
+
+Output:
+
+```text
+192
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### triality_identity_holds
+
+**In plain words:** Whether u (x y) u = (u x)(y u) for u, x, y (8 numbers each). Floats.
+
+**Call:** `triality_identity_holds(u: Sequence[float], x: Sequence[float], y: Sequence[float]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `Sequence[float]` | 1 | Unit octonion | Exactly 8 numbers |
+| `x` | `Sequence[float]` | 1 | Octonion | Exactly 8 numbers |
+| `y` | `Sequence[float]` | 1 | Octonion | Exactly 8 numbers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+print(algebra.triality_identity_holds(ef(0), ef(1), ef(2)))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### derivation_matrix_i64
+
+**In plain words:** The derivation matrix D(a, b) (64 numbers, row by row); a, b have 8. Integers, exact.
+
+**Call:** `derivation_matrix_i64(a: Sequence[int], b: Sequence[int]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | Octonion | Exactly 8 numbers |
+| `b` | `Sequence[int]` | 1 | Octonion | Exactly 8 numbers |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def e(i):
+    return [int(i == j) for j in range(8)]
+
+
+print(len(algebra.derivation_matrix_i64(e(1), e(2))))
+```
+
+Output:
+
+```text
+64
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### is_derivation_i64
+
+**In plain words:** Whether the matrix m (64 numbers) is a derivation of the octonions. Integers, exact.
+
+**Call:** `is_derivation_i64(m: Sequence[int]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `Sequence[int]` | 1 | Matrix of 8 by 8, row by row | Exactly 64 numbers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def e(i):
+    return [int(i == j) for j in range(8)]
+
+
+m = algebra.derivation_matrix_i64(e(1), e(2))
+print(algebra.is_derivation_i64(m))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### is_automorphism_i64
+
+**In plain words:** Whether the matrix m (64 numbers) is an automorphism of the octonions. Integers, exact.
+
+**Call:** `is_automorphism_i64(m: Sequence[int]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `Sequence[int]` | 1 | Matrix of 8 by 8, row by row | Exactly 64 numbers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def e(i):
+    return [int(i == j) for j in range(8)]
+
+
+t = [*e(1), *e(2), *e(4)]
+m = algebra.automorphism_from_triple_i64(t)
+print(algebra.is_automorphism_i64(m))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### derivation_basis_i64
+
+**In plain words:** The 14 basis derivations: 896 numbers, matrix after matrix. Integers, exact.
+
+**Call:** `derivation_basis_i64() -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(len(algebra.derivation_basis_i64()))
+```
+
+Output:
+
+```text
+896
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### automorphism_from_triple_i64
+
+**In plain words:** The automorphism of a basic triple u (24 numbers); 64 numbers. Integers, exact.
+
+**Call:** `automorphism_from_triple_i64(u: Sequence[int]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `Sequence[int]` | 1 | Basic triple of 3 octonions | Exactly 24 numbers |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def e(i):
+    return [int(i == j) for j in range(8)]
+
+
+t = [*e(1), *e(2), *e(4)]
+print(len(algebra.automorphism_from_triple_i64(t)))
+```
+
+Output:
+
+```text
+64
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### triality_matrices_i64
+
+**In plain words:** The three triality matrices of the unit u (8 numbers); 192 numbers. Integers, exact.
+
+**Call:** `triality_matrices_i64(u: Sequence[int]) -> tuple[int, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `Sequence[int]` | 1 | Unit octonion | Exactly 8 numbers |
+
+**Result:** `tuple[int, ...]`, unit `1`: integers in doubled coordinates.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def e(i):
+    return [int(i == j) for j in range(8)]
+
+
+print(len(algebra.triality_matrices_i64(e(0))))
+```
+
+Output:
+
+```text
+192
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### triality_identity_holds_i64
+
+**In plain words:** Whether u (x y) u = (u x)(y u) for u, x, y (8 numbers each). Integers, exact.
+
+**Call:** `triality_identity_holds_i64(u: Sequence[int], x: Sequence[int], y: Sequence[int]) -> bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `Sequence[int]` | 1 | Unit octonion | Exactly 8 numbers |
+| `x` | `Sequence[int]` | 1 | Octonion | Exactly 8 numbers |
+| `y` | `Sequence[int]` | 1 | Octonion | Exactly 8 numbers |
+
+**Result:** `bool`, unit `1`: the answer.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def e(i):
+    return [int(i == j) for j in range(8)]
+
+
+print(algebra.triality_identity_holds_i64(e(0), e(1), e(2)))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### derivation_defect
+
+**In plain words:** Return the size of the defect of the derivation m (64 numbers).
+
+**Call:** `derivation_defect(m: Sequence[float]) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `Sequence[float]` | 1 | Matrix of 8 by 8, row by row | Exactly 64 numbers |
+
+**Result:** `float`, unit `1`: the number.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+m = algebra.derivation_matrix(ef(1), ef(2))
+print(algebra.derivation_defect(m) < 1e-12)
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### automorphism_defect
+
+**In plain words:** Return the size of the defect of the automorphism m (64 numbers).
+
+**Call:** `automorphism_defect(m: Sequence[float]) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `Sequence[float]` | 1 | Matrix of 8 by 8, row by row | Exactly 64 numbers |
+
+**Result:** `float`, unit `1`: the number.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+m = algebra.derivation_matrix(ef(1), ef(2))
+exp, _ = algebra.exp_derivation(m)
+print(algebra.automorphism_defect(exp) < 1e-9)
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### automorphism_from_triple_float
+
+**In plain words:** Return the automorphism (64 numbers) of a triple u (24 numbers) that is basic within tol.
+
+**Call:** `automorphism_from_triple_float(u: Sequence[float], tol: float) -> tuple[float, ...]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `Sequence[float]` | 1 | Basic triple of 3 octonions | Exactly 24 numbers |
+| `tol` | `float` | 1 | Tolerance for the triple | Finite, not negative |
+
+**Result:** `tuple[float, ...]`, unit `1` (angles in radians): the numbers, row by row for a matrix.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+t = [*ef(1), *ef(2), *ef(4)]
+print(algebra.is_automorphism(algebra.automorphism_from_triple_float(t, 1e-9)))
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
+
+### exp_derivation
+
+**In plain words:** Return the exponential of the derivation d: (automorphism of 64 numbers, defect).
+
+**Call:** `exp_derivation(d: Sequence[float]) -> tuple[tuple[float, ...], float]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `Sequence[float]` | 1 | Derivation matrix of 8 by 8, row by row | Exactly 64 numbers |
+
+**Result:** `tuple[tuple[float, ...], float]`, unit `1`: the values in the order of the inputs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): an input has the wrong length, side or range. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an arithmetic step overflows `int64` or has no finite result.
+- `OverflowError`: an integer is outside the range of `int64`.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+
+def ef(i):
+    return [float(i == j) for j in range(8)]
+
+
+m = algebra.derivation_matrix(ef(1), ef(2))
+exp, defect = algebra.exp_derivation(m)
+print(len(exp), defect < 1e-9)
+```
+
+Output:
+
+```text
+64 True
+```
+
+**Method:** Calls the C function of the same name; the Rust function does the work and the result is exact for integers.
 
 ## Errors
 

@@ -290,3 +290,88 @@ all bracketings with `interval_mul`; a rotation with uncertainty with
 `rotate(q, v, std_dev=(cov_q, cov_v))`.
 
 Not yet in Python: `Surd` square roots, expressions and sedenion zero-divisor functions.
+
+## Integral octonions, zero divisors and octonion symmetries
+
+These functions come from the modules `integral`, `zero_divisors` and `octonion_symmetry` of the Rust crate. They call the C library in the same way for the ctypes layer and the compiled layer, and they raise the errors of the package.
+
+- An integral element is a list of 4 integers (Hurwitz quaternion) or 8 integers (octonion) in doubled coordinates: the element is `x / 2`. The norm is an integer and has no unit. `order` is 0 (Gravesian order) or 1 (maximal order).
+- A zero divisor of the signature `sig` (a list of gammas, for example `[-1, -1, -1, -1, -1]` for dimension 32) is a list of `2**len(sig)` numbers. `side` is `"left"` or `"right"`. Dimensions go to 64.
+- A matrix of 8 by 8 is 64 numbers, row by row. Angles are in radians. A name with the suffix `_i64` takes and gives exact integers; the same name without it takes and gives floats.
+- An integer outside the range of `int64` raises `OverflowError`; a list of the wrong length raises `ValueError`.
+
+| Function | Inputs and result |
+|---|---|
+| `is_hurwitz(x)` | Whether x (4 integers, doubled coordinates) is a Hurwitz quaternion. |
+| `is_integral_octonion(order, x)` | Whether x (8 integers, doubled coordinates) is an integral octonion of order. |
+| `hurwitz_mul(a, b)` | Product a b of Hurwitz quaternions (4 integers each, doubled coordinates). |
+| `hurwitz_norm(a)` | Norm of a Hurwitz quaternion (an integer; the unit is the square of the unit of a). |
+| `integral_octonion_mul(order, a, b)` | Product a b of integral octonions of order (8 integers each, doubled coordinates). |
+| `octonion_norm(order, a)` | Norm of an integral octonion of order (an integer). |
+| `hurwitz_count(n)` | Return the number of Hurwitz quaternions of norm n. |
+| `octonion_count(n)` | Return the number of integral octonions of norm n (maximal order). |
+| `hurwitz_for_each(n)` | All Hurwitz quaternions of norm n, each as 4 integers. |
+| `octonion_for_each(order, n)` | All integral octonions of order and norm n, each as 8 integers. |
+| `hurwitz_unit(index)` | Return the unit number index of the Hurwitz quaternions (4 integers). |
+| `octonion_unit(order, index)` | Return the unit number index of the integral octonions of order (8 integers). |
+| `hurwitz_nearest(p)` | Nearest Hurwitz quaternion to the point p (4 numbers), in doubled coordinates. |
+| `hurwitz_nearest_exact(p)` | Nearest Hurwitz quaternion to the exact point p (4 fractions). |
+| `octonion_nearest(order, p)` | Nearest integral octonion of order to the point p (8 numbers). |
+| `octonion_nearest_exact(order, p)` | Nearest integral octonion of order to the exact point p (8 fractions). |
+| `hurwitz_div_rem_right(a, b)` | Division with remainder a = q b + r of Hurwitz quaternions; returns (q, r). |
+| `hurwitz_div_rem_left(a, b)` | Division with remainder a = b q + r of Hurwitz quaternions; returns (q, r). |
+| `octonion_div_rem_right(order, a, b)` | Division with remainder a = q b + r of integral octonions of order; returns (q, r). |
+| `octonion_div_rem_left(order, a, b)` | Division with remainder a = b q + r of integral octonions of order; returns (q, r). |
+| `zero_divisor_work_len(levels)` | Length of the work list for levels doublings: 4**levels. |
+| `is_zero_divisor_in(sig, v, side= 'left')` | Return whether v (2**len(sig) integers) is a zero divisor of side (exact). |
+| `is_zero_divisor_float_in(sig, v, side= 'left')` | Float test: 1 is yes, 0 is no, 2 is unknown. |
+| `annihilator_in(sig, v, side= 'left')` | Exact basis of the annihilator of v: a list of vectors of 2**len(sig) integers. |
+| `annihilator_float_in(sig, v, side= 'left')` | Float basis of the annihilator of v: a list of vectors of 2**len(sig) numbers. |
+| `two_term_zero_divisor_count(levels)` | Return the number of elements and planes of the two-term zero divisors (levels 1 to 6). |
+| `two_term_zero_divisor_planes(levels)` | Return the planes (i, j) of the two-term zero divisors for levels (1 to 6). |
+| `annihilator_angles(v, u)` | Return the 4 annihilator angles (radians) of the zero divisors v and u (16 numbers each). |
+| `zero_divisor_from_octonions(a, b)` | Return the zero divisor of dimension 16 of the orthonormal imaginary octonions a, b. |
+| `derivation_matrix(a, b)` | The derivation matrix D(a, b) (64 numbers, row by row); a, b have 8. Floats. |
+| `is_derivation(m)` | Whether the matrix m (64 numbers) is a derivation of the octonions. Floats. |
+| `is_automorphism(m)` | Whether the matrix m (64 numbers) is an automorphism of the octonions. Floats. |
+| `derivation_basis()` | The 14 basis derivations: 896 numbers, matrix after matrix. Floats. |
+| `automorphism_from_triple(u)` | The automorphism of a basic triple u (24 numbers); 64 numbers. Floats. |
+| `triality_matrices(u)` | The three triality matrices of the unit u (8 numbers); 192 numbers. Floats. |
+| `triality_identity_holds(u, x, y)` | Whether u (x y) u = (u x)(y u) for u, x, y (8 numbers each). Floats. |
+| `derivation_matrix_i64(a, b)` | The derivation matrix D(a, b) (64 numbers, row by row); a, b have 8. Integers, exact. |
+| `is_derivation_i64(m)` | Whether the matrix m (64 numbers) is a derivation of the octonions. Integers, exact. |
+| `is_automorphism_i64(m)` | Whether the matrix m (64 numbers) is an automorphism of the octonions. Integers, exact. |
+| `derivation_basis_i64()` | The 14 basis derivations: 896 numbers, matrix after matrix. Integers, exact. |
+| `automorphism_from_triple_i64(u)` | The automorphism of a basic triple u (24 numbers); 64 numbers. Integers, exact. |
+| `triality_matrices_i64(u)` | The three triality matrices of the unit u (8 numbers); 192 numbers. Integers, exact. |
+| `triality_identity_holds_i64(u, x, y)` | Whether u (x y) u = (u x)(y u) for u, x, y (8 numbers each). Integers, exact. |
+| `derivation_defect(m)` | Return the size of the defect of the derivation m (64 numbers). |
+| `automorphism_defect(m)` | Return the size of the defect of the automorphism m (64 numbers). |
+| `automorphism_from_triple_float(u, tol)` | Return the automorphism (64 numbers) of a triple u (24 numbers) that is basic within tol. |
+| `exp_derivation(d)` | Return the exponential of the derivation d: (automorphism of 64 numbers, defect). |
+
+**Example: division with remainder of integral octonions**
+
+```python
+import pyrmathalgebras as algebra
+
+a = [6, 2, 0, 0, 0, 0, 0, 0]  # the octonion 3 + e1
+b = [4, 2, 0, 0, 0, 0, 0, 0]  # the octonion 2 + e1
+q, r = algebra.octonion_div_rem_right(1, a, b)  # a = q b + r
+assert [x + y for x, y in zip(algebra.integral_octonion_mul(1, q, b), r)] == a
+assert 2 * algebra.octonion_norm(1, r) <= algebra.octonion_norm(1, b)
+```
+
+**Example: the zero divisors of dimension 32**
+
+```python
+import pyrmathalgebras as algebra
+
+sig = [-1] * 5  # dimension 32
+v = [0] * 32
+v[1] = v[10] = 1  # e1 + e10
+assert algebra.is_zero_divisor_in(sig, v)  # left side
+basis = algebra.annihilator_in(sig, v)  # vectors w with v w = 0
+assert all(len(w) == 32 for w in basis)
+print(len(basis), "vectors in the annihilator")
+```
