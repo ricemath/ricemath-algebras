@@ -237,3 +237,253 @@ pub fn octonion_mul<S: Scalar>(a: &[S], b: &[S], out: &mut [S]) -> Result<(), Er
 pub fn split_octonion_mul<S: Scalar>(a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error> {
     double_mul(&Signature::SPLIT_OCTONION, 1, a, b, out)
 }
+
+// ------------------------------------------------------------ split octonions, 28 multiplications
+
+/// A coefficient type with an exact halving: `i64`, [`crate::Ratio`], `f32` and `f64`. Sealed
+/// through [`Scalar`].
+pub trait Halve: Scalar {
+    /// Half of `self`; `None` when an integer is odd or a fraction does not fit.
+    fn half(self) -> Option<Self>;
+}
+
+impl Halve for i64 {
+    fn half(self) -> Option<Self> {
+        if self & 1 == 0 { Some(self / 2) } else { None }
+    }
+}
+impl Halve for f32 {
+    fn half(self) -> Option<Self> {
+        Some(self * 0.5)
+    }
+}
+impl Halve for f64 {
+    fn half(self) -> Option<Self> {
+        Some(self * 0.5)
+    }
+}
+impl Halve for crate::exact::Ratio {
+    fn half(self) -> Option<Self> {
+        Self::new(self.numerator(), self.denominator().checked_mul(2)?).ok()
+    }
+}
+
+fn halve<S: Halve>(a: S) -> Result<S, Error> {
+    a.half()
+        .ok_or_else(|| crate::error::no_value("a division by 2 is not exact for this value"))
+}
+
+fn mulk<S: Scalar>(cx: &mut u64, a: S, b: S) -> Result<S, Error> {
+    *cx += 1;
+    fit(a.checked_mul(b))
+}
+
+/// The positions `(row, column, index of b)` of the 12 products of the sparse part (each enters
+/// the row with the factor -2).
+const SPARSE: [(usize, usize, usize); 12] = [
+    (1, 3, 2),
+    (1, 7, 6),
+    (2, 1, 3),
+    (2, 5, 7),
+    (3, 2, 1),
+    (3, 6, 5),
+    (5, 2, 7),
+    (5, 6, 3),
+    (6, 3, 5),
+    (6, 7, 1),
+    (7, 1, 6),
+    (7, 5, 2),
+];
+
+fn at8<S: Scalar>(v: &[S; 8], i: usize) -> Result<S, Error> {
+    v.get(i)
+        .copied()
+        .ok_or_else(|| crate::error::invalid("index", "internal index outside an array"))
+}
+
+/// Signs between the crate units and the units of the paper table (units 5 to 7 are negated).
+fn to_paper<S: Scalar>(v: &[S]) -> Result<[S; 8], Error> {
+    let mut r = [S::ZERO; 8];
+    for (i, (slot, c)) in r.iter_mut().zip(v.iter()).enumerate() {
+        *slot = if i >= 5 { neg(*c)? } else { *c };
+    }
+    Ok(r)
+}
+
+fn split_octonion_fast_core<S: Halve>(
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+    cx: &mut u64,
+) -> Result<(), Error> {
+    check_element(a, 8, "a")?;
+    check_element(b, 8, "b")?;
+    check_out(out, 8)?;
+    let x = to_paper(a)?;
+    let b = to_paper(b)?;
+    let g = |i: usize| at8(&b, i);
+    // Sums of the second operand (24 additions).
+    let z0 = sub(g(0)?, g(4)?)?;
+    let z1 = add(g(0)?, g(4)?)?;
+    let z2 = add(g(2)?, g(6)?)?;
+    let z3 = add(g(1)?, g(5)?)?;
+    let z4 = add(g(3)?, g(7)?)?;
+    let z5 = sub(g(2)?, g(6)?)?;
+    let z6 = sub(g(1)?, g(5)?)?;
+    let z7 = sub(g(3)?, g(7)?)?;
+    let (v0, v1, v2, v3) = (add(z0, z2)?, sub(z0, z2)?, add(z1, z5)?, sub(z1, z5)?);
+    let (v4, v5, v6, v7) = (add(z3, z4)?, sub(z3, z4)?, add(z6, z7)?, sub(z6, z7)?);
+    let c = [
+        add(v0, v4)?,
+        sub(v0, v4)?,
+        add(v1, v5)?,
+        sub(v1, v5)?,
+        add(v2, v6)?,
+        sub(v2, v6)?,
+        add(v3, v7)?,
+        sub(v3, v7)?,
+    ];
+    // Sums and differences of the halves of the first operand.
+    let mut p = [S::ZERO; 4];
+    let mut q = [S::ZERO; 4];
+    for i in 0..4 {
+        let (lo, hi) = (at8(&x, i)?, at8(&x, i + 4)?);
+        *p.get_mut(i).ok_or_else(|| crate::error::invalid("p", "index"))? = add(lo, hi)?;
+        *q.get_mut(i).ok_or_else(|| crate::error::invalid("q", "index"))? = sub(lo, hi)?;
+    }
+    let pi = |i: usize| p.get(i).copied().unwrap_or(S::ZERO);
+    let qi = |i: usize| q.get(i).copied().unwrap_or(S::ZERO);
+    // Four parts of the form [[a, b], [b, a]] applied to a pair: 8 products (c0 .. c7).
+    let pair = |cx: &mut u64, ca: S, cb: S, u0: S, u1: S| -> Result<[S; 2], Error> {
+        let t0 = mulk(cx, ca, add(u0, u1)?)?;
+        let t1 = mulk(cx, cb, sub(u0, u1)?)?;
+        Ok([add(t0, t1)?, sub(t0, t1)?])
+    };
+    let em = pair(cx, at8(&c, 0)?, at8(&c, 1)?, add(pi(0), pi(2))?, add(pi(1), pi(3))?)?;
+    let fn_ = pair(cx, at8(&c, 2)?, at8(&c, 3)?, sub(pi(0), pi(2))?, sub(pi(1), pi(3))?)?;
+    let km = pair(cx, at8(&c, 4)?, at8(&c, 5)?, add(qi(0), qi(2))?, add(qi(1), qi(3))?)?;
+    let ln = pair(cx, at8(&c, 6)?, at8(&c, 7)?, sub(qi(0), qi(2))?, sub(qi(1), qi(3))?)?;
+    // 4 times E41 p and 4 times F41 q.
+    let mut u = [S::ZERO; 4];
+    let mut w = [S::ZERO; 4];
+    for k in 0..2 {
+        let (e, f, kk, l) = (
+            em.get(k).copied().unwrap_or(S::ZERO),
+            fn_.get(k).copied().unwrap_or(S::ZERO),
+            km.get(k).copied().unwrap_or(S::ZERO),
+            ln.get(k).copied().unwrap_or(S::ZERO),
+        );
+        let slots = [(k, add(e, f)?, add(kk, l)?), (k + 2, sub(e, f)?, sub(kk, l)?)];
+        for (i, uu, ww) in slots {
+            *u.get_mut(i).ok_or_else(|| crate::error::invalid("u", "index"))? = uu;
+            *w.get_mut(i).ok_or_else(|| crate::error::invalid("w", "index"))? = ww;
+        }
+    }
+    let mut y = [S::ZERO; 8];
+    for i in 0..4 {
+        let (ui, wi) = (
+            u.get(i).copied().unwrap_or(S::ZERO),
+            w.get(i).copied().unwrap_or(S::ZERO),
+        );
+        let (lo, hi) = (add(ui, wi)?, sub(ui, wi)?);
+        let (lo, hi) = (halve(halve(halve(lo)?)?)?, halve(halve(halve(hi)?)?)?);
+        *y.get_mut(i).ok_or_else(|| crate::error::invalid("y", "index"))? = lo;
+        *y.get_mut(i + 4).ok_or_else(|| crate::error::invalid("y", "index"))? = hi;
+    }
+    // The 8 products of the first row corrections: te = b4 p0 - b1 p1 - b2 p2 - b3 p3,
+    // tf = -(b4 q0 + b1 q1 + b2 q2 + b3 q3).
+    let mut te = mulk(cx, g(4)?, pi(0))?;
+    let mut tf = neg(mulk(cx, g(4)?, qi(0))?)?;
+    for (j, bi) in [(1_usize, 1_usize), (2, 2), (3, 3)] {
+        te = sub(te, mulk(cx, g(bi)?, pi(j))?)?;
+        tf = sub(tf, mulk(cx, g(bi)?, qi(j))?)?;
+    }
+    *y.get_mut(0).ok_or_else(|| crate::error::invalid("y", "index"))? =
+        add(at8(&y, 0)?, add(te, tf)?)?;
+    *y.get_mut(4).ok_or_else(|| crate::error::invalid("y", "index"))? =
+        add(at8(&y, 4)?, sub(te, tf)?)?;
+    // The 12 products of the sparse part.
+    for (r, col, j) in SPARSE {
+        let t = mulk(cx, g(j)?, at8(&x, col)?)?;
+        let cell = y.get_mut(r).ok_or_else(|| crate::error::invalid("y", "index"))?;
+        *cell = sub(sub(*cell, t)?, t)?;
+    }
+    let y = to_paper(&y)?;
+    for (slot, v) in out.iter_mut().zip(y) {
+        *slot = v;
+    }
+    Ok(())
+}
+
+/// The product `out = a b` of two split octonions (8 coefficients each) with 28
+/// multiplications and 92 additions or subtractions of the method below, 24 halvings.
+///
+/// Method (source: A. Cariow, G. Cariowa, B. Kubsik, An algorithm for multiplication of
+/// split-octonions, arXiv:1503.01058, sections 2 and 3; read: the file
+/// `docs/sources/cariow-split-octonions-1503.01058.pdf`; the matrix factorization of that text,
+/// worked out here for the table of this crate; locator: section 3, equations (3) to (8)).
+/// The note `docs/expansion/published-fast-octonion-products-rs.md` gives the table mapping and the
+/// counts.
+///
+/// **Precision:** checked arithmetic in the caller type; larger rounding error than
+/// [`crate::cd::mul`], and than [`split_octonion_mul`], in `f32` and `f64`. **Range:** a partial
+/// sum may overflow where `mul` does not; an integer partial sum that is odd where the method
+/// halves it is an error. **Speed:** see the note; faster than the 48-multiplication product only
+/// for number types where one multiplication costs much more than one addition.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::{Signature, cd, fast};
+/// let a = [1_i64, -2, 3, 4, 5, -6, 7, 8];
+/// let b = [2_i64, 3, -4, 5, 6, 7, -8, 9];
+/// let (mut out, mut reference) = ([0_i64; 8], [0_i64; 8]);
+/// fast::split_octonion_mul_28(&a, &b, &mut out).unwrap();
+/// cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut reference).unwrap();
+/// assert_eq!(out, reference);
+/// ```
+///
+/// # See also
+///
+/// [`split_octonion_mul`], [`split_octonion_mul_28_counted`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a wrong length, a NaN or infinite coefficient or a short `out`;
+/// [`Error::NoValue`] for an overflow, a non-finite value or an odd integer that cannot be halved.
+pub fn split_octonion_mul_28<S: Halve>(a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error> {
+    let mut cx = 0_u64;
+    split_octonion_fast_core(a, b, out, &mut cx)
+}
+
+/// Like [`split_octonion_mul_28`]; returns the number of multiplications that it did.
+///
+/// # Usage
+///
+/// Use it to check the count of the method (28).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::fast;
+/// let mut out = [0_i64; 8];
+/// let n = fast::split_octonion_mul_28_counted(&[1; 8], &[2; 8], &mut out).unwrap();
+/// assert_eq!(n, 28);
+/// ```
+///
+/// # See also
+///
+/// [`split_octonion_mul_28`].
+///
+/// # Errors
+///
+/// As [`split_octonion_mul_28`].
+pub fn split_octonion_mul_28_counted<S: Halve>(
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+) -> Result<u64, Error> {
+    let mut cx = 0_u64;
+    split_octonion_fast_core(a, b, out, &mut cx)?;
+    Ok(cx)
+}
