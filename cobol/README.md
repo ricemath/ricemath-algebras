@@ -935,9 +935,9 @@ above do: `CALL "<name>" USING ... BY REFERENCE RM-DETAIL RETURNING RC`. The tes
 - A flag is `USAGE BINARY-LONG`: 0 or 1 (the float zero divisor test gives 2 when it cannot decide).
 - `work` of the zero divisor functions has at least `rm_algebras_zero_divisor_work_len(levels)` entries,
   of the same type as the element. `levels` is the number of gamma values (at most 6).
-- The list functions `rm_algebras_hurwitz_for_each` and `rm_algebras_octonion_for_each` call a callback.
-  COBOL can pass a program pointer with `SET ptr TO ENTRY "name"`; use `rm_algebras_hurwitz_count` and
-  `rm_algebras_octonion_count` first to size the table.
+- The list functions `rm_algebras_hurwitz_for_each` and `rm_algebras_octonion_for_each` call a callback with a
+  program pointer. The test of this folder does not call them. Use `rm_algebras_hurwitz_count` and
+  `rm_algebras_octonion_count`, which need no callback.
 - Angles are in radians; every other value has no unit. The status code and the detail are as in
   "How to read an error".
 
