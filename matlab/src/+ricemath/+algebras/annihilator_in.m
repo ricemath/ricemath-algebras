@@ -8,7 +8,8 @@ function [out, varargout] = annihilator_in(sig, side, v)
     %     v  2^length(sig) whole numbers; unit u.
     %
     %   Outputs:
-    %     matrix of 2^length(sig) rows, one basis vector per column, scaled to a common pivot; unit u^-1.
+    %     matrix of 2^length(sig) rows, one basis vector per column, scaled to a common pivot;
+    %       unit u^-1.
     %
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %

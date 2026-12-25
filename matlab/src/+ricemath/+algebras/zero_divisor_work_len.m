@@ -1,5 +1,6 @@
 function [out, varargout] = zero_divisor_work_len(levels)
-    % ZERO_DIVISOR_WORK_LEN Work length that the zero divisor functions need for a number of doublings.
+    % ZERO_DIVISOR_WORK_LEN Work length that the zero divisor functions need for a number of
+    %   doublings.
     %   out = ricemath.algebras.zero_divisor_work_len(levels)
     %
     %   Inputs (real arrays, converted to double):

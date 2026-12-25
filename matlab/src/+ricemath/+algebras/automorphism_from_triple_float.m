@@ -1,5 +1,6 @@
 function [out, varargout] = automorphism_from_triple_float(u, tol)
-    % AUTOMORPHISM_FROM_TRIPLE_FLOAT The automorphism of a triple of octonions that are orthonormal within a tolerance.
+    % AUTOMORPHISM_FROM_TRIPLE_FLOAT The automorphism of a triple of octonions that are
+    %   orthonormal within a tolerance.
     %   out = ricemath.algebras.automorphism_from_triple_float(u, tol)
     %
     %   Inputs (real arrays, converted to double):
@@ -12,5 +13,6 @@ function [out, varargout] = automorphism_from_triple_float(u, tol)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_exact_call('automorphism_from_triple_float', u, tol);
+    call = @ricemath_algebras_exact_call;
+    [out, varargout{1:nargout - 1}] = call('automorphism_from_triple_float', u, tol);
 end

@@ -1,5 +1,6 @@
 function [out, varargout] = annihilator_angles(v, u)
-    % ANNIHILATOR_ANGLES The four principal angles between the annihilators of two sedenion zero divisors.
+    % ANNIHILATOR_ANGLES The four principal angles between the annihilators of two sedenion zero
+    %   divisors.
     %   out = ricemath.algebras.annihilator_angles(v, u)
     %
     %   Inputs (real arrays, converted to double):

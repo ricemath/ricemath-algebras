@@ -72,14 +72,18 @@ end
 %! ang = ricemath.algebras.annihilator_angles(z, other);
 %! assert(all(ang >= 0) && all(ang <= pi / 2 + 1e-12) && issorted(ang));
 
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.is_zero_divisor_in([-1 -1], 2, [1 0 0 0])
+%!error id=ricemath:algebras:invalid_input ...
+%!  ricemath.algebras.is_zero_divisor_in([-1 -1], 2, [1 0 0 0])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_zero_divisor_in([-1 -1], 0, [1 0 0])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.two_term_zero_divisor_count(7)
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.annihilator_angles(zeros(16, 1), zeros(16, 1))
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.zero_divisor_from_octonions([1 1 0 0 0 0 0], [0 1 0 0 0 0 0])
+%!error id=ricemath:algebras:invalid_input ...
+%!  ricemath.algebras.annihilator_angles(zeros(16, 1), zeros(16, 1))
+%!error id=ricemath:algebras:invalid_input ...
+%!  ricemath.algebras.zero_divisor_from_octonions([1 1 0 0 0 0 0], [0 1 0 0 0 0 0])
 
 %!test
-%! % Given the error form with two outputs, when the call fails, then out is empty and err has the kind.
+%! % Given the error form with two outputs, when the call fails, then out is empty and
+%! % err has the kind.
 %! [out, err] = ricemath.algebras.is_zero_divisor_in([-1 -1], 2, [1 0 0 0]);
 %! assert(isempty(out));
 %! assert(err.kind_name, 'invalid_input');
@@ -142,7 +146,8 @@ end
 %! assert(ricemath.algebras.triality_identity_holds(u, x, y), 1);
 %! assert(ricemath.algebras.triality_identity_holds_i64(u, x, y), 1);
 
-%!error id=ricemath:algebras:invalid_input ricemath.algebras.derivation_matrix([1 0 0], [1 0 0 0 0 0 0 0])
+%!error id=ricemath:algebras:invalid_input ...
+%!  ricemath.algebras.derivation_matrix([1 0 0], [1 0 0 0 0 0 0 0])
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_derivation(eye(7))
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.is_derivation_i64(0.5 * eye(8))
 %!error id=ricemath:algebras:invalid_input ricemath.algebras.automorphism_from_triple(zeros(8, 2))
