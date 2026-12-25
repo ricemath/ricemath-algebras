@@ -11,7 +11,7 @@
 static int finite(double x) { return x >= -DBL_MAX && x <= DBL_MAX; }
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
-static _Thread_local XLOPER12 cells[4096];
+static _Thread_local XLOPER12 cells[4104];
 static XLOPER12 *failure(int32_t code) {
     const int32_t kind = rm_algebras_error_kind(code);
     result.xltype = xltypeErr;
@@ -157,6 +157,7 @@ static XLOPER12 *polar(double rho, double phi) {
 #include "udf_list.h"
 #undef UDF
 #include "exact_udf.h"
+#include "oct_udf.h"
 static XLOPER12 string(const char *text, XCHAR buffer[256]) {
     const size_t length = strlen(text);
     const size_t n = length < 255 ? length : 255;
@@ -183,6 +184,7 @@ int WINAPI xlAutoOpen(void) {
 #define UDF(c, id, shape, help) ok = registration(&module, "xll_" #c, TYPE_##shape, "ALGEBRAS." #id, help) & ok;
 #include "udf_list.h"
 #include "udf_exact.h"
+#include "udf_oct.h"
 #undef UDF
     XLOPER12 *args[] = {&module}; (void)callback(xlFree, 1, args, NULL); return ok;
 }

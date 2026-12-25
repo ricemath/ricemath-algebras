@@ -454,7 +454,8 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --part-three > target/wasm/part_three.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv target/wasm/part_three.tsv
 RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "Python: package name prefix is pyrmath"
@@ -677,6 +678,7 @@ E_TARGETS=$(rustup target list --installed)
 if command -v node >/dev/null && grep -qx wasm32-unknown-unknown <<< "$E_TARGETS"; then
   RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" \
     RICEMATH_ALGEBRAS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    RICEMATH_ALGEBRAS_PART_THREE="$PWD/target/wasm/part_three.tsv" \
     node --experimental-strip-types --test excel/tests/*.test.ts
 else echo "SKIPPED: node or wasm32-unknown-unknown target missing"; fi
 
@@ -723,6 +725,7 @@ step "XLL: UDF harness under wine"
 if xll_ready; then
   if command -v wine >/dev/null; then
     cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/xll/fixture_results.tsv
+    cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --part-three >> target/xll/fixture_results.tsv
     XLL_WINE_START=$SECONDS
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_algebras.xll target/xll/fixture_results.tsv tests/fixtures
     echo "XLL harness: $((SECONDS - XLL_WINE_START)) s"
