@@ -151,7 +151,7 @@ func RotationFromMatrix[T float32 | float64](matrix [9]T) ([4]T, error) {
 	if err := rotFinite("matrix", m); err != nil {
 		return [4]T{}, err
 	}
-	tol := 128 * eps[T]()
+	tol := 128 * float64((FloatArithmetic[T]{}).Epsilon())
 	for i := 0; i < 3; i++ {
 		for j := 0; j < 3; j++ {
 			dot := 0.0
@@ -317,7 +317,7 @@ func ToEuler[T float32 | float64](q [4]T, order EulerOrder) ([3]T, bool, error) 
 	} else {
 		measure = math.Hypot(m(i, i), m(j, i))
 	}
-	lock := measure <= 16*eps[T]()
+	lock := measure <= 16*float64((FloatArithmetic[T]{}).Epsilon())
 	var a, b, c float64
 	if repeated {
 		b = math.Atan2(measure, m(i, i))

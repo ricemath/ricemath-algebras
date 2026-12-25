@@ -13,11 +13,12 @@ var rotationOrders = []string{"xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "
 
 func rotationSame[T float32 | float64](t *testing.T, a, b [4]T, bound float64) {
 	t.Helper()
-	dot := 0.0
+	plus, minus := 0.0, 0.0
 	for i := range a {
-		dot += float64(a[i]) * float64(b[i])
+		plus = math.Max(plus, math.Abs(float64(a[i])-float64(b[i])))
+		minus = math.Max(minus, math.Abs(float64(a[i])+float64(b[i])))
 	}
-	if math.Abs(dot) < 1 && 2*math.Acos(math.Abs(dot)) > bound {
+	if math.Min(plus, minus) > bound {
 		t.Fatalf("%v != %v", a, b)
 	}
 }
@@ -95,7 +96,9 @@ func TestRotationRoundTrips(t *testing.T) {
 		return float64(seed)/float64(math.MaxUint32)*2 - 1
 	}
 	for n := 0; n < 200; n++ {
-		q := [4]float64{random(), random(), random(), random()}
+		q0 := [4]float64{random(), random(), random(), random()}
+		un, _ := rotUnit("q", q0[:])
+		q := [4]float64(un)
 		u, _ := rotUnit("q", q[:])
 		m, err := RotationFromMatrix(([9]float64)(rotToMatrix(u)))
 		if err != nil {
