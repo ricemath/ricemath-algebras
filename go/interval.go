@@ -152,3 +152,234 @@ func IntervalNorm(sig *Signature, a []Interval) (Interval, error) {
 	}
 	return acc, d.err
 }
+
+func ivHull(a, b Interval) Interval {
+	return Interval{math.Min(a.Lo, b.Lo), math.Max(a.Hi, b.Hi)}
+}
+
+// mulFlag returns a*b and whether the product is exact.
+func mulFlag(a, b float64) (float64, bool) {
+	p := float64(a * b)
+	if a == 0 || b == 0 {
+		return p, true
+	}
+	if math.IsInf(p, 0) || math.IsNaN(p) || math.Abs(p) < ivMinPositive/(ivEpsilon*ivEpsilon) {
+		return p, false
+	}
+	return p, math.FMA(a, b, -p) == 0
+}
+
+func (d *ivEval) divPair(a, b float64) (float64, float64) {
+	q := d.finite(float64(a / b))
+	if a == 0 {
+		return q, q
+	}
+	p, ex := mulFlag(q, b)
+	return d.pair(q, ex && float64(p-a) == 0)
+}
+
+func ivHoldsZero(a Interval) bool { return a.Lo <= 0 && a.Hi >= 0 }
+
+// ivDiv divides by an interval that does not hold 0.
+func ivDiv(d *ivEval, a, b Interval) Interval {
+	lo, hi := math.Inf(1), math.Inf(-1)
+	for _, p := range [][2]float64{{a.Lo, b.Lo}, {a.Lo, b.Hi}, {a.Hi, b.Lo}, {a.Hi, b.Hi}} {
+		l, h := d.divPair(p[0], p[1])
+		lo, hi = math.Min(lo, l), math.Max(hi, h)
+	}
+	return Interval{lo, hi}
+}
+
+func ivMulCore(d *ivEval, sig *Signature, a, b []Interval) []Interval {
+	acc := make([]Interval, sig.Dim())
+	for i, ai := range a {
+		for j, bj := range b {
+			s := sign(sig, i, j)
+			if s == 0 {
+				continue
+			}
+			p := ivMul(d, ai, bj)
+			if s < 0 {
+				p = ivNeg(p)
+			}
+			acc[i^j] = ivAdd(d, acc[i^j], p)
+		}
+	}
+	return acc
+}
+
+func ivConjCore(a []Interval) []Interval {
+	out := make([]Interval, len(a))
+	for i, v := range a {
+		if i == 0 {
+			out[i] = v
+		} else {
+			out[i] = ivNeg(v)
+		}
+	}
+	return out
+}
+
+func ivNormCore(d *ivEval, sig *Signature, a []Interval) Interval {
+	var acc Interval
+	for i, v := range a {
+		w := sig.weight(i)
+		if w == 0 {
+			continue
+		}
+		sq := ivSqr(d, v)
+		if w < 0 {
+			sq = ivNeg(sq)
+		}
+		acc = ivAdd(d, acc, sq)
+	}
+	return acc
+}
+
+func ivInvCore(d *ivEval, sig *Signature, a []Interval) ([]Interval, error) {
+	n := ivNormCore(d, sig, a)
+	if d.err == nil && ivHoldsZero(n) {
+		return nil, &NoValueError{Reason: "the norm interval holds 0"}
+	}
+	c := ivConjCore(a)
+	for i, v := range c {
+		c[i] = ivDiv(d, v, n)
+	}
+	return c, nil
+}
+
+// IntervalConj returns the conjugate of a: the first component is kept and the others are negated.
+// a needs the dimension of sig and valid intervals, else InvalidInputError.
+func IntervalConj(sig *Signature, a []Interval) ([]Interval, error) {
+	if e := ivCheck(sig, "a", a); e != nil {
+		return nil, e
+	}
+	return ivConjCore(a), nil
+}
+
+// IntervalAssociator returns intervals that contain (a b) c - a (b c) for every element of a, b and c.
+// Each argument needs the dimension of sig and valid intervals, else InvalidInputError; an overflow gives ErrNoValue.
+func IntervalAssociator(sig *Signature, a, b, c []Interval) ([]Interval, error) {
+	for _, x := range []struct {
+		n string
+		v []Interval
+	}{{"a", a}, {"b", b}, {"c", c}} {
+		if e := ivCheck(sig, x.n, x.v); e != nil {
+			return nil, e
+		}
+	}
+	d := &ivEval{}
+	l := ivMulCore(d, sig, ivMulCore(d, sig, a, b), c)
+	r := ivMulCore(d, sig, a, ivMulCore(d, sig, b, c))
+	out := make([]Interval, len(l))
+	for i := range l {
+		out[i] = ivAdd(d, l[i], ivNeg(r[i]))
+	}
+	if d.err != nil {
+		return nil, d.err
+	}
+	return out, nil
+}
+
+// IntervalEvaluate evaluates the postfix expression steps on the interval elements inputs.
+// The result contains the value for every choice of elements inside the inputs.
+// A bad expression, a missing input or a wrong length gives InvalidInputError; an overflow or an inverse
+// of an element whose norm interval holds 0 gives ErrNoValue.
+func IntervalEvaluate(sig *Signature, steps []Step, inputs [][]Interval) ([]Interval, error) {
+	if _, e := CheckExpression(steps, len(inputs)); e != nil {
+		return nil, e
+	}
+	for _, x := range inputs {
+		if e := ivCheck(sig, "inputs", x); e != nil {
+			return nil, e
+		}
+	}
+	d := &ivEval{}
+	var st [][]Interval
+	for _, s := range steps {
+		switch s.Kind {
+		case StepInput:
+			st = append(st, append([]Interval(nil), inputs[s.Input]...))
+		case StepMul, StepAdd, StepSub:
+			a, b := st[len(st)-2], st[len(st)-1]
+			var t []Interval
+			if s.Kind == StepMul {
+				t = ivMulCore(d, sig, a, b)
+			} else {
+				t = make([]Interval, len(a))
+				for i := range a {
+					y := b[i]
+					if s.Kind == StepSub {
+						y = ivNeg(y)
+					}
+					t[i] = ivAdd(d, a[i], y)
+				}
+			}
+			st = append(st[:len(st)-2], t)
+		default:
+			a := st[len(st)-1]
+			var t []Interval
+			switch s.Kind {
+			case StepNeg:
+				t = make([]Interval, len(a))
+				for i, v := range a {
+					t[i] = ivNeg(v)
+				}
+			case StepConj:
+				t = ivConjCore(a)
+			default:
+				var e error
+				if t, e = ivInvCore(d, sig, a); e != nil {
+					return nil, e
+				}
+			}
+			st[len(st)-1] = t
+		}
+		if d.err != nil {
+			return nil, d.err
+		}
+	}
+	return st[0], nil
+}
+
+// IntervalProductAllOrders returns intervals that contain the product of the factors in every bracketing:
+// the hull of all bracketings, found by dynamic programming over the sub-ranges.
+// At least one factor is needed and each factor needs the dimension of sig, else InvalidInputError.
+func IntervalProductAllOrders(sig *Signature, factors [][]Interval) ([]Interval, error) {
+	n := len(factors)
+	if n == 0 {
+		return nil, &InvalidInputError{Name: "factors", Reason: "at least one factor is needed"}
+	}
+	for _, f := range factors {
+		if e := ivCheck(sig, "factors", f); e != nil {
+			return nil, e
+		}
+	}
+	d := &ivEval{}
+	tab := make([][][]Interval, n)
+	for i := range tab {
+		tab[i] = make([][]Interval, n)
+		tab[i][i] = factors[i]
+	}
+	for length := 2; length <= n; length++ {
+		for i := 0; i+length <= n; i++ {
+			j := i + length - 1
+			var best []Interval
+			for k := i; k < j; k++ {
+				p := ivMulCore(d, sig, tab[i][k], tab[k+1][j])
+				if best == nil {
+					best = p
+					continue
+				}
+				for m := range best {
+					best[m] = ivHull(best[m], p[m])
+				}
+			}
+			tab[i][j] = best
+		}
+	}
+	if d.err != nil {
+		return nil, d.err
+	}
+	return tab[0][n-1], nil
+}
