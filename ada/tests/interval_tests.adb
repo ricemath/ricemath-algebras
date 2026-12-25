@@ -76,6 +76,7 @@ package body Interval_Tests is
       Out_I : Bounds_Array (0 .. 1);
       N     : Bounds;
       E     : Error;
+      Huge  : Long_Float := Long_Float'Last;
       Big   : constant Bounds_Array (0 .. 1) :=
         [(1.0E200, 1.0E200), (1.0E200, 1.0E200)];
    begin
@@ -84,7 +85,9 @@ package body Interval_Tests is
       I64.Interval_Mul
         (Complex, Ok, [(2.0, 1.0), (0.0, 1.0)], Out_I, E);
       Assert (E.Kind = Invalid_Input, "inverted");
-      I64.Interval_Norm (Complex, [(0.0, Long_Float'Last * 2.0), (0.0, 1.0)], N, E);
+      Huge := Huge * 2.0;
+      I64.Interval_Norm
+        (Complex, [(0.0, Huge), (0.0, 1.0)], N, E);
       Assert (E.Kind = Invalid_Input, "not finite");
       I64.Interval_Norm (Complex, Big, N, E);
       Assert (E.Kind = No_Value, "overflow");
