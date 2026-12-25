@@ -32,6 +32,9 @@ _PROTOTYPES = {
     "compose_u": [_DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
     "inverse_rotation_u": [_DBL, _DBL, _DBL, _DBL, _DETAIL],
     "mul_u": [_SIG, _Z, _DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
+    "div_right_u": [_SIG, _Z, _DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
+    "div_left_u": [_SIG, _Z, _DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
+    "evaluate_u": [_SIG, _Z, ct.POINTER(ct.c_int32), _Z, _DBL, _DBL, _Z, _DBL, _DBL, _DETAIL],
     "octonion_table_product": [ct.c_int32, _Z, _Z, _I8, ct.POINTER(_Z), _DETAIL],
 }
 for _name, _args in _PROTOTYPES.items():
@@ -220,6 +223,64 @@ def mul_std_dev(
     return (tuple(out), tuple(cov)) if std_dev is not None else tuple(out)
 
 
+def _quotient_std_dev(
+    function: str,
+    sig: Sequence[int],
+    a: Sequence[float],
+    b: Sequence[float],
+    std_dev: tuple | None,
+) -> tuple:
+    gammas, count = _sig(sig)
+    dim = len(a)
+    _need(b, dim, "b")
+    out, cov = (ct.c_double * dim)(), (ct.c_double * (dim * dim))()
+    ca, cb = _pair(std_dev)
+    args = (gammas, count, _arr(a), _arr(_cov(ca, dim)), _arr(b), _arr(_cov(cb, dim)), out, cov)
+    _run(function, *args)
+    return (tuple(out), tuple(cov)) if std_dev is not None else tuple(out)
+
+
+def div_right_std_dev(
+    sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None = None
+) -> tuple:
+    """Right quotient a inverse(b); std_dev is an optional pair of dim x dim covariances."""
+    return _quotient_std_dev("div_right_u", sig, a, b, std_dev)
+
+
+def div_left_std_dev(
+    sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None = None
+) -> tuple:
+    """Left quotient inverse(b) a; std_dev is an optional pair of dim x dim covariances."""
+    return _quotient_std_dev("div_left_u", sig, a, b, std_dev)
+
+
+def evaluate_std_dev(
+    sig: Sequence[int],
+    steps: Sequence[int],
+    inputs: Sequence[Sequence[float]],
+    std_dev: Sequence[Sequence[float] | None] | None = None,
+) -> tuple:
+    """Evaluate postfix steps (k >= 0 is input k; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv).
+
+    std_dev is an optional list with one dim x dim covariance (or None) for each input.
+    Return the value, and the covariance when std_dev is given.
+    """
+    gammas, count = _sig(sig)
+    dim = 1 << len(sig)
+    for x in inputs:
+        _need(x, dim, "input")
+    if std_dev is not None:
+        _need(std_dev, len(inputs), "std_dev list")
+    covs = [_cov(None if std_dev is None else std_dev[i], dim) for i in range(len(inputs))]
+    flat = [v for x in inputs for v in x]
+    flat_cov = [v for c in covs for v in c]
+    codes = (ct.c_int32 * len(steps))(*steps)
+    out, cov = (ct.c_double * dim)(), (ct.c_double * (dim * dim))()
+    args = (gammas, count, codes, len(steps), _arr(flat), _arr(flat_cov), len(inputs), out, cov)
+    _run("evaluate_u", *args)
+    return (tuple(out), tuple(cov)) if std_dev is not None else tuple(out)
+
+
 def octonion_table_product(table: int, i: int, j: int) -> tuple[int, int]:
     """Sign and index of e_i e_j in the table 0 (doubling) or 1 (cycling); i, j in 0..7."""
     sign, index = ct.c_int8(), _Z()
@@ -243,5 +304,8 @@ NAMES = (
     "compose",
     "inverse_rotation",
     "mul_std_dev",
+    "div_right_std_dev",
+    "div_left_std_dev",
+    "evaluate_std_dev",
     "octonion_table_product",
 )

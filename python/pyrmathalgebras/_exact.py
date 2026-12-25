@@ -38,6 +38,12 @@ _PROTOTYPES = {
     "exact_mul": [_SIG, _Z, _VOID, _Z, _VOID, _Z, _VOID, _Z, _DETAIL],
     "exact_conj": [_SIG, _Z, _VOID, _Z, _VOID, _Z, _DETAIL],
     "exact_norm": [_SIG, _Z, _VOID, _Z, _VOID, _DETAIL],
+    "associator_exact": [_SIG, _Z, _VOID, _Z, _VOID, _Z, _VOID, _Z, _VOID, _Z, _DETAIL],
+    "inverse_exact": [_SIG, _Z, _VOID, _Z, _VOID, _Z, _DETAIL],
+    "div_right_exact": [_SIG, _Z, _VOID, _Z, _VOID, _Z, _VOID, _Z, _DETAIL],
+    "div_left_exact": [_SIG, _Z, _VOID, _Z, _VOID, _Z, _VOID, _Z, _DETAIL],
+    "zero_divisor_quartic": [_VOID, _Z, _VOID, _DETAIL],
+    "left_determinant": [_VOID, _Z, _VOID, _DETAIL],
     "big_ratio_normalize": [ct.c_char_p, ct.c_char_p, _Z, _PTR(_Z), _DETAIL],
     "big_ratio_quotient": [ct.c_char_p, ct.c_char_p, ct.c_char_p, _Z, _PTR(_Z), _DETAIL],
     "interval_mul": [_SIG, _Z, _IV, _Z, _IV, _Z, _IV, _Z, _DETAIL],
@@ -146,6 +152,67 @@ def exact_norm(sig: Sequence[int], a: Sequence[Fraction | int]) -> Fraction:
     pa, out = _pack(a), _Ratios(1)
     _run("exact_norm", gammas, count, pa.address, len(a), out.address)
     return out.get(0)
+
+
+def associator_exact(
+    sig: Sequence[int],
+    a: Sequence[Fraction | int],
+    b: Sequence[Fraction | int],
+    c: Sequence[Fraction | int],
+) -> list[Fraction]:
+    """Exact associator (a b) c - a (b c); the result has 2**len(sig) fractions."""
+    gammas, count = _sig(sig)
+    pa, pb, pc, out = _pack(a), _pack(b), _pack(c), _Ratios(1 << len(sig))
+    args = (gammas, count, pa.address, len(a), pb.address, len(b), pc.address, len(c))
+    _run("associator_exact", *args, out.address, out.count)
+    return [out.get(i) for i in range(out.count)]
+
+
+def inverse_exact(sig: Sequence[int], a: Sequence[Fraction | int]) -> list[Fraction]:
+    """Exact inverse of a; a zero norm raises NoValueError. Unit: inverse of the unit of a."""
+    gammas, count = _sig(sig)
+    pa, out = _pack(a), _Ratios(1 << len(sig))
+    _run("inverse_exact", gammas, count, pa.address, len(a), out.address, out.count)
+    return [out.get(i) for i in range(out.count)]
+
+
+def _quotient(
+    function: str, sig: Sequence[int], a: Sequence[Fraction | int], b: Sequence[Fraction | int]
+) -> list[Fraction]:
+    gammas, count = _sig(sig)
+    pa, pb, out = _pack(a), _pack(b), _Ratios(1 << len(sig))
+    _run(function, gammas, count, pa.address, len(a), pb.address, len(b), out.address, out.count)
+    return [out.get(i) for i in range(out.count)]
+
+
+def div_right_exact(
+    sig: Sequence[int], a: Sequence[Fraction | int], b: Sequence[Fraction | int]
+) -> list[Fraction]:
+    """Exact right quotient a inverse(b); a zero norm of b raises NoValueError."""
+    return _quotient("div_right_exact", sig, a, b)
+
+
+def div_left_exact(
+    sig: Sequence[int], a: Sequence[Fraction | int], b: Sequence[Fraction | int]
+) -> list[Fraction]:
+    """Exact left quotient inverse(b) a; a zero norm of b raises NoValueError."""
+    return _quotient("div_left_exact", sig, a, b)
+
+
+def _sedenion(function: str, v: Sequence[Fraction | int]) -> Fraction:
+    pv, out = _pack(v), _Ratios(1)
+    _run(function, pv.address, len(v), out.address)
+    return out.get(0)
+
+
+def zero_divisor_quartic(v: Sequence[Fraction | int]) -> Fraction:
+    """Quartic of a sedenion v (16 numbers); another length raises InvalidInputError."""
+    return _sedenion("zero_divisor_quartic", v)
+
+
+def left_determinant(v: Sequence[Fraction | int]) -> Fraction:
+    """Determinant of the left multiplication matrix of a sedenion v (16 numbers)."""
+    return _sedenion("left_determinant", v)
 
 
 def _text(function: str, *texts: str) -> Fraction:
