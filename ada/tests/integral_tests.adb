@@ -101,7 +101,7 @@ package body Integral_Tests is
       function Pair (X, Y : Int_Array) return String
       is (Text (X) & "|" & Text (Y));
 
-      function Out_Of (V : Int_Array; Ok : String) return String
+      function Out_Of (Ok : String) return String
       is (if E.Kind = No_Error then Ok else Failure (E));
    begin
       if Fn = "is_hurwitz" then
@@ -115,21 +115,21 @@ package body Integral_Tests is
          H := Ints (Args (1));
          H2 := Ints (Args (2));
          Hurwitz_Mul (H, H2, Q, E);
-         return Out_Of (Q, Text (Q));
+         return Out_Of (Text (Q));
       elsif Fn = "hurwitz_norm" then
          H := Ints (Args (1));
          Hurwitz_Norm (H, N, E);
-         return Out_Of (H, Ada.Strings.Fixed.Trim (Int'Image (N),
+         return Out_Of (Ada.Strings.Fixed.Trim (Int'Image (N),
                         Ada.Strings.Left));
       elsif Fn = "integral_octonion_mul" then
          O := Ints (Args (1));
          O2 := Ints (Args (2));
          Integral_Octonion_Mul (Order, O, O2, QO, E);
-         return Out_Of (QO, Text (QO));
+         return Out_Of (Text (QO));
       elsif Fn = "octonion_norm" then
          O := Ints (Args (1));
          Octonion_Norm (Order, O, N, E);
-         return Out_Of (O, Ada.Strings.Fixed.Trim (Int'Image (N),
+         return Out_Of (Ada.Strings.Fixed.Trim (Int'Image (N),
                         Ada.Strings.Left));
       elsif Fn = "hurwitz_count" or else Fn = "octonion_count" then
          if Fn = "hurwitz_count" then
@@ -138,16 +138,14 @@ package body Integral_Tests is
             Octonion_Count (Interfaces.Unsigned_64'Value (Args (1)), U, E);
          end if;
          return
-           Out_Of
-             (H,
-              Ada.Strings.Fixed.Trim
+           Out_Of (Ada.Strings.Fixed.Trim
                 (Interfaces.Unsigned_64'Image (U), Ada.Strings.Left));
       elsif Fn = "hurwitz_unit" then
          Hurwitz_Unit (Integer'Value (Args (1)), Q, E);
-         return Out_Of (Q, Text (Q));
+         return Out_Of (Text (Q));
       elsif Fn = "octonion_unit" then
          Octonion_Unit (Order, Integer'Value (Args (1)), QO, E);
-         return Out_Of (QO, Text (QO));
+         return Out_Of (Text (QO));
       elsif Fn = "hurwitz_nearest" then
          declare
             F  : constant Fixture.Field_Vectors.Vector :=
@@ -166,7 +164,7 @@ package body Integral_Tests is
             if E2.Kind /= No_Error or else Ex /= Q then
                return "exact route differs";
             end if;
-            return Out_Of (Q, Text (Q));
+            return Out_Of (Text (Q));
          end;
       elsif Fn = "octonion_nearest" then
          declare
@@ -186,7 +184,7 @@ package body Integral_Tests is
             if E2.Kind /= No_Error or else Ex /= QO then
                return "exact route differs";
             end if;
-            return Out_Of (QO, Text (QO));
+            return Out_Of (Text (QO));
          end;
       elsif Fn = "hurwitz_div_rem_right" or else Fn = "hurwitz_div_rem_left"
       then
@@ -197,7 +195,7 @@ package body Integral_Tests is
          else
             Hurwitz_Div_Rem_Left (H, H2, Q, R, E);
          end if;
-         return Out_Of (Q, Pair (Q, R));
+         return Out_Of (Pair (Q, R));
       elsif Fn = "octonion_div_rem_right" or else Fn = "octonion_div_rem_left"
       then
          O := Ints (Args (1));
@@ -207,7 +205,7 @@ package body Integral_Tests is
          else
             Octonion_Div_Rem_Left (Order, O, O2, QO, RO, E);
          end if;
-         return Out_Of (QO, Pair (QO, RO));
+         return Out_Of (Pair (QO, RO));
       end if;
       return "unknown function " & Fn;
    end Call;
@@ -296,7 +294,8 @@ package body Integral_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Replay'Access, "integral fixtures replay");
-      Register_Routine (T, Test_Overflow'Access, "integral overflow, for each");
+      Register_Routine
+        (T, Test_Overflow'Access, "integral overflow and for each");
    end Register_Tests;
 
    overriding
