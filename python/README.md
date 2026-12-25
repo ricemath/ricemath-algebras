@@ -456,7 +456,7 @@ Output:
 
 ### moufang_left
 
-**In plain words:** Tells you how far three elements are from the left Moufang rule for grouping products. A zero result means that the rule holds for these inputs.
+**In plain words:** Measures how far three elements are from the left Moufang identity.
 
 **Call:** `moufang_left(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -498,7 +498,7 @@ Output:
 
 ### moufang_right
 
-**In plain words:** Tells you how far three elements are from the right Moufang rule for grouping products. A zero result means that the rule holds for these inputs.
+**In plain words:** Measures how far three elements are from the right Moufang identity.
 
 **Call:** `moufang_right(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -540,7 +540,7 @@ Output:
 
 ### moufang_middle
 
-**In plain words:** Tells you how far three elements are from the middle Moufang rule for grouping products. A zero result means that the rule holds for these inputs.
+**In plain words:** Measures how far three elements are from the middle Moufang identity.
 
 **Call:** `moufang_middle(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -953,7 +953,7 @@ Output:
 
 ### dual_asin
 
-**In plain words:** Gives the angle whose sine is the value and its slope.
+**In plain words:** Gives the inverse sine of a dual number, with its exact slope.
 
 **Call:** `dual_asin(x: Sequence[float]) -> tuple[float, float]`
 
@@ -990,7 +990,7 @@ Output:
 
 ### dual_acos
 
-**In plain words:** Gives the angle whose cosine is the value and its slope.
+**In plain words:** Gives the inverse cosine of a dual number, with its exact slope.
 
 **Call:** `dual_acos(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1027,7 +1027,7 @@ Output:
 
 ### dual_asinh
 
-**In plain words:** Gives the inverse hyperbolic sine and its slope.
+**In plain words:** Gives the inverse hyperbolic sine of a dual number, with its exact slope.
 
 **Call:** `dual_asinh(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1064,7 +1064,7 @@ Output:
 
 ### dual_acosh
 
-**In plain words:** Gives the inverse hyperbolic cosine and its slope.
+**In plain words:** Gives the inverse hyperbolic cosine of a dual number, with its exact slope.
 
 **Call:** `dual_acosh(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1101,7 +1101,7 @@ Output:
 
 ### dual_atanh
 
-**In plain words:** Gives the inverse hyperbolic tangent and its slope.
+**In plain words:** Gives the inverse hyperbolic tangent of a dual number, with its exact slope.
 
 **Call:** `dual_atanh(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1340,7 +1340,7 @@ Output:
 
 ### sin
 
-**In plain words:** Gives the sine of an element of the selected algebra.
+**In plain words:** Gives the sine of an element of any algebra with a quadratic relation.
 
 **Call:** `sin(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1380,7 +1380,7 @@ Output:
 
 ### cos
 
-**In plain words:** Gives the cosine of an element of the selected algebra.
+**In plain words:** Gives the cosine of an element of any algebra with a quadratic relation.
 
 **Call:** `cos(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1420,7 +1420,7 @@ Output:
 
 ### sinh
 
-**In plain words:** Gives the hyperbolic sine of an element of the selected algebra.
+**In plain words:** Gives the hyperbolic sine of an element.
 
 **Call:** `sinh(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1460,7 +1460,7 @@ Output:
 
 ### cosh
 
-**In plain words:** Gives the hyperbolic cosine of an element of the selected algebra.
+**In plain words:** Gives the hyperbolic cosine of an element.
 
 **Call:** `cosh(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1618,7 +1618,7 @@ Output:
 
 ### two_term_zero_divisors
 
-**In plain words:** Finds pairs of elements with two parts each whose product is zero.
+**In plain words:** Lists the pairs of two-term elements that multiply to zero. You need it to find zero divisors in any small algebra, for example the split-complex numbers.
 
 **Call:** `two_term_zero_divisors(sig: Sequence[int], out: MutableSequence[Sequence[int]]) -> int`
 
@@ -1661,7 +1661,7 @@ Output:
 
 ### is_zero_divisor_pair
 
-**In plain words:** Tells you if two nonzero elements give zero when you multiply them in the given order.
+**In plain words:** Tells you if two elements that are not zero multiply to zero. You need it to check a pair you found.
 
 **Call:** `is_zero_divisor_pair(sig: Sequence[int], a: Sequence[float], b: Sequence[float]) -> bool`
 
@@ -2022,7 +2022,7 @@ Output:
 
 ### split_sqrt
 
-**In plain words:** Gives the square root of a split-complex number, including the boundary where its norm is zero.
+**In plain words:** Gives the square root of a split-complex number, also on the null lines.
 
 **Call:** `split_sqrt(z: Sequence[float]) -> tuple[float, float]`
 
@@ -3006,7 +3006,7 @@ Output:
 
 ### quaternion_mul
 
-**In plain words:** Multiplies two quaternions with a fixed table, which is faster than `mul`.
+**In plain words:** Multiplies two quaternions with 12 multiplications. You need it when you want a short fixed formula for the quaternion product.
 
 **Call:** `quaternion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 
@@ -3043,7 +3043,7 @@ Output:
 
 ### octonion_mul
 
-**In plain words:** Multiplies two octonions with a fixed table, which is faster than `mul`.
+**In plain words:** Multiplies two octonions with 48 multiplications. You need it when you want a short fixed formula for the octonion product.
 
 **Call:** `octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 
@@ -3084,7 +3084,7 @@ Output:
 
 ### split_octonion_mul
 
-**In plain words:** Multiplies two split octonions with a fixed table, which is faster than `mul`.
+**In plain words:** Multiplies two split octonions with 48 multiplications.
 
 **Call:** `split_octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 
