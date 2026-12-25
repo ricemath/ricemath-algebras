@@ -2104,20 +2104,6 @@ fmt.Println(value)
 
 **Errors:** `q` is zero, or holds NaN or infinity (`ErrInvalidInput`, name `q`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
-**Example:**
-
-```go
-m, err := algebras.RotationToMatrix([4]float64{1, 0, 0, 0})
-if err != nil {
-	panic(err)
-}
-fmt.Println(m)
-```
-
-```text
-[1 0 0 0 1 0 0 0 1]
-```
-
 **Method:** Scales `q` to length 1, then uses the usual formula with products of its parts. Same as Rust `rotation_to_matrix`.
 
 ### Rotate
@@ -2136,20 +2122,6 @@ fmt.Println(m)
 **Result:** `([3]T, error)`; the turned vector.
 
 **Errors:** `q` is zero or not finite (`ErrInvalidInput`, name `q`); `v` holds NaN or infinity (`ErrInvalidInput`, name `v`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
-
-**Example:**
-
-```go
-y, err := algebras.Rotate([4]float64{1, 0, 0, 0}, [3]float64{1, 2, 3})
-if err != nil {
-	panic(err)
-}
-fmt.Println(y)
-```
-
-```text
-[1 2 3]
-```
 
 **Method:** Builds the matrix of `RotationToMatrix` and multiplies it with `v`. Same as Rust `rotate`.
 
@@ -2170,20 +2142,6 @@ fmt.Println(y)
 
 **Errors:** `axis` is zero or not finite (`ErrInvalidInput`, name `axis`); `angle` is NaN or infinite (`ErrInvalidInput`, name `angle`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
-**Example:**
-
-```go
-q, err := algebras.FromAxisAngle([3]float64{0, 0, 1}, 0)
-if err != nil {
-	panic(err)
-}
-fmt.Println(q)
-```
-
-```text
-[1 0 0 0]
-```
-
 **Method:** Uses `w = cos(angle/2)` and the unit axis times `sin(angle/2)`. Same as Rust `from_axis_angle`.
 
 ### AngleBetween
@@ -2202,20 +2160,6 @@ fmt.Println(q)
 **Result:** `(T, error)`; the angle in rad, from 0 to pi. The sign of a quaternion does not change it.
 
 **Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
-
-**Example:**
-
-```go
-angle, err := algebras.AngleBetween([4]float64{1, 0, 0, 0}, [4]float64{0, 1, 0, 0})
-if err != nil {
-	panic(err)
-}
-fmt.Println(angle)
-```
-
-```text
-3.141592653589793
-```
 
 **Method:** Multiplies the conjugate of `a` with `b` and takes `2 * atan2(length of the vector part, abs(w))`. Same as Rust `angle_between`.
 
@@ -2236,20 +2180,6 @@ fmt.Println(angle)
 **Result:** `([4]T, error)`; the quaternion of length 1. At a half turn, one of the two short arcs is used.
 
 **Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); `t` is NaN, infinite or outside 0 to 1 (`ErrInvalidInput`, name `t`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
-
-**Example:**
-
-```go
-q, err := algebras.Slerp([4]float64{1, 0, 0, 0}, [4]float64{1, 0, 0, 0}, 0.5)
-if err != nil {
-	panic(err)
-}
-fmt.Println(q)
-```
-
-```text
-[1 0 0 0]
-```
 
 **Method:** Takes the rotation vector of `conj(a) * b`, scales it by `t`, turns it into a quaternion and multiplies with `a`. Same as Rust `slerp`.
 
@@ -2272,20 +2202,6 @@ fmt.Println(q)
 
 **Method:** Checks the two ends. Same as Rust `Interval::new`.
 
-**Example:**
-
-```go
-v, err := algebras.NewInterval(1, 2)
-if err != nil {
-	panic(err)
-}
-fmt.Println(v)
-```
-
-```text
-{1 2}
-```
-
 ### IntervalMul
 
 **In plain words:** Multiplies two elements with interval coefficients. The result holds the product of every pair of elements.
@@ -2306,23 +2222,6 @@ fmt.Println(v)
 
 **Method:** Multiplies the four end pairs of each coefficient pair, keeps the lowest and highest end, and adds the signed terms. Same as Rust `mul_interval`.
 
-**Example:**
-
-```go
-sig, _ := algebras.NewSignature([]int8{-1})
-a := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 0, Hi: 0}}
-b := []algebras.Interval{{Lo: 2, Hi: 2}, {Lo: 0, Hi: 0}}
-v, err := algebras.IntervalMul(sig, a, b)
-if err != nil {
-	panic(err)
-}
-fmt.Println(v)
-```
-
-```text
-[{2 2} {0 0}]
-```
-
 ### IntervalNorm
 
 **In plain words:** Gives an interval that holds the norm of every element with these interval coefficients.
@@ -2341,22 +2240,6 @@ fmt.Println(v)
 **Errors:** A wrong length or an invalid interval (`ErrInvalidInput`, name `a` or `lo`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Method:** Adds the signed squares of the coefficient intervals; a square of an interval that holds 0 starts at 0. Same as Rust `norm_interval`.
-
-**Example:**
-
-```go
-sig, _ := algebras.NewSignature([]int8{-1})
-a := []algebras.Interval{{Lo: 3, Hi: 3}, {Lo: 4, Hi: 4}}
-v, err := algebras.IntervalNorm(sig, a)
-if err != nil {
-	panic(err)
-}
-fmt.Println(v)
-```
-
-```text
-{25 25}
-```
 
 ### OctonionTableProduct
 
@@ -2377,20 +2260,6 @@ fmt.Println(v)
 **Errors:** `table` is not 0 or 1, or `i` or `j` is above 7 (`ErrInvalidInput`, name `table`, `i` or `j`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Method:** Finds the pair in the seven oriented triples of the table. Same as Rust `OctonionTable::product`.
-
-**Example:**
-
-```go
-s, k, err := algebras.OctonionTableProduct(1, 1, 2)
-if err != nil {
-	panic(err)
-}
-fmt.Println(s, k)
-```
-
-```text
-1 4
-```
 
 ### ComposeU
 
@@ -2413,21 +2282,6 @@ fmt.Println(s, k)
 
 **Method:** Normalizes both quaternions, multiplies them and moves the covariance of `b` with the matrix of `a`. Same as Rust `compose_u`.
 
-**Example:**
-
-```go
-id := [4]float64{1, 0, 0, 0}
-q, _, err := algebras.ComposeU(id, [9]float64{}, id, [9]float64{})
-if err != nil {
-	panic(err)
-}
-fmt.Println(q)
-```
-
-```text
-[1 0 0 0]
-```
-
 ### InverseRotationU
 
 **In plain words:** Inverts a rotation and moves its covariance.
@@ -2447,20 +2301,6 @@ fmt.Println(q)
 
 **Method:** Normalizes `q`, takes the conjugate and moves the covariance with its matrix. Same as Rust `inverse_rotation_u`.
 
-**Example:**
-
-```go
-q, _, err := algebras.InverseRotationU([4]float64{1, 0, 0, 0}, [9]float64{})
-if err != nil {
-	panic(err)
-}
-fmt.Println(q[0])
-```
-
-```text
-1
-```
-
 ### IsHurwitz
 
 **In plain words:** Tells if doubled coordinates are a Hurwitz quaternion.
@@ -2478,16 +2318,6 @@ fmt.Println(q[0])
 **Errors:** None. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Method:** Reads the parity of each entry. Same as Rust `is_hurwitz`.
-
-**Example:**
-
-```go
-fmt.Println(algebras.IsHurwitz([4]int64{1, 1, 1, 1}), algebras.IsHurwitz([4]int64{1, 0, 0, 0}))
-```
-
-```text
-true false
-```
 
 ### IsIntegralOctonion
 
@@ -2508,20 +2338,6 @@ true false
 
 **Method:** Swaps entries 0 and `order`, then compares the parity pattern. Same as Rust `is_integral_octonion`.
 
-**Example:**
-
-```go
-ok, err := algebras.IsIntegralOctonion(1, [8]int64{2, 0, 0, 0, 0, 0, 0, 0})
-if err != nil {
-	panic(err)
-}
-fmt.Println(ok)
-```
-
-```text
-true
-```
-
 ### HurwitzNearestExact
 
 **In plain words:** Finds the Hurwitz quaternion nearest to an exact point.
@@ -2539,21 +2355,6 @@ true
 **Errors:** A coordinate that does not fit `int64` (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Method:** Tests the two cosets (all even, all odd), rounds each coordinate and keeps the smaller squared distance. Same as Rust `hurwitz_nearest_exact`.
-
-**Example:**
-
-```go
-one, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(1))
-v, err := algebras.HurwitzNearestExact([4]algebras.Ratio{one})
-if err != nil {
-	panic(err)
-}
-fmt.Println(v)
-```
-
-```text
-[2 0 0 0]
-```
 
 ### OctonionNearestExact
 
@@ -2574,20 +2375,6 @@ fmt.Println(v)
 
 **Method:** Tests the 16 parity patterns and keeps the smallest squared distance. Same as Rust `octonion_nearest_exact`.
 
-**Example:**
-
-```go
-v, err := algebras.OctonionNearestExact(1, [8]algebras.Ratio{})
-if err != nil {
-	panic(err)
-}
-fmt.Println(v)
-```
-
-```text
-[0 0 0 0 0 0 0 0]
-```
-
 ### HurwitzDivRemRight
 
 **In plain words:** Divides Hurwitz quaternions on the right with a remainder of smaller norm.
@@ -2607,20 +2394,6 @@ fmt.Println(v)
 
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `hurwitz_div_rem_right`.
 
-**Example:**
-
-```go
-q, r, err := algebras.HurwitzDivRemRight([4]int64{2, 0, 0, 0}, [4]int64{2, 0, 0, 0})
-if err != nil {
-	panic(err)
-}
-fmt.Println(q, r)
-```
-
-```text
-[2 0 0 0] [0 0 0 0]
-```
-
 ### HurwitzDivRemLeft
 
 **In plain words:** Divides Hurwitz quaternions on the left with a remainder of smaller norm.
@@ -2639,20 +2412,6 @@ fmt.Println(q, r)
 **Errors:** `a` or `b` is not Hurwitz, or `b` is zero (`ErrInvalidInput`, name `a` or `b`); an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `hurwitz_div_rem_left`.
-
-**Example:**
-
-```go
-q, r, err := algebras.HurwitzDivRemLeft([4]int64{2, 0, 0, 0}, [4]int64{2, 0, 0, 0})
-if err != nil {
-	panic(err)
-}
-fmt.Println(q, r)
-```
-
-```text
-[2 0 0 0] [0 0 0 0]
-```
 
 ### OctonionDivRemRight
 
@@ -2674,20 +2433,6 @@ fmt.Println(q, r)
 
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `octonion_div_rem_right`.
 
-**Example:**
-
-```go
-q, r, err := algebras.OctonionDivRemRight(1, [8]int64{2}, [8]int64{2})
-if err != nil {
-	panic(err)
-}
-fmt.Println(q, r)
-```
-
-```text
-[2 0 0 0 0 0 0 0] [0 0 0 0 0 0 0 0]
-```
-
 ### OctonionDivRemLeft
 
 **In plain words:** Divides integral octonions on the left with a remainder of smaller norm.
@@ -2707,20 +2452,6 @@ fmt.Println(q, r)
 **Errors:** `order` is not 1 to 7, an input is not integral, or `b` is zero (`ErrInvalidInput`, name `order`, `a` or `b`); an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
 
 **Method:** Finds the element nearest to the exact quotient. Same as Rust `octonion_div_rem_left`.
-
-**Example:**
-
-```go
-q, r, err := algebras.OctonionDivRemLeft(1, [8]int64{2}, [8]int64{2})
-if err != nil {
-	panic(err)
-}
-fmt.Println(q, r)
-```
-
-```text
-[2 0 0 0 0 0 0 0] [0 0 0 0 0 0 0 0]
-```
 
 ### SplitQuaternionToMatrix
 
