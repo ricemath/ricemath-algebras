@@ -213,6 +213,9 @@ not in this package yet: see "Missing" below.
 | `exact_norm(sig, a)` | `sig`, one sequence of fractions | `Fraction` | square of the unit of `a` |
 | `big_ratio_normalize(x)` | text `"p/q"` or `"p"`, any size | `Fraction` | unit of `x` |
 | `big_ratio_quotient(x, y)` | two texts; `y = 0` raises `NoValueError` | `Fraction` `x/y` | ratio of the units |
+| `hurwitz_nearest_exact(p)`, `octonion_nearest_exact(order, p)` | 4 or 8 fractions; `order` 1 to 7 | list of 4 or 8 integers (doubled coordinates) | none |
+| `hurwitz_div_rem_right(a, b)`, `hurwitz_div_rem_left(a, b)` | two lists of 4 integers (doubled coordinates); `b = 0` raises `InvalidInputError` | `(q, r)` with `a = q*b + r` (right) or `a = b*q + r` (left) | none |
+| `octonion_div_rem_right(order, a, b)`, `octonion_div_rem_left(order, a, b)` | `order` 1 to 7, two lists of 8 integers; `b = 0` raises `InvalidInputError` | `(q, r)` | none |
 | `interval_mul(sig, a, b)` | `sig`, two sequences of `(lo, hi)` | list of `(lo, hi)` holding every product | product of the units |
 | `interval_inverse(sig, a)` | `sig`, one sequence of `(lo, hi)` | list of `(lo, hi)` | inverse of the unit of `a` |
 | `interval_norm(sig, a)` | `sig`, one sequence of `(lo, hi)` | `(lo, hi)` | square of the unit of `a` |
@@ -355,7 +358,7 @@ print(q, r, algebra.hurwitz_norm(r) < algebra.hurwitz_norm([2, 2, 0, 0]))
 ```
 
 ```text
-(2, -4, 2, 0) (0, -2, 0, 0) True
+[2, -4, 2, 0] [0, -2, 0, 0] True
 ```
 
 Example 2, the zero divisors of dimension 32 (`levels` is 5):

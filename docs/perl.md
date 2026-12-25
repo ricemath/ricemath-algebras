@@ -208,6 +208,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`associator_exact`](#associator_exact) | a, b, c | Nothing. `(a b) c - a (b c)` is written into `out`. |
 | [`big_ratio`](#big_ratio) | numerator, denominator | A `Math::BigRat` object. |
 | [`big_ratio_from_f64`](#big_ratio_from_f64) | x | A `Math::BigRat` object equal to `x`. |
+| [`big_ratio_quotient`](#big_ratio_quotient) | x, y | A `Math::BigRat` object equal to x / y. |
 | [`big_ratio_to_f64`](#big_ratio_to_f64) | r | A double. A value too big gives infinity. |
 | [`zero_divisor_quartic`](#zero_divisor_quartic) | v | One number: the quartic form of `v`. |
 | [`left_determinant`](#left_determinant) | v | One number: the determinant. |
@@ -218,6 +219,8 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`zero_divisor_planes`](#zero_divisor_planes) | none | A list of `[i, j]` pairs. |
 | [`rotate`](#rotate) | q, v | A list ref of 3 numbers: `v` turned by the unit quaternion `q`. |
 | [`rotation_to_matrix`](#rotation_to_matrix) | q | A list ref of 9 numbers: the row-major rotation matrix. |
+| [`angle_between`](#angle_between) | a, b | A number from 0 to pi. |
+| [`slerp`](#slerp) | a, b, t | A list ref of 4 numbers: a unit quaternion. |
 | [`from_axis_angle`](#from_axis_angle) | axis, angle | A list ref of 4 numbers: the unit quaternion w x y z. |
 | [`from_rotation_vector`](#from_rotation_vector) | vector | A list ref of 4 numbers: the unit quaternion w x y z. |
 | [`mul_u`](#mul_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the product, row by row. One sigma, first derivative. |
@@ -2460,6 +2463,31 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   3/4
   ```
 
+### `big_ratio_quotient`
+
+- **In plain words:** Divides two exact fractions that are given as text.
+- **Call:** `big_ratio_quotient($x, $y)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | string | none | An integer or a fraction a/b. | decimal integers of any size |
+  | `y` | string | none | An integer or a fraction a/b. | not 0 |
+
+- **Result:** A `Math::BigRat` object equal to x / y.
+- **Errors:** It fails when: a text is not a fraction (`InvalidInput`), or `y` is zero (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(big_ratio_quotient);
+  print big_ratio_quotient( "1", "3/9" ), "\n";
+  ```
+
+  ```text
+  3
+  ```
+
 ### `big_ratio_to_f64`
 
 - **In plain words:** Rounds an exact fraction to the nearest double, ties to even.
@@ -2706,6 +2734,57 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 
   ```text
   1 0 0 0 1 0 0 0 1
+  ```
+
+### `angle_between`
+
+- **In plain words:** Gives the shortest angle between two rotations, in radians.
+- **Call:** `angle_between(a, b)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of numbers | none | A rotation quaternion w x y z. | 4 finite numbers, not all 0 |
+  | `b` | array ref of numbers | none | A rotation quaternion w x y z. | 4 finite numbers, not all 0 |
+
+- **Result:** A number from 0 to pi, in radians.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or a quaternion is zero (`InvalidInput`), or a step overflows (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(angle_between);
+  print angle_between( [ 1, 0, 0, 0 ], [ 1, 0, 0, 0 ] ), "\n";
+  ```
+
+  ```text
+  0
+  ```
+
+### `slerp`
+
+- **In plain words:** Interpolates between two rotations along the shortest arc.
+- **Call:** `slerp(a, b, t)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref of numbers | none | A rotation quaternion w x y z. | 4 finite numbers, not all 0 |
+  | `b` | array ref of numbers | none | A rotation quaternion w x y z. | 4 finite numbers, not all 0 |
+  | `t` | number | none | The part of the arc. | 0 to 1 |
+
+- **Result:** A list ref of 4 numbers: a unit quaternion.
+- **Errors:** It fails when: an input has the wrong length or is NaN or infinite (`InvalidInput`), or a quaternion is zero (`InvalidInput`), or `t` is not in [0,1] (`InvalidInput`), or a step overflows (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(slerp);
+  print join( ' ', @{ slerp( [ 1, 0, 0, 0 ], [ 1, 0, 0, 0 ], 0.5 ) } ), "\n";
+  ```
+
+  ```text
+  1 0 0 0
   ```
 
 ### `from_axis_angle`

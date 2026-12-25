@@ -8,7 +8,7 @@ use Math::BigRat                    ();
 use POSIX                           ();
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(big_ratio big_ratio_from_f64 big_ratio_to_f64);
+our @EXPORT_OK = qw(big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient);
 
 sub big_ratio {
     my ( $numerator, $denominator ) = @_;
@@ -19,6 +19,22 @@ sub big_ratio {
     }
     no_value('the denominator is 0')->throw if Math::BigInt->new("$denominator")->is_zero;
     return Math::BigRat->new("$numerator/$denominator");
+}
+
+# A fraction text: an integer, or integer/integer with a nonzero denominator.
+sub _ratio_text {
+    my ( $name, $text ) = @_;
+    invalid( $name, 'must be a decimal integer or a fraction of two' )->throw
+        if !defined $text || "$text" !~ m{\A[-+]?[0-9]+(?:/[-+]?[0-9]+)?\z}xms;
+    my ( $n, $d ) = split m{/}xms, "$text";
+    return big_ratio( $n, $d // '1' );
+}
+
+sub big_ratio_quotient {
+    my ( $x, $y ) = @_;
+    my ( $p, $q ) = ( _ratio_text( 'x', $x ), _ratio_text( 'y', $y ) );
+    no_value('division by zero')->throw if $q->is_zero;
+    return $p / $q;
 }
 
 sub big_ratio_from_f64 {
