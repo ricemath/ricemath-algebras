@@ -190,7 +190,7 @@ The module has a second group of numbered calls for the functions of `integral`,
 | 45 | `rm_algebras_automorphism_from_triple_float` | `octonion.automorphismFromTripleFloat(u, tol)` | list of numbers |
 | 46 | `rm_algebras_exp_derivation` | `octonion.expDerivation(d)` | `{ matrix, defect }` |
 
-### Example: division with remainder of integral octonions
+**Example: division with remainder of integral octonions**
 
 ```js
 const a = [6, 2, 0, 0, 0, 0, 0, 0]; // 3 + e1
@@ -199,7 +199,7 @@ const { quotient, remainder } = m.octonion.octonionDivRemRight(1, a, b); // a = 
 console.log(m.octonion.octonionNorm(1, remainder), '<=', m.octonion.octonionNorm(1, b) / 2);
 ```
 
-### Example: the zero divisors of dimension 32
+**Example: the zero divisors of dimension 32**
 
 ```js
 const sig = [-1, -1, -1, -1, -1]; // dimension 32

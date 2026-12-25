@@ -350,7 +350,7 @@ These functions come from the modules `integral`, `zero_divisors` and `octonion_
 | `automorphism_from_triple_float(u, tol)` | Return the automorphism (64 numbers) of a triple u (24 numbers) that is basic within tol. |
 | `exp_derivation(d)` | Return the exponential of the derivation d: (automorphism of 64 numbers, defect). |
 
-### Example: division with remainder of integral octonions
+**Example: division with remainder of integral octonions**
 
 ```python
 import pyrmathalgebras as algebra
@@ -362,7 +362,7 @@ assert [x + y for x, y in zip(algebra.integral_octonion_mul(1, q, b), r)] == a
 assert 2 * algebra.octonion_norm(1, r) <= algebra.octonion_norm(1, b)
 ```
 
-### Example: the zero divisors of dimension 32
+**Example: the zero divisors of dimension 32**
 
 ```python
 import pyrmathalgebras as algebra
