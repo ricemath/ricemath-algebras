@@ -10,13 +10,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 B = "https://github.com/ricemath/ricemath-algebras/"
 HEAD = (ROOT / "csharp/tools/head.md").read_text()
 TAIL = (ROOT / "csharp/tools/tail.md").read_text()
-OCT = (ROOT / "csharp/tools/octonions.md").read_text()
 
 
 def signatures() -> dict[str, str]:
     """Map the lower-case method name to its C# signature."""
     found: dict[str, str] = {}
-    for name in ("Algebras.cs", "Algebras.g.cs", "Octonions.cs"):
+    for name in ("Algebras.cs", "Algebras.g.cs"):
         text = (ROOT / "csharp/src" / name).read_text()
         for m in re.finditer(r"^    public static (.+?\b(\w+)\(.*\))$", text, re.MULTILINE):
             found[m.group(2).lower()] = m.group(1)
@@ -48,13 +47,13 @@ def main() -> None:
                 body,
                 flags=re.MULTILINE,
             )
-        body = body.replace("Java", "C#").replace("or empty when", "or null when")
+        body = body.replace("Java", "C#")
         out.append((name, body))
     out.sort(key=lambda t: t[0].lower())
     index = "\n".join(f"- [`{n}`](#{n.lower()})" for n, _ in out)
     sections = "\n".join(f"### {n}\n{b}" for n, b in out)
     text = HEAD.replace("{COUNT}", str(len(out))).replace("{INDEX}", index)
-    text += "\n" + sections + "\n" + OCT + "\n" + TAIL
+    text += "\n" + sections + "\n" + TAIL
     (ROOT / "csharp/README.md").write_text(text)
 
 
