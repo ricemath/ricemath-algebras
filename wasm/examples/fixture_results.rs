@@ -10,7 +10,7 @@ use std::io::Write as _;
 
 use ricemath_algebras::{Error, Signature, cd, division, exp_log, matrix};
 use ricemath_algebras_capi as capi;
-use ricemath_algebras_wasm::{FUNCTION_NAMES, Fault, call};
+use ricemath_algebras_wasm::{FUNCTION_NAMES, Fault, OCTONION_NAMES, call, call_octonion};
 
 #[path = "part_three/calls.rs"]
 mod calls;
@@ -303,7 +303,91 @@ fn row(kind: &str, line: &str, c_api: bool) -> Result<String, String> {
     ))
 }
 
+/// Status code and detail field of one octonion call; the results go into `out`.
+fn octonion_status(
+    function: usize,
+    slots: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(i32, String), String> {
+    let id = u32::try_from(function).map_err(|e| e.to_string())?;
+    Ok(match call_octonion(id, slots, out) {
+        Ok(()) => (0, "-".to_string()),
+        Err(Fault::BadCall(_)) => (100, "-".to_string()),
+        Err(Fault::Core(fault)) => {
+            let d = fault.detail();
+            let field = detail_text(&d.field);
+            (
+                d.code,
+                if field.is_empty() {
+                    "-".to_string()
+                } else {
+                    field
+                },
+            )
+        }
+    })
+}
+
+/// The `O` lines of the octonion group: `O`, number, function, case, argument slots, result slots,
+/// status, detail field. Pass `--octonion`; the rows come from `tests/fixtures/oct_wasm.tsv`.
+fn octonion_rows() -> Result<(Vec<String>, usize), String> {
+    let text = include_str!("../../tests/fixtures/oct_wasm.tsv");
+    let mut lines = Vec::new();
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (&name, &case, &args) = (
+            f.first().ok_or("no function")?,
+            f.get(1).ok_or("no case")?,
+            f.get(2).ok_or("no args")?,
+        );
+        let full = format!("rm_algebras_{name}");
+        let function = OCTONION_NAMES
+            .iter()
+            .position(|n| n.to_bytes() == full.as_bytes())
+            .ok_or(format!("{name} {case}: unknown function"))?;
+        let slots: Vec<f64> = if args == "-" {
+            Vec::new()
+        } else {
+            args.split(',').map(number).collect::<Result<_, _>>()?
+        };
+        let mut out = Vec::new();
+        let (status, field) = octonion_status(function, &slots, &mut out)?;
+        lines.push(format!(
+            "O\t{function}\t{name}\t{case}\t{}\t{}\t{status}\t{field}",
+            hex(&slots),
+            hex(&out)
+        ));
+    }
+    let count = lines.len();
+    Ok((lines, count))
+}
+
+/// The `--octonion` run: print the `O` lines, then `END <count>`.
+fn run_octonion() -> std::process::ExitCode {
+    match octonion_rows() {
+        Ok((lines, count)) => {
+            let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
+            for l in lines {
+                let _ = writeln!(stdout, "{l}");
+            }
+            let _ = writeln!(stdout, "END {count}");
+            let _ = stdout.flush();
+            std::process::ExitCode::SUCCESS
+        }
+        Err(e) => {
+            let _ = writeln!(std::io::stderr(), "{e}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> std::process::ExitCode {
+    if std::env::args().any(|arg| arg == "--octonion") {
+        return run_octonion();
+    }
     let c_api = std::env::args().any(|arg| arg == "--c-api");
     let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
     let mut count = 0_usize;
