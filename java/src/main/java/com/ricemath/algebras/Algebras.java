@@ -1035,7 +1035,7 @@ public final class Algebras {
                     FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS), arena);
             Object[] all = Arrays.copyOf(args, args.length + 2);
             all[args.length] = stub;
-            all[args.length + 1] = MemorySegment.NULL;
+            all[args.length + 1] = arena.allocate(8, 8); // the library rejects a null context
             call(fn, arena, all);
         } catch (NoSuchMethodException | IllegalAccessException e) {
             throw new IllegalStateException(e);
