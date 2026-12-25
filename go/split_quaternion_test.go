@@ -77,7 +77,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports["slerp"] = Slerp[float64]
 	ports["mul_interval"], ports["norm_interval"] = IntervalMul, IntervalNorm
 	ports["compose_u"], ports["inverse_rotation_u"] = ComposeU[float64], InverseRotationU[float64]
-	ports["is_hurwitz"], ports["is_integral_octonion"] = IsHurwitz, IsIntegralOctonion
+	ports["is_hurwitz"], ports["is_integral_octonion"] = isHurwitz, isIntegralOctonion
 	ports["hurwitz_nearest_exact"], ports["octonion_nearest_exact"] = HurwitzNearestExact, OctonionNearestExact
 	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft
 	ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = OctonionDivRemRight, OctonionDivRemLeft

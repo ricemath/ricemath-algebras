@@ -2301,43 +2301,6 @@ fmt.Println(value)
 
 **Method:** Normalizes `q`, takes the conjugate and moves the covariance with its matrix. Same as Rust `inverse_rotation_u`.
 
-### IsHurwitz
-
-**In plain words:** Tells if doubled coordinates are a Hurwitz quaternion.
-
-**Call:** `func IsHurwitz(x [4]int64) bool`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `[4]int64` | 1 | Doubled coordinates | Any |
-
-**Result:** `bool`; true when all four entries are even or all are odd.
-
-**Errors:** None. Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
-
-**Method:** Reads the parity of each entry. Same as Rust `is_hurwitz`.
-
-### IsIntegralOctonion
-
-**In plain words:** Tells if doubled coordinates are an integral octonion of an order.
-
-**Call:** `func IsIntegralOctonion(order int, x [8]int64) (bool, error)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `order` | `int` | 1 | Order | 1 to 7 |
-| `x` | `[8]int64` | 1 | Doubled coordinates | Any |
-
-**Result:** `(bool, error)`; true when the parity pattern is one of the 16 allowed patterns.
-
-**Errors:** `order` is not 1 to 7 (`ErrInvalidInput`, name `order`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
-
-**Method:** Swaps entries 0 and `order`, then compares the parity pattern. Same as Rust `is_integral_octonion`.
-
 ### HurwitzNearestExact
 
 **In plain words:** Finds the Hurwitz quaternion nearest to an exact point.

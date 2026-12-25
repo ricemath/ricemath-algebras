@@ -98,8 +98,6 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `norm_interval` | `IntervalNorm` | square of the unit of a |
 | `Interval::new` | `NewInterval` | 1 |
 | `OctonionTable::product` | `OctonionTableProduct` | 1 |
-| `is_hurwitz` | `IsHurwitz` | 1 |
-| `is_integral_octonion` | `IsIntegralOctonion` | 1 |
 | `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
 | `octonion_nearest_exact` | `OctonionNearestExact` | 1 |
 | `hurwitz_div_rem_right` | `HurwitzDivRemRight` | 1 |
@@ -244,7 +242,7 @@ The new fixture replays read the repository tables directly and skip when Go is 
 
 ## Deferred: integral
 
-The module `integral` (integral quaternions and octonions) is not ported yet. Ported: `IsHurwitz`, `IsIntegralOctonion`, `HurwitzNearestExact`, `OctonionNearestExact`, `HurwitzDivRemLeft`, `HurwitzDivRemRight`, `OctonionDivRemLeft` and `OctonionDivRemRight` (doubled coordinates, exact fractions). Deferred names: `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `octonion_nearest`.
+The module `integral` (integral quaternions and octonions) is not ported yet. Ported: `HurwitzNearestExact`, `OctonionNearestExact`, `HurwitzDivRemLeft`, `HurwitzDivRemRight`, `OctonionDivRemLeft` and `OctonionDivRemRight` (doubled coordinates, exact fractions). Deferred names: `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `octonion_nearest`.
 
 ## Deferred: zero_divisors (any dimension)
 

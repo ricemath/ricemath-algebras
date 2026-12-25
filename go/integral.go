@@ -48,11 +48,11 @@ func integralFit(v *big.Int) (int64, error) {
 	return v.Int64(), nil
 }
 
-// IsHurwitz reports whether the doubled coordinates x are a Hurwitz quaternion (all even or all odd).
-func IsHurwitz(x [4]int64) bool { m := integralOdd(x[:]); return m == 0 || m == 0b1111 }
+// isHurwitz (not exported) reports whether the doubled coordinates x are a Hurwitz quaternion (all even or all odd).
+func isHurwitz(x [4]int64) bool { m := integralOdd(x[:]); return m == 0 || m == 0b1111 }
 
-// IsIntegralOctonion reports whether the doubled coordinates x are in the integral octonions of the order (1 to 7).
-func IsIntegralOctonion(order int, x [8]int64) (bool, error) {
+// isIntegralOctonion reports whether the doubled coordinates x are in the integral octonions of the order (1 to 7).
+func isIntegralOctonion(order int, x [8]int64) (bool, error) {
 	if e := integralOrder(order); e != nil {
 		return false, e
 	}
@@ -238,7 +238,7 @@ func integralDivRem(sig *Signature, right bool, norm func([]int64) (int64, error
 func hurwitzDivRem(right bool, a, b [4]int64) (q, r [4]int64, err error) {
 	sig, _ := NewSignature([]int8{-1, -1})
 	check := func(x []int64) (int64, error) {
-		if !IsHurwitz([4]int64(x)) {
+		if !isHurwitz([4]int64(x)) {
 			return 0, &InvalidInputError{Name: "a", Reason: "not a Hurwitz quaternion"}
 		}
 		return integralNorm(x)
@@ -267,7 +267,7 @@ func octonionDivRem(right bool, order int, a, b [8]int64) (q, r [8]int64, err er
 	}
 	sig, _ := NewSignature([]int8{-1, -1, -1})
 	check := func(x []int64) (int64, error) {
-		ok, _ := IsIntegralOctonion(order, [8]int64(x))
+		ok, _ := isIntegralOctonion(order, [8]int64(x))
 		if !ok {
 			return 0, &InvalidInputError{Name: "a", Reason: "not an integral octonion of this order"}
 		}
@@ -275,7 +275,7 @@ func octonionDivRem(right bool, order int, a, b [8]int64) (q, r [8]int64, err er
 	}
 	mulI := func(x, y []int64) ([]int64, error) {
 		for _, v := range [][]int64{x, y} {
-			if ok, _ := IsIntegralOctonion(order, [8]int64(v)); !ok {
+			if ok, _ := isIntegralOctonion(order, [8]int64(v)); !ok {
 				return nil, &InvalidInputError{Name: "a", Reason: "not an integral octonion of this order"}
 			}
 		}
