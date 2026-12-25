@@ -1,0 +1,1 @@
+Plan: make cargo test pass with only Rust on PATH. Find tests that spawn cc/python3/bash/etc, gate them with tool_present helper (RICEMATH_REPO_TESTS aware), keep gate.sh export, verify with PATH-restricted cargo test.
