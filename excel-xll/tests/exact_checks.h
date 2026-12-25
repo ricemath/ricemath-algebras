@@ -119,6 +119,42 @@ static void exact_new_functions(HMODULE dll) {
     out[0] = (double)sign; out[1] = (double)index; check(same_result(table(1, 3, 5), out, 2, 0));
     check(is_error(table(0, 8, 0)));
 }
+/* Forms with an uncertainty: the row is the value cells, the standard deviation cells (square roots of the C diagonal), then the note. */
+static int unc_row_equals(const XLOPER12 *out, const double *value, const double *cov, size_t count, size_t side) {
+    if (out == NULL || out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)(count + side + 1)) { return 0; }
+    const XLOPER12 *cells = out->val.array.lparray;
+    for (size_t i = 0; i < count; ++i) { if (cells[i].xltype != xltypeNum || !equal_bits(cells[i].val.num, value[i])) { return 0; } }
+    for (size_t i = 0; i < side; ++i) {
+        const double variance = cov[i * side + i]; const double sd = variance > 0.0 ? sqrt(variance) : 0.0;
+        if (cells[count + i].xltype != xltypeNum || !equal_bits(cells[count + i].val.num, sd)) { return 0; }
+    }
+    return text_equals(&cells[count + side], "first order");
+}
+typedef XLOPER12 * (WINAPI *Udf5)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+static void exact_uncertain(HMODULE dll) {
+    const double q[4] = {0.5, 0.5, 0.5, 0.5}; const double r[4] = {1, 0, 0, 0}; const double v[3] = {1, 2, 3};
+    const double s3[3] = {0.01, 0.02, 0.03}; const double neg[3] = {-0.01, 0.02, 0.03}; const double s2[2] = {0.1, 0.2};
+    const double g[1] = {-1}; const double a2[2] = {0.5, -1.5}; const double b2[2] = {2, 0.25}; const int8_t sig[1] = {-1};
+    double c3[9] = {0}; double c3v[9] = {0}; double c2a[4] = {0}; double c2b[4] = {0}; double out[4] = {0}; double cov[9] = {0};
+    for (size_t i = 0; i < 3; ++i) { c3[i * 3 + i] = s3[i] * s3[i]; c3v[i * 3 + i] = s3[i] * s3[i]; }
+    for (size_t i = 0; i < 2; ++i) { c2a[i * 2 + i] = s2[i] * s2[i]; c2b[i * 2 + i] = s2[i] * s2[i]; }
+    XLOPER12 t0[4]; XLOPER12 t1[3]; XLOPER12 t2[4]; XLOPER12 t3[3]; XLOPER12 t4[3]; XLOPER12 t5[1]; XLOPER12 t6[2]; XLOPER12 t7[2]; XLOPER12 t8[2];
+    XLOPER12 rq = range(q, 4, t0); XLOPER12 rs = range(s3, 3, t1); XLOPER12 rr = range(r, 4, t2); XLOPER12 rv = range(v, 3, t3);
+    XLOPER12 rneg = range(neg, 3, t4); XLOPER12 rg = range(g, 1, t5); XLOPER12 ra = range(a2, 2, t6); XLOPER12 rb = range(b2, 2, t7); XLOPER12 rsd = range(s2, 2, t8);
+    Udf4 rotate = (Udf4)(void (*)(void))udf_address(dll, "xll_rotate_u");
+    Udf4 compose = (Udf4)(void (*)(void))udf_address(dll, "xll_compose_u");
+    Udf2 inverse = (Udf2)(void (*)(void))udf_address(dll, "xll_inverse_rotation_u");
+    Udf5 mul = (Udf5)(void (*)(void))udf_address(dll, "xll_mul_u");
+    if (rotate == NULL || compose == NULL || inverse == NULL || mul == NULL) { return; }
+    check(rm_algebras_rotate_u(q, c3, v, c3v, out, cov, NULL) == 0); check(unc_row_equals(rotate(&rq, &rs, &rv, &rs), out, cov, 3, 3));
+    check(is_error(rotate(&rq, &rneg, &rv, &rs)));
+    check(rm_algebras_compose_u(q, c3, r, c3v, out, cov, NULL) == 0); check(unc_row_equals(compose(&rq, &rs, &rr, &rs), out, cov, 4, 3));
+    check(is_error(compose(&rq, &rneg, &rr, &rs)));
+    check(rm_algebras_inverse_rotation_u(q, c3, out, cov, NULL) == 0); check(unc_row_equals(inverse(&rq, &rs), out, cov, 4, 3));
+    check(is_error(inverse(&rq, &rneg)));
+    check(rm_algebras_mul_u(sig, 1, a2, c2a, b2, c2b, out, cov, NULL) == 0); check(unc_row_equals(mul(&rg, &ra, &rsd, &rb, &rsd), out, cov, 2, 2));
+    check(is_error(mul(&rg, &ra, &rs, &rb, &rsd)));
+}
 int xll_exact(HMODULE dll) {
-    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); return failures == 0;
+    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); exact_uncertain(dll); return failures == 0;
 }
