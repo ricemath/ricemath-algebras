@@ -94,15 +94,11 @@ is
    --  Invalid_Input: bad lengths or an input that is not a zero divisor.
    --  No_Value: the test cannot decide, or the iteration does not converge.
    procedure Annihilator_Angles
-     (V, U  : Float_Array;
-      Out_A : in out Float_Array;
-      Err   : out Error);
+     (V, U : Float_Array; Out_A : in out Float_Array; Err : out Error);
 
    --  The sedenion (0, a, 0, b) from two orthonormal octonion imaginary
    --  parts A and B (7 entries each). Out_V has 16 entries.
    procedure Zero_Divisor_From_Octonions
-     (A, B  : Float_Array;
-      Out_V : in out Float_Array;
-      Err   : out Error);
+     (A, B : Float_Array; Out_V : in out Float_Array; Err : out Error);
 
 end Ricemath_Algebras.Zero_Divisors;

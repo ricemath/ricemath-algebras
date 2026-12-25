@@ -12,8 +12,8 @@ with Ricemath_Algebras.Errors;
 generic
    type Num is private;
    Zero : Num;
-   One  : Num;
-   Two  : Num;
+   One : Num;
+   Two : Num;
    with function "+" (A, B : Num) return Num is <>;
    with function "-" (A, B : Num) return Num is <>;
    with function "*" (A, B : Num) return Num is <>;
@@ -24,8 +24,7 @@ generic
    with function Valid (A : Num) return Boolean;
    --  False for a NaN or an infinity.
    with function From_Natural (K : Natural) return Num;
-package Ricemath_Algebras.Octonion_Symmetry
-  with
+package Ricemath_Algebras.Octonion_Symmetry with
     SPARK_Mode => Off
     --  The unit uses error text access values and generic arithmetic.
 is
@@ -78,10 +77,7 @@ is
    --  exp of D and the defect of the result. Scaling and squaring with a
    --  Taylor series of 24 terms.
    procedure Exp_Derivation
-     (D      : Matrix8;
-      Result : out Matrix8;
-      Defect : out Num;
-      Err    : out Error);
+     (D : Matrix8; Result : out Matrix8; Defect : out Num; Err : out Error);
 
    --  L_u, R_u and L_u R_u of the left and right multiplication by U.
    procedure Triality_Matrices

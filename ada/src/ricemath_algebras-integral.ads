@@ -38,10 +38,7 @@ is
 
    --  Order is 1 to 7. Invalid_Input for an order outside 1 to 7.
    procedure Is_Integral_Octonion
-     (Order  : Integer;
-      X      : Octonion;
-      Result : out Boolean;
-      Err    : out Error);
+     (Order : Integer; X : Octonion; Result : out Boolean; Err : out Error);
 
    --  a b of two Hurwitz quaternions. Invalid_Input when an argument is not
    --  Hurwitz; No_Value on overflow.
@@ -67,13 +64,13 @@ is
    --  24 times the sum of the odd divisors of N. Invalid_Input for N = 0;
    --  No_Value on overflow.
    procedure Hurwitz_Count
-     (N : Interfaces.Unsigned_64;
+     (N      : Interfaces.Unsigned_64;
       Result : out Interfaces.Unsigned_64;
       Err    : out Error);
 
    --  240 times the sum of the cubes of the divisors of N.
    procedure Octonion_Count
-     (N : Interfaces.Unsigned_64;
+     (N      : Interfaces.Unsigned_64;
       Result : out Interfaces.Unsigned_64;
       Err    : out Error);
 
@@ -132,16 +129,10 @@ is
    --  r = a - q b in the order. Invalid_Input for a bad order, an element
    --  outside the order or B zero; No_Value on overflow.
    procedure Octonion_Div_Rem_Right
-     (Order : Integer;
-      A, B  : Octonion;
-      Q, R  : out Octonion;
-      Err   : out Error);
+     (Order : Integer; A, B : Octonion; Q, R : out Octonion; Err : out Error);
 
    --  r = a - b q in the order.
    procedure Octonion_Div_Rem_Left
-     (Order : Integer;
-      A, B  : Octonion;
-      Q, R  : out Octonion;
-      Err   : out Error);
+     (Order : Integer; A, B : Octonion; Q, R : out Octonion; Err : out Error);
 
 end Ricemath_Algebras.Integral;
