@@ -3,7 +3,7 @@
 #![cfg(all(test, unix, not(target_env = "musl")))]
 use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 
 #[path = "tool_present/mod.rs"]
 mod tool_present;
@@ -12,41 +12,38 @@ use tool_present::tool_present;
 const HEAD: &str = "#include \"ricemath_algebras.h\"\n#include \"ricemath_algebras_octonion.h\"\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n";
 
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap()
-        .to_path_buf()
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+/// Skips lines up to the `open` fence, then returns the lines up to the closing fence.
+fn take_block<'a, I: Iterator<Item = &'a str>>(lines: &mut I, open: &str) -> String {
+    for line in lines.by_ref() {
+        if line == open {
+            break;
+        }
+    }
+    let mut text = String::new();
+    for line in lines.by_ref() {
+        if line == "```" {
+            break;
+        }
+        text.push_str(line);
+        text.push('\n');
+    }
+    text
 }
 
 /// Returns the pairs (C block, text block) that follow the given marker line.
 fn blocks(page: &str, marker: &str) -> Vec<(String, String)> {
-    let lines: Vec<&str> = page.lines().collect();
+    let mut lines = page.lines();
     let mut found = Vec::new();
-    let mut i = 0;
-    while i < lines.len() {
-        if lines[i] != marker {
-            i += 1;
+    while let Some(line) = lines.next() {
+        if line != marker {
             continue;
         }
-        let grab = |from: &mut usize, open: &str| -> String {
-            while lines[*from] != open {
-                *from += 1;
-            }
-            *from += 1;
-            let mut text = String::new();
-            while lines[*from] != "```" {
-                text.push_str(lines[*from]);
-                text.push('\n');
-                *from += 1;
-            }
-            *from += 1;
-            text
-        };
-        let mut at = i + 1;
-        let code = grab(&mut at, "```c");
-        let shown = grab(&mut at, "```text");
+        let code = take_block(&mut lines, "```c");
+        let shown = take_block(&mut lines, "```text");
         found.push((code, shown));
-        i = at;
     }
     found
 }
@@ -60,7 +57,7 @@ fn static_library() -> PathBuf {
         }
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-    let status = Command::new(cargo)
+    let built = Command::new(cargo)
         .args([
             "build",
             "--offline",
@@ -69,16 +66,27 @@ fn static_library() -> PathBuf {
             "ricemath-algebras-capi",
         ])
         .current_dir(root())
-        .status()
-        .unwrap();
-    assert!(status.success(), "cargo build of the C library failed");
+        .status();
+    assert!(
+        built.is_ok_and(|s| s.success()),
+        "cargo build of the C library failed"
+    );
     target.join("debug").join("libricemath_algebras_capi.a")
+}
+
+/// The standard error text of a finished process, or the error that stopped it from starting.
+fn describe(result: &std::io::Result<Output>) -> String {
+    match result {
+        Ok(out) => String::from_utf8_lossy(&out.stderr).into_owned(),
+        Err(e) => e.to_string(),
+    }
 }
 
 fn compile_and_run(dir: &Path, name: &str, source: &str) -> String {
     let c_file = dir.join(format!("{name}.c"));
     let exe = dir.join(name);
-    std::fs::write(&c_file, source).unwrap();
+    let written = std::fs::write(&c_file, source);
+    assert!(written.is_ok(), "cannot write {}", c_file.display());
     let build = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("capi/include"))
@@ -86,21 +94,28 @@ fn compile_and_run(dir: &Path, name: &str, source: &str) -> String {
         .arg(static_library())
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
-        .output()
-        .unwrap();
+        .output();
     assert!(
-        build.status.success(),
+        build.as_ref().is_ok_and(|o| o.status.success()),
         "{}",
-        String::from_utf8_lossy(&build.stderr)
+        describe(&build)
     );
-    let run = Command::new(&exe).output().unwrap();
-    assert!(run.status.success(), "{name} exited with {:?}", run.status);
-    String::from_utf8(run.stdout).unwrap()
+    let run = Command::new(&exe).output();
+    assert!(
+        run.as_ref().is_ok_and(|o| o.status.success()),
+        "{name} did not exit successfully: {}",
+        describe(&run)
+    );
+    run.map_or_else(
+        |_| String::new(),
+        |o| String::from_utf8_lossy(&o.stdout).into_owned(),
+    )
 }
 
 fn scratch(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
-    std::fs::create_dir_all(&dir).unwrap();
+    let made = std::fs::create_dir_all(&dir);
+    assert!(made.is_ok(), "cannot create {}", dir.display());
     dir
 }
 

@@ -1,7 +1,7 @@
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
 // Helper for tests that start another program; each test file includes it with `#[path]`.
-#[allow(dead_code)]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
+    use std::io::Write as _;
     let starts = std::process::Command::new(program)
         .arg(version_argument)
         .output()
@@ -11,7 +11,7 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }
