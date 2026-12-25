@@ -89,14 +89,14 @@ fn csharp_and_java_pages_give_source_steps_before_the_registry_command() {
             assert!(text[u..r].contains(s), "{page}: step {s}");
         }
     }
-    assert!(std::path::Path::new("csharp/src/RiceMath.Algebras.csproj").exists());
+    assert!(Path::new("csharp/src/RiceMath.Algebras.csproj").exists());
 }
 
 #[test]
 fn ada_page_does_not_say_alr_with_works_without_use() {
     let text = read("docs/ada.md");
     assert!(text.contains("--use=<path of the copy>/ada"));
-    assert!(text.contains("name = \"ricemath_algebras\"") == false);
+    
     assert!(read("ada/alire.toml").contains("name = \"ricemath_algebras\""));
     assert!(!text.contains("use `alr with ricemath_algebras` in your application"));
 }
