@@ -4,9 +4,10 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
+use POSIX ();
 use Math::BigInt;
 use Math::BigRat;
-use Math::RiceMath::Algebras::Error     qw(invalid no_value);
+use Math::RiceMath::Algebras::Error     qw(invalid no_value fit);
 use Math::RiceMath::Algebras::Scalar    qw(scalar_type);
 use Math::RiceMath::Algebras::Signature ();
 use Math::RiceMath::Algebras::Cd        qw(mul);
@@ -361,7 +362,7 @@ sub octonion_nearest_exact {
 sub _conj {
     my ($a) = @_;
     my @c = @{$a};
-    for my $i ( 1 .. $#c ) { $c[$i] = $I64->fit_neg( $c[$i] ) }
+    for my $i ( 1 .. $#c ) { $c[$i] = fit( $I64->checked_neg( $c[$i] ) ) }
     return \@c;
 }
 
