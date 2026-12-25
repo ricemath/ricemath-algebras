@@ -11,5 +11,6 @@ function [out, varargout] = is_automorphism_i64(m)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('is_automorphism_i64', m);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('is_automorphism_i64', m);
 end

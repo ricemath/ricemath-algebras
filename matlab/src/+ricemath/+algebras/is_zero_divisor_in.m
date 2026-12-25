@@ -1,5 +1,6 @@
 function [out, varargout] = is_zero_divisor_in(sig, side, v)
-    % IS_ZERO_DIVISOR_IN Exact test whether an element is a zero divisor of the algebra of the signature (dimension to 64).
+    % IS_ZERO_DIVISOR_IN Exact test whether an element is a zero divisor of the algebra of the
+    %       signature (dimension to 64).
     %   out = ricemath.algebras.is_zero_divisor_in(sig, side, v)
     %
     %   Inputs (real arrays, converted to double):
@@ -13,5 +14,6 @@ function [out, varargout] = is_zero_divisor_in(sig, side, v)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('is_zero_divisor_in', sig, side, v);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('is_zero_divisor_in', sig, side, v);
 end

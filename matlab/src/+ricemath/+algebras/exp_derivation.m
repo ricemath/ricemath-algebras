@@ -11,5 +11,6 @@ function [out, varargout] = exp_derivation(d)
     %   Errors: a C error throws ricemath:algebras:<kind name> (this function has two results).
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('exp_derivation', d);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('exp_derivation', d);
 end

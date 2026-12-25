@@ -11,5 +11,6 @@ function [out, varargout] = octonion_count(n)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('octonion_count', n);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('octonion_count', n);
 end

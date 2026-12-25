@@ -11,5 +11,6 @@ function [out, varargout] = is_derivation(m)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('is_derivation', m);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('is_derivation', m);
 end

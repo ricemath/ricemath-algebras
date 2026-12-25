@@ -12,5 +12,6 @@ function [out, varargout] = hurwitz_div_rem_left(a, b)
     %   Errors: a C error throws ricemath:algebras:<kind name> (this function has two results).
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('hurwitz_div_rem_left', a, b);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('hurwitz_div_rem_left', a, b);
 end

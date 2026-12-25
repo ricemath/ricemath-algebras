@@ -3,7 +3,8 @@ function [out, varargout] = integral_octonion_mul(order, a, b)
     %   out = ricemath.algebras.integral_octonion_mul(order, a, b)
     %
     %   Inputs (real arrays, converted to double):
-    %     order  octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless.
+    %     order  octonion order, a whole number from 1 to 7 (the choice of the maximal order);
+    %       unitless.
     %     a  integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit.
     %     b  integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit.
     %
@@ -13,5 +14,6 @@ function [out, varargout] = integral_octonion_mul(order, a, b)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('integral_octonion_mul', order, a, b);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('integral_octonion_mul', order, a, b);
 end

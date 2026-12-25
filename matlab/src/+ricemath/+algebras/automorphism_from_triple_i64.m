@@ -11,5 +11,6 @@ function [out, varargout] = automorphism_from_triple_i64(u)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('automorphism_from_triple_i64', u);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('automorphism_from_triple_i64', u);
 end

@@ -13,5 +13,6 @@ function [out, varargout] = triality_identity_holds(u, x, y)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('triality_identity_holds', u, x, y);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('triality_identity_holds', u, x, y);
 end

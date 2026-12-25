@@ -7,10 +7,12 @@ function [out, varargout] = hurwitz_div_rem_right(a, b)
     %     b  Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit.
     %
     %   Outputs:
-    %     [q, r]: quotient and remainder, each 4 by 1 doubled coordinates; the norm of r is below the norm of b.
+    %     [q, r]: quotient and remainder, each 4 by 1 doubled coordinates; the norm of r is below
+    %       the norm of b.
     %
     %   Errors: a C error throws ricemath:algebras:<kind name> (this function has two results).
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_octonion_call('hurwitz_div_rem_right', a, b);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_octonion_call('hurwitz_div_rem_right', a, b);
 end
