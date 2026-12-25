@@ -93,19 +93,61 @@ fn given_n_up_to_64_when_mul_large_runs_then_it_equals_cd_mul() {
 }
 
 #[test]
-fn given_the_oracle_fixture_when_replayed_then_every_product_is_equal() {
+fn given_the_oracle_fixture_when_replayed_then_every_row_is_equal() {
     let text = std::fs::read_to_string("tests/fixtures/large.tsv").unwrap();
     let parse = |f: &str| -> Vec<i64> { f.split(' ').map(|v| v.parse().unwrap()).collect() };
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
+        let tag = format!("{} {} {}", f[0], f[1], f[2]);
+        let want = parse(f[6]);
+        if f[0] == "large_work_len" {
+            assert_eq!(
+                large_work_len(1 << f[1].parse::<usize>().unwrap()),
+                want[0] as usize
+            );
+            rows += 1;
+            continue;
+        }
         let g: Vec<i8> = f[3].split(' ').map(|v| v.parse().unwrap()).collect();
-        let (a, b, want) = (parse(f[4]), parse(f[5]), parse(f[6]));
-        assert_eq!(fast(&g, &a, &b), want, "fast {} {}", f[1], f[2]);
-        assert_eq!(direct(&g, &a, &b), want, "direct {} {}", f[1], f[2]);
+        match f[0] {
+            "large_fast_multiplication_count" => {
+                assert_eq!(
+                    large_fast_multiplication_count(&g).unwrap(),
+                    want[0] as u64,
+                    "{tag}"
+                );
+            }
+            "large_multiplication_count" => {
+                assert_eq!(
+                    large_multiplication_count(&g).unwrap(),
+                    want[0] as u64,
+                    "{tag}"
+                );
+            }
+            "norm_large" => assert_eq!(norm_large(&g, &parse(f[4])).unwrap(), want[0], "{tag}"),
+            "conj_large" => {
+                let a = parse(f[4]);
+                let mut out = vec![0; a.len()];
+                conj_large(&g, &a, &mut out).unwrap();
+                assert_eq!(out, want, "{tag}");
+            }
+            "mul_large" | "mul_large_fast" | "mul_large_direct" => {
+                let (a, b) = (parse(f[4]), parse(f[5]));
+                let mut out = vec![0; a.len()];
+                let mut work = vec![0; large_work_len(a.len())];
+                match f[0] {
+                    "mul_large" => mul_large(&g, &a, &b, &mut out, &mut work).unwrap(),
+                    "mul_large_fast" => mul_large_fast(&g, &a, &b, &mut out, &mut work).unwrap(),
+                    _ => mul_large_direct(&g, &a, &b, &mut out).unwrap(),
+                }
+                assert_eq!(out, want, "{tag}");
+            }
+            other => panic!("unknown function {other}"),
+        }
         rows += 1;
     }
-    assert_eq!(rows, 28);
+    assert_eq!(rows, 162);
 }
 
 /// Largest `|err| / (eps scale)` over the components, `scale_i = sum |a_j b_k|` of output `i`.
