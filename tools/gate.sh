@@ -678,6 +678,7 @@ E_TARGETS=$(rustup target list --installed)
 if command -v node >/dev/null && grep -qx wasm32-unknown-unknown <<< "$E_TARGETS"; then
   RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" \
     RICEMATH_ALGEBRAS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    RICEMATH_ALGEBRAS_PART_THREE="$PWD/target/wasm/part_three.tsv" \
     node --experimental-strip-types --test excel/tests/*.test.ts
 else echo "SKIPPED: node or wasm32-unknown-unknown target missing"; fi
 
