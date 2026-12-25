@@ -2,8 +2,8 @@
 
 The workflow cannot run in the factory, so the gate checks its structure offline:
 the py-v* trigger, the job order (publish needs wheels; sdist and freethreaded upload only
-extra- artifacts), the id-token permission only on publish, the version check before the upload, and a 40-hex commit pin with a version
-comment on every uses: line. No workflow file may name the retired runners macos-13 or
+extra- artifacts), the id-token permission only on publish, the version check before the
+upload, and a 40-hex commit pin with a version comment on every uses: line. No workflow file may name the retired runners macos-13 or
 macos-14. Run with --self-test to check that each rule rejects a bad file.
 """
 

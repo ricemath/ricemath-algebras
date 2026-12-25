@@ -50,8 +50,9 @@ def main(argv: list[str]) -> int:
     text = build()
     if "--check" in argv:
         if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
+            name = TARGET.relative_to(ROOT)
             print(
-                f"gate: ERROR: {TARGET.relative_to(ROOT)} differs from the C headers: run tools/gen_keep.py",
+                f"gate: ERROR: {name} differs from the C headers: run tools/gen_keep.py",
                 file=sys.stderr,
             )
             return 1
