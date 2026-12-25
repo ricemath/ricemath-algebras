@@ -63,10 +63,18 @@ Each package has its own version. The Python and JavaScript packages follow the 
 - New module `uncertainty` (Rust only for now): `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u` and `evaluate_u` give the covariance matrix (standard uncertainty, one sigma, first derivative) of the result from a `std_dev` or a covariance matrix of each input. The value part has the bits of the function without uncertainty. Element dimension is at most 32.
 
 - C library: 55 numeric and property functions, three utilities and a checked example. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
-- Plain-language pages for the library and for every function. See [docs/pages/functions.md](docs/pages/functions.md).
 
 - Rust: the module `expression` holds expressions that keep their brackets (`Step`, `evaluate`, the bracketings of n factors, `parse_expression` and `write_expression`). The table [docs/expressions-for-hand-check.tsv](docs/expressions-for-hand-check.tsv) has 30 octonion expressions to check by hand.
 - Rust: the module `interval` gives guaranteed interval bounds (`Interval`, `mul_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval` for one bracketing, `product_all_orders_interval` for every bracketing, `is_zero`). See [docs/guide/bounds-and-standard-uncertainty.md](docs/guide/bounds-and-standard-uncertainty.md).
+
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-15
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 
 ## JavaScript 0.1.1 (2026-12-12)
 
