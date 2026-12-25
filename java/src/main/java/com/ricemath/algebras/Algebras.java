@@ -121,6 +121,7 @@ public final class Algebras {
         for (int i = 0; i < all.length; i++) {
             Object v = all[i];
             layouts[i] = v instanceof Long ? ValueLayout.JAVA_LONG
+                    : v instanceof Integer ? ValueLayout.JAVA_INT
                     : v instanceof Double ? ValueLayout.JAVA_DOUBLE : ValueLayout.ADDRESS;
         }
         MethodHandle h = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
@@ -952,6 +953,877 @@ public final class Algebras {
             MemorySegment out = outBuf(arena, 2);
             call("split_from_polar", arena, rho, phi, out);
             return read(out, 2);
+        }
+    }
+
+    // ---- integral quaternions and octonions, zero divisors to dimension 64, octonion symmetries ----
+
+    /**
+     * The quotient and the remainder of a division with remainder of integral elements.
+     *
+     * @param quotient the quotient, in doubled coordinates
+     * @param remainder the remainder, in doubled coordinates
+     */
+    public record DivRem(long[] quotient, long[] remainder) {}
+
+    /**
+     * The exponential of a derivation matrix and its defect.
+     *
+     * @param matrix the matrix of 8 by 8, 64 numbers row by row
+     * @param defect how far the matrix is from an automorphism
+     */
+    public record ExpDerivation(double[] matrix, double defect) {}
+
+    private static MemorySegment ints(Arena arena, String name, int position, long[] v, int n) {
+        if (v.length != n) {
+            throw invalid(name, position, "the length must be " + n, n, v.length);
+        }
+        MemorySegment s = arena.allocate(Math.max(1L, v.length) * 8L, 8);
+        MemorySegment.copy(v, 0, s, ValueLayout.JAVA_LONG, 0, v.length);
+        return s;
+    }
+
+    private static MemorySegment vecChecked(Arena arena, String name, int position, double[] v, int n) {
+        length(name, position, v, n);
+        return vec(arena, v);
+    }
+
+    private static long[] readInts(MemorySegment s, int n) {
+        return s.asSlice(0, n * 8L).toArray(ValueLayout.JAVA_LONG);
+    }
+
+    private static int zdDim(byte[] sig) {
+        if (sig.length > 6) {
+            throw invalid("sig", 0, "at most 6 gamma values", 6, sig.length);
+        }
+        return 1 << sig.length;
+    }
+
+    private static int sideCode(String side) {
+        if ("left".equals(side)) {
+            return 0;
+        }
+        if ("right".equals(side)) {
+            return 1;
+        }
+        throw new AlgebrasException(ErrorKind.INVALID_INPUT, 1, "side", "side must be \"left\" or \"right\"",
+                OptionalLong.empty(), OptionalLong.empty(), OptionalLong.empty(), OptionalDouble.empty(),
+                OptionalDouble.empty());
+    }
+
+    /** Collects the elements that the library gives to a callback. */
+    private static final class Collector {
+        private final java.util.List<long[]> rows = new java.util.ArrayList<>();
+        private final int dim;
+
+        Collector(int dim) {
+            this.dim = dim;
+        }
+
+        @SuppressWarnings("unused") // called by the native library through the upcall stub
+        void accept(MemorySegment element, MemorySegment ctx) {
+            rows.add(element.reinterpret(dim * 8L).toArray(ValueLayout.JAVA_LONG));
+        }
+    }
+
+    private static long[][] collect(String fn, int dim, Object... args) {
+        Collector c = new Collector(dim);
+        try (Arena arena = Arena.ofConfined()) {
+            MethodHandle h = java.lang.invoke.MethodHandles.lookup().findVirtual(Collector.class, "accept",
+                    java.lang.invoke.MethodType.methodType(void.class, MemorySegment.class, MemorySegment.class)).bindTo(c);
+            MemorySegment stub = Linker.nativeLinker().upcallStub(h,
+                    FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS), arena);
+            Object[] all = Arrays.copyOf(args, args.length + 2);
+            all[args.length] = stub;
+            all[args.length + 1] = MemorySegment.NULL;
+            call(fn, arena, all);
+        } catch (NoSuchMethodException | IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+        return c.rows.toArray(new long[0][]);
+    }
+
+    /**
+     * Tests whether the element is a Hurwitz quaternion.
+     *
+     * @param x the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return true when it is
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean isHurwitz(long[] x) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_hurwitz", arena, ints(arena, "x", 0, x, 4), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Multiplies two Hurwitz quaternions.
+     *
+     * @param a the first factor: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @param b the second factor: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the product, in the same form
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] hurwitzMul(long[] a, long[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            call("hurwitz_mul", arena, ints(arena, "a", 0, a, 4), ints(arena, "b", 1, b, 4), out);
+            return readInts(out, 4);
+        }
+    }
+
+    /**
+     * Gives the norm of a Hurwitz quaternion, as the library defines it for doubled coordinates.
+     *
+     * @param a the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the norm
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long hurwitzNorm(long[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("hurwitz_norm", arena, ints(arena, "a", 0, a, 4), out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Counts the Hurwitz quaternions of norm n.
+     *
+     * @param n the norm, a whole number from 0
+     * @return the number of elements
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long hurwitzCount(long n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("hurwitz_count", arena, n, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Lists the Hurwitz quaternions of norm n. The list is held in memory: the library bounds n.
+     *
+     * @param n the norm, a whole number from 0
+     * @return the elements, each in the same form
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[][] hurwitzForEach(long n) {
+        return collect("hurwitz_for_each", 4, n);
+    }
+
+    /**
+     * Gives a Hurwitz quaternion of norm 1 by its index.
+     *
+     * @param index the index of the unit, from 0
+     * @return the unit
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] hurwitzUnit(int index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            call("hurwitz_unit", arena, (long) index, out);
+            return readInts(out, 4);
+        }
+    }
+
+    /**
+     * Gives the Hurwitz quaternion nearest to a point.
+     *
+     * @param p the point: 4 real coordinates (not doubled)
+     * @return the nearest element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] hurwitzNearest(double[] p) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            call("hurwitz_nearest", arena, vecChecked(arena, "p", 0, p, 4), out);
+            return readInts(out, 4);
+        }
+    }
+
+    /**
+     * Gives the Hurwitz quaternion nearest to a point with exact rational coordinates, with no rounding.
+     *
+     * @param num the 4 numerators
+     * @param den the 4 denominators, each above 0
+     * @return the nearest element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] hurwitzNearestExact(long[] num, long[] den) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            call("hurwitz_nearest_exact", arena, ints(arena, "num", 0, num, 4), ints(arena, "den", 1, den, 4), out);
+            return readInts(out, 4);
+        }
+    }
+
+    /**
+     * Divides with remainder on the right: a = quotient b + remainder or a = b quotient + remainder as the library defines for the right side, with the remainder of smaller norm than b.
+     *
+     * @param a the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @param b the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the quotient and the remainder
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static DivRem hurwitzDivRemRight(long[] a, long[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment q = arena.allocate(32, 8);
+            MemorySegment r = arena.allocate(32, 8);
+            call("hurwitz_div_rem_right", arena, ints(arena, "a", 0, a, 4), ints(arena, "b", 1, b, 4), q, r);
+            return new DivRem(readInts(q, 4), readInts(r, 4));
+        }
+    }
+
+    /**
+     * Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b.
+     *
+     * @param a the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @param b the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the quotient and the remainder
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static DivRem hurwitzDivRemLeft(long[] a, long[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment q = arena.allocate(32, 8);
+            MemorySegment r = arena.allocate(32, 8);
+            call("hurwitz_div_rem_left", arena, ints(arena, "a", 0, a, 4), ints(arena, "b", 1, b, 4), q, r);
+            return new DivRem(readInts(q, 4), readInts(r, 4));
+        }
+    }
+
+    /**
+     * Tests whether the element is a integral octonion.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param x the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return true when it is
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean isIntegralOctonion(int order, long[] x) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_integral_octonion", arena, (long) order, ints(arena, "x", 1, x, 8), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Multiplies two integral octonions.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param a the first factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @param b the second factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the product, in the same form
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] integralOctonionMul(int order, long[] a, long[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(64, 8);
+            call("integral_octonion_mul", arena, (long) order, ints(arena, "a", 1, a, 8), ints(arena, "b", 2, b, 8), out);
+            return readInts(out, 8);
+        }
+    }
+
+    /**
+     * Gives the norm of a integral octonion, as the library defines it for doubled coordinates.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param a the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the norm
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long octonionNorm(int order, long[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("octonion_norm", arena, (long) order, ints(arena, "a", 1, a, 8), out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Counts the integral octonions of norm n.
+     *
+     * @param n the norm, a whole number from 0
+     * @return the number of elements
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long octonionCount(long n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("octonion_count", arena, n, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Lists the integral octonions of norm n. The list is held in memory: the library bounds n.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param n the norm, a whole number from 0
+     * @return the elements, each in the same form
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[][] octonionForEach(int order, long n) {
+        return collect("octonion_for_each", 8, (long) order, n);
+    }
+
+    /**
+     * Gives a integral octonion of norm 1 by its index.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param index the index of the unit, from 0
+     * @return the unit
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] octonionUnit(int order, int index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(64, 8);
+            call("octonion_unit", arena, (long) order, (long) index, out);
+            return readInts(out, 8);
+        }
+    }
+
+    /**
+     * Gives the integral octonion nearest to a point.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param p the point: 8 real coordinates (not doubled)
+     * @return the nearest element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] octonionNearest(int order, double[] p) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(64, 8);
+            call("octonion_nearest", arena, (long) order, vecChecked(arena, "p", 1, p, 8), out);
+            return readInts(out, 8);
+        }
+    }
+
+    /**
+     * Gives the integral octonion nearest to a point with exact rational coordinates, with no rounding.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param num the 8 numerators
+     * @param den the 8 denominators, each above 0
+     * @return the nearest element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] octonionNearestExact(int order, long[] num, long[] den) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(64, 8);
+            call("octonion_nearest_exact", arena, (long) order, ints(arena, "num", 1, num, 8), ints(arena, "den", 2, den, 8), out);
+            return readInts(out, 8);
+        }
+    }
+
+    /**
+     * Divides with remainder on the right: a = quotient b + remainder or a = b quotient + remainder as the library defines for the right side, with the remainder of smaller norm than b.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param a the dividend: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @param b the divisor, not zero: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the quotient and the remainder
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static DivRem octonionDivRemRight(int order, long[] a, long[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment q = arena.allocate(64, 8);
+            MemorySegment r = arena.allocate(64, 8);
+            call("octonion_div_rem_right", arena, (long) order, ints(arena, "a", 1, a, 8), ints(arena, "b", 2, b, 8), q, r);
+            return new DivRem(readInts(q, 8), readInts(r, 8));
+        }
+    }
+
+    /**
+     * Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b.
+     *
+     * @param order the order of the integral octonions (a whole number, checked by the library)
+     * @param a the dividend: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @param b the divisor, not zero: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+     * @return the quotient and the remainder
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static DivRem octonionDivRemLeft(int order, long[] a, long[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment q = arena.allocate(64, 8);
+            MemorySegment r = arena.allocate(64, 8);
+            call("octonion_div_rem_left", arena, (long) order, ints(arena, "a", 1, a, 8), ints(arena, "b", 2, b, 8), q, r);
+            return new DivRem(readInts(q, 8), readInts(r, 8));
+        }
+    }
+
+    /**
+     * Gives the size of the work array that the zero-divisor tests need.
+     *
+     * @param levels the number of gamma values, at most 6
+     * @return the number of entries
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long zeroDivisorWorkLen(int levels) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("zero_divisor_work_len", arena, (long) levels, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Tests whether the element is a zero divisor.
+     *
+     * @param sig the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+     * @param side0 the side: "left" or "right"
+     * @param v the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates)
+     * @return true when it is a zero divisor
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean isZeroDivisorIn(byte[] sig, String side0, long[] v) {
+        int dim = zdDim(sig);
+        int side = sideCode(side0);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_zero_divisor_in", arena, gammas(arena, sig), (long) sig.length, side, ints(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out);
+            int f = out.get(ValueLayout.JAVA_INT, 0);
+            return f != 0;
+        }
+    }
+
+    /**
+     * Tests whether the element is a zero divisor, with a float test that may not decide.
+     *
+     * @param sig the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+     * @param side0 the side: "left" or "right"
+     * @param v the element: 2^n numbers for n gamma values
+     * @return true or false, or empty when the float test cannot decide
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static java.util.Optional<Boolean> isZeroDivisorFloatIn(byte[] sig, String side0, double[] v) {
+        int dim = zdDim(sig);
+        int side = sideCode(side0);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_zero_divisor_float_in", arena, gammas(arena, sig), (long) sig.length, side, vecChecked(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out);
+            int f = out.get(ValueLayout.JAVA_INT, 0);
+            return f == 2 ? java.util.Optional.empty() : java.util.Optional.of(f == 1);
+        }
+    }
+
+    /**
+     * Gives a basis of the annihilator of the element.
+     *
+     * @param sig the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+     * @param side0 the side: "left" or "right"
+     * @param v the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates)
+     * @return the basis vectors of the annihilator, one per row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[][] annihilatorIn(byte[] sig, String side0, long[] v) {
+        int dim = zdDim(sig);
+        int side = sideCode(side0);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
+            MemorySegment out = arena.allocate((long) dim * dim * 8L + 8L, 8);
+            MemorySegment count = arena.allocate(8, 8);
+            call("annihilator_in", arena, gammas(arena, sig), (long) sig.length, side, ints(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out, (long) dim * dim, count);
+            int rows = (int) count.get(ValueLayout.JAVA_LONG, 0);
+            long[][] r = new long[rows][dim];
+            for (int i = 0; i < rows; i++) {
+                r[i] = out.asSlice(i * dim * 8L, dim * 8L).toArray(ValueLayout.JAVA_LONG);
+            }
+            return r;
+        }
+    }
+
+    /**
+     * Gives a basis of the annihilator of the element.
+     *
+     * @param sig the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+     * @param side0 the side: "left" or "right"
+     * @param v the element: 2^n numbers for n gamma values
+     * @return the basis vectors of the annihilator, one per row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[][] annihilatorFloatIn(byte[] sig, String side0, double[] v) {
+        int dim = zdDim(sig);
+        int side = sideCode(side0);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
+            MemorySegment out = arena.allocate((long) dim * dim * 8L + 8L, 8);
+            MemorySegment count = arena.allocate(8, 8);
+            call("annihilator_float_in", arena, gammas(arena, sig), (long) sig.length, side, vecChecked(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out, (long) dim * dim, count);
+            int rows = (int) count.get(ValueLayout.JAVA_LONG, 0);
+            double[][] r = new double[rows][dim];
+            for (int i = 0; i < rows; i++) {
+                r[i] = out.asSlice(i * dim * 8L, dim * 8L).toArray(ValueLayout.JAVA_DOUBLE);
+            }
+            return r;
+        }
+    }
+
+    /**
+     * Counts the two-term zero divisors of the Cayley-Dickson algebra of dimension 2^levels.
+     *
+     * @param levels the number of doublings, at most 6
+     * @return the number of elements and the number of planes, in this order
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] twoTermZeroDivisorCount(int levels) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment e = arena.allocate(8, 8);
+            MemorySegment p = arena.allocate(8, 8);
+            call("two_term_zero_divisor_count", arena, (long) levels, e, p);
+            return new long[] {e.get(ValueLayout.JAVA_LONG, 0), p.get(ValueLayout.JAVA_LONG, 0)};
+        }
+    }
+
+    /**
+     * Lists the planes of the two-term zero divisors of the Cayley-Dickson algebra of dimension 2^levels.
+     *
+     * @param levels the number of doublings, at most 6
+     * @return the planes, each a pair of basis indices
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static int[][] twoTermZeroDivisorPlanes(int levels) {
+        long planes = twoTermZeroDivisorCount(levels)[1];
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(2 * planes + 8, 1);
+            MemorySegment total = arena.allocate(8, 8);
+            call("two_term_zero_divisor_planes", arena, (long) levels, out, planes, total);
+            int[][] r = new int[(int) planes][2];
+            for (int i = 0; i < planes; i++) {
+                r[i][0] = out.get(ValueLayout.JAVA_BYTE, 2L * i) & 255;
+                r[i][1] = out.get(ValueLayout.JAVA_BYTE, 2L * i + 1) & 255;
+            }
+            return r;
+        }
+    }
+
+    /**
+     * Gives the four angles of the annihilators of two zero divisors of dimension 16.
+     *
+     * @param v the first zero divisor: 16 numbers
+     * @param u the second zero divisor: 16 numbers
+     * @return the four angles, in radians
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] annihilatorAngles(double[] v, double[] u) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            call("annihilator_angles", arena, vec(arena, v), (long) v.length, vec(arena, u), (long) u.length, out, 4L);
+            return read(out, 4);
+        }
+    }
+
+    /**
+     * Builds the zero divisor of dimension 16 from two octonions.
+     *
+     * @param a the first octonion: 8 numbers
+     * @param b the second octonion: 8 numbers
+     * @return the zero divisor: 16 numbers
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] zeroDivisorFromOctonions(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(128, 8);
+            call("zero_divisor_from_octonions", arena, vec(arena, a), (long) a.length, vec(arena, b), (long) b.length, out, 16L);
+            return read(out, 16);
+        }
+    }
+
+    /**
+     * Gives the derivation matrix of an octonion pair. The float form.
+     *
+     * @param a the first octonion: 8 real numbers
+     * @param b the second octonion: 8 real numbers
+     * @return the matrix of 8 by 8, 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] derivationMatrix(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(512, 8);
+            call("derivation_matrix", arena, vecChecked(arena, "a", 0, a, 8), vecChecked(arena, "b", 1, b, 8), out);
+            return read(out, 64);
+        }
+    }
+
+    /**
+     * Tests whether a matrix is a derivation of the octonions. The float form.
+     *
+     * @param m the matrix of 8 by 8: 64 real numbers row by row
+     * @return true when it is
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean isDerivation(double[] m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_derivation", arena, vecChecked(arena, "m", 0, m, 64), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Tests whether a matrix is a automorphism of the octonions. The float form.
+     *
+     * @param m the matrix of 8 by 8: 64 real numbers row by row
+     * @return true when it is
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean isAutomorphism(double[] m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_automorphism", arena, vecChecked(arena, "m", 0, m, 64), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Gives the 14 derivation matrices that span the derivation algebra. The float form.
+     *
+     * @return 14 matrices, each 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[][] derivationBasis() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(896 * 8L, 8);
+            call("derivation_basis", arena, out);
+            double[][] r = new double[14][];
+            for (int i = 0; i < 14; i++) {
+                r[i] = out.asSlice(i * 512L, 512L).toArray(ValueLayout.JAVA_DOUBLE);
+            }
+            return r;
+        }
+    }
+
+    /**
+     * Gives the automorphism matrix of a triple of octonions. The float form.
+     *
+     * @param u the triple: 24 real numbers
+     * @return the matrix of 8 by 8, 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] automorphismFromTriple(double[] u) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(512, 8);
+            call("automorphism_from_triple", arena, vecChecked(arena, "u", 0, u, 24), out);
+            return read(out, 64);
+        }
+    }
+
+    /**
+     * Gives the three triality matrices of a triple of octonions. The float form.
+     *
+     * @param u the triple: 24 real numbers
+     * @return 3 matrices, each 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[][] trialityMatrices(double[] u) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(192 * 8L, 8);
+            call("triality_matrices", arena, vecChecked(arena, "u", 0, u, 24), out);
+            double[][] r = new double[3][];
+            for (int i = 0; i < 3; i++) {
+                r[i] = out.asSlice(i * 512L, 512L).toArray(ValueLayout.JAVA_DOUBLE);
+            }
+            return r;
+        }
+    }
+
+    /**
+     * Tests the triality identity for a triple and two octonions. The float form.
+     *
+     * @param u the triple: 24 real numbers
+     * @param x the first octonion: 8 real numbers
+     * @param y the second octonion: 8 real numbers
+     * @return true when the identity holds
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean trialityIdentityHolds(double[] u, double[] x, double[] y) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("triality_identity_holds", arena, vecChecked(arena, "u", 0, u, 24), vecChecked(arena, "x", 1, x, 8), vecChecked(arena, "y", 2, y, 8), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Gives the derivation matrix of an octonion pair. The exact (whole numbers) form.
+     *
+     * @param a the first octonion: 8 whole numbers
+     * @param b the second octonion: 8 whole numbers
+     * @return the matrix of 8 by 8, 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] derivationMatrixI64(long[] a, long[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(512, 8);
+            call("derivation_matrix_i64", arena, ints(arena, "a", 0, a, 8), ints(arena, "b", 1, b, 8), out);
+            return readInts(out, 64);
+        }
+    }
+
+    /**
+     * Tests whether a matrix is a derivation of the octonions. The exact (whole numbers) form.
+     *
+     * @param m the matrix of 8 by 8: 64 whole numbers row by row
+     * @return true when it is
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean isDerivationI64(long[] m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_derivation_i64", arena, ints(arena, "m", 0, m, 64), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Tests whether a matrix is a automorphism of the octonions. The exact (whole numbers) form.
+     *
+     * @param m the matrix of 8 by 8: 64 whole numbers row by row
+     * @return true when it is
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean isAutomorphismI64(long[] m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("is_automorphism_i64", arena, ints(arena, "m", 0, m, 64), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Gives the 14 derivation matrices that span the derivation algebra. The exact (whole numbers) form.
+     *
+     * @return 14 matrices, each 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[][] derivationBasisI64() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(896 * 8L, 8);
+            call("derivation_basis_i64", arena, out);
+            long[][] r = new long[14][];
+            for (int i = 0; i < 14; i++) {
+                r[i] = out.asSlice(i * 512L, 512L).toArray(ValueLayout.JAVA_LONG);
+            }
+            return r;
+        }
+    }
+
+    /**
+     * Gives the automorphism matrix of a triple of octonions. The exact (whole numbers) form.
+     *
+     * @param u the triple: 24 whole numbers
+     * @return the matrix of 8 by 8, 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[] automorphismFromTripleI64(long[] u) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(512, 8);
+            call("automorphism_from_triple_i64", arena, ints(arena, "u", 0, u, 24), out);
+            return readInts(out, 64);
+        }
+    }
+
+    /**
+     * Gives the three triality matrices of a triple of octonions. The exact (whole numbers) form.
+     *
+     * @param u the triple: 24 whole numbers
+     * @return 3 matrices, each 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long[][] trialityMatricesI64(long[] u) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(192 * 8L, 8);
+            call("triality_matrices_i64", arena, ints(arena, "u", 0, u, 24), out);
+            long[][] r = new long[3][];
+            for (int i = 0; i < 3; i++) {
+                r[i] = out.asSlice(i * 512L, 512L).toArray(ValueLayout.JAVA_LONG);
+            }
+            return r;
+        }
+    }
+
+    /**
+     * Tests the triality identity for a triple and two octonions. The exact (whole numbers) form.
+     *
+     * @param u the triple: 24 whole numbers
+     * @param x the first octonion: 8 whole numbers
+     * @param y the second octonion: 8 whole numbers
+     * @return true when the identity holds
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static boolean trialityIdentityHoldsI64(long[] u, long[] x, long[] y) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("triality_identity_holds_i64", arena, ints(arena, "u", 0, u, 24), ints(arena, "x", 1, x, 8), ints(arena, "y", 2, y, 8), out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Gives how far a matrix is from a derivation of the octonions.
+     *
+     * @param m the matrix of 8 by 8: 64 numbers row by row
+     * @return the defect, 0 for an exact derivation
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double derivationDefect(double[] m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("derivation_defect", arena, vecChecked(arena, "m", 0, m, 64), out);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Gives how far a matrix is from a automorphism of the octonions.
+     *
+     * @param m the matrix of 8 by 8: 64 numbers row by row
+     * @return the defect, 0 for an exact automorphism
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double automorphismDefect(double[] m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("automorphism_defect", arena, vecChecked(arena, "m", 0, m, 64), out);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Gives the automorphism matrix of a triple of octonions that is near a valid triple.
+     *
+     * @param u the triple: 24 numbers
+     * @param tol the tolerance, above 0
+     * @return the matrix of 8 by 8, 64 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] automorphismFromTripleFloat(double[] u, double tol) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(512, 8);
+            call("automorphism_from_triple_float", arena, vecChecked(arena, "u", 0, u, 24), tol, out);
+            return read(out, 64);
+        }
+    }
+
+    /**
+     * Gives the exponential of a derivation matrix.
+     *
+     * @param d the derivation matrix of 8 by 8: 64 numbers row by row
+     * @return the matrix and its defect
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static ExpDerivation expDerivation(double[] d) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(512, 8);
+            MemorySegment defect = arena.allocate(8, 8);
+            call("exp_derivation", arena, vecChecked(arena, "d", 0, d, 64), out, defect);
+            return new ExpDerivation(read(out, 64), defect.get(ValueLayout.JAVA_DOUBLE, 0));
         }
     }
 }
