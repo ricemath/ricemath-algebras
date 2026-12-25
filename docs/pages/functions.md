@@ -2199,6 +2199,8 @@ assert!((cov[0] - 1.0 / 64.0).abs() < 1e-12);
 
 ### div_right_u
 
+Go has this function as `DivRightU`. Ada, JavaScript and Excel do not have it yet: they have no uncertainty module.
+
 **In plain words:** Divides one element by another from the right and tells how uncertain the quotient is.
 
 **More detail:** The quotient is `a` times the inverse of `b`. In the real and complex numbers both quotients are equal. The covariance comes from the first derivative, as in [mul_u](#mul_u).
@@ -2234,6 +2236,8 @@ assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 ```
 
 ### div_left_u
+
+Go has this function as `DivLeftU`. Ada, JavaScript and Excel do not have it yet: they have no uncertainty module.
 
 **In plain words:** Divides one element by another from the left and tells how uncertain the quotient is.
 
