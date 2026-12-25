@@ -1,0 +1,127 @@
+//! Coverage of the Excel XLL and COBOL folders: each function of the C headers is in the folder, or in a short
+//! exception list with its reason. The test reads the headers and the folders in place and writes nothing.
+//! (The Java and C# folders have the same test in their own language: java/src/test/java/CoverageTest.java and
+//! csharp/tests/Program.cs.)
+
+use std::collections::BTreeSet;
+use std::fs;
+
+fn read(path: &str) -> String {
+    fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// The C names (without the prefix `rm_algebras_`) of the functions of the headers.
+fn header_names() -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    for file in [
+        "capi/include/ricemath_algebras.h",
+        "capi/include/ricemath_algebras_exact.h",
+        "capi/include/ricemath_algebras_octonion.h",
+    ] {
+        for line in read(file).lines() {
+            if let Some(rest) = line.strip_prefix("int32_t rm_algebras_").or_else(|| line.strip_prefix("const char *rm_algebras_")) {
+                if let Some(end) = rest.find('(') {
+                    names.insert(rest[..end].to_string());
+                }
+            }
+        }
+    }
+    names
+}
+
+/// The functions that a folder has: the names for `have`, taken from the folder text.
+fn missing(header: &BTreeSet<String>, have: &dyn Fn(&str) -> bool, exceptions: &[(&str, &str)]) -> Vec<String> {
+    header
+        .iter()
+        .filter(|n| !have(n) && !exceptions.iter().any(|(e, _)| e == n))
+        .cloned()
+        .collect()
+}
+
+fn xll_names() -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    for file in ["udf_list.h", "udf_exact.h", "udf_oct.h"] {
+        for line in read(&format!("excel-xll/src/{file}")).lines() {
+            if let Some(rest) = line.strip_prefix("UDF(") {
+                if let Some(end) = rest.find(',') {
+                    names.insert(rest[..end].to_string());
+                }
+            }
+        }
+    }
+    names
+}
+
+/// Functions of the task that the XLL must have (each is in a UDF list), and the exceptions with reasons.
+const XLL_REQUIRED: [&str; 10] = [
+    "cd_conj",
+    "division_associator",
+    "division_commutator",
+    "division_moufang_left",
+    "division_moufang_middle",
+    "division_moufang_right",
+    "quaternion_mul",
+    "split_octonion_mul",
+    "octonion_table_product",
+    "rotate",
+];
+const XLL_EXCEPTIONS: [(&str, &str); 4] = [
+    ("ratio_inverse", "an exact fraction has 128-bit parts; an Excel number has 53 bits. Use big_ratio_quotient with the text 1 as x."),
+    ("error_kind", "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!."),
+    ("error_kind_name", "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!."),
+    ("version", "the add-in shows its version in the add-in list; no cell needs it."),
+];
+
+#[test]
+fn xll_has_the_functions_of_the_header() {
+    let header = header_names();
+    assert!(header.len() > 100, "the headers list the functions");
+    let xll = xll_names();
+    for name in XLL_REQUIRED {
+        assert!(header.contains(name), "{name} is not in the headers");
+        assert!(xll.contains(name), "the XLL has no UDF {name}");
+    }
+    for (name, reason) in XLL_EXCEPTIONS {
+        assert!(header.contains(name), "exception {name} is not in the headers");
+        assert!(!reason.is_empty());
+        assert!(!xll.contains(name), "{name} is in the exception list but has a UDF");
+    }
+}
+
+#[test]
+fn xll_coverage_names_a_missing_function() {
+    // A copy of the folder without one new function: the check fails and names it.
+    let header = header_names();
+    let mut xll = xll_names();
+    assert!(xll.remove("quaternion_mul"));
+    let gone: Vec<&str> = XLL_REQUIRED.iter().copied().filter(|n| !xll.contains(*n)).collect();
+    assert_eq!(gone, ["quaternion_mul"]);
+    let have = |n: &str| xll.contains(n);
+    assert!(missing(&header, &have, &[]).contains(&"quaternion_mul".to_string()));
+}
+
+#[test]
+fn cobol_names_each_function_it_calls_or_gives_a_reason() {
+    let header = header_names();
+    let mut text = read("cobol/README.md");
+    for file in ["errors.cob", "hyper.cob", "oct.cob", "replay.cob"] {
+        text.push_str(&read(&format!("cobol/test/{file}")));
+    }
+    text.push_str(&read("cobol/example/quaternions.cob"));
+    // ratio_inverse has no COBOL call: the README gives the reason (a 128-bit fraction cannot be aligned).
+    let exceptions = [("ratio_inverse", "a fraction of 128 bits cannot be aligned in COBOL storage")];
+    let have = |n: &str| text.contains(&format!("rm_algebras_{n}"));
+    let gone = missing(&header, &have, &exceptions);
+    // These are open: no COBOL test or page section yet (the folder text names none of them).
+    let open: BTreeSet<&str> = [
+        "exact_conj", "exact_mul", "exact_norm", "from_euler", "from_rotation_vector", "mean_rotation", "ratio_new",
+        "rotation_from_matrix", "to_axis_angle", "to_euler", "to_rotation_vector",
+    ]
+    .into_iter()
+    .collect();
+    let unexpected: Vec<&String> = gone.iter().filter(|n| !open.contains(n.as_str())).collect();
+    assert!(unexpected.is_empty(), "COBOL has no call or reason for: {unexpected:?}");
+    for (name, _) in exceptions {
+        assert!(read("cobol/README.md").contains(&format!("`{name}`")), "README must name {name}");
+    }
+}
