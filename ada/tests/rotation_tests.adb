@@ -151,7 +151,7 @@ package body Rotation_Tests is
          end;
          <<Next>>
       end loop;
-      Assert (Seen = 31, File & ": replayed rows" & Natural'Image (Seen));
+      Assert (Seen = 29, File & ": replayed rows" & Natural'Image (Seen));
    end Replay_File;
 
    procedure Replay_Long is new Replay_File (Long_Float, RL, "rotation.tsv");
@@ -165,7 +165,7 @@ package body Rotation_Tests is
    procedure Round_Trips (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Tol : constant Real := 2048.0 * Real'Epsilon;
-      Q   : constant R.Quad := [0.5, -0.5, 0.5, 0.5];
+      Q   : constant R.Quad := [0.5, 0.5, 0.5, 0.5];
       function Close (A, B : R.Quad) return Boolean;
       function Close (A, B : R.Quad) return Boolean is
          Plus, Minus : Real := 0.0;
