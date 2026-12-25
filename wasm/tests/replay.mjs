@@ -73,7 +73,9 @@ for (const line of [tsvPath, extraPath].filter(Boolean).flatMap((p) => readFileS
   else if (hexList(got) !== want) fail(`${at}: bits ${hexList(got)}, native ${want}`);
 }
 if (end !== rows) fail(`count ${rows} differs from END ${end}`);
-for (let n = 0; n < m.functionNames.length; n += 1) {
+// Numbers 102 and up (rotation conversions) are replayed from tests/fixtures/rotation.tsv below.
+const ROTATION_FIRST = 102;
+for (let n = 0; n < Math.min(ROTATION_FIRST, m.functionNames.length); n += 1) {
   if (!seen.has(n)) fail(`function number ${n} (${m.functionNames[n]}) has no line`);
 }
 
@@ -141,11 +143,88 @@ if (fresh.size !== FRESH_FUNCTIONS) {
   fail(`fresh points cover ${fresh.size} of ${FRESH_FUNCTIONS} functions`);
 }
 
+
+// Rotation conversions: replay the rows of tests/fixtures/rotation.tsv in place, at the bound of the
+// Rust test (k * epsilon * scale, a quaternion may differ in sign), then round trips and invalid input.
+{
+  const ORDERS = ['xyz', 'xzy', 'yxz', 'yzx', 'zxy', 'zyx', 'xyx', 'xzx', 'yxy', 'yzy', 'zxz', 'zyz'];
+  const EPS = 2 ** -52;
+  const used = new Set();
+  const nums = (t) => t.split(';').map(Number);
+  const text = readFileSync(new URL('../../tests/fixtures/rotation.tsv', import.meta.url), 'utf8');
+  const sameRotation = (a, b) => {
+    const plus = Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+    const minus = Math.max(...a.map((v, i) => Math.abs(v + b[i])));
+    return Math.min(plus, minus);
+  };
+  let replayed = 0;
+  for (const line of text.split('\n')) {
+    if (line === '' || line.startsWith('#') || line.startsWith('function\t')) continue;
+    const [fn, argText, o, x, scale, k] = line.split('\t');
+    const args = argText.split('|').map(nums);
+    let got;
+    let call;
+    if (fn === 'from_rotation_vector') call = 'fromRotationVector';
+    else if (fn === 'mean_rotation') call = 'meanRotation';
+    else if (fn.startsWith('from_euler_')) call = 'fromEuler';
+    else continue;
+    if (call === 'fromRotationVector') got = m.f64.fromRotationVector(args[0]);
+    else if (call === 'meanRotation') got = m.f64.meanRotation([...args[0], ...args[1]], args[2]);
+    else got = m.f64.fromEuler(args[0], ORDERS.indexOf(fn.slice('from_euler_'.length)));
+    used.add(call);
+    replayed += 1;
+    for (const want of [o, x]) {
+      const expected = nums(want);
+      const sign = got.reduce((t, v, i) => t + v * expected[i], 0) < 0 ? -1 : 1;
+      expected.forEach((e, i) => {
+        if (!(Math.abs(got[i] * sign - e) <= Number(k) * EPS * nums(scale)[i])) {
+          fail(`rotation ${fn} ${argText}[${i}]: ${got[i]} vs ${e}`);
+        }
+      });
+    }
+    if (call === 'fromEuler') {
+      // The other four conversions return to the same rotation.
+      const order = ORDERS.indexOf(fn.slice('from_euler_'.length));
+      const angles = m.f64.toEuler(got, order);
+      const back = m.f64.fromEuler(angles.slice(0, 3), order);
+      if (sameRotation(got, back) > 4e-14 || angles[3] !== 0) fail(`rotation toEuler ${fn}`);
+      const fromMatrix = m.f64.rotationFromMatrix(
+        // The matrix of the quaternion, written from the definition (a check input, not a fixture value).
+        (([w, a, b, c]) => [1 - 2 * (b * b + c * c), 2 * (a * b - w * c), 2 * (a * c + w * b), 2 * (a * b + w * c), 1 - 2 * (a * a + c * c), 2 * (b * c - w * a), 2 * (a * c - w * b), 2 * (b * c + w * a), 1 - 2 * (a * a + b * b)])(got));
+      if (sameRotation(got, fromMatrix) > 3e-14) fail(`rotation rotationFromMatrix ${fn}`);
+      const axisAngle = m.f64.toAxisAngle(got);
+      const vector = m.f64.toRotationVector(got);
+      if (Math.abs(vector[2] - axisAngle[2] * axisAngle[3]) > 1e-15) fail(`rotation toRotationVector ${fn}`);
+      if (sameRotation(got, m.f64.fromRotationVector(vector)) > 3e-14) fail(`rotation fromRotationVector ${fn}`);
+    }
+  }
+  if (replayed !== 29) fail(`rotation rows ${replayed}`);
+  used.add('rotationFromMatrix').add('toAxisAngle').add('toRotationVector').add('toEuler');
+  if (used.size !== 7) fail(`rotation replay covers ${used.size} of 7 functions`);
+  const invalid = [
+    ['rotationFromMatrix', [[2, 0, 0, 0, 1, 0, 0, 0, 1]], 'matrix'],
+    ['toAxisAngle', [[0, 0, 0, 0]], 'q'],
+    ['fromRotationVector', [[Number.NaN, 0, 0]], 'vector'],
+    ['toRotationVector', [[0, 0, 0, 0]], 'q'],
+    ['fromEuler', [[0, 0, 0], 12], 'order'],
+    ['toEuler', [[1, 0, 0, 0], 12], 'order'],
+    ['meanRotation', [[1, 0, 0, 0], [-1]], 'weights'],
+  ];
+  for (const [fn, a, field] of invalid) {
+    try {
+      m.f64[fn](...a);
+      fail(`rotation ${fn}: no error for invalid input`);
+    } catch (e) {
+      if (!(e instanceof AlgebrasError) || e.status !== 1 || e.input !== field) fail(`rotation ${fn}: wrong error ${e}`);
+    }
+  }
+}
+
 // The module version equals the core VERSION (Cargo.toml) and every wasm name is a C name.
 const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 const coreVersion = /^version = "([^"]+)"/m.exec(cargo)?.[1];
 if (m.version !== coreVersion) fail(`wasm version ${m.version}, core ${coreVersion}`);
-const header = ['ricemath_algebras.h', 'ricemath_algebras_octonion.h']
+const header = ['ricemath_algebras.h', 'ricemath_algebras_octonion.h', 'ricemath_algebras_exact.h']
   .map((f) => readFileSync(new URL('../../capi/include/' + f, import.meta.url), 'utf8'))
   .join('\n');
 for (const n of m.functionNames) {
