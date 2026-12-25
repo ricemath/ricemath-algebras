@@ -186,7 +186,7 @@ int xll_replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); return 0; }
     char line[131072]; unsigned rows = 0; unsigned differences = 0; unsigned skipped = 0; unsigned success[FUNCTIONS] = {0}; unsigned end = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) { end = (unsigned)strtoul(line + 4, NULL, 10); continue; }
+        if (strncmp(line, "END ", 4) == 0) { end += (unsigned)strtoul(line + 4, NULL, 10); continue; }
         ++rows; char label[160]; (void)snprintf(label, sizeof(label), "%.150s", line);
         if (!replay_line(dll, line, success, &skipped)) { if (differences < 10) { (void)fprintf(stderr, "Replay difference: %s\n", label); } ++differences; }
     }

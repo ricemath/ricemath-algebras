@@ -725,6 +725,7 @@ step "XLL: UDF harness under wine"
 if xll_ready; then
   if command -v wine >/dev/null; then
     cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/xll/fixture_results.tsv
+    cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --part-three >> target/xll/fixture_results.tsv
     XLL_WINE_START=$SECONDS
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_algebras.xll target/xll/fixture_results.tsv tests/fixtures
     echo "XLL harness: $((SECONDS - XLL_WINE_START)) s"
