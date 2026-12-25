@@ -1311,7 +1311,7 @@ mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
 assert_eq!(out, [Ratio::new(0, 1)?, Ratio::new(1, 2)?]);
 ```
 
-**Sources:** same as mul; see the sources of that function.
+**Sources:** same as `mul`; see the sources of that function.
 
 ### conj_exact
 
@@ -1341,7 +1341,7 @@ conj_exact(&Signature::COMPLEX, &[3_i64, 4], &mut out)?;
 assert_eq!(out, [3, -4]);
 ```
 
-**Sources:** same as conj; see the sources of that function.
+**Sources:** same as `conj`; see the sources of that function.
 
 ### norm_exact
 
@@ -1368,7 +1368,7 @@ use ricemath_algebras::{Signature, exact_scalar::norm_exact};
 assert_eq!(norm_exact(&Signature::QUATERNION, &[1_i64, 2, 3, 4])?, 30);
 ```
 
-**Sources:** same as norm; see the sources of that function.
+**Sources:** same as `norm`; see the sources of that function.
 
 ### associator_exact
 
@@ -1398,7 +1398,7 @@ associator_exact(&Signature::COMPLEX, &[1_i64, 2], &[3, 4], &[5, 6], &mut out)?;
 assert_eq!(out, [0, 0]);
 ```
 
-**Sources:** same as associator; see the sources of that function.
+**Sources:** same as `associator`; see the sources of that function.
 
 ### inverse_exact
 
@@ -1463,7 +1463,7 @@ div_right_exact(
 assert_eq!(out[0], Ratio::new(3, 2)?);
 ```
 
-**Sources:** same as div_right; see the sources of that function.
+**Sources:** same as `div_right`; see the sources of that function.
 
 ### div_left_exact
 
@@ -1498,7 +1498,7 @@ div_left_exact(
 assert_eq!(out[0], Ratio::new(3, 2)?);
 ```
 
-**Sources:** same as div_left; see the sources of that function.
+**Sources:** same as `div_left`; see the sources of that function.
 
 ## Guaranteed bounds with intervals
 

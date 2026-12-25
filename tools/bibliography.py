@@ -283,7 +283,7 @@ def source_items(reg: Register, name: str) -> list[str]:
     """Return the plain source lines of an entry."""
     e = reg.funcs[name]
     if e.get("kind") == "same-as":
-        return [f"same as {e['of']}; see the sources of that function"]
+        return [f"same as `{e['of']}`; see the sources of that function"]
     items = [ref_line(reg, r) for r in e.get("refs", [])]
     if e.get("method"):
         items.append(f"method: {e['method']}")
@@ -293,8 +293,10 @@ def source_items(reg: Register, name: str) -> list[str]:
 def rustdoc_block(reg: Register, name: str, indent: str) -> list[str]:
     """Return the `# References` lines of a function."""
     out = [f"{indent}/// # References", f"{indent}///"]
-    for item in source_items(reg, name):
-        out.append(f"{indent}/// - " + re.sub(r"^method: (\S+)$", r"method: `\1`", item))
+    out.extend(
+        f"{indent}/// - " + re.sub(r"^method: (\S+)$", r"method: `\1`", item)
+        for item in source_items(reg, name)
+    )
     return out
 
 

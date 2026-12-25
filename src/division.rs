@@ -555,7 +555,7 @@ pub fn inverse_exact<S: crate::ExactScalar>(
 /// ```
 /// # References
 ///
-/// - same as div_right; see the sources of that function
+/// - same as `div_right`; see the sources of that function
 ///
 /// # See also
 /// [`div_left_exact`], [`inverse_exact`].
@@ -594,7 +594,7 @@ pub fn div_right_exact<S: crate::Exact>(
 /// ```
 /// # References
 ///
-/// - same as div_left; see the sources of that function
+/// - same as `div_left`; see the sources of that function
 ///
 /// # See also
 /// [`div_right_exact`], [`inverse_exact`].
