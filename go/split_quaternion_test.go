@@ -41,18 +41,7 @@ func TestSplitQuaternionReplays(t *testing.T) {
 	t.Run("f32", quaternionReplay[float32])
 }
 
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
-		"basis_product": BasisProduct, "mul": Mul[int64], "conj": Conj[int64], "norm": Norm[int64],
-		"inverse": Inverse[float64], "div_right": DivRight[float64], "div_left": DivLeft[float64], "commutator": Commutator[int64], "associator": Associator[int64],
-		"moufang_left": MoufangLeft[int64], "moufang_right": MoufangRight[int64], "moufang_middle": MoufangMiddle[int64],
-		"exp": Exp[float64], "ln": Ln[float64], "powf": Powf[float64], "sin": Sin[float64], "cos": Cos[float64], "sinh": Sinh[float64], "cosh": Cosh[float64],
-		"left_mul_matrix": LeftMulMatrix[int64], "right_mul_matrix": RightMulMatrix[int64], "cross7": Cross7[int64], "two_term_zero_divisors": TwoTermZeroDivisors, "is_zero_divisor_pair": IsZeroDivisorPair[int64],
-		"is_commutative": IsCommutative, "is_associative": IsAssociative, "is_alternative": IsAlternative, "is_flexible": IsFlexible, "is_composition": IsComposition,
-		"split_polar": SplitPolar[float64], "split_from_polar": SplitFromPolar[float64], "to_null_basis": ToNullBasis[int64], "from_null_basis": FromNullBasis[float64],
-		"split_sqrt": SplitSqrt[float64], "split_sin": SplitSin[float64], "split_cos": SplitCos[float64],
-		"split_quaternion_to_matrix": SplitQuaternionToMatrix[int64], "split_quaternion_from_matrix": SplitQuaternionFromMatrix[float64], "split_quaternion_kind": SplitQuaternionKind[int64],
-	}
+func addExtraPorts(ports map[string]any) {
 	ports["mul_exact"] = MulExact[Ratio]
 	ports["conj_exact"] = ConjExact[Ratio]
 	ports["norm_exact"] = NormExact[Ratio]
@@ -81,6 +70,21 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports["hurwitz_nearest_exact"], ports["octonion_nearest_exact"] = HurwitzNearestExact, OctonionNearestExact
 	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft
 	ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = OctonionDivRemRight, OctonionDivRemLeft
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := map[string]any{
+		"basis_product": BasisProduct, "mul": Mul[int64], "conj": Conj[int64], "norm": Norm[int64],
+		"inverse": Inverse[float64], "div_right": DivRight[float64], "div_left": DivLeft[float64], "commutator": Commutator[int64], "associator": Associator[int64],
+		"moufang_left": MoufangLeft[int64], "moufang_right": MoufangRight[int64], "moufang_middle": MoufangMiddle[int64],
+		"exp": Exp[float64], "ln": Ln[float64], "powf": Powf[float64], "sin": Sin[float64], "cos": Cos[float64], "sinh": Sinh[float64], "cosh": Cosh[float64],
+		"left_mul_matrix": LeftMulMatrix[int64], "right_mul_matrix": RightMulMatrix[int64], "cross7": Cross7[int64], "two_term_zero_divisors": TwoTermZeroDivisors, "is_zero_divisor_pair": IsZeroDivisorPair[int64],
+		"is_commutative": IsCommutative, "is_associative": IsAssociative, "is_alternative": IsAlternative, "is_flexible": IsFlexible, "is_composition": IsComposition,
+		"split_polar": SplitPolar[float64], "split_from_polar": SplitFromPolar[float64], "to_null_basis": ToNullBasis[int64], "from_null_basis": FromNullBasis[float64],
+		"split_sqrt": SplitSqrt[float64], "split_sin": SplitSin[float64], "split_cos": SplitCos[float64],
+		"split_quaternion_to_matrix": SplitQuaternionToMatrix[int64], "split_quaternion_from_matrix": SplitQuaternionFromMatrix[float64], "split_quaternion_kind": SplitQuaternionKind[int64],
+	}
+	addExtraPorts(ports)
 
 	for _, f := range dualFunctions[float64]() {
 		ports[f.name] = f.call

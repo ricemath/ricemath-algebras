@@ -131,11 +131,11 @@ func TestComposeUAndInverseRotationU(t *testing.T) {
 	c := [9]float64{2, 0, 0, 0, 1, 0, 0, 0, 0.5}
 	var zero [9]float64
 	got, cov, e := ComposeU(q, zero, id, c)
-	if e != nil || !closeTo(got[:], q[:], 1e-12) || !closeTo(cov[:], []float64{1, 0, 0, 0, 2, 0, 0, 0, 0.5}, 1e-12) {
+	if e != nil || !closeTo(got[:], q[:]) || !closeTo(cov[:], []float64{1, 0, 0, 0, 2, 0, 0, 0, 0.5}) {
 		t.Errorf("ComposeU: %v %v %v", got, cov, e)
 	}
 	inv, icov, e := InverseRotationU(q, c)
-	if e != nil || !closeTo(inv[:], []float64{h, 0, 0, -h}, 1e-12) || !closeTo(icov[:], []float64{1, 0, 0, 0, 2, 0, 0, 0, 0.5}, 1e-12) {
+	if e != nil || !closeTo(inv[:], []float64{h, 0, 0, -h}) || !closeTo(icov[:], []float64{1, 0, 0, 0, 2, 0, 0, 0, 0.5}) {
 		t.Errorf("InverseRotationU: %v %v %v", inv, icov, e)
 	}
 	g32, _, e := ComposeU([4]float32{1, 0, 0, 0}, [9]float32{}, [4]float32{0, 1, 0, 0}, [9]float32{})
@@ -166,7 +166,8 @@ func TestComposeUAndInverseRotationUInvalid(t *testing.T) {
 
 func second[A, B any](_ A, _ B, e error) error { return e }
 
-func closeTo(a, b []float64, tol float64) bool {
+func closeTo(a, b []float64) bool {
+	const tol = 1e-12
 	for i := range a {
 		if math.Abs(a[i]-b[i]) > tol {
 			return false
