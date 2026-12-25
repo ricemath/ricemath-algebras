@@ -375,7 +375,7 @@ func integralNearest[D any](n int, masks []uint8, coord func(i int, odd bool) (i
 				return nil, err
 			}
 			dist = add(dist, d)
-			if m > (math.MaxInt64-1)/2 || m < (math.MinInt64)/2 {
+			if m > (math.MaxInt64-1)/2 || m < math.MinInt64/2 {
 				return nil, &NoValueError{Reason: "coordinate too large"}
 			}
 			cand[i] = 2 * m
