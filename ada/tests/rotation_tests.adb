@@ -108,6 +108,7 @@ package body Rotation_Tests is
    procedure Check_Shapes (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use R64;
+      Huge     : constant Long_Float := Fixture.Parse_Float ("inf");
       Identity : constant Quat := [1.0, 0.0, 0.0, 0.0];
       Turn     : constant Quat_Result :=
         From_Axis_Angle ([0.0, 0.0, 1.0], 0.8);
@@ -126,9 +127,7 @@ package body Rotation_Tests is
       --  names the argument.
       Assert (To_Matrix ([0.0, 0.0, 0.0, 0.0]).Err.Kind = Invalid_Input, "q");
       Assert
-        (Rotate (Identity, [0.0, Long_Float'Last * 2.0, 0.0]).Err.Kind
-         = Invalid_Input,
-         "v");
+        (Rotate (Identity, [0.0, Huge, 0.0]).Err.Kind = Invalid_Input, "v");
       Assert
         (From_Axis_Angle ([0.0, 0.0, 0.0], 1.0).Err.Kind = Invalid_Input,
          "axis");
