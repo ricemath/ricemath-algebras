@@ -10,8 +10,8 @@ const (
 	ivMinPositive = 2.2250738585072014e-308
 )
 
-// NewInterval returns [lo, hi]; an end that is not finite or lo above hi gives InvalidInputError:lo.
-func NewInterval(lo, hi float64) (Interval, error) {
+// newInterval (not exported) returns [lo, hi]; an end that is not finite or lo above hi gives InvalidInputError:lo.
+func newInterval(lo, hi float64) (Interval, error) {
 	if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) {
 		return Interval{}, &InvalidInputError{Name: "lo", Reason: "an end is not finite"}
 	}
@@ -103,7 +103,7 @@ func ivCheck(sig *Signature, name string, x []Interval) error {
 		return &InvalidInputError{Name: name, Reason: "length is not the dimension of the signature"}
 	}
 	for _, v := range x {
-		if _, e := NewInterval(v.Lo, v.Hi); e != nil {
+		if _, e := newInterval(v.Lo, v.Hi); e != nil {
 			return e
 		}
 	}

@@ -96,7 +96,6 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `inverse_rotation_u` | `InverseRotationU` | rad^2 |
 | `mul_interval` | `IntervalMul` | unit of a times unit of b |
 | `norm_interval` | `IntervalNorm` | square of the unit of a |
-| `Interval::new` | `NewInterval` | 1 |
 | `OctonionTable::product` | `OctonionTableProduct` | 1 |
 | `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
 | `octonion_nearest_exact` | `OctonionNearestExact` | 1 |

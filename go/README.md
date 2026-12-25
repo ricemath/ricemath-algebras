@@ -2238,36 +2238,6 @@ fmt.Println(q)
 
 **Method:** Takes the rotation vector of `conj(a) * b`, scales it by `t`, turns it into a quaternion and multiplies with `a`. Same as Rust `slerp`.
 
-### NewInterval
-
-**In plain words:** Makes a closed interval from two finite ends.
-
-**Call:** `func NewInterval(lo, hi float64) (Interval, error)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lo` | `float64` | 1 | Lower end | Finite |
-| `hi` | `float64` | 1 | Upper end | Finite, not below `lo` |
-
-**Result:** `(Interval, error)`; the interval `[lo, hi]`.
-
-**Errors:** An end that is NaN or infinite, or `lo` above `hi` (`ErrInvalidInput`, name `lo`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
-
-**Method:** Checks the two ends. Same as Rust `Interval::new`.
-
-**Example:**
-
-```go
-v, _ := algebras.NewInterval(1, 2)
-fmt.Println(v)
-```
-
-```text
-{1 2}
-```
-
 ### IntervalMul
 
 **In plain words:** Multiplies two elements with interval coefficients. The result holds the product of every pair of elements.
