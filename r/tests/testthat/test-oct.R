@@ -34,7 +34,11 @@ test_that("the zero divisors of dimension 32 have two-term planes and an annihil
   v <- numeric(32)
   v[2] <- 1
   v[11] <- 1
-  expect_false(rm_is_zero_divisor_in(sig, "left", v))
+  expect_true(rm_is_zero_divisor_in(sig, "left", v))
+  expect_gt(nrow(rm_annihilator_in(sig, "left", v)), 0L)
+  e0 <- c(1, numeric(31))
+  expect_false(rm_is_zero_divisor_in(sig, "left", e0))
+  expect_equal(nrow(rm_annihilator_in(sig, "left", e0)), 0L)
   expect_error(rm_is_zero_divisor_in(sig, "up", v), "side")
   z <- c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
   expect_error(rm_annihilator_angles(z, z[1:3]), "invalid_input")
