@@ -220,9 +220,6 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 `RT` means an instance of `Ricemath_Algebras.Rotation`. Quaternions are (w, x, y, z); matrices are row-major. The arithmetic runs in `Long_Float` and the result is rounded to `Real`.
 
 ### rotation_from_matrix
@@ -239,6 +236,9 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 **In plain words:** Gives the Euler angles of a quaternion and a flag for gimbal lock. At lock the third angle is zero. **Call:** `RT.To_Euler (Q : Quad; Order : Euler_Order) return Euler_Result`. **Units:** Input 1; output rad. **Limits:** Q has four finite values and is not zero. **Errors:** Invalid_Input q for a zero or nonfinite quaternion. **Example:** `R := RT.To_Euler ([0.5, 0.5, 0.5, 0.5], RT.ZYX);`
 ### mean_rotation
 **In plain words:** Gives the weighted mean rotation: the largest eigenvector of the sum of w*q*q^T. The sign of a quaternion has no effect. **Call:** `RT.Mean_Rotation (Quaternions : Quad_Array; Weights : Real_Array) return Quad_Result`. **Units:** Input 1; output 1. **Limits:** One nonnegative weight for each quaternion; the weights have a positive sum; no quaternion is zero. **Errors:** Invalid_Input weights for a bad weight list; Invalid_Input quaternions for a bad quaternion. **Example:** `R := RT.Mean_Rotation ([[1.0, 0.0, 0.0, 0.0]], [1.0]);`
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
