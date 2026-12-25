@@ -11,7 +11,7 @@ import ctypes as ct
 from collections.abc import Sequence
 from fractions import Fraction
 
-from ._exact import _run, _sig
+from ._exact import _length, _run, _sig
 from ._native import LIB
 
 _CALLBACK = ct.CFUNCTYPE(None, ct.POINTER(ct.c_int64), ct.c_void_p)
@@ -176,7 +176,7 @@ def hurwitz_nearest(p: Sequence[float]) -> tuple[int, ...]:
 
 
 def _split(fractions: Sequence, count: int) -> tuple[ct.Array, ct.Array]:
-    _need(fractions, count, "p")
+    _length("p", fractions, count)
     return (
         (ct.c_int64 * count)(*(f.numerator for f in fractions)),
         (ct.c_int64 * count)(*(f.denominator for f in fractions)),
@@ -185,7 +185,7 @@ def _split(fractions: Sequence, count: int) -> tuple[ct.Array, ct.Array]:
 
 def hurwitz_nearest_exact(p: Sequence) -> tuple[int, ...]:
     """Return the Hurwitz quaternion nearest to p (4 `Fraction` or int values), exactly."""
-    return _int_out("hurwitz_nearest_exact", 4, *_split([Fraction(v) for v in p], 4))
+    return list(_int_out("hurwitz_nearest_exact", 4, *_split([Fraction(v) for v in p], 4)))  # type: ignore[return-value]
 
 
 def octonion_nearest(order: int, p: Sequence[float]) -> tuple[int, ...]:
@@ -195,13 +195,13 @@ def octonion_nearest(order: int, p: Sequence[float]) -> tuple[int, ...]:
 
 def octonion_nearest_exact(order: int, p: Sequence) -> tuple[int, ...]:
     """Return the integral octonion of `order` nearest to p (8 `Fraction` or int)."""
-    return _int_out("octonion_nearest_exact", 8, order, *_split([Fraction(v) for v in p], 8))
+    return list(_int_out("octonion_nearest_exact", 8, order, *_split([Fraction(v) for v in p], 8)))  # type: ignore[return-value]
 
 
 def _div_rem(function: str, width: int, *args: object) -> tuple[tuple[int, ...], tuple[int, ...]]:
     quotient, remainder = (ct.c_int64 * width)(), (ct.c_int64 * width)()
     _call(function, *args, quotient, remainder)
-    return tuple(quotient), tuple(remainder)
+    return list(quotient), list(remainder)  # type: ignore[return-value]
 
 
 def hurwitz_div_rem_right(a: Sequence[int], b: Sequence[int]) -> tuple[tuple, tuple]:
