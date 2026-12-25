@@ -6,6 +6,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 ## Unreleased
 
 - New module `large` (Rust): `mul_large`, `mul_large_fast`, `mul_large_direct`, `conj_large`, `norm_large`, `large_work_len` and two multiplication counts for elements with 2 to 4096 parts; the fast product needs about N log N multiplications (16906 for 512 parts, all gammas -1).
+- The function page now has a section for each public function of the exact, interval, expression and uncertainty modules (`Ratio`, `Surd`, `BigRatio`, `mul_exact`, `Interval`, `evaluate_interval`, `parse_expression`, `mul_u`, `evaluate_u` and the others), each with an example that is run in `tests/function_page_examples.rs`. `tools/check_pages.py` checks that no public function of these modules is left out.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
 - Python: the release workflow builds a source package (`extra-sdist`, no built C library) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - MATLAB and Octave: the 20 functions for integral quaternions and octonions (Hurwitz and integral octonion products, norms, counts, lists, units, nearest element, division with remainder). They are on the MATLAB page.
