@@ -1,7 +1,7 @@
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
 // Helper for tests that start another program; each test file includes it with `#[path]`.
 #[allow(dead_code)]
-pub fn tool_present(program: &str, version_argument: &str) -> bool {
+pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
         .output()
