@@ -1,2 +1,3 @@
 - Start: Go done, Ada partly; check remaining Ada names vs C header, add coverage test.
 - Added ada Interval unit (spec+body); next build, test, docs, gate.mjs list
+- Ada Integral unit written (nearest, div_rem, for_each); building/testing; then docs+gate.mjs+tests

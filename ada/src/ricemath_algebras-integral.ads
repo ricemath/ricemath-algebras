@@ -1,4 +1,3 @@
-with Ada.Numerics.Big_Numbers.Big_Integers;
 with Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Exact;
 
@@ -33,9 +32,15 @@ is
    procedure Hurwitz_Div_Rem_Left
      (A, B : Int_Array; Q, R : out Int_Array; Err : out Error);
    procedure Octonion_Div_Rem_Right
-     (Order : Integer; A, B : Int_Array; Q, R : out Int_Array; Err : out Error);
+     (Order : Integer;
+      A, B  : Int_Array;
+      Q, R  : out Int_Array;
+      Err   : out Error);
    procedure Octonion_Div_Rem_Left
-     (Order : Integer; A, B : Int_Array; Q, R : out Int_Array; Err : out Error);
+     (Order : Integer;
+      A, B  : Int_Array;
+      Q, R  : out Int_Array;
+      Err   : out Error);
 
    --  Calls Visit once for each Hurwitz quaternion of norm N (N > 0).
    generic
