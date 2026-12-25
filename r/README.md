@@ -884,11 +884,64 @@ r$value        # about 0 1 0, in the unit of v
 r$covariance   # 3 by 3, the unit of v squared
 ```
 
+## Integral octonions, zero divisors and octonion symmetries
+
+An integral element holds **doubled coordinates** (the value 1/2 is the number 1): 4 numbers for a
+Hurwitz quaternion, 8 for an integral octonion of a given `order`. Values are whole numbers of at
+most 2^53 and have no unit. A flag is `TRUE` or `FALSE`. A matrix of 8 by 8 goes in as 64 numbers row
+by row (or as a matrix) and comes out as an 8 by 8 matrix. Angles are in radians. A wrong length or
+value stops with `invalid_input`; a result that does not fit stops with `no_value`.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `rm_is_hurwitz(x)`, `rm_is_integral_octonion(order, x)` | element | flag |
+| `rm_hurwitz_mul(a, b)`, `rm_integral_octonion_mul(order, a, b)` | two elements | element |
+| `rm_hurwitz_norm(a)`, `rm_octonion_norm(order, a)` | element | norm (whole number) |
+| `rm_hurwitz_count(n)`, `rm_octonion_count(n)` | norm `n` | number of elements of that norm |
+| `rm_hurwitz_for_each(n)`, `rm_octonion_for_each(order, n)` | norm `n` | matrix, one element per row |
+| `rm_hurwitz_unit(index)`, `rm_octonion_unit(order, index)` | index | unit element |
+| `rm_hurwitz_nearest(p)`, `rm_octonion_nearest(order, p)` | point (doubles) | nearest integral element |
+| `rm_hurwitz_nearest_exact(num, den)`, `rm_octonion_nearest_exact(order, num, den)` | point `num/den` | nearest integral element |
+| `rm_hurwitz_div_rem_right/left(a, b)`, `rm_octonion_div_rem_right/left(order, a, b)` | two elements | `list(quotient, remainder)` with `a = b q + r` and a smaller norm for `r` |
+| `rm_zero_divisor_work_len(levels)` | doublings | work length (`4^levels`) |
+| `rm_is_zero_divisor_in(sig, side, v)`, `rm_is_zero_divisor_float_in(sig, side, v)` | signature, `"left"` or `"right"`, vector of `2^length(sig)` numbers | flag (float test: `NA` when it cannot decide) |
+| `rm_annihilator_in(sig, side, v)`, `rm_annihilator_float_in(sig, side, v)` | as above | matrix, one basis vector per row |
+| `rm_two_term_zero_divisor_count(levels)` | levels 1 to 6 | `c(elements, planes)` |
+| `rm_two_term_zero_divisor_planes(levels)` | levels 1 to 6 | matrix of the planes `[i, j]` |
+| `rm_annihilator_angles(v, u)` | two zero divisors of dimension 16 | four angles, radians |
+| `rm_zero_divisor_from_octonions(a, b)` | two orthonormal imaginary octonions (7 numbers each) | zero divisor, 16 numbers |
+| `rm_derivation_matrix(a, b)`, `_i64` | two octonions | 8 by 8 matrix |
+| `rm_is_derivation(m)`, `rm_is_automorphism(m)`, `_i64` | 8 by 8 matrix | flag |
+| `rm_derivation_basis()`, `_i64` | none | list of the 14 derivation matrices |
+| `rm_automorphism_from_triple(u)`, `_i64` | triple (24 numbers) | 8 by 8 matrix |
+| `rm_triality_matrices(u)`, `_i64` | triple (24 numbers) | list of 3 matrices |
+| `rm_triality_identity_holds(u, x, y)`, `_i64` | triple, two octonions | flag |
+| `rm_derivation_defect(m)`, `rm_automorphism_defect(m)` | 8 by 8 matrix | size of the defect |
+| `rm_automorphism_from_triple_float(u, tol)` | triple, tolerance | 8 by 8 matrix |
+| `rm_exp_derivation(d)` | derivation matrix | `list(matrix, defect)` |
+
+Division with remainder of integral octonions (order 1, doubled coordinates, `a = 3 + e1`, `b = 2 + e1`):
+
+```r
+r <- rm_octonion_div_rem_right(1, c(6, 2, 0, 0, 0, 0, 0, 0), c(4, 2, 0, 0, 0, 0, 0, 0))
+r$quotient; r$remainder      # a = b q + r; the norm of r is smaller than the norm of b
+```
+
+The zero divisors of dimension 32 (levels 5): 588 elements in 294 planes.
+
+```r
+rm_two_term_zero_divisor_count(5)       # 588 294
+v <- numeric(32); v[2] <- 1; v[11] <- 1
+rm_is_zero_divisor_in(rep(-1L, 5), "left", v)   # TRUE
+nrow(rm_annihilator_in(rep(-1L, 5), "left", v)) # basis size of the annihilator
+```
+
 ## Release notes
 
 **Unreleased**
 
 - First version of the R package.
+- New: integral quaternions and octonions, zero divisors to dimension 64 and octonion symmetries.
 - Plain-language pages explain the library and its functions.
 
 ## Source
