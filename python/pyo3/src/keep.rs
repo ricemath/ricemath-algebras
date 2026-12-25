@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function of the C library crate.
 #[used]
-static KEEP: [AtomicPtr<()>; 88] = [
+static KEEP: [AtomicPtr<()>; 99] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_angle_between as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_basis_product as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_big_ratio_normalize as *mut ()),
@@ -51,6 +51,17 @@ static KEEP: [AtomicPtr<()>; 88] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_euler as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_null_basis as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_rotation_vector as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_bracketing_length as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_check_expression as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_left_bracketing as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_right_bracketing as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_balanced_bracketing as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_bracketing_count as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_next_bracketing as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_conj_interval as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_associator_interval as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_evaluate_interval as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_product_all_orders_interval as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_interval_inverse as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_interval_mul as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_interval_norm as *mut ()),

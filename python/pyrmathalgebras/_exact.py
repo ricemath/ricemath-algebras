@@ -250,6 +250,13 @@ def check_expression(steps: Sequence[int], input_count: int) -> int:
     return stack.value
 
 
+def bracketing_length(n: int) -> int:
+    """Number of steps (2n - 1) of a bracketing of n factors; n = 0 raises InvalidInputError."""
+    length = ct.c_size_t()
+    _run("bracketing_length", n, ct.byref(length))
+    return length.value
+
+
 def _word(function: str, n: int) -> list[int]:
     length = ct.c_size_t()
     _run("bracketing_length", n, ct.byref(length))
@@ -314,10 +321,8 @@ def evaluate_interval(
     gammas, count = _sig(sig)
     out = (_Interval * (1 << len(sig)))()
     flat = _flat(inputs)
-    _run(
-        "evaluate_interval", gammas, count, _codes(steps), len(steps),
-        flat, len(flat), len(inputs), out, len(out),
-    )  # fmt: skip
+    args = (gammas, count, _codes(steps), len(steps), flat, len(flat), len(inputs), out, len(out))
+    _run("evaluate_interval", *args)
     return _pairs(out)
 
 
@@ -328,11 +333,9 @@ def product_all_orders_interval(
     gammas, count = _sig(sig)
     out = (_Interval * (1 << len(sig)))()
     flat = _flat(factors)
-    _run(
-        "product_all_orders_interval", gammas, count, flat, len(flat), len(factors), out, len(out),
-    )  # fmt: skip
+    args = (gammas, count, flat, len(flat), len(factors), out, len(out))
+    _run("product_all_orders_interval", *args)
     return _pairs(out)
 
 
 NAMES = tuple(_PROTOTYPES)
-_PUBLIC = NAMES
