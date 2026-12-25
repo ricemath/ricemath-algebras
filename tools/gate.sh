@@ -405,6 +405,9 @@ PY_CPAN
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
+step "Python: python/pyo3/src/keep.rs lists every exported C function"
+python3 -I tools/gen_keep.py --check
+
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-algebras-capi
 mkdir -p target/capi
@@ -486,6 +489,37 @@ bash csharp/pack.sh
 step "NuGet workflow: v* tag publishes from the environment nuget, pins, no foreign workflow"
 python3 -I csharp/check_workflow.py
 python3 -I csharp/check_workflow.py --self-test
+
+step "Python: source package (maturin sdist) holds the Rust sources and no built library; install without _lib/ and replay"
+command -v maturin >/dev/null 2>&1 || fail "required program maturin is missing"
+(
+  S_DIR="$PWD/target/sdist-out"
+  mkdir -p "$S_DIR"
+  find "$S_DIR" -maxdepth 1 -name 'pyrmathalgebras-*.tar.gz' -delete
+  (cd python && maturin sdist --out "$S_DIR")
+  python3 -I - "$S_DIR" <<'PY_SDIST'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathalgebras-*.tar.gz"))
+assert len(archives) == 1, archives
+with tarfile.open(archives[0]) as tar:
+    names = tar.getnames()
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, f"the source package holds built files: {bad}"
+for prefix in ("src/", "capi/src/", "python/pyo3/src/"):
+    assert any(f"/{prefix}" in n and n.endswith(".rs") for n in names), f"no Rust source under {prefix}"
+for tail in ("/Cargo.lock", "/python/pyo3/Cargo.lock", "/LICENSE-MIT", "/LICENSE-APACHE"):
+    assert any(n.endswith(tail) for n in names), f"missing {tail}"
+assert not any("/_lib/" in n for n in names), "the source package holds _lib/"
+print(f"{archives[0].name}: {len(names)} files, Rust sources of the three crates, no built library")
+PY_SDIST
+  bash tools/python/sdist_install_check.sh "$S_DIR" "$PWD/target/python/fixture_results.tsv"
+)
+
+step "Python: pyo3 module checks with the free-threaded feature (normal Python)"
+(cd python/pyo3 && cargo check --offline --locked --no-default-features --features free-threaded)
 
 step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and replay"
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the

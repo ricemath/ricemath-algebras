@@ -9,7 +9,6 @@ description = "Calculate with complex numbers, quaternions and numbers that carr
 keywords = ["quaternion", "octonion", "sedenion", "dual-numbers", "split-complex", "algebra", "derivatives"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -48,12 +47,16 @@ module-name = "pyrmathalgebras._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathalgebras"]
-# abi3: one wheel per platform for every CPython >= 3.11 (pyo3 feature abi3-py311).
-features = ["pyo3/abi3-py311"]
+# abi3 (the default feature of pyo3/Cargo.toml): one wheel per platform for every CPython >= 3.11.
+# The free-threaded build uses --no-default-features --features free-threaded.
 locked = true
 # The C library of capi/, copied in before the build (git ignores it in the source tree).
 include = [{ path = "pyrmathalgebras/_lib/*", format = "wheel" }]
-exclude = ["tests/**", "examples/**", "pyo3/**"]
+exclude = [
+  "tests/**",
+  "examples/**",
+  { path = "pyo3/**", format = "wheel" },
+]
 
 [tool.ruff]
 # The lint standard of the crate (tools/lint/ruff.toml) applies to python/.

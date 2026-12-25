@@ -107,7 +107,7 @@ def test_the_pyo3_package_is_pinned_and_linted() -> None:
     package = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
     pyo3 = package["dependencies"]["pyo3"]
     verify(re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]), pyo3["version"])
-    same(sorted(pyo3["features"]), ["abi3-py311", "extension-module"])
+    same(sorted(pyo3["features"]), ["extension-module"])
     same(package["lib"]["crate-type"], ["cdylib"])
     same(package["lints"], {"workspace": True})
     same(package["workspace"]["lints"], root["workspace"]["lints"])
