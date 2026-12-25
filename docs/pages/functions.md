@@ -212,6 +212,220 @@ These functions multiply elements, flip them and measure their size.
 
 **Method:** Adds each part squared, weighted by the signature.
 
+## Large products
+
+These functions work with elements of 2 to 4096 parts (a power of 2). They live in the module `large`, not at the crate root.
+
+### mul_large
+
+**In plain words:** Multiplies two big elements (up to 4096 parts) much faster than the double sum.
+
+**More detail:** The fast method needs about N log N multiplications instead of N * N: 16906 for 512 parts against 262144. Up to 4 parts it calls the direct sum. The method is the one of Lemley (arXiv 2609.11588). An `i64` partial sum can overflow although the result fits; that is an error. `f32` and `f64` results have a larger rounding error than the direct sum.
+
+**How it fits:** [mul_large_direct](#mul_large_direct) is the slow reference, and [mul](#mul) does at most 64 parts. [large_work_len](#large_work_len) gives the room that is needed.
+
+**Inputs:**
+- `gammas`: the algebra, one value per doubling, level 1 first, each -1 or +1 (1 to 12 values, so an element has 2 to 4096 numbers)
+- `a`, `b`: elements, lists of exactly 2^(number of gammas) finite numbers (no unit; `i64`, `f32` or `f64`)
+- `out`: room for the answer, at least N numbers
+- `work`: scratch room, at least `large_work_len(N)` numbers (its content is not defined after the call)
+
+**Result:** The product, written into `out`.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `gammas` is empty, longer than 12 or holds a value other than -1 or +1, or `out` is too short (`InvalidInput`); or a number gets too big for the type (`NoValue`). Also when `work` is too short, or when an `i64` value to halve is odd.
+
+**Method:** Splits the product into the real part terms and the commutator part; the commutator part needs two calls of half size.
+
+**Example:**
+```rust
+use ricemath_algebras::large::{large_work_len, mul_large};
+let g = [-1_i8; 3];
+let (mut a, mut b) = ([0_i64; 8], [0_i64; 8]);
+a[1] = 1;
+b[2] = 1;
+let mut out = [0_i64; 8];
+let mut work = [0_i64; 64];
+mul_large(&g, &a, &b, &mut out, &mut work[..large_work_len(8)]).unwrap();
+assert_eq!(out[3], 1);
+```
+
+### mul_large_fast
+
+**In plain words:** Like [mul_large](#mul_large), but it always uses the fast method, also for small elements.
+
+**More detail:** It is useful to test the fast method for 2 to 4 parts.
+
+**How it fits:** [mul_large](#mul_large) chooses the method for you.
+
+**Inputs:**
+- `gammas`: the algebra, one value per doubling, level 1 first, each -1 or +1 (1 to 12 values, so an element has 2 to 4096 numbers)
+- `a`, `b`: elements of N finite numbers
+- `out`: room for N numbers
+- `work`: at least `large_work_len(N)` numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `gammas` is empty, longer than 12 or holds a value other than -1 or +1, or `out` is too short (`InvalidInput`); or a number gets too big for the type (`NoValue`).
+
+**Method:** As [mul_large](#mul_large).
+
+**Example:**
+```rust
+use ricemath_algebras::large::mul_large_fast;
+let mut out = [0_i64; 2];
+let mut work = [0_i64; 4];
+mul_large_fast(&[-1], &[1, 2], &[3, 4], &mut out, &mut work).unwrap();
+assert_eq!(out, [-5, 10]);
+```
+
+### mul_large_direct
+
+**In plain words:** Multiplies two big elements with the plain double sum (N * N multiplications).
+
+**More detail:** It is the reference for the fast method and needs no scratch room.
+
+**How it fits:** [mul_large](#mul_large) is faster for many parts; [mul](#mul) does the same for at most 64 parts.
+
+**Inputs:**
+- `gammas`: the algebra, one value per doubling, level 1 first, each -1 or +1 (1 to 12 values, so an element has 2 to 4096 numbers)
+- `a`, `b`: elements of N finite numbers
+- `out`: room for N numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `gammas` is empty, longer than 12 or holds a value other than -1 or +1, or `out` is too short (`InvalidInput`); or a number gets too big for the type (`NoValue`).
+
+**Method:** Adds `a_i * b_j` with the sign of the block product to part `i XOR j`.
+
+**Example:**
+```rust
+use ricemath_algebras::large::mul_large_direct;
+let mut out = [0_i64; 2];
+mul_large_direct(&[-1], &[1, 2], &[3, 4], &mut out).unwrap();
+assert_eq!(out, [-5, 10]);
+```
+
+### large_work_len
+
+**In plain words:** Tells how much scratch room [mul_large](#mul_large) needs.
+
+**More detail:** The answer is a count of numbers of your type. For N = 4096 it is 28656 numbers.
+
+**How it fits:** Call it before [mul_large](#mul_large).
+
+**Inputs:**
+- `n`: the number of parts, a power of 2 from 2 to 4096
+
+**Result:** The length of `work`; 0 when `n` is not valid.
+
+**It fails when:** it does not fail.
+
+**Method:** A fixed formula of N.
+
+**Example:**
+```rust
+use ricemath_algebras::large::large_work_len;
+assert_eq!(large_work_len(2), 4);
+assert_eq!(large_work_len(3), 0);
+```
+
+### conj_large
+
+**In plain words:** Flips the sign of every part except the first (the conjugate) of a big element.
+
+**More detail:** Same rule as [conj](#conj), for 2 to 4096 parts.
+
+**How it fits:** [norm_large](#norm_large) measures the size of the same element.
+
+**Inputs:**
+- `gammas`: the algebra, one value per doubling, level 1 first, each -1 or +1 (1 to 12 values, so an element has 2 to 4096 numbers)
+- `a`: an element of N finite numbers
+- `out`: room for N numbers
+
+**Result:** The conjugate, written into `out`.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `gammas` is empty, longer than 12 or holds a value other than -1 or +1, or `out` is too short (`InvalidInput`); or a number gets too big for the type (`NoValue`).
+
+**Method:** Negates parts 1 to N - 1.
+
+**Example:**
+```rust
+use ricemath_algebras::large::conj_large;
+let mut out = [0_i64; 2];
+conj_large(&[-1], &[1, 2], &mut out).unwrap();
+assert_eq!(out, [1, -2]);
+```
+
+### norm_large
+
+**In plain words:** Gives the size (the norm) of a big element as one number.
+
+**More detail:** Same rule as [norm](#norm): the sum of each part squared times its weight. With every gamma -1 the weights are 1.
+
+**How it fits:** [conj_large](#conj_large) gives the conjugate of the same element.
+
+**Inputs:**
+- `gammas`: the algebra, one value per doubling, level 1 first, each -1 or +1 (1 to 12 values, so an element has 2 to 4096 numbers)
+- `a`: an element of N finite numbers
+
+**Result:** The norm, one number of the type of `a`.
+
+**It fails when:** an input has the wrong length or holds NaN or infinity, or `gammas` is not valid (`InvalidInput`); or a number gets too big (`NoValue`).
+
+**Method:** Sums `w_j * a_j^2` with checked operations.
+
+**Example:**
+```rust
+use ricemath_algebras::large::norm_large;
+assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
+```
+
+### large_fast_multiplication_count
+
+**In plain words:** Counts the multiplications of the fast method for an algebra.
+
+**More detail:** The count is exact: a test counts the real multiplications of a run and compares.
+
+**How it fits:** [large_multiplication_count](#large_multiplication_count) counts what [mul_large](#mul_large) does.
+
+**Inputs:**
+- `gammas`: as for [mul_large](#mul_large)
+
+**Result:** A count (`u64`).
+
+**It fails when:** `gammas` is not valid (`InvalidInput`).
+
+**Method:** A recursion on the levels.
+
+**Example:**
+```rust
+use ricemath_algebras::large::large_fast_multiplication_count;
+assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
+```
+
+### large_multiplication_count
+
+**In plain words:** Counts the multiplications that [mul_large](#mul_large) uses.
+
+**More detail:** Up to 4 parts it is N * N, above it is the fast count.
+
+**How it fits:** [large_fast_multiplication_count](#large_fast_multiplication_count) is the fast count for any size.
+
+**Inputs:**
+- `gammas`: as for [mul_large](#mul_large)
+
+**Result:** A count (`u64`).
+
+**It fails when:** `gammas` is not valid (`InvalidInput`).
+
+**Method:** As [large_fast_multiplication_count](#large_fast_multiplication_count).
+
+**Example:**
+```rust
+use ricemath_algebras::large::large_multiplication_count;
+assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
+```
+
 ## Division and algebra tests
 
 These functions undo products and show how far an algebra is from the rules of school arithmetic.
