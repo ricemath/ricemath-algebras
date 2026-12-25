@@ -1,3 +1,5 @@
+with Interfaces; use type Interfaces.Unsigned_8;
+
 package body Ricemath_Algebras.Octonion_Table is
    Name_I   : aliased constant String := "i";
    Name_J   : aliased constant String := "j";
@@ -7,22 +9,8 @@ package body Ricemath_Algebras.Octonion_Table is
    function Unsigned_Xor (A, B : Natural) return Natural;
    function Doubling_Sign (A, B : Natural) return Integer;
 
-   function Unsigned_Xor (A, B : Natural) return Natural is
-      X   : Natural := A;
-      Y   : Natural := B;
-      R   : Natural := 0;
-      Bit : Natural := 1;
-   begin
-      while X > 0 or else Y > 0 loop
-         if (X mod 2) /= (Y mod 2) then
-            R := R + Bit;
-         end if;
-         X := X / 2;
-         Y := Y / 2;
-         Bit := Bit * 2;
-      end loop;
-      return R;
-   end Unsigned_Xor;
+   function Unsigned_Xor (A, B : Natural) return Natural
+   is (Natural (Interfaces.Unsigned_8 (A) xor Interfaces.Unsigned_8 (B)));
 
    type Triple is array (1 .. 3) of Natural;
    type Triples is array (1 .. 7) of Triple;

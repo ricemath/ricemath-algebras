@@ -47,12 +47,6 @@ func (d *ivEval) addPair(a, b float64) (float64, float64) {
 	return d.pair(s, math.Abs(err) <= 0)
 }
 
-func ivSplit(a float64) (float64, float64) {
-	c := float64(float64(1<<27+1) * a)
-	hi := float64(c - float64(c-a))
-	return hi, float64(a - hi)
-}
-
 func (d *ivEval) mulPair(a, b float64) (float64, float64) {
 	p := float64(a * b)
 	exact := false
@@ -61,10 +55,7 @@ func (d *ivEval) mulPair(a, b float64) (float64, float64) {
 		exact = true
 	case math.IsInf(p, 0) || math.IsNaN(p) || math.Abs(p) < ivMinPositive/(ivEpsilon*ivEpsilon):
 	default:
-		ah, al := ivSplit(a)
-		bh, bl := ivSplit(b)
-		e := float64(float64(float64(float64(float64(ah*bh)-p)+float64(ah*bl))+float64(al*bh)) + float64(al*bl))
-		exact = !math.IsInf(e, 0) && !math.IsNaN(e) && e == 0
+		exact = math.FMA(a, b, -p) == 0
 	}
 	return d.pair(p, exact)
 }
