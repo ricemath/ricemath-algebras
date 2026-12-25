@@ -47,6 +47,7 @@ _PROTOTYPES = {
     "split_octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
 }
 
+
 class _Ratios:
     """A 16-byte aligned buffer of `count` fractions (two signed 128-bit words each)."""
 
