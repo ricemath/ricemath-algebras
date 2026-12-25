@@ -9,6 +9,12 @@ const required =
   "inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1 dual_ln_1p exp ln".split(
     " ",
   );
+// Bracket and interval functions have no native fixture rows; excel/tests/bracket.test.ts replays them.
+const bracketed = new Set(
+  "check_expression left_bracketing right_bracketing balanced_bracketing bracketing_count next_bracketing conj_interval associator_interval evaluate_interval product_all_orders_interval".split(
+    " ",
+  ),
+);
 type Argument = number | number[][];
 const bound = functions as Record<string, (...args: Argument[]) => number | boolean | number[][]>;
 // Part three wire shapes: N is one number, S a length slot and that many gammas, a digit a list of
@@ -161,7 +167,9 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
     seen.add(name);
   }
   for (const rows of sources.values()) assert.equal(rows.length, 0);
-  for (const name of Object.keys(functions)) assert.ok(seen.has(name), `${name}: no replay rows`);
+  for (const name of Object.keys(functions)) {
+    if (!bracketed.has(name)) assert.ok(seen.has(name), `${name}: no replay rows`);
+  }
   t.diagnostic(`${String(replayed)} R lines replayed; every wrapper member bound`);
 });
 
