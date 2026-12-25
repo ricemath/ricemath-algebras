@@ -1,7 +1,8 @@
-with AUnit.Assertions;         use AUnit.Assertions;
+with AUnit.Assertions;                 use AUnit.Assertions;
 with Fixture;
-with Ricemath_Algebras.Errors; use Ricemath_Algebras.Errors;
+with Ricemath_Algebras.Errors;         use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Real_Types;
+with Ricemath_Algebras.Octonion_Table; use Ricemath_Algebras.Octonion_Table;
 with Ricemath_Algebras.Rotation;
 
 package body Rotation_Tests is
@@ -191,6 +192,45 @@ package body Rotation_Tests is
          "u cq");
    end Check_Shapes;
 
+   procedure Check_Table (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Check_Table (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      --  Given the cycling table, when e1 e2 and e2 e1 are read, then they
+      --  are +e4 and -e4.
+      Assert
+        (Table_Product (Cycling, 1, 2).Sign = 1
+         and then Table_Product (Cycling, 1, 2).Index = 4
+         and then Table_Product (Cycling, 2, 1).Sign = -1,
+         "cycling");
+      --  Given the doubling table, when e1 e2 is read, then it is +e3.
+      Assert
+        (Table_Product (Doubling, 1, 2).Sign = 1
+         and then Table_Product (Doubling, 1, 2).Index = 3,
+         "doubling");
+      --  Given two different nonzero units of either table, then the
+      --  products anticommute and square to -1.
+      for Table in Table_Kind loop
+         for I in 1 .. 7 loop
+            Assert (Table_Product (Table, I, I).Sign = -1, "square");
+            for J in 1 .. 7 loop
+               if I /= J then
+                  Assert
+                    (Table_Product (Table, I, J).Err.Kind = No_Error
+                     and then Table_Product (Table, I, J).Sign
+                              = -Table_Product (Table, J, I).Sign
+                     and then Table_Product (Table, I, J).Index
+                              = Table_Product (Table, J, I).Index,
+                     "anticommute");
+               end if;
+            end loop;
+         end loop;
+      end loop;
+      --  Given an index above 7, when called, then Invalid_Input.
+      Assert (Table_Product (Cycling, 8, 1).Err.Kind = Invalid_Input, "i");
+      Assert (Table_Product (Doubling, 1, 8).Err.Kind = Invalid_Input, "j");
+   end Check_Table;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
@@ -198,6 +238,7 @@ package body Rotation_Tests is
       Register_Routine (T, Check32'Access, "rotation f32 fixtures");
       Register_Routine (T, Check64'Access, "rotation f64 fixtures");
       Register_Routine (T, Check_Shapes'Access, "rotation shapes and errors");
+      Register_Routine (T, Check_Table'Access, "octonion table product");
    end Register_Tests;
    overriding
    function Name (T : Test_Case) return AUnit.Message_String
