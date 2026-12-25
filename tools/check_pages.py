@@ -111,7 +111,9 @@ def norm(name: str) -> str:
 def root_functions(lib: str) -> list[str]:
     """Return the function names that the crate root re-exports."""
     names: list[str] = []
-    for body in re.findall(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL):
+    for body in re.findall(
+        r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL
+    ):
         names.extend(i for i in re.findall(r"\w+", body) if i[0].islower())
     return names
 
@@ -157,12 +159,18 @@ def check_module(
     found = sorted(set(PUB_FN.findall(source)))
     if only is not None:
         have = {name for _, name in found}
-        errors += [f"{label}: {name} is not a pub fn of the module" for name in only if name not in have]
+        errors += [
+            f"{label}: {name} is not a pub fn of the module"
+            for name in only
+            if name not in have
+        ]
         found = [(i, n) for i, n in found if n in only]
     for indent, name in found:
         if indent:
             if not re.search(rf"^\| `{name}\b", text, re.MULTILINE):
-                errors.append(f"functions.md: method {name} of {label} has no table row")
+                errors.append(
+                    f"functions.md: method {name} of {label} has no table row"
+                )
         elif heads.count(norm(name)) != 1:
             errors.append(f"functions.md: no single ### section for {name} of {label}")
     return errors
@@ -189,12 +197,15 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
         for n in re.findall(r"[\w]+", m.group(1))
     }
     secs = {
-        k[3:] if k.startswith("new") and k[3:] in paras else k: v for k, v in sections(text).items()
+        k[3:] if k.startswith("new") and k[3:] in paras else k: v
+        for k, v in sections(text).items()
     }
     for key, para in paras.items():
         if key in secs:
             if para not in text:
-                errors.append(f"{label}: In plain words of {key} differs from functions.md")
+                errors.append(
+                    f"{label}: In plain words of {key} differs from functions.md"
+                )
         elif key not in left_out:
             errors.append(
                 f"{label}: function {key} is not documented and has no Not in this language"
@@ -227,7 +238,9 @@ def run(root: pathlib.Path) -> list[str]:
         else:
             errors += check_module(ftext, mpath.read_text(), module, names)
     files = [root / p for p in PAGES]
-    files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    files += sorted((root / "docs").glob("*.md")) + sorted(
+        (root / "docs/pages").glob("*.md")
+    )
     for path in files:
         if path.name != "functions.md" and path.exists():
             errors += check_page(str(path.relative_to(root)), path.read_text(), paras)
