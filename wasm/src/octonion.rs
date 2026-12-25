@@ -13,7 +13,7 @@ use ricemath_algebras_capi as capi;
 
 /// C export names in call order; the call number is the index.
 #[rustfmt::skip]
-pub const NAMES: [&CStr; 47] = [
+pub(crate) const NAMES: [&CStr; 47] = [
     c"rm_algebras_is_hurwitz", c"rm_algebras_is_integral_octonion", c"rm_algebras_hurwitz_mul", c"rm_algebras_hurwitz_norm",
     c"rm_algebras_integral_octonion_mul", c"rm_algebras_octonion_norm", c"rm_algebras_hurwitz_count", c"rm_algebras_octonion_count",
     c"rm_algebras_hurwitz_for_each", c"rm_algebras_octonion_for_each", c"rm_algebras_hurwitz_unit", c"rm_algebras_octonion_unit",
@@ -149,7 +149,7 @@ fn flat<T: Copy, const N: usize>(m: &[[T; N]]) -> Vec<T> {
 /// # Errors
 /// `BadCall` for malformed slots and `Core` for a core error.
 #[rustfmt::skip]
-pub fn dispatch(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+pub(crate) fn dispatch(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     let result = match function {
         0..=28 => integral(function, c)?,
         29..=35 => symmetry::<f64>(function - 29, c)?,
