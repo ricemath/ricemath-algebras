@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the text that a user reads: no plan rows, no task names, no `Row` or `task` before a task name.
 
 Reads README.md, CHANGELOG.md, */README.md (not cobol/), docs/*.md, docs/pages/, docs/guide/,
@@ -46,7 +45,7 @@ def scan_lines(lines, mode):
     for number, line in enumerate(lines, start=1):
         if mode == "doc":
             stripped = line.lstrip()
-            if stripped.startswith("//!") or stripped.startswith("///"):
+            if stripped.startswith(("//!", "///")):
                 text = stripped[3:]
             else:
                 continue
@@ -68,25 +67,22 @@ def scan_lines(lines, mode):
     return found
 
 
+def _doc_files():
+    """Return (path, mode) for the Markdown and text pages a user reads."""
+    files = [(ROOT / name, "md") for name in ("README.md", "CHANGELOG.md") if (ROOT / name).is_file()]
+    files += [(path, "md") for path in sorted(ROOT.glob("*/README.md")) if path.parent.name != "cobol"]
+    files += [(path, "md") for path in sorted((ROOT / "docs").glob("*.md"))]
+    for folder in ("docs/pages", "docs/guide", "docs/validation"):
+        files += [(path, "md") for path in sorted((ROOT / folder).rglob("*"))
+                  if path.is_file() and path.suffix in TEXT_SUFFIXES]
+    return files
+
+
 def targets():
     """Return (relative path, mode) for every file that a user reads."""
-    files = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (ROOT / name).is_file():
-            files.append((ROOT / name, "md"))
-    for path in sorted(ROOT.glob("*/README.md")):
-        if path.parent.name != "cobol":
-            files.append((path, "md"))
-    for path in sorted((ROOT / "docs").glob("*.md")):
-        files.append((path, "md"))
-    for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        for path in sorted((ROOT / folder).rglob("*")):
-            if path.is_file() and path.suffix in TEXT_SUFFIXES:
-                files.append((path, "md"))
-    for path in sorted((ROOT / "spec").glob("*.yaml")):
-        files.append((path, "cite"))
-    for path in sorted((ROOT / "src").rglob("*.rs")):
-        files.append((path, "doc"))
+    files = _doc_files()
+    files += [(path, "cite") for path in sorted((ROOT / "spec").glob("*.yaml"))]
+    files += [(path, "doc") for path in sorted((ROOT / "src").rglob("*.rs"))]
     return files
 
 
