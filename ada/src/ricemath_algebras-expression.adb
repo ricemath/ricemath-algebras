@@ -71,7 +71,10 @@ package body Ricemath_Algebras.Expression is
    end Prepare;
 
    procedure Left_Bracketing
-     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
+     (N     : Natural;
+      Item  : out Step_Array;
+      Count : out Natural;
+      Err   : out Error)
    is
    begin
       Item := [others => (Input, 0)];
@@ -91,7 +94,10 @@ package body Ricemath_Algebras.Expression is
    end Left_Bracketing;
 
    procedure Right_Bracketing
-     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
+     (N     : Natural;
+      Item  : out Step_Array;
+      Count : out Natural;
+      Err   : out Error)
    is
    begin
       Item := [others => (Input, 0)];
@@ -125,7 +131,10 @@ package body Ricemath_Algebras.Expression is
    end Fill_Balanced;
 
    procedure Balanced_Bracketing
-     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
+     (N     : Natural;
+      Item  : out Step_Array;
+      Count : out Natural;
+      Err   : out Error)
    is
       Pos : Natural := 0;
    begin

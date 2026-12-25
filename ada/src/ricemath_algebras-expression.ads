@@ -25,21 +25,31 @@ is
       Input_Count : Natural;
       Stack_Size  : out Natural;
       Err         : out Error);
-   --  Stack_Size is the number of elements that evaluation needs. Invalid_Input
+   --  Stack_Size is the number of elements that evaluation needs.
+   --  Invalid_Input
    --  names steps for a bad step, an input number at or above Input_Count,
    --  or a final stack that does not hold exactly one element.
 
    procedure Left_Bracketing
-     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error);
+     (N     : Natural;
+      Item  : out Step_Array;
+      Count : out Natural;
+      Err   : out Error);
    --  ((x0 x1) x2) ... of N factors: 2N-1 steps. Invalid_Input names n for
    --  N below 1, or out for an output that is too short.
 
    procedure Right_Bracketing
-     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error);
+     (N     : Natural;
+      Item  : out Step_Array;
+      Count : out Natural;
+      Err   : out Error);
    --  x0 (x1 (x2 ...)) of N factors: 2N-1 steps. Errors as Left_Bracketing.
 
    procedure Balanced_Bracketing
-     (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error);
+     (N     : Natural;
+      Item  : out Step_Array;
+      Count : out Natural;
+      Err   : out Error);
    --  The bracketing that splits the factors in halves at every level (the
    --  left half gets N/2). Errors as Left_Bracketing.
 
