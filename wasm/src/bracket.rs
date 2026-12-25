@@ -32,7 +32,10 @@ fn steps_of(slots: &[f64]) -> Result<Vec<Step>, Fault> {
         .iter()
         .map(|&v| {
             if v >= 0.0 {
-                let k = v.to_string().parse::<usize>().map_err(|_| bad("step code"))?;
+                let k = v
+                    .to_string()
+                    .parse::<usize>()
+                    .map_err(|_| bad("step code"))?;
                 return Ok(Step::Input(k));
             }
             match v.to_string().as_str() {
@@ -61,7 +64,12 @@ fn code(s: Step) -> Result<f64, Fault> {
 }
 
 /// Reads `n` interval elements of `dim` coefficients each; a bad end gives the core error.
-fn elements(c: &mut Cursor<'_>, n: usize, dim: usize, name: &'static str) -> Result<Vec<Interval<f64>>, Fault> {
+fn elements(
+    c: &mut Cursor<'_>,
+    n: usize,
+    dim: usize,
+    name: &'static str,
+) -> Result<Vec<Interval<f64>>, Fault> {
     let want = n.checked_mul(2 * dim).ok_or(bad("too long"))?;
     c.take(want)?
         .chunks_exact(2)
@@ -78,7 +86,11 @@ fn zero() -> Interval<f64> {
 }
 
 fn bracketing(function: u32, n: usize) -> Result<Vec<f64>, Fault> {
-    let len = n.checked_mul(2).ok_or(bad("n too large"))?.saturating_sub(1).max(1);
+    let len = n
+        .checked_mul(2)
+        .ok_or(bad("n too large"))?
+        .saturating_sub(1)
+        .max(1);
     if len > super::MAX_VALUES {
         return Err(bad("result list too long"));
     }
@@ -88,7 +100,15 @@ fn bracketing(function: u32, n: usize) -> Result<Vec<f64>, Fault> {
         2 => expression::right_bracketing(n, &mut word),
         _ => expression::balanced_bracketing(n, &mut word),
     }
-    .map_err(|e| fault(&Error::InvalidInput { name: "n", reason: e.reason }, "n"))?;
+    .map_err(|e| {
+        fault(
+            &Error::InvalidInput {
+                name: "n",
+                reason: e.reason,
+            },
+            "n",
+        )
+    })?;
     word.iter().take(used).map(|&s| code(s)).collect()
 }
 
@@ -100,7 +120,15 @@ pub(crate) fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>
             input.end()?;
             expression::check_expression(&steps, count)
                 .map(|d| vec![d as f64])
-                .map_err(|e| fault(&Error::InvalidInput { name: "steps", reason: e.reason }, "steps"))
+                .map_err(|e| {
+                    fault(
+                        &Error::InvalidInput {
+                            name: "steps",
+                            reason: e.reason,
+                        },
+                        "steps",
+                    )
+                })
         }
         1..=3 => {
             let n = input.number()?;
@@ -118,8 +146,15 @@ pub(crate) fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>
         5 => {
             let mut word = steps_of(input.slice()?)?;
             input.end()?;
-            let changed = expression::next_bracketing(&mut word)
-                .map_err(|e| fault(&Error::InvalidInput { name: "word", reason: e.reason }, "word"))?;
+            let changed = expression::next_bracketing(&mut word).map_err(|e| {
+                fault(
+                    &Error::InvalidInput {
+                        name: "word",
+                        reason: e.reason,
+                    },
+                    "word",
+                )
+            })?;
             let mut out = vec![f64::from(changed)];
             for s in word {
                 out.push(code(s)?);
@@ -145,24 +180,36 @@ fn intervals(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
             let b = elements(input, 1, dim, "b")?;
             let c = elements(input, 1, dim, "c")?;
             input.end()?;
-            interval::associator_interval(&sig, &a, &b, &c, &mut out).map_err(|e| fault(&e, "a"))?;
+            interval::associator_interval(&sig, &a, &b, &c, &mut out)
+                .map_err(|e| fault(&e, "a"))?;
         }
         8 => {
             let steps = steps_of(input.slice()?)?;
             let count = input.number()?;
             let all = elements(input, count, dim, "inputs")?;
             input.end()?;
-            let depth = expression::check_expression(&steps, count)
-                .map_err(|e| fault(&Error::InvalidInput { name: "steps", reason: e.reason }, "steps"))?;
+            let depth = expression::check_expression(&steps, count).map_err(|e| {
+                fault(
+                    &Error::InvalidInput {
+                        name: "steps",
+                        reason: e.reason,
+                    },
+                    "steps",
+                )
+            })?;
             let rows: Vec<&[Interval<f64>]> = all.chunks_exact(dim).collect();
             let mut stack = vec![zero(); depth * dim];
-            interval::evaluate_interval(&sig, &steps, &rows, &mut stack, &mut out).map_err(|e| fault(&e, "inputs"))?;
+            interval::evaluate_interval(&sig, &steps, &rows, &mut stack, &mut out)
+                .map_err(|e| fault(&e, "inputs"))?;
         }
         _ => {
             let count = input.number()?;
             if count == 0 {
                 return Err(fault(
-                    &Error::InvalidInput { name: "factors", reason: "at least one factor is needed" },
+                    &Error::InvalidInput {
+                        name: "factors",
+                        reason: "at least one factor is needed",
+                    },
                     "factors",
                 ));
             }
@@ -170,7 +217,8 @@ fn intervals(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
             input.end()?;
             let rows: Vec<&[Interval<f64>]> = all.chunks_exact(dim).collect();
             let mut work = vec![zero(); count * count * dim];
-            interval::product_all_orders_interval(&sig, &rows, &mut work, &mut out).map_err(|e| fault(&e, "factors"))?;
+            interval::product_all_orders_interval(&sig, &rows, &mut work, &mut out)
+                .map_err(|e| fault(&e, "factors"))?;
         }
     }
     Ok(wire(&out))
