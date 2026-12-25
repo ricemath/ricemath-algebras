@@ -76,6 +76,49 @@ static void exact_text(HMODULE dll) {
     text_cell(&y, "0", b2); check(is_error(quotient(&x, &y)));
     text_cell(&x, "abc", b1); check(is_error(normalize(&x)));
 }
+typedef XLOPER12 * (WINAPI *Udf4)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 * (WINAPI *UdfD)(double, double, double);
+/* Each new function is compared with the C library bit for bit, and has an error case. */
+static void exact_new_functions(HMODULE dll) {
+    const double g[1] = {-1}; const double a2[2] = {0.5, -1.5}; const double b2[2] = {2, 0.25}; const double c2[2] = {-3, 1};
+    const double qa[4] = {1, 2, 3, 4}; const double qb[4] = {0.5, -1, 0.25, 2}; const double bad[3] = {1, 2, 3};
+    const double oa[8] = {1, 2, 3, 4, 5, 6, 7, 8}; const double ob[8] = {-1, 0.5, 2, 0.25, 3, -2, 1, 4};
+    const int8_t sig[1] = {-1}; double out[8] = {0};
+    XLOPER12 s0[1]; XLOPER12 s1[2]; XLOPER12 s2[2]; XLOPER12 s3[2]; XLOPER12 s4[4]; XLOPER12 s5[4]; XLOPER12 s6[3]; XLOPER12 s7[8]; XLOPER12 s8[8];
+    XLOPER12 rg = range(g, 1, s0); XLOPER12 ra = range(a2, 2, s1); XLOPER12 rb = range(b2, 2, s2); XLOPER12 rc = range(c2, 2, s3);
+    XLOPER12 rqa = range(qa, 4, s4); XLOPER12 rqb = range(qb, 4, s5); XLOPER12 rbad = range(bad, 3, s6);
+    XLOPER12 roa = range(oa, 8, s7); XLOPER12 rob = range(ob, 8, s8);
+    Udf2 conj = (Udf2)(void (*)(void))udf_address(dll, "xll_cd_conj");
+    Udf2 qmul = (Udf2)(void (*)(void))udf_address(dll, "xll_quaternion_mul");
+    Udf2 smul = (Udf2)(void (*)(void))udf_address(dll, "xll_split_octonion_mul");
+    Udf3 comm = (Udf3)(void (*)(void))udf_address(dll, "xll_division_commutator");
+    Udf4 assoc = (Udf4)(void (*)(void))udf_address(dll, "xll_division_associator");
+    Udf4 mleft = (Udf4)(void (*)(void))udf_address(dll, "xll_division_moufang_left");
+    Udf4 mmid = (Udf4)(void (*)(void))udf_address(dll, "xll_division_moufang_middle");
+    Udf4 mright = (Udf4)(void (*)(void))udf_address(dll, "xll_division_moufang_right");
+    UdfD table = (UdfD)(void (*)(void))udf_address(dll, "xll_octonion_table_product");
+    if (conj == NULL || qmul == NULL || smul == NULL || comm == NULL || assoc == NULL || mleft == NULL || mmid == NULL || mright == NULL || table == NULL) { return; }
+    check(rm_algebras_cd_conj(sig, 1, a2, 2, out, 2, NULL) == 0); check(same_result(conj(&rg, &ra), out, 2, 0));
+    check(is_error(conj(&rg, &rbad)));
+    check(rm_algebras_quaternion_mul(qa, 4, qb, 4, out, 4, NULL) == 0); check(same_result(qmul(&rqa, &rqb), out, 4, 0));
+    check(is_error(qmul(&rqa, &rbad)));
+    check(rm_algebras_split_octonion_mul(oa, 8, ob, 8, out, 8, NULL) == 0); check(same_result(smul(&roa, &rob), out, 8, 0));
+    check(is_error(smul(&roa, &rbad)));
+    check(rm_algebras_division_commutator(sig, 1, a2, 2, b2, 2, out, 2, NULL) == 0); check(same_result(comm(&rg, &ra, &rb), out, 2, 0));
+    check(is_error(comm(&rg, &ra, &rbad)));
+    check(rm_algebras_division_associator(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(assoc(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(assoc(&rg, &ra, &rb, &rbad)));
+    check(rm_algebras_division_moufang_left(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(mleft(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(mleft(&rg, &ra, &rb, &rbad)));
+    check(rm_algebras_division_moufang_middle(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(mmid(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(mmid(&rg, &ra, &rb, &rbad)));
+    check(rm_algebras_division_moufang_right(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(mright(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(mright(&rg, &ra, &rb, &rbad)));
+    int8_t sign = 0; size_t index = 0;
+    check(rm_algebras_octonion_table_product(1, 3, 5, &sign, &index, NULL) == 0);
+    out[0] = (double)sign; out[1] = (double)index; check(same_result(table(1, 3, 5), out, 2, 0));
+    check(is_error(table(0, 8, 0)));
+}
 int xll_exact(HMODULE dll) {
-    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); return failures == 0;
+    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); return failures == 0;
 }
