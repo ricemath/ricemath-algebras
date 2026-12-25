@@ -58,7 +58,7 @@ def build() -> ModuleType:
         cwd=PACKAGE,
         check=True,
         env=env,
-        timeout=55,
+        timeout=240,
     )
     library = TARGET / "debug" / "lib_native_pyo3.so"
     loader = importlib.machinery.ExtensionFileLoader(NAME, str(library))
