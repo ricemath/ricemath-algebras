@@ -217,6 +217,61 @@ These functions multiply elements, flip them and measure their size.
 
 **Method:** Adds each part squared, weighted by the signature.
 
+## Fast split octonion product (28 multiplications)
+
+These functions are in the module `fast`, not at the crate root.
+
+### split_octonion_mul_28
+
+**In plain words:** Multiplies two split octonions with 28 multiplications instead of 48 (the product `fast::split_octonion_mul`) or 64 (the direct product).
+
+**More detail:** The method is from a published paper (see `docs/expansion/published-fast-octonion-products-rs.md`). It is faster than `fast::split_octonion_mul` for `f64` and `i64` (about 12 to 26 percent in the measurement of the note). For `Ratio` it is slower, because one addition costs about as much as one multiplication there. In `f32` and `f64` the rounding error is larger than that of `cd::mul` and of `fast::split_octonion_mul`.
+
+**How it fits:** `cd::mul` with `Signature::SPLIT_OCTONION` gives the same result in exact arithmetic.
+
+**Inputs:**
+- `a`, `b`: split octonions of 8 finite numbers (type `i64`, `Ratio`, `f32` or `f64`)
+- `out`: room for 8 numbers
+
+**Result:** The product `a b`, written into `out`.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or an integer partial sum is odd where the method halves it (`NoValue`).
+
+**Method:** Splits the second operand into sums, makes 8 products with those sums, 8 products for the first row corrections and 12 products for a sparse part (paper: A. Cariow, G. Cariowa, B. Kubsik, arXiv:1503.01058).
+
+**Example:**
+```rust
+use ricemath_algebras::fast::split_octonion_mul_28;
+let mut out = [0_i64; 8];
+split_octonion_mul_28(&[0, 1, 0, 0, 0, 0, 0, 0], &[0, 0, 1, 0, 0, 0, 0, 0], &mut out).unwrap();
+assert_eq!(out, [0, 0, 0, 1, 0, 0, 0, 0]);
+```
+
+### split_octonion_mul_28_counted
+
+**In plain words:** The same product as [split_octonion_mul_28](#split_octonion_mul_28); it also returns how many multiplications it did.
+
+**More detail:** The number is 28 for every input.
+
+**How it fits:** It lets a test check the count of the method.
+
+**Inputs:**
+- `a`, `b`: split octonions of 8 finite numbers
+- `out`: room for 8 numbers
+
+**Result:** The product in `out`; the count of multiplications as the return value.
+
+**It fails when:** as [split_octonion_mul_28](#split_octonion_mul_28).
+
+**Method:** As [split_octonion_mul_28](#split_octonion_mul_28), with a counter.
+
+**Example:**
+```rust
+use ricemath_algebras::fast::split_octonion_mul_28_counted;
+let mut out = [0_i64; 8];
+assert_eq!(split_octonion_mul_28_counted(&[1; 8], &[2; 8], &mut out).unwrap(), 28);
+```
+
 ## Large products
 
 These functions work with elements of 2 to 4096 parts (a power of 2). They live in the module `large`, not at the crate root.

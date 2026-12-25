@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- New in module `fast` (Rust): `split_octonion_mul_28` and `split_octonion_mul_28_counted`, the split-octonion product with 28 multiplications (paper arXiv:1503.01058); faster than the 48-multiplication product for `f64` and `i64`, slower for `Ratio`, larger rounding error in floating point. The 26-multiplication product of arXiv:1502.06250 is not added: its algebra is not a split octonion algebra.
 - New module `large` (Rust): `mul_large`, `mul_large_fast`, `mul_large_direct`, `conj_large`, `norm_large`, `large_work_len` and two multiplication counts for elements with 2 to 4096 parts; the fast product needs about N log N multiplications (16906 for 512 parts, all gammas -1).
 - The function page now has a section for each public function of the exact, interval, expression and uncertainty modules (`Ratio`, `Surd`, `BigRatio`, `mul_exact`, `Interval`, `evaluate_interval`, `parse_expression`, `mul_u`, `evaluate_u` and the others), each with an example that is run in `tests/function_page_examples.rs`. `tools/check_pages.py` checks that no public function of these modules is left out.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
