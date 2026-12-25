@@ -1,7 +1,6 @@
 //! Integral quaternions (the Hurwitz order) and integral octonions (the E8 lattice).
 //!
-//! Status: implemented. Row `ALGEBRAS-OCT-INTEGRAL-QUATERNIONS-AND-OCTONIONS`. Tests are in
-//! `tests/integral.rs`, the specification in `spec/integral.yaml`.
+//! The tests are in `tests/integral.rs`, and the specification is in `spec/integral.yaml`.
 //!
 //! An element is an array of doubled coordinates (`[i64; 4]` or `[i64; 8]`): the value 1/2 is
 //! stored as 1. Every step is checked; an overflow is `Error::NoValue`.

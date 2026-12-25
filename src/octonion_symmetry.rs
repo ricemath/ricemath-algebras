@@ -1,8 +1,8 @@
 //! Symmetries of the standard octonions (`Signature::OCTONION`): derivations, automorphisms
 //! (the group G2) and the three maps of triality.
 //!
-//! Status: implemented. Row `ALGEBRAS-OCT-SYMMETRIES-G2-AND-TRIALITY`. Tests are in
-//! `tests/octonion_symmetry.rs`, the specification in `spec/octonion_symmetry.md`.
+//! The tests are in `tests/octonion_symmetry.rs`, and the specification is in
+//! `spec/octonion_symmetry.md`.
 //!
 //! A map of the 8-space is an 8 by 8 matrix `M` (type [`Matrix8`]): the column `j` holds the
 //! coefficients of `M(e_j)`, so `M[i][j]` is the coefficient `i` of `M(e_j)`.
