@@ -32,17 +32,17 @@ def fr(x: Fraction) -> str:
     return f"{x.numerator}/{x.denominator}"
 
 
-def fl(xs) -> str:
+def fl(xs: list) -> str:
     """Write a coefficient list."""
     return ";".join(fr(Fraction(x)) for x in xs)
 
 
-def peval(p, x):
+def peval(p: list, x: Fraction) -> Fraction:
     """Evaluate a polynomial (constant term first) by powers."""
     return sum((Fraction(c) * x**k for k, c in enumerate(p)), Fraction(0))
 
 
-def prem(a, p):
+def prem(a: list, p: list) -> list:
     """Remainder of a modulo the monic polynomial p; padded to deg p."""
     a = [Fraction(c) for c in a]
     d = len(p) - 1
@@ -53,7 +53,7 @@ def prem(a, p):
     return a + [Fraction(0)] * (d - len(a))
 
 
-def pmul(a, b):
+def pmul(a: list, b: list) -> list:
     """Product of two coefficient lists."""
     out = [Fraction(0)] * (len(a) + len(b) - 1)
     for i, x in enumerate(a):
@@ -62,7 +62,7 @@ def pmul(a, b):
     return out
 
 
-def root(p, lo, hi):
+def root(p: list, lo: Fraction, hi: Fraction) -> Fraction:
     """Bisect the sign change of p on [lo, hi] 500 times; return the middle."""
     s = peval(p, lo) > 0
     for _ in range(500):
@@ -74,7 +74,7 @@ def root(p, lo, hi):
     return (lo + hi) / 2
 
 
-def solve_inverse(a, p):
+def solve_inverse(a: list, p: list) -> list:
     """Solve M x = e0, with M the matrix of multiplication by a modulo p."""
     d = len(p) - 1
     cols = []
@@ -90,7 +90,7 @@ def solve_inverse(a, p):
         for r in range(d):
             if r != c and m[r][c] != 0:
                 f = m[r][c]
-                m[r] = [v - f * w for v, w in zip(m[r], m[c])]
+                m[r] = [v - f * w for v, w in zip(m[r], m[c], strict=True)]
     return [m[i][d] for i in range(d)]
 
 
@@ -110,7 +110,7 @@ class Samples:
         """Return a small fraction."""
         return Fraction(self.word() % 41 - 20, self.word() % 6 + 1)
 
-    def elem(self, d: int):
+    def elem(self, d: int) -> list:
         """Return a random element with d coefficients."""
         return [self.frac() for _ in range(d)]
 
@@ -124,14 +124,14 @@ def rows() -> list[tuple[str, ...]]:
     """Build every data row."""
     s = Samples()
     out: list[tuple[str, ...]] = []
-    for name, p, lo, hi, irreducible in FIELDS:
+    for _name, p, lo, hi, irreducible in FIELDS:
         pf = [Fraction(c) for c in p]
         d = len(p) - 1
         head = (fl(p), fr(lo), fr(hi))
         t = root(pf, lo, hi)
         for _ in range(6):
             a, b = s.elem(d), s.elem(d)
-            out.append(("add", *head, fl(a), fl(b), fl([x + y for x, y in zip(a, b)])))
+            out.append(("add", *head, fl(a), fl(b), fl([x + y for x, y in zip(a, b, strict=True)])))
             out.append(("mul", *head, fl(a), fl(b), fl(prem(pmul(a, b), pf))))
             if irreducible:
                 out.append(("inv", *head, fl(a), "-", fl(solve_inverse(a, pf))))
