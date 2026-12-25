@@ -50,7 +50,7 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 - Find the elements that give zero when multiplied, and what they kill: [Zero divisors](#zero-divisors), [is_zero_divisor_in](#is_zero_divisor_in) and [annihilator](#annihilator).
 - Work with whole-number quaternions and octonions, count them, and divide with a remainder: [Integral numbers and lattices](#integral-numbers-and-lattices), [hurwitz_mul](#hurwitz_mul) and [hurwitz_div_rem_right](#hurwitz_div_rem_right).
 - Find the symmetries of the octonions and test the Moufang identities: [Octonion symmetries and triality](#octonion-symmetries-and-triality), [derivation_matrix](#derivation_matrix) and [triality_matrices](#triality_matrices).
-- Read an octonion table from a paper, or multiply with a fixed short formula: [OctonionTable](#octonion-table-heading), [quaternion_mul](#quaternion_mul) and [octonion_mul](#octonion_mul).
+- Read an octonion table from a paper, or multiply with a fixed short formula: [OctonionTable](#octoniontable), [quaternion_mul](#quaternion_mul) and [octonion_mul](#octonion_mul).
 - Turn a 3D vector with a quaternion, convert between rotation forms, and carry the uncertainty: [Rotations](#rotations), [rotate](#rotate), [slerp](#slerp) and [rotate_u](#rotate_u).
 - Use the sign function, the sine and cosine of an element, the inverse dual functions and the split-complex root: [More functions of the algebras](#more-functions-of-the-algebras), [basis_sign](#basis_sign), [sin](#sin) and [split_sqrt](#split_sqrt).
 
@@ -3439,11 +3439,20 @@ Papers write the octonion product with different tables. A table is seven orient
 - for `product`: two unit numbers 0 to 7
 - for `to_crate` and `from_crate`: an element `x` of 8 numbers and room `out` for 8 numbers
 
-**Result:** A table, or the answer of each method in the list below.
+**Result:** A table, or the answer of each method in the table below.
 
 **It fails when:** `product` gets a unit number above 7, the table is not valid, a coefficient is not finite or `out` is too short (`InvalidInput`); a negation overflows (`NoValue`).
 
 **Method:** `validate` checks the triples and the associator. The conversion finds the images of three generating units by a search.
+
+| Method | What it does |
+| --- | --- |
+| `new(triples)` | Makes a table from seven oriented triples. It does not check them. |
+| `triples()` | Gives the seven triples in their stored order. It does not check them. |
+| `product(i, j)` | Gives `e_i e_j` as a pair (sign, unit number). |
+| `validate()` | Proves that the table is an octonion algebra. |
+| `to_crate(x, out)` | Converts an element from this table to the convention of this library. It checks the table. |
+| `from_crate(x, out)` | Converts an element from the convention of this library to this table. It checks the table. |
 
 ```rust
 use ricemath_algebras::octonion_table::OctonionTable;
