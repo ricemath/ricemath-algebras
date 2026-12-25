@@ -1033,7 +1033,6 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
 
-<<<<<<< HEAD
 ## Rotations
 
 These functions convert between quaternions, matrices, axis and angle, rotation vectors and Euler angles. A quaternion is written [w, x, y, z]. Angles are in radians. The Rust crate has more rotation functions; the list here is the seven conversions that every language has.
@@ -1159,7 +1158,7 @@ These functions convert between quaternions, matrices, axis and angle, rotation 
 **It fails when:** the list is empty or the numbers of quaternions and weights differ, a weight is negative or all weights are 0, or a value is NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
 
 **Method:** Adds the weighted matrices `w q q^T` and finds the eigenvector of the largest eigenvalue with Jacobi turns.
-=======
+
 ## Rotations in Go and Ada
 
 The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between` and `slerp` work with a quaternion `[w, x, y, z]`. The function scales a quaternion to length 1 first. A zero or nonfinite quaternion is an invalid input. Go has them as `RotationToMatrix`, `Rotate`, `FromAxisAngle`, `AngleBetween` and `Slerp`. Ada has them in the unit `Rotation` as `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`. The names `cd_conj` and `cd_norm` are `Conj` and `Norm` in Go and `Cd.Conj` and `Cd.Norm` in Ada.
@@ -1167,7 +1166,6 @@ The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between`
 The uncertainty forms `compose_u` and `inverse_rotation_u` are `ComposeU` and `InverseRotationU` in Go and `Compose_U` and `Inverse_Rotation_U` in Ada. The plain `compose` and `inverse_rotation` do not exist in Rust. The table product `octonion_table_product` is `OctonionTableProduct` in Go and `Octonion_Table.Table_Product` in Ada.
 
 Go also has `interval_mul` and `interval_norm` (`IntervalMul`, `IntervalNorm`) and the integral functions `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact` and `octonion_nearest_exact` (`HurwitzDivRemLeft` and so on). Ada has them too, in the units `Interval`, `Integral` and `Exact` (`Interval_Mul`, `Interval_Norm`, `Hurwitz_Div_Rem_Left` and so on, `Hurwitz_For_Each`, `Octonion_For_Each` and `Big_Ratio_Quotient`). In Ada, `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul`, and `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `To_Matrix` and `From_Matrix` of `Split_Quaternion`.
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
 
 ## Exact fractions and numbers
 

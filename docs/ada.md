@@ -332,7 +332,6 @@ The packages `Ricemath_Algebras.Integral`, `Ricemath_Algebras.Zero_Divisors` and
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
 
-<<<<<<< HEAD
 `RT` means an instance of `Ricemath_Algebras.Rotation`. Quaternions are (w, x, y, z); matrices are row-major. The arithmetic runs in `Long_Float` and the result is rounded to `Real`.
 
 ### rotation_from_matrix
@@ -349,7 +348,7 @@ The packages `Ricemath_Algebras.Integral`, `Ricemath_Algebras.Zero_Divisors` and
 **In plain words:** Gives the Euler angles of a quaternion and a flag for gimbal lock. At lock the third angle is zero. **Call:** `RT.To_Euler (Q : Quad; Order : Euler_Order) return Euler_Result`. **Units:** Input 1; output rad. **Limits:** Q has four finite values and is not zero. **Errors:** Invalid_Input q for a zero or nonfinite quaternion. **Example:** `R := RT.To_Euler ([0.5, 0.5, 0.5, 0.5], RT.ZYX);`
 ### mean_rotation
 **In plain words:** Gives the weighted mean rotation: the largest eigenvector of the sum of w*q*q^T. The sign of a quaternion has no effect. **Call:** `RT.Mean_Rotation (Quaternions : Quad_Array; Weights : Real_Array) return Quad_Result`. **Units:** Input 1; output 1. **Limits:** One nonnegative weight for each quaternion; the weights have a positive sum; no quaternion is zero. **Errors:** Invalid_Input weights for a bad weight list; Invalid_Input quaternions for a bad quaternion. **Example:** `R := RT.Mean_Rotation ([[1.0, 0.0, 0.0, 0.0]], [1.0]);`
-=======
+
 ## Functions that Ada does not have yet
 
 Every C function of the algebras header and the exact header has an Ada function in this release, by its own name or by another name that is listed below. The coverage test in `ada/tests/gate.mjs` reads the C header and fails when a name is missing.
@@ -357,7 +356,6 @@ Every C function of the algebras header and the exact header has an Ada function
 These C names are in Ada under another name or by a generic call, so they are not missing: `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul` with the signature of the algebra; `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `Split_Quaternion.To_Matrix` and `From_Matrix`; `cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`. `compose_u`, `inverse_rotation_u` and `octonion_table_product` are `Compose_U`, `Inverse_Rotation_U` and `Table_Product` above (the plain `compose` and `inverse_rotation` do not exist in Rust).
 
 `cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`; `split_quaternion_from_matrix` and `split_quaternion_to_matrix` are `SQ.From_Matrix` and `SQ.To_Matrix`.
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

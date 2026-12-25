@@ -2,7 +2,8 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_algebras::{
-    Signature, cd, division, dual, exp_log, matrix, properties, rotation, split_complex, split_quaternion,
+    Signature, cd, division, dual, exp_log, matrix, properties, rotation, split_complex,
+    split_quaternion,
 };
 use ricemath_algebras_capi as capi;
 mod octonion;
