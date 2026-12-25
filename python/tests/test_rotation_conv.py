@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pyrmathalgebras as algebra
 import pytest
+from pyrmathalgebras import _hyper as hyper
 
 FIXTURE = Path(__file__).resolve().parents[2] / "tests/fixtures/rotation.tsv"
 EPS = 2.220446049250313e-16
@@ -30,10 +31,10 @@ def test_from_rotation_vector_and_euler_match_fixture() -> None:
     count = 0
     for row in _rows():
         if row[0] == "from_rotation_vector":
-            _same(algebra.from_rotation_vector(_nums(row[1])), _nums(row[2]), float(row[5]))
+            _same(hyper.from_rotation_vector(_nums(row[1])), _nums(row[2]), float(row[5]))
             count += 1
         elif row[0].startswith("from_euler_"):
-            _same(algebra.from_euler(_nums(row[1]), row[0][11:]), _nums(row[2]), float(row[5]))
+            _same(hyper.from_euler(_nums(row[1]), row[0][11:]), _nums(row[2]), float(row[5]))
             count += 1
     assert count == 28
 
@@ -43,29 +44,29 @@ def test_mean_rotation_matches_fixture() -> None:
     row = next(r for r in _rows() if r[0] == "mean_rotation")
     qs, ws = row[1].rsplit("|", 1)[0], row[1].rsplit("|", 1)[1]
     quats = [_nums(q) for q in qs.split("|")]
-    _same(algebra.mean_rotation(quats, _nums(ws)), _nums(row[2]), float(row[5]))
+    _same(hyper.mean_rotation(quats, _nums(ws)), _nums(row[2]), float(row[5]))
 
 
 def test_round_trips() -> None:
     """Given a quaternion, when converted and back, then it is the same rotation."""
     q = [0.5, 0.5, -0.5, 0.5]
-    _same(algebra.rotation_from_matrix(algebra.rotation_to_matrix(q)), q, 16)
-    axis, angle = algebra.to_axis_angle(q)
-    _same(algebra.from_axis_angle(axis, angle), q, 16)
-    _same(algebra.from_rotation_vector(algebra.to_rotation_vector(q)), q, 16)
-    angles, locked = algebra.to_euler(q, "zyx")
+    _same(hyper.rotation_from_matrix(hyper.rotation_to_matrix(q)), q, 16)
+    axis, angle = hyper.to_axis_angle(q)
+    _same(hyper.from_axis_angle(axis, angle), q, 16)
+    _same(hyper.from_rotation_vector(hyper.to_rotation_vector(q)), q, 16)
+    angles, locked = hyper.to_euler(q, "zyx")
     assert isinstance(locked, bool)
     if not locked:
-        _same(algebra.from_euler(angles, "zyx"), q, 64)
+        _same(hyper.from_euler(angles, "zyx"), q, 64)
 
 
 def test_invalid_inputs_raise() -> None:
     """Given invalid input, when called, then the usual Python error is raised."""
-    with pytest.raises(ValueError):
-        algebra.from_euler([0.1, 0.2, 0.3], "abc")
-    with pytest.raises(ValueError):
-        algebra.to_axis_angle([1.0, 0.0])
+    with pytest.raises(ValueError, match=r"order must be|needs 4 numbers"):
+        hyper.from_euler([0.1, 0.2, 0.3], "abc")
+    with pytest.raises(ValueError, match=r"order must be|needs 4 numbers"):
+        hyper.to_axis_angle([1.0, 0.0])
     with pytest.raises(algebra.InvalidInputError):
-        algebra.rotation_from_matrix([1.0] * 9)
+        hyper.rotation_from_matrix([1.0] * 9)
     with pytest.raises(algebra.InvalidInputError):
-        algebra.mean_rotation([[0.0, 0.0, 0.0, 0.0]], [1.0])
+        hyper.mean_rotation([[0.0, 0.0, 0.0, 0.0]], [1.0])
