@@ -24,7 +24,7 @@
 //
 // # Functions
 //
-// The package has 55 free functions. They calculate the product, the
+// The package has 75 free functions. They calculate the product, the
 // conjugate and the norm, the division, the inverse and the exponential. They
 // also calculate the logarithm, the powers, the elementary functions, the dual
 // number functions, the multiplication matrices, the properties of an algebra
