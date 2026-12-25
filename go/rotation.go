@@ -625,7 +625,6 @@ func eulerAxes(o EulerOrder) (i, j, k int, odd, repeated bool) {
 	case EulerZXZ:
 		return 2, 0, 1, false, true
 	case EulerZYZ:
-		return 2, 1, 0, true, true
 	}
 	return 2, 1, 0, true, true
 }

@@ -194,7 +194,7 @@ func rotationSame[T float32 | float64](t *testing.T, a, b [4]T, bound float64) {
 }
 
 func conversionReplay[T float32 | float64](t *testing.T, file string) {
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,28 +204,8 @@ func conversionReplay[T float32 | float64](t *testing.T, file string) {
 	col := func(n string) int { return table.Col(n) }
 	for _, row := range table.Rows {
 		name := row[col("function")]
-		args := floatArgs[T](row[col("args")])
-		var got []T
-		var err error
-		switch {
-		case name == "from_rotation_vector":
-			var q [4]T
-			q, err = FromRotationVector([3]T(args[0]))
-			got = q[:]
-		case name == "mean_rotation":
-			var q [4]T
-			q, err = MeanRotation([][4]T{[4]T(args[0]), [4]T(args[1])}, args[2])
-			got = q[:]
-		case strings.HasPrefix(name, "from_euler_"):
-			var q [4]T
-			suffix := strings.TrimPrefix(name, "from_euler_")
-			for i, o := range rotationOrders {
-				if o == suffix {
-					q, err = FromEuler([3]T(args[0]), EulerOrder(i))
-				}
-			}
-			got = q[:]
-		default:
+		got, err, ok := replayCall[T](name, floatArgs[T](row[col("args")]))
+		if !ok {
 			continue // rotate, rotation_to_matrix and from_axis_angle are not in this row
 		}
 		if err != nil {
@@ -233,6 +213,27 @@ func conversionReplay[T float32 | float64](t *testing.T, file string) {
 		}
 		checkReplayRow(t, name, row, col, got)
 	}
+}
+
+// replayCall runs the conversion that a table row names; ok is false for other rows.
+func replayCall[T float32 | float64](name string, args [][]T) (got []T, err error, ok bool) {
+	var q [4]T
+	switch {
+	case name == "from_rotation_vector":
+		q, err = FromRotationVector([3]T(args[0]))
+	case name == "mean_rotation":
+		q, err = MeanRotation([][4]T{[4]T(args[0]), [4]T(args[1])}, args[2])
+	case strings.HasPrefix(name, "from_euler_"):
+		suffix := strings.TrimPrefix(name, "from_euler_")
+		for i, o := range rotationOrders {
+			if o == suffix {
+				q, err = FromEuler([3]T(args[0]), EulerOrder(i))
+			}
+		}
+	default:
+		return nil, nil, false
+	}
+	return q[:], err, true
 }
 
 func checkReplayRow[T float32 | float64](t *testing.T, name string, row []string, col func(string) int, got []T) {
