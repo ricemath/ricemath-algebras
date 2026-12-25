@@ -693,3 +693,284 @@ func AnnihilatorAngles[T float32 | float64](v, u, out []T) error {
 	copy(out, found[:])
 	return nil
 }
+
+// Side selects left or right multiplication for the any-dimension tests.
+type Side int
+
+// Left and Right name the two sides of a zero divisor.
+const (
+	Left Side = iota
+	Right
+)
+
+func sideSign(sig *Signature, side Side, k, j int) int8 {
+	if side == Left {
+		return sign(sig, k^j, j)
+	}
+	return sign(sig, j, k^j)
+}
+
+func zdWork[T int64 | float32 | float64](sig *Signature, side Side, v, work []T) (int, error) {
+	if err := checkElement(sig, "v", v); err != nil {
+		return 0, err
+	}
+	n := sig.Dim()
+	if len(work) < n*n {
+		return 0, &InvalidInputError{Name: "work", Reason: "must hold dim * dim entries"}
+	}
+	ar := Arithmetic[T]{}
+	for k := 0; k < n; k++ {
+		for j := 0; j < n; j++ {
+			x := v[k^j]
+			if sideSign(sig, side, k, j) < 0 {
+				var err error
+				if x, err = ar.CheckedNeg(x); err != nil {
+					return 0, err
+				}
+			}
+			work[k*n+j] = x
+		}
+	}
+	return n, nil
+}
+
+// ZeroDivisorWorkLen returns the work length 4^levels of the any-dimension functions.
+func ZeroDivisorWorkLen(levels int) int { return 1 << (2 * levels) }
+
+func zdEliminate(work []int64, n int, pivots *[64]int) (rank int, prev int64, err error) {
+	prev = 1
+	ar := Arithmetic[int64]{}
+	for col := 0; col < n; col++ {
+		p := -1
+		for r := rank; r < n; r++ {
+			if work[r*n+col] != 0 {
+				p = r
+				break
+			}
+		}
+		if p < 0 {
+			continue
+		}
+		for j := 0; j < n; j++ {
+			work[p*n+j], work[rank*n+j] = work[rank*n+j], work[p*n+j]
+		}
+		piv := work[rank*n+col]
+		for i := 0; i < n; i++ {
+			if i == rank {
+				continue
+			}
+			a := work[i*n+col]
+			for j := 0; j < n; j++ {
+				t1, e1 := ar.CheckedMul(piv, work[i*n+j])
+				t2, e2 := ar.CheckedMul(a, work[rank*n+j])
+				if err = firstErr(e1, e2); err != nil {
+					return 0, 0, err
+				}
+				d, e := ar.CheckedSub(t1, t2)
+				if e != nil {
+					return 0, 0, e
+				}
+				work[i*n+j] = d / prev
+			}
+		}
+		pivots[rank] = col
+		prev = piv
+		rank++
+	}
+	return rank, prev, nil
+}
+
+// IsZeroDivisorIn tests exactly whether v is a zero divisor of one side in the standard algebra
+// of sig (up to dimension 64). work holds dim*dim entries. Overflow returns ErrNoValue.
+func IsZeroDivisorIn(sig *Signature, side Side, v, work []int64) (bool, error) {
+	n, err := zdWork(sig, side, v, work)
+	if err != nil {
+		return false, err
+	}
+	zero := true
+	for _, x := range v {
+		zero = zero && x == 0
+	}
+	if zero {
+		return false, nil
+	}
+	var pivots [64]int
+	rank, _, err := zdEliminate(work, n, &pivots)
+	return rank < n, err
+}
+
+// AnnihilatorIn writes an integer right-kernel basis of the chosen side of v into out (dim
+// entries per vector) and returns its dimension, also when out is too short.
+func AnnihilatorIn(sig *Signature, side Side, v, work, out []int64) (int, error) {
+	n, err := zdWork(sig, side, v, work)
+	if err != nil {
+		return 0, err
+	}
+	var pivots [64]int
+	rank, d, err := zdEliminate(work, n, &pivots)
+	if err != nil {
+		return 0, err
+	}
+	var isPivot [64]bool
+	for _, c := range pivots[:rank] {
+		isPivot[c] = true
+	}
+	count := 0
+	for f := 0; f < n; f++ {
+		if isPivot[f] {
+			continue
+		}
+		if (count+1)*n <= len(out) {
+			slot := out[count*n : (count+1)*n]
+			for i := range slot {
+				slot[i] = 0
+			}
+			slot[f] = d
+			for r, c := range pivots[:rank] {
+				if slot[c], err = (Arithmetic[int64]{}).CheckedNeg(work[r*n+f]); err != nil {
+					return 0, err
+				}
+			}
+		}
+		count++
+	}
+	return count, nil
+}
+
+func zdFloatTol[T float32 | float64](work []T, n int) T {
+	var big T
+	for _, x := range work[:n*n] {
+		if a := T(math.Abs(float64(x))); a > big {
+			big = a
+		}
+	}
+	return big * (FloatArithmetic[T]{}).Epsilon() * T(16*n)
+}
+
+func zdEliminateFloat[T float32 | float64](work []T, n int, pivots *[64]int) (rank int, smallest, rejected T) {
+	tol := zdFloatTol(work, n)
+	smallest = (FloatArithmetic[T]{}).Max()
+	for col := 0; col < n; col++ {
+		best, mag := rank, T(0)
+		for r := rank; r < n; r++ {
+			if m := T(math.Abs(float64(work[r*n+col]))); m > mag {
+				mag, best = m, r
+			}
+		}
+		if mag <= tol {
+			if mag > rejected {
+				rejected = mag
+			}
+			continue
+		}
+		for j := 0; j < n; j++ {
+			work[best*n+j], work[rank*n+j] = work[rank*n+j], work[best*n+j]
+		}
+		p := work[rank*n+col]
+		for j := 0; j < n; j++ {
+			work[rank*n+j] /= p
+		}
+		for i := 0; i < n; i++ {
+			if i == rank {
+				continue
+			}
+			a := work[i*n+col]
+			for j := 0; j < n; j++ {
+				work[i*n+j] -= a * work[rank*n+j]
+			}
+		}
+		if mag < smallest {
+			smallest = mag
+		}
+		pivots[rank] = col
+		rank++
+	}
+	return rank, smallest, rejected
+}
+
+// IsZeroDivisorFloatIn is the floating test for any dimension up to 64: Yes, No or Unknown.
+func IsZeroDivisorFloatIn[T float32 | float64](sig *Signature, side Side, v, work []T) (ZeroDivisorTest, error) {
+	n, err := zdWork(sig, side, v, work)
+	if err != nil {
+		return ZeroDivisorNo, err
+	}
+	zero := true
+	for _, x := range v {
+		zero = zero && x == 0
+	}
+	if zero {
+		return ZeroDivisorNo, nil
+	}
+	tol := zdFloatTol(work, n)
+	var pivots [64]int
+	rank, smallest, rejected := zdEliminateFloat(work, n, &pivots)
+	if rank == n {
+		if smallest > tol*1024 {
+			return ZeroDivisorNo, nil
+		}
+		return ZeroDivisorUnknown, nil
+	}
+	if rejected*1024 < smallest {
+		return ZeroDivisorYes, nil
+	}
+	return ZeroDivisorUnknown, nil
+}
+
+// AnnihilatorFloatIn writes an orthonormal kernel basis (dim entries per vector) into out and
+// returns its dimension, also when out is too short.
+func AnnihilatorFloatIn[T float32 | float64](sig *Signature, side Side, v, work, out []T) (int, error) {
+	n, err := zdWork(sig, side, v, work)
+	if err != nil {
+		return 0, err
+	}
+	var pivots [64]int
+	rank, _, _ := zdEliminateFloat(work, n, &pivots)
+	var isPivot [64]bool
+	for _, c := range pivots[:rank] {
+		isPivot[c] = true
+	}
+	count := 0
+	for f := 0; f < n; f++ {
+		if isPivot[f] {
+			continue
+		}
+		if (count+1)*n <= len(out) {
+			slot := out[count*n : (count+1)*n]
+			for i := range slot {
+				slot[i] = 0
+			}
+			slot[f] = 1
+			for r, c := range pivots[:rank] {
+				slot[c] = -work[r*n+f]
+			}
+		}
+		count++
+	}
+	for a := 0; a < count && (a+1)*n <= len(out); a++ {
+		va := out[a*n : (a+1)*n]
+		for pass := 0; pass < 2; pass++ {
+			for b := 0; b < a; b++ {
+				vb := out[b*n : (b+1)*n]
+				var dot T
+				for i := range va {
+					dot += va[i] * vb[i]
+				}
+				for i := range va {
+					va[i] -= dot * vb[i]
+				}
+			}
+		}
+		var sum T
+		for _, x := range va {
+			sum += x * x
+		}
+		norm := T(math.Sqrt(float64(sum)))
+		if norm == 0 {
+			return 0, &NoValueError{Reason: "the annihilator basis is degenerate"}
+		}
+		for i := range va {
+			va[i] /= norm
+		}
+	}
+	return count, nil
+}
