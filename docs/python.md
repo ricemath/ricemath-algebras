@@ -219,6 +219,14 @@ not in this package yet: see "Missing" below.
 | `interval_mul(sig, a, b)` | `sig`, two sequences of `(lo, hi)` | list of `(lo, hi)` holding every product | product of the units |
 | `interval_inverse(sig, a)` | `sig`, one sequence of `(lo, hi)` | list of `(lo, hi)` | inverse of the unit of `a` |
 | `interval_norm(sig, a)` | `sig`, one sequence of `(lo, hi)` | `(lo, hi)` | square of the unit of `a` |
+| `check_expression(steps, input_count)` | step codes (`k >= 0` input `k`; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv) | stack size, `int` | none |
+| `left_bracketing(n)`, `right_bracketing(n)`, `balanced_bracketing(n)` | `n >= 1` | list of step codes | none |
+| `bracketing_length(n)`, `bracketing_count(n)` | `n`; a count of 0 or an overflow raises `NoValueError` | `int` | none |
+| `next_bracketing(word)` | step codes of a bracketing | next list, or `None` for the last | none |
+| `conj_interval(sig, a)` | `sig`, one sequence of `(lo, hi)` | list of `(lo, hi)` | same as `a` |
+| `associator_interval(sig, a, b, c)` | `sig`, three sequences of `(lo, hi)` | list of `(lo, hi)` | product of three units |
+| `evaluate_interval(sig, steps, inputs)` | step codes, one sequence per input | list of `(lo, hi)` | depends on the steps |
+| `product_all_orders_interval(sig, factors)` | one sequence per factor | list of `(lo, hi)` | product of the units |
 | `quaternion_mul(a, b)` | two sequences of 4 floats | tuple of 4 floats | product of the units |
 | `octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
 | `split_octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
@@ -350,7 +358,7 @@ print(q, r, algebra.hurwitz_norm(r) < algebra.hurwitz_norm([2, 2, 0, 0]))
 ```
 
 ```text
-(2, -4, 2, 0) (0, -2, 0, 0) True
+[2, -4, 2, 0] [0, -2, 0, 0] True
 ```
 
 Example 2, the zero divisors of dimension 32 (`levels` is 5):
