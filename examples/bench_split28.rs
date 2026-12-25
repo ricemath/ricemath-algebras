@@ -7,7 +7,7 @@ use std::time::Instant;
 
 fn time<F: FnMut()>(mut f: F, n: u32) -> f64 {
     let mut best = f64::MAX;
-    for _ in 0..5 {
+    for _ in 0..25 {
         let t = Instant::now();
         for _ in 0..n {
             f();
@@ -36,7 +36,7 @@ fn main() {
     let t2 = time(|| fast::split_octonion_mul_28(black_box(&ia), black_box(&ib), &mut io).unwrap(), n);
     println!("i64\t{t0:.0}\t{t1:.0}\t{t2:.0}");
     // Ratio with denominators that make each product and sum reduce (gcd of i128).
-    for (name, nn, dd) in [("Ratio small", 3_i128, 7_i128), ("Ratio large", 1009_i128, 1013_i128)] {
+    for (name, nn, dd) in [("Ratio small", 3_i128, 7_i128), ("Ratio large", 101_i128, 103_i128)] {
         let ra: [Ratio; 8] = core::array::from_fn(|i| Ratio::new(nn + i as i128 * 11, dd + i as i128).unwrap());
         let rb: [Ratio; 8] = core::array::from_fn(|i| Ratio::new(nn * 2 - i as i128 * 5, dd + 2 * i as i128).unwrap());
         let mut ro = [Ratio::default(); 8];
