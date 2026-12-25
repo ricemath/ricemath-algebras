@@ -126,7 +126,7 @@ Python has no `_f32` forms.
 - Seven-dimensional cross product: [`cross7`](#cross7).
 - Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
 - Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
-- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul), [`hurwitz_nearest_exact`](#hurwitz_nearest_exact), [`octonion_nearest_exact`](#octonion_nearest_exact), [`hurwitz_div_rem_right`](#hurwitz_div_rem_right), [`hurwitz_div_rem_left`](#hurwitz_div_rem_left), [`octonion_div_rem_right`](#octonion_div_rem_right), [`octonion_div_rem_left`](#octonion_div_rem_left).
+- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`associator_exact`](#associator_exact), [`inverse_exact`](#inverse_exact), [`div_right_exact`](#div_right_exact), [`div_left_exact`](#div_left_exact), [`zero_divisor_quartic`](#zero_divisor_quartic), [`left_determinant`](#left_determinant), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul), [`hurwitz_nearest_exact`](#hurwitz_nearest_exact), [`octonion_nearest_exact`](#octonion_nearest_exact), [`hurwitz_div_rem_right`](#hurwitz_div_rem_right), [`hurwitz_div_rem_left`](#hurwitz_div_rem_left), [`octonion_div_rem_right`](#octonion_div_rem_right), [`octonion_div_rem_left`](#octonion_div_rem_left).
 
 ### basis_product
 
@@ -2427,6 +2427,350 @@ Output:
 ```
 
 **Method:** Adds each part squared, weighted by the signature.
+
+### associator_exact
+
+**In plain words:** Gives the exact amount by which the grouping of three elements changes their product.
+
+**Call:** `associator_exact(sig: Sequence[int], a: _Q, b: _Q, c: _Q) -> list[_Fraction]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+| `b` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+| `c` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+
+**Result:** `list[fractions.Fraction]` of n entries, unit: product of the three units.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.associator_exact([-1], [1, 2], [3, 4], [5, 6]))
+```
+
+Output:
+
+```text
+[Fraction(0, 1), Fraction(0, 1)]
+```
+
+**Method:** Computes (a b) c - a (b c) with exact checked arithmetic.
+
+### inverse_exact
+
+**In plain words:** Gives the exact inverse of an element.
+
+**Call:** `inverse_exact(sig: Sequence[int], a: _Q) -> list[_Fraction]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+
+**Result:** `list[fractions.Fraction]` of n entries, unit: inverse of the unit of `a`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): the norm is zero, or an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.inverse_exact([], [Fraction(2, 3)]))
+```
+
+Output:
+
+```text
+[Fraction(3, 2)]
+```
+
+**Method:** Divides the conjugate by the exact norm.
+
+### div_right_exact
+
+**In plain words:** Gives the exact right quotient `a * inverse(b)`.
+
+**Call:** `div_right_exact(sig: Sequence[int], a: _Q, b: _Q) -> list[_Fraction]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+| `b` | `_Q` | 1 | Exact divisor coefficients | Exactly n integers or fractions |
+
+**Result:** `list[fractions.Fraction]` of n entries, unit: unit of `a` over unit of `b`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): the norm is zero, or an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.div_right_exact([], [3], [2]))
+```
+
+Output:
+
+```text
+[Fraction(3, 2)]
+```
+
+**Method:** Multiplies by the exact inverse of `b`, in the order of the name.
+
+### div_left_exact
+
+**In plain words:** Gives the exact left quotient `inverse(b) * a`.
+
+**Call:** `div_left_exact(sig: Sequence[int], a: _Q, b: _Q) -> list[_Fraction]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_Q` | 1 | Exact element coefficients | Exactly n integers or fractions |
+| `b` | `_Q` | 1 | Exact divisor coefficients | Exactly n integers or fractions |
+
+**Result:** `list[fractions.Fraction]` of n entries, unit: unit of `a` over unit of `b`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): the norm is zero, or an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.div_left_exact([], [3], [2]))
+```
+
+Output:
+
+```text
+[Fraction(3, 2)]
+```
+
+**Method:** Multiplies by the exact inverse of `b`, in the order of the name.
+
+### zero_divisor_quartic
+
+**In plain words:** Gives the exact quartic of a sedenion, which is 0 for a zero divisor.
+
+**Call:** `zero_divisor_quartic(v: _Q) -> _Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `_Q` | 1 | Sedenion coefficients | Exactly 16 integers or fractions |
+
+**Result:** `fractions.Fraction`, unit: a power of the unit of `v`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `v` does not have 16 entries. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+v = [0] * 16
+v[1] = v[10] = 1
+print(algebra.zero_divisor_quartic(v))
+```
+
+Output:
+
+```text
+0
+```
+
+**Method:** Uses exact checked arithmetic on the 16 coefficients.
+
+### left_determinant
+
+**In plain words:** Gives the exact determinant of the left multiplication matrix of a sedenion.
+
+**Call:** `left_determinant(v: _Q) -> _Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `_Q` | 1 | Sedenion coefficients | Exactly 16 integers or fractions |
+
+**Result:** `fractions.Fraction`, unit: a power of the unit of `v`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `v` does not have 16 entries. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an exact value does not fit.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+v = [1] + [0] * 15
+print(algebra.left_determinant(v))
+```
+
+Output:
+
+```text
+1
+```
+
+**Method:** Uses exact checked arithmetic on the 16 coefficients.
+
+### div_right_std_dev
+
+**In plain words:** Gives the right quotient `a * inverse(b)` and, when asked, its covariance.
+
+**Call:** `div_right_std_dev(sig: Sequence[int], a: _V, b: _V, std_dev: tuple | None = None) -> tuple`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_V` | 1 | Dividend | Exactly n finite numbers |
+| `b` | `_V` | 1 | Divisor | Exactly n finite numbers |
+| `std_dev` | `tuple` or `None` | 1 | Pair of covariances of `a` and `b` | Each dim x dim, row by row |
+
+**Result:** `tuple` of the value; with `std_dev`, a pair (value, covariance), unit `1` and its square.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): the divisor has no inverse.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.div_right_std_dev([], [6.0], [2.0]))
+```
+
+Output:
+
+```text
+(3.0,)
+```
+
+**Method:** Propagates the covariances through the first-order Jacobian of the quotient (C function `rm_algebras_div_right_u`).
+
+### div_left_std_dev
+
+**In plain words:** Gives the left quotient `inverse(b) * a` and, when asked, its covariance.
+
+**Call:** `div_left_std_dev(sig: Sequence[int], a: _V, b: _V, std_dev: tuple | None = None) -> tuple`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `_V` | 1 | Dividend | Exactly n finite numbers |
+| `b` | `_V` | 1 | Divisor | Exactly n finite numbers |
+| `std_dev` | `tuple` or `None` | 1 | Pair of covariances of `a` and `b` | Each dim x dim, row by row |
+
+**Result:** `tuple` of the value; with `std_dev`, a pair (value, covariance), unit `1` and its square.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): the divisor has no inverse.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.div_left_std_dev([], [6.0], [2.0]))
+```
+
+Output:
+
+```text
+(3.0,)
+```
+
+**Method:** Propagates the covariances through the first-order Jacobian of the quotient (C function `rm_algebras_div_left_u`).
+
+### evaluate_std_dev
+
+**In plain words:** Evaluates a list of postfix steps and, when asked, the covariance of the result.
+
+**Call:** `evaluate_std_dev(sig: Sequence[int], steps: Sequence[int], inputs: Sequence[_V], std_dev: Sequence[Sequence[float] | None] | None = None) -> tuple`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `steps` | `Sequence[int]` | 1 | Postfix steps | k >= 0 is input k; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv |
+| `inputs` | `Sequence[_V]` | 1 | Input elements | Each exactly n finite numbers |
+| `std_dev` | `Sequence` or `None` | 1 | One covariance for each input | Each dim x dim, row by row |
+
+**Result:** `tuple` of the value; with `std_dev`, a pair (value, covariance).
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid or an element has the wrong length. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): an inverse has no value.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.evaluate_std_dev([], [0, 0, -1], [[2.0]], [[0.25]]))
+```
+
+Output:
+
+```text
+((4.0,), (4.0,))
+```
+
+**Method:** Evaluates the steps and propagates the covariance through the Jacobian of each step (C function `rm_algebras_evaluate_u`).
 
 ### big_ratio_normalize
 
