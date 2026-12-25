@@ -394,9 +394,11 @@ fn two_term_zero_divisor_count(
     module: &Bound<'_, PyModule>,
     levels: usize,
 ) -> PyResult<(usize, usize)> {
-    run(module, params!(levels, out_elements, out_planes), move || {
-        zd::two_term_zero_divisor_count(levels)
-    })
+    run(
+        module,
+        params!(levels, out_elements, out_planes),
+        move || zd::two_term_zero_divisor_count(levels),
+    )
 }
 
 /// `two_term_zero_divisor_planes(levels)`.
@@ -406,16 +408,20 @@ fn two_term_zero_divisor_planes<'py>(
     module: &Bound<'py, PyModule>,
     levels: usize,
 ) -> PyResult<Bound<'py, PyTuple>> {
-    let planes: Vec<_> = run(module, params!(levels, out, out_len, out_count), move || {
-        let (_, count) = zd::two_term_zero_divisor_count(levels)?;
-        let mut buffer = vec![[0_u8; 2]; count];
-        let total = zd::two_term_zero_divisor_planes(levels, &mut buffer)?;
-        Ok(buffer
-            .into_iter()
-            .take(total)
-            .flatten()
-            .collect::<Vec<u8>>())
-    })?;
+    let planes: Vec<_> = run(
+        module,
+        params!(levels, out, out_len, out_count),
+        move || {
+            let (_, count) = zd::two_term_zero_divisor_count(levels)?;
+            let mut buffer = vec![[0_u8; 2]; count];
+            let total = zd::two_term_zero_divisor_planes(levels, &mut buffer)?;
+            Ok(buffer
+                .into_iter()
+                .take(total)
+                .flatten()
+                .collect::<Vec<u8>>())
+        },
+    )?;
     rows(module.py(), &planes, 2)
 }
 
@@ -490,7 +496,13 @@ fn annihilator_in<'py>(
     let basis: Vec<_> = run(module, ZA, move || {
         let mut work = vec![0_i64; work_len];
         let mut out = vec![0_i64; dim.saturating_mul(dim)];
-        let n = zd::annihilator_in(&Signature::new(&g)?, side_of(code)?, &v, &mut work, &mut out)?;
+        let n = zd::annihilator_in(
+            &Signature::new(&g)?,
+            side_of(code)?,
+            &v,
+            &mut work,
+            &mut out,
+        )?;
         out.truncate(n.saturating_mul(dim));
         Ok(out)
     })?;
@@ -512,8 +524,13 @@ fn annihilator_float_in<'py>(
     let basis: Vec<_> = run(module, ZA, move || {
         let mut work = vec![0.0_f64; work_len];
         let mut out = vec![0.0_f64; dim.saturating_mul(dim)];
-        let n =
-            zd::annihilator_float_in(&Signature::new(&g)?, side_of(code)?, &v, &mut work, &mut out)?;
+        let n = zd::annihilator_float_in(
+            &Signature::new(&g)?,
+            side_of(code)?,
+            &v,
+            &mut work,
+            &mut out,
+        )?;
         out.truncate(n.saturating_mul(dim));
         Ok(out)
     })?;
@@ -529,11 +546,15 @@ fn annihilator_angles(
     u: &Bound<'_, PyAny>,
 ) -> PyResult<Tup<f64>> {
     let (v, u) = (items::<f64>(v)?, items::<f64>(u)?);
-    run(module, params!(v, v_len, u, u_len, out, out_len), move || {
-        let mut out = [0.0_f64; 4];
-        zd::annihilator_angles(&v, &u, &mut out)?;
-        Ok(out.to_vec())
-    })
+    run(
+        module,
+        params!(v, v_len, u, u_len, out, out_len),
+        move || {
+            let mut out = [0.0_f64; 4];
+            zd::annihilator_angles(&v, &u, &mut out)?;
+            Ok(out.to_vec())
+        },
+    )
 }
 
 /// `zero_divisor_from_octonions(a, b)`.
@@ -545,11 +566,15 @@ fn zero_divisor_from_octonions(
     b: &Bound<'_, PyAny>,
 ) -> PyResult<Tup<f64>> {
     let (a, b) = (items::<f64>(a)?, items::<f64>(b)?);
-    run(module, params!(a, a_len, b, b_len, out, out_len), move || {
-        let mut out = [0.0_f64; 16];
-        zd::zero_divisor_from_octonions(&a, &b, &mut out)?;
-        Ok(out.to_vec())
-    })
+    run(
+        module,
+        params!(a, a_len, b, b_len, out, out_len),
+        move || {
+            let mut out = [0.0_f64; 16];
+            zd::zero_divisor_from_octonions(&a, &b, &mut out)?;
+            Ok(out.to_vec())
+        },
+    )
 }
 
 /// The functions of one element type: the float form and the `_i64` form.
@@ -674,7 +699,9 @@ fn derivation_defect(module: &Bound<'_, PyModule>, m: &Bound<'_, PyAny>) -> PyRe
 #[pyo3(pass_module)]
 fn automorphism_defect(module: &Bound<'_, PyModule>, m: &Bound<'_, PyAny>) -> PyResult<f64> {
     let m = matrix::<f64>("m", m)?;
-    run(module, params!(m, out), move || sym::automorphism_defect(&m))
+    run(module, params!(m, out), move || {
+        sym::automorphism_defect(&m)
+    })
 }
 
 /// `automorphism_from_triple_float(u, tol)`.
@@ -694,10 +721,7 @@ fn automorphism_from_triple_float(
 /// `exp_derivation(d)`: the matrix of 64 numbers and the defect.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn exp_derivation(
-    module: &Bound<'_, PyModule>,
-    d: &Bound<'_, PyAny>,
-) -> PyResult<(Tup<f64>, f64)> {
+fn exp_derivation(module: &Bound<'_, PyModule>, d: &Bound<'_, PyAny>) -> PyResult<(Tup<f64>, f64)> {
     let d = matrix::<f64>("d", d)?;
     run(module, params!(d, out_m, out_defect), move || {
         sym::exp_derivation(&d).map(|(m, e)| (flat(&m), e))
@@ -709,19 +733,53 @@ fn exp_derivation(
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(
         m,
-        is_hurwitz, is_integral_octonion, hurwitz_mul, hurwitz_norm, integral_octonion_mul,
-        octonion_norm, hurwitz_count, octonion_count, hurwitz_for_each, octonion_for_each,
-        hurwitz_unit, octonion_unit, hurwitz_nearest, hurwitz_nearest_exact, octonion_nearest,
-        octonion_nearest_exact, hurwitz_div_rem_right, hurwitz_div_rem_left,
-        octonion_div_rem_right, octonion_div_rem_left, zero_divisor_work_len, is_zero_divisor_in,
-        is_zero_divisor_float_in, annihilator_in, annihilator_float_in,
-        two_term_zero_divisor_count, two_term_zero_divisor_planes, annihilator_angles,
-        zero_divisor_from_octonions, derivation_matrix, derivation_matrix_i64, is_derivation,
-        is_derivation_i64, is_automorphism, is_automorphism_i64, derivation_basis,
-        derivation_basis_i64, automorphism_from_triple, automorphism_from_triple_i64,
-        triality_matrices, triality_matrices_i64, triality_identity_holds,
-        triality_identity_holds_i64, derivation_defect, automorphism_defect,
-        automorphism_from_triple_float, exp_derivation
+        is_hurwitz,
+        is_integral_octonion,
+        hurwitz_mul,
+        hurwitz_norm,
+        integral_octonion_mul,
+        octonion_norm,
+        hurwitz_count,
+        octonion_count,
+        hurwitz_for_each,
+        octonion_for_each,
+        hurwitz_unit,
+        octonion_unit,
+        hurwitz_nearest,
+        hurwitz_nearest_exact,
+        octonion_nearest,
+        octonion_nearest_exact,
+        hurwitz_div_rem_right,
+        hurwitz_div_rem_left,
+        octonion_div_rem_right,
+        octonion_div_rem_left,
+        zero_divisor_work_len,
+        is_zero_divisor_in,
+        is_zero_divisor_float_in,
+        annihilator_in,
+        annihilator_float_in,
+        two_term_zero_divisor_count,
+        two_term_zero_divisor_planes,
+        annihilator_angles,
+        zero_divisor_from_octonions,
+        derivation_matrix,
+        derivation_matrix_i64,
+        is_derivation,
+        is_derivation_i64,
+        is_automorphism,
+        is_automorphism_i64,
+        derivation_basis,
+        derivation_basis_i64,
+        automorphism_from_triple,
+        automorphism_from_triple_i64,
+        triality_matrices,
+        triality_matrices_i64,
+        triality_identity_holds,
+        triality_identity_holds_i64,
+        derivation_defect,
+        automorphism_defect,
+        automorphism_from_triple_float,
+        exp_derivation
     );
     Ok(())
 }
