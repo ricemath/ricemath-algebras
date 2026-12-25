@@ -11,6 +11,7 @@ with Ricemath_Algebras.Zero_Divisors;
 package body Symmetry_Tests is
 
    use AUnit.Assertions;
+   use type Ricemath_Algebras.Integral.Int_Array;
    package SI renames Ricemath_Algebras.Octonion_Symmetry_Int.Symmetry;
    package SF renames Ricemath_Algebras.Octonion_Symmetry_Float.Symmetry;
    package ZD renames Ricemath_Algebras.Zero_Divisors;
