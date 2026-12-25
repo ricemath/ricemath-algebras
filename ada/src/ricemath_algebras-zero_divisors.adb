@@ -10,6 +10,7 @@ package body Ricemath_Algebras.Zero_Divisors
 is
    use Signatures;
    use type Interfaces.Unsigned_8;
+   use type Interfaces.Unsigned_32;
 
    package C is new Ricemath_Algebras.Cd (Long_Float);
 
@@ -41,14 +42,17 @@ is
    function Bad (Name, Why : not null access constant String) return Error
    is (Invalid (Text (Name), Text (Why)));
 
+   function Xr (A, B : Natural) return Natural
+   is (Natural (Interfaces.Unsigned_32 (A) xor Interfaces.Unsigned_32 (B)));
+
    function Finite (X : Long_Float) return Boolean
    is (X = X and then abs X <= Long_Float'Last);
 
    function Entry_Sign
      (Sg : Signature; S : Side; K, J : Natural) return Integer
    is (if S = Left
-       then C.Sign (Sg, K xor J, J)
-       else C.Sign (Sg, J, K xor J));
+       then C.Sign (Sg, Xr (K, J), J)
+       else C.Sign (Sg, J, Xr (K, J)));
 
    type Pivot_Array is array (0 .. 63) of Natural;
    type Flag_Array is array (0 .. 63) of Boolean;
@@ -139,7 +143,7 @@ is
       for K in 0 .. N - 1 loop
          for J in 0 .. N - 1 loop
             declare
-               X : constant Int := V (V'First + (K xor J));
+               X : constant Int := V (V'First + (Xr (K, J)));
             begin
                Work (Work'First + K * N + J) :=
                  (if Entry_Sign (Sg, S, K, J) >= 0 then X else -X);
@@ -319,7 +323,7 @@ is
       for K in 0 .. N - 1 loop
          for J in 0 .. N - 1 loop
             Work (Work'First + K * N + J) :=
-              V (V'First + (K xor J))
+              V (V'First + (Xr (K, J)))
               * Long_Float (Entry_Sign (Sg, S, K, J));
          end loop;
       end loop;
@@ -451,7 +455,7 @@ is
       T    : Integer) return Boolean
    is
       Idx  : constant array (1 .. 4) of Natural :=
-        [I xor K, I xor L, J xor K, J xor L];
+        [Xr (I, K), Xr (I, L), Xr (J, K), Xr (J, L)];
       Coef : constant array (1 .. 4) of Integer :=
         [C.Sign (Sg, I, K),
          T * C.Sign (Sg, I, L),
@@ -476,6 +480,7 @@ is
    procedure Mark (Sg : Signature; F : out Flags) is
       N : constant Natural := Dim (Sg);
       S : Integer;
+      T : Integer;
       Done : Boolean;
    begin
       F := [others => 0];
@@ -486,7 +491,8 @@ is
                Done := False;
                for K in 0 .. N - 1 loop
                   for L in K + 1 .. N - 1 loop
-                     for T in [1, -1] loop
+                     for Tn in 0 .. 1 loop
+                        T := (if Tn = 0 then 1 else -1);
                         if not Done
                           and then (K /= I or else L /= J or else T /= S)
                           and then Vanishes (Sg, I, J, S, K, L, T)
