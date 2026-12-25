@@ -1748,6 +1748,102 @@ fprintf('%g ', r.value); fprintf('| '); fprintf('%g ', diag(r.covariance)); fpri
 0 1 0 | 0.0001 0 0.0001
 ```
 
+## Integral octonions, zero divisors and octonion symmetries
+
+These functions are in the package `ricemath.algebras` too. They come from the C library (`ricemath_algebras_octonion.h`) through the gateway `matlab/src/mex_octonion.c`.
+An integral quaternion or octonion is a column of whole numbers in doubled coordinates: the value 1/2 is written 1. A number is exact up to 2^53; a larger result gives `ricemath:algebras:overflow`.
+`order` is the maximal order of the octonions, a whole number from 1 to 7. A side is `'left'` or `'right'`. A matrix is 8 by 8 in MATLAB order; a basis is 8 by 8 by k.
+A function with one result returns the C error as a second output (`[out, err] = ...`); a function with two results throws it as `ricemath:algebras:<kind>`.
+The sources of the formulas are cited as `read: none` in the Rust documentation; no code of another library was read.
+
+| Name | Inputs | Result |
+|---|---|---|
+| `is_hurwitz` | `x`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit | logical; true for a Hurwitz integer |
+| `is_integral_octonion` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `x`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit | logical; true for an element of the order |
+| `hurwitz_mul` | `a`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit; `b`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit | 4 by 1 doubled coordinates of a b; unit 1/2 of the quaternion unit |
+| `hurwitz_norm` | `a`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit | scalar, the norm as a whole number; unit of the quaternion unit squared |
+| `integral_octonion_mul` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `a`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit; `b`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit | 8 by 1 doubled coordinates of a b |
+| `octonion_norm` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `a`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit | scalar, the norm as a whole number; unit of the octonion unit squared |
+| `hurwitz_count` | `n`: norm, a whole number; unitless | scalar count; unitless |
+| `octonion_count` | `n`: norm, a whole number; unitless | scalar count; unitless |
+| `hurwitz_unit` | `index`: index, a whole number; unitless | 4 by 1 doubled coordinates |
+| `octonion_unit` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `index`: index, a whole number; unitless | 8 by 1 doubled coordinates |
+| `hurwitz_nearest` | `p`: point, 4 reals; unit of the quaternion unit | 4 by 1 doubled coordinates |
+| `hurwitz_nearest_exact` | `num`: numerators, 4 whole numbers; unitless; `den`: denominators, 4 positive whole numbers; unitless | 4 by 1 doubled coordinates |
+| `octonion_nearest` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `p`: point, 8 reals; unit of the octonion unit | 8 by 1 doubled coordinates |
+| `octonion_nearest_exact` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `num`: numerators, 8 whole numbers; unitless; `den`: denominators, 8 positive whole numbers; unitless | 8 by 1 doubled coordinates |
+| `hurwitz_div_rem_right` | `a`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit; `b`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit | [q, r]: quotient and remainder, each 4 by 1 doubled coordinates; the norm of r is below the norm of b |
+| `hurwitz_div_rem_left` | `a`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit; `b`: Hurwitz integer, 4 whole numbers (doubled: 1/2 is 1); unit 1/2 quaternion unit | [q, r]: quotient and remainder, each 4 by 1 doubled coordinates |
+| `octonion_div_rem_right` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `a`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit; `b`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit | [q, r]: quotient and remainder, each 8 by 1 doubled coordinates; the norm of r is below the norm of b |
+| `octonion_div_rem_left` | `order`: octonion order, a whole number from 1 to 7 (the choice of the maximal order); unitless; `a`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit; `b`: integral octonion, 8 whole numbers (doubled); unit 1/2 octonion unit | [q, r]: quotient and remainder, each 8 by 1 doubled coordinates |
+| `zero_divisor_work_len` | `levels`: number of doublings, a whole number to 6; unitless | scalar count; unitless |
+| `is_zero_divisor_in` | `sig`: signature gammas, each -1, 0 or 1, at most six; unitless; `side`: 'left' (v w = 0) or 'right' (w v = 0), or the code 0 or 1; unitless; `v`: element, 2^n whole numbers (n is the length of sig); unit of the algebra | logical; true for a zero divisor |
+| `is_zero_divisor_float_in` | `sig`: signature gammas, each -1, 0 or 1, at most six; unitless; `side`: 'left' (v w = 0) or 'right' (w v = 0), or the code 0 or 1; unitless; `v`: element, 2^n reals; unit of the algebra | logical; true for a zero divisor |
+| `annihilator_in` | `sig`: signature gammas, each -1, 0 or 1, at most six; unitless; `side`: 'left' (v w = 0) or 'right' (w v = 0), or the code 0 or 1; unitless; `v`: element, 2^n whole numbers; unit of the algebra | 2^n by k array of whole numbers, the k basis vectors as columns (k may be 0) |
+| `annihilator_float_in` | `sig`: signature gammas, each -1, 0 or 1, at most six; unitless; `side`: 'left' (v w = 0) or 'right' (w v = 0), or the code 0 or 1; unitless; `v`: element, 2^n reals; unit of the algebra | 2^n by k array, the k basis vectors as columns (k may be 0) |
+| `two_term_zero_divisor_count` | `levels`: number of doublings, 4 to 6; unitless | 2 by 1 vector [elements; planes]; unitless |
+| `two_term_zero_divisor_planes` | `levels`: number of doublings, 4 to 6; unitless | count by 2 array, one plane per row; unitless |
+| `annihilator_angles` | `v`: zero divisor of dimension 16, 16 reals; unit of the sedenion unit; `u`: zero divisor of dimension 16, 16 reals; unit of the sedenion unit | 4 by 1 angles; unit radian |
+| `zero_divisor_from_octonions` | `a`: 7 reals; unitless; `b`: 7 reals; unitless | 16 by 1 sedenion zero divisor; unit of the sedenion unit |
+| `derivation_matrix` | `a`: octonion, 8 reals; unit of the octonion unit; `b`: octonion, 8 reals; unit of the octonion unit | 8 by 8 matrix; unitless |
+| `is_derivation` | `m`: 8 by 8 matrix of the octonion basis; unitless | logical |
+| `is_automorphism` | `m`: 8 by 8 matrix of the octonion basis; unitless | logical |
+| `derivation_basis` | none | 8 by 8 by 14 array; unitless |
+| `automorphism_from_triple` | `u`: three octonions, 24 reals (one after the other); unit of the octonion unit | 8 by 8 matrix; unitless |
+| `triality_matrices` | `u`: octonion, 8 reals; unit of the octonion unit | 8 by 8 by 3 array; unitless |
+| `triality_identity_holds` | `u`: octonion, 8 reals; unit of the octonion unit; `x`: octonion, 8 reals; `y`: octonion, 8 reals | logical |
+| `derivation_matrix_i64` | `a`: octonion, 8 whole numbers; unit of the octonion unit; `b`: octonion, 8 whole numbers | 8 by 8 matrix of whole numbers |
+| `is_derivation_i64` | `m`: 8 by 8 matrix of the octonion basis; unitless, whole numbers | logical |
+| `is_automorphism_i64` | `m`: 8 by 8 matrix of the octonion basis; unitless, whole numbers | logical |
+| `derivation_basis_i64` | none | 8 by 8 by 14 array of whole numbers |
+| `automorphism_from_triple_i64` | `u`: three octonions, 24 whole numbers | 8 by 8 matrix of whole numbers |
+| `triality_matrices_i64` | `u`: octonion, 8 whole numbers | 8 by 8 by 3 array of whole numbers |
+| `triality_identity_holds_i64` | `u`: 8 whole numbers; `x`: 8 whole numbers; `y`: 8 whole numbers | logical |
+| `derivation_defect` | `m`: 8 by 8 matrix of the octonion basis; unitless | scalar; unitless |
+| `automorphism_defect` | `m`: 8 by 8 matrix of the octonion basis; unitless | scalar; unitless |
+| `automorphism_from_triple_float` | `u`: three octonions, 24 reals; `tol`: tolerance, a real; unitless | 8 by 8 matrix; unitless |
+| `exp_derivation` | `d`: 8 by 8 matrix of the octonion basis; unitless | [m, defect]: 8 by 8 matrix and scalar defect; unitless |
+
+Each row also has the one-line summary in `help ricemath.algebras.<name>`.
+
+**Example: division with remainder of integral octonions** (`a = q b + r`, the norm of `r` is below the norm of `b`):
+
+```matlab
+a = [10; 2; 4; 0; 6; 0; 0; 2];
+b = [2; 0; 2; 0; 0; 0; 2; 0];
+[q, r] = ricemath.algebras.octonion_div_rem_right(1, a, b);
+disp(q')
+disp(r')
+disp(ricemath.algebras.octonion_norm(1, r))
+disp(ricemath.algebras.octonion_norm(1, b))
+```
+
+```text
+   4   0  -4   0   3  -1  -1   1
+   1   1   1  -1   0   0   0   0
+1
+3
+```
+
+**Example: the zero divisors of dimension 32** (`e1 + e10` has a nonempty annihilator; 294 planes hold two-term zero divisors):
+
+```matlab
+sig = [-1, -1, -1, -1, -1];
+v = zeros(1, 32);
+v([2, 11]) = 1;
+disp(ricemath.algebras.is_zero_divisor_in(sig, 'left', v))
+disp(size(ricemath.algebras.annihilator_in(sig, 'left', v)))
+disp(ricemath.algebras.two_term_zero_divisor_count(5)')
+```
+
+```text
+1
+   32    8
+   588   294
+```
+
+Not written here: `hurwitz_for_each` and `octonion_for_each` (they take a C callback; use the counts and the units).
+
 ## Errors
 
 There are two output forms:
@@ -1776,7 +1872,7 @@ These are measurements, not proofs for all inputs. The MATLAB and Octave package
 
 ## Release notes
 
-- Unreleased: the package `ricemath.algebras` with 55 functions and the one-output and two-output error forms. It builds from a checkout with Octave 8.0 or later or with MATLAB. It is in no package registry.
+- Unreleased: the package `ricemath.algebras` with 101 functions and the one-output and two-output error forms. It builds from a checkout with Octave 8.0 or later or with MATLAB. It is in no package registry.
 - For the Rust crate (0.1.0 on 2026-12-07, 0.1.1 on 2026-12-08), the Python package (0.1.1 on 2026-12-09) and the JavaScript package (0.1.1 on 2026-12-12), see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-algebras/blob/main/CHANGELOG.md).
 
 ## Help

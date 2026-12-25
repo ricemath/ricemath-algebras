@@ -116,3 +116,12 @@ end
 %! catch ex
 %!   assert(ex.identifier, 'ricemath:algebras:invalid_input');
 %! end
+%!test
+%! % Given the two examples of docs/matlab.md, each prints the text block after it.
+%! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
+%! pat = '\*\*Example: [^\n]*\n\s*```matlab\n(.*?)```\s*```text\n(.*?)```';
+%! found = regexp(doc, ['(?s)', pat], 'tokens');
+%! assert(numel(found) == 2, 'two examples of the octonion section');
+%! for k = 1:numel(found)
+%!   assert(strcmp(strtrim(evalc(strtrim(found{k}{1}))), strtrim(found{k}{2})));
+%! end
