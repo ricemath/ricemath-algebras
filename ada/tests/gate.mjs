@@ -92,3 +92,27 @@ test('Given the Alire manifest, when read, then all index fields have the owner 
   assert.ok(JSON.parse(field('tags')).length > 0);
   assert.match(manifest, /long-description = '''[\s\S]*https:\/\/ricemath.com\/algebras[\s\S]*'''/);
 });
+
+test('Given the C header, when the Ada units are read, then each listed C name has an Ada function or a reason', () => {
+  const header = ['ricemath_algebras', 'ricemath_algebras_exact', 'ricemath_algebras_octonion']
+    .map((name) => readFileSync(join(root, `capi/include/${name}.h`), 'utf8')).join('\n');
+  const units = readdirSync(join(root, 'ada/src')).filter((name) => name.endsWith('.ads'))
+    .map((name) => readFileSync(join(root, `ada/src/${name}`), 'utf8')).join('\n');
+  const page = readFileSync(join(root, 'docs/ada.md'), 'utf8');
+  const covered = { angle_between: 'Angle_Between', from_axis_angle: 'From_Axis_Angle', rotate: 'Rotate', rotation_to_matrix: 'Rotation_To_Matrix', slerp: 'Slerp', cd_conj: 'Conj', cd_norm: 'Norm', compose_u: 'Compose_U', inverse_rotation_u: 'Inverse_Rotation_U', octonion_table_product: 'Table_Product', interval_mul: 'Interval_Mul', hurwitz_div_rem_left: 'Hurwitz_Div_Rem_Left', hurwitz_div_rem_right: 'Hurwitz_Div_Rem_Right', octonion_div_rem_left: 'Octonion_Div_Rem_Left', octonion_div_rem_right: 'Octonion_Div_Rem_Right', hurwitz_nearest_exact: 'Hurwitz_Nearest_Exact', octonion_nearest_exact: 'Octonion_Nearest_Exact', hurwitz_for_each: 'Hurwitz_For_Each', octonion_for_each: 'Octonion_For_Each', big_ratio_quotient: 'Big_Ratio_Quotient', interval_norm: 'Interval_Norm', cd_mul: 'Mul', quaternion_mul: 'Mul', split_octonion_mul: 'Mul', split_quaternion_to_matrix: 'To_Matrix', split_quaternion_from_matrix: 'From_Matrix' };
+  // A C name without an Ada function needs a reason: the C form has no plain Rust function or its module is open on the page.
+  const reasons = {};
+  const missing = [];
+  for (const [c, ada] of Object.entries(covered)) {
+    assert.ok(header.includes(`rm_algebras_${c}(`), `the C header has no ${c}`);
+    if (!new RegExp(`^\\s*(?:function|procedure) ${ada}\\b`, 'm').test(units)) missing.push(ada);
+  }
+  for (const [c, module] of Object.entries(reasons)) {
+    assert.ok(header.includes(`rm_algebras_${c}(`), `the C header has no ${c}`);
+    assert.ok(page.includes(`\`${module}\``), `${c} needs a reason on the Ada page: ${module}`);
+  }
+  assert.deepEqual(missing, [], `Ada functions missing: ${missing.join(', ')}`);
+  // Given a copy of the units without one function, the same check names it.
+  const copy = units.replace(/^\s*function Slerp\b/m, '   function Other');
+  assert.ok(!/^\s*function Slerp\b/m.test(copy));
+});

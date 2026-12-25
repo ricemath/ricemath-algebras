@@ -87,6 +87,22 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `split_cos` | `SplitCos` | input angles rad; output 1 |
 | `split_from_polar` | `SplitFromPolar` | 1 |
 | `split_polar` | `SplitPolar` | 1 |
+| `angle_between` | `AngleBetween` | rad |
+| `from_axis_angle` | `FromAxisAngle` | input angle rad; output 1 |
+| `rotation_to_matrix` | `RotationToMatrix` | 1 |
+| `rotate` | `Rotate` | 1 |
+| `slerp` | `Slerp` | 1 |
+| `compose_u` | `ComposeU` | rad^2 |
+| `inverse_rotation_u` | `InverseRotationU` | rad^2 |
+| `mul_interval` | `IntervalMul` | unit of a times unit of b |
+| `norm_interval` | `IntervalNorm` | square of the unit of a |
+| `OctonionTable::product` | `OctonionTableProduct` | 1 |
+| `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
+| `octonion_nearest_exact` | `OctonionNearestExact` | 1 |
+| `hurwitz_div_rem_right` | `HurwitzDivRemRight` | 1 |
+| `hurwitz_div_rem_left` | `HurwitzDivRemLeft` | 1 |
+| `octonion_div_rem_right` | `OctonionDivRemRight` | 1 |
+| `octonion_div_rem_left` | `OctonionDivRemLeft` | 1 |
 | `split_quaternion_from_matrix` | `SplitQuaternionFromMatrix` | 1 |
 | `split_quaternion_kind` | `SplitQuaternionKind` | 1 |
 | `split_quaternion_to_matrix` | `SplitQuaternionToMatrix` | 1 |
@@ -247,13 +263,13 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 
 `expression`: `check_expression`, `evaluate`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
 
-`interval`: `mul_interval`, `conj_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
+`interval` (`mul_interval` and `norm_interval` are ported as `IntervalMul` and `IntervalNorm`): `conj_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
 
 `uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`rotation`: `rotate`, `rotation_to_matrix`, `rotation_from_matrix`, `from_axis_angle`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `angle_between`, `slerp`, `mean_rotation`, `rotate_u`, `compose_u`, `inverse_rotation_u`. Deferred as a whole module to keep this change within the packet limits.
+`rotation` (`rotate`, `rotation_to_matrix`, `from_axis_angle`, `angle_between`, `slerp`, `compose_u` and `inverse_rotation_u` are ported as `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween`, `Slerp`, `ComposeU` and `InverseRotationU`): `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`, `rotate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`octonion_table`: the OctonionTable type and its product, validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
+`octonion_table`: `OctonionTableProduct(table, i, j)` ports the product of the two named tables (0 doubling, 1 cycling). The OctonionTable type and its validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
 
 BigRatio.ToRatio checks that an arbitrary fraction fits the bounded Ratio type.
 Ratio, BigRatio and Surd expose ExactAdd, ExactSub, ExactMul, ExactDiv and ExactNeg;

@@ -84,6 +84,36 @@ rm_from_axis_angle <- function(axis, angle) {
 rm_rotation_to_matrix <- function(q) {
   matrix(.Call(rm_r_rotation, 1L, .num(q), NULL, NULL), nrow = 3L, byrow = TRUE)
 }
+.euler_orders <- c("xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz")
+.order <- function(order) {
+  i <- match(order, .euler_orders)
+  if (length(order) != 1L || is.na(i)) {
+    stop("ricemathalgebras: invalid_input: order must be one of ", paste(.euler_orders, collapse = ", "))
+  }
+  .num(i - 1L)
+}
+rm_rotation_from_matrix <- function(matrix) {
+  .Call(rm_r_rotation_conv, 0L, .num(t(matrix)), NULL)
+}
+rm_to_axis_angle <- function(q) {
+  r <- .Call(rm_r_rotation_conv, 1L, .num(q), NULL)
+  list(axis = r[1:3], angle = r[4])
+}
+rm_from_rotation_vector <- function(vector) .Call(rm_r_rotation_conv, 2L, .num(vector), NULL)
+rm_to_rotation_vector <- function(q) .Call(rm_r_rotation_conv, 3L, .num(q), NULL)
+rm_from_euler <- function(angles, order = "xyz") {
+  .Call(rm_r_rotation_conv, 4L, .num(angles), .order(order))
+}
+rm_to_euler <- function(q, order = "xyz") {
+  r <- .Call(rm_r_rotation_conv, 5L, .num(q), .order(order))
+  list(angles = r[1:3], gimbal_lock = r[4] != 0)
+}
+rm_mean_rotation <- function(quaternions, weights) {
+  if (is.matrix(quaternions)) {
+    quaternions <- t(quaternions)
+  }
+  .Call(rm_r_rotation_conv, 6L, .num(as.vector(quaternions)), .num(weights))
+}
 rm_angle_between <- function(a, b) .Call(rm_r_rotation, 3L, .num(a), .num(b), NULL)
 rm_slerp <- function(a, b, t) .Call(rm_r_rotation, 4L, .num(a), .num(b), .num(t))
 
