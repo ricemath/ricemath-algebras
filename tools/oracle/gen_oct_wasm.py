@@ -36,8 +36,12 @@ def qmul(a: list[int], b: list[int]) -> list[int]:
     """Hamilton product of two integer quaternions."""
     a0, a1, a2, a3 = a
     b0, b1, b2, b3 = b
-    return [a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3, a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
-            a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1, a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0]
+    return [
+        a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+        a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+        a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+        a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+    ]
 
 
 def hurwitz(rng: Lcg) -> list[int]:
@@ -86,17 +90,17 @@ def main() -> None:
     for _ in range(6):
         a, b = hurwitz(rng), hurwitz(rng)
         add("is_hurwitz", a, [1])
-        add("is_hurwitz", [a[0] + 1] + a[1:], [0])
+        add("is_hurwitz", [a[0] + 1, *a[1:]], [0])
         add("hurwitz_mul", a + b, hmul(a, b))
         add("hurwitz_norm", a, [hnorm(a)])
-        add("is_integral_octonion", [1] + emb(a), [1])
-        add("is_integral_octonion", [2 + _ % 6] + emb(a), None)
-        add("integral_octonion_mul", [1] + emb(a) + emb(b), emb(hmul(a, b)))
-        add("octonion_norm", [1] + emb(a), [hnorm(a)])
+        add("is_integral_octonion", [1, *emb(a)], [1])
+        add("is_integral_octonion", [2 + _ % 6, *emb(a)], None)
+        add("integral_octonion_mul", [1, *emb(a), *emb(b)], emb(hmul(a, b)))
+        add("octonion_norm", [1, *emb(a)], [hnorm(a)])
         x = [2 * rng.signed(3) for _ in range(8)]
         y = [2 * rng.signed(3) for _ in range(8)]
-        add("integral_octonion_mul", [2 + _ % 6] + x + y)
-        add("octonion_norm", [2 + _ % 6] + x, [sum(v * v for v in x) // 4])
+        add("integral_octonion_mul", [2 + _ % 6, *x, *y])
+        add("octonion_norm", [2 + _ % 6, *x], [sum(v * v for v in x) // 4])
     for n in range(1, 7):
         add("hurwitz_count", [n], [24 * sigma_odd(n)])
         add("octonion_count", [n], [240 * sigma3(n)])
@@ -115,24 +119,24 @@ def main() -> None:
         p = [rng.signed(40) / 8 for _ in range(4)]
         q = [rng.signed(40) / 8 for _ in range(8)]
         add("hurwitz_nearest", p)
-        add("octonion_nearest", [1] + q)
-        add("octonion_nearest", [2 + _ % 6] + q)
+        add("octonion_nearest", [1, *q])
+        add("octonion_nearest", [2 + _ % 6, *q])
         num = [rng.signed(30) for _ in range(4)]
         den = [1 + rng.below(6) for _ in range(4)]
         add("hurwitz_nearest_exact", num + den)
         num8 = [rng.signed(30) for _ in range(8)]
         den8 = [1 + rng.below(6) for _ in range(8)]
-        add("octonion_nearest_exact", [1] + num8 + den8)
-        add("octonion_nearest_exact", [2 + _ % 6] + num8 + den8)
+        add("octonion_nearest_exact", [1, *num8, *den8])
+        add("octonion_nearest_exact", [2 + _ % 6, *num8, *den8])
     add("hurwitz_nearest", [1.0, 2.0, float("nan"), 0.0])
     for _ in range(6):
         a, b = hurwitz(rng), hurwitz(rng)
         add("hurwitz_div_rem_right", a + b)
         add("hurwitz_div_rem_left", a + b)
-        add("octonion_div_rem_right", [1] + emb(a) + emb(b))
-        add("octonion_div_rem_left", [1] + emb(a) + emb(b))
+        add("octonion_div_rem_right", [1, *emb(a), *emb(b)])
+        add("octonion_div_rem_left", [1, *emb(a), *emb(b)])
     add("hurwitz_div_rem_right", [2, 0, 0, 0, 0, 0, 0, 0])
-    add("hurwitz_div_rem_right", [2, 0, 0, 0, 0, 0, 0, 0][:4] + [0, 0, 0, 0])
+    add("hurwitz_div_rem_right", [*[2, 0, 0, 0, 0, 0, 0, 0][:4], 0, 0, 0, 0])
     add("octonion_div_rem_right", [1] + [2, 0, 0, 0, 0, 0, 0, 0] + [0] * 8)
     for levels in range(1, 7):
         add("zero_divisor_work_len", [levels], [4**levels])
@@ -148,19 +152,21 @@ def main() -> None:
             v[i] += 1
             v[j] += rng.signed(2) or 1
             for side in (0, 1):
-                add("is_zero_divisor_in", sig + [side] + v)
+                add("is_zero_divisor_in", [*sig, side, *v])
                 add("is_zero_divisor_float_in", sig + [side] + [float(t) for t in v])
-                add("annihilator_in", sig + [side] + v)
+                add("annihilator_in", [*sig, side, *v])
                 add("annihilator_float_in", sig + [side] + [float(t) for t in v])
     one = [0] * 32
     one[0] = 1
-    add("is_zero_divisor_in", [5] + G5 + [0] + one, [0])
+    add("is_zero_divisor_in", [5, *G5, 0, *one], [0])
     zero = [0] * 32
-    add("is_zero_divisor_in", [5] + G5 + [0] + zero, [0])
-    add("is_zero_divisor_in", [5] + G5 + [2] + one)
+    add("is_zero_divisor_in", [5, *G5, 0, *zero], [0])
+    add("is_zero_divisor_in", [5, *G5, 2, *one])
     add("is_zero_divisor_in", [5] + G5 + [0] + [0] * 31)
-    for line in (ROOT / "tests/fixtures/annihilator_angles.tsv").read_text(encoding="utf-8").splitlines():
-        if line.startswith("#") or line.startswith("case"):
+    for line in (
+        (ROOT / "tests/fixtures/annihilator_angles.tsv").read_text(encoding="utf-8").splitlines()
+    ):
+        if line.startswith(("#", "case")):
             continue
         n, v, u, want = line.split("\t")
         if int(n) >= 25:
@@ -168,7 +174,10 @@ def main() -> None:
         add("annihilator_angles", v.split(";") + u.split(";"), want.split(";"), "~")
     for i in range(7):
         j = (i + 1 + rng.below(6)) % 7
-        add("zero_divisor_from_octonions", [int(k == i) for k in range(7)] + [int(k == j) for k in range(7)])
+        add(
+            "zero_divisor_from_octonions",
+            [int(k == i) for k in range(7)] + [int(k == j) for k in range(7)],
+        )
     add("zero_divisor_from_octonions", [rng.signed(4) for _ in range(14)])
     e = [[int(i == j) for j in range(8)] for i in range(8)]
     ident = [v for r in e for v in r]
@@ -193,7 +202,7 @@ def main() -> None:
         triple = [v for k in t for v in e[k]]
         add("automorphism_from_triple", triple)
         add("automorphism_from_triple_i64", triple)
-        add("automorphism_from_triple_float", triple + [1e-9])
+        add("automorphism_from_triple_float", [*triple, 1e-09])
     for k in range(8):
         add("triality_matrices", e[k])
         add("triality_matrices_i64", e[k])
@@ -203,7 +212,7 @@ def main() -> None:
     add("derivation_defect", ident)
     add("automorphism_defect", ident, ["~0"])
     add("automorphism_defect", rnd)
-    add("exp_derivation", zero8, ["~"] + ident + ["0"])
+    add("exp_derivation", zero8, ["~", *ident, "0"])
     add("exp_derivation", [0.0625 * v for v in rnd])
     add("derivation_defect", [1.0] * 63)
     out = []
@@ -217,11 +226,14 @@ def main() -> None:
         else:
             text = mark + fmt(want)
         out.append(f"{name}\t{counts[name]}\t{fmt(slots)}\t{text}\n")
-    header = (f"# generator: tools/oracle/gen_oct_wasm.py version 1; Python {platform.python_version()}; "
-              f"date {args.date}\n# Route P: exact integer oracle where one exists; - means native bits only; "
-              "~ means float oracle within 64 eps.\n")
+    header = (
+        f"# generator: tools/oracle/gen_oct_wasm.py version 1; Python {platform.python_version()}; "
+        f"date {args.date}\n# Route P: exact integer oracle where one exists; - means native bits only; "
+        "~ means float oracle within 64 eps.\n"
+    )
     (ROOT / "tests/fixtures/oct_wasm.tsv").write_text(
-        header + "function\tcase\targs\twant\n" + "".join(out), encoding="utf-8")
+        header + "function\tcase\targs\twant\n" + "".join(out), encoding="utf-8"
+    )
     print(len(out), "rows")
 
 
