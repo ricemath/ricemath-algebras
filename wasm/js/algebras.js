@@ -42,6 +42,9 @@ export class AlgebrasError extends Error {
  *   rm_algebras_wasm_result_ptr: () => number,
  *   rm_algebras_wasm_function_count: () => number,
  *   rm_algebras_wasm_function_name: (index: number) => number,
+ *   rm_algebras_wasm_octonion_call: (index: number) => number,
+ *   rm_algebras_wasm_octonion_count: () => number,
+ *   rm_algebras_wasm_octonion_name: (index: number) => number,
  *   rm_algebras_wasm_version: () => number
  * }} ModuleExports
  */
@@ -110,6 +113,59 @@ const TABLE = [
   ['splitQuaternionKind', 'split_quaternion_kind', 'q:R', 's'],
 ];
 
+// The group of integral elements, zero divisors and octonion symmetries. Integers are exact up to
+// 2^53; result kinds: b flag, s number, e list, q quotient and remainder, l4 l8 l2p lists of
+// elements, a annihilator basis, c two-term counts, x exponential of a derivation.
+const OCTONION_TABLE = [
+  ['isHurwitz', 'is_hurwitz', 'x:R', 'b'],
+  ['isIntegralOctonion', 'is_integral_octonion', 'order:N,x:R', 'b'],
+  ['hurwitzMul', 'hurwitz_mul', 'a:R,b:R', 'e'],
+  ['hurwitzNorm', 'hurwitz_norm', 'a:R', 's'],
+  ['integralOctonionMul', 'integral_octonion_mul', 'order:N,a:R,b:R', 'e'],
+  ['octonionNorm', 'octonion_norm', 'order:N,a:R', 's'],
+  ['hurwitzCount', 'hurwitz_count', 'n:N', 's'],
+  ['octonionCount', 'octonion_count', 'n:N', 's'],
+  ['hurwitzForEach', 'hurwitz_for_each', 'n:N', 'l4'],
+  ['octonionForEach', 'octonion_for_each', 'order:N,n:N', 'l8'],
+  ['hurwitzUnit', 'hurwitz_unit', 'index:N', 'e'],
+  ['octonionUnit', 'octonion_unit', 'order:N,index:N', 'e'],
+  ['hurwitzNearest', 'hurwitz_nearest', 'p:R', 'e'],
+  ['hurwitzNearestExact', 'hurwitz_nearest_exact', 'num:R,den:R', 'e'],
+  ['octonionNearest', 'octonion_nearest', 'order:N,p:R', 'e'],
+  ['octonionNearestExact', 'octonion_nearest_exact', 'order:N,num:R,den:R', 'e'],
+  ['hurwitzDivRemRight', 'hurwitz_div_rem_right', 'a:R,b:R', 'q'],
+  ['hurwitzDivRemLeft', 'hurwitz_div_rem_left', 'a:R,b:R', 'q'],
+  ['octonionDivRemRight', 'octonion_div_rem_right', 'order:N,a:R,b:R', 'q'],
+  ['octonionDivRemLeft', 'octonion_div_rem_left', 'order:N,a:R,b:R', 'q'],
+  ['zeroDivisorWorkLen', 'zero_divisor_work_len', 'levels:N', 's'],
+  ['isZeroDivisorIn', 'is_zero_divisor_in', 'sig:S,side:N,v:R', 'b'],
+  ['isZeroDivisorFloatIn', 'is_zero_divisor_float_in', 'sig:S,side:N,v:R', 's'],
+  ['annihilatorIn', 'annihilator_in', 'sig:S,side:N,v:R', 'a'],
+  ['annihilatorFloatIn', 'annihilator_float_in', 'sig:S,side:N,v:R', 'a'],
+  ['twoTermZeroDivisorCount', 'two_term_zero_divisor_count', 'levels:N', 'c'],
+  ['twoTermZeroDivisorPlanes', 'two_term_zero_divisor_planes', 'levels:N', 'l2p'],
+  ['annihilatorAngles', 'annihilator_angles', 'v:R,u:R', 'e'],
+  ['zeroDivisorFromOctonions', 'zero_divisor_from_octonions', 'a:R,b:R', 'e'],
+  ['derivationMatrix', 'derivation_matrix', 'a:R,b:R', 'e'],
+  ['isDerivation', 'is_derivation', 'm:R', 'b'],
+  ['isAutomorphism', 'is_automorphism', 'm:R', 'b'],
+  ['derivationBasis', 'derivation_basis', '', 'e'],
+  ['automorphismFromTriple', 'automorphism_from_triple', 'u:R', 'e'],
+  ['trialityMatrices', 'triality_matrices', 'u:R', 'e'],
+  ['trialityIdentityHolds', 'triality_identity_holds', 'u:R,x:R,y:R', 'b'],
+  ['derivationMatrixI64', 'derivation_matrix_i64', 'a:R,b:R', 'e'],
+  ['isDerivationI64', 'is_derivation_i64', 'm:R', 'b'],
+  ['isAutomorphismI64', 'is_automorphism_i64', 'm:R', 'b'],
+  ['derivationBasisI64', 'derivation_basis_i64', '', 'e'],
+  ['automorphismFromTripleI64', 'automorphism_from_triple_i64', 'u:R', 'e'],
+  ['trialityMatricesI64', 'triality_matrices_i64', 'u:R', 'e'],
+  ['trialityIdentityHoldsI64', 'triality_identity_holds_i64', 'u:R,x:R,y:R', 'b'],
+  ['derivationDefect', 'derivation_defect', 'm:R', 's'],
+  ['automorphismDefect', 'automorphism_defect', 'm:R', 's'],
+  ['automorphismFromTripleFloat', 'automorphism_from_triple_float', 'u:R,tol:N', 'e'],
+  ['expDerivation', 'exp_derivation', 'd:R', 'x'],
+];
+
 /** @param {Uint8Array} bytes */
 const text = (bytes) => {
   const end = bytes.indexOf(0);
@@ -150,7 +206,20 @@ const flat = (name, kind, value) => {
  * @param {number} pairCount
  */
 const decode = (kind, out, pairCount) => {
+  const chunks = (list, size) => Object.freeze(
+    Array.from({ length: Math.floor(list.length / size) }, (_, i) => Object.freeze(list.slice(i * size, (i + 1) * size))),
+  );
   switch (kind) {
+    case 'q': {
+      const half = out.length / 2;
+      return Object.freeze({ quotient: Object.freeze(out.slice(0, half)), remainder: Object.freeze(out.slice(half)) });
+    }
+    case 'l4': return chunks(out, 4);
+    case 'l8': return chunks(out, 8);
+    case 'l2p': return chunks(out.slice(1, 1 + 2 * out[0]), 2);
+    case 'a': return chunks(out.slice(1, 1 + out[0] * pairCount), pairCount);
+    case 'c': return Object.freeze({ elements: out[0], planes: out[1] });
+    case 'x': return Object.freeze({ matrix: Object.freeze(out.slice(0, 64)), defect: out[64] });
     case 'd': return Object.freeze({ value: out[0], derivative: out[1] });
     case 'p': return Object.freeze({ sign: out[0], index: out[1] });
     case 's': return out[0];
@@ -170,13 +239,20 @@ const decode = (kind, out, pairCount) => {
 class Precision {
   #ex;
   #names;
+  #caller;
 
-  /** @param {ModuleExports} ex @param {string[]} names */
-  constructor(ex, names) {
+  /**
+   * @param {ModuleExports} ex
+   * @param {string[]} names
+   * @param {string[][]} [table]
+   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call'} [caller]
+   */
+  constructor(ex, names, table = TABLE, caller = 'rm_algebras_wasm_call') {
     this.#ex = ex;
     this.#names = names;
-    for (const [member, name, args, result] of TABLE) {
-      const spec = args.split(',').map((a) => a.split(':'));
+    this.#caller = caller;
+    for (const [member, name, args, result] of table) {
+      const spec = args.split(',').filter((a) => a !== '').map((a) => a.split(':'));
       const full = PREFIX + name;
       Object.defineProperty(this, member, {
         enumerable: true,
@@ -185,7 +261,8 @@ class Precision {
           /** @type {number[]} */
           const slots = [];
           spec.forEach(([n, kind], index) => slots.push(...flat(n, kind, values[index])));
-          const capacity = name === 'two_term_zero_divisors' ? /** @type {number} */ (values[1]) : 0;
+          let capacity = name === 'two_term_zero_divisors' ? /** @type {number} */ (values[1]) : 0;
+          if (result === 'a') capacity = 2 ** /** @type {number[]} */ (values[0]).length;
           return decode(result, this.#slots(full, slots), capacity);
         },
       });
@@ -218,7 +295,7 @@ class Precision {
     const address = ex.rm_algebras_wasm_args(slots.length);
     if (address === 0 && slots.length > 0) this.#fail(STATUS.BAD_CALL);
     new Float64Array(ex.memory.buffer, address, slots.length).set(slots);
-    const status = ex.rm_algebras_wasm_call(number);
+    const status = ex[this.#caller](number);
     if (status !== 0) this.#fail(status);
     const count = ex.rm_algebras_wasm_result_len();
     return Array.from(new Float64Array(ex.memory.buffer, ex.rm_algebras_wasm_result_ptr(), count));
@@ -260,7 +337,7 @@ async function packagedBytes(url) {
 /**
  * Loads the module. With no argument, loads algebras.wasm packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[]}>}
  */
 export async function load(source) {
   const bytes = source ?? await packagedBytes(new URL(PACKAGED_WASM, import.meta.url));
@@ -276,6 +353,11 @@ export async function load(source) {
   for (let n = 0; n < ex.rm_algebras_wasm_function_count(); n += 1) {
     functionNames.push(cString(ex, ex.rm_algebras_wasm_function_name(n)));
   }
+  const octonionNames = [];
+  for (let n = 0; n < ex.rm_algebras_wasm_octonion_count(); n += 1) {
+    octonionNames.push(cString(ex, ex.rm_algebras_wasm_octonion_name(n)));
+  }
   const version = cString(ex, ex.rm_algebras_wasm_version());
-  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames) };
+  const octonion = new Precision(ex, octonionNames, OCTONION_TABLE, 'rm_algebras_wasm_octonion_call');
+  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames };
 }

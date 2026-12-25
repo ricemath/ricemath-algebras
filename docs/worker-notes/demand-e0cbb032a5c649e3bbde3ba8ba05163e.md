@@ -4,3 +4,4 @@ t2: decided: python ctypes _octonion.py first (table-driven), then wasm numbered
 t3: wrote python/_octonion.py, committed; building capi release
 t4: python layer + tests + pyi pass (8 tests, ruff clean). Next: wasm calls 55+, JS table, docs
 t5: wrote wasm/src/octonion.rs (47 calls); next wire into lib.rs + JS
+t6: wasm octonion wire + JS + wasm/tests/octonion.mjs pass; next d.ts, gate wiring, docs, changelog
