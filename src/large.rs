@@ -184,7 +184,10 @@ fn bsign(gam: &[i8], i: usize, j: usize) -> i8 {
 fn check_gammas(gammas: &[i8]) -> Result<usize, Error> {
     let n = gammas.len();
     if n == 0 || n > MAX_LARGE_LEVELS {
-        return Err(invalid("gammas", "must hold 1 to 12 values (N from 2 to 4096)"));
+        return Err(invalid(
+            "gammas",
+            "must hold 1 to 12 values (N from 2 to 4096)",
+        ));
     }
     if gammas.iter().any(|&g| g != 1 && g != -1) {
         return Err(invalid("gammas", "each gamma must be -1 or +1"));
@@ -408,7 +411,10 @@ pub(crate) fn run<S: LargeScalar>(
     check_elem("b", b, n)?;
     check_out(out, n)?;
     if work.len() < large_work_len(n) {
-        return Err(invalid("work", "must hold at least large_work_len(N) values"));
+        return Err(invalid(
+            "work",
+            "must hold at least large_work_len(N) values",
+        ));
     }
     let mut cx = 0_u64;
     if method == Method::Auto && n <= DIRECT_MAX {
