@@ -57,7 +57,6 @@ fn code(s: Step) -> Result<f64, Fault> {
         Step::Neg => -4.0,
         Step::Conj => -5.0,
         Step::Inv => -6.0,
-        _ => return Err(bad("step code")),
     })
 }
 
@@ -93,7 +92,7 @@ fn bracketing(function: u32, n: usize) -> Result<Vec<f64>, Fault> {
     word.iter().take(used).map(|&s| code(s)).collect()
 }
 
-pub fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+pub(crate) fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     match function {
         0 => {
             let count = input.number()?;
