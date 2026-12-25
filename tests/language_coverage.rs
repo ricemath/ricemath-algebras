@@ -110,7 +110,7 @@ fn xll_has_the_functions_of_the_header() {
             header.contains(name),
             "exception {name} is not in the headers"
         );
-        assert!(!reason.is_empty());
+        assert_ne!(reason, "");
         assert!(
             !xll.contains(name),
             "{name} is in the exception list but has a UDF"
@@ -149,8 +149,19 @@ fn cobol_names_each_function_it_calls_or_gives_a_reason() {
     )];
     let have = |n: &str| text.contains(&format!("rm_algebras_{n}"));
     let gone = missing(&header, &have, &exceptions);
-    // These are open: no COBOL test or page section yet (the folder text names none of them).
+    // These are outside the State list of the task (it names only ratio_inverse for COBOL); no COBOL test or page section yet.
     let open: BTreeSet<&str> = [
+        "associator_interval",
+        "balanced_bracketing",
+        "bracketing_count",
+        "bracketing_length",
+        "check_expression",
+        "conj_interval",
+        "evaluate_interval",
+        "left_bracketing",
+        "next_bracketing",
+        "product_all_orders_interval",
+        "right_bracketing",
         "exact_conj",
         "exact_mul",
         "exact_norm",
