@@ -99,6 +99,38 @@ End Module
 
 Both programs print the product `-5` and `10`.
 
+## More examples
+
+An integral quaternion or octonion holds doubled coordinates: the value 1/2 is the number 1.
+The first example divides two integral octonions of the order 1 with remainder.
+The second example tests an element of dimension 32 for a zero divisor and counts the two-term zero divisors of that dimension.
+
+```csharp
+using RiceMath.Algebras;
+
+long[] a = [10, 4, 2, 6, 0, 0, 0, 0];
+long[] b = [4, 2, 0, 0, 0, 0, 0, 0];
+var d = Algebras.OctonionDivRemRight(1, a, b);
+Console.WriteLine($"quotient [{string.Join(", ", d.Quotient)}]");
+Console.WriteLine($"remainder [{string.Join(", ", d.Remainder)}]");
+sbyte[] sig = [-1, -1, -1, -1, -1];
+var v = new long[32];
+v[1] = 1;
+v[10] = 1;
+Console.WriteLine($"zero divisor {Algebras.IsZeroDivisorIn(sig, "left", v)}");
+Console.WriteLine($"annihilator rows {Algebras.AnnihilatorIn(sig, "left", v).Length}");
+var count = Algebras.TwoTermZeroDivisorCount(5);
+Console.WriteLine($"two-term zero divisors [{count.Elements}, {count.Planes}]");
+```
+
+```text
+quotient [5, -1, -1, 3, 0, 0, 0, 0]
+remainder [-1, 1, 1, -1, 0, 0, 0, 0]
+zero divisor True
+annihilator rows 8
+two-term zero divisors [588, 294]
+```
+
 ## Errors
 
 A call that the library rejects throws `AlgebrasException`. The property `Kind` is an `ErrorKind`:

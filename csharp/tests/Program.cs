@@ -184,6 +184,9 @@ threads.ForEach(t => t.Join());
 {
     long[] da = [10, 4, 2, 6, 0, 0, 0, 0];
     long[] db = [4, 2, 0, 0, 0, 0, 0, 0];
+    var ex = Algebras.OctonionDivRemRight(1, da, db);
+    Check(ex.Quotient.SequenceEqual(new long[] { 5, -1, -1, 3, 0, 0, 0, 0 }), "the README example: quotient");
+    Check(ex.Remainder.SequenceEqual(new long[] { -1, 1, 1, -1, 0, 0, 0, 0 }), "the README example: remainder");
     foreach (var right in new[] { true, false })
     {
         var d = right ? Algebras.OctonionDivRemRight(1, da, db) : Algebras.OctonionDivRemLeft(1, da, db);
@@ -235,6 +238,7 @@ threads.ForEach(t => t.Join());
     v[10] = 1;
     Check(Algebras.IsZeroDivisorIn(sig5, "left", v), "zero divisor of dimension 32");
     var ann = Algebras.AnnihilatorIn(sig5, "left", v);
+    Check(ann.Length == 8, "the README example: 8 annihilator rows");
     Check(ann.Length > 0 && ann[0].Length == 32, "annihilator rows");
     var vf = new double[32];
     vf[1] = 1;
