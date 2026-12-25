@@ -122,3 +122,58 @@ func TestRotationInvalidInputs(t *testing.T) {
 		t.Errorf("large input: %v", e)
 	}
 }
+
+func TestComposeUAndInverseRotationU(t *testing.T) {
+	// Given a quarter turn about z and a covariance, when composed with the identity and inverted,
+	// then the quaternion and covariance follow Ca + Ra Cb Ra^T and R^T C R.
+	h := T64(math.Sqrt2 / 2)
+	q, id := [4]float64{h, 0, 0, h}, [4]float64{1, 0, 0, 0}
+	c := [9]float64{2, 0, 0, 0, 1, 0, 0, 0, 0.5}
+	var zero [9]float64
+	got, cov, e := ComposeU(q, zero, id, c)
+	if e != nil || !closeTo(got[:], q[:], 1e-12) || !closeTo(cov[:], []float64{1, 0, 0, 0, 2, 0, 0, 0, 0.5}, 1e-12) {
+		t.Errorf("ComposeU: %v %v %v", got, cov, e)
+	}
+	inv, icov, e := InverseRotationU(q, c)
+	if e != nil || !closeTo(inv[:], []float64{h, 0, 0, -h}, 1e-12) || !closeTo(icov[:], []float64{1, 0, 0, 0, 2, 0, 0, 0, 0.5}, 1e-12) {
+		t.Errorf("InverseRotationU: %v %v %v", inv, icov, e)
+	}
+	g32, _, e := ComposeU([4]float32{1, 0, 0, 0}, [9]float32{}, [4]float32{0, 1, 0, 0}, [9]float32{})
+	if e != nil || g32 != [4]float32{0, 1, 0, 0} {
+		t.Errorf("ComposeU f32: %v %v", g32, e)
+	}
+}
+
+func TestComposeUAndInverseRotationUInvalid(t *testing.T) {
+	// Given invalid input, when called, then the error is InvalidInputError.
+	id := [4]float64{1, 0, 0, 0}
+	var zero [9]float64
+	asym := [9]float64{1, 5, 0, 0, 1, 0, 0, 0, 1}
+	neg := [9]float64{-1, 0, 0, 0, 1, 0, 0, 0, 1}
+	for name, e := range map[string]error{
+		"zero a":  second(ComposeU([4]float64{}, zero, id, zero)),
+		"asym ca": second(ComposeU(id, asym, id, zero)),
+		"neg cb":  second(ComposeU(id, zero, id, neg)),
+		"nan b":   second(ComposeU(id, zero, [4]float64{math.NaN(), 0, 0, 0}, zero)),
+		"zero q":  second(InverseRotationU([4]float64{}, zero)),
+		"asym cq": second(InverseRotationU(id, asym)),
+	} {
+		if !errors.Is(e, ErrInvalidInput) {
+			t.Errorf("%s: %v", name, e)
+		}
+	}
+}
+
+func second[A, B any](_ A, _ B, e error) error { return e }
+
+func closeTo(a, b []float64, tol float64) bool {
+	for i := range a {
+		if math.Abs(a[i]-b[i]) > tol {
+			return false
+		}
+	}
+	return len(a) == len(b)
+}
+
+// T64 keeps the float64 type of a constant expression.
+func T64(x float64) float64 { return x }

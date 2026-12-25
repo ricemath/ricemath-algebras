@@ -236,14 +236,14 @@ func Slerp[T float32 | float64](a, b [4]T, t T) ([4]T, error) {
 }
 
 func rotEpsilon[T float32 | float64]() T {
-	if unsafeSize[T]() == 4 {
+	if precisionBytes[T]() == 4 {
 		return T(1.1920929e-07)
 	}
 	return T(2.220446049250313e-16)
 }
 
-// unsafeSize gives the byte size of T without the unsafe package: float32 loses the low bits of 1+2^-30.
-func unsafeSize[T float32 | float64]() int {
+// precisionBytes gives 4 for float32 and 8 for float64: float32 loses 1e-10 added to 1.
+func precisionBytes[T float32 | float64]() int {
 	one, tiny := T(1), T(1e-10)
 	if one+tiny == one {
 		return 4
