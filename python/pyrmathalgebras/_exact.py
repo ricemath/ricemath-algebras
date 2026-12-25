@@ -8,7 +8,7 @@ other functions.
 
 import ctypes as ct
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 
 from ._errors import InvalidInputError, check
@@ -46,11 +46,6 @@ _PROTOTYPES = {
     "octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
     "split_octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
 }
-for _name, _args in _PROTOTYPES.items():
-    _fn = getattr(LIB, "rm_algebras_" + _name)
-    _fn.argtypes = _args
-    _fn.restype = ct.c_int32
-
 
 class _Ratios:
     """A 16-byte aligned buffer of `count` fractions (two signed 128-bit words each)."""
@@ -261,29 +256,26 @@ def octonion_nearest_exact(order: int, p: Sequence[Fraction | int]) -> list[int]
     return _nearest_exact("octonion_nearest_exact", (order,), p)
 
 
-def hurwitz_div_rem_right(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
-    """Division with remainder, a = q*b + r (Hurwitz, doubled coordinates); b zero is an error."""
-    return _div_rem("hurwitz_div_rem_right", (), a, b)
+def _div_rem_function(name: str) -> Callable[..., tuple[list[int], list[int]]]:
+    """Build the public div_rem function: right means a = q*b + r, left means a = b*q + r."""
+    if name.startswith("hurwitz"):
+
+        def hurwitz(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+            return _div_rem(name, (), a, b)
+
+        hurwitz.__name__ = name
+        return hurwitz
+
+    def octonion(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+        return _div_rem(name, (order,), a, b)
+
+    octonion.__name__ = name
+    return octonion
 
 
-def hurwitz_div_rem_left(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
-    """Division with remainder, a = b*q + r (Hurwitz, doubled coordinates); b zero is an error."""
-    return _div_rem("hurwitz_div_rem_left", (), a, b)
-
-
-def octonion_div_rem_right(
-    order: int, a: Sequence[int], b: Sequence[int]
-) -> tuple[list[int], list[int]]:
-    """Right division with remainder of integral octonions of the given order."""
-    return _div_rem("octonion_div_rem_right", (order,), a, b)
-
-
-def octonion_div_rem_left(
-    order: int, a: Sequence[int], b: Sequence[int]
-) -> tuple[list[int], list[int]]:
-    """Left division with remainder of integral octonions of the given order."""
-    return _div_rem("octonion_div_rem_left", (order,), a, b)
-
+for _kind in ("hurwitz", "octonion"):
+    for _side in ("right", "left"):
+        globals()[f"{_kind}_div_rem_{_side}"] = _div_rem_function(f"{_kind}_div_rem_{_side}")
 
 _PROTOTYPES |= {
     "hurwitz_nearest_exact": [_PTR(ct.c_int64)] * 3 + [_DETAIL],
@@ -293,9 +285,9 @@ _PROTOTYPES |= {
     "octonion_div_rem_right": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
     "octonion_div_rem_left": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
 }
-for _name in list(_PROTOTYPES)[-6:]:
+for _name, _args in _PROTOTYPES.items():
     _fn = getattr(LIB, "rm_algebras_" + _name)
-    _fn.argtypes = _PROTOTYPES[_name]
+    _fn.argtypes = _args
     _fn.restype = ct.c_int32
 
 NAMES = tuple(_PROTOTYPES)
