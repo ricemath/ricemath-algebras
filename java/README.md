@@ -1007,6 +1007,30 @@ The C library has only the `double` form of each function and has no callback, s
 
 An integral element is a `long[]` with DOUBLED coordinates (the value 1/2 is the number 1): 4 numbers for a Hurwitz quaternion, 8 for an integral octonion. `order` is the order of the integral octonions. A matrix of 8 by 8 is 64 numbers, row by row (`long[]` for the `I64` methods, `double[]` for the others). `Side` is `LEFT` or `RIGHT`. Angles are in radians; other values have no unit. A record `DivRem` holds a quotient and a remainder; `ExpDerivation` holds a matrix and its defect.
 
+#### Example: division with remainder of integral octonions
+
+An integral element is a `long[]` of doubled coordinates (the value 1/2 is the number 1).
+
+```java
+long[] a = {6, 2, 0, 0, 0, 0, 0, 0};
+long[] b = {4, 2, 0, 0, 0, 0, 0, 0};
+DivRem d = Algebras.octonionDivRemRight(1, a, b);   // a = q b + r, the norm of r is below the norm of b
+long[] q = d.quotient();
+long[] r = d.remainder();
+```
+
+#### Example: the zero divisors of dimension 32
+
+```java
+byte[] sig = {-1, -1, -1, -1, -1};
+long[] v = new long[32];
+v[1] = 1;
+v[10] = 1;                                              // e1 + e10
+boolean zd = Algebras.isZeroDivisorIn(sig, Side.LEFT, v);   // true
+long[][] annihilator = Algebras.annihilatorIn(sig, Side.LEFT, v);   // one basis vector in each row
+long[] counts = Algebras.twoTermZeroDivisorCount(5);        // {588, 294}: elements and planes
+```
+
 ### annihilatorAngles
 
 **In plain words:** Gives the four angles between the annihilators of two zero divisors of dimension 16.
@@ -1645,30 +1669,6 @@ An integral element is a `long[]` with DOUBLED coordinates (the value 1/2 is the
 **Result:** The length of the work array.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### Example: division with remainder of integral octonions
-
-An integral element is a `long[]` of doubled coordinates (the value 1/2 is the number 1).
-
-```java
-long[] a = {6, 2, 0, 0, 0, 0, 0, 0};
-long[] b = {4, 2, 0, 0, 0, 0, 0, 0};
-DivRem d = Algebras.octonionDivRemRight(1, a, b);   // a = q b + r, the norm of r is below the norm of b
-long[] q = d.quotient();
-long[] r = d.remainder();
-```
-
-### Example: the zero divisors of dimension 32
-
-```java
-byte[] sig = {-1, -1, -1, -1, -1};
-long[] v = new long[32];
-v[1] = 1;
-v[10] = 1;                                              // e1 + e10
-boolean zd = Algebras.isZeroDivisorIn(sig, Side.LEFT, v);   // true
-long[][] annihilator = Algebras.annihilatorIn(sig, Side.LEFT, v);   // one basis vector in each row
-long[] counts = Algebras.twoTermZeroDivisorCount(5);        // {588, 294}: elements and planes
-```
 
 ## Release notes
 
