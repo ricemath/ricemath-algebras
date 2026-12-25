@@ -29,14 +29,17 @@ package body Rotation_Tests is
    function Nums (Field : String) return Fixture.Field_Vectors.Vector
    is (Fixture.Split (Field, ';'));
 
+   package RL is new Ricemath_Algebras.Rotation (Long_Float);
+   package RS is new Ricemath_Algebras.Rotation (Float);
+
    generic
       type Real is digits <>;
+      with package R is new Ricemath_Algebras.Rotation (Real);
       File : String;
    procedure Replay_File (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Replay_File (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package R is new Ricemath_Algebras.Rotation (Real);
       Table : constant Fixture.Table := Fixture.Read (Dir & File);
       C_Fn  : constant Natural := Fixture.Col (Table, "function");
       C_Arg : constant Natural := Fixture.Col (Table, "args");
@@ -45,6 +48,11 @@ package body Rotation_Tests is
       C_Sc  : constant Natural := Fixture.Col (Table, "scale");
       C_K   : constant Natural := Fixture.Col (Table, "k");
       Seen  : Natural := 0;
+
+      function Vec (Text : String) return R.Vec3;
+      function Quad (Text : String) return R.Quad;
+      procedure Check
+        (Name : String; Got : R.Quad; Row : Fixture.Field_Vectors.Vector);
 
       function Vec (Text : String) return R.Vec3 is
          V : constant Fixture.Field_Vectors.Vector := Nums (Text);
@@ -146,18 +154,19 @@ package body Rotation_Tests is
       Assert (Seen = 31, File & ": replayed rows" & Natural'Image (Seen));
    end Replay_File;
 
-   procedure Replay_Long is new Replay_File (Long_Float, "rotation.tsv");
-   procedure Replay_Short is new Replay_File (Float, "rotation_f32.tsv");
+   procedure Replay_Long is new Replay_File (Long_Float, RL, "rotation.tsv");
+   procedure Replay_Short is new Replay_File (Float, RS, "rotation_f32.tsv");
 
    generic
       type Real is digits <>;
+      with package R is new Ricemath_Algebras.Rotation (Real);
    procedure Round_Trips (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Round_Trips (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package R is new Ricemath_Algebras.Rotation (Real);
       Tol : constant Real := 2048.0 * Real'Epsilon;
       Q   : constant R.Quad := [0.5, -0.5, 0.5, 0.5];
+      function Close (A, B : R.Quad) return Boolean;
       function Close (A, B : R.Quad) return Boolean is
          Plus, Minus : Real := 0.0;
       begin
@@ -199,13 +208,13 @@ package body Rotation_Tests is
       end loop;
    end Round_Trips;
 
-   procedure Round_Trips_Long is new Round_Trips (Long_Float);
-   procedure Round_Trips_Short is new Round_Trips (Float);
+   procedure Round_Trips_Long is new Round_Trips (Long_Float, RL);
+   procedure Round_Trips_Short is new Round_Trips (Float, RS);
 
    procedure Check_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      package R renames RL;
       pragma Unreferenced (T);
-      package R is new Ricemath_Algebras.Rotation (Long_Float);
       Zero : constant R.Quad := [others => 0.0];
       Skew : constant R.Mat9 := [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
       Inf  : constant Long_Float := Fixture.Parse_Float ("inf");
