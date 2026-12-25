@@ -54,7 +54,7 @@ public static unsafe partial class Algebras
         {
             "left" => 0,
             "right" => 1,
-            _ => throw new AlgebrasException(ErrorKind.InvalidInput, 1, "side", "side must be "left" or "right""),
+            _ => throw new AlgebrasException(ErrorKind.InvalidInput, 1, "side", "side must be \"left\" or \"right\""),
         };
     }
 
