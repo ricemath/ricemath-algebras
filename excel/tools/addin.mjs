@@ -44,11 +44,11 @@ function metadata() {
             .split(",")
             .filter((arg) => arg.trim() !== "")
             .map((arg) => {
-            const [param, value] = arg.trim().split(/:\s*/);
-            const text = new RegExp(`@param ${param}([^\\n]*)`).exec(doc)?.[1]?.trim();
-            if (!text) fail(`${id}: missing @param ${param} text`);
-            return { name: param, description: text, ...type(value) };
-          })
+              const [param, value] = arg.trim().split(/:\s*/);
+              const text = new RegExp(`@param ${param}([^\\n]*)`).exec(doc)?.[1]?.trim();
+              if (!text) fail(`${id}: missing @param ${param} text`);
+              return { name: param, description: text, ...type(value) };
+            })
         : [];
       if (functions.some((fn) => fn.id === id)) fail(`${name}: duplicate id ${id}`);
       functions.push({ id, name: id, description, parameters, result: type(result) });
