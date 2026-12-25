@@ -15,6 +15,7 @@ import math
 import operator
 import re
 import struct
+import types
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
@@ -22,6 +23,7 @@ from types import ModuleType
 
 import pytest
 from pyrmathalgebras import _oct as ctypes_form
+from pyrmathalgebras._errors import AlgebrasError
 from test_pyo3_errors import build
 
 FIXTURE = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "oct_wasm.tsv"
@@ -104,6 +106,15 @@ def flatten(value: object) -> list:
     return [int(value) if isinstance(value, bool) else value]
 
 
+FAILURES = (AlgebrasError, ValueError, ArithmeticError)
+
+
+def runpy_run(code: str) -> None:
+    """Run one page example as a module body, as a user would."""
+    namespace = compile(code, "<page>", "exec")
+    types.FunctionType(namespace, {})()
+
+
 def bits(values: list) -> list:
     """Return values comparable bit for bit (floats by their 64 bits)."""
     return [struct.pack("<d", v) if isinstance(v, float) else v for v in values]
@@ -113,7 +124,7 @@ def outcome(function: Callable, arguments: tuple) -> tuple:
     """Return `("ok", bits)` or `("error", class name, status, name)` of one call."""
     try:
         return ("ok", bits(flatten(function(*arguments))))
-    except Exception as error:
+    except FAILURES as error:
         return ("error", type(error).__name__, getattr(error, "status", None), error.args)
 
 
@@ -242,5 +253,5 @@ def test_the_python_page_documents_every_new_function_with_two_examples() -> Non
     for code, expected in blocks:
         shown = io.StringIO()
         with contextlib.redirect_stdout(shown):
-            exec(code, {})
+            runpy_run(code)
         assert shown.getvalue() == expected
