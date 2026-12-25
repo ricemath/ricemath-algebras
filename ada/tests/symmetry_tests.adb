@@ -148,7 +148,8 @@ package body Symmetry_Tests is
                declare
                   M : SI.Matrix8;
                begin
-                  SI.Derivation_Matrix (Vec (Parts (1)), Vec (Parts (2)), M, E);
+                  SI.Derivation_Matrix
+                    (Vec (Parts (1)), Vec (Parts (2)), M, E);
                   Put (Text (M));
                end;
             elsif Fn = "is_derivation" then
@@ -288,13 +289,6 @@ package body Symmetry_Tests is
       Assert (E.Kind = No_Value, "overflow is an error");
    end Test_Overflow;
 
-   function Angles_Text (Row : Fixture.Field_Vectors.Vector) return String;
-   function Angles_Text (Row : Fixture.Field_Vectors.Vector) return String is
-      pragma Unreferenced (Row);
-   begin
-      return "";
-   end Angles_Text;
-
    procedure Test_Angles (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Angles (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -310,7 +304,8 @@ package body Symmetry_Tests is
          declare
             W : constant ZD.Float_Array := Floats (Row (4));
          begin
-            ZD.Annihilator_Angles (Floats (Row (2)), Floats (Row (3)), Out_A, E);
+            ZD.Annihilator_Angles
+              (Floats (Row (2)), Floats (Row (3)), Out_A, E);
             Assert (E.Kind = No_Error, "case " & Row (1));
             for K in 0 .. 3 loop
                Assert
@@ -330,7 +325,7 @@ package body Symmetry_Tests is
       pragma Unreferenced (T);
       E, P  : Natural;
       Err   : Error;
-      Sig   : Sg.Signature := Sg.Sedenion;
+      Sig   : constant Sg.Signature := Sg.Sedenion;
    begin
       --  Given standard algebras of 16, 32 and 64 elements, then the
       --  two-term counts are 84/42, 588/294 and 3036/1518.
