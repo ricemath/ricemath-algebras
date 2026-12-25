@@ -1,6 +1,7 @@
 package algebras
 
 import (
+	"errors"
 	"fmt"
 	"math/big"
 	"strconv"
@@ -31,12 +32,14 @@ func integralText(x []int64) string {
 }
 
 func integralErr(err error) string {
-	if e, ok := err.(*InvalidInputError); ok {
+	var e *InvalidInputError
+	if errors.As(err, &e) {
 		return "InvalidInput:" + e.Name
 	}
 	return "NoValue"
 }
 
+//nolint:gocyclo,funlen // one switch arm per fixture function
 func integralCall(fn string, order int, args []string) (string, error) {
 	i := func(k int) []int64 { return integralInts(args[k]) }
 	pair := func(q, r []int64, err error) (string, error) {
@@ -87,7 +90,7 @@ func integralCall(fn string, order int, args []string) (string, error) {
 		}
 		x, xerr := HurwitzNearestExact(e)
 		if xerr != nil || x != r {
-			return "exact route differs", nil
+			return "exact route differs", nil //nolint:nilerr // a differing route is reported as the result text
 		}
 		return integralText(r[:]), err
 	case "octonion_nearest":
@@ -100,7 +103,7 @@ func integralCall(fn string, order int, args []string) (string, error) {
 		r, err := OctonionNearest(order, p)
 		x, xerr := OctonionNearestExact(order, e)
 		if xerr != nil || x != r {
-			return "exact route differs", nil
+			return "exact route differs", nil //nolint:nilerr // a differing route is reported as the result text
 		}
 		return integralText(r[:]), err
 	case "hurwitz_div_rem_right":

@@ -41,6 +41,7 @@ func TestSplitQuaternionReplays(t *testing.T) {
 	t.Run("f32", quaternionReplay[float32])
 }
 
+//nolint:funlen // a table of names
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"basis_product": BasisProduct, "mul": Mul[int64], "conj": Conj[int64], "norm": Norm[int64],

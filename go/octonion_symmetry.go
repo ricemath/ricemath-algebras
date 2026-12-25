@@ -286,7 +286,7 @@ func symTripleMatrix[T int64 | float32 | float64](u [3][8]T) (out Matrix8[T], er
 			return out, &NoValueError{Reason: "a word of the generators is zero"}
 		}
 		for i, v := range image {
-			if src[idx] != 1 {
+			if src[idx] != 1 { //nolint:gosec // idx is below 8: it came from ranging over src
 				if v, err = (Arithmetic[T]{}).CheckedNeg(v); err != nil {
 					return out, err
 				}
@@ -376,6 +376,8 @@ func AutomorphismFromTripleFloat[T float32 | float64](u [3][8]T, tol T) (Matrix8
 
 // ExpDerivation returns exp(d) for a derivation d and the measured automorphism defect.
 // The method is scaling by a power of 2, 24 Taylor terms and repeated squaring.
+//
+//nolint:funlen // one series loop, kept whole
 func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error) {
 	var none Matrix8[T]
 	if err := symCheck(d); err != nil {

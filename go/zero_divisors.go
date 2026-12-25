@@ -599,6 +599,8 @@ func ZeroDivisorFromOctonions[T float32 | float64](a, b, out []T) error {
 // AnnihilatorAngles writes the four principal angles in [0, pi/2] between the annihilators of
 // the sedenion zero divisors v and u, smallest first, into out (4 entries at least). The error
 // is about 64 eps absolute. The method is a one-sided Jacobi iteration on A B^T and the residual.
+//
+//nolint:gocyclo,funlen // input checks plus the angle loops
 func AnnihilatorAngles[T float32 | float64](v, u, out []T) error {
 	if len(out) < 4 {
 		return &InvalidInputError{Name: "out", Reason: "4 entries are needed"}

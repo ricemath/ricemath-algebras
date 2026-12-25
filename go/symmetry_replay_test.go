@@ -181,6 +181,7 @@ func TestAnnihilatorAnglesFixtureReplay(t *testing.T) {
 	}
 }
 
+//nolint:gocyclo,funlen // one replay loop with checks
 func TestZeroDivisorsAnyDimension(t *testing.T) {
 	for levels, want := range map[int][2]int{4: {84, 42}, 5: {588, 294}} {
 		e, p, err := TwoTermZeroDivisorCount(levels)
