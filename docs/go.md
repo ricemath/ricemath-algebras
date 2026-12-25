@@ -96,6 +96,17 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `inverse_rotation_u` | `InverseRotationU` | rad^2 |
 | `mul_interval` | `IntervalMul` | unit of a times unit of b |
 | `norm_interval` | `IntervalNorm` | square of the unit of a |
+| `check_expression` | `CheckExpression` | stack size in elements |
+| `left_bracketing` | `LeftBracketing` | 1 |
+| `right_bracketing` | `RightBracketing` | 1 |
+| `balanced_bracketing` | `BalancedBracketing` | 1 |
+| `bracketing_count` | `BracketingCount` | 1 |
+| `next_bracketing` | `NextBracketing` | 1 |
+| `conj_interval` | `IntervalConj` | unit of a |
+| `associator_interval` | `IntervalAssociator` | unit of a times unit of b times unit of c |
+| `evaluate_interval` | `IntervalEvaluate` | unit of the expression |
+| `product_all_orders_interval` | `IntervalProductAllOrders` | product of the units of the factors |
+| `Step::Input` | `InputStep` | 1 |
 | `OctonionTable::product` | `OctonionTableProduct` | 1 |
 | `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
 | `octonion_nearest_exact` | `OctonionNearestExact` | 1 |
@@ -261,9 +272,9 @@ For an exact complex inverse, construct h = NewRatio(1, 2), then call InverseExa
 
 The packet permits stopping at a whole-module boundary within its 3000-line and 50-new-public-function limits. Expressions, general interval bounds, uncertainty propagation, rotations and table conventions need a continuation. A bound over all bracketings and a rotation with uncertainty therefore have no Go example yet. The coverage test scans these modules and requires every missing name below to retain its documented reason.
 
-`expression`: `check_expression`, `evaluate`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
+`expression` (`check_expression` and the five bracketing functions are ported): `evaluate`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
 
-`interval` (`mul_interval` and `norm_interval` are ported as `IntervalMul` and `IntervalNorm`): `conj_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
+`interval` (`mul_interval`, `norm_interval`, `conj_interval`, `associator_interval`, `evaluate_interval` and `product_all_orders_interval` are ported): `inverse_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
 
 `uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
 
