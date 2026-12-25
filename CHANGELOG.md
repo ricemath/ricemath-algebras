@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- The function page now has a section for each public function of the zero divisor, integral, octonion symmetry, octonion table, fast product and rotation modules, and for the Moufang tests, `basis_sign`, `sin`, `cos`, `sinh`, `cosh`, the inverse dual functions and `split_sqrt`, `split_sin` and `split_cos`. Each section has a checked example. `tools/check_pages.py` fails for a public function of these modules that has no section.
 - The function page now has a section for each public function of the exact, interval, expression and uncertainty modules (`Ratio`, `Surd`, `BigRatio`, `mul_exact`, `Interval`, `evaluate_interval`, `parse_expression`, `mul_u`, `evaluate_u` and the others), each with an example that is run in `tests/function_page_examples.rs`. `tools/check_pages.py` checks that no public function of these modules is left out.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
 - Python: the release workflow builds a source package (`extra-sdist`, no built C library) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
