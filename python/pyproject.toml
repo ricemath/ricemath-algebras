@@ -48,8 +48,8 @@ module-name = "pyrmathalgebras._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathalgebras"]
-# abi3: one wheel per platform for every CPython >= 3.11 (pyo3 feature abi3-py311).
-features = ["pyo3/abi3-py311"]
+# abi3 (the default feature of pyo3/Cargo.toml): one wheel per platform for every CPython >= 3.11.
+# The free-threaded build uses --no-default-features --features free-threaded.
 locked = true
 # The C library of capi/, copied in before the build (git ignores it in the source tree).
 include = [{ path = "pyrmathalgebras/_lib/*", format = "wheel" }]
