@@ -1,7 +1,8 @@
 # Methods of src/exp_log.rs
 
 For an element `a = r + v` (real part `r`, vector part `v`) let `q = N(v) = sum_(i>0) w_i a_i^2`, computed after scaling by a power of 2 so that the squares do not overflow.
-The helper `vector_factors` gives `(C, S)`: for `q = 0` or a zero vector part `C = S = 1`; for the circular case (`q > 0` for exp, sin, cos) `C = cos t`, `S = sin t / t`, `t = sqrt|q|`; otherwise `C = cosh t`, `S = sinh t / t`. The hyperbolic functions swap the two cases.
+The helper `vector_factors` gives `(C, S)`. For a zero vector part or `q = 0` it gives `C = S = 1`. Otherwise `t = sqrt|q|` and the pair is the circular pair `(cos t, sin t / t)` or the hyperbolic pair `(cosh t, sinh t / t)`.
+exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair when `q < 0`; sin and cos use the hyperbolic pair when `q > 0` and the circular pair when `q < 0`.
 
 ## exp
 
@@ -9,7 +10,7 @@ The helper `vector_factors` gives `(C, S)`: for `q = 0` or a zero vector part `C
 
 **Equation:** `exp(r + v) = e^r (C + S v)`.
 
-**Steps the code does:** `vector_factors(a, circular)`, then `e^r C` for index 0 and `e^r S a_i` for the others, each with checked multiply; non-finite is NoValue.
+**Steps the code does:** `vector_factors` for exp, then `e^r C` for index 0 and `e^r S a_i` for the others, each with checked multiply; non-finite is NoValue.
 
 **Range and errors:** overflow is NoValue.
 
@@ -43,9 +44,9 @@ The helper `vector_factors` gives `(C, S)`: for `q = 0` or a zero vector part `C
 
 **What it calculates:** the sine of an element.
 
-**Equation:** `sin(r + v) = sin r C + cos r S v` with the circular `(C, S)`.
+**Equation:** `sin(r + v) = sin r C + cos r S v` with the pair `(C, S)` chosen as above.
 
-**Steps the code does:** `sin r`, `cos r`, `vector_factors(a, circular)`, then the real part `sin r C` and the others `cos r S a_i`.
+**Steps the code does:** `sin r`, `cos r`, `vector_factors` for sin, then the real part `sin r C` and the others `cos r S a_i`.
 
 **Range and errors:** overflow is NoValue.
 
@@ -55,7 +56,7 @@ The helper `vector_factors` gives `(C, S)`: for `q = 0` or a zero vector part `C
 
 **What it calculates:** the cosine of an element.
 
-**Equation:** `cos(r + v) = cos r C - sin r S v` with the circular `(C, S)`.
+**Equation:** `cos(r + v) = cos r C - sin r S v` with the pair `(C, S)` chosen as above.
 
 **Steps the code does:** as sin, with the real part `cos r C` and the others `-sin r S a_i`.
 
@@ -67,7 +68,7 @@ The helper `vector_factors` gives `(C, S)`: for `q = 0` or a zero vector part `C
 
 **What it calculates:** the hyperbolic sine of an element.
 
-**Equation:** `sinh(r + v) = sinh r C + cosh r S v` with the hyperbolic-case `(C, S)` as set by the code (`vector_factors(a, true)` swaps the cases as in the description above).
+**Equation:** `sinh(r + v) = sinh r C + cosh r S v` with the pair `(C, S)` chosen as above.
 
 **Steps the code does:** as sin with `sinh r`, `cosh r`.
 

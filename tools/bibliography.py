@@ -125,7 +125,7 @@ class Register:
             return self.complete(e.get("of", ""), seen + (name,))
         text = self.section(name)
         if kind in ("definition", "derived"):
-            word = "**Derivation**" if kind == "derived" else "**Definition**"
+            word = "**Derivation:**" if kind == "derived" else "**Definition:**"
             return text is not None and word in text
         return any(r.get("read") in ("direct", "via") and r.get("locator", "missing") != "missing"
                    and r.get("locator") for r in e.get("refs", []))

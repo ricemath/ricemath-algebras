@@ -1,0 +1,20 @@
+# One table for each work. `checked` says where the publication data were checked and the date, or "no".
+
+[baez2002]
+kind = "paper"
+authors = ["Baez, J."]
+title = "The octonions"
+year = 2002
+container = "Bulletin of the American Mathematical Society"
+volume = "39"
+issue = "2"
+pages = "145-205"
+doi = "10.1090/s0273-0979-01-00934-x"
+checked = "Crossref register, 2026-12-25 (year of the register: 2001; the spec cites 2002)"
+
+[schafer1966]
+kind = "book"
+authors = ["Schafer, R. D."]
+title = "An Introduction to Nonassociative Algebras"
+year = 1966
+checked = "no"
