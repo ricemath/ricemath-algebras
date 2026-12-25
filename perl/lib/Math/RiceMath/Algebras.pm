@@ -27,14 +27,14 @@ use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_to_matrix
     split_quaternion_from_matrix split_quaternion_kind);
 use Math::RiceMath::Algebras::Exact qw(surd ratio mul_exact conj_exact norm_exact inverse_exact
     div_right_exact div_left_exact associator_exact);
-use Math::RiceMath::Algebras::Big      qw(big_ratio big_ratio_from_f64 big_ratio_to_f64);
+use Math::RiceMath::Algebras::Big      qw(big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient);
 use Math::RiceMath::Algebras::Sedenion qw(zero_divisor_quartic left_determinant is_zero_divisor
     is_zero_divisor_float annihilator annihilator_float zero_divisor_planes);
 use Math::RiceMath::Algebras::Uncertainty
     qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u
     std_devs);
 use Math::RiceMath::Algebras::Rotation qw(rotate rotation_to_matrix from_axis_angle
-    from_rotation_vector);
+    from_rotation_vector angle_between slerp);
 use Math::RiceMath::Algebras::Symmetry qw(derivation_matrix is_derivation derivation_defect
     is_automorphism automorphism_defect derivation_basis automorphism_from_triple
     automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds);
@@ -55,10 +55,10 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     is_flexible is_composition split_polar split_from_polar to_null_basis from_null_basis
     split_sqrt split_sin split_cos split_quaternion_to_matrix split_quaternion_from_matrix
     split_quaternion_kind surd ratio mul_exact conj_exact norm_exact inverse_exact div_right_exact
-    div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64
+    div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient
     zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float annihilator
     annihilator_float zero_divisor_planes rotate rotation_to_matrix from_axis_angle
-    from_rotation_vector mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs
+    from_rotation_vector angle_between slerp mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs
     derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect
     derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation
     triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in
@@ -392,6 +392,10 @@ Builds an exact fraction from two decimal integer strings of any size. B<Call:> 
 
 Gives the exact fraction that a double holds. B<Call:> C<big_ratio_from_f64($x)> B<Inputs:> C<x>: number; A double. Finite. B<Returns:> A C<Math::BigRat> object equal to C<x>. B<Errors:> C<x> is NaN or infinite (C<InvalidInput>). B<Example:> C<print big_ratio_from_f64(0.75), "\n";>
 
+=head2 big_ratio_quotient
+
+Divides two exact fractions given as text. B<Call:> C<big_ratio_quotient($x, $y)> B<Inputs:> C<x>: string; An integer or C<a/b>. Decimal integers of any size. C<y>: string; An integer or C<a/b>. Not zero. B<Returns:> A C<Math::BigRat> object equal to C<x / y>. B<Errors:> A text is not a fraction (C<InvalidInput>); C<y> is zero (C<NoValue>). B<Example:> C<print big_ratio_quotient( "1", "3/9" ), "\n";>
+
 =head2 big_ratio_to_f64
 
 Rounds an exact fraction to the nearest double, ties to even. B<Call:> C<big_ratio_to_f64($r)> B<Inputs:> C<r>: `Math::BigRat`; The fraction. Any. B<Returns:> A double. A value too big gives infinity. B<Errors:> None. B<Example:> C<print big_ratio_to_f64( big_ratio( "1", "3" ) ), "\n";>
@@ -435,6 +439,14 @@ Gives the 3 by 3 matrix of a rotation quaternion. B<Call:> C<rotation_to_matrix(
 =head2 from_axis_angle
 
 Builds a rotation quaternion from an axis and an angle in radians. B<Call:> C<from_axis_angle(axis, angle)> B<Inputs:> C<axis>: array ref of numbers; The axis of the rotation; it is scaled to length 1. 3 finite numbers, not all 0. B<Returns:> A list ref of 4 numbers: the unit quaternion w x y z. B<Errors:> An input has the wrong length or is not finite, or the quaternion or axis is zero (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print join( ' ', @{ from_axis_angle( [ 0, 0, 1 ], 0 ) } ), "\n";>
+
+=head2 angle_between
+
+Gives the shortest angle between two rotations, in radians. B<Call:> C<angle_between(a, b)> B<Inputs:> C<a>: array ref of numbers; A rotation quaternion, w x y z. 4 finite numbers, not all 0. C<b>: array ref of numbers; The same form as C<a>. B<Returns:> A number from 0 to pi. B<Errors:> An input has the wrong length or is not finite, or a quaternion is zero (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print angle_between( [ 1, 0, 0, 0 ], [ 0, 1, 0, 0 ] ), "\n";>
+
+=head2 slerp
+
+Interpolates between two rotations along the shortest arc. B<Call:> C<slerp(a, b, t)> B<Inputs:> C<a>: array ref of numbers; A rotation quaternion, w x y z. 4 finite numbers, not all 0. C<b>: array ref of numbers; The same form as C<a>. C<t>: number; The fraction of the arc. From 0 to 1. B<Returns:> A list ref of 4 numbers: a unit quaternion. B<Errors:> An input has the wrong length or is not finite, a quaternion is zero, or C<t> is not in [0,1] (C<InvalidInput>); a step overflows (C<NoValue>). B<Example:> C<print join( ' ', @{ slerp( [ 1, 0, 0, 0 ], [ 0, 1, 0, 0 ], 0.5 ) } ), "\n";>
 
 =head2 from_rotation_vector
 
