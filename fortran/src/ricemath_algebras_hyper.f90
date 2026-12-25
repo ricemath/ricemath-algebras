@@ -514,13 +514,13 @@ contains
     call finish(c_slerp(a, b, t, out, detail), detail, err)
   end subroutine
 
-  !> Quaternion of a 3 by 3 rotation matrix (indexed m(row, column)).
+  !> Quaternion of a rotation matrix of 9 numbers, row by row (as rm_rotation_to_matrix gives it).
   subroutine rm_rotation_from_matrix(m, out, err)
-    real(c_double), intent(in) :: m(3, 3)
+    real(c_double), intent(in) :: m(9)
     real(c_double), intent(inout) :: out(4)
     type(rm_error), intent(out) :: err
     type(c_detail) :: detail
-    call finish(c_rotation_from_matrix(reshape(transpose(m), [9]), out, detail), detail, err)
+    call finish(c_rotation_from_matrix(m, out, detail), detail, err)
   end subroutine
 
   !> Unit axis and angle (radians) of the unit quaternion q.
@@ -582,7 +582,11 @@ contains
     type(rm_error), intent(out) :: err
     type(c_detail) :: detail
     if (size(qs, 1) /= 4 .or. size(qs, 2) /= size(w)) then
-      call finish(1_c_int32_t, detail, err)
+      err%code = RM_INVALID_INPUT
+      err%kind = RM_INVALID_INPUT
+      err%position = 0
+      err%field = 'weights'
+      err%reason = 'one weight per quaternion; quaternions have 4 rows'
       return
     end if
     call finish(c_mean_rotation(reshape(qs, [size(qs)]), w, int(size(w), c_size_t), out, detail), detail, err)

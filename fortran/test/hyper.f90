@@ -11,6 +11,7 @@ program hyper
   real(c_double) :: ia(2, 1), ib(2, 1), io(2, 1), q(4), p(4), o4(4), o8(8), r8(8), pr(8), ov(3)
   real(c_double) :: z3(3, 3), cov(3, 3), m(9), z4(4, 4), cov4(4, 4), angle
   integer :: sign, index
+  logical :: locked
 
   call rm_ratio_inverse(-3_c_int64_t, 8_c_int64_t, n, d, err)
   call check(err%code == RM_OK .and. n == -8 .and. d == 3, 'exact inverse')
@@ -109,6 +110,29 @@ program hyper
   call rm_mul_u([-1, -1], [0.0_c_double, 1.0_c_double, 0.0_c_double, 0.0_c_double], z4, &
     [0.0_c_double, 0.0_c_double, 1.0_c_double, 0.0_c_double], z4, o4, cov4, err)
   call check(err%code == RM_OK .and. abs(o4(4) - 1) < 1.0e-15_c_double .and. all(cov4 == 0), 'mul_u')
+  ! Conversions: known values, round trips and invalid input.
+  call rm_from_rotation_vector([acos(-1.0_c_double), 0.0_c_double, 0.0_c_double], o4, err)
+  call check(err%code == RM_OK .and. abs(o4(2) - 1) < 1.0e-12_c_double .and. abs(o4(1)) < 1.0e-12_c_double, &
+    'from_rotation_vector pi about x')
+  call rm_to_rotation_vector(o4, ov, err)
+  call check(err%code == RM_OK .and. abs(ov(1) - acos(-1.0_c_double)) < 1.0e-12_c_double, 'to_rotation_vector')
+  call rm_from_euler([0.3_c_double, 0.7_c_double, -1.2_c_double], 0, o4, err)
+  call check(err%code == RM_OK .and. abs(o4(1) - 0.737658583388436_c_double) < 1.0e-14_c_double, 'from_euler xyz')
+  call rm_to_euler(o4, 0, ov, locked, err)
+  call check(err%code == RM_OK .and. .not. locked .and. abs(ov(2) - 0.7_c_double) < 1.0e-12_c_double, 'to_euler')
+  call rm_to_axis_angle([cos(0.25_c_double), 0.0_c_double, sin(0.25_c_double), 0.0_c_double], ov, angle, err)
+  call check(err%code == RM_OK .and. abs(angle - 0.5_c_double) < 1.0e-12_c_double .and. abs(ov(2) - 1) < 1.0e-12_c_double, &
+    'to_axis_angle')
+  call rm_from_euler([0.1_c_double, 0.2_c_double, 0.3_c_double], 0, o4, err)
+  call rm_rotation_to_matrix(o4, m, err)
+  call rm_rotation_from_matrix(m, q, err)
+  call check(err%code == RM_OK .and. all(abs(q - o4) < 1.0e-12_c_double), 'matrix round trip')
+  call rm_mean_rotation(reshape([o4, o4], [4, 2]), [1.0_c_double, 2.0_c_double], q, err)
+  call check(err%code == RM_OK .and. all(abs(abs(q) - abs(o4)) < 1.0e-12_c_double), 'mean of equal rotations')
+  call rm_from_euler([0.1_c_double, 0.2_c_double, 0.3_c_double], 12, o4, err)
+  call check(err%code == RM_INVALID_INPUT .or. err%kind == RM_INVALID_INPUT, 'bad order is invalid input')
+  call rm_mean_rotation(reshape([o4, o4], [4, 2]), [1.0_c_double], q, err)
+  call check(err%kind == RM_INVALID_INPUT, 'mean needs one weight each')
   print '(a)', 'hyper: ok'
 contains
   subroutine check(ok, what)
