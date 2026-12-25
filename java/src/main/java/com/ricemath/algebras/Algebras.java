@@ -1977,6 +1977,10 @@ public final class Algebras {
      */
     public static double[][] mulU(byte[] sig, double[] a, double[] covA, double[] b, double[] covB) {
         int d = dim(sig);
+        length("a", 0, a, d);
+        length("cov_a", 1, covA, d * d);
+        length("b", 2, b, d);
+        length("cov_b", 3, covB, d * d);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = outBuf(arena, d);
             MemorySegment cov = outBuf(arena, (long) d * d);
