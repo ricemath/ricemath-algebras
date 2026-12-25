@@ -131,15 +131,19 @@ def rows() -> list[tuple[str, ...]]:
         t = root(pf, lo, hi)
         for _ in range(6):
             a, b = s.elem(d), s.elem(d)
-            out.append(("add", *head, fl(a), fl(b), fl([x + y for x, y in zip(a, b, strict=True)])))
-            out.append(("mul", *head, fl(a), fl(b), fl(prem(pmul(a, b), pf))))
+            out.extend((
+                ("add", *head, fl(a), fl(b), fl([x + y for x, y in zip(a, b, strict=True)])),
+                ("mul", *head, fl(a), fl(b), fl(prem(pmul(a, b), pf))),
+            ))
             if irreducible:
                 out.append(("inv", *head, fl(a), "-", fl(solve_inverse(a, pf))))
             v = peval(a, t)
-            out.append(("f64", *head, fl(a), "-", bits(v.numerator / v.denominator)))
-            out.append(("sign", *head, fl(a), "-", str((v > 0) - (v < 0))))
+            out.extend((
+                ("f64", *head, fl(a), "-", bits(v.numerator / v.denominator)),
+                ("sign", *head, fl(a), "-", str((v > 0) - (v < 0))),
+            ))
     # values within 1e-40 of zero: t - c with c a rational root approximation
-    pf = [Fraction(c) for c in [-2, 0, 1]]
+    pf = [Fraction(c) for c in (-2, 0, 1)]
     head = (fl([-2, 0, 1]), fr(Fraction(1)), fr(Fraction(2)))
     for k in (45, 60, 100):
         # integer square root by Newton, exact
@@ -153,12 +157,16 @@ def rows() -> list[tuple[str, ...]]:
         n = x
         below = Fraction(n, 10**k)
         above = Fraction(n + 1, 10**k)
-        out.append(("sign", *head, fl([-below, 1]), "-", "1"))
-        out.append(("sign", *head, fl([-above, 1]), "-", "-1"))
+        out.extend((
+            ("sign", *head, fl([-below, 1]), "-", "1"),
+            ("sign", *head, fl([-above, 1]), "-", "-1"),
+        ))
     # zero in the field, not as a list: t^2 - 2 in Q[x]/((x^2-2)(x-5))
     _, p, lo, hi, _ = FIELDS[3]
-    out.append(("sign", fl(p), fr(lo), fr(hi), fl([-2, 0, 1]), "-", "0"))
-    out.append(("sign", fl(p), fr(lo), fr(hi), fl([2, 0, -1]), "-", "0"))
+    out.extend((
+        ("sign", fl(p), fr(lo), fr(hi), fl([-2, 0, 1]), "-", "0"),
+        ("sign", fl(p), fr(lo), fr(hi), fl([2, 0, -1]), "-", "0"),
+    ))
     return out
 
 
