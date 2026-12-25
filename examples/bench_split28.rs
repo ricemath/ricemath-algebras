@@ -11,35 +11,38 @@ use std::time::Instant;
 
 type Product<S> = fn(&[S], &[S], &mut [S]) -> Result<(), Error>;
 
-fn best<S: Scalar>(
+/// Time of one block of `n` calls, in nanoseconds per call.
+fn block<S: Scalar>(
     a: &[S],
     b: &[S],
     n: u32,
-    f: impl Fn(&[S], &[S], &mut [S]) -> Result<(), Error>,
+    f: &dyn Fn(&[S], &[S], &mut [S]) -> Result<(), Error>,
 ) -> Option<f64> {
     let mut out = [S::ZERO; 8];
-    let mut best = f64::MAX;
-    for _ in 0..12 {
-        let t = Instant::now();
-        for _ in 0..n {
-            f(black_box(a), black_box(b), &mut out).ok()?;
-            black_box(&out);
-        }
-        best = best.min(t.elapsed().as_secs_f64() / f64::from(n) * 1e9);
+    let t = Instant::now();
+    for _ in 0..n {
+        f(black_box(a), black_box(b), &mut out).ok()?;
+        black_box(&out);
     }
-    Some(best)
+    Some(t.elapsed().as_secs_f64() / f64::from(n) * 1e9)
 }
 
 fn run<S: Halve>(name: &str, a: &[S; 8], b: &[S; 8], n: u32) -> Option<()> {
     let sig = Signature::SPLIT_OCTONION;
-    let t0 = best(a, b, n, |x, y, o| cd::mul(&sig, x, y, o))?;
+    let f0 = |x: &[S], y: &[S], o: &mut [S]| cd::mul(&sig, x, y, o);
     let f48: Product<S> = split_octonion_mul::<S>;
     let f28: Product<S> = split_octonion_mul_28::<S>;
-    let t1 = best(a, b, n, f48)?;
-    let t2 = best(a, b, n, f28)?;
+    // The three methods run in turn in each round, so a slow moment of the machine hits all three.
+    let mut t = [f64::MAX; 3];
+    for _ in 0..40 {
+        t[0] = t[0].min(block(a, b, n, &f0)?);
+        t[1] = t[1].min(block(a, b, n, &f48)?);
+        t[2] = t[2].min(block(a, b, n, &f28)?);
+    }
     writeln!(
         io::stdout(),
-        "{name}\tcd::mul {t0:.0} ns\t48 products {t1:.0} ns\t28 products {t2:.0} ns"
+        "{name}\tcd::mul {:.0} ns\t48 products {:.0} ns\t28 products {:.0} ns\t28 vs 48: {:+.1} percent faster",
+        t[0], t[1], t[2], (t[1] / t[2] - 1.0) * 100.0
     )
     .ok()
 }
@@ -57,9 +60,9 @@ fn main() -> ExitCode {
         Some(r)
     };
     let ok = (|| {
-        run("f64", &f, &g, 200_000)?;
-        run("i64", &i, &j, 200_000)?;
-        run("Ratio 3/7", &ratio(3, 7, 11)?, &ratio(6, 7, 5)?, 5_000)?;
+        run("f64", &f, &g, 50_000)?;
+        run("i64", &i, &j, 50_000)?;
+        run("Ratio 3/7", &ratio(3, 7, 11)?, &ratio(6, 7, 5)?, 1_000)?;
         run(
             "Ratio 101/103",
             &ratio(101, 103, 11)?,
