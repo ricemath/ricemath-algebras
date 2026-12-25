@@ -56,9 +56,18 @@ func addExtraPorts(ports map[string]any) {
 	ports["annihilator"] = Annihilator
 	ports["annihilator_float"] = AnnihilatorFloat[float64]
 	ports["zero_divisor_planes"] = ZeroDivisorPlanes
+	ports["is_zero_divisor_in"], ports["annihilator_in"] = IsZeroDivisorIn, AnnihilatorIn
+	ports["is_zero_divisor_float_in"], ports["annihilator_float_in"] = IsZeroDivisorFloatIn[float64], AnnihilatorFloatIn[float64]
+	ports["two_term_zero_divisor_count"], ports["two_term_zero_divisor_planes"] = TwoTermZeroDivisorCount, TwoTermZeroDivisorPlanes
+	ports["annihilator_angles"], ports["zero_divisor_from_octonions"] = AnnihilatorAngles[float64], ZeroDivisorFromOctonions[float64]
+	ports["derivation_matrix"], ports["is_derivation"], ports["derivation_defect"] = DerivationMatrix[int64], IsDerivation[int64], DerivationDefect[float64]
+	ports["is_automorphism"], ports["automorphism_defect"], ports["derivation_basis"] = IsAutomorphism[int64], AutomorphismDefect[float64], DerivationBasis[int64]
+	ports["automorphism_from_triple"], ports["automorphism_from_triple_float"] = AutomorphismFromTriple[int64], AutomorphismFromTripleFloat[float64]
+	ports["exp_derivation"], ports["triality_matrices"], ports["triality_identity_holds"] = ExpDerivation[float64], TrialityMatrices[int64], TrialityIdentityHolds[int64]
 	ports["quaternion_mul"] = QuaternionMul[float64]
 	ports["octonion_mul"] = OctonionMul[float64]
 	ports["split_octonion_mul"] = SplitOctonionMul[float64]
+<<<<<<< HEAD
 	ports["rotate"] = Rotate[float64]
 	ports["rotation_to_matrix"] = RotationToMatrix[float64]
 	ports["from_axis_angle"] = FromAxisAngle[float64]
@@ -70,6 +79,13 @@ func addExtraPorts(ports map[string]any) {
 	ports["hurwitz_nearest_exact"], ports["octonion_nearest_exact"] = HurwitzNearestExact, OctonionNearestExact
 	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft
 	ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = OctonionDivRemRight, OctonionDivRemLeft
+=======
+	ports["is_hurwitz"], ports["is_integral_octonion"], ports["hurwitz_mul"], ports["hurwitz_norm"] = IsHurwitz, IsIntegralOctonion, HurwitzMul, HurwitzNorm
+	ports["integral_octonion_mul"], ports["octonion_norm"], ports["hurwitz_count"], ports["octonion_count"] = IntegralOctonionMul, OctonionNorm, HurwitzCount, OctonionCount
+	ports["hurwitz_for_each"], ports["octonion_for_each"], ports["hurwitz_unit"], ports["octonion_unit"] = HurwitzForEach, OctonionForEach, HurwitzUnit, OctonionUnit
+	ports["hurwitz_nearest"], ports["hurwitz_nearest_exact"], ports["octonion_nearest"], ports["octonion_nearest_exact"] = HurwitzNearest, HurwitzNearestExact, OctonionNearest, OctonionNearestExact
+	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"], ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft, OctonionDivRemRight, OctonionDivRemLeft
+>>>>>>> a71e2efb3eb39743b247f08397b15072215b7770
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -108,6 +124,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 // pendingGoNames lists whole modules deferred under the packet size limit; each name has a documented reason.
 func pendingGoNames() map[string]string {
 	return map[string]string{
+<<<<<<< HEAD
 		"check_expression":             "expression",
 		"evaluate":                     "expression",
 		"left_bracketing":              "expression",
@@ -171,6 +188,50 @@ func pendingSymmetryNames() []string {
 		"automorphism_defect", "derivation_basis", "automorphism_from_triple",
 		"automorphism_from_triple_float", "exp_derivation", "triality_matrices",
 		"triality_identity_holds",
+=======
+		"check_expression":            "expression",
+		"evaluate":                    "expression",
+		"left_bracketing":             "expression",
+		"right_bracketing":            "expression",
+		"balanced_bracketing":         "expression",
+		"bracketing_count":            "expression",
+		"next_bracketing":             "expression",
+		"write_expression":            "expression",
+		"parse_expression":            "expression",
+		"mul_interval":                "interval",
+		"conj_interval":               "interval",
+		"norm_interval":               "interval",
+		"inverse_interval":            "interval",
+		"associator_interval":         "interval",
+		"evaluate_interval":           "interval",
+		"product_all_orders_interval": "interval",
+		"is_zero":                     "interval",
+		"std_devs":                    "uncertainty",
+		"mul_u":                       "uncertainty",
+		"norm_u":                      "uncertainty",
+		"inverse_u":                   "uncertainty",
+		"div_right_u":                 "uncertainty",
+		"div_left_u":                  "uncertainty",
+		"exp_u":                       "uncertainty",
+		"ln_u":                        "uncertainty",
+		"evaluate_u_work_len":         "uncertainty",
+		"evaluate_u":                  "uncertainty",
+		"rotate":                      "rotation",
+		"rotation_to_matrix":          "rotation",
+		"rotation_from_matrix":        "rotation",
+		"from_axis_angle":             "rotation",
+		"to_axis_angle":               "rotation",
+		"from_rotation_vector":        "rotation",
+		"to_rotation_vector":          "rotation",
+		"from_euler":                  "rotation",
+		"to_euler":                    "rotation",
+		"angle_between":               "rotation",
+		"slerp":                       "rotation",
+		"mean_rotation":               "rotation",
+		"rotate_u":                    "rotation",
+		"compose_u":                   "rotation",
+		"inverse_rotation_u":          "rotation",
+>>>>>>> a71e2efb3eb39743b247f08397b15072215b7770
 	}
 }
 
@@ -178,9 +239,6 @@ func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) 
 	t.Helper()
 	doc := string(repoFile(t, "docs/go.md"))
 	pending := pendingGoNames()
-	for _, name := range pendingSymmetryNames() {
-		pending[name] = "octonion_symmetry"
-	}
 	for name, module := range pending {
 		scalarRequire(t, found[name], name)
 		_, ported := ports[name]

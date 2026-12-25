@@ -34,6 +34,8 @@ def check_file(rel: str, digest: str, rows: str, errors: list[str]) -> None:
         own = {"coefficients.tsv": "gen_exact.py", "big.tsv": "gen_big.py",
                "sedenion.tsv": "gen_sedenion.py",
                "annihilator_angles.tsv": "gen_annihilator_angles.py",
+               "integral.tsv": "gen_integral.py",
+               "octonion_symmetry.tsv": "gen_octonion_symmetry.py",
                "rotation.tsv": "gen_rotation.py", "rotation_f32.tsv": "gen_rotation.py"}
         header = (f"# generator: tools/oracle/{own[path.name]} "
                   if path.name in own else HEADER)

@@ -232,6 +232,7 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 **In plain words:** Exactly multiplies two fractions. **Call:** `Checked_Mul (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. **Example:** `Checked_Mul (A, B, V, E);`
 ### Checked_Div
 **In plain words:** Exactly divides two fractions. **Call:** `Checked_Div (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. No_Value for a zero divisor. **Example:** `Checked_Div (A, B, V, E);`
+<<<<<<< HEAD
 ### Interval_Mul
 **In plain words:** Multiplies two elements whose coefficients are closed intervals. Each result interval holds the product of every choice of values inside the input intervals. **Call:** `Interval_Mul (Sig : Signature; A, B : Bounds_Array; Item : in out Bounds_Array; Err : out Error)`, in the generic package `Ricemath_Algebras.Interval`. **Units:** the unit of a coefficient times the unit of b coefficient. **Limits:** `A` and `B` have `Dim (Sig)` intervals with finite ends and `Lo <= Hi`. Each inexact operation rounds outward by one step of `Real'Model_Epsilon`. **Errors:** Invalid_Input names a, b or out for a wrong length, an end that is not finite or an inverted interval. No_Value on overflow. **Example:** `Interval_Mul (Quaternion, A, B, Item, E);`
 ### Interval_Norm
@@ -254,6 +255,94 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 **In plain words:** Calls your procedure once for each lattice element of norm N. **Call:** `Octonion_For_Each (Order : Integer; N : Long_Long_Integer; Err : out Error), a generic procedure with the formal `procedure Visit (X : Int_Array)`, in `Ricemath_Algebras.Integral``. **Units:** 1. Doubled coordinates. **Limits:** N is above 0 and `4 N` fits `Long_Long_Integer`. **Errors:** Invalid_Input names order or n. No_Value when `4 N` does not fit. **Example:** `procedure Each is new Octonion_For_Each (Visit); Each (1, 1, E);`
 ### Big_Ratio_Quotient
 **In plain words:** Divides two fractions of any size exactly. **Call:** `Big_Ratio_Quotient (X, Y : String; Item : out Unbounded_String; Error : out Errors.Error)`, in `Ricemath_Algebras.Exact`. **Units:** 1. **Limits:** X and Y are decimal text `p/q` or `p`, with q above 0. The result is text `p/q` in lowest terms. **Errors:** Invalid_Input names x or y. No_Value when Y is zero. **Example:** `Big_Ratio_Quotient ("1", "3/9", Item, E);`
+=======
+## Integral numbers, zero divisors and octonion symmetries
+The packages `Ricemath_Algebras.Integral`, `Ricemath_Algebras.Zero_Divisors` and `Ricemath_Algebras.Octonion_Symmetry` are ports in Ada; they do not call the C library. They use `Long_Long_Integer` (64 bits): an overflow is a `No_Value` error. `Octonion_Symmetry` is generic; use the instances `Octonion_Symmetry_Int.Symmetry` (exact integers) and `Octonion_Symmetry_Float.Symmetry` (`Long_Float`). An integral coordinate is doubled: the value 1/2 is stored as 1. `Ints` below means `Integral.Int_Array`.
+### Is_Hurwitz
+**In plain words:** Tells you whether four doubled coordinates give a Hurwitz quaternion (all even or all odd). **Call:** `Is_Hurwitz (X : Hurwitz) return Boolean`. **Units:** Doubled coordinates (half of the unit). **Limits:** Four values. **Errors:** None. **Example:** `Is_Hurwitz ([1, 1, 1, 1])`
+### Is_Integral_Octonion
+**In plain words:** Tells you whether eight doubled coordinates give an integral octonion of one of the seven orders. **Call:** `Is_Integral_Octonion (Order : Integer; X : Octonion; Result : out Boolean; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Order 1 .. 7. **Errors:** Invalid_Input for an order outside 1 .. 7. **Example:** `Is_Integral_Octonion (1, [2, 0, 0, 0, 0, 0, 0, 0], B, E)`
+### Valid
+**In plain words:** Tells whether a scalar of the symmetry instances is a usable number. **Call:** `Valid (A : Long_Float) return Boolean` in the float instance, `Valid (A : Int) return Boolean` in the integer instance. **Units:** None. **Limits:** None. **Errors:** None; it returns False for a NaN or an infinity, and for an Int that is not valid. **Example:** `Valid (1.0)` is True.
+### From_Natural
+**In plain words:** Turns a natural number into a scalar of the symmetry instances. **Call:** `From_Natural (K : Natural) return Long_Float` in the float instance, `From_Natural (K : Natural) return Int` in the integer instance. **Units:** None. **Limits:** K must fit the scalar type. **Errors:** None. **Example:** `From_Natural (3)` is 3.0.
+### Hurwitz_Mul
+**In plain words:** Multiplies two Hurwitz quaternions. **Call:** `Hurwitz_Mul (A, B : Hurwitz; Result : out Hurwitz; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Both must be Hurwitz. **Errors:** Invalid_Input for a non-Hurwitz argument; No_Value on overflow. **Example:** `Hurwitz_Mul ([2, 0, 0, 0], [0, 2, 0, 0], R, E)`
+### Hurwitz_Norm
+**In plain words:** Gives the norm of a Hurwitz quaternion, an integer. **Call:** `Hurwitz_Norm (A : Hurwitz; Result : out Int; Err : out Error)`. **Units:** Norm in unit squares. **Limits:** Hurwitz input. **Errors:** Invalid_Input; No_Value on overflow. **Example:** `Hurwitz_Norm ([2, 0, 0, 0], N, E)`
+### Integral_Octonion_Mul
+**In plain words:** Multiplies two integral octonions of one order. **Call:** `Integral_Octonion_Mul (Order : Integer; A, B : Octonion; Result : out Octonion; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Order 1 .. 7; both in the order. **Errors:** Invalid_Input for a bad order, an element outside the order or a product that is not integral; No_Value on overflow. **Example:** `Integral_Octonion_Mul (1, A, B, R, E)`
+### Octonion_Norm
+**In plain words:** Gives the norm of an integral octonion, an integer. **Call:** `Octonion_Norm (Order : Integer; A : Octonion; Result : out Int; Err : out Error)`. **Units:** Norm in unit squares. **Limits:** Order 1 .. 7. **Errors:** Invalid_Input; No_Value on overflow. **Example:** `Octonion_Norm (1, A, N, E)`
+### Hurwitz_Count
+**In plain words:** Counts the Hurwitz quaternions of norm N (24 times the sum of the odd divisors). **Call:** `Hurwitz_Count (N : Interfaces.Unsigned_64; Result : out Interfaces.Unsigned_64; Err : out Error)`. **Units:** A count. **Limits:** N > 0. **Errors:** Invalid_Input for N = 0; No_Value on overflow. **Example:** `Hurwitz_Count (2, C, E)`
+### Octonion_Count
+**In plain words:** Counts the integral octonions of norm N (240 times the sum of the cubes of the divisors). **Call:** `Octonion_Count (N : Interfaces.Unsigned_64; Result : out Interfaces.Unsigned_64; Err : out Error)`. **Units:** A count. **Limits:** N > 0. **Errors:** Invalid_Input for N = 0; No_Value on overflow. **Example:** `Octonion_Count (2, C, E)`
+### Hurwitz_For_Each
+**In plain words:** Calls a procedure for each Hurwitz quaternion of norm N, in a fixed order. **Call:** `Hurwitz_For_Each (N : Interfaces.Unsigned_64; Visit : Visit_4; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** N > 0. **Errors:** Invalid_Input for N = 0; No_Value when 4 N does not fit. **Example:** `Hurwitz_For_Each (1, Show'Access, E)`
+### Octonion_For_Each
+**In plain words:** Calls a procedure for each integral octonion of the order and norm N. **Call:** `Octonion_For_Each (Order : Integer; N : Interfaces.Unsigned_64; Visit : Visit_8; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Order 1 .. 7; N > 0. **Errors:** Invalid_Input; No_Value when 4 N does not fit. **Example:** `Octonion_For_Each (1, 1, Show'Access, E)`
+### Hurwitz_Unit
+**In plain words:** Gives unit number Index (0 .. 23) in the order of Hurwitz_For_Each. **Call:** `Hurwitz_Unit (Index : Integer; Result : out Hurwitz; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Index 0 .. 23. **Errors:** Invalid_Input for an index outside 0 .. 23. **Example:** `Hurwitz_Unit (0, U, E)`
+### Octonion_Unit
+**In plain words:** Gives unit number Index (0 .. 239) in the order of Octonion_For_Each. **Call:** `Octonion_Unit (Order : Integer; Index : Integer; Result : out Octonion; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Order 1 .. 7; Index 0 .. 239. **Errors:** Invalid_Input. **Example:** `Octonion_Unit (1, 0, U, E)`
+### Hurwitz_Nearest
+**In plain words:** Gives the nearest Hurwitz quaternion to a point. **Call:** `Hurwitz_Nearest (P : Float_Point_4; Result : out Hurwitz; Err : out Error)`. **Units:** P in units; the result in doubled coordinates. **Limits:** Finite P. **Errors:** Invalid_Input for a nonfinite coordinate; No_Value for a coordinate that is too large. **Example:** `Hurwitz_Nearest ([0.4, 0.4, 0.4, 0.4], R, E)`
+### Hurwitz_Nearest_Exact
+**In plain words:** The same for an exact point of fractions. **Call:** `Hurwitz_Nearest_Exact (P : Ratio_Point_4; Result : out Hurwitz; Err : out Error)`. **Units:** P in units. **Limits:** Fractions. **Errors:** No_Value for a coordinate that is too large. **Example:** `Hurwitz_Nearest_Exact (P, R, E)`
+### Octonion_Nearest
+**In plain words:** Gives the nearest integral octonion of the order to a point. **Call:** `Octonion_Nearest (Order : Integer; P : Float_Point_8; Result : out Octonion; Err : out Error)`. **Units:** P in units; the result in doubled coordinates. **Limits:** Order 1 .. 7; finite P. **Errors:** Invalid_Input; No_Value. **Example:** `Octonion_Nearest (1, P, R, E)`
+### Octonion_Nearest_Exact
+**In plain words:** The same for an exact point of fractions. **Call:** `Octonion_Nearest_Exact (Order : Integer; P : Ratio_Point_8; Result : out Octonion; Err : out Error)`. **Units:** P in units. **Limits:** Order 1 .. 7. **Errors:** Invalid_Input; No_Value. **Example:** `Octonion_Nearest_Exact (1, P, R, E)`
+### Hurwitz_Div_Rem_Right
+**In plain words:** Divides with remainder: a = q b + r with N(r) <= N(b)/2. **Call:** `Hurwitz_Div_Rem_Right (A, B : Hurwitz; Q, R : out Hurwitz; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** B nonzero. **Errors:** Invalid_Input for a non-Hurwitz argument or B zero; No_Value on overflow. **Example:** `Hurwitz_Div_Rem_Right (A, B, Q, R, E)`
+### Hurwitz_Div_Rem_Left
+**In plain words:** Divides with remainder on the other side: a = b q + r. **Call:** `Hurwitz_Div_Rem_Left (A, B : Hurwitz; Q, R : out Hurwitz; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** B nonzero. **Errors:** Invalid_Input; No_Value on overflow. **Example:** `Hurwitz_Div_Rem_Left (A, B, Q, R, E)`
+### Octonion_Div_Rem_Right
+**In plain words:** Divides integral octonions with remainder: r = a - q b. **Division with remainder of integral octonions:** with order 1, a = (14, 2, 0, 0, 0, 0, 0, 0) and b = (4, 2, 0, 0, 0, 2, 0, 0) in doubled coordinates, q = (6, -2, 0, 0, 0, -2, 0, 0) and r = (-2, 0, 0, 0, 0, -2, 0, 0); the test `Symmetry : octonion division with remainder` checks it. **Call:** `Octonion_Div_Rem_Right (Order : Integer; A, B : Octonion; Q, R : out Octonion; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Order 1 .. 7; B nonzero. **Errors:** Invalid_Input for a bad order, an element outside the order or B zero; No_Value on overflow. **Example:** `Octonion_Div_Rem_Right (1, [14, 2, 0, 0, 0, 0, 0, 0], [4, 2, 0, 0, 0, 2, 0, 0], Q, R, E)`
+### Octonion_Div_Rem_Left
+**In plain words:** Divides on the other side: r = a - b q. **Call:** `Octonion_Div_Rem_Left (Order : Integer; A, B : Octonion; Q, R : out Octonion; Err : out Error)`. **Units:** Doubled coordinates. **Limits:** Order 1 .. 7; B nonzero. **Errors:** Invalid_Input; No_Value on overflow. **Example:** `Octonion_Div_Rem_Left (1, A, B, Q, R, E)`
+### Work_Len
+**In plain words:** Gives the work size for a zero divisor test. **Call:** `Zero_Divisors.Work_Len (Levels : Natural) return Natural`. **Units:** A count of entries. **Limits:** 4 to the power Levels. **Errors:** None. **Example:** `Work_Len (5)`
+### Is_Zero_Divisor_In
+**In plain words:** Tells you whether a nonzero element of a Cayley-Dickson algebra has a nonzero partner that makes zero. Exact elimination without fractions. **Call:** `Zero_Divisors.Is_Zero_Divisor_In (Sg : Signature; S : Side; V : Int_Array; Work : in out Int_Array; Result : out Boolean; Err : out Error)`. **Units:** Coefficients of v are free integers. **Limits:** Dimension up to 64; V has Dim entries; Work has Dim * Dim entries. **Errors:** Invalid_Input for a wrong length; No_Value on overflow. **Example:** `Is_Zero_Divisor_In (Sedenion, Left, V, W, B, E)`
+### Annihilator_In
+**In plain words:** Gives a basis of the annihilator: the elements that v sends to zero. **Call:** `Zero_Divisors.Annihilator_In (Sg : Signature; S : Side; V : Int_Array; Work : in out Int_Array; Out_V : in out Int_Array; Count : out Natural; Err : out Error)`. **Units:** Integers, not scaled. **Limits:** Out_V holds Dim entries per vector; Count is the dimension. **Errors:** Invalid_Input; No_Value on overflow. **Example:** `Annihilator_In (Sedenion, Left, V, W, O, N, E)`
+### Is_Zero_Divisor_Float_In
+**In plain words:** The float test with the answer Yes, No or Unknown. **Call:** `Zero_Divisors.Is_Zero_Divisor_Float_In (Sg : Signature; S : Side; V : Float_Array; Work : in out Float_Array; Result : out Test_Result; Err : out Error)`. **Units:** Coefficients in any unit. **Limits:** Finite V. **Errors:** Invalid_Input for a wrong length or nonfinite input. **Example:** `Is_Zero_Divisor_Float_In (Sedenion, Left, V, W, T, E)`
+### Annihilator_Float_In
+**In plain words:** Gives an orthonormal basis of the annihilator for a float vector. **Call:** `Zero_Divisors.Annihilator_Float_In (Sg : Signature; S : Side; V : Float_Array; Work : in out Float_Array; Out_V : in out Float_Array; Count : out Natural; Err : out Error)`. **Units:** Dimensionless unit vectors. **Limits:** Finite V. **Errors:** Invalid_Input; No_Value when the basis is degenerate. **Example:** `Annihilator_Float_In (Sedenion, Left, V, W, O, N, E)`
+### Two_Term_Zero_Divisor_Count
+**In plain words:** Counts the elements e_i + s e_j that have a two-term partner, and the planes (i, j). **Zero divisors of dimension 32:** Levels = 5 gives 588 elements in 294 planes (dimension 16: 84 and 42; dimension 64: 3036 and 1518). **Call:** `Zero_Divisors.Two_Term_Zero_Divisor_Count (Levels : Integer; Elements, Planes : out Natural; Err : out Error)`. **Units:** Counts. **Limits:** Levels 0 .. 6. **Errors:** Invalid_Input for Levels above 6. **Example:** `Two_Term_Zero_Divisor_Count (5, El, Pl, E)`
+### Two_Term_Zero_Divisor_Planes
+**In plain words:** Lists the planes (i, j) of dimension 2**Levels that hold a two-term zero divisor. For Levels = 5 the list has 294 planes; for each plane, e_i + e_j or e_i - e_j is a zero divisor of dimension 32 (the test `Symmetry: zero divisors any dimension` checks it). **Call:** `Zero_Divisors.Two_Term_Zero_Divisor_Planes (Levels : Integer; Out_P : in out Plane_List; Count : out Natural; Err : out Error)`. **Units:** Basis indices 0 .. 63. **Limits:** Count is the total; the available prefix is written. **Errors:** Invalid_Input for Levels above 6. **Example:** `Two_Term_Zero_Divisor_Planes (5, Planes, N, E)`
+### Annihilator_Angles
+**In plain words:** Gives the four principal angles between the annihilators of two sedenion zero divisors. **Call:** `Zero_Divisors.Annihilator_Angles (V, U : Float_Array; Out_A : in out Float_Array; Err : out Error)`. **Units:** Radians, ascending. **Limits:** V and U have 16 entries; Out_A has 4. **Errors:** Invalid_Input for a wrong length or an input that is not a zero divisor; No_Value when undecided. **Example:** `Annihilator_Angles (V, U, A, E)`
+### Zero_Divisor_From_Octonions
+**In plain words:** Builds the sedenion zero divisor (0, a, 0, b) from two orthonormal imaginary octonion parts. **Call:** `Zero_Divisors.Zero_Divisor_From_Octonions (A, B : Float_Array; Out_V : in out Float_Array; Err : out Error)`. **Units:** Dimensionless. **Limits:** A and B have 7 entries; Out_V has 16. **Errors:** Invalid_Input when not orthonormal. **Example:** `Zero_Divisor_From_Octonions (A, B, V, E)`
+### Derivation_Matrix
+**In plain words:** Gives the derivation D(a,b) of the octonions as a matrix. **Call:** `Symmetry.Derivation_Matrix (A, B : Vector8; Result : out Matrix8; Err : out Error)`. **Units:** Units of the coefficients. **Limits:** 8 entries each. **Errors:** No_Value on overflow. **Example:** `Derivation_Matrix (A, B, M, E)`
+### Is_Derivation
+**In plain words:** Tells you whether a matrix obeys the Leibniz rule for the octonions. **Call:** `Symmetry.Is_Derivation (M : Matrix8; Result : out Boolean; Err : out Error)`. **Units:** Units of the coefficients. **Limits:** Finite entries. **Errors:** Invalid_Input for a nonfinite entry; No_Value on overflow. **Example:** `Is_Derivation (M, B, E)`
+### Is_Automorphism
+**In plain words:** Tells you whether a matrix keeps the octonion product. **Call:** `Symmetry.Is_Automorphism (M : Matrix8; Result : out Boolean; Err : out Error)`. **Units:** Units of the coefficients. **Limits:** Finite entries. **Errors:** Invalid_Input; No_Value. **Example:** `Is_Automorphism (M, B, E)`
+### Derivation_Defect
+**In plain words:** Gives the largest gap in the derivation rule. **Call:** `Symmetry.Derivation_Defect (M : Matrix8; Result : out Num; Err : out Error)`. **Units:** Units of the coefficients. **Limits:** Float instance. **Errors:** Invalid_Input; No_Value. **Example:** `Derivation_Defect (M, D, E)`
+### Automorphism_Defect
+**In plain words:** Gives the largest gap in the automorphism rule. **Call:** `Symmetry.Automorphism_Defect (M : Matrix8; Result : out Num; Err : out Error)`. **Units:** Units of the coefficients. **Limits:** Float instance. **Errors:** Invalid_Input; No_Value. **Example:** `Automorphism_Defect (M, D, E)`
+### Derivation_Basis
+**In plain words:** Gives the 14 derivations of the pairs (1,2) to (4,7). **Call:** `Symmetry.Derivation_Basis (Result : out Basis14; Err : out Error)`. **Units:** Integers in the exact instance. **Limits:** None. **Errors:** No_Value on overflow. **Example:** `Derivation_Basis (Basis, E)`
+### Automorphism_From_Triple
+**In plain words:** Builds the automorphism that sends e1, e2, e4 to a basic triple of unit imaginary octonions. **Call:** `Symmetry.Automorphism_From_Triple (U : Vector_Triple; Result : out Matrix8; Err : out Error)`. **Units:** Units of the coefficients. **Limits:** U is a basic triple. **Errors:** Invalid_Input when U is not a basic triple. **Example:** `Automorphism_From_Triple (U, M, E)`
+### Automorphism_From_Triple_Tol
+**In plain words:** The same with a tolerance on the equations of the triple. **Call:** `Symmetry.Automorphism_From_Triple_Tol (U : Vector_Triple; Tol : Num; Result : out Matrix8; Err : out Error)`. **Units:** Tol in the units of the squares of the coefficients. **Limits:** Tol finite and not negative. **Errors:** Invalid_Input for a bad Tol or a bad triple. **Example:** `Automorphism_From_Triple_Tol (U, 1.0E-12, M, E)`
+### Exp_Derivation
+**In plain words:** Gives the exponential of a derivation (an automorphism) and its defect. **Call:** `Symmetry.Exp_Derivation (D : Matrix8; Result : out Matrix8; Defect : out Num; Err : out Error)`. **Units:** Dimensionless. **Limits:** Float instance; 24 Taylor terms with scaling and squaring. **Errors:** Invalid_Input for a nonfinite entry; No_Value. **Example:** `Exp_Derivation (D, M, Df, E)`
+### Triality_Matrices
+**In plain words:** Gives the matrices L_u, R_u and L_u R_u. **Call:** `Symmetry.Triality_Matrices (U : Vector8; Result : out Matrix_Triple; Err : out Error)`. **Units:** Units of u. **Limits:** 8 entries. **Errors:** No_Value on overflow. **Example:** `Triality_Matrices (U, T, E)`
+### Triality_Identity_Holds
+**In plain words:** Tells you whether (u (x y)) u = (u x) (y u). **Call:** `Symmetry.Triality_Identity_Holds (U, X, Y : Vector8; Result : out Boolean; Err : out Error)`. **Units:** Units of the coefficients. **Limits:** 8 entries each. **Errors:** No_Value on overflow. **Example:** `Triality_Identity_Holds (U, X, Y, B, E)`
+>>>>>>> a71e2efb3eb39743b247f08397b15072215b7770
 ## Release notes
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
