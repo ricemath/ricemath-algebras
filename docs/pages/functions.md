@@ -813,6 +813,132 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
 
+## Rotations
+
+These functions convert between quaternions, matrices, axis and angle, rotation vectors and Euler angles. A quaternion is written [w, x, y, z]. Angles are in radians. The Rust crate has more rotation functions; the list here is the seven conversions that every language has.
+
+### rotation_from_matrix
+
+**In plain words:** Reads a 3 by 3 rotation matrix back as a unit quaternion. You need it to turn the matrix of a turn into a quaternion.
+
+**More detail:** The matrix is in row order. The function checks that `M M^T - I` and `det(M) - 1` are at most 128 times the machine epsilon; it does not correct a matrix that fails. It takes the largest of four squared quaternion parts and finds the other parts from the matrix cells.
+
+**How it fits:** [to_axis_angle](#to_axis_angle), [to_rotation_vector](#to_rotation_vector) and [to_euler](#to_euler) give other forms of the same turn.
+
+**Inputs:**
+- `matrix`: nine finite numbers, a proper rotation matrix in row order (`f32` or `f64`)
+
+**Result:** The unit quaternion [w, x, y, z].
+
+**It fails when:** `matrix` holds NaN or infinity, is not orthogonal, or does not have determinant one (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** Takes the largest of four squared quaternion parts and finds the other parts from the matrix cells.
+
+### to_axis_angle
+
+**In plain words:** Gives the axis and the angle of a rotation quaternion. You need it to say a turn as one direction and one angle.
+
+**More detail:** The quaternion is scaled to length 1 and made to have a non-negative first part. The angle is `2 atan2(|v|, w)`, with `v` the vector part, so a small angle keeps its relative accuracy. For no turn the axis is [1, 0, 0] and the angle is 0.
+
+**How it fits:** [to_rotation_vector](#to_rotation_vector) multiplies the axis by the angle.
+
+**Inputs:**
+- `q`: four finite numbers [w, x, y, z], not all zero (`f32` or `f64`)
+
+**Result:** The unit axis [x, y, z] and the angle in radians.
+
+**It fails when:** `q` holds NaN or infinity, or is zero (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** Scales the quaternion, takes the length of its vector part and uses `atan2`.
+
+### from_rotation_vector
+
+**In plain words:** Turns a rotation vector into a unit quaternion. The direction of the vector is the axis and its length is the angle in radians.
+
+**More detail:** For a very small length the function uses the first-order form, so it does not divide an underflowed half-angle by its length. Other lengths use the axis and the angle.
+
+**How it fits:** [to_rotation_vector](#to_rotation_vector) is the reverse.
+
+**Inputs:**
+- `vector`: three finite numbers, in radians (`f32` or `f64`)
+
+**Result:** The unit quaternion [w, x, y, z].
+
+**It fails when:** `vector` holds NaN or infinity (`InvalidInput`); the length of `vector` is not a finite number (`NoValue`).
+
+**Method:** Uses the half angle: the first part is its cosine and the vector part is the unit axis times its sine.
+
+### to_rotation_vector
+
+**In plain words:** Gives the rotation vector of a quaternion: the axis times the angle in radians. The length is at most pi.
+
+**More detail:** It uses the axis and the angle of `to_axis_angle`.
+
+**How it fits:** [from_rotation_vector](#from_rotation_vector) is the reverse.
+
+**Inputs:**
+- `q`: four finite numbers [w, x, y, z], not all zero (`f32` or `f64`)
+
+**Result:** The vector in radians.
+
+**It fails when:** `q` holds NaN or infinity, or is zero (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** Multiplies the unit axis by the angle.
+
+### from_euler
+
+**In plain words:** Builds a unit quaternion from three Euler angles about fixed axes. The angles turn in the order of the letters of the order name.
+
+**More detail:** The twelve orders are xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz and zyz. The order xyz means a turn about x, then about y, then about z, all about the fixed axes.
+
+**How it fits:** [to_euler](#to_euler) is the reverse.
+
+**Inputs:**
+- `angles`: three finite angles in radians (`f32` or `f64`)
+- `order`: one of the twelve orders
+
+**Result:** The unit quaternion [w, x, y, z].
+
+**It fails when:** `angles` holds NaN or infinity, or `order` is not one of the twelve orders (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** Makes one axis rotation for each angle and multiplies them in order.
+
+### to_euler
+
+**In plain words:** Gives three Euler angles for a rotation quaternion and a flag for gimbal lock.
+
+**More detail:** At gimbal lock the third angle is 0 and the flag is true. For three different axes the middle angle is in [-pi/2, pi/2]. For a repeated axis it is in [0, pi] for an even order and in [-pi, 0] for an odd order. The outer angles are in [-pi, pi].
+
+**How it fits:** [from_euler](#from_euler) is the reverse.
+
+**Inputs:**
+- `q`: four finite numbers [w, x, y, z], not all zero (`f32` or `f64`)
+- `order`: one of the twelve orders
+
+**Result:** The three angles in radians and the lock flag.
+
+**It fails when:** `q` holds NaN or infinity or is zero, or `order` is not one of the twelve orders (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** Makes the rotation matrix and reads the angles from its cells with `atan2`. Lock means that the two cells that fix the middle angle are at most 16 times the machine epsilon.
+
+### mean_rotation
+
+**In plain words:** Finds the weighted mean of some rotations. You need it to average several measured attitudes.
+
+**More detail:** The mean is the eigenvector of the largest eigenvalue of the sum of `w q q^T`, so the sign of a quaternion has no effect. When the largest eigenvalue repeats, there is no unique mean and the function returns one fixed choice. It scales the weights first so that large weights do not overflow.
+
+**How it fits:** The mean of two rotations with equal weights is the middle of the shorter arc.
+
+**Inputs:**
+- `quaternions`: one or more quaternions [w, x, y, z], each not all zero
+- `weights`: one finite weight for each quaternion, not negative, with a positive sum
+
+**Result:** The unit quaternion of the mean rotation.
+
+**It fails when:** the list is empty or the numbers of quaternions and weights differ, a weight is negative or all weights are 0, or a value is NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** Adds the weighted matrices `w q q^T` and finds the eigenvector of the largest eigenvalue with Jacobi turns.
+
 ## Exact fractions and numbers
 
 These types hold numbers with no rounding. Use them when a result must be exact.
