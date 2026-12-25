@@ -143,10 +143,10 @@ def test_the_pyproject_builds_with_maturin() -> None:
     same(maturin["bindings"], "pyo3")
     same(maturin["module-name"], NAME)
     same(maturin["python-packages"], ["pyrmathalgebras"])
-    verify("pyo3/abi3-py311" in maturin["features"])
     same(maturin["include"], [{"path": "pyrmathalgebras/_lib/*", "format": "wheel"}])
     crate = tomllib.loads((ROOT / "python" / maturin["manifest-path"]).read_text())
-    verify("abi3-py311" in crate["dependencies"]["pyo3"]["features"])
+    same(crate["features"]["default"], ["abi3"])
+    same(crate["features"]["abi3"], ["pyo3/abi3-py311"])
 
 
 def test_the_workflow_builds_and_publishes_only_by_oidc() -> None:
@@ -158,6 +158,7 @@ def test_the_workflow_builds_and_publishes_only_by_oidc() -> None:
         verify(word not in lowered, word)
     # The wheels job builds only; the publish job (tools/check_wheels_workflow.py) uploads.
     build, _, publish = text.partition("\n  publish:\n")
+    build = build.partition("\n  # The artifacts of sdist")[0]
     verify("pypa/gh-action-pypi-publish@" not in build)
     verify("python/pyrmathalgebras/_lib" not in build)
     same(build.count('mkdir -p "python/${LIB_PYTHON_PACKAGE}/_lib"'), 2)

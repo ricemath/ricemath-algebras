@@ -15,6 +15,7 @@
 
 #include "ricemath_algebras.h"
 #include "ricemath_algebras_exact.h"
+#include "ricemath_algebras_octonion.h"
 
 #define RM_ID_PREFIX "ricemath:algebras:"
 #define RM_MAX_SIG 6U
@@ -504,6 +505,278 @@ static int32_t h_octonion_table_product(const mxArray *const args[], mxArray *re
     return code;
 }
 
+/* Integral quaternions and octonions: an element is doubled whole numbers (1/2 is stored as 1). */
+#define RM_FOR_EACH_LIMIT 1048576U
+
+static int64_t whole_i64(double value)
+{
+    return (int64_t)whole(value);
+}
+
+/* A non-negative whole number input (an order, an index or a count). */
+static uint64_t count_in(const mxArray *arr)
+{
+    const double value = real_scalar(arr);
+    if (value < 0.0) {
+        fail("invalid_input", "a count, order or index must not be negative");
+        return 0U;
+    }
+    return (uint64_t)whole_i64(value);
+}
+
+static int64_t *ints_in(const mxArray *arr, size_t n)
+{
+    const double *data = vector_of(arr, n);
+    int64_t *res = mxCalloc(n == 0U ? 1U : n, sizeof(int64_t));
+    for (size_t k = 0; k < n; ++k) {
+        res[k] = whole_i64(data[k]);
+    }
+    return res;
+}
+
+static mxArray *ints_out(const int64_t *values, size_t rows, size_t cols)
+{
+    mxArray *res = mxCreateDoubleMatrix((mwSize)rows, (mwSize)cols, mxREAL);
+    double *out = mxGetPr(res);
+    for (size_t k = 0; k < rows * cols; ++k) {
+        out[k] = narrow(values[k]);
+    }
+    return res;
+}
+
+static int32_t flag_out(mxArray *res[], int32_t flag, int32_t code)
+{
+    res[0] = mxCreateDoubleScalar(code == 0 ? (double)flag : 0.0);
+    return code;
+}
+
+static int32_t h_is_hurwitz(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int32_t flag = 0;
+    const int32_t code = rm_algebras_is_hurwitz(ints_in(args[0], 4U), &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t h_is_integral_octonion(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int32_t flag = 0;
+    const int32_t code = rm_algebras_is_integral_octonion((size_t)count_in(args[0]), ints_in(args[1], 8U), &flag, detail);
+    return flag_out(res, flag, code);
+}
+
+static int32_t h_hurwitz_mul(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out[4] = {0};
+    const int32_t code = rm_algebras_hurwitz_mul(ints_in(args[0], 4U), ints_in(args[1], 4U), out, detail);
+    res[0] = ints_out(out, code == 0 ? 4U : 0U, 1U);
+    return code;
+}
+
+static int32_t h_hurwitz_norm(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out = 0;
+    const int32_t code = rm_algebras_hurwitz_norm(ints_in(args[0], 4U), &out, detail);
+    res[0] = mxCreateDoubleScalar(narrow(out));
+    return code;
+}
+
+static int32_t h_integral_octonion_mul(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out[8] = {0};
+    const int32_t code = rm_algebras_integral_octonion_mul((size_t)count_in(args[0]), ints_in(args[1], 8U),
+                                                           ints_in(args[2], 8U), out, detail);
+    res[0] = ints_out(out, code == 0 ? 8U : 0U, 1U);
+    return code;
+}
+
+static int32_t h_octonion_norm(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out = 0;
+    const int32_t code = rm_algebras_octonion_norm((size_t)count_in(args[0]), ints_in(args[1], 8U), &out, detail);
+    res[0] = mxCreateDoubleScalar(narrow(out));
+    return code;
+}
+
+static int32_t count_out(mxArray *res[], uint64_t out, int32_t code)
+{
+    res[0] = mxCreateDoubleScalar(narrow((rm_algebras_i128)out));
+    return code;
+}
+
+static int32_t h_hurwitz_count(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    uint64_t out = 0U;
+    const int32_t code = rm_algebras_hurwitz_count(count_in(args[0]), &out, detail);
+    return count_out(res, out, code);
+}
+
+static int32_t h_octonion_count(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    uint64_t out = 0U;
+    const int32_t code = rm_algebras_octonion_count(count_in(args[0]), &out, detail);
+    return count_out(res, out, code);
+}
+
+typedef struct RmCollect {
+    int64_t *buf;
+    size_t dim;
+    size_t used;
+    size_t cap;
+} RmCollect;
+
+static void collect_element(const int64_t *element, void *ctx)
+{
+    RmCollect *col = (RmCollect *)ctx;
+    if (col->used < col->cap) {
+        (void)memcpy(&col->buf[col->used * col->dim], element, col->dim * sizeof(int64_t));
+        col->used += 1U;
+    }
+}
+
+static int32_t h_hurwitz_for_each(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    const uint64_t n = count_in(args[0]);
+    uint64_t total = 0U;
+    int32_t code = rm_algebras_hurwitz_count(n, &total, detail);
+    if (code == 0 && total > RM_FOR_EACH_LIMIT) {
+        fail("overflow", "too many elements for one MATLAB array");
+    }
+    RmCollect col = {mxCalloc(total + 1U, 4U * sizeof(int64_t)), 4U, 0U, (size_t)total};
+    if (code == 0) {
+        code = rm_algebras_hurwitz_for_each(n, collect_element, &col, detail);
+    }
+    res[0] = ints_out(col.buf, code == 0 ? 4U : 0U, code == 0 ? col.used : 0U);
+    return code;
+}
+
+static int32_t h_octonion_for_each(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    const size_t order = (size_t)count_in(args[0]);
+    const uint64_t n = count_in(args[1]);
+    uint64_t total = 0U;
+    int32_t code = rm_algebras_octonion_count(n, &total, detail);
+    if (code == 0 && total > RM_FOR_EACH_LIMIT) {
+        fail("overflow", "too many elements for one MATLAB array");
+    }
+    RmCollect col = {mxCalloc(total + 1U, 8U * sizeof(int64_t)), 8U, 0U, (size_t)total};
+    if (code == 0) {
+        code = rm_algebras_octonion_for_each(order, n, collect_element, &col, detail);
+    }
+    res[0] = ints_out(col.buf, code == 0 ? 8U : 0U, code == 0 ? col.used : 0U);
+    return code;
+}
+
+static int32_t h_hurwitz_unit(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out[4] = {0};
+    const int32_t code = rm_algebras_hurwitz_unit((size_t)count_in(args[0]), out, detail);
+    res[0] = ints_out(out, code == 0 ? 4U : 0U, 1U);
+    return code;
+}
+
+static int32_t h_octonion_unit(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out[8] = {0};
+    const int32_t code = rm_algebras_octonion_unit((size_t)count_in(args[0]), (size_t)count_in(args[1]), out, detail);
+    res[0] = ints_out(out, code == 0 ? 8U : 0U, 1U);
+    return code;
+}
+
+static int32_t h_hurwitz_nearest(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out[4] = {0};
+    const int32_t code = rm_algebras_hurwitz_nearest(vector_of(args[0], 4U), out, detail);
+    res[0] = ints_out(out, code == 0 ? 4U : 0U, 1U);
+    return code;
+}
+
+static int32_t h_octonion_nearest(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t out[8] = {0};
+    const int32_t code = rm_algebras_octonion_nearest((size_t)count_in(args[0]), vector_of(args[1], 8U), out, detail);
+    res[0] = ints_out(out, code == 0 ? 8U : 0U, 1U);
+    return code;
+}
+
+/* A 2 by n array of fractions split into numerators and denominators. */
+static void fractions_in(const mxArray *arr, size_t n, int64_t *num, int64_t *den)
+{
+    const double *data = vector_of(arr, 2U * n);
+    for (size_t k = 0; k < n; ++k) {
+        num[k] = whole_i64(data[2U * k]);
+        den[k] = whole_i64(data[(2U * k) + 1U]);
+    }
+}
+
+static int32_t h_hurwitz_nearest_exact(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t num[4] = {0};
+    int64_t den[4] = {1, 1, 1, 1};
+    int64_t out[4] = {0};
+    fractions_in(args[0], 4U, num, den);
+    const int32_t code = rm_algebras_hurwitz_nearest_exact(num, den, out, detail);
+    res[0] = ints_out(out, code == 0 ? 4U : 0U, 1U);
+    return code;
+}
+
+static int32_t h_octonion_nearest_exact(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t num[8] = {0};
+    int64_t den[8] = {1, 1, 1, 1, 1, 1, 1, 1};
+    int64_t out[8] = {0};
+    fractions_in(args[1], 8U, num, den);
+    const int32_t code = rm_algebras_octonion_nearest_exact((size_t)count_in(args[0]), num, den, out, detail);
+    res[0] = ints_out(out, code == 0 ? 8U : 0U, 1U);
+    return code;
+}
+
+/* A division with remainder returns a dim by 2 array: the quotient in column 1, the remainder in column 2. */
+static mxArray *divrem_out(const int64_t *quot, const int64_t *rem, size_t dim, int32_t code)
+{
+    int64_t both[16] = {0};
+    (void)memcpy(both, quot, dim * sizeof(int64_t));
+    (void)memcpy(&both[dim], rem, dim * sizeof(int64_t));
+    return ints_out(both, dim, code == 0 ? 2U : 0U);
+}
+
+static int32_t h_hurwitz_div_rem_right(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t quot[4] = {0};
+    int64_t rem[4] = {0};
+    const int32_t code = rm_algebras_hurwitz_div_rem_right(ints_in(args[0], 4U), ints_in(args[1], 4U), quot, rem, detail);
+    res[0] = divrem_out(quot, rem, 4U, code);
+    return code;
+}
+
+static int32_t h_hurwitz_div_rem_left(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t quot[4] = {0};
+    int64_t rem[4] = {0};
+    const int32_t code = rm_algebras_hurwitz_div_rem_left(ints_in(args[0], 4U), ints_in(args[1], 4U), quot, rem, detail);
+    res[0] = divrem_out(quot, rem, 4U, code);
+    return code;
+}
+
+static int32_t h_octonion_div_rem_right(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t quot[8] = {0};
+    int64_t rem[8] = {0};
+    const int32_t code = rm_algebras_octonion_div_rem_right((size_t)count_in(args[0]), ints_in(args[1], 8U),
+                                                            ints_in(args[2], 8U), quot, rem, detail);
+    res[0] = divrem_out(quot, rem, 8U, code);
+    return code;
+}
+
+static int32_t h_octonion_div_rem_left(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int64_t quot[8] = {0};
+    int64_t rem[8] = {0};
+    const int32_t code = rm_algebras_octonion_div_rem_left((size_t)count_in(args[0]), ints_in(args[1], 8U),
+                                                           ints_in(args[2], 8U), quot, rem, detail);
+    res[0] = divrem_out(quot, rem, 8U, code);
+    return code;
+}
+
 static const RmExactEntry exact_table[] = {
     {"ratio_new", 2U, 1, h_ratio_new},
     {"ratio_inverse", 2U, 1, h_ratio_inverse},
@@ -528,6 +801,26 @@ static const RmExactEntry exact_table[] = {
     {"inverse_rotation_u", 2U, 2, h_inverse_rotation_u},
     {"mul_u", 5U, 2, h_mul_u},
     {"octonion_table_product", 3U, 1, h_octonion_table_product},
+    {"is_hurwitz", 1U, 1, h_is_hurwitz},
+    {"is_integral_octonion", 2U, 1, h_is_integral_octonion},
+    {"hurwitz_mul", 2U, 1, h_hurwitz_mul},
+    {"hurwitz_norm", 1U, 1, h_hurwitz_norm},
+    {"integral_octonion_mul", 3U, 1, h_integral_octonion_mul},
+    {"octonion_norm", 2U, 1, h_octonion_norm},
+    {"hurwitz_count", 1U, 1, h_hurwitz_count},
+    {"octonion_count", 1U, 1, h_octonion_count},
+    {"hurwitz_for_each", 1U, 1, h_hurwitz_for_each},
+    {"octonion_for_each", 2U, 1, h_octonion_for_each},
+    {"hurwitz_unit", 1U, 1, h_hurwitz_unit},
+    {"octonion_unit", 2U, 1, h_octonion_unit},
+    {"hurwitz_nearest", 1U, 1, h_hurwitz_nearest},
+    {"hurwitz_nearest_exact", 1U, 1, h_hurwitz_nearest_exact},
+    {"octonion_nearest", 2U, 1, h_octonion_nearest},
+    {"octonion_nearest_exact", 2U, 1, h_octonion_nearest_exact},
+    {"hurwitz_div_rem_right", 2U, 1, h_hurwitz_div_rem_right},
+    {"hurwitz_div_rem_left", 2U, 1, h_hurwitz_div_rem_left},
+    {"octonion_div_rem_right", 3U, 1, h_octonion_div_rem_right},
+    {"octonion_div_rem_left", 3U, 1, h_octonion_div_rem_left},
 };
 
 #define RM_EXACT_LEN (sizeof exact_table / sizeof exact_table[0])
