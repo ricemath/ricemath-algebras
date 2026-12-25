@@ -70,6 +70,13 @@ A quaternion is `(w, x, y, z)`; angles are in radians; a rotation covariance is 
 | `rm_algebras_from_axis_angle` | axis (3), angle | quaternion (4) |
 | `rm_algebras_angle_between` | `a`, `b` | angle |
 | `rm_algebras_slerp` | `a`, `b`, `t` | quaternion (4) |
+| `rm_algebras_rotation_from_matrix` | `matrix` (9, row by row) | quaternion (4) |
+| `rm_algebras_to_axis_angle` | `q` (4) | `axis` (3) and `angle` (1, radians) |
+| `rm_algebras_from_rotation_vector` | `vector` (3; the length is the angle) | quaternion (4) |
+| `rm_algebras_to_rotation_vector` | `q` (4) | vector (3) |
+| `rm_algebras_from_euler` | `angles` (3, radians), `order` (0 to 11) | quaternion (4) |
+| `rm_algebras_to_euler` | `q` (4), `order` (0 to 11) | `angles` (3) and `gimbal` (`int32`: 1 at gimbal lock) |
+| `rm_algebras_mean_rotation` | `quaternions` (4n), `weights` (n), `n` (at most 64) | quaternion (4) |
 | `rm_algebras_rotate_u` | `q`, `cq`, `v`, `cv` | vector (3), covariance (9) |
 | `rm_algebras_compose_u` | `a`, `ca`, `b`, `cb` | quaternion, covariance |
 | `rm_algebras_inverse_rotation_u` | `q`, `cq` | quaternion, covariance |
@@ -90,3 +97,5 @@ Not in the C library, with the reason: surds with a radicand (`Surd<D>`) and exp
 (`expression`, `evaluate_u`) need a step-list type that has no stable C layout; the other `_u`
 functions (`norm_u`, `inverse_u`, `div_*_u`, `exp_u`, `ln_u`) and the sedenion zero-divisor
 functions (which re-export the matrix functions already in C) are not written yet.
+
+The Euler `order` is a number: 0 `xyz`, 1 `xzy`, 2 `yxz`, 3 `yzx`, 4 `zxy`, 5 `zyx`, 6 `xyx`, 7 `xzx`, 8 `yxy`, 9 `yzy`, 10 `zxz`, 11 `zyz`. Any other number gives `INVALID_INPUT` with the field `order`. The conversions have no `float` form and no `_u` form: the C library has no `float` rotation export, and the Rust functions have no uncertainty form. Every size is fixed, so no function for a length is needed.

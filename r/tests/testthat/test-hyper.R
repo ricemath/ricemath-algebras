@@ -109,3 +109,43 @@ test_that("every new public function of the C library has an R function", {
     expect_true(exists(paste0("rm_", r), envir = asNamespace("ricemathalgebras")), info = n)
   }
 })
+
+# Given the rotation conversions, when they run on the fixture rows and on bad input, then they match
+# the reference data and raise the usual R errors.
+test_that("conversions match rotation.tsv and reject invalid input", {
+  dir <- Sys.getenv("RICEMATH_ALGEBRAS_FIXTURES", "")
+  skip_if(dir == "", "no fixture directory")
+  rows <- readLines(file.path(dir, "rotation.tsv"))
+  rows <- strsplit(rows[!startsWith(rows, "#")], "\t")
+  nums <- function(x) as.numeric(strsplit(x, ";")[[1]])
+  same <- function(got, want, k) {
+    if (got[1] * want[1] < 0) got <- -got
+    expect_true(all(abs(got - want) <= k * .Machine$double.eps * pmax(abs(want), 1)))
+  }
+  count <- 0
+  for (r in rows) {
+    if (r[1] == "from_rotation_vector") {
+      same(rm_from_rotation_vector(nums(r[2])), nums(r[3]), as.numeric(r[6]))
+      count <- count + 1
+    } else if (startsWith(r[1], "from_euler_")) {
+      same(rm_from_euler(nums(r[2]), substring(r[1], 12)), nums(r[3]), as.numeric(r[6]))
+      count <- count + 1
+    } else if (r[1] == "mean_rotation") {
+      parts <- strsplit(r[2], "|", fixed = TRUE)[[1]]
+      qs <- rbind(nums(parts[1]), nums(parts[2]))
+      same(rm_mean_rotation(qs, nums(parts[3])), nums(r[3]), as.numeric(r[6]))
+      count <- count + 1
+    }
+  }
+  expect_equal(count, 29)
+  q <- c(0.5, 0.5, -0.5, 0.5)
+  same(rm_rotation_from_matrix(rm_rotation_to_matrix(q)), q, 16)
+  aa <- rm_to_axis_angle(q)
+  same(rm_from_axis_angle(aa$axis, aa$angle), q, 16)
+  same(rm_from_rotation_vector(rm_to_rotation_vector(q)), q, 16)
+  e <- rm_to_euler(q, "zyx")
+  expect_type(e$gimbal_lock, "logical")
+  expect_error(rm_from_euler(c(0.1, 0.2, 0.3), "abc"), "invalid_input")
+  expect_error(rm_rotation_from_matrix(matrix(1, 3, 3)), "invalid_input")
+  expect_error(rm_mean_rotation(rbind(c(0, 0, 0, 0)), 1), "invalid_input")
+})
