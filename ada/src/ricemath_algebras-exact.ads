@@ -3,6 +3,7 @@
 
 with Ada.Numerics.Big_Numbers.Big_Integers;
 use Ada.Numerics.Big_Numbers.Big_Integers;
+with Ada.Strings.Unbounded;
 with Ricemath_Algebras.Errors;
 
 package Ricemath_Algebras.Exact
@@ -54,6 +55,15 @@ is
    function ">=" (A, B : Ratio) return Boolean;
    --  The operators raise Ratio_Error where a Checked_ procedure gives an
    --  error.
+
+   procedure Big_Ratio_Quotient
+     (X, Y  : String;
+      Item  : out Ada.Strings.Unbounded.Unbounded_String;
+      Error : out Errors.Error);
+   --  The exact quotient of two fractions of any size, as the text "p/q" in
+   --  lowest terms. X and Y are decimal text "p/q" or "p" (an optional sign
+   --  and digits; q must be positive). Invalid_Input names x or y. No_Value
+   --  when Y is zero.
 
 private
 
