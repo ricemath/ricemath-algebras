@@ -1,4 +1,5 @@
-with Interfaces; use type Interfaces.Unsigned_8;
+with Interfaces;
+use type Interfaces.Unsigned_8;
 
 package body Ricemath_Algebras.Octonion_Table is
    Name_I   : aliased constant String := "i";
