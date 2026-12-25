@@ -94,9 +94,9 @@ static int parse_one(char kind, size_t len, const Seg *g, size_t k, Parsed *p) {
 static int parse_args(const char *spec, const Seg *s, Parsed *p) {
     size_t k = 0;
     for (const char *c = spec; *c != '\0' && k < 3; ++k) {
-        const char kind = *c++; size_t len = 0;
+        const char token = *c++; size_t len = 0;
         while (*c >= '0' && *c <= '9') { len = len * 10 + (size_t)(*c++ - '0'); }
-        if (!parse_one(kind, len, &s[k], k, p)) { return 0; }
+        if (!parse_one(token, len, &s[k], k, p)) { return 0; }
     }
     return 1;
 }
