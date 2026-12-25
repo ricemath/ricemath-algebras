@@ -1,7 +1,7 @@
 
 /// Fixed calls for the functions of numbers 55 and up (integral octonions, zero divisors and octonion
 /// symmetries): the name, the case and the wire slots. The results are the bits of the core.
-fn part_three_calls() -> Vec<(&'static str, &'static str, Vec<f64>)> {
+pub(crate) fn part_three_calls() -> Vec<(&'static str, &'static str, Vec<f64>)> {
     let unit = |k: usize| -> Vec<f64> { (0..8).map(|i| f64::from(u8::from(i == k))).collect() };
     let units = |ks: [usize; 3]| -> Vec<f64> { ks.iter().flat_map(|&k| unit(k)).collect() };
     let zero8 = |k: usize| -> Vec<f64> { (0..8).map(|i| if i == k { 2.0 } else { 0.0 }).collect() };
@@ -31,11 +31,11 @@ fn part_three_calls() -> Vec<(&'static str, &'static str, Vec<f64>)> {
         ("hurwitz_nearest_exact", "ok", vec![1.0, 2.0, 3.0, 4.0, 3.0, 3.0, 5.0, 7.0]),
         ("octonion_nearest", "ok", cat(&[&[1.0], &[0.3, 0.4, 0.9, 1.2, 0.1, 0.2, 0.7, 0.8]])),
         ("octonion_nearest_exact", "ok", cat(&[&[1.0], &[1.0; 8], &[3.0; 8]])),
-        ("hurwitz_div_rem_right", "ok", vec![9.0, 4.0, 2.0, 6.0, 2.0, 2.0, 0.0, 0.0]),
-        ("hurwitz_div_rem_left", "ok", vec![9.0, 4.0, 2.0, 6.0, 2.0, 2.0, 0.0, 0.0]),
-        ("hurwitz_div_rem_right", "zero_divisor", vec![9.0, 4.0, 2.0, 6.0, 0.0, 0.0, 0.0, 0.0]),
-        ("octonion_div_rem_right", "ok", cat(&[&[1.0], &[9.0, 4.0, 2.0, 6.0, 2.0, 2.0, 0.0, 0.0], &zero8(1)])),
-        ("octonion_div_rem_left", "ok", cat(&[&[1.0], &[9.0, 4.0, 2.0, 6.0, 2.0, 2.0, 0.0, 0.0], &zero8(1)])),
+        ("hurwitz_div_rem_right", "ok", vec![9.0, 5.0, 3.0, 7.0, 2.0, 2.0, 0.0, 0.0]),
+        ("hurwitz_div_rem_left", "ok", vec![9.0, 5.0, 3.0, 7.0, 2.0, 2.0, 0.0, 0.0]),
+        ("hurwitz_div_rem_right", "zero_divisor", vec![9.0, 5.0, 3.0, 7.0, 0.0, 0.0, 0.0, 0.0]),
+        ("octonion_div_rem_right", "ok", cat(&[&[1.0], &[9.0, 5.0, 3.0, 7.0, 1.0, 1.0, 1.0, 1.0], &zero8(1)])),
+        ("octonion_div_rem_left", "ok", cat(&[&[1.0], &[9.0, 5.0, 3.0, 7.0, 1.0, 1.0, 1.0, 1.0], &zero8(1)])),
         ("zero_divisor_work_len", "ok", vec![4.0]),
         ("is_zero_divisor_in", "left", cat(&[&sedenion, &[0.0], &zd16])),
         ("is_zero_divisor_in", "right", cat(&[&sedenion, &[1.0], &zd16_minus])),
