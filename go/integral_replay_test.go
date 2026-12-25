@@ -39,29 +39,43 @@ func integralErr(err error) string {
 	return "NoValue"
 }
 
-func integralCall(fn string, order int, args []string) (string, error) {
-	i := func(k int) []int64 { return integralInts(args[k]) }
-	pair := func(q, r []int64, err error) (string, error) {
-		return integralText(q) + "|" + integralText(r), err
-	}
+func integralBool(ok bool) string { return map[bool]string{true: "True", false: "False"}[ok] }
+
+func integralInt(k int, args []string) []int64 { return integralInts(args[k]) }
+
+func integralPair(q, r []int64, err error) (string, error) {
+	return integralText(q) + "|" + integralText(r), err
+}
+
+// integralBasic replays the predicates, products, norms, counts and units.
+func integralBasic(fn string, order int, args []string) (string, error, bool) {
+	i := func(k int) []int64 { return integralInt(k, args) }
 	switch fn {
 	case "is_hurwitz":
-		return fmt.Sprint(map[bool]string{true: "True", false: "False"}[IsHurwitz([4]int64(i(0)))]), nil
+		return integralBool(IsHurwitz([4]int64(i(0)))), nil, true
 	case "is_integral_octonion":
 		ok, err := IsIntegralOctonion(order, [8]int64(i(0)))
-		return map[bool]string{true: "True", false: "False"}[ok], err
+		return integralBool(ok), err, true
 	case "hurwitz_mul":
 		r, err := HurwitzMul([4]int64(i(0)), [4]int64(i(1)))
-		return integralText(r[:]), err
+		return integralText(r[:]), err, true
 	case "hurwitz_norm":
 		r, err := HurwitzNorm([4]int64(i(0)))
-		return strconv.FormatInt(r, 10), err
+		return strconv.FormatInt(r, 10), err, true
 	case "integral_octonion_mul":
 		r, err := IntegralOctonionMul(order, [8]int64(i(0)), [8]int64(i(1)))
-		return integralText(r[:]), err
+		return integralText(r[:]), err, true
 	case "octonion_norm":
 		r, err := OctonionNorm(order, [8]int64(i(0)))
-		return strconv.FormatInt(r, 10), err
+		return strconv.FormatInt(r, 10), err, true
+	}
+	return "", nil, false
+}
+
+// integralCounts replays the counts, the units and the nearest points.
+func integralCounts(fn string, order int, args []string) (string, error, bool) {
+	i := func(k int) []int64 { return integralInt(k, args) }
+	switch fn {
 	case "hurwitz_count", "octonion_count":
 		n := must(strconv.ParseUint(args[0], 10, 64))
 		f := HurwitzCount
@@ -69,29 +83,27 @@ func integralCall(fn string, order int, args []string) (string, error) {
 			f = OctonionCount
 		}
 		r, err := f(n)
-		return strconv.FormatUint(r, 10), err
+		return strconv.FormatUint(r, 10), err, true
 	case "hurwitz_unit":
 		r, err := HurwitzUnit(int(i(0)[0]))
-		return integralText(r[:]), err
+		return integralText(r[:]), err, true
 	case "octonion_unit":
 		r, err := OctonionUnit(order, int(i(0)[0]))
-		return integralText(r[:]), err
+		return integralText(r[:]), err, true
 	case "hurwitz_nearest":
 		var p [4]float64
+		var e [4]Ratio
 		for k, v := range integralRats(args[0]) {
 			p[k], _ = v.Float64()
+			e[k] = integralRatio(v)
 		}
 		r, err := HurwitzNearest(p)
 		// the exact route must agree with the float route on these dyadic points
-		var e [4]Ratio
-		for k, v := range integralRats(args[0]) {
-			e[k] = integralRatio(v)
-		}
 		x, xerr := HurwitzNearestExact(e)
 		if xerr != nil || x != r {
-			return "exact route differs", nil
+			return "exact route differs", errRouteDiffers, true
 		}
-		return integralText(r[:]), err
+		return integralText(r[:]), err, true
 	case "octonion_nearest":
 		var p [8]float64
 		var e [8]Ratio
@@ -102,21 +114,36 @@ func integralCall(fn string, order int, args []string) (string, error) {
 		r, err := OctonionNearest(order, p)
 		x, xerr := OctonionNearestExact(order, e)
 		if xerr != nil || x != r {
-			return "exact route differs", nil
+			return "exact route differs", errRouteDiffers, true
 		}
-		return integralText(r[:]), err
+		return integralText(r[:]), err, true
+	}
+	return "", nil, false
+}
+
+var errRouteDiffers = errors.New("exact route differs")
+
+func integralCall(fn string, order int, args []string) (string, error) {
+	if s, err, ok := integralBasic(fn, order, args); ok {
+		return s, err
+	}
+	if s, err, ok := integralCounts(fn, order, args); ok {
+		return s, err
+	}
+	i := func(k int) []int64 { return integralInt(k, args) }
+	switch fn {
 	case "hurwitz_div_rem_right":
 		q, r, err := HurwitzDivRemRight([4]int64(i(0)), [4]int64(i(1)))
-		return pair(q[:], r[:], err)
+		return integralPair(q[:], r[:], err)
 	case "hurwitz_div_rem_left":
 		q, r, err := HurwitzDivRemLeft([4]int64(i(0)), [4]int64(i(1)))
-		return pair(q[:], r[:], err)
+		return integralPair(q[:], r[:], err)
 	case "octonion_div_rem_right":
 		q, r, err := OctonionDivRemRight(order, [8]int64(i(0)), [8]int64(i(1)))
-		return pair(q[:], r[:], err)
+		return integralPair(q[:], r[:], err)
 	case "octonion_div_rem_left":
 		q, r, err := OctonionDivRemLeft(order, [8]int64(i(0)), [8]int64(i(1)))
-		return pair(q[:], r[:], err)
+		return integralPair(q[:], r[:], err)
 	}
 	return "unknown function " + fn, nil
 }

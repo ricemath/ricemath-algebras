@@ -181,6 +181,41 @@ func TestAnnihilatorAnglesFixtureReplay(t *testing.T) {
 	}
 }
 
+// checkPlaneDivisor checks the annihilator of v when v is a zero divisor and reports that.
+func checkPlaneDivisor(t *testing.T, sig *Signature, v []int64) bool {
+	t.Helper()
+	work, out := make([]int64, 1024), make([]int64, 32*32)
+	ok, err := IsZeroDivisorIn(sig, Left, v, work)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		return false
+	}
+	n, err := AnnihilatorIn(sig, Left, v, work, out)
+	if err != nil || n == 0 {
+		t.Fatal(n, err)
+	}
+	w := make([]int64, 32)
+	if err := Mul(sig, v, out[:32], w); err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range w {
+		if x != 0 {
+			t.Fatal(w)
+		}
+	}
+	fv := mapped(v, func(x int64) float64 { return float64(x) })
+	fw, fo := make([]float64, 1024), make([]float64, 32*32)
+	if r, err := IsZeroDivisorFloatIn(sig, Left, fv, fw); err != nil || r != ZeroDivisorYes {
+		t.Fatal(r, err)
+	}
+	if k, err := AnnihilatorFloatIn(sig, Left, fv, fw, fo); err != nil || k != n {
+		t.Fatal(k, n, err)
+	}
+	return true
+}
+
 func TestZeroDivisorsAnyDimension(t *testing.T) {
 	for levels, want := range map[int][2]int{4: {84, 42}, 5: {588, 294}} {
 		e, p, err := TwoTermZeroDivisorCount(levels)
@@ -197,7 +232,7 @@ func TestZeroDivisorsAnyDimension(t *testing.T) {
 	}
 	sig := must(SignatureStandard(5))
 	v := make([]int64, 32)
-	work, out := make([]int64, 1024), make([]int64, 32*32)
+	work := make([]int64, 1024)
 	if ok, err := IsZeroDivisorIn(sig, Left, v, work); ok || err != nil {
 		t.Fatal(ok, err)
 	}
@@ -208,32 +243,7 @@ func TestZeroDivisorsAnyDimension(t *testing.T) {
 	i, j := planes[0][0], planes[0][1]
 	for _, s := range []int64{1, -1} {
 		v[i], v[j] = 1, s
-		ok, err := IsZeroDivisorIn(sig, Left, v, work)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if ok {
-			n, err := AnnihilatorIn(sig, Left, v, work, out)
-			if err != nil || n == 0 {
-				t.Fatal(n, err)
-			}
-			w := make([]int64, 32)
-			if err := Mul(sig, v, out[:32], w); err != nil {
-				t.Fatal(err)
-			}
-			for _, x := range w {
-				if x != 0 {
-					t.Fatal(w)
-				}
-			}
-			fv := mapped(v, func(x int64) float64 { return float64(x) })
-			fw, fo := make([]float64, 1024), make([]float64, 32*32)
-			if r, err := IsZeroDivisorFloatIn(sig, Left, fv, fw); err != nil || r != ZeroDivisorYes {
-				t.Fatal(r, err)
-			}
-			if k, err := AnnihilatorFloatIn(sig, Left, fv, fw, fo); err != nil || k != n {
-				t.Fatal(k, n, err)
-			}
+		if checkPlaneDivisor(t, sig, v) {
 			return
 		}
 	}

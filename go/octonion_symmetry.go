@@ -276,9 +276,10 @@ func symTripleMatrix[T int64 | float32 | float64](u [3][8]T) (out Matrix8[T], er
 			return out, err
 		}
 		idx := -1
+		var pivot T
 		for i, v := range src {
 			if v != 0 {
-				idx = i
+				idx, pivot = i, v
 				break
 			}
 		}
@@ -286,7 +287,7 @@ func symTripleMatrix[T int64 | float32 | float64](u [3][8]T) (out Matrix8[T], er
 			return out, &NoValueError{Reason: "a word of the generators is zero"}
 		}
 		for i, v := range image {
-			if src[idx] != 1 {
+			if pivot != 1 {
 				if v, err = (Arithmetic[T]{}).CheckedNeg(v); err != nil {
 					return out, err
 				}
@@ -374,14 +375,8 @@ func AutomorphismFromTripleFloat[T float32 | float64](u [3][8]T, tol T) (Matrix8
 	return symTripleMatrix(u)
 }
 
-// ExpDerivation returns exp(d) for a derivation d and the measured automorphism defect.
-// The method is scaling by a power of 2, 24 Taylor terms and repeated squaring.
-//
-func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error) {
-	var none Matrix8[T]
-	if err := symCheck(d); err != nil {
-		return none, 0, err
-	}
+// symRowNorm returns the largest absolute row sum of d.
+func symRowNorm[T float32 | float64](d *Matrix8[T]) (T, error) {
 	ar := Arithmetic[T]{}
 	var norm T
 	for i := range d {
@@ -389,12 +384,27 @@ func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error) {
 		for _, v := range d[i] {
 			var err error
 			if s, err = ar.CheckedAdd(s, T(math.Abs(float64(v)))); err != nil {
-				return none, 0, err
+				return 0, err
 			}
 		}
 		if s > norm {
 			norm = s
 		}
+	}
+	return norm, nil
+}
+
+// ExpDerivation returns exp(d) for a derivation d and the measured automorphism defect.
+// The method is scaling by a power of 2, 24 Taylor terms and repeated squaring.
+func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error) {
+	var none Matrix8[T]
+	if err := symCheck(d); err != nil {
+		return none, 0, err
+	}
+	ar := Arithmetic[T]{}
+	norm, err := symRowNorm(d)
+	if err != nil {
+		return none, 0, err
 	}
 	scale := 0
 	for norm > 0.5 && scale < 2000 {

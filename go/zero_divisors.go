@@ -599,80 +599,20 @@ func ZeroDivisorFromOctonions[T float32 | float64](a, b, out []T) error {
 // AnnihilatorAngles writes the four principal angles in [0, pi/2] between the annihilators of
 // the sedenion zero divisors v and u, smallest first, into out (4 entries at least). The error
 // is about 64 eps absolute. The method is a one-sided Jacobi iteration on A B^T and the residual.
-//
 func AnnihilatorAngles[T float32 | float64](v, u, out []T) error {
 	if len(out) < 4 {
 		return &InvalidInputError{Name: "out", Reason: "4 entries are needed"}
 	}
 	var bases [2][16][16]T
 	for n, x := range [2][]T{v, u} {
-		test, err := IsZeroDivisorFloat(x)
-		if err != nil {
+		if err := annihilatorBasis(x, &bases[n]); err != nil {
 			return err
 		}
-		if test == ZeroDivisorNo {
-			return &InvalidInputError{Name: "v", Reason: "the input is not a zero divisor"}
-		}
-		rows := make([][16]T, 16)
-		k, err := AnnihilatorFloat(x, rows)
-		if err != nil {
-			return err
-		}
-		if k != 4 {
-			return &NoValueError{Reason: "the test cannot decide that the input is a zero divisor"}
-		}
-		copy(bases[n][:], rows[:k])
 	}
 	const stack = 20
 	var cols [4][stack]T
-	a, b := &bases[0], &bases[1]
-	for j := 0; j < 4; j++ {
-		for i := 0; i < 4; i++ {
-			for k := 0; k < 16; k++ {
-				cols[j][i] += a[i][k] * b[j][k]
-			}
-		}
-		for k := 0; k < 16; k++ {
-			r := b[j][k]
-			for i := 0; i < 4; i++ {
-				r -= cols[j][i] * a[i][k]
-			}
-			cols[j][4+k] = r
-		}
-	}
-	eps := (FloatArithmetic[T]{}).Epsilon()
-	floor := eps * eps
-	converged := false
-	for sweep := 0; sweep < 60 && !converged; sweep++ {
-		converged = true
-		for p := 0; p < 4; p++ {
-			for q := p + 1; q < 4; q++ {
-				var alpha, beta, gamma T
-				for k := 0; k < 4; k++ {
-					alpha += cols[p][k] * cols[p][k]
-					beta += cols[q][k] * cols[q][k]
-					gamma += cols[p][k] * cols[q][k]
-				}
-				if gamma == 0 || T(math.Abs(float64(gamma))) <= eps*T(math.Sqrt(float64(alpha*beta))) || (alpha <= floor && beta <= floor) {
-					continue
-				}
-				converged = false
-				zeta := (beta - alpha) / (2 * gamma)
-				sgn := T(1)
-				if zeta < 0 {
-					sgn = -1
-				}
-				t := sgn / (T(math.Abs(float64(zeta))) + T(math.Sqrt(float64(1+zeta*zeta))))
-				c := 1 / T(math.Sqrt(float64(1+t*t)))
-				s := c * t
-				for k := 0; k < stack; k++ {
-					x, y := cols[p][k], cols[q][k]
-					cols[p][k], cols[q][k] = c*x-s*y, s*x+c*y
-				}
-			}
-		}
-	}
-	if !converged {
+	annihilatorColumns(&bases[0], &bases[1], &cols)
+	if !jacobiSweeps(&cols) {
 		return &NoValueError{Reason: "the Jacobi sweeps did not converge"}
 	}
 	var found [4]T
@@ -693,6 +633,91 @@ func AnnihilatorAngles[T float32 | float64](v, u, out []T) error {
 	}
 	copy(out, found[:])
 	return nil
+}
+
+// annihilatorBasis writes the four basis rows of the annihilator of the zero divisor x.
+func annihilatorBasis[T float32 | float64](x []T, basis *[16][16]T) error {
+	test, err := IsZeroDivisorFloat(x)
+	if err != nil {
+		return err
+	}
+	if test == ZeroDivisorNo {
+		return &InvalidInputError{Name: "v", Reason: "the input is not a zero divisor"}
+	}
+	rows := make([][16]T, 16)
+	k, err := AnnihilatorFloat(x, rows)
+	if err != nil {
+		return err
+	}
+	if k != 4 {
+		return &NoValueError{Reason: "the test cannot decide that the input is a zero divisor"}
+	}
+	copy(basis[:], rows[:k])
+	return nil
+}
+
+// annihilatorColumns builds the columns of A B^T and the residual of each row of b.
+func annihilatorColumns[T float32 | float64](a, b *[16][16]T, cols *[4][20]T) {
+	for j := 0; j < 4; j++ {
+		for i := 0; i < 4; i++ {
+			for k := 0; k < 16; k++ {
+				cols[j][i] += a[i][k] * b[j][k]
+			}
+		}
+		for k := 0; k < 16; k++ {
+			r := b[j][k]
+			for i := 0; i < 4; i++ {
+				r -= cols[j][i] * a[i][k]
+			}
+			cols[j][4+k] = r
+		}
+	}
+}
+
+// jacobiRotate rotates the columns p and q when they are not yet orthogonal. It reports a rotation.
+func jacobiRotate[T float32 | float64](cols *[4][20]T, p, q int, eps, floor T) bool {
+	var alpha, beta, gamma T
+	for k := 0; k < 4; k++ {
+		alpha += cols[p][k] * cols[p][k]
+		beta += cols[q][k] * cols[q][k]
+		gamma += cols[p][k] * cols[q][k]
+	}
+	if gamma == 0 || T(math.Abs(float64(gamma))) <= eps*T(math.Sqrt(float64(alpha*beta))) || (alpha <= floor && beta <= floor) {
+		return false
+	}
+	zeta := (beta - alpha) / (2 * gamma)
+	sgn := T(1)
+	if zeta < 0 {
+		sgn = -1
+	}
+	t := sgn / (T(math.Abs(float64(zeta))) + T(math.Sqrt(float64(1+zeta*zeta))))
+	c := 1 / T(math.Sqrt(float64(1+t*t)))
+	s := c * t
+	for k := 0; k < 20; k++ {
+		x, y := cols[p][k], cols[q][k]
+		cols[p][k], cols[q][k] = c*x-s*y, s*x+c*y
+	}
+	return true
+}
+
+// jacobiSweeps runs one-sided Jacobi sweeps and reports whether they converged.
+func jacobiSweeps[T float32 | float64](cols *[4][20]T) bool {
+	eps := (FloatArithmetic[T]{}).Epsilon()
+	floor := eps * eps
+	for sweep := 0; sweep < 60; sweep++ {
+		rotated := false
+		for p := 0; p < 4; p++ {
+			for q := p + 1; q < 4; q++ {
+				if jacobiRotate(cols, p, q, eps, floor) {
+					rotated = true
+				}
+			}
+		}
+		if !rotated {
+			return true
+		}
+	}
+	return false
 }
 
 // Side selects left or right multiplication for the any-dimension tests.
