@@ -27,3 +27,4 @@ Continue: inspect diff vs base, find missing languages, run gate.
 - 2026-12-25T12:21:25Z launcher: no commit for 60 s; 1669 s elapsed. Files changed so far: docs/worker-notes/demand-328ec3e9deaf449fba20cbb6cf3a24d6.md, tools/gate.sh.
 - 2026-12-25T12:22:26Z launcher: no commit for 60 s; 1730 s elapsed. Files changed so far: docs/worker-notes/demand-328ec3e9deaf449fba20cbb6cf3a24d6.md, tools/gate.sh.
 - 2026-12-25T12:23:26Z launcher: no commit for 60 s; 1790 s elapsed. Files changed so far: docs/worker-notes/demand-328ec3e9deaf449fba20cbb6cf3a24d6.md, tools/gate.sh.
+Gate green after fixing COBOL oct replay regex in tools/gate.sh. All five languages present.
