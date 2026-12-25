@@ -1,6 +1,7 @@
-python: add hurwitz/octonion div_rem_left, div_rem_right and nearest_exact
+perl: add angle_between, slerp and big_ratio_quotient
 
-Ctypes wrappers over the C library, replay tests against tests/fixtures/integral.tsv,
-one invalid input each. gen_keep.py now reads the octonion header, so the pyo3 module keeps the symbols.
+Pure Perl; tests in t/30-missing-functions.t with one invalid input each; API table and
+pages in docs/perl.md; export list in t/00-dist.t; MANIFEST; CHANGELOG line.
+Perl compose_u is not written yet.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
