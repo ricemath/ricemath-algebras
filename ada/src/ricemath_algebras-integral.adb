@@ -9,19 +9,18 @@ package body Ricemath_Algebras.Integral is
    package Conv is new Signed_Conversions (Long_Long_Integer);
    package C is new Ricemath_Algebras.Cd (Long_Float);
 
-   Name_A       : aliased constant String := "a";
-   Name_B       : aliased constant String := "b";
-   Name_P       : aliased constant String := "p";
-   Name_N       : aliased constant String := "n";
-   Name_Out     : aliased constant String := "out";
-   Name_Order   : aliased constant String := "order";
-   Order_Text   : aliased constant String := "must be from 1 to 7";
-   Length_Text  : aliased constant String := "wrong length";
-   Small_Text   : aliased constant String := "the output is too short";
-   Lattice_Text : aliased constant String :=
-     "not an element of the lattice";
-   Zero_Text    : aliased constant String := "must not be zero";
-   Whole_Text   : aliased constant String := "product is not integral";
+   Name_A        : aliased constant String := "a";
+   Name_B        : aliased constant String := "b";
+   Name_P        : aliased constant String := "p";
+   Name_N        : aliased constant String := "n";
+   Name_Out      : aliased constant String := "out";
+   Name_Order    : aliased constant String := "order";
+   Order_Text    : aliased constant String := "must be from 1 to 7";
+   Length_Text   : aliased constant String := "wrong length";
+   Small_Text    : aliased constant String := "the output is too short";
+   Lattice_Text  : aliased constant String := "not an element of the lattice";
+   Zero_Text     : aliased constant String := "must not be zero";
+   Whole_Text    : aliased constant String := "product is not integral";
    Positive_Text : aliased constant String := "must be positive";
 
    type Big_Array is array (Natural range <>) of Big_Integer;
@@ -139,14 +138,16 @@ package body Ricemath_Algebras.Integral is
                   Odd : constant Boolean :=
                     (Interfaces.Shift_Right (M, I) and 1) = 1;
                   TN  : constant Big_Integer :=
-                    Two * N (Src)
+                    Two
+                    * N (Src)
                     - (if Odd then D (Src) else To_Big_Integer (0));
                   TD  : constant Big_Integer := Two * D (Src);
                   Mm  : constant Big_Integer := Floor_Div (TN + D (Src), TD);
                   Dev : constant Big_Integer := TN - Mm * TD;
                   V   : constant Big_Integer :=
-                    Two * Mm + (if Odd then To_Big_Integer (1)
-                                else To_Big_Integer (0));
+                    Two
+                    * Mm
+                    + (if Odd then To_Big_Integer (1) else To_Big_Integer (0));
                begin
                   DN := DN * TD * TD + Dev * Dev * DD;
                   DD := DD * TD * TD;
@@ -179,15 +180,9 @@ package body Ricemath_Algebras.Integral is
    end Nearest;
 
    procedure Nearest_Of
-     (Order : Integer;
-      P     : Ratio_Array;
-      Item  : out Int_Array;
-      Err   : out Error);
+     (Order : Integer; P : Ratio_Array; Item : out Int_Array; Err : out Error);
    procedure Nearest_Of
-     (Order : Integer;
-      P     : Ratio_Array;
-      Item  : out Int_Array;
-      Err   : out Error)
+     (Order : Integer; P : Ratio_Array; Item : out Int_Array; Err : out Error)
    is
       Len : constant Natural := Size (Order);
       N   : Big_Array (0 .. Len - 1);
@@ -220,10 +215,8 @@ package body Ricemath_Algebras.Integral is
    end Hurwitz_Nearest_Exact;
 
    procedure Octonion_Nearest_Exact
-     (Order : Integer;
-      P     : Ratio_Array;
-      Item  : out Int_Array;
-      Err   : out Error) is
+     (Order : Integer; P : Ratio_Array; Item : out Int_Array; Err : out Error)
+   is
    begin
       Err := Order_Error (Order);
       if Err.Kind = No_Error then
@@ -233,8 +226,7 @@ package body Ricemath_Algebras.Integral is
 
    --  Product of doubled coordinates, as Big_Integer sums (4 times the
    --  doubled product). Basis signs come from the signature of the algebra.
-   function Product
-     (Sig : Signature; A, B : Big_Array) return Big_Array;
+   function Product (Sig : Signature; A, B : Big_Array) return Big_Array;
    function Product (Sig : Signature; A, B : Big_Array) return Big_Array is
       R : Big_Array (A'Range) := [others => To_Big_Integer (0)];
       S : Integer;
@@ -265,8 +257,7 @@ package body Ricemath_Algebras.Integral is
    end To_Big;
 
    function Norm (X : Int_Array; Value : out Long_Long_Integer) return Error;
-   function Norm (X : Int_Array; Value : out Long_Long_Integer) return Error
-   is
+   function Norm (X : Int_Array; Value : out Long_Long_Integer) return Error is
       S : Big_Integer := To_Big_Integer (0);
    begin
       Value := 0;
@@ -295,8 +286,7 @@ package body Ricemath_Algebras.Integral is
       Err   : out Error)
    is
       Len : constant Natural := Size (Order);
-      Sig : constant Signature :=
-        (if Order = 0 then Quaternion else Octonion);
+      Sig : constant Signature := (if Order = 0 then Quaternion else Octonion);
       NB  : Long_Long_Integer;
       NA  : Long_Long_Integer;
       Un  : Long_Long_Integer;
@@ -412,10 +402,7 @@ package body Ricemath_Algebras.Integral is
    end Hurwitz_Div_Rem_Left;
 
    procedure Octonion_Div_Rem_Right
-     (Order : Integer;
-      A, B  : Int_Array;
-      Q, R  : out Int_Array;
-      Err   : out Error)
+     (Order : Integer; A, B : Int_Array; Q, R : out Int_Array; Err : out Error)
    is
    begin
       Err := Order_Error (Order);
@@ -425,10 +412,7 @@ package body Ricemath_Algebras.Integral is
    end Octonion_Div_Rem_Right;
 
    procedure Octonion_Div_Rem_Left
-     (Order : Integer;
-      A, B  : Int_Array;
-      Q, R  : out Int_Array;
-      Err   : out Error)
+     (Order : Integer; A, B : Int_Array; Q, R : out Int_Array; Err : out Error)
    is
    begin
       Err := Order_Error (Order);

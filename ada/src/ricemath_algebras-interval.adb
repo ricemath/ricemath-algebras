@@ -5,16 +5,16 @@ package body Ricemath_Algebras.Interval is
    package F is new Ricemath_Algebras.Real_Types (Real);
    package C is new Ricemath_Algebras.Cd (Real);
 
-   Name_A       : aliased constant String := "a";
-   Name_B       : aliased constant String := "b";
-   Name_Lo      : aliased constant String := "lo";
-   Name_Out     : aliased constant String := "out";
-   Length_Text  : aliased constant String :=
+   Name_A      : aliased constant String := "a";
+   Name_B      : aliased constant String := "b";
+   Name_Lo     : aliased constant String := "lo";
+   Name_Out    : aliased constant String := "out";
+   Length_Text : aliased constant String :=
      "length is not the dimension of the signature";
-   End_Text     : aliased constant String := "an end is not finite";
-   Order_Text   : aliased constant String :=
+   End_Text    : aliased constant String := "an end is not finite";
+   Order_Text  : aliased constant String :=
      "the lower end is above the upper end";
-   Small_Text   : aliased constant String := "the output is too short";
+   Small_Text  : aliased constant String := "the output is too short";
 
    Epsilon      : constant Real := Real'Model_Epsilon;
    Min_Positive : constant Real := F.Min_Positive;
@@ -110,9 +110,9 @@ package body Ricemath_Algebras.Interval is
 
    function Mul (D : in out Eval; A, B : Bounds) return Bounds;
    function Mul (D : in out Eval; A, B : Bounds) return Bounds is
-      Lo : Real := Real'Last;
-      Hi : Real := -Real'Last;
-      L, H : Real;
+      Lo    : Real := Real'Last;
+      Hi    : Real := -Real'Last;
+      L, H  : Real;
       type Ends is array (1 .. 4, 1 .. 2) of Real;
       Pairs : constant Ends :=
         [[A.Lo, B.Lo], [A.Lo, B.Hi], [A.Hi, B.Lo], [A.Hi, B.Hi]];
@@ -142,8 +142,7 @@ package body Ricemath_Algebras.Interval is
 
    function Check
      (Sig : Signature; Name : Text; A : Bounds_Array) return Error;
-   function Check
-     (Sig : Signature; Name : Text; A : Bounds_Array) return Error
+   function Check (Sig : Signature; Name : Text; A : Bounds_Array) return Error
    is
    begin
       if A'Length /= Dim (Sig) then

@@ -22,10 +22,7 @@ is
      (P : Ratio_Array; Item : out Int_Array; Err : out Error);
    --  The integral octonion of the order (1 .. 7) nearest to P (length 8).
    procedure Octonion_Nearest_Exact
-     (Order : Integer;
-      P     : Ratio_Array;
-      Item  : out Int_Array;
-      Err   : out Error);
+     (Order : Integer; P : Ratio_Array; Item : out Int_Array; Err : out Error);
    --  Q and R with A = Q B + R (right) or A = B Q + R (left), N(R) < N(B).
    procedure Hurwitz_Div_Rem_Right
      (A, B : Int_Array; Q, R : out Int_Array; Err : out Error);

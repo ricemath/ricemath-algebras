@@ -214,12 +214,16 @@ is
             Error := Errors.Invalid (Name, Bad_Number'Access);
             return;
          end if;
-         Num := From_String ((if N_Text (N_Text'First) = '+'
-                              then N_Text (N_Text'First + 1 .. N_Text'Last)
-                              else N_Text));
-         Den := From_String ((if D_Text (D_Text'First) = '+'
-                              then D_Text (D_Text'First + 1 .. D_Text'Last)
-                              else D_Text));
+         Num :=
+           From_String
+             ((if N_Text (N_Text'First) = '+'
+               then N_Text (N_Text'First + 1 .. N_Text'Last)
+               else N_Text));
+         Den :=
+           From_String
+             ((if D_Text (D_Text'First) = '+'
+               then D_Text (D_Text'First + 1 .. D_Text'Last)
+               else D_Text));
          if Den <= To_Big_Integer (0) then
             Error := Errors.Invalid (Name, Bad_Den'Access);
          end if;
@@ -264,8 +268,9 @@ is
          Num := Num / G;
          Den := Den / G;
       end if;
-      Item := Ada.Strings.Unbounded.To_Unbounded_String
-        (Image (Num) & "/" & Image (Den));
+      Item :=
+        Ada.Strings.Unbounded.To_Unbounded_String
+          (Image (Num) & "/" & Image (Den));
    end Big_Ratio_Quotient;
 
 end Ricemath_Algebras.Exact;

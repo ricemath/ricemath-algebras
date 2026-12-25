@@ -1,5 +1,5 @@
 with Ada.Numerics.Big_Numbers.Big_Integers;
-with Ada.Strings.Unbounded;       use Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded;        use Ada.Strings.Unbounded;
 with AUnit.Assertions;             use AUnit.Assertions;
 with Ricemath_Algebras.Cd;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
@@ -37,8 +37,7 @@ package body Integral_Tests is
    end Norm;
 
    --  The doubled product of two doubled elements.
-   function Mul_I
-     (Sig : Signature; X, Y : Int_Array) return Int_Array;
+   function Mul_I (Sig : Signature; X, Y : Int_Array) return Int_Array;
    function Mul_I (Sig : Signature; X, Y : Int_Array) return Int_Array is
       A, B, P : C64.Element (0 .. X'Length - 1) := [others => 0.0];
       R       : Int_Array (0 .. X'Length - 1);
@@ -65,8 +64,8 @@ package body Integral_Tests is
         [[[7, 3, -5, 9], [2, 2, 0, 0]],
          [[20, -4, 6, 8], [1, 1, 1, 1]],
          [[100, 50, -30, 12], [3, 1, 1, 1]]];
-      Q, R : Int_Array (0 .. 3);
-      E    : Error;
+      Q, R  : Int_Array (0 .. 3);
+      E     : Error;
    begin
       for K in Cases'Range loop
          for Right in Boolean loop
@@ -82,7 +81,8 @@ package body Integral_Tests is
                Assert (E.Kind = No_Error, "hurwitz div_rem error");
                declare
                   P : constant Int_Array :=
-                    (if Right then Mul_I (Quaternion, Q, B)
+                    (if Right
+                     then Mul_I (Quaternion, Q, B)
                      else Mul_I (Quaternion, B, Q));
                begin
                   for I in 0 .. 3 loop
@@ -94,8 +94,8 @@ package body Integral_Tests is
          end loop;
       end loop;
       declare
-         A  : constant Int_Array (0 .. 7) := [6, 2, 0, 4, 0, 0, 0, 0];
-         B  : constant Int_Array (0 .. 7) := [2, 2, 0, 0, 0, 0, 0, 0];
+         A      : constant Int_Array (0 .. 7) := [6, 2, 0, 4, 0, 0, 0, 0];
+         B      : constant Int_Array (0 .. 7) := [2, 2, 0, 0, 0, 0, 0, 0];
          Q8, R8 : Int_Array (0 .. 7);
       begin
          Octonion_Div_Rem_Right (1, A, B, Q8, R8, E);
@@ -118,8 +118,7 @@ package body Integral_Tests is
       Assert (E.Kind = No_Error and then Item = [2, 0, 0, 0], "unit");
       Hurwitz_Nearest_Exact (Ratios ([4, 4, 4, 4], 4), Item, E);
       Assert (E.Kind = No_Error and then Item = [1, 1, 1, 1], "half");
-      Octonion_Nearest_Exact
-        (1, Ratios ([0, 0, 0, 0, 0, 0, 0, 0], 8), Oct, E);
+      Octonion_Nearest_Exact (1, Ratios ([0, 0, 0, 0, 0, 0, 0, 0], 8), Oct, E);
       Assert (E.Kind = No_Error and then Oct = [0, 0, 0, 0, 0, 0, 0, 0], "0");
    end Check_Nearest;
 
@@ -158,10 +157,10 @@ package body Integral_Tests is
    procedure Check_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       --  Given invalid input, when called, then Invalid_Input names it.
-      Q, R : Int_Array (0 .. 3);
+      Q, R   : Int_Array (0 .. 3);
       Q8, R8 : Int_Array (0 .. 7);
-      Item : Int_Array (0 .. 7);
-      E    : Error;
+      Item   : Int_Array (0 .. 7);
+      E      : Error;
    begin
       Hurwitz_Div_Rem_Right ([2, 0, 0, 0], [0, 0, 0, 0], Q, R, E);
       Assert (E.Kind = Invalid_Input, "zero b");

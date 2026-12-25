@@ -1,5 +1,5 @@
-with AUnit.Assertions;            use AUnit.Assertions;
-with Ricemath_Algebras.Errors;    use Ricemath_Algebras.Errors;
+with AUnit.Assertions;             use AUnit.Assertions;
+with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Signatures; use Ricemath_Algebras.Signatures;
 with Ricemath_Algebras.Interval;
 with Ricemath_Algebras.Cd;
@@ -17,9 +17,9 @@ package body Interval_Tests is
       pragma Unreferenced (T);
       --  Given quaternion intervals, when multiplied, then each product of
       --  sample elements lies in the result.
-      A   : constant Bounds_Array (0 .. 3) :=
+      A     : constant Bounds_Array (0 .. 3) :=
         [(1.0, 1.5), (-2.0, -1.0), (0.5, 0.5), (-0.25, 0.25)];
-      B   : constant Bounds_Array (0 .. 3) :=
+      B     : constant Bounds_Array (0 .. 3) :=
         [(0.5, 1.0), (0.0, 1.0), (-1.0, 1.0), (2.0, 3.0)];
       Out_I : Bounds_Array (0 .. 3);
       E     : Error;
@@ -28,7 +28,7 @@ package body Interval_Tests is
       Assert (E.Kind = No_Error, "interval_mul error");
       for Step in 0 .. 2 loop
          declare
-            Pick : constant Long_Float := Long_Float (Step) / 2.0;
+            Pick    : constant Long_Float := Long_Float (Step) / 2.0;
             X, Y, Z : C64.Element (0 .. 3);
          begin
             for I in 0 .. 3 loop
@@ -82,12 +82,10 @@ package body Interval_Tests is
    begin
       I64.Interval_Mul (Complex, Ok (0 .. 0), Ok, Out_I, E);
       Assert (E.Kind = Invalid_Input, "length");
-      I64.Interval_Mul
-        (Complex, Ok, [(2.0, 1.0), (0.0, 1.0)], Out_I, E);
+      I64.Interval_Mul (Complex, Ok, [(2.0, 1.0), (0.0, 1.0)], Out_I, E);
       Assert (E.Kind = Invalid_Input, "inverted");
       Huge := Huge * 2.0;
-      I64.Interval_Norm
-        (Complex, [(0.0, Huge), (0.0, 1.0)], N, E);
+      I64.Interval_Norm (Complex, [(0.0, Huge), (0.0, 1.0)], N, E);
       Assert (E.Kind = Invalid_Input, "not finite");
       I64.Interval_Norm (Complex, Big, N, E);
       Assert (E.Kind = No_Value, "overflow");
