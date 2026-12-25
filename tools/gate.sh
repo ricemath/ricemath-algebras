@@ -217,6 +217,10 @@ python3 -I tools/check_pages.py --self-test
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text has no plan row, no task name and no Row or task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "every public function has Usage, Examples, See also (and Errors) sections"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -470,9 +474,11 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --octonion > target/wasm/oct_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --part-three > target/wasm/part_three.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv target/wasm/part_three.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv target/wasm/oct_results.tsv target/wasm/part_three.tsv
 RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" node --test wasm/tests/readme.mjs
+node wasm/tests/octonion.mjs target/wasm/ricemath_algebras_wasm.wasm
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'
