@@ -206,12 +206,12 @@ def _sedenion(function: str, v: Sequence[Fraction | int]) -> Fraction:
 
 
 def zero_divisor_quartic(v: Sequence[Fraction | int]) -> Fraction:
-    """Quartic of a sedenion v (16 numbers); another length raises InvalidInputError."""
+    """Return the quartic of a sedenion v (16 numbers); another length raises InvalidInputError."""
     return _sedenion("zero_divisor_quartic", v)
 
 
 def left_determinant(v: Sequence[Fraction | int]) -> Fraction:
-    """Determinant of the left multiplication matrix of a sedenion v (16 numbers)."""
+    """Return the determinant of the left multiplication matrix of a sedenion v (16 numbers)."""
     return _sedenion("left_determinant", v)
 
 

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the exact division, determinant and uncertain quotient, when replayed, then results match."""
+"""Given the exact division and uncertain quotient, when replayed, then results match."""
 
 from fractions import Fraction
 from pathlib import Path
@@ -27,7 +27,7 @@ def _vec(text: str) -> list[Fraction]:
 def test_coefficient_rows_replay() -> None:
     """Given the fraction rows, when the exact inverse and quotients run, then results are equal."""
     functions = {
-        "inverse_exact": lambda sig, a, b: algebra.inverse_exact(sig, b),
+        "inverse_exact": lambda sig, _a, b: algebra.inverse_exact(sig, b),
         "div_right_exact": algebra.div_right_exact,
         "div_left_exact": algebra.div_left_exact,
     }
