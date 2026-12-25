@@ -241,7 +241,7 @@ threads.ForEach(t => t.Join());
     vf[10] = 1;
     Check(Algebras.IsZeroDivisorFloatIn(sig5, "left", vf) ?? true, "float zero divisor");
     Check(Algebras.AnnihilatorFloatIn(sig5, "left", vf).Length == ann.Length, "float annihilator");
-    Check(Algebras.ZeroDivisorFromOctonions([1.0, 0, 0, 0, 0, 0, 0, 0], [0, 1.0, 0, 0, 0, 0, 0, 0]).Length == 16, "from octonions");
+    Check(Algebras.ZeroDivisorFromOctonions([1.0, 0, 0, 0, 0, 0, 0], [0, 1.0, 0, 0, 0, 0, 0]).Length == 16, "from octonions");
     try
     {
         Algebras.IsZeroDivisorIn(sig5, "up", v);

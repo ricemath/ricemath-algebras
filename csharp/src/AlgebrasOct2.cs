@@ -241,9 +241,9 @@ public static unsafe partial class Algebras
         return o;
     }
 
-    /// <summary>Builds a zero divisor of dimension 16 from two octonions.</summary>
-    /// <param name="a">The first octonion, 8 numbers.</param>
-    /// <param name="b">The second octonion, 8 numbers.</param>
+    /// <summary>Builds a zero divisor of dimension 16 from two imaginary octonions.</summary>
+    /// <param name="a">The 7 imaginary coefficients of the first octonion.</param>
+    /// <param name="b">The 7 imaginary coefficients of the second octonion.</param>
     /// <returns>The 16 coordinates.</returns>
     public static double[] ZeroDivisorFromOctonions(ReadOnlySpan<double> a, ReadOnlySpan<double> b)
     {
