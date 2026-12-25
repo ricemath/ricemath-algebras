@@ -44,7 +44,7 @@ def sub(a: list, b: list) -> list:
 
 
 def unit(k: int, s: int = 1) -> list:
-    """The signed unit vector `s e_k`."""
+    """Return the signed unit vector `s e_k`."""
     return [Fraction(s * int(i == k)) for i in range(8)]
 
 
@@ -70,7 +70,7 @@ def apply(m: list, x: list) -> list:
     return [sum(m[i][j] * x[j] for j in range(8)) for i in range(8)]
 
 
-def is_rule(m: list, auto: bool) -> bool:
+def is_rule(m: list, *, auto: bool) -> bool:
     """Test the derivation or automorphism rule on the 64 basis pairs."""
     for i in range(8):
         for j in range(8):
@@ -83,7 +83,7 @@ def is_rule(m: list, auto: bool) -> bool:
     return True
 
 
-def defect(m: list, auto: bool) -> Fraction:
+def defect(m: list, *, auto: bool) -> Fraction:
     """Largest absolute gap of the derivation or automorphism rule."""
     worst = Fraction(0)
     for i in range(8):
@@ -97,7 +97,7 @@ def defect(m: list, auto: bool) -> Fraction:
 
 
 def word(k: int, g: list) -> list:
-    """The k-th word of the generators."""
+    """Return the k-th word of the generators."""
     return [g[0], g[1], mul(g[0], g[1]), g[2], mul(g[0], g[2]), mul(g[1], g[2]),
             mul(mul(g[0], g[1]), g[2])][k]
 
@@ -141,34 +141,38 @@ def exp_matrix(m: list) -> list:
     total, term = ident, ident
     for k in range(1, 41):
         term = [[v / k for v in r] for r in matmul(term, m)]
-        total = [[p + q for p, q in zip(r, s, strict=True)] for r, s in zip(total, term, strict=True)]
+        total = [
+            [p + q for p, q in zip(r, s, strict=True)]
+            for r, s in zip(total, term, strict=True)
+        ]
     return total
 
 
-def main() -> None:
-    """Write the fixture."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    args = parser.parse_args()
-    rng = Lcg(20261225)
-    rows = []
+Add = Callable[[str, str, str], None]
 
-    def add(fn: str, a: str, result: str) -> None:
-        rows.append([str(len(rows)), fn, a, result])
 
-    basis = [derivation(unit(i), unit(j)) for i, j in PAIRS]
+def rand8(rng: Lcg) -> list:
+    """Return a random vector of 8 small integers."""
+    return [Fraction(rng.below(7) - 3) for _ in range(8)]
+
+
+def gen_derivations(rng: Lcg, add: Add, basis: list) -> None:
+    """Add the derivation rows."""
     add("derivation_basis", "-", "|".join(mtext(m) for m in basis))
-    rand8 = lambda: [Fraction(rng.below(7) - 3) for _ in range(8)]  # noqa: E731
     for _ in range(12):
-        a, b = rand8(), rand8()
+        a, b = rand8(rng), rand8(rng)
         d = derivation(a, b)
         add("derivation_matrix", f"{vtext(a)}|{vtext(b)}", mtext(d))
         add("is_derivation", mtext(d), "True")
-        assert is_rule(d, False)
+        assert is_rule(d, auto=False)
         bad = [list(r) for r in d]
         bad[rng.below(8)][rng.below(8)] += 1
-        add("is_derivation", mtext(bad), str(is_rule(bad, False)))
-        add("is_automorphism", mtext(d), str(is_rule(d, True)))
+        add("is_derivation", mtext(bad), str(is_rule(bad, auto=False)))
+        add("is_automorphism", mtext(d), str(is_rule(d, auto=True)))
+
+
+def gen_triples(rng: Lcg, add: Add) -> None:
+    """Add the automorphism rows of the triples."""
     triples = []
     for _ in range(14):
         i = rng.below(7) + 1
@@ -183,30 +187,57 @@ def main() -> None:
         add("automorphism_from_triple", text, mtext(triple_matrix(u)) if ok else "InvalidInput:u")
         if ok:
             m = triple_matrix(u)
-            assert is_rule(m, True)
+            assert is_rule(m, auto=True)
             add("is_automorphism", mtext(m), "True")
             add("automorphism_from_triple_float", f"0.5|{text}", mtext(m))
-            add("is_derivation", mtext(m), str(is_rule(m, False)))
+            add("is_derivation", mtext(m), str(is_rule(m, auto=False)))
+
+
+def gen_triality(rng: Lcg, add: Add) -> None:
+    """Add the triality rows."""
     for _ in range(10):
-        u, x, y = rand8(), rand8(), rand8()
+        u, x, y = rand8(rng), rand8(rng), rand8(rng)
         lm = columns_to_matrix([mul(u, unit(j)) for j in range(8)])
         rm = columns_to_matrix([mul(unit(j), u) for j in range(8)])
         add("triality_matrices", vtext(u), "|".join(mtext(m) for m in (lm, rm, matmul(lm, rm))))
         lhs = mul(mul(u, mul(x, y)), u)
         rhs = mul(mul(u, x), mul(y, u))
         add("triality_identity_holds", f"{vtext(u)}|{vtext(x)}|{vtext(y)}", str(lhs == rhs))
+
+
+def gen_exp_defect(rng: Lcg, add: Add, basis: list) -> None:
+    """Add the exponential and defect rows."""
     for k in range(6):
         d = [[v / 4 for v in r] for r in basis[(3 * k) % 14]]
         e = exp_matrix(d)
         add("exp_derivation", mtext([[v * 4 for v in r] for r in d]) + "|4", ftext(e))
     for k in range(4):
         m = [[v + int(rng.below(3) == 0) for v in r] for r in basis[k]]
-        add("derivation_defect", mtext(m), repr(float(defect(m, False))))
-        add("automorphism_defect", mtext(m), repr(float(defect(m, True))))
+        add("derivation_defect", mtext(m), repr(float(defect(m, auto=False))))
+        add("automorphism_defect", mtext(m), repr(float(defect(m, auto=True))))
+
+
+def main() -> None:
+    """Write the fixture."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    rng = Lcg(20261225)
+    rows = []
+
+    def add(fn: str, a: str, result: str) -> None:
+        rows.append([str(len(rows)), fn, a, result])
+
+    basis = [derivation(unit(i), unit(j)) for i, j in PAIRS]
+    gen_derivations(rng, add, basis)
+    gen_triples(rng, add)
+    gen_triality(rng, add)
+    gen_exp_defect(rng, add, basis)
     root = pathlib.Path(__file__).resolve().parents[2]
     header = (f"# generator: tools/oracle/gen_octonion_symmetry.py version 1; Python "
               f"{platform.python_version()}; date {args.date}\n"
-              "# Route S: Python fractions; matrices row by row; columns: function, arguments, result.\n")
+              "# Route S: Python fractions; matrices row by row; "
+              "columns: function, arguments, result.\n")
     text = header + "case\tfn\targs\tresult\n" + "".join("\t".join(r) + "\n" for r in rows)
     (root / "tests/fixtures/octonion_symmetry.tsv").write_text(text, encoding="utf-8")
     print(len(rows), "rows;", hashlib.sha256(text.encode()).hexdigest())
