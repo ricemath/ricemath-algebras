@@ -47,10 +47,7 @@ package body Ricemath_Algebras.Rotation is
      (Axis : W3; Angle : Long_Float; Q : out W4; Err : in out Error);
    procedure From_Vector (V : W3; Q : out W4; Err : in out Error);
    procedure To_Axis_Angle_Wide
-     (Q_In  : W4;
-      Axis  : out W3;
-      Angle : out Long_Float;
-      Err   : in out Error);
+     (Q_In : W4; Axis : out W3; Angle : out Long_Float; Err : in out Error);
    procedure Jacobi (Mat, Vec : in out W16; P, Q : Natural);
 
    function Finite (X : Long_Float) return Boolean
@@ -65,14 +62,13 @@ package body Ricemath_Algebras.Rotation is
       if M = 0.0 then
          return 0.0;
       end if;
-      return M * Sqrt ((A / M) ** 2 + (B / M) ** 2);
+      return M * Sqrt ((A / M)**2 + (B / M)**2);
    end Hypot;
 
    function Norm3 (V : W3) return Long_Float
    is (Hypot (Hypot (V (0), V (1)), V (2)));
 
-   procedure Check_Finite
-     (Name : Text; A : Wide_Array; Err : in out Error) is
+   procedure Check_Finite (Name : Text; A : Wide_Array; Err : in out Error) is
    begin
       if not All_Finite (A) then
          Err := Invalid (Name, Bad_Finite'Access);
@@ -148,7 +144,9 @@ package body Ricemath_Algebras.Rotation is
    is ([Real (A (0)), Real (A (1)), Real (A (2))]);
 
    function Widen (Q : Quad) return W4
-   is ([Long_Float (Q (1)), Long_Float (Q (2)), Long_Float (Q (3)),
+   is ([Long_Float (Q (1)),
+        Long_Float (Q (2)),
+        Long_Float (Q (3)),
         Long_Float (Q (4))]);
 
    function Widen (V : Vec3) return W3
@@ -171,10 +169,7 @@ package body Ricemath_Algebras.Rotation is
          return;
       end if;
       Unit
-        (Name_Axis'Access,
-         [Cos (H), U (0) * S, U (1) * S, U (2) * S],
-         Q,
-         Err);
+        (Name_Axis'Access, [Cos (H), U (0) * S, U (1) * S, U (2) * S], Q, Err);
    end From_Axis_Angle;
 
    procedure From_Vector (V : W3; Q : out W4; Err : in out Error) is
@@ -202,10 +197,7 @@ package body Ricemath_Algebras.Rotation is
    end From_Vector;
 
    procedure To_Axis_Angle_Wide
-     (Q_In  : W4;
-      Axis  : out W3;
-      Angle : out Long_Float;
-      Err   : in out Error)
+     (Q_In : W4; Axis : out W3; Angle : out Long_Float; Err : in out Error)
    is
       Q      : W4;
       Vec    : W3;
@@ -230,15 +222,16 @@ package body Ricemath_Algebras.Rotation is
    end To_Axis_Angle_Wide;
 
    function Rotation_From_Matrix (Matrix : Mat9) return Quad_Result is
-      M      : W9;
-      Err    : Error;
-      Tol    : constant Long_Float := 128.0 * Machine_Eps;
-      Dot    : Long_Float;
-      Target : Long_Float;
+      M                                  : W9;
+      Err                                : Error;
+      Tol                                : constant Long_Float :=
+        128.0 * Machine_Eps;
+      Dot                                : Long_Float;
+      Target                             : Long_Float;
       A, B, C, D, E, Fv, G, H, I, Det, S : Long_Float;
-      Cand   : W4;
-      Largest : Natural := 0;
-      Q, U   : W4;
+      Cand                               : W4;
+      Largest                            : Natural := 0;
+      Q, U                               : W4;
    begin
       for K in M'Range loop
          M (K) := Long_Float (Matrix (K + 1));
@@ -256,7 +249,7 @@ package body Ricemath_Algebras.Rotation is
             Target := (if R = Col then 1.0 else 0.0);
             if abs (Dot - Target) > Tol then
                return
-                 (Err => Invalid (Name_Matrix'Access, Not_Rotation'Access),
+                 (Err    => Invalid (Name_Matrix'Access, Not_Rotation'Access),
                   others => <>);
             end if;
          end loop;
@@ -273,11 +266,11 @@ package body Ricemath_Algebras.Rotation is
       Det := A * (E * I - Fv * H) - B * (D * I - Fv * G) + C * (D * H - E * G);
       if abs (Det - 1.0) > Tol then
          return
-           (Err => Invalid (Name_Matrix'Access, Not_Det_One'Access),
+           (Err    => Invalid (Name_Matrix'Access, Not_Det_One'Access),
             others => <>);
       end if;
-      Cand := [1.0 + A + E + I, 1.0 + A - E - I, 1.0 - A + E - I,
-               1.0 - A - E + I];
+      Cand :=
+        [1.0 + A + E + I, 1.0 + A - E - I, 1.0 - A + E - I, 1.0 - A - E + I];
       for K in 1 .. 3 loop
          if Cand (K) > Cand (Largest) then
             Largest := K;
@@ -285,12 +278,15 @@ package body Ricemath_Algebras.Rotation is
       end loop;
       S := 2.0 * Sqrt (Cand (Largest));
       case Largest is
-         when 0 =>
+         when 0      =>
             Q := [S * 0.25, (H - Fv) / S, (C - G) / S, (D - B) / S];
-         when 1 =>
+
+         when 1      =>
             Q := [(H - Fv) / S, S * 0.25, (B + D) / S, (C + G) / S];
-         when 2 =>
+
+         when 2      =>
             Q := [(C - G) / S, (B + D) / S, S * 0.25, (Fv + H) / S];
+
          when others =>
             Q := [(D - B) / S, (C + G) / S, (Fv + H) / S, S * 0.25];
       end case;
@@ -457,8 +453,8 @@ package body Ricemath_Algebras.Rotation is
    end To_Euler;
 
    procedure Jacobi (Mat, Vec : in out W16; P, Q : Natural) is
-      Off   : constant Long_Float := Mat (P * 4 + Q);
-      Angle : Long_Float;
+      Off        : constant Long_Float := Mat (P * 4 + Q);
+      Angle      : Long_Float;
       C, S, X, Y : Long_Float;
    begin
       if abs Off <= Eps_64 then
@@ -503,7 +499,7 @@ package body Ricemath_Algebras.Rotation is
    begin
       if N = 0 or else N /= Weights'Length then
          return
-           (Err => Invalid (Name_Weights'Access, Bad_Count'Access),
+           (Err    => Invalid (Name_Weights'Access, Bad_Count'Access),
             others => <>);
       end if;
       for K in 0 .. N - 1 loop
@@ -516,15 +512,14 @@ package body Ricemath_Algebras.Rotation is
       for X of W loop
          if X < 0.0 then
             return
-              (Err => Invalid (Name_Weights'Access, Negative'Access),
+              (Err    => Invalid (Name_Weights'Access, Negative'Access),
                others => <>);
          end if;
          Scale := Long_Float'Max (Scale, X);
       end loop;
       if Scale <= 0.0 then
          return
-           (Err => Invalid (Name_Weights'Access, No_Sum'Access),
-            others => <>);
+           (Err => Invalid (Name_Weights'Access, No_Sum'Access), others => <>);
       end if;
       for X of W loop
          Total := Total + X / Scale;
@@ -562,7 +557,9 @@ package body Ricemath_Algebras.Rotation is
       end loop;
       Unit
         (Name_Mean'Access,
-         [Vec (Largest), Vec (4 + Largest), Vec (8 + Largest),
+         [Vec (Largest),
+          Vec (4 + Largest),
+          Vec (8 + Largest),
           Vec (12 + Largest)],
          U,
          Err);
