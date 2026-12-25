@@ -1826,4 +1826,238 @@ public final class Algebras {
             return new ExpDerivation(read(out, 64), defect.get(ValueLayout.JAVA_DOUBLE, 0));
         }
     }
+
+    // ---- exact division, determinant and uncertain quotient ----
+
+    private static MemorySegment ratios(Arena arena, String name, int position, Ratio[] v) {
+        MemorySegment s = arena.allocate(Math.max(1L, v.length) * 32L, 16);
+        for (int i = 0; i < v.length; i++) {
+            if (v[i] == null) {
+                throw invalid(name, position, "an entry is null", 0, i);
+            }
+            put128(s, i * 32L, v[i].num());
+            put128(s, i * 32L + 16, v[i].den());
+        }
+        return s;
+    }
+
+    private static void put128(MemorySegment s, long offset, java.math.BigInteger x) {
+        if (x.bitLength() > 127) {
+            throw invalid("a", 0, "a part does not fit in 128 bits", 127, x.bitLength());
+        }
+        byte[] be = x.toByteArray();
+        byte fill = (byte) (x.signum() < 0 ? -1 : 0);
+        for (int k = 0; k < 16; k++) {
+            int src = be.length - 1 - k;
+            s.set(ValueLayout.JAVA_BYTE, offset + k, src >= 0 ? be[src] : fill);
+        }
+    }
+
+    private static java.math.BigInteger get128(MemorySegment s, long offset) {
+        byte[] be = new byte[16];
+        for (int k = 0; k < 16; k++) {
+            be[15 - k] = s.get(ValueLayout.JAVA_BYTE, offset + k);
+        }
+        return new java.math.BigInteger(be);
+    }
+
+    private static Ratio[] readRatios(MemorySegment s, int n) {
+        Ratio[] r = new Ratio[n];
+        for (int i = 0; i < n; i++) {
+            r[i] = new Ratio(get128(s, i * 32L), get128(s, i * 32L + 16));
+        }
+        return r;
+    }
+
+    private static Ratio[] exactCall(String fn, byte[] sig, int outLen, Ratio[]... vs) {
+        try (Arena arena = Arena.ofConfined()) {
+            Object[] args = new Object[2 + 2 * vs.length + 2];
+            int k = 0;
+            args[k++] = gammas(arena, sig);
+            args[k++] = (long) sig.length;
+            for (int i = 0; i < vs.length; i++) {
+                args[k++] = ratios(arena, "a", i, vs[i]);
+                args[k++] = (long) vs[i].length;
+            }
+            MemorySegment out = arena.allocate(Math.max(1L, outLen) * 32L, 16);
+            args[k++] = out;
+            args[k] = (long) outLen;
+            call(fn, arena, args);
+            return readRatios(out, outLen);
+        }
+    }
+
+    /**
+     * Gives the exact associator {@code (a b) c - a (b c)}.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a an element: 2^n fractions
+     * @param b an element: 2^n fractions
+     * @param c an element: 2^n fractions
+     * @return 2^n fractions (unit: product of the three units)
+     * @throws AlgebrasException when the library rejects an input or a value does not fit
+     */
+    public static Ratio[] associatorExact(byte[] sig, Ratio[] a, Ratio[] b, Ratio[] c) {
+        return exactCall("associator_exact", sig, dim(sig), a, b, c);
+    }
+
+    /**
+     * Gives the exact inverse of {@code a}.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a an element: 2^n fractions with a norm that is not 0
+     * @return 2^n fractions (unit: inverse of the unit of {@code a})
+     * @throws AlgebrasException when the library rejects an input, the norm is 0 or a value does not fit
+     */
+    public static Ratio[] inverseExact(byte[] sig, Ratio[] a) {
+        return exactCall("inverse_exact", sig, dim(sig), a);
+    }
+
+    /**
+     * Gives the exact right quotient {@code a inverse(b)}.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a the dividend: 2^n fractions
+     * @param b the divisor: 2^n fractions with a norm that is not 0
+     * @return 2^n fractions (unit: unit of {@code a} over unit of {@code b})
+     * @throws AlgebrasException when the library rejects an input, the norm is 0 or a value does not fit
+     */
+    public static Ratio[] divRightExact(byte[] sig, Ratio[] a, Ratio[] b) {
+        return exactCall("div_right_exact", sig, dim(sig), a, b);
+    }
+
+    /**
+     * Gives the exact left quotient {@code inverse(b) a}.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a the dividend: 2^n fractions
+     * @param b the divisor: 2^n fractions with a norm that is not 0
+     * @return 2^n fractions (unit: unit of {@code a} over unit of {@code b})
+     * @throws AlgebrasException when the library rejects an input, the norm is 0 or a value does not fit
+     */
+    public static Ratio[] divLeftExact(byte[] sig, Ratio[] a, Ratio[] b) {
+        return exactCall("div_left_exact", sig, dim(sig), a, b);
+    }
+
+    private static Ratio sedenion(String fn, Ratio[] v) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 16);
+            call(fn, arena, ratios(arena, "v", 0, v), (long) v.length, out);
+            return readRatios(out, 1)[0];
+        }
+    }
+
+    /**
+     * Gives the exact quartic of a sedenion; it is 0 for a zero divisor.
+     *
+     * @param v the sedenion: 16 fractions
+     * @return the quartic
+     * @throws AlgebrasException when the length is not 16 or a value does not fit
+     */
+    public static Ratio zeroDivisorQuartic(Ratio[] v) {
+        return sedenion("zero_divisor_quartic", v);
+    }
+
+    /**
+     * Gives the exact determinant of the left multiplication matrix of a sedenion.
+     *
+     * @param v the sedenion: 16 fractions
+     * @return the determinant
+     * @throws AlgebrasException when the length is not 16 or a value does not fit
+     */
+    public static Ratio leftDeterminant(Ratio[] v) {
+        return sedenion("left_determinant", v);
+    }
+
+    private static double[][] quotientU(String fn, byte[] sig, double[] a, double[] ca, double[] b, double[] cb) {
+        try (Arena arena = Arena.ofConfined()) {
+            int n = dim(sig);
+            MemorySegment out = outBuf(arena, n);
+            MemorySegment cov = outBuf(arena, (long) n * n);
+            call(fn, arena, gammas(arena, sig), (long) sig.length, vec(arena, a), vec(arena, ca), vec(arena, b),
+                    vec(arena, cb), out, cov);
+            return new double[][] {read(out, n), read(cov, n * n)};
+        }
+    }
+
+    private static void sized(String name, int position, double[] v, int n) {
+        if (v == null || v.length != n) {
+            throw invalid(name, position, "the length must be " + n, n, v == null ? 0 : v.length);
+        }
+    }
+
+    /**
+     * Gives the right quotient {@code a inverse(b)} and its covariance.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a the dividend: 2^n numbers
+     * @param covA the covariance of {@code a}: 4^n numbers, row by row
+     * @param b the divisor: 2^n numbers
+     * @param covB the covariance of {@code b}: 4^n numbers, row by row
+     * @return the quotient (2^n numbers) and its covariance (4^n numbers)
+     * @throws AlgebrasException when the library rejects an input or the divisor has no inverse
+     */
+    public static double[][] divRightU(byte[] sig, double[] a, double[] covA, double[] b, double[] covB) {
+        checkQuotient(sig, a, covA, b, covB);
+        return quotientU("div_right_u", sig, a, covA, b, covB);
+    }
+
+    /**
+     * Gives the left quotient {@code inverse(b) a} and its covariance.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a the dividend: 2^n numbers
+     * @param covA the covariance of {@code a}: 4^n numbers, row by row
+     * @param b the divisor: 2^n numbers
+     * @param covB the covariance of {@code b}: 4^n numbers, row by row
+     * @return the quotient (2^n numbers) and its covariance (4^n numbers)
+     * @throws AlgebrasException when the library rejects an input or the divisor has no inverse
+     */
+    public static double[][] divLeftU(byte[] sig, double[] a, double[] covA, double[] b, double[] covB) {
+        checkQuotient(sig, a, covA, b, covB);
+        return quotientU("div_left_u", sig, a, covA, b, covB);
+    }
+
+    private static void checkQuotient(byte[] sig, double[] a, double[] covA, double[] b, double[] covB) {
+        int n = dim(sig);
+        sized("a", 0, a, n);
+        sized("cov_a", 1, covA, n * n);
+        sized("b", 2, b, n);
+        sized("cov_b", 3, covB, n * n);
+    }
+
+    /**
+     * Evaluates a postfix expression and gives the covariance of the result. A step is one
+     * number: k &gt;= 0 is input k; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param steps the steps
+     * @param inputs the inputs, each 2^n numbers
+     * @param covs the covariance of each input, each 4^n numbers, row by row
+     * @return the value (2^n numbers) and its covariance (4^n numbers)
+     * @throws AlgebrasException when the library rejects an input or an inverse has no value
+     */
+    public static double[][] evaluateU(byte[] sig, int[] steps, double[][] inputs, double[][] covs) {
+        int n = dim(sig);
+        if (covs.length != inputs.length) {
+            throw invalid("covs", 3, "one covariance for each input", inputs.length, covs.length);
+        }
+        double[] flat = new double[inputs.length * n];
+        double[] flatCov = new double[inputs.length * n * n];
+        for (int i = 0; i < inputs.length; i++) {
+            sized("inputs", 2, inputs[i], n);
+            sized("covs", 3, covs[i], n * n);
+            System.arraycopy(inputs[i], 0, flat, i * n, n);
+            System.arraycopy(covs[i], 0, flatCov, i * n * n, n * n);
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment st = arena.allocate(Math.max(1L, steps.length) * 4L, 4);
+            MemorySegment.copy(steps, 0, st, ValueLayout.JAVA_INT, 0, steps.length);
+            MemorySegment out = outBuf(arena, n);
+            MemorySegment cov = outBuf(arena, (long) n * n);
+            call("evaluate_u", arena, gammas(arena, sig), (long) sig.length, st, (long) steps.length, vec(arena, flat),
+                    vec(arena, flatCov), (long) inputs.length, out, cov);
+            return new double[][] {read(out, n), read(cov, n * n)};
+        }
+    }
 }
