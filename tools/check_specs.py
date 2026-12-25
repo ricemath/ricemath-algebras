@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["cd", "properties", "division", "exp_log", "split_complex", "split_quaternion", "dual",
+MODULES = ["cd", "large", "properties", "division", "exp_log", "split_complex", "split_quaternion", "dual",
            "matrix"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]

@@ -14,7 +14,7 @@ signatures: |
   pub fn large_fast_multiplication_count(gammas: &[i8]) -> Result<u64, Error>
   pub fn large_multiplication_count(gammas: &[i8]) -> Result<u64, Error>
 summary: "products of elements with 2 to 4096 parts with about N log N multiplications (Cayley-Dickson tower, gammas -1 or +1)"
-fixture: large.tsv mul
+fixture: large.tsv all
 formula: "(a, b)(c, d) = (a c + m d* b, d a + b c*); x y = (p q - <X, Y>) + p Y + q X + C(X, Y), C = (X Y - Y X) / 2 with two recursive calls of half size; <x, y> = sum w_j x_j y_j"
 range_note: "i64 exact (an overflow of a partial sum is NoValue although the result may fit); f32 and f64 with finite inputs; N a power of 2 from 2 to 4096; work holds large_work_len(N) values"
 citations:

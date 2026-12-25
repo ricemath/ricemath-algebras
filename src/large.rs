@@ -430,6 +430,10 @@ pub(crate) fn run<S: LargeScalar>(
 /// The length of the `work` slice that [`mul_large`] needs for `n` coefficients (a power of 2
 /// from 2 to 4096; 0 for another `n`). Unit: number of coefficients of the caller type.
 ///
+/// # Usage
+///
+/// Call it before [`mul_large`] to size the `work` slice; pass the length of `a`.
+///
 /// # Examples
 ///
 /// ```
@@ -438,6 +442,10 @@ pub(crate) fn run<S: LargeScalar>(
 /// assert_eq!(large_work_len(3), 0);
 /// ```
 #[must_use]
+///
+/// # See also
+///
+/// [`mul_large`], [`mul_large_fast`].
 pub fn large_work_len(n: usize) -> usize {
     if !(2..=4096).contains(&n) || !n.is_power_of_two() {
         return 0;
@@ -462,6 +470,10 @@ pub fn large_work_len(n: usize) -> usize {
 /// overflow in a partial sum is an error although the result may fit. `work` holds at least
 /// [`large_work_len`]`(N)` values; its content is not defined after the call.
 ///
+/// # Usage
+///
+/// Pass `gammas` (level 1 first), two elements of `2^gammas.len()` coefficients, an `out` slice and a `work` slice of [`large_work_len`] values. Use it for `N` above 16 where the direct product is slow.
+///
 /// # Examples
 ///
 /// ```
@@ -476,6 +488,10 @@ pub fn large_work_len(n: usize) -> usize {
 /// mul_large(&g, &a, &b, &mut out, &mut work[..large_work_len(32)]).unwrap();
 /// assert_eq!(out[3], 1); // e1 e2 = e3
 /// ```
+///
+/// # See also
+///
+/// [`mul_large_fast`], [`mul_large_direct`], [`crate::cd::mul`], [`large_multiplication_count`].
 ///
 /// # Errors
 ///
@@ -495,6 +511,10 @@ pub fn mul_large<S: LargeScalar>(
 
 /// Like [`mul_large`] but always with the fast method, for every `N` from 2 to 4096.
 ///
+/// # Usage
+///
+/// Use it to test the fast method on small `N`; for normal work call [`mul_large`].
+///
 /// # Examples
 ///
 /// ```
@@ -505,6 +525,10 @@ pub fn mul_large<S: LargeScalar>(
 /// mul_large_fast(&[-1], &a, &b, &mut out, &mut work[..large_work_len(2)]).unwrap();
 /// assert_eq!(out, [-5, 10]);
 /// ```
+///
+/// # See also
+///
+/// [`mul_large`], [`mul_large_direct`], [`large_fast_multiplication_count`].
 ///
 /// # Errors
 ///
@@ -522,6 +546,10 @@ pub fn mul_large_fast<S: LargeScalar>(
 /// The direct sum `out = sum a_i b_j s(i, j) e_(i xor j)`: `N * N` multiplications, no work
 /// memory. For tests and small `N`.
 ///
+/// # Usage
+///
+/// Use it as the reference for the fast method or when `N` is small and no work memory is wanted.
+///
 /// # Examples
 ///
 /// ```
@@ -530,6 +558,10 @@ pub fn mul_large_fast<S: LargeScalar>(
 /// mul_large_direct(&[-1], &[1_i64, 2], &[3, 4], &mut out).unwrap();
 /// assert_eq!(out, [-5, 10]);
 /// ```
+///
+/// # See also
+///
+/// [`mul_large`], [`crate::cd::mul`] (at most 64 parts).
 ///
 /// # Errors
 ///
@@ -551,6 +583,10 @@ pub fn mul_large_direct<S: Scalar>(
 /// The conjugate `out = a*`: part 0 stays, every other part changes its sign. `N = a.len()`
 /// as for [`mul_large`].
 ///
+/// # Usage
+///
+/// Pass the gammas of the algebra and an element of `2^gammas.len()` coefficients.
+///
 /// # Examples
 ///
 /// ```
@@ -559,6 +595,10 @@ pub fn mul_large_direct<S: Scalar>(
 /// conj_large(&[-1], &[1_i64, 2], &mut out).unwrap();
 /// assert_eq!(out, [1, -2]);
 /// ```
+///
+/// # See also
+///
+/// [`crate::cd::conj`], [`norm_large`].
 ///
 /// # Errors
 ///
@@ -575,6 +615,10 @@ pub fn conj_large<S: Scalar>(gammas: &[i8], a: &[S], out: &mut [S]) -> Result<()
 
 /// The norm `a a* = sum w_j a_j^2` (the weights of the doubling; all 1 when every gamma is -1).
 ///
+/// # Usage
+///
+/// Pass the gammas of the algebra and an element of `2^gammas.len()` coefficients; the result is a real number of the caller type.
+///
 /// # Examples
 ///
 /// ```
@@ -582,6 +626,10 @@ pub fn conj_large<S: Scalar>(gammas: &[i8], a: &[S], out: &mut [S]) -> Result<()
 /// assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
 /// assert_eq!(norm_large(&[1], &[3_i64, 4]).unwrap(), -7);
 /// ```
+///
+/// # See also
+///
+/// [`crate::cd::norm`], [`conj_large`].
 ///
 /// # Errors
 ///
@@ -625,12 +673,20 @@ fn count_c(gam: &[i8], comp: bool) -> u64 {
 /// The number of multiplications of the fast method for `gammas` (the measured count of
 /// [`mul_large_fast`]).
 ///
+/// # Usage
+///
+/// Use it to compare the cost of the methods before a call.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_algebras::large::large_fast_multiplication_count;
 /// assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 /// ```
+///
+/// # See also
+///
+/// [`large_multiplication_count`], [`mul_large_fast`].
 ///
 /// # Errors
 ///
@@ -644,6 +700,10 @@ pub fn large_fast_multiplication_count(gammas: &[i8]) -> Result<u64, Error> {
 /// The number of multiplications that [`mul_large`] uses for `gammas`: `N * N` up to `N = 4`,
 /// else [`large_fast_multiplication_count`].
 ///
+/// # Usage
+///
+/// Use it to learn the cost of [`mul_large`] before a call.
+///
 /// # Examples
 ///
 /// ```
@@ -651,6 +711,10 @@ pub fn large_fast_multiplication_count(gammas: &[i8]) -> Result<u64, Error> {
 /// assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
 /// assert!(large_multiplication_count(&[-1; 9]).unwrap() < 20000);
 /// ```
+///
+/// # See also
+///
+/// [`large_fast_multiplication_count`], [`mul_large`].
 ///
 /// # Errors
 ///
