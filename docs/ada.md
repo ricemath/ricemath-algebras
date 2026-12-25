@@ -232,6 +232,10 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 **In plain words:** Exactly multiplies two fractions. **Call:** `Checked_Mul (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. **Example:** `Checked_Mul (A, B, V, E);`
 ### Checked_Div
 **In plain words:** Exactly divides two fractions. **Call:** `Checked_Div (A, B : Ratio; Value : out Ratio; Error : out Errors.Error)`. **Units:** 1; a fraction has no unit. **Limits:** Reduced numerator and denominator within the i128 range. **Errors:** No_Value when the result is outside the i128 range. No_Value for a zero divisor. **Example:** `Checked_Div (A, B, V, E);`
+### Interval_Mul
+**In plain words:** Multiplies two elements whose coefficients are closed intervals. Each result interval holds the product of every choice of values inside the input intervals. **Call:** `Interval_Mul (Sig : Signature; A, B : Bounds_Array; Item : in out Bounds_Array; Err : out Error)`, in the generic package `Ricemath_Algebras.Interval`. **Units:** the unit of a coefficient times the unit of b coefficient. **Limits:** `A` and `B` have `Dim (Sig)` intervals with finite ends and `Lo <= Hi`. Each inexact operation rounds outward by one step of `Real'Model_Epsilon`. **Errors:** Invalid_Input names a, b or out for a wrong length, an end that is not finite or an inverted interval. No_Value on overflow. **Example:** `Interval_Mul (Quaternion, A, B, Item, E);`
+### Interval_Norm
+**In plain words:** Gives an interval that holds the norm of every element inside the input intervals. **Call:** `Interval_Norm (Sig : Signature; A : Bounds_Array; Item : out Bounds; Err : out Error)`. **Units:** square of the unit of a coefficient. **Limits:** as `Interval_Mul`. **Errors:** Invalid_Input for a wrong length, an end that is not finite or an inverted interval. No_Value on overflow. **Example:** `Interval_Norm (Complex, A, N, E);`
 ## Release notes
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
@@ -240,7 +244,6 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 
 These C functions have no Ada function in this release. Each is open work of the modules named here, and a later change adds it.
 
-- `interval`: `interval_mul`, `interval_norm`.
 - `integral`: `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact`, `octonion_nearest_exact`, `hurwitz_for_each`, `octonion_for_each` (`for_each`).
 - `big/ratio`: `big_ratio_quotient`.
 
