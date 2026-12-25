@@ -117,7 +117,8 @@ package body Integral_Tests is
       Assert (E.Kind = No_Error and then Item = [2, 0, 0, 0], "unit");
       Hurwitz_Nearest_Exact (Ratios ([4, 4, 4, 4], 4), Item, E);
       Assert (E.Kind = No_Error and then Item = [1, 1, 1, 1], "half");
-      Octonion_Nearest_Exact (1, Ratios ([0, 0, 0, 0, 0, 0, 0, 0], 8), Oct, E);
+      Octonion_Nearest_Exact
+        (1, Ratios ([0, 0, 0, 0, 0, 0, 0, 0], 8), Oct, E);
       Assert (E.Kind = No_Error and then Oct = [0, 0, 0, 0, 0, 0, 0, 0], "0");
    end Check_Nearest;
 
@@ -165,7 +166,8 @@ package body Integral_Tests is
       Assert (E.Kind = Invalid_Input, "zero b");
       Hurwitz_Div_Rem_Left ([1, 0, 0, 0], [2, 0, 0, 0], Q, R, E);
       Assert (E.Kind = Invalid_Input, "not Hurwitz");
-      Octonion_Nearest_Exact (0, Ratios ([0, 0, 0, 0, 0, 0, 0, 0], 8), Item, E);
+      Octonion_Nearest_Exact
+        (0, Ratios ([0, 0, 0, 0, 0, 0, 0, 0], 8), Item, E);
       Assert (E.Kind = Invalid_Input, "order");
       Octonion_Div_Rem_Right
         (8, [0, 0, 0, 0, 0, 0, 0, 0], [2, 0, 0, 0, 0, 0, 0, 0], Q8, R8, E);
