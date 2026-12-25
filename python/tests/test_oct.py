@@ -113,7 +113,7 @@ def outcome(function: Callable, arguments: tuple) -> tuple:
     """Return `("ok", bits)` or `("error", class name, status, name)` of one call."""
     try:
         return ("ok", bits(flatten(function(*arguments))))
-    except Exception as error:  # noqa: BLE001 - every kind of failure is compared
+    except Exception as error:
         return ("error", type(error).__name__, getattr(error, "status", None), error.args)
 
 
@@ -242,5 +242,5 @@ def test_the_python_page_documents_every_new_function_with_two_examples() -> Non
     for code, expected in blocks:
         shown = io.StringIO()
         with contextlib.redirect_stdout(shown):
-            exec(code, {})  # noqa: S102 - the page example is in this repository
+            exec(code, {})
         assert shown.getvalue() == expected
