@@ -167,6 +167,108 @@ for (var r = 0; r < 4; r++)
     Check(Math.Abs(sum - prod[r]) < 1e-12, "left matrix times b equals the product");
 }
 
+// Integral octonions, zero divisors to dimension 64 and octonion symmetries.
+long[] octA = [10, 4, 2, 6, 0, 0, 0, 0];
+long[] octB = [4, 2, 0, 0, 0, 0, 0, 0];
+var (octQ, octR) = Algebras.OctonionDivRemRight(1, octA, octB);
+Check(Algebras.OctonionNorm(1, octR) < Algebras.OctonionNorm(1, octB), "octonion remainder is smaller");
+Check(Algebras.IsIntegralOctonion(1, Algebras.IntegralOctonionMul(1, octQ, octB)), "octonion product is integral");
+var (octQl, octRl) = Algebras.OctonionDivRemLeft(1, octA, octB);
+Check(Algebras.OctonionNorm(1, octRl) < Algebras.OctonionNorm(1, octB) && octQl.Length == 8, "left division");
+Check(Algebras.IsHurwitz([1, 1, 1, 1]) && !Algebras.IsHurwitz([1, 1, 1, 0]), "hurwitz test");
+Check(Algebras.HurwitzNorm([1, 1, 1, 1]) == 1, "hurwitz norm");
+Check(Algebras.HurwitzCount(1) == 24 && Algebras.HurwitzForEach(1).Length == 24, "hurwitz count and list");
+Check(Algebras.OctonionCount(1) == (ulong)Algebras.OctonionForEach(1, 1).Length, "octonion count and list");
+Check(Algebras.HurwitzMul([2, 0, 0, 0], [0, 2, 0, 0]).SequenceEqual(new long[] { 0, 2, 0, 0 }), "hurwitz product");
+Check(Algebras.HurwitzUnit(0).Length == 4 && Algebras.OctonionUnit(1, 0).Length == 8, "units");
+Check(Algebras.HurwitzNearest([1.0, 0.0, 0.0, 0.0]).Length == 4, "hurwitz nearest");
+Check(Algebras.OctonionNearestExact(1, [1, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1]).Length == 8, "octonion nearest exact");
+try
+{
+    Algebras.HurwitzMul([1, 2, 3], [2, 0, 0, 0]);
+    Check(false, "hurwitz length is rejected");
+}
+catch (AlgebrasException e)
+{
+    Check(e.Kind == ErrorKind.InvalidInput && e.Field == "a", "hurwitz length: " + e);
+}
+
+try
+{
+    Algebras.HurwitzMul([0, 0, 0, 1], [2, 0, 0, 0]);
+    Check(false, "a non-integral element is rejected");
+}
+catch (AlgebrasException e)
+{
+    Check(e.Kind == ErrorKind.InvalidInput, "hurwitz not integral: " + e);
+}
+
+sbyte[] sig32 = [-1, -1, -1, -1, -1];
+var (zdElements, zdPlanes) = Algebras.TwoTermZeroDivisorCount(5);
+Check(zdElements == 588 && zdPlanes == 294, "two-term count of dimension 32");
+Check(Algebras.TwoTermZeroDivisorPlanes(5).Length == 294, "planes of dimension 32");
+Check(Algebras.ZeroDivisorWorkLen(5) == 1024, "work length");
+var zd = new long[32];
+zd[1] = 1;
+zd[10] = 1;
+Check(Algebras.IsZeroDivisorIn(sig32, "left", zd), "zero divisor of dimension 32");
+var zdAnn = Algebras.AnnihilatorIn(sig32, "left", zd);
+Check(zdAnn.Length > 0 && zdAnn[0].Length == 32, "annihilator rows");
+var zdf = new double[32];
+zdf[1] = 1;
+zdf[10] = 1;
+Check(Algebras.IsZeroDivisorFloatIn(sig32, "left", zdf) ?? true, "float zero divisor");
+Check(Algebras.AnnihilatorFloatIn(sig32, "left", zdf).Length == zdAnn.Length, "float annihilator");
+try
+{
+    Algebras.IsZeroDivisorIn(sig32, "up", zd);
+    Check(false, "a wrong side is rejected");
+}
+catch (AlgebrasException e)
+{
+    Check(e.Kind == ErrorKind.InvalidInput && e.Field == "side", "side: " + e);
+}
+
+var derBasis = Algebras.DerivationBasis();
+Check(derBasis.Length == 14 && derBasis.All(m => Algebras.IsDerivation(m)), "derivation basis");
+var derBasisExact = Algebras.DerivationBasisI64();
+Check(derBasisExact.Length == 14 && Algebras.IsDerivationI64(derBasisExact[0]), "exact derivation basis");
+Check(Algebras.DerivationDefect(derBasis[0]) < 1e-12, "derivation defect");
+var (expM, expDefect) = Algebras.ExpDerivation(new double[64]);
+Check(expDefect < 1e-12 && Math.Abs(expM[0] - 1) < 1e-12, "exp of zero");
+
+// Replay of annihilator_angles.tsv.
+var angleRows = 0;
+var angleHeader = true;
+foreach (var line in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "annihilator_angles.tsv")))
+{
+    if (line.StartsWith('#') || line.Length == 0)
+    {
+        continue;
+    }
+
+    if (angleHeader)
+    {
+        angleHeader = false;
+        continue;
+    }
+
+    var f = line.Split('\t');
+    var got = Algebras.AnnihilatorAngles(Elem(f[1]), Elem(f[2]));
+    var want = Elem(f[3]);
+    var same = got.Length == 4 && want.Length == 4;
+    for (var i = 0; same && i < 4; i++)
+    {
+        same = Math.Abs(got[i] - want[i]) <= 1e-9;
+    }
+
+    Check(same, "annihilator angles " + f[0]);
+    angleRows++;
+}
+
+Check(angleRows > 100, $"annihilator angle rows: {angleRows}");
+Console.WriteLine($"oct replay: {angleRows} rows");
+
 // Four threads call the same methods.
 var threads = Enumerable.Range(0, 4).Select(t => new Thread(() =>
 {
