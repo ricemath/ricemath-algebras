@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-algebras",
+ "ricemath-algebras-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-algebras"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-algebras-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-algebras",
 ]
 
 [[package]]

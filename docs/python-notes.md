@@ -110,6 +110,12 @@ Check the layer with `pyrmathalgebras._backend`.
 The value is `"pyo3"` or `"ctypes"`.
 A source checkout has no compiled module, so it uses the ctypes layer.
 
+## Source package and free-threaded wheels
+
+The source package is built with `maturin sdist` from `python/`; it holds the Rust sources of the root crate, `capi/` and `python/pyo3/`, and no built C library.
+The pyo3 module links the `capi/` crate as a Rust library and keeps pointers to all its exported functions (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer loads the module file as its last choice.
+The free-threaded wheel for Python 3.14t is built with `--no-default-features --features free-threaded`, which drops abi3 and declares that the module does not need the GIL.
+
 ## Differences from the Rust API
 
 - The Python names are the names of the C library without the prefix `rm_algebras_` (for example `mul`, `norm`, `dual_sin`).
