@@ -1,4 +1,5 @@
 with Ada.Numerics.Big_Numbers.Big_Integers;
+with Ada.Strings.Unbounded;       use Ada.Strings.Unbounded;
 with AUnit.Assertions;             use AUnit.Assertions;
 with Ricemath_Algebras.Cd;
 with Ricemath_Algebras.Errors;     use Ricemath_Algebras.Errors;
@@ -176,6 +177,32 @@ package body Integral_Tests is
       Assert (E.Kind = Invalid_Input, "length");
    end Check_Errors;
 
+   procedure Check_Big (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Check_Big (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      --  Given fractions of any size, when divided, then the text is the
+      --  exact quotient in lowest terms; bad text or a zero divisor gives an
+      --  error.
+      Item : Unbounded_String;
+      E    : Error;
+   begin
+      Ricemath_Algebras.Exact.Big_Ratio_Quotient ("1", "3/9", Item, E);
+      Assert (E.Kind = No_Error and then To_String (Item) = "3/1", "1 / 1/3");
+      Ricemath_Algebras.Exact.Big_Ratio_Quotient
+        ("-6/4", "100000000000000000000000000000000000000/3", Item, E);
+      Assert
+        (E.Kind = No_Error
+         and then To_String (Item)
+                  = "-9/200000000000000000000000000000000000000",
+         "big");
+      Ricemath_Algebras.Exact.Big_Ratio_Quotient ("1", "0", Item, E);
+      Assert (E.Kind = No_Value, "zero divisor");
+      Ricemath_Algebras.Exact.Big_Ratio_Quotient ("1/2", "x", Item, E);
+      Assert (E.Kind = Invalid_Input, "bad text");
+      Ricemath_Algebras.Exact.Big_Ratio_Quotient ("1/0", "1", Item, E);
+      Assert (E.Kind = Invalid_Input, "zero denominator");
+   end Check_Big;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
@@ -184,6 +211,7 @@ package body Integral_Tests is
       Register_Routine (T, Check_Nearest'Access, "integral nearest_exact");
       Register_Routine (T, Check_Each'Access, "integral for_each");
       Register_Routine (T, Check_Errors'Access, "integral errors");
+      Register_Routine (T, Check_Big'Access, "big ratio quotient");
    end Register_Tests;
    overriding
    function Name (T : Test_Case) return AUnit.Message_String
