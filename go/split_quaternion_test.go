@@ -70,6 +70,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports["quaternion_mul"] = QuaternionMul[float64]
 	ports["octonion_mul"] = OctonionMul[float64]
 	ports["split_octonion_mul"] = SplitOctonionMul[float64]
+	ports["rotate"] = Rotate[float64]
+	ports["rotation_to_matrix"] = RotationToMatrix[float64]
+	ports["from_axis_angle"] = FromAxisAngle[float64]
+	ports["angle_between"] = AngleBetween[float64]
+	ports["slerp"] = Slerp[float64]
 
 	for _, f := range dualFunctions[float64]() {
 		ports[f.name] = f.call
@@ -120,17 +125,12 @@ func pendingGoNames() map[string]string {
 		"ln_u":                         "uncertainty",
 		"evaluate_u_work_len":          "uncertainty",
 		"evaluate_u":                   "uncertainty",
-		"rotate":                       "rotation",
-		"rotation_to_matrix":           "rotation",
 		"rotation_from_matrix":         "rotation",
-		"from_axis_angle":              "rotation",
 		"to_axis_angle":                "rotation",
 		"from_rotation_vector":         "rotation",
 		"to_rotation_vector":           "rotation",
 		"from_euler":                   "rotation",
 		"to_euler":                     "rotation",
-		"angle_between":                "rotation",
-		"slerp":                        "rotation",
 		"mean_rotation":                "rotation",
 		"rotate_u":                     "rotation",
 		"compose_u":                    "rotation",
