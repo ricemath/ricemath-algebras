@@ -3421,6 +3421,644 @@ fmt.Println(q, r, err)
 
 **Method:** q is the nearest element to b^-1 a, r = a - b q. Derived; read: none.
 
+### DerivationMatrix
+
+**In plain words:** Builds the derivation D(x) = [[a, b], x] - 3 [a, b, x] of the octonions.
+
+**Call:** `func DerivationMatrix[T int64 | float32 | float64](a, b [8]T) (Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[8]T` | 1 | first octonion | finite |
+| `b` | `[8]T` | 1 | second octonion | finite |
+
+**Result:** The 8 by 8 matrix of D; column j holds D(e_j). All values are dimensionless.
+
+**Errors:** `ErrNoValue` on integer overflow or a nonfinite result.
+
+**Example:**
+
+```go
+d, err := algebras.DerivationMatrix([8]int64{0, 1}, [8]int64{0, 0, 1})
+ok, _ := algebras.IsDerivation(&d)
+fmt.Println(ok, d[3][1], err)
+```
+
+```text
+true 0 <nil>
+```
+
+**Method:** D(x) is the commutator of [a, b] with x minus 3 times the associator. Derived; read: none.
+
+### IsDerivation
+
+**In plain words:** Tests exactly whether a map obeys M(xy) = M(x)y + xM(y).
+
+**Call:** `func IsDerivation[T int64 | float32 | float64](m *Matrix8[T]) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** `true` when the rule holds on all 64 basis pairs; the test is exact.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[int64]
+ok, err := algebras.IsDerivation(&m)
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** The rule is bilinear, so the basis pairs are enough. Derived; read: none.
+
+### DerivationDefect
+
+**In plain words:** Measures how far a map is from a derivation.
+
+**Call:** `func DerivationDefect[T float32 | float64](m *Matrix8[T]) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** The largest absolute gap of the derivation rule over the basis pairs; dimensionless; 0 for a derivation.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[float64]
+m[0][0] = 1
+d, err := algebras.DerivationDefect(&m)
+fmt.Println(d, err)
+```
+
+```text
+1 <nil>
+```
+
+**Method:** The largest absolute coefficient of M(xy) - M(x)y - xM(y). Derived; read: none.
+
+### IsAutomorphism
+
+**In plain words:** Tests exactly whether a map obeys M(xy) = M(x)M(y).
+
+**Call:** `func IsAutomorphism[T int64 | float32 | float64](m *Matrix8[T]) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** `true` when the rule holds on all 64 basis pairs.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[int64]
+for i := range m {
+	m[i][i] = 1
+}
+ok, err := algebras.IsAutomorphism(&m)
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** The rule is bilinear, so the basis pairs are enough. Derived; read: none.
+
+### AutomorphismDefect
+
+**In plain words:** Measures how far a map is from an automorphism.
+
+**Call:** `func AutomorphismDefect[T float32 | float64](m *Matrix8[T]) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** The largest absolute gap of the automorphism rule; dimensionless; 0 for an automorphism.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[float64]
+for i := range m {
+	m[i][i] = 1
+}
+d, err := algebras.AutomorphismDefect(&m)
+fmt.Println(d, err)
+```
+
+```text
+0 <nil>
+```
+
+**Method:** The largest absolute coefficient of M(xy) - M(x)M(y). Derived; read: none.
+
+### DerivationBasis
+
+**In plain words:** Gives 14 matrices that span the derivations of the octonions (the Lie algebra of G2).
+
+**Call:** `func DerivationBasis[T int64 | float32 | float64]() ([14]Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| none | | | | |
+
+**Result:** Fourteen matrices D(e_i, e_j) for the pairs (1,2) to (1,7), (2,3) to (2,7) and (4,5) to (4,7); dimensionless.
+
+**Errors:** `ErrNoValue` only on an arithmetic failure; none for the standard types.
+
+**Example:**
+
+```go
+b, err := algebras.DerivationBasis[int64]()
+ok, _ := algebras.IsDerivation(&b[0])
+fmt.Println(len(b), ok, err)
+```
+
+```text
+14 true <nil>
+```
+
+**Method:** The rank 14 is proved by exact elimination in the Rust tests. Derived; read: none.
+
+### AutomorphismFromTriple
+
+**In plain words:** Builds the automorphism of the octonions that sends e1, e2, e4 to a given basic triple.
+
+**Call:** `func AutomorphismFromTriple[T int64 | float32 | float64](u [3][8]T) (Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[3][8]T` | 1 | images of e1, e2, e4 | unit imaginary, at right angles, u3 also normal to u1 u2 |
+
+**Result:** The 8 by 8 matrix of the automorphism; dimensionless.
+
+**Errors:** `ErrInvalidInput` when the triple is not basic or a coefficient is not finite; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+u := [3][8]int64{{0, 0, 1}, {0, 1}, {0, 0, 0, 0, 1}}
+m, err := algebras.AutomorphismFromTriple(u)
+ok, _ := algebras.IsAutomorphism(&m)
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** The other units are words in e1, e2, e4; they go to the same words in u. Derived; read: none.
+
+### AutomorphismFromTripleFloat
+
+**In plain words:** Builds the automorphism for a floating triple with a tolerance.
+
+**Call:** `func AutomorphismFromTripleFloat[T float32 | float64](u [3][8]T, tol T) (Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[3][8]T` | 1 | images of e1, e2, e4 | basic within `tol` |
+| `tol` | `T` | 1 | bound on each gap | finite, not negative |
+
+**Result:** The 8 by 8 matrix; dimensionless. It is an automorphism up to the tolerance.
+
+**Errors:** `ErrInvalidInput` for a bad `tol`, a nonfinite coefficient or a triple that is not basic within `tol`.
+
+**Example:**
+
+```go
+u := [3][8]float64{{0, 0, 1}, {0, 1}, {0, 0, 0, 0, 1}}
+m, err := algebras.AutomorphismFromTripleFloat(u, 1e-12)
+fmt.Println(m[3][1], err)
+```
+
+```text
+0 <nil>
+```
+
+**Method:** The same words as the exact function, with each gap compared with `tol`. Derived; read: none.
+
+### ExpDerivation
+
+**In plain words:** Computes the exponential of a derivation: an automorphism of the octonions (a point of G2).
+
+**Call:** `func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `*Matrix8[T]` | 1 | derivation matrix | finite |
+
+**Result:** The matrix exp(d) and the measured automorphism defect; dimensionless.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+var d algebras.Matrix8[float64]
+m, defect, err := algebras.ExpDerivation(&d)
+fmt.Println(m[0][0], defect, err)
+```
+
+```text
+1 0 <nil>
+```
+
+**Method:** Scale by a power of 2 to norm at most 1/2, 24 Taylor terms, then repeated squaring. Derived; read: none.
+
+### TrialityMatrices
+
+**In plain words:** Gives the three maps of triality for an octonion u: L(x) = u x, R(x) = x u and B(x) = u x u.
+
+**Call:** `func TrialityMatrices[T int64 | float32 | float64](u [8]T) ([3]Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[8]T` | 1 | octonion | finite |
+
+**Result:** The matrices L, R and B = L R; dimensionless.
+
+**Errors:** `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+r, err := algebras.TrialityMatrices([8]int64{0, 1})
+fmt.Println(r[0][1][0], r[2][0][0], err)
+```
+
+```text
+1 -1 <nil>
+```
+
+**Method:** For a unit u the Moufang rule u(xy)u = (ux)(yu) ties the three maps together. Derived; read: none.
+
+### TrialityIdentityHolds
+
+**In plain words:** Tests exactly the Moufang rule u(xy)u = (ux)(yu) for three octonions.
+
+**Call:** `func TrialityIdentityHolds[T int64 | float32 | float64](u, x, y [8]T) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[8]T` | 1 | octonion | finite |
+| `x` | `[8]T` | 1 | octonion | finite |
+| `y` | `[8]T` | 1 | octonion | finite |
+
+**Result:** `true` when both sides are equal.
+
+**Errors:** `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+ok, err := algebras.TrialityIdentityHolds([8]int64{1, 2}, [8]int64{0, 1, 3}, [8]int64{2, 0, 0, 1})
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Both sides are computed with the octonion product. Derived; read: none.
+
+### TwoTermZeroDivisorCount
+
+**In plain words:** Counts the two-term zero divisors e_i + e_j and e_i - e_j of the standard algebra, and the planes that hold them.
+
+**Call:** `func TwoTermZeroDivisorCount(levels int) (elements, planes int, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | number of doublings | 1 to 6 |
+
+**Result:** The number of elements and of planes (i, j); dimensionless counts: 16 dimensions give 84 and 42, 32 give 588 and 294, 64 give 3036 and 1518.
+
+**Errors:** `ErrInvalidInput` when `levels` is above 6.
+
+**Example:**
+
+```go
+e, p, err := algebras.TwoTermZeroDivisorCount(5)
+fmt.Println(e, p, err)
+```
+
+```text
+588 294 <nil>
+```
+
+**Method:** Full enumeration of all two-term products. The work in dimension 64 takes about a second. Derived; read: none.
+
+### TwoTermZeroDivisorPlanes
+
+**In plain words:** Lists the planes [i, j] that hold a two-term zero divisor (dimension 32 has 294).
+
+**Call:** `func TwoTermZeroDivisorPlanes(levels int, out [][2]uint8) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | number of doublings | 1 to 6 |
+| `out` | `[][2]uint8` | 1 | output planes | 294 slots for 32 dimensions |
+
+**Result:** The number of planes, also when `out` is too short; the first planes are written in order with i < j.
+
+**Errors:** `ErrInvalidInput` when `levels` is above 6.
+
+**Example:**
+
+```go
+out := make([][2]uint8, 294)
+n, err := algebras.TwoTermZeroDivisorPlanes(5, out)
+fmt.Println(n, out[0], err)
+```
+
+```text
+294 [1 10] <nil>
+```
+
+**Method:** Full enumeration; a plane is listed when e_i + e_j or e_i - e_j is a zero divisor. Derived; read: none.
+
+### ZeroDivisorWorkLen
+
+**In plain words:** Gives the work length of the any-dimension functions: 4 to the power `levels`.
+
+**Call:** `func ZeroDivisorWorkLen(levels int) int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | number of doublings | 1 to 6 |
+
+**Result:** The number of work entries, dim times dim; dimensionless.
+
+**Errors:** None.
+
+**Example:**
+
+```go
+fmt.Println(algebras.ZeroDivisorWorkLen(5))
+```
+
+```text
+1024
+```
+
+**Method:** The work holds the matrix of one-sided multiplication. Derived; read: none.
+
+### IsZeroDivisorIn
+
+**In plain words:** Tests exactly whether a nonzero element of any standard algebra up to dimension 64 is a zero divisor on one side.
+
+**Call:** `func IsZeroDivisorIn(sig *Signature, side Side, v, work []int64) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]int64` | 1 | element | length dim |
+| `work` | `[]int64` | 1 | scratch | at least dim * dim |
+
+**Result:** `true` when the matrix of one-sided multiplication by v is singular; zero is not a zero divisor.
+
+**Errors:** `ErrInvalidInput` for a wrong length or a short work; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(5)
+v := make([]int64, 32)
+v[1], v[10] = 1, 1
+ok, err := algebras.IsZeroDivisorIn(sig, algebras.Left, v, make([]int64, 1024))
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Fraction-free Gauss-Jordan elimination (Bareiss); each division is exact. Derived; read: none.
+
+### AnnihilatorIn
+
+**In plain words:** Gives an integer basis of the kernel of one-sided multiplication by v, in any dimension up to 64.
+
+**Call:** `func AnnihilatorIn(sig *Signature, side Side, v, work, out []int64) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]int64` | 1 | element | length dim |
+| `work` | `[]int64` | 1 | scratch | at least dim * dim |
+| `out` | `[]int64` | 1 | kernel vectors, dim entries each | dim * count |
+
+**Result:** The dimension of the kernel, also when `out` is too short; the vectors w with v w = 0 are written to `out`.
+
+**Errors:** `ErrInvalidInput` for a wrong length or a short work; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(4)
+v := make([]int64, 16)
+v[1], v[10] = 1, 1
+n, err := algebras.AnnihilatorIn(sig, algebras.Left, v, make([]int64, 256), make([]int64, 256))
+fmt.Println(n, err)
+```
+
+```text
+4 <nil>
+```
+
+**Method:** The free columns of the reduced matrix give the kernel, with no fractions. Derived; read: none.
+
+### IsZeroDivisorFloatIn
+
+**In plain words:** Tests with rounding whether an element of any standard algebra up to dimension 64 is a zero divisor.
+
+**Call:** `func IsZeroDivisorFloatIn[T float32 | float64](sig *Signature, side Side, v, work []T) (ZeroDivisorTest, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]T` | 1 | element | length dim |
+| `work` | `[]T` | 1 | scratch | at least dim * dim |
+
+**Result:** `ZeroDivisorYes`, `ZeroDivisorNo` or `ZeroDivisorUnknown`; the answer is never wrong in the first two cases.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value or a short work.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(5)
+v := make([]float64, 32)
+v[1], v[10] = 1, 1
+r, err := algebras.IsZeroDivisorFloatIn(sig, algebras.Left, v, make([]float64, 1024))
+fmt.Println(r == algebras.ZeroDivisorYes, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Pivoted elimination with a rank cutoff; the rank gap must exceed 1024 times the cutoff for a sure answer. Derived; read: none.
+
+### AnnihilatorFloatIn
+
+**In plain words:** Gives an orthonormal basis of the kernel of one-sided multiplication, in any dimension up to 64.
+
+**Call:** `func AnnihilatorFloatIn[T float32 | float64](sig *Signature, side Side, v, work, out []T) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]T` | 1 | element | length dim |
+| `work` | `[]T` | 1 | scratch | at least dim * dim |
+| `out` | `[]T` | 1 | kernel vectors, dim entries each | dim * count |
+
+**Result:** The dimension of the kernel, also when `out` is too short; orthonormal vectors are written to `out`.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value or a short work; `ErrNoValue` for a degenerate basis.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(5)
+v := make([]float64, 32)
+v[1], v[10] = 1, 1
+n, err := algebras.AnnihilatorFloatIn(sig, algebras.Left, v, make([]float64, 1024), make([]float64, 1024))
+fmt.Println(n, err)
+```
+
+```text
+8 <nil>
+```
+
+**Method:** The kernel from pivoted elimination, then two-pass Gram-Schmidt. Derived; read: none.
+
+### ZeroDivisorFromOctonions
+
+**In plain words:** Builds a sedenion zero divisor from two orthonormal imaginary octonions.
+
+**Call:** `func ZeroDivisorFromOctonions[T float32 | float64](a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[]T` | 1 | imaginary octonion, 7 numbers | unit length |
+| `b` | `[]T` | 1 | imaginary octonion, 7 numbers | unit length, normal to a |
+| `out` | `[]T` | 1 | sedenion | 16 entries |
+
+**Result:** `out[1:8]` is a and `out[9:16]` is b; the other entries are 0.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value or vectors not orthonormal within 1024 epsilon.
+
+**Example:**
+
+```go
+a, b := make([]float64, 7), make([]float64, 7)
+a[0], b[1] = 1, 1
+out := make([]float64, 16)
+err := algebras.ZeroDivisorFromOctonions(a, b, out)
+fmt.Println(out[1], out[10], err)
+```
+
+```text
+1 1 <nil>
+```
+
+**Method:** N = 2 and |a|^2 |b|^2 - (a.b)^2 = 1 give D2 = 0. Derived; read: none.
+
+### AnnihilatorAngles
+
+**In plain words:** Gives the four principal angles between the annihilators of two sedenion zero divisors.
+
+**Call:** `func AnnihilatorAngles[T float32 | float64](v, u, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[]T` | 1 | sedenion zero divisor | length 16 |
+| `u` | `[]T` | 1 | sedenion zero divisor | length 16 |
+| `out` | `[]T` | rad | angles | 4 entries |
+
+**Result:** The angles in radians, smallest first, in [0, pi/2]; equal inputs give zeros. The error is about 64 epsilon.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value, a short `out` or an input that is not a zero divisor; `ErrNoValue` when the test cannot decide.
+
+**Example:**
+
+```go
+v := make([]float64, 16)
+v[1], v[10] = 1, 1
+out := make([]float64, 4)
+err := algebras.AnnihilatorAngles(v, v, out)
+fmt.Println(out[0] < 1e-12, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Singular values of A B^T by one-sided Jacobi, with sines from the residual. Derived; read: none.
+
 ## Errors
 
 A function that can fail returns an `error` as its last result.
