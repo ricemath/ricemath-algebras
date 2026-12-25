@@ -4,6 +4,9 @@ package body Ricemath_Algebras.Octonion_Table is
    Bad_Size : aliased constant String := "must be below 8";
    Bad_Pair : aliased constant String := "a pair of units is in no triple";
 
+   function Unsigned_Xor (A, B : Natural) return Natural;
+   function Doubling_Sign (A, B : Natural) return Integer;
+
    function Unsigned_Xor (A, B : Natural) return Natural is
       X   : Natural := A;
       Y   : Natural := B;
@@ -82,7 +85,7 @@ package body Ricemath_Algebras.Octonion_Table is
          when Doubling =>
             return
               (Sign  => Doubling_Sign (I, J),
-               Index => Natural (Unsigned_Xor (I, J)),
+               Index => Unsigned_Xor (I, J),
                Err   => (Kind => No_Error));
 
          when Cycling  =>

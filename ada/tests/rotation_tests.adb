@@ -215,13 +215,18 @@ package body Rotation_Tests is
             Assert (Table_Product (Table, I, I).Sign = -1, "square");
             for J in 1 .. 7 loop
                if I /= J then
-                  Assert
-                    (Table_Product (Table, I, J).Err.Kind = No_Error
-                     and then Table_Product (Table, I, J).Sign
-                              = -Table_Product (Table, J, I).Sign
-                     and then Table_Product (Table, I, J).Index
-                              = Table_Product (Table, J, I).Index,
-                     "anticommute");
+                  declare
+                     Fwd : constant Product_Result :=
+                       Table_Product (Table, I, J);
+                     Rev : constant Product_Result :=
+                       Table_Product (Table, J, I);
+                  begin
+                     Assert
+                       (Fwd.Err.Kind = No_Error
+                        and then Fwd.Sign = -Rev.Sign
+                        and then Fwd.Index = Rev.Index,
+                        "anticommute");
+                  end;
                end if;
             end loop;
          end loop;
