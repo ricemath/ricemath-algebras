@@ -359,8 +359,7 @@ def bib_text(reg: Register) -> str:
     for key, w in reg.works.items():
         kind = {"paper": "article", "book": "book", "report": "techreport"}.get(w["kind"], "misc")
         out.extend((f"@{kind}{{{key},", f"  author = {{{' and '.join(w['authors'])}}},"))
-        out.append(f"  title = {{{w['title']}}},")
-        out.append(f"  year = {{{w['year']}}},")
+        out.extend((f"  title = {{{w['title']}}},", f"  year = {{{w['year']}}},"))
         for k_toml, k_bib in (
             ("container", "journal" if kind == "article" else "howpublished"),
             ("volume", "volume"),
@@ -462,7 +461,7 @@ def outputs(reg: Register) -> dict[str, str]:
 
 def main(argv: list[str]) -> int:
     """Run the command line."""
-    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--list", action="store_true")
