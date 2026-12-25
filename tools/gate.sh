@@ -488,7 +488,8 @@ python3 -I csharp/check_workflow.py
 python3 -I csharp/check_workflow.py --self-test
 
 step "Python: source package (maturin sdist) holds the Rust sources and no built library; install without _lib/ and replay"
-if command -v maturin >/dev/null 2>&1; then
+command -v maturin >/dev/null 2>&1 || fail "required program maturin is missing"
+(
   S_DIR="$PWD/target/sdist-out"
   mkdir -p "$S_DIR"
   find "$S_DIR" -maxdepth 1 -name 'pyrmathalgebras-*.tar.gz' -delete
@@ -512,7 +513,7 @@ assert not any("/_lib/" in n for n in names), "the source package holds _lib/"
 print(f"{archives[0].name}: {len(names)} files, Rust sources of the three crates, no built library")
 PY_SDIST
   bash tools/python/sdist_install_check.sh "$S_DIR" "$PWD/target/python/fixture_results.tsv"
-else echo "SKIPPED: maturin is not installed"; fi
+)
 
 step "Python: pyo3 module checks with the free-threaded feature (normal Python)"
 (cd python/pyo3 && cargo check --offline --locked --no-default-features --features free-threaded)
