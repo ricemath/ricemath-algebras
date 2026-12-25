@@ -2442,7 +2442,7 @@ a[0] = 1.0;
 b[1] = 1.0;
 let mut v = [0.0_f64; 16];
 zero_divisor_from_octonions(&a, &b, &mut v)?;
-assert!(v[1] == 1.0 && v[10] == 1.0);
+assert!((v[1] - 1.0).abs() < 1e-12 && (v[10] - 1.0).abs() < 1e-12);
 ```
 
 ### two_term_zero_divisors
