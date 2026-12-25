@@ -63,6 +63,7 @@ pub mod exp_log;
 pub mod fast;
 pub mod integral;
 pub mod interval;
+pub mod large;
 pub mod matrix;
 pub mod octonion_symmetry;
 pub mod octonion_table;
