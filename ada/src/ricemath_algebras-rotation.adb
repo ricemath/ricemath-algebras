@@ -28,7 +28,13 @@ package body Ricemath_Algebras.Rotation is
    function Quot (X, Y : Real) return Real
    is (if Y = 0.0 then raise Arithmetic_Failure else Checked (X / Y));
 
+   function Unit (V : Quat) return Quat;
+   function Unit3 (V : Vec3) return Vec3;
+   function Matrix_Of (U : Quat) return Mat3;
    function Axis_Angle (Axis : Vec3; Angle : Real) return Quat;
+   function Vector_Of (U : Quat) return Vec3;
+   function From_Vector (V : Vec3) return Quat;
+
    function Is_Finite (V : Quat) return Boolean
    is (for all X of V => F.Is_Finite (X));
    function Is_Finite (V : Vec3) return Boolean
@@ -297,6 +303,8 @@ package body Ricemath_Algebras.Rotation is
    Bad_Sym : aliased constant String := "must be symmetric";
 
    function Check_Cov (Name : Text; C : Mat3) return Error;
+   function Propagate (J, C : Mat3) return Mat3;
+
    --  Finite, symmetric and positive semidefinite within 128 epsilon after
    --  scaling by the largest entry (a scaled Cholesky factor).
    function Check_Cov (Name : Text; C : Mat3) return Error is
