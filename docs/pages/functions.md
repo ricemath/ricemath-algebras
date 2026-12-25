@@ -1748,7 +1748,7 @@ assert_eq!(check_expression(&steps, 2), Ok(2));
 
 ### check_expression
 
-**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run [evaluate](#evaluate).
+**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run `evaluate`.
 
 **More detail:** `input_count` is the number of inputs. An `Input(k)` with `k` at `input_count` or above is an error. The number that you get is the stack depth, counted in elements. The stack of [evaluate](#evaluate) holds this number times `sig.dim()` coefficients.
 

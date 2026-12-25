@@ -126,7 +126,7 @@ Python has no `_f32` forms.
 - Seven-dimensional cross product: [`cross7`](#cross7).
 - Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
 - Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
-- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul).
+- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul).
 
 ### basis_product
 
@@ -2610,6 +2610,411 @@ Output:
 ```
 
 **Method:** Adds the weighted squares of the parts, with outward rounding.
+
+### bracketing_length
+
+**In plain words:** Gives the number of steps of a bracketing word for `n` factors.
+
+**Call:** `bracketing_length(n: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `int`, unit `1`: the word length, `2n - 1`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.bracketing_length(4))
+```
+
+Output:
+
+```text
+7
+```
+
+**Method:** Counts one step for each factor and one for each product.
+
+### check_expression
+
+**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run `evaluate`.
+
+**Call:** `check_expression(steps: Sequence[int], input_count: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `steps` | `Sequence[int]` | 1 | Expression steps: a factor index, or -1 for a product | Each at least -1 |
+| `input_count` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `int`, unit `1`: the stack depth that the expression needs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a step is below -1, a factor index is out of range, a product has too few values, or the expression leaves more than one value. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.check_expression([0, 1, -1], 2))
+```
+
+Output:
+
+```text
+2
+```
+
+**Method:** Walks the steps once and counts the values on the stack.
+
+### left_bracketing
+
+**In plain words:** Writes the steps of `((x0 x1) x2) ...` for `n` factors. You need it for the grouping that multiplies the running product by the next factor.
+
+**Call:** `left_bracketing(n: int) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `list[int]` of `2n - 1` steps.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.left_bracketing(3))
+```
+
+Output:
+
+```text
+[0, 1, -1, 2, -1]
+```
+
+**Method:** Writes factor 0, then each next factor followed by a product step.
+
+### right_bracketing
+
+**In plain words:** Writes the steps of `x0 (x1 (x2 ...))` for `n` factors. You need it as the first grouping when you walk over all groupings.
+
+**Call:** `right_bracketing(n: int) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `list[int]` of `2n - 1` steps.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.right_bracketing(3))
+```
+
+Output:
+
+```text
+[0, 1, 2, -1, -1]
+```
+
+**Method:** Writes all factors, then all product steps.
+
+### balanced_bracketing
+
+**In plain words:** Writes a grouping that splits the factors in halves at every level. You need it for a product tree that is as flat as possible.
+
+**Call:** `balanced_bracketing(n: int) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `list[int]` of `2n - 1` steps.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.balanced_bracketing(4))
+```
+
+Output:
+
+```text
+[0, 1, -1, 2, 3, -1, -1]
+```
+
+**Method:** Splits the factors in halves, level by level.
+
+### bracketing_count
+
+**In plain words:** Tells how many groupings a product of `n` factors has. You need it to know how long a walk over all groupings is.
+
+**Call:** `bracketing_count(n: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `int`, unit `1`: the number of groupings (a Catalan number).
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.bracketing_count(4))
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Computes the Catalan number of n - 1.
+
+### next_bracketing
+
+**In plain words:** Changes a grouping of `n` factors to the next grouping. You need it to visit every grouping once.
+
+**Call:** `next_bracketing(word: Sequence[int]) -> list[int] | None`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | `Sequence[int]` | 1 | A bracketing word | A valid word for n factors |
+
+**Result:** `list[int]` with the next grouping, or `None` after the last one.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the word is not a valid bracketing. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.next_bracketing([0, 1, 2, -1, -1]))
+```
+
+Output:
+
+```text
+[0, 1, -1, 2, -1]
+```
+
+**Method:** Steps to the next word in a fixed order.
+
+### conj_interval
+
+**In plain words:** Gives the conjugate of an element that is given as intervals. You need it to build an inverse with a sure bound.
+
+**Call:** `conj_interval(sig: Sequence[int], a: Sequence[_Pair]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds of the conjugate.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, the length is wrong, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.conj_interval([-1], [(1.0, 1.0), (2.0, 2.0)]))
+```
+
+Output:
+
+```text
+[(1.0, 1.0), (-2.0, -2.0)]
+```
+
+**Method:** Keeps the real part and flips the sign of the other parts, with outward rounding.
+
+### associator_interval
+
+**In plain words:** Gives a sure bound for `(a b) c - a (b c)` of three elements that are given as intervals. You need it to see how far the grouping of a product matters.
+
+**Call:** `associator_interval(sig: Sequence[int], a: Sequence[_Pair], b: Sequence[_Pair], c: Sequence[_Pair]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+| `b` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+| `c` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds of `(a b) c - a (b c)`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, a length is wrong, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.associator_interval(
+        [-1], [(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)], [(1.0, 1.0), (2.0, 2.0)]
+    )
+)
+```
+
+Output:
+
+```text
+[(0.0, 0.0), (0.0, 0.0)]
+```
+
+**Method:** Forms both groupings with outward rounding and subtracts the bounds.
+
+### evaluate_interval
+
+**In plain words:** Works out an expression on intervals and gives a sure bound for the result. You need it to bound a whole formula with your own brackets.
+
+**Call:** `evaluate_interval(sig: Sequence[int], steps: Sequence[int], inputs: Sequence[Sequence[_Pair]]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `steps` | `Sequence[int]` | 1 | Expression steps: a factor index, or -1 for a product | Each at least -1 |
+| `inputs` | `Sequence[Sequence[_Pair]]` | 1 | One interval element for each factor | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds of the result.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, the expression is invalid, the number of inputs is wrong, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.evaluate_interval(
+        [-1], [0, 1, -1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]
+    )
+)
+```
+
+Output:
+
+```text
+[(11.0, 11.0), (2.0, 2.0)]
+```
+
+**Method:** Runs the steps on a stack of intervals, with outward rounding at each product.
+
+### product_all_orders_interval
+
+**In plain words:** Gives one sure bound that holds for every bracketing of a product of `n` factors. You need it when you do not know how the product will be grouped.
+
+**Call:** `product_all_orders_interval(sig: Sequence[int], factors: Sequence[Sequence[_Pair]]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `factors` | `Sequence[Sequence[_Pair]]` | 1 | Interval elements to multiply | 1 or more elements, each with exactly n finite pairs |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds that hold for every grouping.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, there is no factor, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.product_all_orders_interval(
+        [-1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]
+    )
+)
+```
+
+Output:
+
+```text
+[(11.0, 11.0), (2.0, 2.0)]
+```
+
+**Method:** Joins the bounds of every grouping into one box.
 
 ### quaternion_mul
 

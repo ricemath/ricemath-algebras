@@ -26,6 +26,10 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 mod hyper;
 #[cfg(feature = "exact")]
 pub use hyper::*;
+#[cfg(feature = "exact")]
+mod brackets;
+#[cfg(feature = "exact")]
+pub use brackets::*;
 mod hyper_more;
 pub use hyper_more::*;
 mod rotation_conv;
