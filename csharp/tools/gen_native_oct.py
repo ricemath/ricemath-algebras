@@ -33,12 +33,8 @@ def main() -> int:
         for p in params.split(","):
             p = p.replace("const ", "").strip()
             p = re.sub(r"\s*\*\s*", "* ", p).strip()
-            mt = re.match(r"(.+?)(\*?)\s+(\w+)$", p) if "*" in p else re.match(r"(\S+)\s+(\w+)$", p)
-            if "*" in p:
-                ty, nm = p.rsplit(" ", 1)
-                ty = ty.replace(" ", "")
-            else:
-                ty, nm = p.rsplit(" ", 1)
+            ty, nm = p.rsplit(" ", 1)
+            ty = ty.replace(" ", "")
             nm = {"out": "output", "ctx": "ctx", "callback": "callback", "in": "input"}.get(nm, nm)
             args.append(f"{MAP[ty]} {nm}")
         meth = "".join(w.capitalize() for w in name[len("rm_algebras_"):].split("_"))
