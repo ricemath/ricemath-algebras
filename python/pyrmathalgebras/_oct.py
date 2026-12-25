@@ -11,7 +11,7 @@ import ctypes as ct
 from collections.abc import Sequence
 from fractions import Fraction
 
-from ._exact import _run, _sig
+from ._exact import _length, _run, _sig
 from ._native import LIB
 
 _CALLBACK = ct.CFUNCTYPE(None, ct.POINTER(ct.c_int64), ct.c_void_p)
@@ -176,7 +176,7 @@ def hurwitz_nearest(p: Sequence[float]) -> tuple[int, ...]:
 
 
 def _split(fractions: Sequence, count: int) -> tuple[ct.Array, ct.Array]:
-    _need(fractions, count, "p")
+    _length("p", fractions, count)
     return (
         (ct.c_int64 * count)(*(f.numerator for f in fractions)),
         (ct.c_int64 * count)(*(f.denominator for f in fractions)),

@@ -350,7 +350,7 @@ print(q, r, algebra.hurwitz_norm(r) < algebra.hurwitz_norm([2, 2, 0, 0]))
 ```
 
 ```text
-(2, -4, 2, 0) (0, -2, 0, 0) True
+[2, -4, 2, 0] [0, -2, 0, 0] True
 ```
 
 Example 2, the zero divisors of dimension 32 (`levels` is 5):
