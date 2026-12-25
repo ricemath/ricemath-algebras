@@ -5,7 +5,7 @@ use warnings;
 use Exporter                        qw(import);
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(rotate rotation_to_matrix from_axis_angle from_rotation_vector);
+our @EXPORT_OK = qw(rotate rotation_to_matrix from_axis_angle from_rotation_vector angle_between slerp);
 
 my $INF = 9**9**9;
 
@@ -102,6 +102,50 @@ sub from_rotation_vector {
     return from_axis_angle( $v, $angle );
 }
 
+# Relative rotation conj(a) * b of two unit quaternions (w x y z).
+sub _relative {
+    my ( $a, $b ) = @_;
+    my ( $aw, $ax, $ay, $az ) = @{$a};
+    my ( $bw, $bx, $by, $bz ) = @{$b};
+    ( $ax, $ay, $az ) = ( -$ax, -$ay, -$az );
+    return [
+        map { _fin($_) } $aw * $bw - $ax * $bx - $ay * $by - $az * $bz,
+        $aw * $bx + $ax * $bw + $ay * $bz - $az * $by,
+        $aw * $by - $ax * $bz + $ay * $bw + $az * $bx,
+        $aw * $bz + $ax * $by - $ay * $bx + $az * $bw,
+    ];
+}
+
+sub angle_between {
+    my ( $a, $b ) = @_;
+    my $r = _relative( _unit( 'a', $a, 4 ), _unit( 'b', $b, 4 ) );
+    return _fin( 2 * atan2( _hypot3( [ @{$r}[ 1 .. 3 ] ] ), abs $r->[0] ) );
+}
+
+sub slerp {
+    my ( $a, $b, $t ) = @_;
+    my ( $ua, $ub ) = ( _unit( 'a', $a, 4 ), _unit( 'b', $b, 4 ) );
+    _check( 't', [$t], 1 );
+    invalid( 't', 'must be in [0,1]' )->throw if $t < 0 || $t > 1;
+    my $r = _relative( $ua, $ub );
+    $r = [ map { -$_ } @{$r} ] if $r->[0] < 0;
+    my @xyz   = @{$r}[ 1 .. 3 ];
+    my $n     = _hypot3( \@xyz );
+    my $angle = 2 * atan2( $n, $r->[0] );
+    my $rel   = $n > 0 ? from_axis_angle( \@xyz, $angle * $t ) : [ 1, 0, 0, 0 ];
+    my ( $aw, $ax, $ay, $az ) = @{$ua};
+    my ( $bw, $bx, $by, $bz ) = @{$rel};
+    return _unit(
+        'q',
+        [   $aw * $bw - $ax * $bx - $ay * $by - $az * $bz,
+            $aw * $bx + $ax * $bw + $ay * $bz - $az * $by,
+            $aw * $by - $ax * $bz + $ay * $bw + $az * $bx,
+            $aw * $bz + $ax * $by - $ay * $bx + $az * $bw,
+        ],
+        4
+    );
+}
+
 1;
 
 __END__
@@ -116,7 +160,7 @@ Math::RiceMath::Algebras::Rotation - Rotations by unit quaternions in pure Perl
 
 =head1 DESCRIPTION
 
-Rotations of 3-vectors by unit quaternions in the order w x y z. C<rotate> turns a vector. C<rotation_to_matrix> gives the row-major matrix. C<from_axis_angle> and C<from_rotation_vector> build a quaternion. Angles are in radians.
+Rotations of 3-vectors by unit quaternions in the order w x y z. C<rotate> turns a vector. C<rotation_to_matrix> gives the row-major matrix. C<from_axis_angle> and C<from_rotation_vector> build a quaternion. C<angle_between> gives the shortest angle of two rotations. C<slerp> interpolates between them. Angles are in radians.
 
 =head1 AUTHOR
 
