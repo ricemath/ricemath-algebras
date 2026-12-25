@@ -2,7 +2,6 @@ package algebras
 
 import (
 	"errors"
-	"fmt"
 	"math/big"
 	"strconv"
 	"strings"
@@ -48,32 +47,32 @@ func integralPair(q, r []int64, err error) (string, error) {
 }
 
 // integralBasic replays the predicates, products, norms, counts and units.
-func integralBasic(fn string, order int, args []string) (string, error, bool) {
+func integralBasic(fn string, order int, args []string) (string, bool, error) {
 	i := func(k int) []int64 { return integralInt(k, args) }
 	switch fn {
 	case "is_hurwitz":
-		return integralBool(IsHurwitz([4]int64(i(0)))), nil, true
+		return integralBool(IsHurwitz([4]int64(i(0)))), true, nil
 	case "is_integral_octonion":
 		ok, err := IsIntegralOctonion(order, [8]int64(i(0)))
-		return integralBool(ok), err, true
+		return integralBool(ok), true, err
 	case "hurwitz_mul":
 		r, err := HurwitzMul([4]int64(i(0)), [4]int64(i(1)))
-		return integralText(r[:]), err, true
+		return integralText(r[:]), true, err
 	case "hurwitz_norm":
 		r, err := HurwitzNorm([4]int64(i(0)))
-		return strconv.FormatInt(r, 10), err, true
+		return strconv.FormatInt(r, 10), true, err
 	case "integral_octonion_mul":
 		r, err := IntegralOctonionMul(order, [8]int64(i(0)), [8]int64(i(1)))
-		return integralText(r[:]), err, true
+		return integralText(r[:]), true, err
 	case "octonion_norm":
 		r, err := OctonionNorm(order, [8]int64(i(0)))
-		return strconv.FormatInt(r, 10), err, true
+		return strconv.FormatInt(r, 10), true, err
 	}
-	return "", nil, false
+	return "", false, nil
 }
 
 // integralCounts replays the counts, the units and the nearest points.
-func integralCounts(fn string, order int, args []string) (string, error, bool) {
+func integralCounts(fn string, order int, args []string) (string, bool, error) {
 	i := func(k int) []int64 { return integralInt(k, args) }
 	switch fn {
 	case "hurwitz_count", "octonion_count":
@@ -83,13 +82,13 @@ func integralCounts(fn string, order int, args []string) (string, error, bool) {
 			f = OctonionCount
 		}
 		r, err := f(n)
-		return strconv.FormatUint(r, 10), err, true
+		return strconv.FormatUint(r, 10), true, err
 	case "hurwitz_unit":
 		r, err := HurwitzUnit(int(i(0)[0]))
-		return integralText(r[:]), err, true
+		return integralText(r[:]), true, err
 	case "octonion_unit":
 		r, err := OctonionUnit(order, int(i(0)[0]))
-		return integralText(r[:]), err, true
+		return integralText(r[:]), true, err
 	case "hurwitz_nearest":
 		var p [4]float64
 		var e [4]Ratio
@@ -101,9 +100,9 @@ func integralCounts(fn string, order int, args []string) (string, error, bool) {
 		// the exact route must agree with the float route on these dyadic points
 		x, xerr := HurwitzNearestExact(e)
 		if xerr != nil || x != r {
-			return "exact route differs", errRouteDiffers, true
+			return "exact route differs", true, errRouteDiffers
 		}
-		return integralText(r[:]), err, true
+		return integralText(r[:]), true, err
 	case "octonion_nearest":
 		var p [8]float64
 		var e [8]Ratio
@@ -114,20 +113,20 @@ func integralCounts(fn string, order int, args []string) (string, error, bool) {
 		r, err := OctonionNearest(order, p)
 		x, xerr := OctonionNearestExact(order, e)
 		if xerr != nil || x != r {
-			return "exact route differs", errRouteDiffers, true
+			return "exact route differs", true, errRouteDiffers
 		}
-		return integralText(r[:]), err, true
+		return integralText(r[:]), true, err
 	}
-	return "", nil, false
+	return "", false, nil
 }
 
 var errRouteDiffers = errors.New("exact route differs")
 
 func integralCall(fn string, order int, args []string) (string, error) {
-	if s, err, ok := integralBasic(fn, order, args); ok {
+	if s, ok, err := integralBasic(fn, order, args); ok {
 		return s, err
 	}
-	if s, err, ok := integralCounts(fn, order, args); ok {
+	if s, ok, err := integralCounts(fn, order, args); ok {
 		return s, err
 	}
 	i := func(k int) []int64 { return integralInt(k, args) }
