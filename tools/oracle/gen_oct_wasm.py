@@ -10,23 +10,19 @@ A leading `~` in the result marks a float oracle that the replay compares within
 import argparse
 import pathlib
 import platform
+import sys
 from collections.abc import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+from gen_annihilator_angles import Lcg  # noqa: E402
+
 G5 = [-1] * 5
 
 
-class Lcg:
-    """A seeded linear congruential generator; the values only need to vary."""
-
-    def __init__(self, seed: int) -> None:
-        """Start from `seed`."""
-        self.state = seed
-
-    def below(self, n: int) -> int:
-        """Return the next value in range(n)."""
-        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % 2**64
-        return (self.state >> 33) % n
+class Signed(Lcg):
+    """The shared generator with a signed draw."""
 
     def signed(self, n: int) -> int:
         """Return a value in -n..n."""
@@ -45,7 +41,7 @@ def qmul(a: list[int], b: list[int]) -> list[int]:
     ]
 
 
-def hurwitz(rng: Lcg) -> list[int]:
+def hurwitz(rng: Signed) -> list[int]:
     """Return a Hurwitz quaternion in doubled coordinates (all even or all odd)."""
     odd = rng.below(2)
     return [2 * rng.signed(3) + odd for _ in range(4)]
@@ -81,7 +77,7 @@ def embed(q: list[int]) -> list[int]:
     return [*q, 0, 0, 0, 0]
 
 
-def part_arith(rng: Lcg, add: Callable[..., None]) -> None:
+def part_arith(rng: Signed, add: Callable[..., None]) -> None:
     """Products and norms."""
     for _ in range(6):
         a, b = hurwitz(rng), hurwitz(rng)
@@ -99,7 +95,7 @@ def part_arith(rng: Lcg, add: Callable[..., None]) -> None:
         add("octonion_norm", [2 + _ % 6, *x], [sum(v * v for v in x) // 4])
 
 
-def part_counts(_rng: Lcg, add: Callable[..., None]) -> None:
+def part_counts(_rng: Signed, add: Callable[..., None]) -> None:
     """Write counts and units."""
     for n in range(1, 7):
         add("hurwitz_count", [n], [24 * sigma_odd(n)])
@@ -117,7 +113,7 @@ def part_counts(_rng: Lcg, add: Callable[..., None]) -> None:
             add("octonion_unit", [o, i])
 
 
-def part_nearest(rng: Lcg, add: Callable[..., None]) -> None:
+def part_nearest(rng: Signed, add: Callable[..., None]) -> None:
     """Nearest elements and division with remainder."""
     for _ in range(5):
         p = [rng.signed(40) / 8 for _ in range(4)]
@@ -144,7 +140,7 @@ def part_nearest(rng: Lcg, add: Callable[..., None]) -> None:
     add("octonion_div_rem_right", [1] + [2, 0, 0, 0, 0, 0, 0, 0] + [0] * 8)
 
 
-def part_zero_divisors(rng: Lcg, add: Callable[..., None]) -> None:
+def part_zero_divisors(rng: Signed, add: Callable[..., None]) -> None:
     """Zero divisors."""
     for levels in range(1, 7):
         add("zero_divisor_work_len", [levels], [4**levels])
@@ -189,7 +185,7 @@ def part_zero_divisors(rng: Lcg, add: Callable[..., None]) -> None:
     add("zero_divisor_from_octonions", [rng.signed(4) for _ in range(14)])
 
 
-def part_symmetry(rng: Lcg, add: Callable[..., None]) -> None:
+def part_symmetry(rng: Signed, add: Callable[..., None]) -> None:
     """Octonion symmetries."""
     e = [[int(i == j) for j in range(8)] for i in range(8)]
     ident = [v for r in e for v in r]
@@ -234,7 +230,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    rng = Lcg(20261225)
+    rng = Signed(20261225)
     rows: list[tuple[str, list, list | None, str]] = []
 
     def add(name: str, slots: list, want: list | None = None, mark: str = "") -> None:
