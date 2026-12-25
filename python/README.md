@@ -2920,7 +2920,11 @@ Output:
 ```python
 import pyrmathalgebras as algebra
 
-print(algebra.associator_interval([-1], [(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)], [(1.0, 1.0), (2.0, 2.0)]))
+print(
+    algebra.associator_interval(
+        [-1], [(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)], [(1.0, 1.0), (2.0, 2.0)]
+    )
+)
 ```
 
 Output:
@@ -2957,7 +2961,11 @@ Output:
 ```python
 import pyrmathalgebras as algebra
 
-print(algebra.evaluate_interval([-1], [0, 1, -1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]))
+print(
+    algebra.evaluate_interval(
+        [-1], [0, 1, -1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]
+    )
+)
 ```
 
 Output:
@@ -2993,7 +3001,11 @@ Output:
 ```python
 import pyrmathalgebras as algebra
 
-print(algebra.product_all_orders_interval([-1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]))
+print(
+    algebra.product_all_orders_interval(
+        [-1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]
+    )
+)
 ```
 
 Output:
