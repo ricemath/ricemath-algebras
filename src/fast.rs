@@ -310,6 +310,67 @@ fn to_paper<S: Scalar>(v: &[S]) -> Result<[S; 8], Error> {
     Ok(r)
 }
 
+/// The 8 sums `c_0 .. c_7` of the second operand (24 additions).
+fn sums_of_b<S: Scalar>(b: &[S; 8]) -> Result<[S; 8], Error> {
+    let g = |i: usize| at8(b, i);
+    let z0 = sub(g(0)?, g(4)?)?;
+    let z1 = add(g(0)?, g(4)?)?;
+    let z2 = add(g(2)?, g(6)?)?;
+    let z3 = add(g(1)?, g(5)?)?;
+    let z4 = add(g(3)?, g(7)?)?;
+    let z5 = sub(g(2)?, g(6)?)?;
+    let z6 = sub(g(1)?, g(5)?)?;
+    let z7 = sub(g(3)?, g(7)?)?;
+    let (v0, v1, v2, v3) = (add(z0, z2)?, sub(z0, z2)?, add(z1, z5)?, sub(z1, z5)?);
+    let (v4, v5, v6, v7) = (add(z3, z4)?, sub(z3, z4)?, add(z6, z7)?, sub(z6, z7)?);
+    Ok([
+        add(v0, v4)?,
+        sub(v0, v4)?,
+        add(v1, v5)?,
+        sub(v1, v5)?,
+        add(v2, v6)?,
+        sub(v2, v6)?,
+        add(v3, v7)?,
+        sub(v3, v7)?,
+    ])
+}
+
+/// Adds the 8 products of the first-row parts and the 12 products of the sparse part to `y`
+/// (`p` and `q` are the sums and differences of the halves of `x`).
+fn corrections<S: Scalar>(
+    cx: &mut u64,
+    b: &[S; 8],
+    x: &[S; 8],
+    p: &[S; 4],
+    q: &[S; 4],
+    y: &mut [S; 8],
+) -> Result<(), Error> {
+    let g = |i: usize| at8(b, i);
+    let pi = |i: usize| p.get(i).copied().unwrap_or(S::ZERO);
+    let qi = |i: usize| q.get(i).copied().unwrap_or(S::ZERO);
+    // The 8 products of the first row corrections: te = b4 p0 - b1 p1 - b2 p2 - b3 p3,
+    // tf = -(b4 q0 + b1 q1 + b2 q2 + b3 q3).
+    let mut te = mulk(cx, g(4)?, pi(0))?;
+    let mut tf = neg(mulk(cx, g(4)?, qi(0))?)?;
+    for (j, bi) in [(1_usize, 1_usize), (2, 2), (3, 3)] {
+        te = sub(te, mulk(cx, g(bi)?, pi(j))?)?;
+        tf = sub(tf, mulk(cx, g(bi)?, qi(j))?)?;
+    }
+    *y.get_mut(0)
+        .ok_or_else(|| crate::error::invalid("y", "index"))? = add(at8(y, 0)?, add(te, tf)?)?;
+    *y.get_mut(4)
+        .ok_or_else(|| crate::error::invalid("y", "index"))? = add(at8(y, 4)?, sub(te, tf)?)?;
+    // The 12 products of the sparse part.
+    for (r, col, j) in SPARSE {
+        let t = mulk(cx, g(j)?, at8(x, col)?)?;
+        let cell = y
+            .get_mut(r)
+            .ok_or_else(|| crate::error::invalid("y", "index"))?;
+        *cell = sub(sub(*cell, t)?, t)?;
+    }
+    Ok(())
+}
+
 fn split_octonion_fast_core<S: Halve>(
     a: &[S],
     b: &[S],
@@ -322,34 +383,16 @@ fn split_octonion_fast_core<S: Halve>(
     let x = to_paper(a)?;
     let b = to_paper(b)?;
     let g = |i: usize| at8(&b, i);
-    // Sums of the second operand (24 additions).
-    let z0 = sub(g(0)?, g(4)?)?;
-    let z1 = add(g(0)?, g(4)?)?;
-    let z2 = add(g(2)?, g(6)?)?;
-    let z3 = add(g(1)?, g(5)?)?;
-    let z4 = add(g(3)?, g(7)?)?;
-    let z5 = sub(g(2)?, g(6)?)?;
-    let z6 = sub(g(1)?, g(5)?)?;
-    let z7 = sub(g(3)?, g(7)?)?;
-    let (v0, v1, v2, v3) = (add(z0, z2)?, sub(z0, z2)?, add(z1, z5)?, sub(z1, z5)?);
-    let (v4, v5, v6, v7) = (add(z3, z4)?, sub(z3, z4)?, add(z6, z7)?, sub(z6, z7)?);
-    let c = [
-        add(v0, v4)?,
-        sub(v0, v4)?,
-        add(v1, v5)?,
-        sub(v1, v5)?,
-        add(v2, v6)?,
-        sub(v2, v6)?,
-        add(v3, v7)?,
-        sub(v3, v7)?,
-    ];
+    let c = sums_of_b(&b)?;
     // Sums and differences of the halves of the first operand.
     let mut p = [S::ZERO; 4];
     let mut q = [S::ZERO; 4];
     for i in 0..4 {
         let (lo, hi) = (at8(&x, i)?, at8(&x, i + 4)?);
-        *p.get_mut(i).ok_or_else(|| crate::error::invalid("p", "index"))? = add(lo, hi)?;
-        *q.get_mut(i).ok_or_else(|| crate::error::invalid("q", "index"))? = sub(lo, hi)?;
+        *p.get_mut(i)
+            .ok_or_else(|| crate::error::invalid("p", "index"))? = add(lo, hi)?;
+        *q.get_mut(i)
+            .ok_or_else(|| crate::error::invalid("q", "index"))? = sub(lo, hi)?;
     }
     let pi = |i: usize| p.get(i).copied().unwrap_or(S::ZERO);
     let qi = |i: usize| q.get(i).copied().unwrap_or(S::ZERO);
@@ -359,10 +402,34 @@ fn split_octonion_fast_core<S: Halve>(
         let t1 = mulk(cx, cb, sub(u0, u1)?)?;
         Ok([add(t0, t1)?, sub(t0, t1)?])
     };
-    let em = pair(cx, at8(&c, 0)?, at8(&c, 1)?, add(pi(0), pi(2))?, add(pi(1), pi(3))?)?;
-    let fn_ = pair(cx, at8(&c, 2)?, at8(&c, 3)?, sub(pi(0), pi(2))?, sub(pi(1), pi(3))?)?;
-    let km = pair(cx, at8(&c, 4)?, at8(&c, 5)?, add(qi(0), qi(2))?, add(qi(1), qi(3))?)?;
-    let ln = pair(cx, at8(&c, 6)?, at8(&c, 7)?, sub(qi(0), qi(2))?, sub(qi(1), qi(3))?)?;
+    let em = pair(
+        cx,
+        at8(&c, 0)?,
+        at8(&c, 1)?,
+        add(pi(0), pi(2))?,
+        add(pi(1), pi(3))?,
+    )?;
+    let fn_ = pair(
+        cx,
+        at8(&c, 2)?,
+        at8(&c, 3)?,
+        sub(pi(0), pi(2))?,
+        sub(pi(1), pi(3))?,
+    )?;
+    let km = pair(
+        cx,
+        at8(&c, 4)?,
+        at8(&c, 5)?,
+        add(qi(0), qi(2))?,
+        add(qi(1), qi(3))?,
+    )?;
+    let ln = pair(
+        cx,
+        at8(&c, 6)?,
+        at8(&c, 7)?,
+        sub(qi(0), qi(2))?,
+        sub(qi(1), qi(3))?,
+    )?;
     // 4 times E41 p and 4 times F41 q.
     let mut u = [S::ZERO; 4];
     let mut w = [S::ZERO; 4];
@@ -373,10 +440,15 @@ fn split_octonion_fast_core<S: Halve>(
             km.get(k).copied().unwrap_or(S::ZERO),
             ln.get(k).copied().unwrap_or(S::ZERO),
         );
-        let slots = [(k, add(e, f)?, add(kk, l)?), (k + 2, sub(e, f)?, sub(kk, l)?)];
+        let slots = [
+            (k, add(e, f)?, add(kk, l)?),
+            (k + 2, sub(e, f)?, sub(kk, l)?),
+        ];
         for (i, uu, ww) in slots {
-            *u.get_mut(i).ok_or_else(|| crate::error::invalid("u", "index"))? = uu;
-            *w.get_mut(i).ok_or_else(|| crate::error::invalid("w", "index"))? = ww;
+            *u.get_mut(i)
+                .ok_or_else(|| crate::error::invalid("u", "index"))? = uu;
+            *w.get_mut(i)
+                .ok_or_else(|| crate::error::invalid("w", "index"))? = ww;
         }
     }
     let mut y = [S::ZERO; 8];
@@ -387,27 +459,12 @@ fn split_octonion_fast_core<S: Halve>(
         );
         let (lo, hi) = (add(ui, wi)?, sub(ui, wi)?);
         let (lo, hi) = (halve(halve(halve(lo)?)?)?, halve(halve(halve(hi)?)?)?);
-        *y.get_mut(i).ok_or_else(|| crate::error::invalid("y", "index"))? = lo;
-        *y.get_mut(i + 4).ok_or_else(|| crate::error::invalid("y", "index"))? = hi;
+        *y.get_mut(i)
+            .ok_or_else(|| crate::error::invalid("y", "index"))? = lo;
+        *y.get_mut(i + 4)
+            .ok_or_else(|| crate::error::invalid("y", "index"))? = hi;
     }
-    // The 8 products of the first row corrections: te = b4 p0 - b1 p1 - b2 p2 - b3 p3,
-    // tf = -(b4 q0 + b1 q1 + b2 q2 + b3 q3).
-    let mut te = mulk(cx, g(4)?, pi(0))?;
-    let mut tf = neg(mulk(cx, g(4)?, qi(0))?)?;
-    for (j, bi) in [(1_usize, 1_usize), (2, 2), (3, 3)] {
-        te = sub(te, mulk(cx, g(bi)?, pi(j))?)?;
-        tf = sub(tf, mulk(cx, g(bi)?, qi(j))?)?;
-    }
-    *y.get_mut(0).ok_or_else(|| crate::error::invalid("y", "index"))? =
-        add(at8(&y, 0)?, add(te, tf)?)?;
-    *y.get_mut(4).ok_or_else(|| crate::error::invalid("y", "index"))? =
-        add(at8(&y, 4)?, sub(te, tf)?)?;
-    // The 12 products of the sparse part.
-    for (r, col, j) in SPARSE {
-        let t = mulk(cx, g(j)?, at8(&x, col)?)?;
-        let cell = y.get_mut(r).ok_or_else(|| crate::error::invalid("y", "index"))?;
-        *cell = sub(sub(*cell, t)?, t)?;
-    }
+    corrections(cx, &b, &x, &p, &q, &mut y)?;
     let y = to_paper(&y)?;
     for (slot, v) in out.iter_mut().zip(y) {
         *slot = v;
