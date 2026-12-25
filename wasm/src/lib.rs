@@ -73,8 +73,12 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
 /// As [`call`].
 pub fn call_octonion(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    if args.len() > MAX_VALUES { return Err(Fault::BadCall("argument list too long")); }
-    if usize::try_from(function).map_or(true, |n| n >= octonion::NAMES.len()) { return Err(Fault::BadCall("unknown function")); }
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("argument list too long"));
+    }
+    if usize::try_from(function).map_or(true, |n| n >= octonion::NAMES.len()) {
+        return Err(Fault::BadCall("unknown function"));
+    }
     *out = octonion::dispatch(function, &mut Cursor(args))?;
     Ok(())
 }
@@ -287,7 +291,12 @@ pub extern "C" fn rm_algebras_wasm_octonion_call(function: u32) -> i32 {
 }
 /// Address of the NUL-terminated C export name of a call of that group, or zero for an unknown number.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_algebras_wasm_octonion_name(function: u32) -> u32 { usize::try_from(function).ok().and_then(|n| octonion::NAMES.get(n)).map_or(0, |s| address(s.as_ptr())) }
+pub extern "C" fn rm_algebras_wasm_octonion_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|n| octonion::NAMES.get(n))
+        .map_or(0, |s| address(s.as_ptr()))
+}
 macro_rules! access {
     ($name:ident,$doc:literal,$body:expr) => {
         #[doc = $doc]
@@ -441,22 +450,22 @@ mod tests {
         use ricemath_algebras::{integral as ig, octonion_symmetry as sym, zero_divisors as zd};
         let (a, b) = ([6_i64, 2, 0, 0, 0, 0, 0, 0], [4_i64, 2, 0, 0, 0, 0, 0, 0]);
         let (q, r) = ig::octonion_div_rem_right(1, &a, &b).unwrap();
-        let wire: Vec<f64> = [1_i64].iter().chain(&a).chain(&b).map(|&x| x as f64).collect();
+        let wire: Vec<f64> = [1_i64].iter().chain(&a).chain(&b).map(|&x| f64::from(i32::try_from(x).unwrap())).collect();
         let mut out = vec![];
         call_octonion(18, &wire, &mut out).unwrap();
-        let want: Vec<f64> = q.iter().chain(&r).map(|&x| x as f64).collect();
+        let want: Vec<f64> = q.iter().chain(&r).map(|&x| f64::from(i32::try_from(x).unwrap())).collect();
         assert_eq!(out, want);
         let mut v = [0_i64; 32]; v[1] = 1; v[10] = 1;
         let mut work = [0_i64; 1024];
         assert!(zd::is_zero_divisor_in(&Signature::standard(5).unwrap(), zd::Side::Left, &v, &mut work).unwrap());
         let mut wire = vec![5.0, -1.0, -1.0, -1.0, -1.0, -1.0, 0.0];
-        wire.extend(v.iter().map(|&x| x as f64));
+        wire.extend(v.iter().map(|&x| f64::from(i32::try_from(x).unwrap())));
         call_octonion(21, &wire, &mut out).unwrap();
         assert_eq!(out, vec![1.0]);
         let basis = sym::derivation_basis::<f64>().unwrap();
         call_octonion(32, &[], &mut out).unwrap();
         assert_eq!(out.len(), 896); assert_eq!(out.first(), basis.first().and_then(|m| m.first()).and_then(|r| r.first()));
-        for id in 0..47 { assert!(call_octonion(id, &[1.0e300], &mut out).is_err()); assert!(out.is_empty()); }
+        for id in 0..47 { assert!(call_octonion(id, &[1.0e300], &mut out).is_err()); assert_eq!(out.len(),0); }
         assert!(matches!(call_octonion(47, &[], &mut out), Err(Fault::BadCall(_))));
     }
     #[test]

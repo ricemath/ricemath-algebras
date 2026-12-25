@@ -33,7 +33,10 @@ pub(crate) const NAMES: [&CStr; 47] = [
 const EXACT: i64 = 1 << 53;
 
 fn int(v: f64) -> Result<i64, Fault> {
-    let n = v.to_string().parse::<i64>().map_err(|_| Fault::BadCall("integer slot"))?;
+    let n = v
+        .to_string()
+        .parse::<i64>()
+        .map_err(|_| Fault::BadCall("integer slot"))?;
     if n.abs() > EXACT {
         return Err(Fault::BadCall("integer slot"));
     }
@@ -44,7 +47,9 @@ fn num(n: i64) -> Result<f64, Fault> {
     if n.abs() > EXACT {
         return Err(Fault::BadCall("integer result larger than 2^53"));
     }
-    n.to_string().parse::<f64>().map_err(|_| Fault::BadCall("integer result"))
+    n.to_string()
+        .parse::<f64>()
+        .map_err(|_| Fault::BadCall("integer result"))
 }
 
 fn unum(n: usize) -> Result<f64, Fault> {
@@ -132,7 +137,8 @@ fn ratios<const N: usize>(c: &mut Cursor<'_>) -> Result<[Ratio; N], Fault> {
     for (n, d) in num.iter().zip(&den) {
         v.push(Ratio::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &["num", "den"]))?);
     }
-    v.try_into().map_err(|_| Fault::BadCall("wrong argument count"))
+    v.try_into()
+        .map_err(|_| Fault::BadCall("wrong argument count"))
 }
 
 fn fault(e: &Error, names: &[&str]) -> Fault {
@@ -244,7 +250,9 @@ fn zero_divisor(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
         let v = list::<i64>(c, dim)?;
         let mut work = vec![0_i64; work_len];
         if function == 21 {
-            return Ok(flag(zd::is_zero_divisor_in(&sig, side, &v, &mut work).map_err(e)?));
+            return Ok(flag(
+                zd::is_zero_divisor_in(&sig, side, &v, &mut work).map_err(e)?,
+            ));
         }
         let mut basis = vec![0_i64; dim * dim];
         let n = zd::annihilator_in(&sig, side, &v, &mut work, &mut basis).map_err(e)?;
@@ -273,13 +281,27 @@ fn zero_divisor(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
 fn symmetry<T: Elem>(k: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     let e = |e: Error| fault(&e, &["a", "b"]);
     match k {
-        0 => { let (a, b) = (fixed::<T, 8>(c)?, fixed::<T, 8>(c)?); out(flat(&sym::derivation_matrix(&a, &b).map_err(e)?)) }
+        0 => {
+            let (a, b) = (fixed::<T, 8>(c)?, fixed::<T, 8>(c)?);
+            out(flat(&sym::derivation_matrix(&a, &b).map_err(e)?))
+        }
         1 => Ok(flag(sym::is_derivation(&matrix::<T>(c)?).map_err(e)?)),
         2 => Ok(flag(sym::is_automorphism(&matrix::<T>(c)?).map_err(e)?)),
-        3 => out(sym::derivation_basis::<T>().map_err(e)?.iter().flat_map(|m| flat(m))),
-        4 => out(flat(&sym::automorphism_from_triple(&triple::<T>(c)?).map_err(e)?)),
-        5 => out(sym::triality_matrices(&fixed::<T, 8>(c)?).map_err(e)?.iter().flat_map(|m| flat(m))),
-        _ => { let (u, x, y) = (fixed::<T, 8>(c)?, fixed::<T, 8>(c)?, fixed::<T, 8>(c)?); Ok(flag(sym::triality_identity_holds(&u, &x, &y).map_err(e)?)) }
+        3 => out(sym::derivation_basis::<T>()
+            .map_err(e)?
+            .iter()
+            .flat_map(|m| flat(m))),
+        4 => out(flat(
+            &sym::automorphism_from_triple(&triple::<T>(c)?).map_err(e)?,
+        )),
+        5 => out(sym::triality_matrices(&fixed::<T, 8>(c)?)
+            .map_err(e)?
+            .iter()
+            .flat_map(|m| flat(m))),
+        _ => {
+            let (u, x, y) = (fixed::<T, 8>(c)?, fixed::<T, 8>(c)?, fixed::<T, 8>(c)?);
+            Ok(flag(sym::triality_identity_holds(&u, &x, &y).map_err(e)?))
+        }
     }
 }
 
@@ -288,9 +310,23 @@ fn defects(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     let e = |e: Error| fault(&e, &["m", "tol"]);
     match function {
         43 => Ok(vec![sym::derivation_defect(&matrix::<f64>(c)?).map_err(e)?]),
-        44 => Ok(vec![sym::automorphism_defect(&matrix::<f64>(c)?).map_err(e)?]),
-        45 => { let u = triple::<f64>(c)?; let tol = fixed::<f64, 1>(c)?; out(flat(&sym::automorphism_from_triple_float(&u, tol.first().copied().unwrap_or(0.0)).map_err(e)?)) }
-        46 => { let (m, d) = sym::exp_derivation(&matrix::<f64>(c)?).map_err(e)?; let mut v = flat(&m); v.push(d); Ok(v) }
+        44 => Ok(vec![
+            sym::automorphism_defect(&matrix::<f64>(c)?).map_err(e)?,
+        ]),
+        45 => {
+            let u = triple::<f64>(c)?;
+            let tol = fixed::<f64, 1>(c)?;
+            out(flat(
+                &sym::automorphism_from_triple_float(&u, tol.first().copied().unwrap_or(0.0))
+                    .map_err(e)?,
+            ))
+        }
+        46 => {
+            let (m, d) = sym::exp_derivation(&matrix::<f64>(c)?).map_err(e)?;
+            let mut v = flat(&m);
+            v.push(d);
+            Ok(v)
+        }
         _ => Err(Fault::BadCall("unknown function")),
     }
 }
