@@ -142,6 +142,46 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`cross7`](#cross7) | u, v (seven coefficients each) | Seven-component imaginary octonion product |
 | [`is_zero_divisor_pair`](#is_zero_divisor_pair) | sig, a, b | Boolean: both nonzero and ordered product exactly zero |
 | [`two_term_zero_divisors`](#two_term_zero_divisors) | sig, out | Total count; writes `[i,j,s,k,l,t]` entries into available slots; truncated output still returns full count |
+| [`derivation_matrix`](#derivation_matrix) | a, b | An 8 by 8 array ref; column j holds D(e_j) |
+| [`is_derivation`](#is_derivation) | m | 1 when the rule holds on all 64 basis pairs, else 0. |
+| [`derivation_defect`](#derivation_defect) | m | The largest absolute gap of the derivation rule, as a double; 0 for a derivation. |
+| [`is_automorphism`](#is_automorphism) | m | 1 when the rule holds on all 64 basis pairs, else 0. |
+| [`automorphism_defect`](#automorphism_defect) | m | The largest absolute gap of the automorphism rule, as a double; 0 for an automorphism. |
+| [`derivation_basis`](#derivation_basis) | (none) | An array ref of 14 matrices D(e_i, e_j) for the pairs (1,2) to (1,7), (2,3) to (2,7) and (4,5) to (4,7). |
+| [`automorphism_from_triple`](#automorphism_from_triple) | u | The 8 by 8 matrix of the automorphism. |
+| [`automorphism_from_triple_float`](#automorphism_from_triple_float) | u, tol | The 8 by 8 matrix of doubles. |
+| [`exp_derivation`](#exp_derivation) | d | The list (matrix, defect): the matrix exp(d) and the measured automorphism defect. |
+| [`triality_matrices`](#triality_matrices) | u | An array ref of the matrices L, R and B = L R. |
+| [`triality_identity_holds`](#triality_identity_holds) | u, x, y | 1 when both sides are equal, else 0. |
+| [`is_hurwitz`](#is_hurwitz) | x (4 doubled coordinates) | 1 or 0. |
+| [`is_integral_octonion`](#is_integral_octonion) | order, x (8 doubled coordinates) | 1 or 0. |
+| [`hurwitz_mul`](#hurwitz_mul) | a, b | An array ref of 4 doubled coordinates. |
+| [`hurwitz_norm`](#hurwitz_norm) | a | The norm. |
+| [`integral_octonion_mul`](#integral_octonion_mul) | order, a, b | An array ref of 8 doubled coordinates. |
+| [`octonion_norm`](#octonion_norm) | order, a | The norm. |
+| [`hurwitz_count`](#hurwitz_count) | n | A count. |
+| [`octonion_count`](#octonion_count) | n | A count. |
+| [`hurwitz_for_each`](#hurwitz_for_each) | n, callback | Nothing; the callback gets an array ref of 4 doubled coordinates. |
+| [`octonion_for_each`](#octonion_for_each) | order, n, callback | Nothing; the callback gets an array ref of 8 doubled coordinates. |
+| [`hurwitz_unit`](#hurwitz_unit) | index | An array ref of 4 doubled coordinates. |
+| [`octonion_unit`](#octonion_unit) | order, index | An array ref of 8 doubled coordinates. |
+| [`hurwitz_nearest`](#hurwitz_nearest) | p (4 numbers, units) | An array ref of 4 doubled coordinates. |
+| [`hurwitz_nearest_exact`](#hurwitz_nearest_exact) | p (4 fractions) | An array ref of 4 doubled coordinates. |
+| [`octonion_nearest`](#octonion_nearest) | order, p (8 numbers, units) | An array ref of 8 doubled coordinates. |
+| [`octonion_nearest_exact`](#octonion_nearest_exact) | order, p (8 fractions) | An array ref of 8 doubled coordinates. |
+| [`hurwitz_div_rem_right`](#hurwitz_div_rem_right) | a, b | The list (q, r) of array refs of doubled coordinates. |
+| [`hurwitz_div_rem_left`](#hurwitz_div_rem_left) | a, b | The list (q, r). |
+| [`octonion_div_rem_right`](#octonion_div_rem_right) | order, a, b | The list (q, r) of array refs of doubled coordinates. |
+| [`octonion_div_rem_left`](#octonion_div_rem_left) | order, a, b | The list (q, r). |
+| [`two_term_zero_divisor_count`](#two_term_zero_divisor_count) | levels | The list (elements, planes), as counts: 16 dimensions give 84 and 42, 32 give 588 and 294, 64 give 3036 and 1518. |
+| [`two_term_zero_divisor_planes`](#two_term_zero_divisor_planes) | levels, out | The number of planes |
+| [`zero_divisor_work_len`](#zero_divisor_work_len) | levels | The integer dim times dim. |
+| [`is_zero_divisor_in`](#is_zero_divisor_in) | sig, side, v | 1 when the matrix of one-sided multiplication by v is singular, else 0 |
+| [`annihilator_in`](#annihilator_in) | sig, side, v, out | The dimension of the kernel; the vectors w with v w = 0 are written into `out`. |
+| [`is_zero_divisor_float_in`](#is_zero_divisor_float_in) | sig, side, v | The text `yes`, `no` or `unknown`; the first two are never wrong. |
+| [`annihilator_float_in`](#annihilator_float_in) | sig, side, v, out | The dimension of the kernel; orthonormal vectors are written into `out`. |
+| [`zero_divisor_from_octonions`](#zero_divisor_from_octonions) | a, b | An array ref of 16 numbers: entries 1 to 7 are a, entries 9 to 15 are b. |
+| [`annihilator_angles`](#annihilator_angles) | v, u | An array ref of 4 angles in radians, smallest first, in [0, pi/2]. |
 | [`is_commutative`](#is_commutative) | sig | Boolean: all elements commute |
 | [`is_associative`](#is_associative) | sig | Boolean: all elements associate |
 | [`is_alternative`](#is_alternative) | sig | Boolean: both alternative laws hold |
@@ -3010,6 +3050,1083 @@ Example: a bound over all bracketings. The product `e1 e2 e4` is `e7` or `-e7`, 
   ```
 
 Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` (the uncertainty of a rotation). Use `mul_u` on the unit quaternion for now.
+
+### `derivation_matrix`
+
+- **In plain words:** Builds the derivation D(x) = [[a, b], x] - 3 [a, b, x] of the octonions.
+- **Call:** `derivation_matrix($a, $b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref | none | An octonion: 8 coefficients. | Finite numbers |
+  | `b` | array ref | none | An octonion: 8 coefficients. | Finite numbers |
+
+- **Result:** An 8 by 8 array ref; column j holds D(e_j). All values are dimensionless integers.
+- **Errors:** `NoValue` on i64 overflow; `InvalidInput` for a wrong length.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $d = derivation_matrix( [ 0, 1, (0) x 6 ], [ 0, 0, 1, (0) x 5 ] );
+  print is_derivation($d), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** The commutator of [a, b] with x minus 3 times the associator. Derived; read: none.
+
+### `is_derivation`
+
+- **In plain words:** Tests exactly whether a map obeys M(xy) = M(x)y + xM(y).
+- **Call:** `is_derivation($m)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | array ref | none | 8 rows of 8 numbers; `m->[i][j]` is coefficient i of the image of e_j. | Finite numbers |
+
+- **Result:** 1 when the rule holds on all 64 basis pairs, else 0.
+- **Errors:** `InvalidInput` for a bad matrix; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my @m = map { [ (0) x 8 ] } 1 .. 8;
+  print is_derivation( \@m ), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** The rule is bilinear, so the basis pairs are enough. Derived; read: none.
+
+### `derivation_defect`
+
+- **In plain words:** Measures how far a map is from a derivation.
+- **Call:** `derivation_defect($m)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | array ref | none | 8 rows of 8 numbers; `m->[i][j]` is coefficient i of the image of e_j. | Finite numbers |
+
+- **Result:** The largest absolute gap of the derivation rule, as a double; 0 for a derivation.
+- **Errors:** `InvalidInput` for a bad matrix.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my @m = map { [ (0) x 8 ] } 1 .. 8;
+  $m[0][0] = 1;
+  print derivation_defect( \@m ), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** The largest absolute coefficient of M(xy) - M(x)y - xM(y). Derived; read: none.
+
+### `is_automorphism`
+
+- **In plain words:** Tests exactly whether a map obeys M(xy) = M(x)M(y).
+- **Call:** `is_automorphism($m)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | array ref | none | 8 rows of 8 numbers; `m->[i][j]` is coefficient i of the image of e_j. | Finite numbers |
+
+- **Result:** 1 when the rule holds on all 64 basis pairs, else 0.
+- **Errors:** `InvalidInput` for a bad matrix; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my @m = map { my $i = $_; [ map { $_ == $i ? 1 : 0 } 0 .. 7 ] } 0 .. 7;
+  print is_automorphism( \@m ), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** The rule is bilinear, so the basis pairs are enough. Derived; read: none.
+
+### `automorphism_defect`
+
+- **In plain words:** Measures how far a map is from an automorphism.
+- **Call:** `automorphism_defect($m)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | array ref | none | 8 rows of 8 numbers; `m->[i][j]` is coefficient i of the image of e_j. | Finite numbers |
+
+- **Result:** The largest absolute gap of the automorphism rule, as a double; 0 for an automorphism.
+- **Errors:** `InvalidInput` for a bad matrix.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my @m = map { my $i = $_; [ map { $_ == $i ? 1 : 0 } 0 .. 7 ] } 0 .. 7;
+  print automorphism_defect( \@m ), "\n";
+  ```
+
+  ```text
+  0
+  ```
+
+- **Method:** The largest absolute coefficient of M(xy) - M(x)M(y). Derived; read: none.
+
+### `derivation_basis`
+
+- **In plain words:** Gives 14 matrices that span the derivations of the octonions (the Lie algebra of G2).
+- **Call:** `derivation_basis()`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | none | | | | |
+
+- **Result:** An array ref of 14 matrices D(e_i, e_j) for the pairs (1,2) to (1,7), (2,3) to (2,7) and (4,5) to (4,7).
+- **Errors:** `NoValue` only on an arithmetic failure.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $b = derivation_basis();
+  print scalar @{$b}, q{ }, is_derivation( $b->[0] ), "\n";
+  ```
+
+  ```text
+  14 1
+  ```
+
+- **Method:** The rank 14 is proved by exact elimination in the Rust tests. Derived; read: none.
+
+### `automorphism_from_triple`
+
+- **In plain words:** Builds the automorphism of the octonions that sends e1, e2, e4 to a basic triple.
+- **Call:** `automorphism_from_triple($u)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | array ref | none | Three octonions: the images of e1, e2, e4. | Unit imaginary, at right angles; u3 also normal to u1 u2 |
+
+- **Result:** The 8 by 8 matrix of the automorphism.
+- **Errors:** `InvalidInput` when the triple is not basic; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $m = automorphism_from_triple( [ [ 0, 0, 1, (0) x 5 ], [ 0, 1, (0) x 6 ], [ (0) x 4, 1, (0) x 3 ] ] );
+  print is_automorphism($m), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** The other units are words in e1, e2, e4; they go to the same words in u. Derived; read: none.
+
+### `automorphism_from_triple_float`
+
+- **In plain words:** Builds the automorphism for a floating triple with a tolerance.
+- **Call:** `automorphism_from_triple_float($u, $tol)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | array ref | none | Three octonions. | Basic within `tol` |
+  | `tol` | number | none | Bound on each gap. | Finite, not negative |
+
+- **Result:** The 8 by 8 matrix of doubles.
+- **Errors:** `InvalidInput` for a bad `tol` or a triple that is not basic within `tol`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $m = automorphism_from_triple_float( [ [ 0, 0, 1, (0) x 5 ], [ 0, 1, (0) x 6 ], [ (0) x 4, 1, (0) x 3 ] ], 1e-12 );
+  print $m->[3][1], "\n";
+  ```
+
+  ```text
+  0
+  ```
+
+- **Method:** The same words as the exact function, with each gap compared with `tol`. Derived; read: none.
+
+### `exp_derivation`
+
+- **In plain words:** Computes the exponential of a derivation: an automorphism of the octonions (a point of G2).
+- **Call:** `exp_derivation($d)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `d` | array ref | none | Derivation matrix. | Finite numbers |
+
+- **Result:** The list (matrix, defect): the matrix exp(d) and the measured automorphism defect.
+- **Errors:** `InvalidInput` for a bad matrix; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my @d = map { [ (0) x 8 ] } 1 .. 8;
+  my ( $m, $defect ) = exp_derivation( \@d );
+  print "$m->[0][0] $defect\n";
+  ```
+
+  ```text
+  1 0
+  ```
+
+- **Method:** Scale by a power of 2 to norm at most 1/2, 24 Taylor terms, then repeated squaring. Derived; read: none.
+
+### `triality_matrices`
+
+- **In plain words:** Gives the three maps of triality: L(x) = u x, R(x) = x u and B(x) = u x u.
+- **Call:** `triality_matrices($u)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | array ref | none | An octonion: 8 coefficients. | Finite numbers |
+
+- **Result:** An array ref of the matrices L, R and B = L R.
+- **Errors:** `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $r = triality_matrices( [ 0, 1, (0) x 6 ] );
+  print "$r->[0][1][0] $r->[2][0][0]\n";
+  ```
+
+  ```text
+  1 -1
+  ```
+
+- **Method:** For a unit u the Moufang rule u(xy)u = (ux)(yu) ties the three maps together. Derived; read: none.
+
+### `triality_identity_holds`
+
+- **In plain words:** Tests exactly the Moufang rule u(xy)u = (ux)(yu) for three octonions.
+- **Call:** `triality_identity_holds($u, $x, $y)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | array ref | none | An octonion: 8 coefficients. | Finite numbers |
+  | `x` | array ref | none | An octonion: 8 coefficients. | Finite numbers |
+  | `y` | array ref | none | An octonion: 8 coefficients. | Finite numbers |
+
+- **Result:** 1 when both sides are equal, else 0.
+- **Errors:** `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  print triality_identity_holds( [ 1, 2, (0) x 6 ], [ 0, 1, 3, (0) x 5 ], [ 2, 0, 0, 1, (0) x 4 ] ), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Both sides are computed with the octonion product. Derived; read: none.
+
+### `is_hurwitz`
+
+- **In plain words:** Tells you whether four doubled coordinates give a Hurwitz quaternion (all even or all odd).
+- **Call:** `is_hurwitz(x)`
+- **Inputs:** x (4 doubled coordinates). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** 1 or 0.
+- **Errors:** `InvalidInput` for a wrong length.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print is_hurwitz([1,1,1,1]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `is_integral_octonion`
+
+- **In plain words:** Tells you whether eight doubled coordinates give an integral octonion of the order.
+- **Call:** `is_integral_octonion(order, x)`
+- **Inputs:** order, x (8 doubled coordinates). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** 1 or 0.
+- **Errors:** `InvalidInput` for an order outside 1 to 7 or a wrong length.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print is_integral_octonion(1, [2,0,0,0,0,0,0,0]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_mul`
+
+- **In plain words:** Multiplies two Hurwitz quaternions.
+- **Call:** `hurwitz_mul(a, b)`
+- **Inputs:** a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for an argument that is not Hurwitz; `NoValue` on overflow of the 64-bit integer.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join( q{;}, @{ hurwitz_mul([2,0,0,0],[0,2,0,0]) } ), "\n";
+  ```
+
+  ```text
+  0;2;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_norm`
+
+- **In plain words:** Gives the norm of a Hurwitz quaternion, an integer.
+- **Call:** `hurwitz_norm(a)`
+- **Inputs:** a. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The norm.
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print hurwitz_norm([2,0,0,0]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `integral_octonion_mul`
+
+- **In plain words:** Multiplies two integral octonions of one order.
+- **Call:** `integral_octonion_mul(order, a, b)`
+- **Inputs:** order, a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order, an element outside the order or a product that is not integral; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join( q{;}, @{ integral_octonion_mul(1, [2,0,0,0,0,0,0,0], [0,2,0,0,0,0,0,0]) } ), "\n";
+  ```
+
+  ```text
+  0;2;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_norm`
+
+- **In plain words:** Gives the norm of an integral octonion, an integer.
+- **Call:** `octonion_norm(order, a)`
+- **Inputs:** order, a. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The norm.
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print octonion_norm(1, [2,0,0,0,0,0,0,0]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_count`
+
+- **In plain words:** Counts the Hurwitz quaternions of norm n: 24 times the sum of the odd divisors.
+- **Call:** `hurwitz_count(n)`
+- **Inputs:** n. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** A count.
+- **Errors:** `InvalidInput` for n = 0; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print hurwitz_count(2), "\n";
+  ```
+
+  ```text
+  24
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_count`
+
+- **In plain words:** Counts the integral octonions of norm n: 240 times the sum of the cubes of the divisors.
+- **Call:** `octonion_count(n)`
+- **Inputs:** n. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** A count.
+- **Errors:** `InvalidInput` for n = 0; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print octonion_count(2), "\n";
+  ```
+
+  ```text
+  2160
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_for_each`
+
+- **In plain words:** Calls the callback with each Hurwitz quaternion of norm n, in a fixed order.
+- **Call:** `hurwitz_for_each(n, callback)`
+- **Inputs:** n, callback. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** Nothing; the callback gets an array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for n = 0; `NoValue` when 4 n does not fit.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  my $count = 0;
+  hurwitz_for_each( 1, sub { $count++ } );
+  print "$count\n";
+  ```
+
+  ```text
+  24
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_for_each`
+
+- **In plain words:** Calls the callback with each integral octonion of the order and norm n.
+- **Call:** `octonion_for_each(order, n, callback)`
+- **Inputs:** order, n, callback. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** Nothing; the callback gets an array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order or n = 0; `NoValue` when 4 n does not fit.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  my $count = 0;
+  octonion_for_each( 1, 1, sub { $count++ } );
+  print "$count\n";
+  ```
+
+  ```text
+  240
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_unit`
+
+- **In plain words:** Gives unit number index (0 to 23) in the order of hurwitz_for_each.
+- **Call:** `hurwitz_unit(index)`
+- **Inputs:** index. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for an index outside 0 to 23.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print scalar @{ hurwitz_unit(0) }, "\n";
+  ```
+
+  ```text
+  4
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_unit`
+
+- **In plain words:** Gives unit number index (0 to 239) in the order of octonion_for_each.
+- **Call:** `octonion_unit(order, index)`
+- **Inputs:** order, index. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order or an index outside 0 to 239.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print scalar @{ octonion_unit( 1, 0 ) }, "\n";
+  ```
+
+  ```text
+  8
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_nearest`
+
+- **In plain words:** Gives the nearest Hurwitz quaternion to a point.
+- **Call:** `hurwitz_nearest(p)`
+- **Inputs:** p (4 numbers, units). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for a nonfinite coordinate; `NoValue` for a coordinate that is too large.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join( q{;}, @{ hurwitz_nearest([0.4,0.4,0.4,0.4]) } ), "\n";
+  ```
+
+  ```text
+  1;1;1;1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_nearest_exact`
+
+- **In plain words:** Gives the nearest Hurwitz quaternion to an exact point. Fractions are strings such as `1/3`.
+- **Call:** `hurwitz_nearest_exact(p)`
+- **Inputs:** p (4 fractions). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `NoValue` for a coordinate that is too large.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join( q{;}, @{ hurwitz_nearest_exact(['1/3',0,0,0]) } ), "\n";
+  ```
+
+  ```text
+  0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_nearest`
+
+- **In plain words:** Gives the nearest integral octonion of the order to a point.
+- **Call:** `octonion_nearest(order, p)`
+- **Inputs:** order, p (8 numbers, units). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order or a nonfinite coordinate; `NoValue`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join( q{;}, @{ octonion_nearest( 1, [1,0,0,0,0,0,0,0] ) } ), "\n";
+  ```
+
+  ```text
+  2;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_nearest_exact`
+
+- **In plain words:** Gives the nearest integral octonion of the order to an exact point.
+- **Call:** `octonion_nearest_exact(order, p)`
+- **Inputs:** order, p (8 fractions). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order; `NoValue`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join( q{;}, @{ octonion_nearest_exact( 1, ['1',0,0,0,0,0,0,0] ) } ), "\n";
+  ```
+
+  ```text
+  2;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_div_rem_right`
+
+- **In plain words:** Divides with remainder: a = q b + r with N(r) <= N(b)/2.
+- **Call:** `hurwitz_div_rem_right(a, b)`
+- **Inputs:** a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r) of array refs of doubled coordinates.
+- **Errors:** `InvalidInput` for an argument that is not Hurwitz or b zero; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  my ( $q, $r ) = hurwitz_div_rem_right( [4,0,0,0], [2,0,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
+  ```
+
+  ```text
+  4;0;0;0|0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_div_rem_left`
+
+- **In plain words:** Divides with remainder on the other side: a = b q + r.
+- **Call:** `hurwitz_div_rem_left(a, b)`
+- **Inputs:** a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r).
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  my ( $q, $r ) = hurwitz_div_rem_left( [4,0,0,0], [2,0,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
+  ```
+
+  ```text
+  4;0;0;0|0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_div_rem_right`
+
+- **In plain words:** Divides integral octonions with remainder: r = a - q b. **Division with remainder:** order 1, a = (14,2,0,0,0,0,0,0) and b = (4,2,0,0,0,2,0,0) give q = (6,-2,0,0,0,-2,0,0) and r = (-2,0,0,0,0,-2,0,0).
+- **Call:** `octonion_div_rem_right(order, a, b)`
+- **Inputs:** order, a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r) of array refs of doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order, an element outside the order or b zero; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  my ( $q, $r ) = octonion_div_rem_right( 1, [14,2,0,0,0,0,0,0], [4,2,0,0,0,2,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
+  ```
+
+  ```text
+  6;-2;0;0;0;-2;0;0|-2;0;0;0;0;-2;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_div_rem_left`
+
+- **In plain words:** Divides on the other side: r = a - b q.
+- **Call:** `octonion_div_rem_left(order, a, b)`
+- **Inputs:** order, a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r).
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  my ( $q, $r ) = octonion_div_rem_left( 1, [4,0,0,0,0,0,0,0], [2,0,0,0,0,0,0,0] );
+  print join( q{;}, @{$q} ), q{|}, join( q{;}, @{$r} ), "\n";
+  ```
+
+  ```text
+  4;0;0;0;0;0;0;0|0;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `two_term_zero_divisor_count`
+
+- **In plain words:** Counts the two-term zero divisors e_i + e_j and e_i - e_j of the standard algebra, and the planes that hold them.
+- **Call:** `two_term_zero_divisor_count($levels)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `levels` | integer | none | Number of doublings. | 1 to 6 |
+
+- **Result:** The list (elements, planes), as counts: 16 dimensions give 84 and 42, 32 give 588 and 294, 64 give 3036 and 1518.
+- **Errors:** `InvalidInput` when `levels` is not 1 to 6.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my ( $e, $p ) = two_term_zero_divisor_count(5);
+  print "$e $p\n";
+  ```
+
+  ```text
+  588 294
+  ```
+
+- **Method:** Full enumeration of all two-term products. Derived; read: none.
+
+### `two_term_zero_divisor_planes`
+
+- **In plain words:** Lists the planes [i, j] that hold a two-term zero divisor (dimension 32 has 294).
+- **Call:** `two_term_zero_divisor_planes($levels, \@out)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `levels` | integer | none | Number of doublings. | 1 to 6 |
+  | `out` | array ref | none | Room for the planes. | Any size; extra planes are counted but not stored |
+
+- **Result:** The number of planes. The planes that fit are written into `out` as `[i, j]` with i < j.
+- **Errors:** `InvalidInput` when `levels` is not 1 to 6.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my @out = (0) x 3;
+  print two_term_zero_divisor_planes( 5, \@out ), q{ }, join( q{,}, @{ $out[0] } ), "\n";
+  ```
+
+  ```text
+  294 1,10
+  ```
+
+- **Method:** Full enumeration; a plane is listed when e_i + e_j or e_i - e_j is a zero divisor. Derived; read: none.
+
+### `zero_divisor_work_len`
+
+- **In plain words:** Gives 4 to the power `levels`, the work length used by the other languages.
+- **Call:** `zero_divisor_work_len($levels)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `levels` | integer | none | Number of doublings. | 1 to 6 |
+
+- **Result:** The integer dim times dim.
+- **Errors:** None.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  print zero_divisor_work_len(5), "\n";
+  ```
+
+  ```text
+  1024
+  ```
+
+- **Method:** A shift of 1 by twice `levels`. Derived; read: none.
+
+### `is_zero_divisor_in`
+
+- **In plain words:** Tests exactly whether a nonzero element of any standard algebra up to dimension 64 is a zero divisor on one side.
+- **Call:** `is_zero_divisor_in($sig, $side, $v)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | `dim` up to 64 |
+  | `side` | string | none | `left` or `right`. | Two values |
+  | `v` | array ref | none | The element. | i64 integers, length dim |
+
+- **Result:** 1 when the matrix of one-sided multiplication by v is singular, else 0. Zero gives 0.
+- **Errors:** `InvalidInput` for a wrong length or side; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $s = Signature()->standard(5);
+  my @v = (0) x 32;
+  @v[ 1, 10 ] = ( 1, 1 );
+  print is_zero_divisor_in( $s, 'left', \@v ), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Fraction-free Gauss-Jordan elimination (Bareiss); each division is exact. Derived; read: none.
+
+### `annihilator_in`
+
+- **In plain words:** Gives an integer basis of the kernel of one-sided multiplication by v, in any dimension up to 64.
+- **Call:** `annihilator_in($sig, $side, $v, \@out)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | `dim` up to 64 |
+  | `side` | string | none | `left` or `right`. | Two values |
+  | `v` | array ref | none | The element. | i64 integers |
+  | `out` | array ref | none | Room for the kernel vectors. | At least the kernel dimension |
+
+- **Result:** The dimension of the kernel; the vectors w with v w = 0 are written into `out`.
+- **Errors:** `InvalidInput` for a wrong length, side or a short `out`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $s = Signature()->standard(4);
+  my @v = (0) x 16;
+  @v[ 1, 10 ] = ( 1, 1 );
+  my @out = (0) x 16;
+  print annihilator_in( $s, 'left', \@v, \@out ), "\n";
+  ```
+
+  ```text
+  4
+  ```
+
+- **Method:** The free columns of the reduced matrix give the kernel, with no fractions. Derived; read: none.
+
+### `is_zero_divisor_float_in`
+
+- **In plain words:** Tests with rounding whether an element of any standard algebra up to dimension 64 is a zero divisor.
+- **Call:** `is_zero_divisor_float_in($sig, $side, $v)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | `dim` up to 64 |
+  | `side` | string | none | `left` or `right`. | Two values |
+  | `v` | array ref | none | The element. | Finite doubles |
+
+- **Result:** The text `yes`, `no` or `unknown`; the first two are never wrong.
+- **Errors:** `InvalidInput` for a wrong length, side or a nonfinite value.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $s = Signature()->standard(5);
+  my @v = (0) x 32;
+  @v[ 1, 10 ] = ( 1.0, 1.0 );
+  print is_zero_divisor_float_in( $s, 'left', \@v ), "\n";
+  ```
+
+  ```text
+  yes
+  ```
+
+- **Method:** Pivoted elimination with a rank cutoff; the gap must exceed 1024 times the cutoff for a sure answer. Derived; read: none.
+
+### `annihilator_float_in`
+
+- **In plain words:** Gives an orthonormal basis of the kernel of one-sided multiplication, in any dimension up to 64.
+- **Call:** `annihilator_float_in($sig, $side, $v, \@out)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra. | `dim` up to 64 |
+  | `side` | string | none | `left` or `right`. | Two values |
+  | `v` | array ref | none | The element. | Finite doubles |
+  | `out` | array ref | none | Room for the kernel vectors. | At least the kernel dimension |
+
+- **Result:** The dimension of the kernel; orthonormal vectors are written into `out`.
+- **Errors:** `InvalidInput` for a wrong length, side or a short `out`; `NoValue` for a degenerate basis.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $s = Signature()->standard(5);
+  my @v = (0) x 32;
+  @v[ 1, 10 ] = ( 1.0, 1.0 );
+  my @out = (0) x 32;
+  print annihilator_float_in( $s, 'left', \@v, \@out ), "\n";
+  ```
+
+  ```text
+  8
+  ```
+
+- **Method:** The kernel from pivoted elimination, then two-pass Gram-Schmidt. Derived; read: none.
+
+### `zero_divisor_from_octonions`
+
+- **In plain words:** Builds a sedenion zero divisor from two orthonormal imaginary octonions.
+- **Call:** `zero_divisor_from_octonions($a, $b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | array ref | none | Imaginary octonion, 7 numbers. | Unit length |
+  | `b` | array ref | none | Imaginary octonion, 7 numbers. | Unit length, normal to a |
+
+- **Result:** An array ref of 16 numbers: entries 1 to 7 are a, entries 9 to 15 are b.
+- **Errors:** `InvalidInput` for a wrong length or vectors not orthonormal within 1024 epsilon.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my $z = zero_divisor_from_octonions( [ 1, (0) x 6 ], [ 0, 1, (0) x 5 ] );
+  print "$z->[1] $z->[10]\n";
+  ```
+
+  ```text
+  1 1
+  ```
+
+- **Method:** N = 2 and |a|^2 |b|^2 - (a.b)^2 = 1 give D2 = 0. Derived; read: none.
+
+### `annihilator_angles`
+
+- **In plain words:** Gives the four principal angles between the annihilators of two sedenion zero divisors.
+- **Call:** `annihilator_angles($v, $u)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | array ref | none | Sedenion zero divisor. | 16 numbers |
+  | `u` | array ref | none | Sedenion zero divisor. | 16 numbers |
+
+- **Result:** An array ref of 4 angles in radians, smallest first, in [0, pi/2].
+- **Errors:** `InvalidInput` for a wrong length or an input that is not a zero divisor; `NoValue` when the test cannot decide.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds two_term_zero_divisor_count two_term_zero_divisor_planes zero_divisor_work_len is_zero_divisor_in annihilator_in is_zero_divisor_float_in annihilator_float_in zero_divisor_from_octonions annihilator_angles);
+
+  my @v = (0.0) x 16;
+  @v[ 1, 10 ] = ( 1.0, 1.0 );
+  my $a = annihilator_angles( \@v, \@v );
+  print $a->[0] < 1e-12 ? "zero\n" : "not zero\n";
+  ```
+
+  ```text
+  zero
+  ```
+
+- **Method:** Singular values of A B^T by one-sided Jacobi, with sines from the residual. Derived; read: none.
 
 ## Errors
 

@@ -94,6 +94,46 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `split_sqrt` | `SplitSqrt` | 1 |
 | `to_null_basis` | `ToNullBasis` | 1 |
 | `two_term_zero_divisors` | `TwoTermZeroDivisors` | 1 |
+| `is_hurwitz` | `IsHurwitz` | 1 |
+| `is_integral_octonion` | `IsIntegralOctonion` | 1 |
+| `hurwitz_mul` | `HurwitzMul` | 1 |
+| `hurwitz_norm` | `HurwitzNorm` | 1 |
+| `integral_octonion_mul` | `IntegralOctonionMul` | 1 |
+| `octonion_norm` | `OctonionNorm` | 1 |
+| `hurwitz_count` | `HurwitzCount` | 1 |
+| `octonion_count` | `OctonionCount` | 1 |
+| `hurwitz_for_each` | `HurwitzForEach` | 1 |
+| `octonion_for_each` | `OctonionForEach` | 1 |
+| `hurwitz_unit` | `HurwitzUnit` | 1 |
+| `octonion_unit` | `OctonionUnit` | 1 |
+| `hurwitz_nearest` | `HurwitzNearest` | 1 |
+| `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
+| `octonion_nearest` | `OctonionNearest` | 1 |
+| `octonion_nearest_exact` | `OctonionNearestExact` | 1 |
+| `hurwitz_div_rem_right` | `HurwitzDivRemRight` | 1 |
+| `hurwitz_div_rem_left` | `HurwitzDivRemLeft` | 1 |
+| `octonion_div_rem_right` | `OctonionDivRemRight` | 1 |
+| `octonion_div_rem_left` | `OctonionDivRemLeft` | 1 |
+| `derivation_matrix` | `DerivationMatrix` | 1 |
+| `is_derivation` | `IsDerivation` | 1 |
+| `derivation_defect` | `DerivationDefect` | 1 |
+| `is_automorphism` | `IsAutomorphism` | 1 |
+| `automorphism_defect` | `AutomorphismDefect` | 1 |
+| `derivation_basis` | `DerivationBasis` | 1 |
+| `automorphism_from_triple` | `AutomorphismFromTriple` | 1 |
+| `automorphism_from_triple_float` | `AutomorphismFromTripleFloat` | 1 |
+| `exp_derivation` | `ExpDerivation` | 1 |
+| `triality_matrices` | `TrialityMatrices` | 1 |
+| `triality_identity_holds` | `TrialityIdentityHolds` | 1 |
+| `two_term_zero_divisor_count` | `TwoTermZeroDivisorCount` | 1 |
+| `two_term_zero_divisor_planes` | `TwoTermZeroDivisorPlanes` | 1 |
+| `zero_divisor_work_len` | `ZeroDivisorWorkLen` | 1 |
+| `is_zero_divisor_in` | `IsZeroDivisorIn` | 1 |
+| `annihilator_in` | `AnnihilatorIn` | 1 |
+| `is_zero_divisor_float_in` | `IsZeroDivisorFloatIn` | 1 |
+| `annihilator_float_in` | `AnnihilatorFloatIn` | 1 |
+| `zero_divisor_from_octonions` | `ZeroDivisorFromOctonions` | 1 |
+| `annihilator_angles` | `AnnihilatorAngles` | 1 |
 
 | Rust type or error variant | Go name | Meaning / units |
 |---|---|---|
@@ -223,14 +263,4 @@ positive denominator; use a sign on the numerator for negative values.
 
 The new fixture replays read the repository tables directly and skip when Go is tested alone outside the checkout. Exact inverse, field arithmetic, overflow and kernel regression tests run in the standalone module as well. This avoids duplicating 1337 generated fixture lines within the task size limit.
 
-## Deferred: integral
 
-The module `integral` (integral quaternions and octonions) is not ported yet. Deferred names: `is_hurwitz`, `is_integral_octonion`, `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `hurwitz_nearest_exact`, `octonion_nearest`, `octonion_nearest_exact`, `hurwitz_div_rem_right`, `hurwitz_div_rem_left`, `octonion_div_rem_right`, `octonion_div_rem_left`.
-
-## Deferred: zero_divisors (any dimension)
-
-The module `zero_divisors` has new functions for every signature that are not ported yet. Deferred names: `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count`, `two_term_zero_divisor_planes`, `annihilator_angles`, `zero_divisor_from_octonions`.
-
-## Deferred: octonion_symmetry
-
-The module `octonion_symmetry` (derivations, automorphisms and triality maps of the octonions) is not ported yet. Deferred names: `derivation_matrix`, `is_derivation`, `derivation_defect`, `is_automorphism`, `automorphism_defect`, `derivation_basis`, `automorphism_from_triple`, `automorphism_from_triple_float`, `exp_derivation`, `triality_matrices`, `triality_identity_holds`.
