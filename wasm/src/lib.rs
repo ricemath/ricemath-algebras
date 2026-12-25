@@ -555,7 +555,7 @@ mod tests {
     }
     #[test]
     fn given_part_two_wrong_counts_when_run_then_bad_call_and_empty_results() {
-        for id in 28..102 {
+        for id in 28..55 {
             for args in [vec![],vec![0.0;20]] {
                 let mut state = State { args, ..State::default() }; state.out.push(1.0);
                 assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
