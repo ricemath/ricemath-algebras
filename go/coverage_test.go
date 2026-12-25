@@ -16,22 +16,20 @@ func goCoverage() map[string]string {
 	return map[string]string{
 		"angle_between": "AngleBetween", "from_axis_angle": "FromAxisAngle", "rotate": "Rotate",
 		"rotation_to_matrix": "RotationToMatrix", "slerp": "Slerp",
+		"interval_mul": "IntervalMul", "interval_norm": "IntervalNorm", "octonion_table_product": "OctonionTableProduct",
+		"compose_u": "ComposeU", "inverse_rotation_u": "InverseRotationU",
+		"hurwitz_div_rem_left": "HurwitzDivRemLeft", "hurwitz_div_rem_right": "HurwitzDivRemRight",
+		"octonion_div_rem_left": "OctonionDivRemLeft", "octonion_div_rem_right": "OctonionDivRemRight",
+		"hurwitz_nearest_exact": "HurwitzNearestExact", "octonion_nearest_exact": "OctonionNearestExact",
 		"cd_conj": "Conj", "cd_norm": "Norm", // the generic Conj and Norm take the signature, as the C cd_ forms do
 	}
 }
 
 // goCoverageExceptions holds the C names without a Go function, each with its reason.
 // Each reason is a module that docs/go.md names as deferred, or a C form that has no Rust plain form.
-func goCoverageExceptions() map[string]string {
-	return map[string]string{
-		"interval_mul": "interval", "interval_norm": "interval",
-		"hurwitz_div_rem_left": "integral", "hurwitz_div_rem_right": "integral",
-		"octonion_div_rem_left": "integral", "octonion_div_rem_right": "integral",
-		"hurwitz_nearest_exact": "integral", "octonion_nearest_exact": "integral",
-		"octonion_table_product": "octonion_table",
-		"compose_u":              "rotation", "inverse_rotation_u": "rotation",
-	}
-}
+// goCoverageExceptions holds the C names without a Go function, each with its reason.
+// Every C name of the task list has a Go function now, so the list is empty.
+func goCoverageExceptions() map[string]string { return map[string]string{} }
 
 func goExportedFunctions(t *testing.T) map[string]bool {
 	t.Helper()

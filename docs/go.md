@@ -212,13 +212,13 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 
 `expression`: `check_expression`, `evaluate`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
 
-`interval`: `mul_interval`, `conj_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
+`interval` (`mul_interval` and `norm_interval` are ported as `IntervalMul` and `IntervalNorm`): `conj_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
 
 `uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`rotation` (`rotate`, `rotation_to_matrix`, `from_axis_angle`, `angle_between` and `slerp` are ported as `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween` and `Slerp`): `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`, `rotate_u`, `compose_u`, `inverse_rotation_u`. Deferred as a whole module to keep this change within the packet limits.
+`rotation` (`rotate`, `rotation_to_matrix`, `from_axis_angle`, `angle_between`, `slerp`, `compose_u` and `inverse_rotation_u` are ported as `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween`, `Slerp`, `ComposeU` and `InverseRotationU`): `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`, `rotate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`octonion_table`: the OctonionTable type and its product, validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
+`octonion_table`: `OctonionTableProduct(table, i, j)` ports the product of the two named tables (0 doubling, 1 cycling). The OctonionTable type and its validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
 
 BigRatio.ToRatio checks that an arbitrary fraction fits the bounded Ratio type.
 Ratio, BigRatio and Surd expose ExactAdd, ExactSub, ExactMul, ExactDiv and ExactNeg;
@@ -230,7 +230,7 @@ The new fixture replays read the repository tables directly and skip when Go is 
 
 ## Deferred: integral
 
-The module `integral` (integral quaternions and octonions) is not ported yet. Deferred names: `is_hurwitz`, `is_integral_octonion`, `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `hurwitz_nearest_exact`, `octonion_nearest`, `octonion_nearest_exact`, `hurwitz_div_rem_right`, `hurwitz_div_rem_left`, `octonion_div_rem_right`, `octonion_div_rem_left`.
+The module `integral` (integral quaternions and octonions) is not ported yet. Ported: `IsHurwitz`, `IsIntegralOctonion`, `HurwitzNearestExact`, `OctonionNearestExact`, `HurwitzDivRemLeft`, `HurwitzDivRemRight`, `OctonionDivRemLeft` and `OctonionDivRemRight` (doubled coordinates, exact fractions). Deferred names: `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `octonion_nearest`.
 
 ## Deferred: zero_divisors (any dimension)
 
