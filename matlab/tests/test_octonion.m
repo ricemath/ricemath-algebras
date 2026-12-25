@@ -43,7 +43,7 @@ end
 %! assert(ricemath.algebras.is_integral_octonion(1, w));
 %! assert(isequal(ricemath.algebras.octonion_nearest(1, double(w) / 2), w));
 %!test
-%! % Given the sedenion-doubled algebra of dimension 32, e1 + e10 is a zero divisor with annihilator.
+%! % Given dimension 32, e1 + e10 is a zero divisor with a nonempty annihilator.
 %! sig = [-1, -1, -1, -1, -1];
 %! v = zeros(1, 32);
 %! v([2, 11]) = 1;
@@ -64,7 +64,7 @@ end
 %! angles = ricemath.algebras.annihilator_angles(v, v);
 %! assert(all(abs(angles) < 1e-12));
 %!test
-%! % Given the 14 derivations of the octonions, each one is a derivation and the identity is an automorphism.
+%! % Given the 14 derivations, each is a derivation; the identity is an automorphism.
 %! basis = ricemath.algebras.derivation_basis();
 %! assert(isequal(size(basis), [8, 8, 14]));
 %! for k = 1:14
@@ -77,7 +77,7 @@ end
 %! exact = ricemath.algebras.derivation_basis_i64();
 %! assert(isequal(exact, basis));
 %!test
-%! % Given a derivation matrix from a pair, the exact and float versions agree and it is a derivation.
+%! % Given a pair, the exact and float derivation matrices agree and are derivations.
 %! a = [0; 1; 0; 0; 0; 0; 0; 0];
 %! b = [0; 0; 1; 0; 0; 0; 0; 0];
 %! d = ricemath.algebras.derivation_matrix(a, b);
@@ -98,6 +98,21 @@ end
 %! % Given a wrong order or length, the error has the kind invalid_input; one result returns it.
 %! [out, err] = ricemath.algebras.octonion_norm(9, zeros(8, 1));
 %! assert(isempty(out) && strcmp(err.kind_name, 'invalid_input'));
-%! fail('ricemath.algebras.octonion_norm(9, zeros(8, 1))', 'ricemath:algebras:invalid_input');
-%! fail('ricemath.algebras.hurwitz_norm([1; 2; 3])', 'wrong number');
-%! fail('ricemath.algebras.is_zero_divisor_in([-1, -1], ''up'', zeros(1, 4))', 'side');
+%! try
+%!   ricemath.algebras.octonion_norm(9, zeros(8, 1));
+%!   error('no error');
+%! catch ex
+%!   assert(ex.identifier, 'ricemath:algebras:invalid_input');
+%! end
+%! try
+%!   ricemath.algebras.hurwitz_norm([1; 2; 3]);
+%!   error('no error');
+%! catch ex
+%!   assert(ex.identifier, 'ricemath:algebras:invalid_input');
+%! end
+%! try
+%!   ricemath.algebras.is_zero_divisor_in([-1, -1], 'up', zeros(1, 4));
+%!   error('no error');
+%! catch ex
+%!   assert(ex.identifier, 'ricemath:algebras:invalid_input');
+%! end
