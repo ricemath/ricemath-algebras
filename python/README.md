@@ -2430,7 +2430,7 @@ Output:
 
 ### associator_exact
 
-**In plain words:** Gives the exact amount by which the grouping of three elements changes their product.
+**In plain words:** Measures, with exact parts, how much the grouping of a product matters for three elements. You need it to prove that a grouping gives the same result.
 
 **Call:** `associator_exact(sig: Sequence[int], a: _Q, b: _Q, c: _Q) -> list[_Fraction]`
 
@@ -2469,7 +2469,7 @@ Output:
 
 ### inverse_exact
 
-**In plain words:** Gives the exact inverse of an element.
+**In plain words:** Gives the exact inverse of an element. You need it to undo a product with no rounding.
 
 **Call:** `inverse_exact(sig: Sequence[int], a: _Q) -> list[_Fraction]`
 
@@ -2506,7 +2506,7 @@ Output:
 
 ### div_right_exact
 
-**In plain words:** Gives the exact right quotient `a * inverse(b)`.
+**In plain words:** Divides one exact element by another from the right: `a` times the inverse of `b`. You need it for an exact quotient.
 
 **Call:** `div_right_exact(sig: Sequence[int], a: _Q, b: _Q) -> list[_Fraction]`
 
@@ -2544,7 +2544,7 @@ Output:
 
 ### div_left_exact
 
-**In plain words:** Gives the exact left quotient `inverse(b) * a`.
+**In plain words:** Divides one exact element by another from the left: the inverse of `b` times `a`. You need it for an exact quotient when the order matters.
 
 **Call:** `div_left_exact(sig: Sequence[int], a: _Q, b: _Q) -> list[_Fraction]`
 
@@ -2582,7 +2582,7 @@ Output:
 
 ### zero_divisor_quartic
 
-**In plain words:** Gives the exact quartic of a sedenion, which is 0 for a zero divisor.
+**In plain words:** Computes one number `D2` for a sedenion. It is 0 exactly when the element is a zero divisor.
 
 **Call:** `zero_divisor_quartic(v: _Q) -> _Fraction`
 
@@ -2620,7 +2620,7 @@ Output:
 
 ### left_determinant
 
-**In plain words:** Gives the exact determinant of the left multiplication matrix of a sedenion.
+**In plain words:** Computes the determinant of the matrix of left multiplication by a sedenion. It is 0 exactly when the element is a zero divisor or zero.
 
 **Call:** `left_determinant(v: _Q) -> _Fraction`
 
