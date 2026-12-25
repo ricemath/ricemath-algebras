@@ -158,7 +158,7 @@ fn given_f64_data_when_multiplied_then_the_error_stays_below_the_stated_bound() 
     }
     println!("MEASURED direct {wd} fast {wf}");
     assert!(wd <= 4.0, "direct {wd}");
-    assert!(wf <= 4.0 * 1024.0, "fast {wf}");
+    assert!(wf <= 16.0, "fast {wf}");
 }
 
 #[test]
