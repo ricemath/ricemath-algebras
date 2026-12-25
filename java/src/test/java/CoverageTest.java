@@ -27,7 +27,7 @@ public final class CoverageTest {
     }
 
     public static void main(String[] args) throws Exception {
-        String header = Check.text("capi/include/ricemath_algebras.h");
+        String header = Check.text("capi/include/ricemath_algebras.h") + Check.text("capi/include/ricemath_algebras_octonion.h");
         String readme = Check.text("java/README.md");
         Set<String> methods = new HashSet<>();
         for (Method m : Algebras.class.getDeclaredMethods()) {
