@@ -1,5 +1,0 @@
-- Start: Go done, Ada partly; check remaining Ada names vs C header, add coverage test.
-- Added ada Interval unit (spec+body); next build, test, docs, gate.mjs list
-- Ada Integral unit written (nearest, div_rem, for_each); building/testing; then docs+gate.mjs+tests
-- Ada Integral, Big_Ratio_Quotient done+tested (34 pass); doing gate.mjs, docs, changelog
-- Ada all 21 names done; docs, gate.mjs, format, tests (34 AUnit, node gate.mjs, check_pages) pass. Final.
