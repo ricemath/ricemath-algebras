@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function of the C library crate.
 #[used]
-static KEEP: [AtomicPtr<()>; 81] = [
+static KEEP: [AtomicPtr<()>; 88] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_angle_between as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_basis_product as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_big_ratio_normalize as *mut ()),
@@ -86,5 +86,12 @@ static KEEP: [AtomicPtr<()>; 81] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_split_sqrt as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_null_basis as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_two_term_zero_divisors as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_rotation_from_matrix as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_axis_angle as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_rotation_vector as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_rotation_vector as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_euler as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_euler as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mean_rotation as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_version as *mut ()),
 ];

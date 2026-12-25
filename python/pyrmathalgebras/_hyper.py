@@ -20,6 +20,13 @@ _PROTOTYPES = {
     "from_axis_angle": [_DBL, ct.c_double, _DBL, _DETAIL],
     "angle_between": [_DBL, _DBL, _DBL, _DETAIL],
     "slerp": [_DBL, _DBL, ct.c_double, _DBL, _DETAIL],
+    "rotation_from_matrix": [_DBL, _DBL, _DETAIL],
+    "to_axis_angle": [_DBL, _DBL, _DBL, _DETAIL],
+    "from_rotation_vector": [_DBL, _DBL, _DETAIL],
+    "to_rotation_vector": [_DBL, _DBL, _DETAIL],
+    "from_euler": [_DBL, ct.c_int32, _DBL, _DETAIL],
+    "to_euler": [_DBL, ct.c_int32, _DBL, ct.POINTER(ct.c_int32), _DETAIL],
+    "mean_rotation": [_DBL, _DBL, _Z, _DBL, _DETAIL],
     "rotate_u": [_DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
     "compose_u": [_DBL, _DBL, _DBL, _DBL, _DBL, _DBL, _DETAIL],
     "inverse_rotation_u": [_DBL, _DBL, _DBL, _DBL, _DETAIL],
@@ -104,6 +111,76 @@ def slerp(a: Sequence[float], b: Sequence[float], t: float) -> tuple[float, ...]
     return tuple(out)
 
 
+EULER_ORDERS = ("xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz")
+
+
+def _order(order: str) -> int:
+    try:
+        return EULER_ORDERS.index(order)
+    except ValueError:
+        message = f"order must be one of {', '.join(EULER_ORDERS)}, got {order!r}"
+        raise ValueError(message) from None
+
+
+def rotation_from_matrix(matrix: Sequence[float]) -> tuple[float, ...]:
+    """Unit quaternion of a row-by-row 3x3 rotation matrix (9 numbers)."""
+    _need(matrix, 9, "matrix")
+    out = (ct.c_double * 4)()
+    _run("rotation_from_matrix", _arr(matrix), out)
+    return tuple(out)
+
+
+def to_axis_angle(q: Sequence[float]) -> tuple[tuple[float, ...], float]:
+    """Return `(axis, angle)` of the unit quaternion q; the angle is in radians."""
+    _need(q, 4, "q")
+    axis, angle = (ct.c_double * 3)(), (ct.c_double * 1)()
+    _run("to_axis_angle", _arr(q), axis, angle)
+    return tuple(axis), angle[0]
+
+
+def from_rotation_vector(vector: Sequence[float]) -> tuple[float, ...]:
+    """Unit quaternion of a rotation vector (its length is the angle in radians)."""
+    _need(vector, 3, "vector")
+    out = (ct.c_double * 4)()
+    _run("from_rotation_vector", _arr(vector), out)
+    return tuple(out)
+
+
+def to_rotation_vector(q: Sequence[float]) -> tuple[float, ...]:
+    """Rotation vector (3 numbers) of the unit quaternion q."""
+    _need(q, 4, "q")
+    out = (ct.c_double * 3)()
+    _run("to_rotation_vector", _arr(q), out)
+    return tuple(out)
+
+
+def from_euler(angles: Sequence[float], order: str = "xyz") -> tuple[float, ...]:
+    """Unit quaternion of 3 Euler angles (radians); order is a name such as "xyz" or "zxz"."""
+    _need(angles, 3, "angles")
+    out = (ct.c_double * 4)()
+    _run("from_euler", _arr(angles), _order(order), out)
+    return tuple(out)
+
+
+def to_euler(q: Sequence[float], order: str = "xyz") -> tuple[tuple[float, ...], bool]:
+    """Return `(angles, gimbal_lock)` of the unit quaternion q for the given order."""
+    _need(q, 4, "q")
+    angles, gimbal = (ct.c_double * 3)(), ct.c_int32()
+    _run("to_euler", _arr(q), _order(order), angles, ct.byref(gimbal))
+    return tuple(angles), bool(gimbal.value)
+
+
+def mean_rotation(quaternions: Sequence[Sequence[float]], weights: Sequence[float]) -> tuple[float, ...]:
+    """Weighted mean of up to 64 rotations; one weight per quaternion."""
+    for q in quaternions:
+        _need(q, 4, "each quaternion")
+    _need(weights, len(quaternions), "weights")
+    out = (ct.c_double * 4)()
+    flat = [x for q in quaternions for x in q]
+    _run("mean_rotation", _arr(flat), _arr(weights), len(quaternions), out)
+    return tuple(out)
+
+
 def compose(a: Sequence[float], b: Sequence[float], std_dev: tuple | None = None) -> tuple:
     """Compose rotations a and b; std_dev is an optional pair of 3x3 covariances."""
     _need(a, 4, "a")
@@ -158,6 +235,13 @@ NAMES = (
     "from_axis_angle",
     "angle_between",
     "slerp",
+    "rotation_from_matrix",
+    "to_axis_angle",
+    "from_rotation_vector",
+    "to_rotation_vector",
+    "from_euler",
+    "to_euler",
+    "mean_rotation",
     "compose",
     "inverse_rotation",
     "mul_std_dev",
