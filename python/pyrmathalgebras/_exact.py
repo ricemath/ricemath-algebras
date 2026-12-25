@@ -42,6 +42,17 @@ _PROTOTYPES = {
     "interval_mul": [_SIG, _Z, _IV, _Z, _IV, _Z, _IV, _Z, _DETAIL],
     "interval_inverse": [_SIG, _Z, _IV, _Z, _IV, _Z, _DETAIL],
     "interval_norm": [_SIG, _Z, _IV, _Z, _IV, _DETAIL],
+    "bracketing_length": [_Z, _PTR(_Z), _DETAIL],
+    "check_expression": [_PTR(ct.c_int32), _Z, _Z, _PTR(_Z), _DETAIL],
+    "left_bracketing": [_Z, _PTR(ct.c_int32), _Z, _PTR(_Z), _DETAIL],
+    "right_bracketing": [_Z, _PTR(ct.c_int32), _Z, _PTR(_Z), _DETAIL],
+    "balanced_bracketing": [_Z, _PTR(ct.c_int32), _Z, _PTR(_Z), _DETAIL],
+    "bracketing_count": [_Z, _PTR(ct.c_uint64), _DETAIL],
+    "next_bracketing": [_PTR(ct.c_int32), _Z, _PTR(ct.c_int32), _DETAIL],
+    "conj_interval": [_SIG, _Z, _IV, _Z, _IV, _Z, _DETAIL],
+    "associator_interval": [_SIG, _Z, _IV, _Z, _IV, _Z, _IV, _Z, _IV, _Z, _DETAIL],
+    "evaluate_interval": [_SIG, _Z, _PTR(ct.c_int32), _Z, _IV, _Z, _Z, _IV, _Z, _DETAIL],
+    "product_all_orders_interval": [_SIG, _Z, _IV, _Z, _Z, _IV, _Z, _DETAIL],
     "quaternion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
     "octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
     "split_octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
@@ -218,4 +229,110 @@ def split_octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, .
     return _fast("split_octonion_mul", 8, a, b)
 
 
+_Pair = tuple[float, float]
+
+
+def _codes(steps: Sequence[int]) -> ct.Array:
+    return (ct.c_int32 * len(steps))(*steps)
+
+
+def _flat(items: Sequence[Sequence[_Pair]]) -> ct.Array:
+    return _intervals([pair for item in items for pair in item])
+
+
+def check_expression(steps: Sequence[int], input_count: int) -> int:
+    """Check postfix steps (k >= 0 is input k; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv).
+
+    Return the stack size in elements. A bad step raises InvalidInputError.
+    """
+    stack = ct.c_size_t()
+    _run("check_expression", _codes(steps), len(steps), input_count, ct.byref(stack))
+    return stack.value
+
+
+def _word(function: str, n: int) -> list[int]:
+    length = ct.c_size_t()
+    _run("bracketing_length", n, ct.byref(length))
+    out = (ct.c_int32 * length.value)()
+    written = ct.c_size_t()
+    _run(function, n, out, length.value, ct.byref(written))
+    return list(out[: written.value])
+
+
+def left_bracketing(n: int) -> list[int]:
+    """Step codes of ((x0 x1) x2) ... for n factors."""
+    return _word("left_bracketing", n)
+
+
+def right_bracketing(n: int) -> list[int]:
+    """Step codes of x0 (x1 (x2 ...)) for n factors."""
+    return _word("right_bracketing", n)
+
+
+def balanced_bracketing(n: int) -> list[int]:
+    """Step codes of the balanced bracketing of n factors."""
+    return _word("balanced_bracketing", n)
+
+
+def bracketing_count(n: int) -> int:
+    """Number of bracketings of n factors (Catalan number); NoValueError for 0 or overflow."""
+    out = ct.c_uint64()
+    _run("bracketing_count", n, ct.byref(out))
+    return out.value
+
+
+def next_bracketing(word: Sequence[int]) -> list[int] | None:
+    """The next bracketing after word, or None when word is the last one."""
+    codes, more = _codes(word), ct.c_int32()
+    _run("next_bracketing", codes, len(word), ct.byref(more))
+    return list(codes) if more.value else None
+
+
+def conj_interval(sig: Sequence[int], a: Sequence[_Pair]) -> list[_Pair]:
+    """Interval conjugate of a."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    _run("conj_interval", gammas, count, _intervals(a), len(a), out, len(out))
+    return _pairs(out)
+
+
+def associator_interval(
+    sig: Sequence[int], a: Sequence[_Pair], b: Sequence[_Pair], c: Sequence[_Pair]
+) -> list[_Pair]:
+    """Interval associator (a b) c - a (b c)."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    ia, ib, ic = _intervals(a), _intervals(b), _intervals(c)
+    _run("associator_interval", gammas, count, ia, len(a), ib, len(b), ic, len(c), out, len(out))
+    return _pairs(out)
+
+
+def evaluate_interval(
+    sig: Sequence[int], steps: Sequence[int], inputs: Sequence[Sequence[_Pair]]
+) -> list[_Pair]:
+    """Evaluate postfix steps over interval inputs; every input has 2**len(sig) intervals."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    flat = _flat(inputs)
+    _run(
+        "evaluate_interval", gammas, count, _codes(steps), len(steps),
+        flat, len(flat), len(inputs), out, len(out),
+    )  # fmt: skip
+    return _pairs(out)
+
+
+def product_all_orders_interval(
+    sig: Sequence[int], factors: Sequence[Sequence[_Pair]]
+) -> list[_Pair]:
+    """Interval bound over every bracketing of the product of the factors."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    flat = _flat(factors)
+    _run(
+        "product_all_orders_interval", gammas, count, flat, len(flat), len(factors), out, len(out),
+    )  # fmt: skip
+    return _pairs(out)
+
+
 NAMES = tuple(_PROTOTYPES)
+_PUBLIC = NAMES
