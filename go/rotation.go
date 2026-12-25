@@ -624,9 +624,10 @@ func eulerAxes(o EulerOrder) (i, j, k int, odd, repeated bool) {
 		return 1, 2, 0, false, true
 	case EulerZXZ:
 		return 2, 0, 1, false, true
-	default:
+	case EulerZYZ:
 		return 2, 1, 0, true, true
 	}
+	return 2, 1, 0, true, true
 }
 
 func eulerValid(o EulerOrder) error {
