@@ -136,16 +136,6 @@ def rand_o(rng: Lcg, k: int) -> list[int]:
     return swap([2 * (rng.below(7) - 3) + (m >> i & 1) for i in range(8)], k)
 
 
-def divrem(g, member_norm, near, a, b, left):
-    """Division with remainder by the definition."""
-    nb = sum(v * v for v in b) // 4
-    if nb == 0:
-        return "InvalidInput:b"
-    t = mul(g, conj(b), a) if left else mul(g, a, conj(b))
-    q = near([v / (4 * nb) * 2 / 2 for v in t])
-    return q
-
-
 def main() -> None:
     """Write the fixture and its MANIFEST line."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -191,7 +181,7 @@ def main() -> None:
     add("hurwitz_norm", 0, "1;0;0;0", "InvalidInput:a")
     for _ in range(30):
         p = [Fraction(rng.below(81) - 40, 8) for _ in range(4)]
-        add("hurwitz_nearest", 0, ";".join(str(v) for v in p).replace("/", "/"), ints(nearest(p, [0, 15])))
+        add("hurwitz_nearest", 0, ";".join(str(v) for v in p), ints(nearest(p, [0, 15])))
     for k in (1, 3, 7):
         for _ in range(15):
             p = [Fraction(rng.below(81) - 40, 8) for _ in range(8)]

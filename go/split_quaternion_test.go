@@ -70,6 +70,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports["quaternion_mul"] = QuaternionMul[float64]
 	ports["octonion_mul"] = OctonionMul[float64]
 	ports["split_octonion_mul"] = SplitOctonionMul[float64]
+	ports["is_hurwitz"], ports["is_integral_octonion"], ports["hurwitz_mul"], ports["hurwitz_norm"] = IsHurwitz, IsIntegralOctonion, HurwitzMul, HurwitzNorm
+	ports["integral_octonion_mul"], ports["octonion_norm"], ports["hurwitz_count"], ports["octonion_count"] = IntegralOctonionMul, OctonionNorm, HurwitzCount, OctonionCount
+	ports["hurwitz_for_each"], ports["octonion_for_each"], ports["hurwitz_unit"], ports["octonion_unit"] = HurwitzForEach, OctonionForEach, HurwitzUnit, OctonionUnit
+	ports["hurwitz_nearest"], ports["hurwitz_nearest_exact"], ports["octonion_nearest"], ports["octonion_nearest_exact"] = HurwitzNearest, HurwitzNearestExact, OctonionNearest, OctonionNearestExact
+	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"], ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft, OctonionDivRemRight, OctonionDivRemLeft
 
 	for _, f := range dualFunctions[float64]() {
 		ports[f.name] = f.call
@@ -135,26 +140,6 @@ func pendingGoNames() map[string]string {
 		"rotate_u":                     "rotation",
 		"compose_u":                    "rotation",
 		"inverse_rotation_u":           "rotation",
-		"is_hurwitz":                   "integral",
-		"is_integral_octonion":         "integral",
-		"hurwitz_mul":                  "integral",
-		"hurwitz_norm":                 "integral",
-		"integral_octonion_mul":        "integral",
-		"octonion_norm":                "integral",
-		"hurwitz_count":                "integral",
-		"octonion_count":               "integral",
-		"hurwitz_for_each":             "integral",
-		"octonion_for_each":            "integral",
-		"hurwitz_unit":                 "integral",
-		"octonion_unit":                "integral",
-		"hurwitz_nearest":              "integral",
-		"hurwitz_nearest_exact":        "integral",
-		"octonion_nearest":             "integral",
-		"octonion_nearest_exact":       "integral",
-		"hurwitz_div_rem_right":        "integral",
-		"hurwitz_div_rem_left":         "integral",
-		"octonion_div_rem_right":       "integral",
-		"octonion_div_rem_left":        "integral",
 		"is_zero_divisor_in":           "zero_divisors",
 		"annihilator_in":               "zero_divisors",
 		"is_zero_divisor_float_in":     "zero_divisors",
