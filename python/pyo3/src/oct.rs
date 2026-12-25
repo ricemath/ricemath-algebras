@@ -13,7 +13,55 @@ use ricemath_algebras::octonion_symmetry as sym;
 use ricemath_algebras::zero_divisors as zd;
 use ricemath_algebras::{Error, Signature};
 
-use super::functions::run;
+use super::functions::Params;
+use super::add;
+
+/// Runs `f` as `functions::run` and converts the result into the Python form `R`.
+fn run<T: Send, R: From<T>>(
+    module: &Bound<'_, PyModule>,
+    params: Params,
+    f: impl FnOnce() -> Result<T, Error> + Send,
+) -> PyResult<R> {
+    super::functions::run(module, params, f).map(R::from)
+}
+
+/// A tuple of numbers (the ctypes layer gives tuples).
+struct Tup<T>(Vec<T>);
+
+impl<T> From<Vec<T>> for Tup<T> {
+    fn from(v: Vec<T>) -> Self {
+        Self(v)
+    }
+}
+
+impl<'py, T: IntoPyObject<'py>> IntoPyObject<'py> for Tup<T> {
+    type Target = PyTuple;
+    type Output = Bound<'py, PyTuple>;
+    type Error = PyErr;
+
+    fn into_pyobject(self, py: Python<'py>) -> PyResult<Self::Output> {
+        PyTuple::new(py, self.0)
+    }
+}
+
+/// A pair of tuples of numbers.
+struct Pair<T>(Vec<T>, Vec<T>);
+
+impl<T> From<(Vec<T>, Vec<T>)> for Pair<T> {
+    fn from(v: (Vec<T>, Vec<T>)) -> Self {
+        Self(v.0, v.1)
+    }
+}
+
+impl<'py, T: IntoPyObject<'py>> IntoPyObject<'py> for Pair<T> {
+    type Target = PyTuple;
+    type Output = Bound<'py, PyTuple>;
+    type Error = PyErr;
+
+    fn into_pyobject(self, py: Python<'py>) -> PyResult<Self::Output> {
+        PyTuple::new(py, [tup(py, self.0)?, tup(py, self.1)?])
+    }
+}
 
 /// The C parameter names of one C function, in C order (as the `names!` list of the C library).
 macro_rules! params {
@@ -105,7 +153,7 @@ fn triple<'py, T: FromPyObjectOwned<'py> + Copy + Default>(
 }
 
 /// The side code of the C library: 0 is left, 1 is right.
-fn side(code: i32) -> Result<zd::Side, Error> {
+fn side_of(code: i32) -> Result<zd::Side, Error> {
     match code {
         0 => Ok(zd::Side::Left),
         1 => Ok(zd::Side::Right),
@@ -167,7 +215,7 @@ int_fn!(
 );
 int_fn!(
     /// `hurwitz_mul(a, b)`.
-    hurwitz_mul(a: 4, b: 4) -> Vec<i64>, params!(a, b, out),
+    hurwitz_mul(a: 4, b: 4) -> Tup<i64>, params!(a, b, out),
     |a, b| ig::hurwitz_mul(&a, &b).map(|r| r.to_vec())
 );
 int_fn!(
@@ -176,12 +224,12 @@ int_fn!(
 );
 int_fn!(
     /// `hurwitz_unit`-free helper is not needed; `hurwitz_div_rem_right(a, b)`.
-    hurwitz_div_rem_right(a: 4, b: 4) -> (Vec<i64>, Vec<i64>), params!(a, b, quotient, remainder),
+    hurwitz_div_rem_right(a: 4, b: 4) -> Pair<i64>, params!(a, b, quotient, remainder),
     |a, b| ig::hurwitz_div_rem_right(&a, &b).map(|(q, r)| (q.to_vec(), r.to_vec()))
 );
 int_fn!(
     /// `hurwitz_div_rem_left(a, b)`.
-    hurwitz_div_rem_left(a: 4, b: 4) -> (Vec<i64>, Vec<i64>), params!(a, b, quotient, remainder),
+    hurwitz_div_rem_left(a: 4, b: 4) -> Pair<i64>, params!(a, b, quotient, remainder),
     |a, b| ig::hurwitz_div_rem_left(&a, &b).map(|(q, r)| (q.to_vec(), r.to_vec()))
 );
 
@@ -204,7 +252,7 @@ order_fn!(
 );
 order_fn!(
     /// `integral_octonion_mul(order, a, b)`.
-    integral_octonion_mul(a, b) -> Vec<i64>, params!(order, a, b, out),
+    integral_octonion_mul(a, b) -> Tup<i64>, params!(order, a, b, out),
     |o, a, b| ig::integral_octonion_mul(o, &a, &b).map(|r| r.to_vec())
 );
 order_fn!(
@@ -213,12 +261,12 @@ order_fn!(
 );
 order_fn!(
     /// `octonion_div_rem_right(order, a, b)`.
-    octonion_div_rem_right(a, b) -> (Vec<i64>, Vec<i64>), params!(order, a, b, quotient, remainder),
+    octonion_div_rem_right(a, b) -> Pair<i64>, params!(order, a, b, quotient, remainder),
     |o, a, b| ig::octonion_div_rem_right(o, &a, &b).map(|(q, r)| (q.to_vec(), r.to_vec()))
 );
 order_fn!(
     /// `octonion_div_rem_left(order, a, b)`.
-    octonion_div_rem_left(a, b) -> (Vec<i64>, Vec<i64>), params!(order, a, b, quotient, remainder),
+    octonion_div_rem_left(a, b) -> Pair<i64>, params!(order, a, b, quotient, remainder),
     |o, a, b| ig::octonion_div_rem_left(o, &a, &b).map(|(q, r)| (q.to_vec(), r.to_vec()))
 );
 
@@ -267,7 +315,7 @@ fn octonion_for_each<'py>(
 /// `hurwitz_unit(index)`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn hurwitz_unit(module: &Bound<'_, PyModule>, index: usize) -> PyResult<Vec<i64>> {
+fn hurwitz_unit(module: &Bound<'_, PyModule>, index: usize) -> PyResult<Tup<i64>> {
     run(module, params!(index, out), move || {
         ig::hurwitz_unit(index).map(|r| r.to_vec())
     })
@@ -276,7 +324,7 @@ fn hurwitz_unit(module: &Bound<'_, PyModule>, index: usize) -> PyResult<Vec<i64>
 /// `octonion_unit(order, index)`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn octonion_unit(module: &Bound<'_, PyModule>, order: usize, index: usize) -> PyResult<Vec<i64>> {
+fn octonion_unit(module: &Bound<'_, PyModule>, order: usize, index: usize) -> PyResult<Tup<i64>> {
     run(module, params!(order, index, out), move || {
         ig::octonion_unit(order, index).map(|r| r.to_vec())
     })
@@ -285,7 +333,7 @@ fn octonion_unit(module: &Bound<'_, PyModule>, order: usize, index: usize) -> Py
 /// `hurwitz_nearest(p)`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn hurwitz_nearest(module: &Bound<'_, PyModule>, p: &Bound<'_, PyAny>) -> PyResult<Vec<i64>> {
+fn hurwitz_nearest(module: &Bound<'_, PyModule>, p: &Bound<'_, PyAny>) -> PyResult<Tup<i64>> {
     let p = fixed::<f64, 4>("p", p)?;
     run(module, params!(p, out), move || {
         ig::hurwitz_nearest(&p).map(|r| r.to_vec())
@@ -299,7 +347,7 @@ fn octonion_nearest(
     module: &Bound<'_, PyModule>,
     order: usize,
     p: &Bound<'_, PyAny>,
-) -> PyResult<Vec<i64>> {
+) -> PyResult<Tup<i64>> {
     let p = fixed::<f64, 8>("p", p)?;
     run(module, params!(order, p, out), move || {
         ig::octonion_nearest(order, &p).map(|r| r.to_vec())
@@ -309,7 +357,7 @@ fn octonion_nearest(
 /// `hurwitz_nearest_exact(p)`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn hurwitz_nearest_exact(module: &Bound<'_, PyModule>, p: &Bound<'_, PyAny>) -> PyResult<Vec<i64>> {
+fn hurwitz_nearest_exact(module: &Bound<'_, PyModule>, p: &Bound<'_, PyAny>) -> PyResult<Tup<i64>> {
     let parts = ratios::<4>(p)?;
     run(module, params!(num, den, out), move || {
         ig::hurwitz_nearest_exact(&to_ratios::<4>(&parts)?).map(|r| r.to_vec())
@@ -323,7 +371,7 @@ fn octonion_nearest_exact(
     module: &Bound<'_, PyModule>,
     order: usize,
     p: &Bound<'_, PyAny>,
-) -> PyResult<Vec<i64>> {
+) -> PyResult<Tup<i64>> {
     let parts = ratios::<8>(p)?;
     run(module, params!(order, num, den, out), move || {
         ig::octonion_nearest_exact(order, &to_ratios::<8>(&parts)?).map(|r| r.to_vec())
@@ -382,43 +430,43 @@ fn zd_args(sig: &Bound<'_, PyAny>, side_code: i32) -> PyResult<Zd> {
 }
 
 /// The parameters of the zero-divisor functions of the C library.
-const ZD: super::functions::Params = params!(sig, sig_len, side_code, v, v_len, work, work_len, out);
+const ZD: Params = params!(sig, sig_len, side_code, v, v_len, work, work_len, out);
 /// The parameters of the annihilator functions of the C library.
-const ZA: super::functions::Params = params!(
+const ZA: Params = params!(
     sig, sig_len, side_code, v, v_len, work, work_len, out, out_len, out_count
 );
 
 /// `is_zero_divisor_in(sig, side, v)`.
 #[pyfunction]
-#[pyo3(pass_module, signature = (sig, side, v))]
+#[pyo3(pass_module)]
 fn is_zero_divisor_in(
     module: &Bound<'_, PyModule>,
     sig: &Bound<'_, PyAny>,
-    side_code: i32,
+    side: i32,
     v: &Bound<'_, PyAny>,
 ) -> PyResult<bool> {
-    let (g, code, work_len) = zd_args(sig, side_code)?;
+    let (g, code, work_len) = zd_args(sig, side)?;
     let v = items::<i64>(v)?;
     run(module, ZD, move || {
         let mut work = vec![0_i64; work_len];
-        zd::is_zero_divisor_in(&Signature::new(&g)?, side(code)?, &v, &mut work)
+        zd::is_zero_divisor_in(&Signature::new(&g)?, side_of(code)?, &v, &mut work)
     })
 }
 
 /// `is_zero_divisor_float_in(sig, side, v)`: 1 is a zero divisor, 0 is not, 2 is unknown.
 #[pyfunction]
-#[pyo3(pass_module, signature = (sig, side, v))]
+#[pyo3(pass_module)]
 fn is_zero_divisor_float_in(
     module: &Bound<'_, PyModule>,
     sig: &Bound<'_, PyAny>,
-    side_code: i32,
+    side: i32,
     v: &Bound<'_, PyAny>,
 ) -> PyResult<i32> {
-    let (g, code, work_len) = zd_args(sig, side_code)?;
+    let (g, code, work_len) = zd_args(sig, side)?;
     let v = items::<f64>(v)?;
     run(module, ZD, move || {
         let mut work = vec![0.0_f64; work_len];
-        let r = zd::is_zero_divisor_float_in(&Signature::new(&g)?, side(code)?, &v, &mut work)?;
+        let r = zd::is_zero_divisor_float_in(&Signature::new(&g)?, side_of(code)?, &v, &mut work)?;
         Ok(match r {
             zd::ZeroDivisorTest::Yes => 1,
             zd::ZeroDivisorTest::No => 0,
@@ -429,20 +477,20 @@ fn is_zero_divisor_float_in(
 
 /// `annihilator_in(sig, side, v)`: the rows of the exact basis.
 #[pyfunction]
-#[pyo3(pass_module, signature = (sig, side, v))]
+#[pyo3(pass_module)]
 fn annihilator_in<'py>(
     module: &Bound<'py, PyModule>,
     sig: &Bound<'py, PyAny>,
-    side_code: i32,
+    side: i32,
     v: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyTuple>> {
-    let (g, code, work_len) = zd_args(sig, side_code)?;
+    let (g, code, work_len) = zd_args(sig, side)?;
     let v = items::<i64>(v)?;
     let dim = v.len();
     let basis = run(module, ZA, move || {
         let mut work = vec![0_i64; work_len];
         let mut out = vec![0_i64; dim.saturating_mul(dim)];
-        let n = zd::annihilator_in(&Signature::new(&g)?, side(code)?, &v, &mut work, &mut out)?;
+        let n = zd::annihilator_in(&Signature::new(&g)?, side_of(code)?, &v, &mut work, &mut out)?;
         out.truncate(n.saturating_mul(dim));
         Ok(out)
     })?;
@@ -451,21 +499,21 @@ fn annihilator_in<'py>(
 
 /// `annihilator_float_in(sig, side, v)`: the rows of the float basis.
 #[pyfunction]
-#[pyo3(pass_module, signature = (sig, side, v))]
+#[pyo3(pass_module)]
 fn annihilator_float_in<'py>(
     module: &Bound<'py, PyModule>,
     sig: &Bound<'py, PyAny>,
-    side_code: i32,
+    side: i32,
     v: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyTuple>> {
-    let (g, code, work_len) = zd_args(sig, side_code)?;
+    let (g, code, work_len) = zd_args(sig, side)?;
     let v = items::<f64>(v)?;
     let dim = v.len();
     let basis = run(module, ZA, move || {
         let mut work = vec![0.0_f64; work_len];
         let mut out = vec![0.0_f64; dim.saturating_mul(dim)];
         let n =
-            zd::annihilator_float_in(&Signature::new(&g)?, side(code)?, &v, &mut work, &mut out)?;
+            zd::annihilator_float_in(&Signature::new(&g)?, side_of(code)?, &v, &mut work, &mut out)?;
         out.truncate(n.saturating_mul(dim));
         Ok(out)
     })?;
@@ -479,7 +527,7 @@ fn annihilator_angles(
     module: &Bound<'_, PyModule>,
     v: &Bound<'_, PyAny>,
     u: &Bound<'_, PyAny>,
-) -> PyResult<Vec<f64>> {
+) -> PyResult<Tup<f64>> {
     let (v, u) = (items::<f64>(v)?, items::<f64>(u)?);
     run(module, params!(v, v_len, u, u_len, out, out_len), move || {
         let mut out = [0.0_f64; 4];
@@ -495,7 +543,7 @@ fn zero_divisor_from_octonions(
     module: &Bound<'_, PyModule>,
     a: &Bound<'_, PyAny>,
     b: &Bound<'_, PyAny>,
-) -> PyResult<Vec<f64>> {
+) -> PyResult<Tup<f64>> {
     let (a, b) = (items::<f64>(a)?, items::<f64>(b)?);
     run(module, params!(a, a_len, b, b_len, out, out_len), move || {
         let mut out = [0.0_f64; 16];
@@ -514,7 +562,7 @@ macro_rules! sym_fns {
             module: &Bound<'_, PyModule>,
             a: &Bound<'_, PyAny>,
             b: &Bound<'_, PyAny>,
-        ) -> PyResult<Vec<$t>> {
+        ) -> PyResult<Tup<$t>> {
             let (a, b) = (fixed::<$t, 8>("a", a)?, fixed::<$t, 8>("b", b)?);
             run(module, params!(a, b, out), move || {
                 sym::derivation_matrix(&a, &b).map(|m| flat(&m))
@@ -549,7 +597,7 @@ macro_rules! sym_fns {
         /// `automorphism_from_triple(u)`: 64 numbers.
         #[pyfunction]
         #[pyo3(pass_module)]
-        fn $aft(module: &Bound<'_, PyModule>, u: &Bound<'_, PyAny>) -> PyResult<Vec<$t>> {
+        fn $aft(module: &Bound<'_, PyModule>, u: &Bound<'_, PyAny>) -> PyResult<Tup<$t>> {
             let u = triple::<$t>(u)?;
             run(module, params!(u, out), move || {
                 sym::automorphism_from_triple(&u).map(|m| flat(&m))
@@ -636,7 +684,7 @@ fn automorphism_from_triple_float(
     module: &Bound<'_, PyModule>,
     u: &Bound<'_, PyAny>,
     tol: f64,
-) -> PyResult<Vec<f64>> {
+) -> PyResult<Tup<f64>> {
     let u = triple::<f64>(u)?;
     run(module, params!(u, tol, out), move || {
         sym::automorphism_from_triple_float(&u, tol).map(|m| flat(&m))
@@ -649,19 +697,18 @@ fn automorphism_from_triple_float(
 fn exp_derivation(
     module: &Bound<'_, PyModule>,
     d: &Bound<'_, PyAny>,
-) -> PyResult<(Vec<f64>, f64)> {
+) -> PyResult<(Tup<f64>, f64)> {
     let d = matrix::<f64>("d", d)?;
     run(module, params!(d, out_m, out_defect), move || {
         sym::exp_derivation(&d).map(|(m, e)| (flat(&m), e))
     })
+    .map(|(m, e)| (Tup(m), e))
 }
 
 /// Adds the functions of the three modules to the module `m`.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    macro_rules! add {
-        ($($name:ident),* $(,)?) => {$(m.add_function(wrap_pyfunction!($name, m)?)?;)*};
-    }
     add!(
+        m,
         is_hurwitz, is_integral_octonion, hurwitz_mul, hurwitz_norm, integral_octonion_mul,
         octonion_norm, hurwitz_count, octonion_count, hurwitz_for_each, octonion_for_each,
         hurwitz_unit, octonion_unit, hurwitz_nearest, hurwitz_nearest_exact, octonion_nearest,
