@@ -34,6 +34,12 @@ pip install pyrmathalgebras
 - Wheels: Linux (manylinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 - A wheel has no runtime dependency.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 or later) | abi3 wheel | On PyPI. |
+| Other systems with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet. |
+| Free-threaded Python 3.14t (Linux, macOS and Windows) | Wheel for 3.14t | Built by the release workflow; not on PyPI yet. |
+
 Read the [install guide](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-algebras/blob/main/docs/python-notes.md).
 
 Import the package with `import pyrmathalgebras as algebra`.
