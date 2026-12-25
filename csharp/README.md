@@ -17,11 +17,26 @@ F# and Visual Basic programs use the same assembly.
 
 ## Install
 
+Until then, build it from the source. The package is not on NuGet yet. Run these steps:
+
+```sh
+git clone https://github.com/ricemath/ricemath-algebras
+cd ricemath-algebras
+cargo build --release -p ricemath-algebras-capi
+dotnet build csharp/src/RiceMath.Algebras.csproj
+dotnet add <your project>.csproj reference csharp/src/RiceMath.Algebras.csproj
+export RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so"
+```
+
+The environment variable `RICEMATH_ALGEBRAS_LIB` names the C library file. On macOS the file is `libricemath_algebras_capi.dylib`. On Windows it is `ricemath_algebras_capi.dll`.
+
+When the package is on NuGet, this command installs it:
+
 ```sh
 dotnet add package RiceMath.Algebras
 ```
 
-The package carries the C library `ricemath_algebras_capi`, so no library must be installed.
+Then the package carries the C library `ricemath_algebras_capi`, so no library must be installed.
 It has the library in `runtimes/<platform>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 The platform `win-arm64` is not built yet, so the package has no library for it.
@@ -36,15 +51,6 @@ The loader looks in this order:
 When none of them works, the error message names `RICEMATH_ALGEBRAS_LIB` and the expected file name
 (`libricemath_algebras_capi.so` on Linux, `libricemath_algebras_capi.dylib` on macOS and
 `ricemath_algebras_capi.dll` on Windows).
-
-To build the assembly from a checkout:
-
-```sh
-git clone https://github.com/ricemath/ricemath-algebras
-cargo build --release --manifest-path ricemath-algebras/capi/Cargo.toml
-dotnet build ricemath-algebras/csharp/src
-export RICEMATH_ALGEBRAS_LIB="$PWD/ricemath-algebras/target/release/libricemath_algebras_capi.so"
-```
 
 ## Quick start
 
