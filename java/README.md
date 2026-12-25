@@ -97,6 +97,45 @@ kind: NO_VALUE
 message: NO_VALUE: the element is 0
 ```
 
+## More examples
+
+An integral quaternion or octonion holds doubled coordinates: the value 1/2 is the number 1.
+The first example divides two integral octonions of the order 1 with remainder.
+The second example tests an element of dimension 32 for a zero divisor and counts the two-term zero divisors of that dimension.
+
+```java
+import com.ricemath.algebras.Algebras;
+import java.util.Arrays;
+
+/** The octonion examples of java/README.md. */
+public final class OctExample {
+    private OctExample() {}
+
+    public static void main(String[] args) {
+        long[] a = {10, 4, 2, 6, 0, 0, 0, 0};
+        long[] b = {4, 2, 0, 0, 0, 0, 0, 0};
+        Algebras.DivRem d = Algebras.octonionDivRemRight(1, a, b);
+        System.out.println("quotient " + Arrays.toString(d.quotient()));
+        System.out.println("remainder " + Arrays.toString(d.remainder()));
+        byte[] sig = {-1, -1, -1, -1, -1};
+        long[] v = new long[32];
+        v[1] = 1;
+        v[10] = 1;
+        System.out.println("zero divisor " + Algebras.isZeroDivisorIn(sig, "left", v));
+        System.out.println("annihilator rows " + Algebras.annihilatorIn(sig, "left", v).length);
+        System.out.println("two-term zero divisors " + Arrays.toString(Algebras.twoTermZeroDivisorCount(5)));
+    }
+}
+```
+
+```text
+quotient [5, -1, -1, 3, 0, 0, 0, 0]
+remainder [-1, 1, 1, -1, 0, 0, 0, 0]
+zero divisor true
+annihilator rows 8
+two-term zero divisors [588, 294]
+```
+
 ## Errors
 
 A call that the library rejects throws `AlgebrasException`. It is an unchecked exception.
@@ -122,16 +161,32 @@ A method uses a confined memory arena for each call and keeps no memory after th
 Methods are safe to call from more than one thread.
 Numbers have no physical unit unless the text says so. An angle is in radians.
 A dual number `[a, b]` stores a value and a slope.
+An integral quaternion or octonion is a `long[]` of doubled coordinates (4 or 8 numbers; the value 1/2 is the number 1).
+A matrix of 8 by 8 is a `double[]` or a `long[]` of 64 numbers, row by row.
+A side is the text `"left"` or `"right"`.
+The methods that divide with remainder return a `DivRem` record, and `expDerivation` returns an `ExpDerivation` record.
 
-The package has `56` methods:
+The package has `103` methods:
 
+- [`annihilatorAngles`](#annihilatorangles)
+- [`annihilatorFloatIn`](#annihilatorfloatin)
+- [`annihilatorIn`](#annihilatorin)
 - [`associator`](#associator)
+- [`automorphismDefect`](#automorphismdefect)
+- [`automorphismFromTriple`](#automorphismfromtriple)
+- [`automorphismFromTripleFloat`](#automorphismfromtriplefloat)
+- [`automorphismFromTripleI64`](#automorphismfromtriplei64)
 - [`basisProduct`](#basisproduct)
 - [`commutator`](#commutator)
 - [`conj`](#conj)
 - [`cos`](#cos)
 - [`cosh`](#cosh)
 - [`cross7`](#cross7)
+- [`derivationBasis`](#derivationbasis)
+- [`derivationBasisI64`](#derivationbasisi64)
+- [`derivationDefect`](#derivationdefect)
+- [`derivationMatrix`](#derivationmatrix)
+- [`derivationMatrixI64`](#derivationmatrixi64)
 - [`divLeft`](#divleft)
 - [`divRight`](#divright)
 - [`dualAcos`](#dualacos)
@@ -151,13 +206,32 @@ The package has `56` methods:
 - [`dualTan`](#dualtan)
 - [`dualTanh`](#dualtanh)
 - [`exp`](#exp)
+- [`expDerivation`](#expderivation)
 - [`fromNullBasis`](#fromnullbasis)
+- [`hurwitzCount`](#hurwitzcount)
+- [`hurwitzDivRemLeft`](#hurwitzdivremleft)
+- [`hurwitzDivRemRight`](#hurwitzdivremright)
+- [`hurwitzForEach`](#hurwitzforeach)
+- [`hurwitzMul`](#hurwitzmul)
+- [`hurwitzNearest`](#hurwitznearest)
+- [`hurwitzNearestExact`](#hurwitznearestexact)
+- [`hurwitzNorm`](#hurwitznorm)
+- [`hurwitzUnit`](#hurwitzunit)
+- [`integralOctonionMul`](#integraloctonionmul)
 - [`inverse`](#inverse)
 - [`isAlternative`](#isalternative)
 - [`isAssociative`](#isassociative)
+- [`isAutomorphism`](#isautomorphism)
+- [`isAutomorphismI64`](#isautomorphismi64)
 - [`isCommutative`](#iscommutative)
 - [`isComposition`](#iscomposition)
+- [`isDerivation`](#isderivation)
+- [`isDerivationI64`](#isderivationi64)
 - [`isFlexible`](#isflexible)
+- [`isHurwitz`](#ishurwitz)
+- [`isIntegralOctonion`](#isintegraloctonion)
+- [`isZeroDivisorFloatIn`](#iszerodivisorfloatin)
+- [`isZeroDivisorIn`](#iszerodivisorin)
 - [`isZeroDivisorPair`](#iszerodivisorpair)
 - [`leftMulMatrix`](#leftmulmatrix)
 - [`ln`](#ln)
@@ -166,6 +240,14 @@ The package has `56` methods:
 - [`moufangRight`](#moufangright)
 - [`mul`](#mul)
 - [`norm`](#norm)
+- [`octonionCount`](#octonioncount)
+- [`octonionDivRemLeft`](#octoniondivremleft)
+- [`octonionDivRemRight`](#octoniondivremright)
+- [`octonionForEach`](#octonionforeach)
+- [`octonionNearest`](#octonionnearest)
+- [`octonionNearestExact`](#octonionnearestexact)
+- [`octonionNorm`](#octonionnorm)
+- [`octonionUnit`](#octonionunit)
 - [`powf`](#powf)
 - [`rightMulMatrix`](#rightmulmatrix)
 - [`sin`](#sin)
@@ -179,8 +261,16 @@ The package has `56` methods:
 - [`splitSin`](#splitsin)
 - [`splitSqrt`](#splitsqrt)
 - [`toNullBasis`](#tonullbasis)
+- [`trialityIdentityHolds`](#trialityidentityholds)
+- [`trialityIdentityHoldsI64`](#trialityidentityholdsi64)
+- [`trialityMatrices`](#trialitymatrices)
+- [`trialityMatricesI64`](#trialitymatricesi64)
+- [`twoTermZeroDivisorCount`](#twotermzerodivisorcount)
+- [`twoTermZeroDivisorPlanes`](#twotermzerodivisorplanes)
 - [`twoTermZeroDivisors`](#twotermzerodivisors)
 - [`version`](#version)
+- [`zeroDivisorFromOctonions`](#zerodivisorfromoctonions)
+- [`zeroDivisorWorkLen`](#zerodivisorworklen)
 
 ### Functions without a Java method
 
@@ -189,7 +279,53 @@ These functions of the C library have no Java method:
 - `rm_algebras_error_kind` and `rm_algebras_error_kind_name` read the status code of the C library.
   The binding turns each status code into an `ErrorKind`, so a status code never reaches the caller.
 
-The C library has only the `double` form of each function and has no callback, so the package has no `float` overload and no functional interface.
+The C library has only the `double` form of each function, so the package has no `float` overload.
+The methods `hurwitzForEach` and `octonionForEach` collect the elements that the C library gives to a callback and return them as an array.
+
+
+### annihilatorAngles
+
+**In plain words:** Gives the four angles of the annihilators of two zero divisors of dimension 16.
+
+**Java:** `double[] annihilatorAngles(double[] v, double[] u)`
+
+**Inputs:**
+- `v`: the first zero divisor: 16 numbers
+- `u`: the second zero divisor: 16 numbers
+
+**Result:** The four angles, in radians.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### annihilatorFloatIn
+
+**In plain words:** Gives a basis of the annihilator of the element.
+
+**Java:** `double[][] annihilatorFloatIn(byte[] sig, String side0, double[] v)`
+
+**Inputs:**
+- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+- `side0`: the side: "left" or "right"
+- `v`: the element: 2^n numbers for n gamma values
+
+**Result:** The basis vectors of the annihilator, one per row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### annihilatorIn
+
+**In plain words:** Gives a basis of the annihilator of the element.
+
+**Java:** `long[][] annihilatorIn(byte[] sig, String side0, long[] v)`
+
+**Inputs:**
+- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+- `side0`: the side: "left" or "right"
+- `v`: the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates)
+
+**Result:** The basis vectors of the annihilator, one per row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
 ### associator
 
@@ -204,6 +340,59 @@ The C library has only the `double` form of each function and has no callback, s
 - `c`: an element, 2^n numbers
 
 **Result:** The associator (a b) c - a (b c).
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### automorphismDefect
+
+**In plain words:** Gives how far a matrix is from a automorphism of the octonions.
+
+**Java:** `double automorphismDefect(double[] m)`
+
+**Inputs:**
+- `m`: the matrix of 8 by 8: 64 numbers row by row
+
+**Result:** The defect, 0 for an exact automorphism.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### automorphismFromTriple
+
+**In plain words:** Gives the automorphism matrix of a triple of octonions. The float form.
+
+**Java:** `double[] automorphismFromTriple(double[] u)`
+
+**Inputs:**
+- `u`: the triple: 24 real numbers
+
+**Result:** The matrix of 8 by 8, 64 numbers row by row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### automorphismFromTripleFloat
+
+**In plain words:** Gives the automorphism matrix of a triple of octonions that is near a valid triple.
+
+**Java:** `double[] automorphismFromTripleFloat(double[] u, double tol)`
+
+**Inputs:**
+- `u`: the triple: 24 numbers
+- `tol`: the tolerance, above 0
+
+**Result:** The matrix of 8 by 8, 64 numbers row by row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### automorphismFromTripleI64
+
+**In plain words:** Gives the automorphism matrix of a triple of octonions. The exact (whole numbers) form.
+
+**Java:** `long[] automorphismFromTripleI64(long[] u)`
+
+**Inputs:**
+- `u`: the triple: 24 whole numbers
+
+**Result:** The matrix of 8 by 8, 64 numbers row by row.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -290,6 +479,67 @@ The C library has only the `double` form of each function and has no callback, s
 - `v`: 7 numbers
 
 **Result:** The cross product, 7 numbers.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### derivationBasis
+
+**In plain words:** Gives the 14 derivation matrices that span the derivation algebra. The float form.
+
+**Java:** `double[][] derivationBasis()`
+
+**Result:** 14 matrices, each 64 numbers row by row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### derivationBasisI64
+
+**In plain words:** Gives the 14 derivation matrices that span the derivation algebra. The exact (whole numbers) form.
+
+**Java:** `long[][] derivationBasisI64()`
+
+**Result:** 14 matrices, each 64 numbers row by row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### derivationDefect
+
+**In plain words:** Gives how far a matrix is from a derivation of the octonions.
+
+**Java:** `double derivationDefect(double[] m)`
+
+**Inputs:**
+- `m`: the matrix of 8 by 8: 64 numbers row by row
+
+**Result:** The defect, 0 for an exact derivation.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### derivationMatrix
+
+**In plain words:** Gives the derivation matrix of an octonion pair. The float form.
+
+**Java:** `double[] derivationMatrix(double[] a, double[] b)`
+
+**Inputs:**
+- `a`: the first octonion: 8 real numbers
+- `b`: the second octonion: 8 real numbers
+
+**Result:** The matrix of 8 by 8, 64 numbers row by row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### derivationMatrixI64
+
+**In plain words:** Gives the derivation matrix of an octonion pair. The exact (whole numbers) form.
+
+**Java:** `long[] derivationMatrixI64(long[] a, long[] b)`
+
+**Inputs:**
+- `a`: the first octonion: 8 whole numbers
+- `b`: the second octonion: 8 whole numbers
+
+**Result:** The matrix of 8 by 8, 64 numbers row by row.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -546,6 +796,19 @@ The C library has only the `double` form of each function and has no callback, s
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### expDerivation
+
+**In plain words:** Gives the exponential of a derivation matrix.
+
+**Java:** `ExpDerivation expDerivation(double[] d)`
+
+**Inputs:**
+- `d`: the derivation matrix of 8 by 8: 64 numbers row by row
+
+**Result:** The matrix and its defect.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### fromNullBasis
 
 **In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
@@ -556,6 +819,142 @@ The C library has only the `double` form of each function and has no callback, s
 - `p`: 2 numbers
 
 **Result:** The split-complex number.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzCount
+
+**In plain words:** Counts the Hurwitz quaternions of norm n.
+
+**Java:** `long hurwitzCount(long n)`
+
+**Inputs:**
+- `n`: the norm, a whole number from 0
+
+**Result:** The number of elements.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzDivRemLeft
+
+**In plain words:** Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b.
+
+**Java:** `DivRem hurwitzDivRemLeft(long[] a, long[] b)`
+
+**Inputs:**
+- `a`: the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+- `b`: the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The quotient and the remainder.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzDivRemRight
+
+**In plain words:** Divides with remainder on the right: a = quotient b + remainder or a = b quotient + remainder as the library defines for the right side, with the remainder of smaller norm than b.
+
+**Java:** `DivRem hurwitzDivRemRight(long[] a, long[] b)`
+
+**Inputs:**
+- `a`: the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+- `b`: the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The quotient and the remainder.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzForEach
+
+**In plain words:** Lists the Hurwitz quaternions of norm n. The list is held in memory: the library bounds n.
+
+**Java:** `long[][] hurwitzForEach(long n)`
+
+**Inputs:**
+- `n`: the norm, a whole number from 0
+
+**Result:** The elements, each in the same form.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzMul
+
+**In plain words:** Multiplies two Hurwitz quaternions.
+
+**Java:** `long[] hurwitzMul(long[] a, long[] b)`
+
+**Inputs:**
+- `a`: the first factor: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+- `b`: the second factor: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The product, in the same form.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzNearest
+
+**In plain words:** Gives the Hurwitz quaternion nearest to a point.
+
+**Java:** `long[] hurwitzNearest(double[] p)`
+
+**Inputs:**
+- `p`: the point: 4 real coordinates (not doubled)
+
+**Result:** The nearest element.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzNearestExact
+
+**In plain words:** Gives the Hurwitz quaternion nearest to a point with exact rational coordinates, with no rounding.
+
+**Java:** `long[] hurwitzNearestExact(long[] num, long[] den)`
+
+**Inputs:**
+- `num`: the 4 numerators
+- `den`: the 4 denominators, each above 0
+
+**Result:** The nearest element.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzNorm
+
+**In plain words:** Gives the norm of a Hurwitz quaternion, as the library defines it for doubled coordinates.
+
+**Java:** `long hurwitzNorm(long[] a)`
+
+**Inputs:**
+- `a`: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The norm.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### hurwitzUnit
+
+**In plain words:** Gives a Hurwitz quaternion of norm 1 by its index.
+
+**Java:** `long[] hurwitzUnit(int index)`
+
+**Inputs:**
+- `index`: the index of the unit, from 0
+
+**Result:** The unit.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### integralOctonionMul
+
+**In plain words:** Multiplies two integral octonions.
+
+**Java:** `long[] integralOctonionMul(int order, long[] a, long[] b)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `a`: the first factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+- `b`: the second factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The product, in the same form.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -599,6 +998,32 @@ The C library has only the `double` form of each function and has no callback, s
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### isAutomorphism
+
+**In plain words:** Tests whether a matrix is a automorphism of the octonions. The float form.
+
+**Java:** `boolean isAutomorphism(double[] m)`
+
+**Inputs:**
+- `m`: the matrix of 8 by 8: 64 real numbers row by row
+
+**Result:** True when it is.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### isAutomorphismI64
+
+**In plain words:** Tests whether a matrix is a automorphism of the octonions. The exact (whole numbers) form.
+
+**Java:** `boolean isAutomorphismI64(long[] m)`
+
+**Inputs:**
+- `m`: the matrix of 8 by 8: 64 whole numbers row by row
+
+**Result:** True when it is.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### isCommutative
 
 **In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
@@ -625,6 +1050,32 @@ The C library has only the `double` form of each function and has no callback, s
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### isDerivation
+
+**In plain words:** Tests whether a matrix is a derivation of the octonions. The float form.
+
+**Java:** `boolean isDerivation(double[] m)`
+
+**Inputs:**
+- `m`: the matrix of 8 by 8: 64 real numbers row by row
+
+**Result:** True when it is.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### isDerivationI64
+
+**In plain words:** Tests whether a matrix is a derivation of the octonions. The exact (whole numbers) form.
+
+**Java:** `boolean isDerivationI64(long[] m)`
+
+**Inputs:**
+- `m`: the matrix of 8 by 8: 64 whole numbers row by row
+
+**Result:** True when it is.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### isFlexible
 
 **In plain words:** Tells you if `(a*b)*a` equals `a*(b*a)` in this algebra.
@@ -635,6 +1086,63 @@ The C library has only the `double` form of each function and has no callback, s
 - `sig`: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
 
 **Result:** True when the algebra has the property.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### isHurwitz
+
+**In plain words:** Tests whether the element is a Hurwitz quaternion.
+
+**Java:** `boolean isHurwitz(long[] x)`
+
+**Inputs:**
+- `x`: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** True when it is.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### isIntegralOctonion
+
+**In plain words:** Tests whether the element is a integral octonion.
+
+**Java:** `boolean isIntegralOctonion(int order, long[] x)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `x`: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** True when it is.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### isZeroDivisorFloatIn
+
+**In plain words:** Tests whether the element is a zero divisor, with a float test that may not decide.
+
+**Java:** `java.util.Optional<Boolean> isZeroDivisorFloatIn(byte[] sig, String side0, double[] v)`
+
+**Inputs:**
+- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+- `side0`: the side: "left" or "right"
+- `v`: the element: 2^n numbers for n gamma values
+
+**Result:** True or false, or empty when the float test cannot decide.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### isZeroDivisorIn
+
+**In plain words:** Tests whether the element is a zero divisor.
+
+**Java:** `boolean isZeroDivisorIn(byte[] sig, String side0, long[] v)`
+
+**Inputs:**
+- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
+- `side0`: the side: "left" or "right"
+- `v`: the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates)
+
+**Result:** True when it is a zero divisor.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -755,6 +1263,120 @@ The C library has only the `double` form of each function and has no callback, s
 - `a`: an element
 
 **Result:** The norm (unitless).
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionCount
+
+**In plain words:** Counts the integral octonions of norm n.
+
+**Java:** `long octonionCount(long n)`
+
+**Inputs:**
+- `n`: the norm, a whole number from 0
+
+**Result:** The number of elements.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionDivRemLeft
+
+**In plain words:** Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b.
+
+**Java:** `DivRem octonionDivRemLeft(int order, long[] a, long[] b)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `a`: the dividend: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+- `b`: the divisor, not zero: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The quotient and the remainder.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionDivRemRight
+
+**In plain words:** Divides with remainder on the right: a = quotient b + remainder or a = b quotient + remainder as the library defines for the right side, with the remainder of smaller norm than b.
+
+**Java:** `DivRem octonionDivRemRight(int order, long[] a, long[] b)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `a`: the dividend: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+- `b`: the divisor, not zero: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The quotient and the remainder.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionForEach
+
+**In plain words:** Lists the integral octonions of norm n. The list is held in memory: the library bounds n.
+
+**Java:** `long[][] octonionForEach(int order, long n)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `n`: the norm, a whole number from 0
+
+**Result:** The elements, each in the same form.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionNearest
+
+**In plain words:** Gives the integral octonion nearest to a point.
+
+**Java:** `long[] octonionNearest(int order, double[] p)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `p`: the point: 8 real coordinates (not doubled)
+
+**Result:** The nearest element.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionNearestExact
+
+**In plain words:** Gives the integral octonion nearest to a point with exact rational coordinates, with no rounding.
+
+**Java:** `long[] octonionNearestExact(int order, long[] num, long[] den)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `num`: the 8 numerators
+- `den`: the 8 denominators, each above 0
+
+**Result:** The nearest element.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionNorm
+
+**In plain words:** Gives the norm of a integral octonion, as the library defines it for doubled coordinates.
+
+**Java:** `long octonionNorm(int order, long[] a)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `a`: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
+
+**Result:** The norm.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### octonionUnit
+
+**In plain words:** Gives a integral octonion of norm 1 by its index.
+
+**Java:** `long[] octonionUnit(int order, int index)`
+
+**Inputs:**
+- `order`: the order of the integral octonions (a whole number, checked by the library)
+- `index`: the index of the unit, from 0
+
+**Result:** The unit.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -933,6 +1555,88 @@ The C library has only the `double` form of each function and has no callback, s
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### trialityIdentityHolds
+
+**In plain words:** Tests the triality identity for a triple and two octonions. The float form.
+
+**Java:** `boolean trialityIdentityHolds(double[] u, double[] x, double[] y)`
+
+**Inputs:**
+- `u`: the triple: 24 real numbers
+- `x`: the first octonion: 8 real numbers
+- `y`: the second octonion: 8 real numbers
+
+**Result:** True when the identity holds.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### trialityIdentityHoldsI64
+
+**In plain words:** Tests the triality identity for a triple and two octonions. The exact (whole numbers) form.
+
+**Java:** `boolean trialityIdentityHoldsI64(long[] u, long[] x, long[] y)`
+
+**Inputs:**
+- `u`: the triple: 24 whole numbers
+- `x`: the first octonion: 8 whole numbers
+- `y`: the second octonion: 8 whole numbers
+
+**Result:** True when the identity holds.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### trialityMatrices
+
+**In plain words:** Gives the three triality matrices of a triple of octonions. The float form.
+
+**Java:** `double[][] trialityMatrices(double[] u)`
+
+**Inputs:**
+- `u`: the triple: 24 real numbers
+
+**Result:** 3 matrices, each 64 numbers row by row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### trialityMatricesI64
+
+**In plain words:** Gives the three triality matrices of a triple of octonions. The exact (whole numbers) form.
+
+**Java:** `long[][] trialityMatricesI64(long[] u)`
+
+**Inputs:**
+- `u`: the triple: 24 whole numbers
+
+**Result:** 3 matrices, each 64 numbers row by row.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### twoTermZeroDivisorCount
+
+**In plain words:** Counts the two-term zero divisors of the Cayley-Dickson algebra of dimension 2^levels.
+
+**Java:** `long[] twoTermZeroDivisorCount(int levels)`
+
+**Inputs:**
+- `levels`: the number of doublings, at most 6
+
+**Result:** The number of elements and the number of planes, in this order.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### twoTermZeroDivisorPlanes
+
+**In plain words:** Lists the planes of the two-term zero divisors of the Cayley-Dickson algebra of dimension 2^levels.
+
+**Java:** `int[][] twoTermZeroDivisorPlanes(int levels)`
+
+**Inputs:**
+- `levels`: the number of doublings, at most 6
+
+**Result:** The planes, each a pair of basis indices.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### twoTermZeroDivisors
 
 **In plain words:** Lists the two-term zero-divisor pairs of the algebra. Each pair is six numbers `[i, j, s, k, l, t]` (dimensionless).
@@ -956,6 +1660,32 @@ The C library has only the `double` form of each function and has no callback, s
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### zeroDivisorFromOctonions
+
+**In plain words:** Builds the zero divisor of dimension 16 from two octonions.
+
+**Java:** `double[] zeroDivisorFromOctonions(double[] a, double[] b)`
+
+**Inputs:**
+- `a`: the first octonion: 8 numbers
+- `b`: the second octonion: 8 numbers
+
+**Result:** The zero divisor: 16 numbers.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### zeroDivisorWorkLen
+
+**In plain words:** Gives the size of the work array that the zero-divisor tests need.
+
+**Java:** `long zeroDivisorWorkLen(int levels)`
+
+**Inputs:**
+- `levels`: the number of gamma values, at most 6
+
+**Result:** The number of entries.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
 ## Release notes
 

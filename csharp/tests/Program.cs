@@ -24,7 +24,8 @@ while (!File.Exists(Path.Combine(repo, "capi", "include", "ricemath_algebras.h")
 
 // Coverage: each function of the header has a method or is named in csharp/README.md.
 var exceptions = new[] { "rm_algebras_error_kind", "rm_algebras_error_kind_name" };
-var header = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras.h"));
+var header = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras.h"))
+    + File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras_octonion.h"));
 var readme = File.ReadAllText(Path.Combine(repo, "csharp", "README.md"));
 var cNames = Regex.Matches(header, @"\b(rm_algebras_\w+)\(").Select(m => m.Groups[1].Value).Distinct().ToList();
 Check(cNames.Count > 50, "the header lists the functions");

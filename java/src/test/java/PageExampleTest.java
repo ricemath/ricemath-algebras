@@ -26,6 +26,16 @@ public final class PageExampleTest {
                 Check.that(readme.contains(t), "java/README.md shows the line: " + t);
             }
         }
+        buf.reset();
+        System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
+        try {
+            OctExample.main(new String[0]);
+        } finally {
+            System.setOut(saved);
+        }
+        String octShown = buf.toString(StandardCharsets.UTF_8);
+        Check.that(octShown.contains("zero divisor true"), "the zero divisor is shown: " + octShown);
+        Check.that(readme.contains("```text\n" + octShown + "```"), "java/README.md shows this output:\n" + octShown);
         Check.finish("PageExampleTest");
     }
 }
