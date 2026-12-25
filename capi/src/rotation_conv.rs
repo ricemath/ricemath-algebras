@@ -221,12 +221,10 @@ pub unsafe extern "C" fn rm_algebras_mean_rotation(
             let mut qs = [[0.0_f64; 4]; MAX];
             let mut ws = [0.0_f64; MAX];
             // SAFETY: the pointers are not null and valid for 4n and n reads (the caller's promise).
-            let (qf, wf) = unsafe {
-                (
-                    core::slice::from_raw_parts(quaternions, 4 * n),
-                    core::slice::from_raw_parts(weights, n),
-                )
-            };
+            // SAFETY: the caller guarantees `quaternions` has 4 * n readable values.
+            let qf = unsafe { core::slice::from_raw_parts(quaternions, 4 * n) };
+            // SAFETY: the caller guarantees `weights` has n readable values.
+            let wf = unsafe { core::slice::from_raw_parts(weights, n) };
             for (i, (slot, w)) in qs.iter_mut().zip(ws.iter_mut()).enumerate().take(n) {
                 slot.copy_from_slice(qf.get(4 * i..4 * i + 4).ok_or(Error::InvalidInput {
                     name: "quaternions",
