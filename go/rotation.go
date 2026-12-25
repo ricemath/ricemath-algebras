@@ -235,22 +235,6 @@ func Slerp[T float32 | float64](a, b [4]T, t T) ([4]T, error) {
 	return [4]T(u), nil
 }
 
-func rotEpsilon[T float32 | float64]() T {
-	if precisionBytes[T]() == 4 {
-		return T(1.1920929e-07)
-	}
-	return T(2.220446049250313e-16)
-}
-
-// precisionBytes gives 4 for float32 and 8 for float64: float32 loses 1e-10 added to 1.
-func precisionBytes[T float32 | float64]() int {
-	one, tiny := T(1), T(1e-10)
-	if one+tiny == one {
-		return 4
-	}
-	return 8
-}
-
 // rotCovariance checks that c (row-major 3 by 3) is finite, symmetric and positive semidefinite
 // within 128 epsilon after scaling by the largest entry.
 func rotCovariance[T float32 | float64](name string, c [9]T) error {
@@ -265,7 +249,7 @@ func rotCovariance[T float32 | float64](name string, c [9]T) error {
 		return nil
 	}
 	d := &rotEval[T]{}
-	tol := d.mul(128, rotEpsilon[T]())
+	tol := d.mul(128, (FloatArithmetic[T]{}).Epsilon())
 	var a, lower [9]T
 	for i, x := range c {
 		a[i] = d.div(x, scale)
