@@ -2648,7 +2648,7 @@ Output:
 
 ### check_expression
 
-**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run [evaluate](#evaluate).
+**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run `evaluate`.
 
 **Call:** `check_expression(steps: Sequence[int], input_count: int) -> int`
 
