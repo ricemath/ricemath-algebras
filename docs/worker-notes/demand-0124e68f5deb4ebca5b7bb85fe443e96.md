@@ -3,3 +3,4 @@ plan: write src/large.rs (mul_large etc), tests/large.rs, docs. Start 13:29:38
 - 2026-12-25T13:32:05Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-0124e68f5deb4ebca5b7bb85fe443e96.md.
 - design: src/large.rs, trait LargeScalar (sealed, half), recursion crec over interleaved complex pairs, counter threaded as &mut u64 (Scalar is sealed, so no counting type); unit test in src compares count.
 - src/large.rs written, unit test (fast==direct N<=256, count==measured) passes. next: clippy, tests/large.rs, oracle fixture, docs, bench
+- tests/large.rs + gen_large.py + fixture done; measured f64 err/(eps*scale): direct 1.20, fast 0.50 (N=8..1024). next: bench example, spec/large.yaml, docs, PLAN/CHANGELOG/PROVENANCE, lang README lines

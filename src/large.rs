@@ -42,7 +42,7 @@ use crate::scalar::Scalar;
 /// Largest number of levels (`N = 4096`).
 const MAX_LARGE_LEVELS: usize = 12;
 /// Up to this `N` (inclusive) [`mul_large`] calls the direct product (see the note of the row).
-const DIRECT_MAX: usize = 16;
+const DIRECT_MAX: usize = 4;
 
 /// The coefficient types of this module: `i64`, `f32` and `f64`. Sealed.
 pub trait LargeScalar: Scalar {
@@ -454,7 +454,7 @@ pub fn large_work_len(n: usize) -> usize {
 }
 
 /// The product `out = a b` with about `N log N` multiplications; `N = a.len()`, a power of 2
-/// from 2 to 4096, `gammas.len() = log2 N`. Up to `N = 16` the direct product is used (the
+/// from 2 to 4096, `gammas.len() = log2 N`. Up to `N = 4` the direct product is used (the
 /// change point is explained in `docs/expansion/large-dimension-fast-product.md`).
 ///
 /// **Precision:** checked arithmetic in the caller type; the rounding error of `f32` and `f64`
@@ -641,7 +641,7 @@ pub fn large_fast_multiplication_count(gammas: &[i8]) -> Result<u64, Error> {
     Ok(1 + 3 * (n - 1) + count_c(gammas, false))
 }
 
-/// The number of multiplications that [`mul_large`] uses for `gammas`: `N * N` up to `N = 16`,
+/// The number of multiplications that [`mul_large`] uses for `gammas`: `N * N` up to `N = 4`,
 /// else [`large_fast_multiplication_count`].
 ///
 /// # Examples

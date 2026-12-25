@@ -183,7 +183,8 @@ fn given_n_512_with_each_gamma_minus_one_when_counted_then_below_20000() {
     let c = large_multiplication_count(&g).unwrap();
     assert!(c < 20000, "{c}");
     assert_eq!(c, large_fast_multiplication_count(&g).unwrap());
-    assert_eq!(large_multiplication_count(&[-1; 4]).unwrap(), 256);
+    assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
+    assert_eq!(large_multiplication_count(&[-1; 4]).unwrap(), 178);
     assert!(large_multiplication_count(&[1; 5]).unwrap() < 1024);
 }
 
