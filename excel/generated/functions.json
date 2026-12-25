@@ -1180,6 +1180,995 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "IS_HURWITZ",
+      "name": "IS_HURWITZ",
+      "description": "Test whether four doubled coordinates are a Hurwitz quaternion.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_INTEGRAL_OCTONION",
+      "name": "IS_INTEGRAL_OCTONION",
+      "description": "Test whether eight doubled coordinates are an integral octonion of an order.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HURWITZ_MUL",
+      "name": "HURWITZ_MUL",
+      "description": "Multiply two Hurwitz quaternions.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_NORM",
+      "name": "HURWITZ_NORM",
+      "description": "Compute the norm of a Hurwitz quaternion.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTEGRAL_OCTONION_MUL",
+      "name": "INTEGRAL_OCTONION_MUL",
+      "description": "Multiply two integral octonions of an order.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTONION_NORM",
+      "name": "OCTONION_NORM",
+      "description": "Compute the norm of an integral octonion of an order.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HURWITZ_COUNT",
+      "name": "HURWITZ_COUNT",
+      "description": "Count the Hurwitz quaternions of a norm.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless non-negative whole number norm.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OCTONION_COUNT",
+      "name": "OCTONION_COUNT",
+      "description": "Count the integral octonions of a norm.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless non-negative whole number norm.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HURWITZ_FOR_EACH",
+      "name": "HURWITZ_FOR_EACH",
+      "description": "List the Hurwitz quaternions of a norm.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless non-negative whole number norm.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTONION_FOR_EACH",
+      "name": "OCTONION_FOR_EACH",
+      "description": "List the integral octonions of an order and a norm.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless non-negative whole number norm.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_UNIT",
+      "name": "HURWITZ_UNIT",
+      "description": "Return a unit of the Hurwitz order.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "Dimensionless integer index, 0 through 23.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTONION_UNIT",
+      "name": "OCTONION_UNIT",
+      "description": "Return a unit of the integral octonions of an order.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Dimensionless integer index, 0 through 239.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_NEAREST",
+      "name": "HURWITZ_NEAREST",
+      "description": "Find the Hurwitz quaternion nearest to a point.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Four finite coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_NEAREST_EXACT",
+      "name": "HURWITZ_NEAREST_EXACT",
+      "description": "Find the Hurwitz quaternion nearest to a rational point.",
+      "parameters": [
+        {
+          "name": "num",
+          "description": "Four whole numerators, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "den",
+          "description": "Four positive whole denominators, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTONION_NEAREST",
+      "name": "OCTONION_NEAREST",
+      "description": "Find the integral octonion of an order nearest to a point.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Eight finite coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTONION_NEAREST_EXACT",
+      "name": "OCTONION_NEAREST_EXACT",
+      "description": "Find the integral octonion of an order nearest to a rational point.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "num",
+          "description": "Eight whole numerators, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "den",
+          "description": "Eight positive whole denominators, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_DIV_REM_RIGHT",
+      "name": "HURWITZ_DIV_REM_RIGHT",
+      "description": "Divide Hurwitz quaternions with remainder, a = q b + r.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_DIV_REM_LEFT",
+      "name": "HURWITZ_DIV_REM_LEFT",
+      "description": "Divide Hurwitz quaternions with remainder, a = b q + r.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Four whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTONION_DIV_REM_RIGHT",
+      "name": "OCTONION_DIV_REM_RIGHT",
+      "description": "Divide integral octonions of an order with remainder, a = q b + r.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTONION_DIV_REM_LEFT",
+      "name": "OCTONION_DIV_REM_LEFT",
+      "description": "Divide integral octonions of an order with remainder, a = b q + r.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Dimensionless integer order, 1 through 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Eight whole numbers, the doubled coordinates, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERO_DIVISOR_WORK_LEN",
+      "name": "ZERO_DIVISOR_WORK_LEN",
+      "description": "Return the length of the work array of the zero-divisor routines.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Dimensionless integer number of doublings. 0 through 6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_ZERO_DIVISOR_IN",
+      "name": "IS_ZERO_DIVISOR_IN",
+      "description": "Test whether a whole-number element is a zero divisor.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "side",
+          "description": "Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Whole coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_ZERO_DIVISOR_FLOAT_IN",
+      "name": "IS_ZERO_DIVISOR_FLOAT_IN",
+      "description": "Test whether a finite element is a zero divisor.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "side",
+          "description": "Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANNIHILATOR_IN",
+      "name": "ANNIHILATOR_IN",
+      "description": "Compute the annihilator basis of a whole-number element.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "side",
+          "description": "Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Whole coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNIHILATOR_FLOAT_IN",
+      "name": "ANNIHILATOR_FLOAT_IN",
+      "description": "Compute the orthonormal annihilator basis of a finite element.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "side",
+          "description": "Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Finite coordinates, exactly dimension entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_TERM_ZERO_DIVISOR_COUNT",
+      "name": "TWO_TERM_ZERO_DIVISOR_COUNT",
+      "description": "Count the two-term zero divisors of an algebra.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Dimensionless integer number of doublings. 1 through 6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_TERM_ZERO_DIVISOR_PLANES",
+      "name": "TWO_TERM_ZERO_DIVISOR_PLANES",
+      "description": "List the planes of two-term zero divisors of an algebra.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Dimensionless integer number of doublings. 1 through 6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNIHILATOR_ANGLES",
+      "name": "ANNIHILATOR_ANGLES",
+      "description": "Compute the annihilator angles of two sedenion zero divisors.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Sixteen finite coordinates of a sedenion zero divisor, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Sixteen finite coordinates of a sedenion zero divisor, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERO_DIVISOR_FROM_OCTONIONS",
+      "name": "ZERO_DIVISOR_FROM_OCTONIONS",
+      "description": "Build a sedenion zero divisor from two octonions.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Seven coefficients e1 to e7 of unit length, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Seven coefficients e1 to e7 of unit length, orthogonal to a, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DERIVATION_MATRIX",
+      "name": "DERIVATION_MATRIX",
+      "description": "Compute the derivation matrix of two octonions.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Eight finite coefficients e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Eight finite coefficients e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_DERIVATION",
+      "name": "IS_DERIVATION",
+      "description": "Test whether a matrix is a derivation of the octonions.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Sixty-four finite entries of an 8 by 8 matrix, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_AUTOMORPHISM",
+      "name": "IS_AUTOMORPHISM",
+      "description": "Test whether a matrix is an automorphism of the octonions.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Sixty-four finite entries of an 8 by 8 matrix, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DERIVATION_BASIS",
+      "name": "DERIVATION_BASIS",
+      "description": "Return the basis of the derivations of the octonions.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOMORPHISM_FROM_TRIPLE",
+      "name": "AUTOMORPHISM_FROM_TRIPLE",
+      "description": "Build an automorphism from a triple of octonions.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Twenty-four finite coefficients: three octonions of eight, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIALITY_MATRICES",
+      "name": "TRIALITY_MATRICES",
+      "description": "Compute the three triality matrices of an octonion.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Eight finite coefficients e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIALITY_IDENTITY_HOLDS",
+      "name": "TRIALITY_IDENTITY_HOLDS",
+      "description": "Test the triality identity for three octonions.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Eight finite coefficients e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Eight finite coefficients e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Eight finite coefficients e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DERIVATION_MATRIX_I64",
+      "name": "DERIVATION_MATRIX_I64",
+      "description": "Compute the derivation matrix of two whole-number octonions.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Eight whole numbers e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Eight whole numbers e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_DERIVATION_I64",
+      "name": "IS_DERIVATION_I64",
+      "description": "Test whether a whole-number matrix is a derivation.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Sixty-four whole numbers of an 8 by 8 matrix, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_AUTOMORPHISM_I64",
+      "name": "IS_AUTOMORPHISM_I64",
+      "description": "Test whether a whole-number matrix is an automorphism.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Sixty-four whole numbers of an 8 by 8 matrix, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DERIVATION_BASIS_I64",
+      "name": "DERIVATION_BASIS_I64",
+      "description": "Return the whole-number basis of the derivations of the octonions.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOMORPHISM_FROM_TRIPLE_I64",
+      "name": "AUTOMORPHISM_FROM_TRIPLE_I64",
+      "description": "Build an automorphism from a triple of whole-number octonions.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Twenty-four whole numbers: three octonions of eight, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIALITY_MATRICES_I64",
+      "name": "TRIALITY_MATRICES_I64",
+      "description": "Compute the triality matrices of a whole-number octonion.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Eight whole numbers e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIALITY_IDENTITY_HOLDS_I64",
+      "name": "TRIALITY_IDENTITY_HOLDS_I64",
+      "description": "Test the triality identity for three whole-number octonions.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Eight whole numbers e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Eight whole numbers e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Eight whole numbers e0 to e7, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DERIVATION_DEFECT",
+      "name": "DERIVATION_DEFECT",
+      "description": "Measure how far a matrix is from a derivation.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Sixty-four finite entries of an 8 by 8 matrix, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AUTOMORPHISM_DEFECT",
+      "name": "AUTOMORPHISM_DEFECT",
+      "description": "Measure how far a matrix is from an automorphism.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Sixty-four finite entries of an 8 by 8 matrix, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AUTOMORPHISM_FROM_TRIPLE_FLOAT",
+      "name": "AUTOMORPHISM_FROM_TRIPLE_FLOAT",
+      "description": "Build an automorphism from a triple of finite octonions with a tolerance.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Twenty-four finite coefficients: three octonions of eight, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tol",
+          "description": "Finite non-negative tolerance of the checks, in input units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXP_DERIVATION",
+      "name": "EXP_DERIVATION",
+      "description": "Exponentiate a derivation of the octonions.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Sixty-four finite entries of an 8 by 8 matrix, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

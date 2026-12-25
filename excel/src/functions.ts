@@ -542,3 +542,412 @@ export function split_quaternion_kind(q: number[][]): number {
 export function split_from_polar(rho: number, phi: number): number[][] {
   return call(() => column(engine().f64.splitFromPolar(rho, phi)));
 }
+
+/** Test whether four doubled coordinates are a Hurwitz quaternion.
+ * @customfunction IS_HURWITZ
+ * @param x Four whole numbers, the doubled coordinates, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function is_hurwitz(x: number[][]): boolean {
+  return call(() => engine().f64.isHurwitz(x.flat()));
+}
+/** Test whether eight doubled coordinates are an integral octonion of an order.
+ * @customfunction IS_INTEGRAL_OCTONION
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param x Eight whole numbers, the doubled coordinates, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function is_integral_octonion(order: number, x: number[][]): boolean {
+  return call(() => engine().f64.isIntegralOctonion(order, x.flat()));
+}
+/** Multiply two Hurwitz quaternions.
+ * @customfunction HURWITZ_MUL
+ * @param a Four whole numbers, the doubled coordinates, read row by row.
+ * @param b Four whole numbers, the doubled coordinates, read row by row.
+ * @returns Column of four doubled coordinates, in the product of the input units.
+ */
+export function hurwitz_mul(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.hurwitzMul(a.flat(), b.flat())));
+}
+/** Compute the norm of a Hurwitz quaternion.
+ * @customfunction HURWITZ_NORM
+ * @param a Four whole numbers, the doubled coordinates, read row by row.
+ * @returns Scalar whole number norm, in squared input units.
+ */
+export function hurwitz_norm(a: number[][]): number {
+  return call(() => engine().f64.hurwitzNorm(a.flat()));
+}
+/** Multiply two integral octonions of an order.
+ * @customfunction INTEGRAL_OCTONION_MUL
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param a Eight whole numbers, the doubled coordinates, read row by row.
+ * @param b Eight whole numbers, the doubled coordinates, read row by row.
+ * @returns Column of eight doubled coordinates, in the product of the input units.
+ */
+export function integral_octonion_mul(order: number, a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.integralOctonionMul(order, a.flat(), b.flat())));
+}
+/** Compute the norm of an integral octonion of an order.
+ * @customfunction OCTONION_NORM
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param a Eight whole numbers, the doubled coordinates, read row by row.
+ * @returns Scalar whole number norm, in squared input units.
+ */
+export function octonion_norm(order: number, a: number[][]): number {
+  return call(() => engine().f64.octonionNorm(order, a.flat()));
+}
+/** Count the Hurwitz quaternions of a norm.
+ * @customfunction HURWITZ_COUNT
+ * @param n Dimensionless non-negative whole number norm.
+ * @returns Dimensionless count.
+ */
+export function hurwitz_count(n: number): number {
+  return call(() => engine().f64.hurwitzCount(n));
+}
+/** Count the integral octonions of a norm.
+ * @customfunction OCTONION_COUNT
+ * @param n Dimensionless non-negative whole number norm.
+ * @returns Dimensionless count.
+ */
+export function octonion_count(n: number): number {
+  return call(() => engine().f64.octonionCount(n));
+}
+/** List the Hurwitz quaternions of a norm.
+ * @customfunction HURWITZ_FOR_EACH
+ * @param n Dimensionless non-negative whole number norm.
+ * @returns Column of all elements, four doubled coordinates each, in order.
+ */
+export function hurwitz_for_each(n: number): number[][] {
+  return call(() => column(engine().f64.hurwitzForEach(n)));
+}
+/** List the integral octonions of an order and a norm.
+ * @customfunction OCTONION_FOR_EACH
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param n Dimensionless non-negative whole number norm.
+ * @returns Column of all elements, eight doubled coordinates each, in order.
+ */
+export function octonion_for_each(order: number, n: number): number[][] {
+  return call(() => column(engine().f64.octonionForEach(order, n)));
+}
+/** Return a unit of the Hurwitz order.
+ * @customfunction HURWITZ_UNIT
+ * @param index Dimensionless integer index, 0 through 23.
+ * @returns Column of four doubled coordinates, dimensionless.
+ */
+export function hurwitz_unit(index: number): number[][] {
+  return call(() => column(engine().f64.hurwitzUnit(index)));
+}
+/** Return a unit of the integral octonions of an order.
+ * @customfunction OCTONION_UNIT
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param index Dimensionless integer index, 0 through 239.
+ * @returns Column of eight doubled coordinates, dimensionless.
+ */
+export function octonion_unit(order: number, index: number): number[][] {
+  return call(() => column(engine().f64.octonionUnit(order, index)));
+}
+/** Find the Hurwitz quaternion nearest to a point.
+ * @customfunction HURWITZ_NEAREST
+ * @param p Four finite coordinates, read row by row.
+ * @returns Column of four doubled coordinates, in input units.
+ */
+export function hurwitz_nearest(p: number[][]): number[][] {
+  return call(() => column(engine().f64.hurwitzNearest(p.flat())));
+}
+/** Find the Hurwitz quaternion nearest to a rational point.
+ * @customfunction HURWITZ_NEAREST_EXACT
+ * @param num Four whole numerators, read row by row.
+ * @param den Four positive whole denominators, read row by row.
+ * @returns Column of four doubled coordinates, in the units of num over den.
+ */
+export function hurwitz_nearest_exact(num: number[][], den: number[][]): number[][] {
+  return call(() => column(engine().f64.hurwitzNearestExact(num.flat(), den.flat())));
+}
+/** Find the integral octonion of an order nearest to a point.
+ * @customfunction OCTONION_NEAREST
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param p Eight finite coordinates, read row by row.
+ * @returns Column of eight doubled coordinates, in input units.
+ */
+export function octonion_nearest(order: number, p: number[][]): number[][] {
+  return call(() => column(engine().f64.octonionNearest(order, p.flat())));
+}
+/** Find the integral octonion of an order nearest to a rational point.
+ * @customfunction OCTONION_NEAREST_EXACT
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param num Eight whole numerators, read row by row.
+ * @param den Eight positive whole denominators, read row by row.
+ * @returns Column of eight doubled coordinates, in the units of num over den.
+ */
+export function octonion_nearest_exact(order: number, num: number[][], den: number[][]): number[][] {
+  return call(() => column(engine().f64.octonionNearestExact(order, num.flat(), den.flat())));
+}
+/** Divide Hurwitz quaternions with remainder, a = q b + r.
+ * @customfunction HURWITZ_DIV_REM_RIGHT
+ * @param a Four whole numbers, the doubled coordinates, read row by row.
+ * @param b Four whole numbers, the doubled coordinates, read row by row.
+ * @returns Column of eight doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+ */
+export function hurwitz_div_rem_right(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.hurwitzDivRemRight(a.flat(), b.flat())));
+}
+/** Divide Hurwitz quaternions with remainder, a = b q + r.
+ * @customfunction HURWITZ_DIV_REM_LEFT
+ * @param a Four whole numbers, the doubled coordinates, read row by row.
+ * @param b Four whole numbers, the doubled coordinates, read row by row.
+ * @returns Column of eight doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+ */
+export function hurwitz_div_rem_left(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.hurwitzDivRemLeft(a.flat(), b.flat())));
+}
+/** Divide integral octonions of an order with remainder, a = q b + r.
+ * @customfunction OCTONION_DIV_REM_RIGHT
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param a Eight whole numbers, the doubled coordinates, read row by row.
+ * @param b Eight whole numbers, the doubled coordinates, read row by row.
+ * @returns Column of sixteen doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+ */
+export function octonion_div_rem_right(order: number, a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.octonionDivRemRight(order, a.flat(), b.flat())));
+}
+/** Divide integral octonions of an order with remainder, a = b q + r.
+ * @customfunction OCTONION_DIV_REM_LEFT
+ * @param order Dimensionless integer order, 1 through 7.
+ * @param a Eight whole numbers, the doubled coordinates, read row by row.
+ * @param b Eight whole numbers, the doubled coordinates, read row by row.
+ * @returns Column of sixteen doubled coordinates: quotient q, then remainder r. Norm of r is at most half the norm of b.
+ */
+export function octonion_div_rem_left(order: number, a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.octonionDivRemLeft(order, a.flat(), b.flat())));
+}
+/** Return the length of the work array of the zero-divisor routines.
+ * @customfunction ZERO_DIVISOR_WORK_LEN
+ * @param levels Dimensionless integer number of doublings. 0 through 6.
+ * @returns Dimensionless scalar, 4 to the power levels.
+ */
+export function zero_divisor_work_len(levels: number): number {
+  return call(() => engine().f64.zeroDivisorWorkLen(levels));
+}
+/** Test whether a whole-number element is a zero divisor.
+ * @customfunction IS_ZERO_DIVISOR_IN
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param side Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).
+ * @param v Whole coordinates, exactly dimension entries, read row by row.
+ * @returns Dimensionless TRUE or FALSE; the zero element gives FALSE.
+ */
+export function is_zero_divisor_in(sig: number[][], side: number, v: number[][]): boolean {
+  return call(() => engine().f64.isZeroDivisorIn(sig.flat(), side, v.flat()));
+}
+/** Test whether a finite element is a zero divisor.
+ * @customfunction IS_ZERO_DIVISOR_FLOAT_IN
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param side Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).
+ * @param v Finite coordinates, exactly dimension entries, read row by row.
+ * @returns Dimensionless scalar: 1 zero divisor, 0 not, 2 undecided.
+ */
+export function is_zero_divisor_float_in(sig: number[][], side: number, v: number[][]): number {
+  return call(() => engine().f64.isZeroDivisorFloatIn(sig.flat(), side, v.flat()));
+}
+/** Compute the annihilator basis of a whole-number element.
+ * @customfunction ANNIHILATOR_IN
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param side Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).
+ * @param v Whole coordinates, exactly dimension entries, read row by row.
+ * @returns Column of the basis vectors one after the other, dimension entries each, in reciprocal input units.
+ */
+export function annihilator_in(sig: number[][], side: number, v: number[][]): number[][] {
+  return call(() => column(engine().f64.annihilatorIn(sig.flat(), side, v.flat())));
+}
+/** Compute the orthonormal annihilator basis of a finite element.
+ * @customfunction ANNIHILATOR_FLOAT_IN
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param side Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).
+ * @param v Finite coordinates, exactly dimension entries, read row by row.
+ * @returns Column of the basis vectors one after the other, dimension entries each, dimensionless.
+ */
+export function annihilator_float_in(sig: number[][], side: number, v: number[][]): number[][] {
+  return call(() => column(engine().f64.annihilatorFloatIn(sig.flat(), side, v.flat())));
+}
+/** Count the two-term zero divisors of an algebra.
+ * @customfunction TWO_TERM_ZERO_DIVISOR_COUNT
+ * @param levels Dimensionless integer number of doublings. 1 through 6.
+ * @returns Column [elements, planes], dimensionless.
+ */
+export function two_term_zero_divisor_count(levels: number): number[][] {
+  return call(() => column(engine().f64.twoTermZeroDivisorCount(levels)));
+}
+/** List the planes of two-term zero divisors of an algebra.
+ * @customfunction TWO_TERM_ZERO_DIVISOR_PLANES
+ * @param levels Dimensionless integer number of doublings. 1 through 6.
+ * @returns Column of planes, two indices each, counted from 0.
+ */
+export function two_term_zero_divisor_planes(levels: number): number[][] {
+  return call(() => column(engine().f64.twoTermZeroDivisorPlanes(levels)));
+}
+/** Compute the annihilator angles of two sedenion zero divisors.
+ * @customfunction ANNIHILATOR_ANGLES
+ * @param v Sixteen finite coordinates of a sedenion zero divisor, read row by row.
+ * @param u Sixteen finite coordinates of a sedenion zero divisor, read row by row.
+ * @returns Column of four angles from smallest to largest, in radians.
+ */
+export function annihilator_angles(v: number[][], u: number[][]): number[][] {
+  return call(() => column(engine().f64.annihilatorAngles(v.flat(), u.flat())));
+}
+/** Build a sedenion zero divisor from two octonions.
+ * @customfunction ZERO_DIVISOR_FROM_OCTONIONS
+ * @param a Seven coefficients e1 to e7 of unit length, read row by row.
+ * @param b Seven coefficients e1 to e7 of unit length, orthogonal to a, read row by row.
+ * @returns Column of sixteen dimensionless sedenion coefficients.
+ */
+export function zero_divisor_from_octonions(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.zeroDivisorFromOctonions(a.flat(), b.flat())));
+}
+/** Compute the derivation matrix of two octonions.
+ * @customfunction DERIVATION_MATRIX
+ * @param a Eight finite coefficients e0 to e7, read row by row.
+ * @param b Eight finite coefficients e0 to e7, read row by row.
+ * @returns Column of 64 entries of an 8 by 8 matrix, row by row, in the product of the input units.
+ */
+export function derivation_matrix(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.derivationMatrix(a.flat(), b.flat())));
+}
+/** Test whether a matrix is a derivation of the octonions.
+ * @customfunction IS_DERIVATION
+ * @param m Sixty-four finite entries of an 8 by 8 matrix, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function is_derivation(m: number[][]): boolean {
+  return call(() => engine().f64.isDerivation(m.flat()));
+}
+/** Test whether a matrix is an automorphism of the octonions.
+ * @customfunction IS_AUTOMORPHISM
+ * @param m Sixty-four finite entries of an 8 by 8 matrix, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function is_automorphism(m: number[][]): boolean {
+  return call(() => engine().f64.isAutomorphism(m.flat()));
+}
+/** Return the basis of the derivations of the octonions.
+ * @customfunction DERIVATION_BASIS
+ * @returns Column of 14 matrices of 64 entries, row by row, dimensionless.
+ */
+export function derivation_basis(): number[][] {
+  return call(() => column(engine().f64.derivationBasis()));
+}
+/** Build an automorphism from a triple of octonions.
+ * @customfunction AUTOMORPHISM_FROM_TRIPLE
+ * @param u Twenty-four finite coefficients: three octonions of eight, read row by row.
+ * @returns Column of 64 entries of an 8 by 8 matrix, row by row, dimensionless.
+ */
+export function automorphism_from_triple(u: number[][]): number[][] {
+  return call(() => column(engine().f64.automorphismFromTriple(u.flat())));
+}
+/** Compute the three triality matrices of an octonion.
+ * @customfunction TRIALITY_MATRICES
+ * @param u Eight finite coefficients e0 to e7, read row by row.
+ * @returns Column of 3 matrices of 64 entries, row by row, in input units.
+ */
+export function triality_matrices(u: number[][]): number[][] {
+  return call(() => column(engine().f64.trialityMatrices(u.flat())));
+}
+/** Test the triality identity for three octonions.
+ * @customfunction TRIALITY_IDENTITY_HOLDS
+ * @param u Eight finite coefficients e0 to e7, read row by row.
+ * @param x Eight finite coefficients e0 to e7, read row by row.
+ * @param y Eight finite coefficients e0 to e7, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function triality_identity_holds(u: number[][], x: number[][], y: number[][]): boolean {
+  return call(() => engine().f64.trialityIdentityHolds(u.flat(), x.flat(), y.flat()));
+}
+/** Compute the derivation matrix of two whole-number octonions.
+ * @customfunction DERIVATION_MATRIX_I64
+ * @param a Eight whole numbers e0 to e7, read row by row.
+ * @param b Eight whole numbers e0 to e7, read row by row.
+ * @returns Column of 64 entries of an 8 by 8 matrix, row by row, in the product of the input units.
+ */
+export function derivation_matrix_i64(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.derivationMatrixI64(a.flat(), b.flat())));
+}
+/** Test whether a whole-number matrix is a derivation.
+ * @customfunction IS_DERIVATION_I64
+ * @param m Sixty-four whole numbers of an 8 by 8 matrix, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function is_derivation_i64(m: number[][]): boolean {
+  return call(() => engine().f64.isDerivationI64(m.flat()));
+}
+/** Test whether a whole-number matrix is an automorphism.
+ * @customfunction IS_AUTOMORPHISM_I64
+ * @param m Sixty-four whole numbers of an 8 by 8 matrix, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function is_automorphism_i64(m: number[][]): boolean {
+  return call(() => engine().f64.isAutomorphismI64(m.flat()));
+}
+/** Return the whole-number basis of the derivations of the octonions.
+ * @customfunction DERIVATION_BASIS_I64
+ * @returns Column of 14 matrices of 64 entries, row by row, dimensionless.
+ */
+export function derivation_basis_i64(): number[][] {
+  return call(() => column(engine().f64.derivationBasisI64()));
+}
+/** Build an automorphism from a triple of whole-number octonions.
+ * @customfunction AUTOMORPHISM_FROM_TRIPLE_I64
+ * @param u Twenty-four whole numbers: three octonions of eight, read row by row.
+ * @returns Column of 64 entries of an 8 by 8 matrix, row by row, dimensionless.
+ */
+export function automorphism_from_triple_i64(u: number[][]): number[][] {
+  return call(() => column(engine().f64.automorphismFromTripleI64(u.flat())));
+}
+/** Compute the triality matrices of a whole-number octonion.
+ * @customfunction TRIALITY_MATRICES_I64
+ * @param u Eight whole numbers e0 to e7, read row by row.
+ * @returns Column of 3 matrices of 64 entries, row by row, in input units.
+ */
+export function triality_matrices_i64(u: number[][]): number[][] {
+  return call(() => column(engine().f64.trialityMatricesI64(u.flat())));
+}
+/** Test the triality identity for three whole-number octonions.
+ * @customfunction TRIALITY_IDENTITY_HOLDS_I64
+ * @param u Eight whole numbers e0 to e7, read row by row.
+ * @param x Eight whole numbers e0 to e7, read row by row.
+ * @param y Eight whole numbers e0 to e7, read row by row.
+ * @returns Dimensionless TRUE or FALSE.
+ */
+export function triality_identity_holds_i64(u: number[][], x: number[][], y: number[][]): boolean {
+  return call(() => engine().f64.trialityIdentityHoldsI64(u.flat(), x.flat(), y.flat()));
+}
+/** Measure how far a matrix is from a derivation.
+ * @customfunction DERIVATION_DEFECT
+ * @param m Sixty-four finite entries of an 8 by 8 matrix, read row by row.
+ * @returns Scalar, 0 for a derivation, in input units.
+ */
+export function derivation_defect(m: number[][]): number {
+  return call(() => engine().f64.derivationDefect(m.flat()));
+}
+/** Measure how far a matrix is from an automorphism.
+ * @customfunction AUTOMORPHISM_DEFECT
+ * @param m Sixty-four finite entries of an 8 by 8 matrix, read row by row.
+ * @returns Scalar, 0 for an automorphism, in input units.
+ */
+export function automorphism_defect(m: number[][]): number {
+  return call(() => engine().f64.automorphismDefect(m.flat()));
+}
+/** Build an automorphism from a triple of finite octonions with a tolerance.
+ * @customfunction AUTOMORPHISM_FROM_TRIPLE_FLOAT
+ * @param u Twenty-four finite coefficients: three octonions of eight, read row by row.
+ * @param tol Finite non-negative tolerance of the checks, in input units.
+ * @returns Column of 64 entries of an 8 by 8 matrix, row by row, dimensionless.
+ */
+export function automorphism_from_triple_float(u: number[][], tol: number): number[][] {
+  return call(() => column(engine().f64.automorphismFromTripleFloat(u.flat(), tol)));
+}
+/** Exponentiate a derivation of the octonions.
+ * @customfunction EXP_DERIVATION
+ * @param d Sixty-four finite entries of an 8 by 8 matrix, read row by row.
+ * @returns Column of 64 entries of the automorphism, then the scalar defect, in input units.
+ */
+export function exp_derivation(d: number[][]): number[][] {
+  return call(() => column(engine().f64.expDerivation(d.flat())));
+}
