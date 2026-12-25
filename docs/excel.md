@@ -1106,6 +1106,10 @@ Rules for the domain of the functions:
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
+## Functions that this language does not have yet
+
+These nine Rust functions have no Excel port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: Excel goes over the JavaScript package, and that package does not have them. `evaluate_u` also needs a list of steps, which a cell cannot hold. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.
+
 <!-- user-page -->
 
 ### `TWO_TERM_ZERO_DIVISORS`

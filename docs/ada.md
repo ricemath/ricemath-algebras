@@ -345,4 +345,8 @@ These C names are in Ada under another name or by a generic call, so they are no
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
+## Functions that this language does not have yet
+
+These nine Rust functions have no Ada port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the Ada package has no exact-scalar module (rational numbers, checked integers) and no uncertainty module. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.
+
 <!-- user-page -->
