@@ -24,10 +24,11 @@ while (!File.Exists(Path.Combine(repo, "capi", "include", "ricemath_algebras.h")
 
 // Coverage: each function of the header has a method or is named in csharp/README.md.
 var exceptions = new[] { "rm_algebras_error_kind", "rm_algebras_error_kind_name" };
-var header = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras.h"));
+var header = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras.h"))
+    + File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras_octonion.h"));
 var readme = File.ReadAllText(Path.Combine(repo, "csharp", "README.md"));
 var cNames = Regex.Matches(header, @"\b(rm_algebras_\w+)\(").Select(m => m.Groups[1].Value).Distinct().ToList();
-Check(cNames.Count > 50, "the header lists the functions");
+Check(cNames.Count > 100, "the headers list the functions");
 foreach (var c in cNames)
 {
     var s = c["rm_algebras_".Length..];
@@ -178,6 +179,133 @@ var threads = Enumerable.Range(0, 4).Select(t => new Thread(() =>
 })).ToList();
 threads.ForEach(t => t.Start());
 threads.ForEach(t => t.Join());
+
+// Integral octonions: a division with remainder, and exact products.
+{
+    long[] da = [10, 4, 2, 6, 0, 0, 0, 0];
+    long[] db = [4, 2, 0, 0, 0, 0, 0, 0];
+    var ex = Algebras.OctonionDivRemRight(1, da, db);
+    Check(ex.Quotient.SequenceEqual(new long[] { 5, -1, -1, 3, 0, 0, 0, 0 }), "the README example: quotient");
+    Check(ex.Remainder.SequenceEqual(new long[] { -1, 1, 1, -1, 0, 0, 0, 0 }), "the README example: remainder");
+    foreach (var right in new[] { true, false })
+    {
+        var d = right ? Algebras.OctonionDivRemRight(1, da, db) : Algebras.OctonionDivRemLeft(1, da, db);
+        Check(Algebras.OctonionNorm(1, d.Remainder) < Algebras.OctonionNorm(1, db), "the remainder is smaller than the divisor");
+        var back = right ? Algebras.IntegralOctonionMul(1, d.Quotient, db) : Algebras.IntegralOctonionMul(1, db, d.Quotient);
+        Check(Algebras.IsIntegralOctonion(1, back), "the product is integral");
+    }
+
+    Check(Algebras.IsHurwitz([1, 1, 1, 1]) && !Algebras.IsHurwitz([1, 1, 1, 0]), "hurwitz test");
+    Check(Algebras.HurwitzNorm([1, 1, 1, 1]) == 1, "hurwitz norm");
+    Check(Algebras.HurwitzCount(1) == 24 && Algebras.HurwitzForEach(1).Length == 24, "hurwitz count and list");
+    Check(Algebras.HurwitzUnit(0).Length == 4 && Algebras.OctonionUnit(1, 0).Length == 8, "units");
+    Check(Algebras.HurwitzMul([2, 0, 0, 0], [0, 2, 0, 0]).SequenceEqual(new long[] { 0, 2, 0, 0 }), "hurwitz product");
+    Check(Algebras.OctonionCount(1) == (ulong)Algebras.OctonionForEach(1, 1).Length, "octonion count and list");
+    Check(Algebras.HurwitzNearest([1.0, 0, 0, 0]).Length == 4, "hurwitz nearest");
+    Check(Algebras.HurwitzNearestExact([1, 0, 0, 0], [1, 1, 1, 1]).Length == 4, "hurwitz nearest exact");
+    Check(Algebras.OctonionNearest(1, [1.0, 0, 0, 0, 0, 0, 0, 0]).Length == 8, "octonion nearest");
+    Check(Algebras.OctonionNearestExact(1, [1, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1]).Length == 8, "octonion nearest exact");
+    Check(Algebras.HurwitzDivRemRight([6, 2, 0, 0], [2, 2, 0, 0]).Quotient.Length == 4, "hurwitz right division");
+    Check(Algebras.HurwitzDivRemLeft([6, 2, 0, 0], [2, 2, 0, 0]).Remainder.Length == 4, "hurwitz left division");
+    try
+    {
+        Algebras.HurwitzMul([1, 2, 3], [2, 0, 0, 0]);
+        Check(false, "length error");
+    }
+    catch (AlgebrasException e)
+    {
+        Check(e.Kind == ErrorKind.InvalidInput && e.Field == "a", "length error " + e);
+    }
+
+    try
+    {
+        Algebras.HurwitzMul([0, 0, 0, 1], [2, 0, 0, 0]);
+        Check(false, "not integral");
+    }
+    catch (AlgebrasException e)
+    {
+        Check(e.Kind == ErrorKind.InvalidInput, "not integral " + e);
+    }
+
+    // Zero divisors of dimension 32.
+    sbyte[] sig5 = [-1, -1, -1, -1, -1];
+    var cnt = Algebras.TwoTermZeroDivisorCount(5);
+    Check(cnt.Elements == 588 && cnt.Planes == 294, "two-term count of dimension 32");
+    Check(Algebras.TwoTermZeroDivisorPlanes(5).Length == 294, "planes");
+    Check(Algebras.ZeroDivisorWorkLen(5) == 1024, "work length");
+    var v = new long[32];
+    v[1] = 1;
+    v[10] = 1;
+    Check(Algebras.IsZeroDivisorIn(sig5, "left", v), "zero divisor of dimension 32");
+    var ann = Algebras.AnnihilatorIn(sig5, "left", v);
+    Check(ann.Length == 8, "the README example: 8 annihilator rows");
+    Check(ann.Length > 0 && ann[0].Length == 32, "annihilator rows");
+    var vf = new double[32];
+    vf[1] = 1;
+    vf[10] = 1;
+    Check(Algebras.IsZeroDivisorFloatIn(sig5, "left", vf) ?? true, "float zero divisor");
+    Check(Algebras.AnnihilatorFloatIn(sig5, "left", vf).Length == ann.Length, "float annihilator");
+    Check(Algebras.ZeroDivisorFromOctonions([1.0, 0, 0, 0, 0, 0, 0], [0, 1.0, 0, 0, 0, 0, 0]).Length == 16, "from octonions");
+    try
+    {
+        Algebras.IsZeroDivisorIn(sig5, "up", v);
+        Check(false, "side error");
+    }
+    catch (AlgebrasException e)
+    {
+        Check(e.Kind == ErrorKind.InvalidInput && e.Field == "side", "side error " + e);
+    }
+
+    // Octonion symmetries.
+    var basis = Algebras.DerivationBasis();
+    Check(basis.Length == 14 && basis.All(m => Algebras.IsDerivation(m)), "derivation basis");
+    Check(Algebras.DerivationDefect(basis[0]) < 1e-12 && Algebras.AutomorphismDefect(new double[64]) >= 0, "defects");
+    var ibasis = Algebras.DerivationBasisI64();
+    Check(ibasis.Length == 14 && Algebras.IsDerivationI64(ibasis[0]) && !Algebras.IsAutomorphismI64(ibasis[0]), "exact derivation basis");
+    Check(!Algebras.IsAutomorphism(basis[0]), "a derivation is no automorphism");
+    var e0 = Algebras.ExpDerivation(new double[64]);
+    Check(e0.Defect < 1e-12 && Math.Abs(e0.Matrix[0] - 1) < 1e-12, "exp of zero");
+    var dm = Algebras.DerivationMatrix([1.0, 0, 0, 0, 0, 0, 0, 0], [0, 1.0, 0, 0, 0, 0, 0, 0]);
+    Check(dm.Length == 64 && Algebras.DerivationMatrixI64([1, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0]).Length == 64, "derivation matrix");
+    var triple = new double[24];
+    triple[1] = triple[10] = triple[20] = 1;
+    Check(Algebras.IsAutomorphism(Algebras.AutomorphismFromTriple(triple)), "automorphism from triple");
+    Check(Algebras.AutomorphismFromTripleFloat(triple, 1e-9).Length == 64, "automorphism from float triple");
+    Check(Algebras.TrialityMatrices(triple).Length == 3, "triality matrices");
+    Check(Algebras.TrialityIdentityHolds(triple, [1.0, 0, 0, 0, 0, 0, 0, 0], [0, 1.0, 0, 0, 0, 0, 0, 0]), "triality identity");
+    var itriple = new long[24];
+    itriple[1] = itriple[10] = itriple[20] = 1;
+    Check(Algebras.IsAutomorphismI64(Algebras.AutomorphismFromTripleI64(itriple)), "exact automorphism from triple");
+    Check(Algebras.TrialityMatricesI64(itriple).Length == 3, "exact triality matrices");
+    Check(Algebras.TrialityIdentityHoldsI64(itriple, [1, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0]), "exact triality identity");
+    try
+    {
+        Algebras.IsDerivation(new double[10]);
+        Check(false, "matrix length");
+    }
+    catch (AlgebrasException e)
+    {
+        Check(e.Kind == ErrorKind.InvalidInput, "matrix length " + e);
+    }
+
+    // Replay of annihilator_angles.tsv.
+    var angleRows = 0;
+    foreach (var line in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "annihilator_angles.tsv")).Where(l => l.Length > 0 && l[0] != '#').Skip(1))
+    {
+        var f = line.Split('\t');
+        var got = Algebras.AnnihilatorAngles(Elem(f[1]), Elem(f[2]));
+        var want = Elem(f[3]);
+        Check(got.Length == 4 && want.Length == 4, "angles length " + f[0]);
+        for (var i = 0; i < 4; i++)
+        {
+            Check(Math.Abs(got[i] - want[i]) <= 1e-9, $"angle {f[0]}[{i}]");
+        }
+
+        angleRows++;
+    }
+
+    Check(angleRows > 100, "annihilator angle replay rows");
+}
 
 foreach (var failure in failures.Take(20))
 {
