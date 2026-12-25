@@ -149,7 +149,8 @@ func pendingGoNames() map[string]string {
 		"from_euler":                  "rotation",
 		"to_euler":                    "rotation",
 		"mean_rotation":               "rotation",
-		"rotate_u":                    "rotation"}
+		"rotate_u":                    "rotation",
+	}
 }
 
 func checkDeferredGo(t *testing.T, found map[string]bool, ports map[string]any) {
