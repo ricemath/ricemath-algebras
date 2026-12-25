@@ -204,6 +204,7 @@ Guides with longer examples:
 - [Convert split-quaternions (coquaternions) to real matrices](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/split-quaternion-matrix-form.md).
 - [Compute forward-mode derivatives with dual numbers](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/dual-number-derivatives.md).
 - [Build multiplication matrices and a seven-dimensional cross product](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/multiplication-matrices-and-seven-dimensional-cross-product.md).
+- [Read the multiplication tables and their conventions](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/multiplication-tables.md).
 - [Guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/index.md).
 
 This table is the index. The measured accuracy of each function is in [docs/function-accuracy.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/function-accuracy.md).
