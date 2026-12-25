@@ -50,6 +50,9 @@
        01  F-W                  PIC X(400).
        01  TXT                  PIC X(400).
        01  TOKEN                PIC X(64).
+       01  MANT                 PIC X(30).
+       01  EXPO                 PIC X(8).
+       01  EXP-N                USAGE BINARY-LONG.
        01  PTR                  USAGE BINARY-LONG.
        01  NUM-COUNT            USAGE BINARY-LONG.
        01  NUMS                 USAGE COMP-2 OCCURS 16.
@@ -268,7 +271,12 @@
                    INTO TOKEN WITH POINTER PTR
                IF TOKEN NOT = SPACES
                    ADD 1 TO NUM-COUNT
-                   COMPUTE NUMS(NUM-COUNT) = FUNCTION NUMVAL-F(FUNCTION UPPER-CASE(TOKEN))
+                   MOVE SPACES TO MANT EXPO
+                   UNSTRING TOKEN DELIMITED BY "e" OR "E"
+                       INTO MANT EXPO
+                   COMPUTE EXP-N = FUNCTION NUMVAL(EXPO)
+                   COMPUTE NUMS(NUM-COUNT) =
+                       FUNCTION NUMVAL(MANT) * (10 ** EXP-N)
                ELSE
                    IF TXT(PTR:1) = SPACE OR PTR > 400
                        EXIT PERFORM
