@@ -43,6 +43,29 @@ int32_t rm_algebras_interval_mul(const int8_t *sig, size_t sig_len, const RmAlge
 int32_t rm_algebras_interval_inverse(const int8_t *sig, size_t sig_len, const RmAlgebrasInterval *a, size_t a_len, RmAlgebrasInterval *out, size_t out_len, RmAlgebrasErrorDetail *detail);
 /* Interval norm (unit: square of the unit of a). */
 int32_t rm_algebras_interval_norm(const int8_t *sig, size_t sig_len, const RmAlgebrasInterval *a, size_t a_len, RmAlgebrasInterval *out, RmAlgebrasErrorDetail *detail);
+/* Bracketed products and interval bounds. A step of an expression is one int32_t: k >= 0 is input k; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv. Many inputs are one flat array of count * 2^sig_len intervals. */
+/* Number of steps (2n - 1) of a bracketing of n factors; n = 0 is INVALID_INPUT. This is the length of the buffer of the three functions below. */
+int32_t rm_algebras_bracketing_length(size_t n, size_t *out, RmAlgebrasErrorDetail *detail);
+/* Checks the steps; *stack is the stack size in elements. A bad step is INVALID_INPUT (field steps). */
+int32_t rm_algebras_check_expression(const int32_t *steps, size_t steps_len, size_t input_count, size_t *stack, RmAlgebrasErrorDetail *detail);
+/* Step codes of ((x0 x1) x2) ... ; *written is the step count (2n - 1); a short out is INVALID_INPUT. */
+int32_t rm_algebras_left_bracketing(size_t n, int32_t *out, size_t out_len, size_t *written, RmAlgebrasErrorDetail *detail);
+/* Step codes of x0 (x1 (x2 ...)); same buffer rule. */
+int32_t rm_algebras_right_bracketing(size_t n, int32_t *out, size_t out_len, size_t *written, RmAlgebrasErrorDetail *detail);
+/* Step codes of the balanced bracketing; same buffer rule. */
+int32_t rm_algebras_balanced_bracketing(size_t n, int32_t *out, size_t out_len, size_t *written, RmAlgebrasErrorDetail *detail);
+/* Number of bracketings of n factors (Catalan number); n = 0 or an overflow of uint64_t is NO_VALUE. */
+int32_t rm_algebras_bracketing_count(size_t n, uint64_t *out, RmAlgebrasErrorDetail *detail);
+/* Replaces word by the next bracketing; *more is 1, or 0 when word was the last one (word is then unchanged). */
+int32_t rm_algebras_next_bracketing(int32_t *word, size_t word_len, int32_t *more, RmAlgebrasErrorDetail *detail);
+/* Interval conjugate; out holds 2^sig_len intervals. */
+int32_t rm_algebras_conj_interval(const int8_t *sig, size_t sig_len, const RmAlgebrasInterval *a, size_t a_len, RmAlgebrasInterval *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Interval associator (a b) c - a (b c); out holds 2^sig_len intervals. */
+int32_t rm_algebras_associator_interval(const int8_t *sig, size_t sig_len, const RmAlgebrasInterval *a, size_t a_len, const RmAlgebrasInterval *b, size_t b_len, const RmAlgebrasInterval *c, size_t c_len, RmAlgebrasInterval *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Evaluates a postfix expression; inputs holds input_count * 2^sig_len intervals; out holds 2^sig_len intervals. NO_VALUE when an inverse has a norm interval that holds 0. */
+int32_t rm_algebras_evaluate_interval(const int8_t *sig, size_t sig_len, const int32_t *steps, size_t steps_len, const RmAlgebrasInterval *inputs, size_t inputs_len, size_t input_count, RmAlgebrasInterval *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+/* Bound over every bracketing of the product of factor_count factors; factors holds factor_count * 2^sig_len intervals; out holds 2^sig_len intervals. */
+int32_t rm_algebras_product_all_orders_interval(const int8_t *sig, size_t sig_len, const RmAlgebrasInterval *factors, size_t factors_len, size_t factor_count, RmAlgebrasInterval *out, size_t out_len, RmAlgebrasErrorDetail *detail);
 /* Fast quaternion product; a, b and out hold four doubles each. */
 int32_t rm_algebras_quaternion_mul(const double *a, size_t a_len, const double *b, size_t b_len, double *out, size_t out_len, RmAlgebrasErrorDetail *detail);
 /* Fast octonion product; a, b and out hold eight doubles each. */
