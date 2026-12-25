@@ -501,3 +501,195 @@ func AnnihilatorFloat[T float32 | float64](v []T, out [][16]T) (int, error) {
 	copy(out, q[rank:])
 	return count, nil
 }
+
+func twoTermMarks(levels int) (map[int]uint8, error) {
+	if levels > 6 {
+		return nil, &InvalidInputError{Name: "levels", Reason: "levels is 1 to 6"}
+	}
+	sig, err := SignatureStandard(levels)
+	if err != nil {
+		return nil, err
+	}
+	flags, n := map[int]uint8{}, sig.Dim()
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			for bit, s := range [2]int8{1, -1} {
+			search:
+				for k := 0; k < n; k++ {
+					for l := k + 1; l < n; l++ {
+						for _, t := range [2]int8{1, -1} {
+							if (k != i || l != j || t != s) && twoTermZero(sig, i, j, k, l, s, t) {
+								flags[i*64+j] |= 1 << bit
+								break search
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return flags, nil
+}
+
+// TwoTermZeroDivisorCount counts the elements e_i+e_j and e_i-e_j (i<j) of the standard algebra
+// with `levels` doublings (1 to 6) that are zero divisors of another two-term element, and the
+// planes (i, j) that hold them. The values are dimensionless counts: 16: (84, 42).
+func TwoTermZeroDivisorCount(levels int) (elements, planes int, err error) {
+	flags, err := twoTermMarks(levels)
+	if err != nil {
+		return 0, 0, err
+	}
+	for _, f := range flags {
+		elements += int(f&1) + int(f>>1&1)
+		planes++
+	}
+	return elements, planes, nil
+}
+
+// TwoTermZeroDivisorPlanes writes the planes [i, j] (i<j) that hold a two-term zero divisor into
+// out in order and returns their number, also when out is too short.
+func TwoTermZeroDivisorPlanes(levels int, out [][2]uint8) (int, error) {
+	flags, err := twoTermMarks(levels)
+	if err != nil {
+		return 0, err
+	}
+	count := 0
+	for idx := 0; idx < 4096; idx++ {
+		if flags[idx] != 0 {
+			if count < len(out) {
+				out[count] = [2]uint8{uint8(idx / 64), uint8(idx % 64)}
+			}
+			count++
+		}
+	}
+	return count, nil
+}
+
+// ZeroDivisorFromOctonions writes the sedenion zero divisor (a, b) made of two orthonormal
+// imaginary octonions (7 numbers each): out[1:8] is a and out[9:16] is b. out holds 16 entries.
+// Orthonormality is tested within 1024 epsilon.
+func ZeroDivisorFromOctonions[T float32 | float64](a, b, out []T) error {
+	if len(a) != 7 || len(b) != 7 || len(out) < 16 {
+		return &InvalidInputError{Name: "a", Reason: "7 + 7 coefficients and 16 output entries are needed"}
+	}
+	dot := func(x, y []T) (s T) {
+		for i := range x {
+			s += x[i] * y[i]
+		}
+		return s
+	}
+	for _, x := range append(append([]T{}, a...), b...) {
+		if !(Arithmetic[T]{}).IsValid(x) {
+			return &InvalidInputError{Name: "a", Reason: "finite coefficients are needed"}
+		}
+	}
+	abs := func(x T) T { return T(math.Abs(float64(x))) }
+	tol := (FloatArithmetic[T]{}).Epsilon() * 1024
+	if abs(dot(a, a)-1) > tol || abs(dot(b, b)-1) > tol || abs(dot(a, b)) > tol {
+		return &InvalidInputError{Name: "a", Reason: "a and b must be orthonormal"}
+	}
+	for i := 0; i < 16; i++ {
+		out[i] = 0
+	}
+	copy(out[1:8], a)
+	copy(out[9:16], b)
+	return nil
+}
+
+// AnnihilatorAngles writes the four principal angles in [0, pi/2] between the annihilators of
+// the sedenion zero divisors v and u, smallest first, into out (4 entries at least). The error
+// is about 64 eps absolute. The method is a one-sided Jacobi iteration on A B^T and the residual.
+func AnnihilatorAngles[T float32 | float64](v, u, out []T) error {
+	if len(out) < 4 {
+		return &InvalidInputError{Name: "out", Reason: "4 entries are needed"}
+	}
+	var bases [2][16][16]T
+	for n, x := range [2][]T{v, u} {
+		test, err := IsZeroDivisorFloat(x)
+		if err != nil {
+			return err
+		}
+		if test == ZeroDivisorNo {
+			return &InvalidInputError{Name: "v", Reason: "the input is not a zero divisor"}
+		}
+		rows := make([][16]T, 16)
+		k, err := AnnihilatorFloat(x, rows)
+		if err != nil {
+			return err
+		}
+		if k != 4 {
+			return &NoValueError{Reason: "the test cannot decide that the input is a zero divisor"}
+		}
+		copy(bases[n][:], rows[:k])
+	}
+	const stack = 20
+	var cols [4][stack]T
+	a, b := &bases[0], &bases[1]
+	for j := 0; j < 4; j++ {
+		for i := 0; i < 4; i++ {
+			for k := 0; k < 16; k++ {
+				cols[j][i] += a[i][k] * b[j][k]
+			}
+		}
+		for k := 0; k < 16; k++ {
+			r := b[j][k]
+			for i := 0; i < 4; i++ {
+				r -= cols[j][i] * a[i][k]
+			}
+			cols[j][4+k] = r
+		}
+	}
+	eps := (FloatArithmetic[T]{}).Epsilon()
+	floor := eps * eps
+	converged := false
+	for sweep := 0; sweep < 60 && !converged; sweep++ {
+		converged = true
+		for p := 0; p < 4; p++ {
+			for q := p + 1; q < 4; q++ {
+				var alpha, beta, gamma T
+				for k := 0; k < 4; k++ {
+					alpha += cols[p][k] * cols[p][k]
+					beta += cols[q][k] * cols[q][k]
+					gamma += cols[p][k] * cols[q][k]
+				}
+				if gamma == 0 || T(math.Abs(float64(gamma))) <= eps*T(math.Sqrt(float64(alpha*beta))) || (alpha <= floor && beta <= floor) {
+					continue
+				}
+				converged = false
+				zeta := (beta - alpha) / (2 * gamma)
+				sgn := T(1)
+				if zeta < 0 {
+					sgn = -1
+				}
+				t := sgn / (T(math.Abs(float64(zeta))) + T(math.Sqrt(float64(1+zeta*zeta))))
+				c := 1 / T(math.Sqrt(float64(1+t*t)))
+				s := c * t
+				for k := 0; k < stack; k++ {
+					x, y := cols[p][k], cols[q][k]
+					cols[p][k], cols[q][k] = c*x-s*y, s*x+c*y
+				}
+			}
+		}
+	}
+	if !converged {
+		return &NoValueError{Reason: "the Jacobi sweeps did not converge"}
+	}
+	var found [4]T
+	for i := range found {
+		norm := func(lo, hi int) T {
+			var s T
+			for _, x := range cols[i][lo:hi] {
+				s += x * x
+			}
+			return T(math.Sqrt(float64(s)))
+		}
+		found[i] = T(math.Atan2(float64(norm(4, stack)), float64(norm(0, 4))))
+	}
+	for i := 1; i < 4; i++ {
+		for j := i; j > 0 && found[j-1] > found[j]; j-- {
+			found[j-1], found[j] = found[j], found[j-1]
+		}
+	}
+	copy(out, found[:])
+	return nil
+}
