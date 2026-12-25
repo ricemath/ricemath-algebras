@@ -129,3 +129,29 @@ await test("Given each function section, when the example runs, then its output 
     }
   }
 });
+
+await test("Given the worked examples, when the script runs, then the page holds its source and output", (): void => {
+  const wasm = process.env.RICEMATH_ALGEBRAS_WASM;
+  assert.ok(wasm, "RICEMATH_ALGEBRAS_WASM must name the wasm module");
+  const start = document.indexOf("<!-- worked examples of excel/examples/new_functions.ts -->");
+  assert.ok(start >= 0, "Missing worked examples marker");
+  const part = document.slice(start);
+  const source = readFileSync(new URL("excel/examples/new_functions.ts", root), "utf8");
+  const code = /```ts\n([\s\S]*?)```/.exec(part);
+  assert.equal(code?.[1], source);
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      fileURLToPath(new URL("excel/examples/new_functions.ts", root)),
+      wasm,
+    ],
+    { encoding: "utf8", timeout: 10000 },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  const text = /```text\n([\s\S]*?)```/.exec(part);
+  assert.equal(text?.[1], result.stdout);
+  for (const word of ["division with remainder", "zero divisors of dimension 32"])
+    assert.ok(part.toLowerCase().includes(word), word);
+});

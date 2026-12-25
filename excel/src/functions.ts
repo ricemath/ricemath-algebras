@@ -753,7 +753,7 @@ export function is_zero_divisor_float_in(sig: number[][], side: number, v: numbe
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
  * @param side Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).
  * @param v Whole coordinates, exactly dimension entries, read row by row.
- * @returns Column of the basis vectors one after the other, dimension entries each, in reciprocal input units.
+ * @returns Column: the count k of basis vectors (dimensionless), then the k vectors one after the other, dimension entries each, in reciprocal input units.
  */
 export function annihilator_in(sig: number[][], side: number, v: number[][]): number[][] {
   return call(() => column(engine().f64.annihilatorIn(sig.flat(), side, v.flat())));
@@ -763,7 +763,7 @@ export function annihilator_in(sig: number[][], side: number, v: number[][]): nu
  * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
  * @param side Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0).
  * @param v Finite coordinates, exactly dimension entries, read row by row.
- * @returns Column of the basis vectors one after the other, dimension entries each, dimensionless.
+ * @returns Column: the count k of basis vectors, then the k vectors one after the other, dimension entries each, dimensionless.
  */
 export function annihilator_float_in(sig: number[][], side: number, v: number[][]): number[][] {
   return call(() => column(engine().f64.annihilatorFloatIn(sig.flat(), side, v.flat())));
@@ -779,7 +779,7 @@ export function two_term_zero_divisor_count(levels: number): number[][] {
 /** List the planes of two-term zero divisors of an algebra.
  * @customfunction TWO_TERM_ZERO_DIVISOR_PLANES
  * @param levels Dimensionless integer number of doublings. 1 through 6.
- * @returns Column of planes, two indices each, counted from 0.
+ * @returns Column: the count k of planes, then two indices per plane, counted from 0, dimensionless.
  */
 export function two_term_zero_divisor_planes(levels: number): number[][] {
   return call(() => column(engine().f64.twoTermZeroDivisorPlanes(levels)));

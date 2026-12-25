@@ -2066,7 +2066,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `side` | number | see the limits | input | Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0). |
 | `v` | range of numbers | see the limits | input | Whole coordinates, exactly dimension entries, read row by row. |
 
-- **Result:** A column of cells (it spills down). Column of the basis vectors one after the other, dimension entries each, in reciprocal input units.
+- **Result:** A column of cells (it spills down). Column: the count k of basis vectors (dimensionless), then the k vectors one after the other, dimension entries each, in reciprocal input units.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
@@ -2091,7 +2091,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `side` | number | see the limits | input | Dimensionless side: 0 for left (v w = 0), 1 for right (w v = 0). |
 | `v` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
 
-- **Result:** A column of cells (it spills down). Column of the basis vectors one after the other, dimension entries each, dimensionless.
+- **Result:** A column of cells (it spills down). Column: the count k of basis vectors, then the k vectors one after the other, dimension entries each, dimensionless.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
@@ -2137,7 +2137,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 |---|---|---|---|---|
 | `levels` | number | see the limits | input | Dimensionless integer number of doublings. 1 through 6. |
 
-- **Result:** A column of cells (it spills down). Column of planes, two indices each, counted from 0.
+- **Result:** A column of cells (it spills down). Column: the count k of planes, then two indices per plane, counted from 0, dimensionless.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
@@ -2613,6 +2613,64 @@ This function has no inputs.
 ```
 
 - **Method:** Calls the library function `exp_derivation` through the wasm module; the Excel layer does no arithmetic.
+
+## Worked examples
+
+<!-- worked examples of excel/examples/new_functions.ts -->
+
+Two examples use the functions for integral octonions and zero divisors. Integral octonions are written in doubled coordinates: the pair `[4 2 0 0 0 0 0 0]` is the octonion 2 + e1.
+
+**Division with remainder of integral octonions.** `OCTONION_DIV_REM_RIGHT` divides `a` by `b` in order 1 and returns the quotient `q` and the remainder `r` with `a = q b + r`. The norm of `r` is at most half the norm of `b`.
+
+**The zero divisors of dimension 32.** The element `e1 + e10` of the algebra of five doublings is a zero divisor. `IS_ZERO_DIVISOR_IN` tests it, `ANNIHILATOR_IN` gives the vectors that it kills (the first cell is their count), and `TWO_TERM_ZERO_DIVISOR_COUNT` counts the two-term zero divisors of the algebra.
+
+```ts
+import { readFile } from "node:fs/promises";
+import { load } from "../../wasm/js/algebras.js";
+import { setEngine } from "../src/engine.ts";
+import {
+  annihilator_in,
+  is_zero_divisor_in,
+  octonion_div_rem_right,
+  octonion_norm,
+  two_term_zero_divisor_count,
+} from "../src/functions.ts";
+
+const modulePath = process.argv[2];
+if (!modulePath) throw new Error("Usage: node --experimental-strip-types new_functions.ts <module.wasm>");
+setEngine(await load(await readFile(modulePath)));
+
+// Division with remainder of integral octonions of order 1, in doubled coordinates: a = q b + r.
+const a = [[9, 5, 3, 7, 1, 1, 1, 1]];
+const b = [[4, 2, 0, 0, 0, 0, 0, 0]];
+const result = octonion_div_rem_right(1, a, b).map((row): number => row[0] ?? NaN);
+const q = result.slice(0, 8);
+const r = result.slice(8);
+console.log("q = [" + q.join(" ") + "]");
+console.log("r = [" + r.join(" ") + "]");
+console.log(
+  "norm b = " + String(octonion_norm(1, b)) + ", norm r = " + String(octonion_norm(1, [r])),
+);
+
+// The zero divisors of dimension 32: e1 + e10 in the algebra of five doublings.
+const sig = [[-1, -1, -1, -1, -1]];
+const v = [Array.from({ length: 32 }, (_, i): number => (i === 1 || i === 10 ? 1 : 0))];
+console.log("zero divisor: " + (is_zero_divisor_in(sig, 0, v) ? "TRUE" : "FALSE"));
+console.log("annihilator: " + String(annihilator_in(sig, 0, v)[0]?.[0]) + " vectors of 32 cells");
+const count = two_term_zero_divisor_count(5);
+console.log(
+  "two-term: " + String(count[0]?.[0]) + " elements in " + String(count[1]?.[0]) + " planes",
+);
+```
+
+```text
+q = [4 0 0 4 0 0 0 0]
+r = [1 1 -1 -1 1 1 1 1]
+norm b = 5, norm r = 2
+zero divisor: TRUE
+annihilator: 8 vectors of 32 cells
+two-term: 588 elements in 294 planes
+```
 
 ## Errors
 

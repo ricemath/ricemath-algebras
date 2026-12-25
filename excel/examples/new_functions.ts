@@ -15,7 +15,7 @@ setEngine(await load(await readFile(modulePath)));
 
 // Division with remainder of integral octonions of order 1, in doubled coordinates: a = q b + r.
 const a = [[9, 5, 3, 7, 1, 1, 1, 1]];
-const b = [[0, 2, 0, 0, 0, 0, 0, 0]];
+const b = [[4, 2, 0, 0, 0, 0, 0, 0]];
 const result = octonion_div_rem_right(1, a, b).map((row): number => row[0] ?? NaN);
 const q = result.slice(0, 8);
 const r = result.slice(8);
@@ -29,7 +29,7 @@ console.log(
 const sig = [[-1, -1, -1, -1, -1]];
 const v = [Array.from({ length: 32 }, (_, i): number => (i === 1 || i === 10 ? 1 : 0))];
 console.log("zero divisor: " + (is_zero_divisor_in(sig, 0, v) ? "TRUE" : "FALSE"));
-console.log("annihilator: " + String(annihilator_in(sig, 0, v).length / 32) + " vectors of 32 cells");
+console.log("annihilator: " + String(annihilator_in(sig, 0, v)[0]?.[0]) + " vectors of 32 cells");
 const count = two_term_zero_divisor_count(5);
 console.log(
   "two-term: " + String(count[0]?.[0]) + " elements in " + String(count[1]?.[0]) + " planes",
