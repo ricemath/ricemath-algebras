@@ -4,9 +4,9 @@ use ricemath_algebras::{Ratio, Signature, cd, fast};
 
 fn lcg(s: &mut u64) -> i64 {
     *s = s
-        .wrapping_mul(6364136223846793005)
-        .wrapping_add(1442695040888963407);
-    ((*s >> 33) % 41) as i64 - 20
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
+    i64::try_from((*s >> 33) % 41).unwrap() - 20
 }
 
 #[test]

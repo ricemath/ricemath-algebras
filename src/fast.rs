@@ -371,29 +371,8 @@ fn corrections<S: Scalar>(
     Ok(())
 }
 
-fn split_octonion_fast_core<S: Halve>(
-    a: &[S],
-    b: &[S],
-    out: &mut [S],
-    cx: &mut u64,
-) -> Result<(), Error> {
-    check_element(&Signature::SPLIT_OCTONION, "a", a)?;
-    check_element(&Signature::SPLIT_OCTONION, "b", b)?;
-    check_out(out, 8)?;
-    let x = to_paper(a)?;
-    let b = to_paper(b)?;
-    let g = |i: usize| at8(&b, i);
-    let c = sums_of_b(&b)?;
-    // Sums and differences of the halves of the first operand.
-    let mut p = [S::ZERO; 4];
-    let mut q = [S::ZERO; 4];
-    for i in 0..4 {
-        let (lo, hi) = (at8(&x, i)?, at8(&x, i + 4)?);
-        *p.get_mut(i)
-            .ok_or_else(|| crate::error::invalid("p", "index"))? = add(lo, hi)?;
-        *q.get_mut(i)
-            .ok_or_else(|| crate::error::invalid("q", "index"))? = sub(lo, hi)?;
-    }
+/// The part `B1 x` of the product: 8 products with `c_0 .. c_7`, 24 halvings.
+fn block_part<S: Halve>(cx: &mut u64, c: &[S; 8], p: &[S; 4], q: &[S; 4]) -> Result<[S; 8], Error> {
     let pi = |i: usize| p.get(i).copied().unwrap_or(S::ZERO);
     let qi = |i: usize| q.get(i).copied().unwrap_or(S::ZERO);
     // Four parts of the form [[a, b], [b, a]] applied to a pair: 8 products (c0 .. c7).
@@ -404,29 +383,29 @@ fn split_octonion_fast_core<S: Halve>(
     };
     let em = pair(
         cx,
-        at8(&c, 0)?,
-        at8(&c, 1)?,
+        at8(c, 0)?,
+        at8(c, 1)?,
         add(pi(0), pi(2))?,
         add(pi(1), pi(3))?,
     )?;
     let fn_ = pair(
         cx,
-        at8(&c, 2)?,
-        at8(&c, 3)?,
+        at8(c, 2)?,
+        at8(c, 3)?,
         sub(pi(0), pi(2))?,
         sub(pi(1), pi(3))?,
     )?;
     let km = pair(
         cx,
-        at8(&c, 4)?,
-        at8(&c, 5)?,
+        at8(c, 4)?,
+        at8(c, 5)?,
         add(qi(0), qi(2))?,
         add(qi(1), qi(3))?,
     )?;
     let ln = pair(
         cx,
-        at8(&c, 6)?,
-        at8(&c, 7)?,
+        at8(c, 6)?,
+        at8(c, 7)?,
         sub(qi(0), qi(2))?,
         sub(qi(1), qi(3))?,
     )?;
@@ -464,6 +443,32 @@ fn split_octonion_fast_core<S: Halve>(
         *y.get_mut(i + 4)
             .ok_or_else(|| crate::error::invalid("y", "index"))? = hi;
     }
+    Ok(y)
+}
+
+fn split_octonion_fast_core<S: Halve>(
+    a: &[S],
+    b: &[S],
+    out: &mut [S],
+    cx: &mut u64,
+) -> Result<(), Error> {
+    check_element(&Signature::SPLIT_OCTONION, "a", a)?;
+    check_element(&Signature::SPLIT_OCTONION, "b", b)?;
+    check_out(out, 8)?;
+    let x = to_paper(a)?;
+    let b = to_paper(b)?;
+    let c = sums_of_b(&b)?;
+    // Sums and differences of the halves of the first operand.
+    let mut p = [S::ZERO; 4];
+    let mut q = [S::ZERO; 4];
+    for i in 0..4 {
+        let (lo, hi) = (at8(&x, i)?, at8(&x, i + 4)?);
+        *p.get_mut(i)
+            .ok_or_else(|| crate::error::invalid("p", "index"))? = add(lo, hi)?;
+        *q.get_mut(i)
+            .ok_or_else(|| crate::error::invalid("q", "index"))? = sub(lo, hi)?;
+    }
+    let mut y = block_part(cx, &c, &p, &q)?;
     corrections(cx, &b, &x, &p, &q, &mut y)?;
     let y = to_paper(&y)?;
     for (slot, v) in out.iter_mut().zip(y) {
