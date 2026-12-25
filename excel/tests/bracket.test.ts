@@ -37,8 +37,9 @@ await test("Given point intervals, when called, then every exact value lies insi
   for (let i = 0; i < 4; i++) {
     const v = ev[2 * i];
     const w = ev[2 * i + 1];
-    assert.ok(v !== undefined && w !== undefined);
-    assert.ok((all[2 * i]?.[0] ?? NaN) <= v[0]! && w[0]! <= (all[2 * i + 1]?.[0] ?? NaN));
+    const lo = v?.[0] ?? NaN;
+    const hi = w?.[0] ?? NaN;
+    assert.ok((all[2 * i]?.[0] ?? NaN) <= lo && hi <= (all[2 * i + 1]?.[0] ?? NaN));
   }
   assert.deepEqual(f.conj_interval(sig, col(pt(a)))[2], [-2]);
 });
