@@ -316,8 +316,8 @@ fn split_octonion_fast_core<S: Halve>(
     out: &mut [S],
     cx: &mut u64,
 ) -> Result<(), Error> {
-    check_element(a, 8, "a")?;
-    check_element(b, 8, "b")?;
+    check_element(&Signature::SPLIT_OCTONION, "a", a)?;
+    check_element(&Signature::SPLIT_OCTONION, "b", b)?;
     check_out(out, 8)?;
     let x = to_paper(a)?;
     let b = to_paper(b)?;
