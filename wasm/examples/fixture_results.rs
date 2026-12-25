@@ -326,16 +326,31 @@ fn octonion_rows() -> Result<(Vec<String>, usize), String> {
             args.split(',').map(number).collect::<Result<_, _>>()?
         };
         let mut out = Vec::new();
-        let (status, field) = match call_octonion(u32::try_from(function).map_err(|e| e.to_string())?, &slots, &mut out) {
+        let (status, field) = match call_octonion(
+            u32::try_from(function).map_err(|e| e.to_string())?,
+            &slots,
+            &mut out,
+        ) {
             Ok(()) => (0, "-".to_string()),
             Err(Fault::BadCall(_)) => (100, "-".to_string()),
             Err(Fault::Core(fault)) => {
                 let d = fault.detail();
                 let field = detail_text(&d.field);
-                (d.code, if field.is_empty() { "-".to_string() } else { field })
+                (
+                    d.code,
+                    if field.is_empty() {
+                        "-".to_string()
+                    } else {
+                        field
+                    },
+                )
             }
         };
-        lines.push(format!("O\t{function}\t{name}\t{case}\t{}\t{}\t{status}\t{field}", hex(&slots), hex(&out)));
+        lines.push(format!(
+            "O\t{function}\t{name}\t{case}\t{}\t{}\t{status}\t{field}",
+            hex(&slots),
+            hex(&out)
+        ));
     }
     let count = lines.len();
     Ok((lines, count))
