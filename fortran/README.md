@@ -1211,7 +1211,7 @@ numbers, row by row. Angles are in radians; every other value has no unit. A wro
 |---|---|---|
 | `rm_is_hurwitz(x, flag)` | x(4) int64, doubled coordinates | flag: true when x is a Hurwitz quaternion |
 | `rm_hurwitz_mul(a, b, out)` | a(4), b(4) int64 | out(4): the product |
-| `rm_hurwitz_norm(a, out)` | a(4) | out: the norm (int64, doubled units squared / 4 as the C library defines) |
+| `rm_hurwitz_norm(a, out)` | a(4) | out: the norm, the sum of the squares of the true coordinates (a whole number) |
 | `rm_hurwitz_count(n, out)` | n int64 | out: how many Hurwitz quaternions have norm n or less |
 | `rm_hurwitz_for_each(n, list)` | n int64 | list(4, count) allocatable: all of them |
 | `rm_hurwitz_unit(index, out)` | index, 0 or more | out(4): the unit with that index |
@@ -1225,7 +1225,7 @@ numbers, row by row. Angles are in radians; every other value has no unit. A wro
 |---|---|---|
 | `rm_is_integral_octonion(order, x, flag)` | order = order of the integral octonions; x(8) int64, doubled coordinates | flag: true when x is a integral octonion |
 | `rm_integral_octonion_mul(order, a, b, out)` | order = order of the integral octonions; a(8), b(8) int64 | out(8): the product |
-| `rm_octonion_norm(order, a, out)` | order = order of the integral octonions; a(8) | out: the norm (int64, doubled units squared / 4 as the C library defines) |
+| `rm_octonion_norm(order, a, out)` | order = order of the integral octonions; a(8) | out: the norm, the sum of the squares of the true coordinates (a whole number) |
 | `rm_octonion_count(order, n, out)` | order = order of the integral octonions; n int64 | out: how many integral octonions have norm n or less |
 | `rm_octonion_for_each(order, n, list)` | order = order of the integral octonions; n int64 | list(4, count) allocatable: all of them |
 | `rm_octonion_unit(order, index, out)` | order = order of the integral octonions; index, 0 or more | out(8): the unit with that index |
