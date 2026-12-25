@@ -1,12 +1,11 @@
 //! Zero divisors of the standard sedenions and of every dimension up to 64: an exact test, the
 //! annihilator and the planes.
 //!
-//! Status: implemented. Row `ALGEBRAS-HYPER-SEDENION-ZERO-DIVISORS` (sedenions): those functions
-//! live in [`crate::matrix`] and this module re-exports them. Row
-//! `ALGEBRAS-OCT-ZERO-DIVISORS-IN-DIMENSION-32-AND-64`: this module also holds the functions for
-//! every dimension up to 64 (`is_zero_divisor_in`, `annihilator_in`, `two_term_zero_divisor_count`
-//! and others, see below). Tests are in `tests/sedenion_zero_divisors.rs` and
-//! `tests/zero_divisors_any_dim.rs`, the specification in `spec/sedenion_zero_divisors.yaml`.
+//! The sedenion functions are in [`crate::matrix`], and this module re-exports them.
+//! This module also holds the functions for every dimension up to 64 (`is_zero_divisor_in`,
+//! `annihilator_in`, `two_term_zero_divisor_count` and others, see below). The tests are in
+//! `tests/sedenion_zero_divisors.rs` and `tests/zero_divisors_any_dim.rs`, and the specification
+//! is in `spec/sedenion_zero_divisors.yaml`.
 //!
 //! For `v = (v1, v2)` with octonion halves, let `N = |v|^2` (the sum of the 16 squares) and let
 //! `a`, `b` be the imaginary parts (7 numbers each) of `v1` and `v2`. Then
@@ -27,7 +26,7 @@ pub use crate::matrix::{
 // ---------------------------------------------------------------------------------------------
 // Any signature: exact test, annihilator basis, two-term counts and planes.
 //
-// Row `ALGEBRAS-OCT-ZERO-DIVISORS-IN-DIMENSION-32-AND-64`. Citation: derived here and tested
+// Citation: derived here and tested
 // exactly; read: none; locator: missing. The test is the matrix of left (or right) multiplication
 // by `v`: `v` is a zero divisor of that side when the matrix is singular. The elimination is
 // fraction-free Gauss-Jordan (Bareiss): each new entry is `(p a - b c) / previous pivot`, and the
@@ -573,7 +572,7 @@ pub fn two_term_zero_divisor_planes(levels: usize, out: &mut [[u8; 2]]) -> Resul
 // ---------------------------------------------------------------------------------------------
 // Principal angles between the annihilators of two sedenion zero divisors.
 //
-// Row `ALGEBRAS-OCT-ANGLES-BETWEEN-SEDENION-ANNIHILATORS`. Citation: derived here and tested;
+// Citation: derived here and tested;
 // read: none; locator: missing. Let `A` and `B` be the orthonormal bases (4 vectors in R^16) of
 // the annihilators. The cosines of the principal angles are the singular values of the 4 x 4
 // matrix `M = A B^T`. The sines are the singular values of the residual `R = B - M^T A`

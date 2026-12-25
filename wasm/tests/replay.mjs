@@ -1,15 +1,17 @@
 // Replays the fixture rows of the native build (wasm/examples/fixture_results.rs) under Node
 // and compares status, bits and detail field. Node standard library only.
-// Usage: node wasm/tests/replay.mjs <module.wasm> <fixture_results.tsv>
+// Usage: node wasm/tests/replay.mjs <module.wasm> <fixture_results.tsv> [<oct_results.tsv> [<part_three.tsv>]]
+// The third file holds the `O` lines of the integral, zero-divisor and octonion-symmetry group
+// (fixture_results --octonion); every call of that group is replayed with equal bits.
 import { readFileSync } from 'node:fs';
 import { AlgebrasError, load } from '../js/algebras.js';
 
-const [wasmPath, tsvPath, extraPath] = process.argv.slice(2);
+const [wasmPath, tsvPath, octPath, extraPath] = process.argv.slice(2);
 // The fresh oracle points cover the first 55 functions; numbers 55 and up replay the rows of the
 // native producer with --part-three (extraPath), which are checked bit for bit.
 const FRESH_FUNCTIONS = 55;
 if (!wasmPath || !tsvPath) {
-  console.error('usage: replay.mjs <module.wasm> <fixture_results.tsv> [part_three.tsv]');
+  console.error('usage: replay.mjs <module.wasm> <fixture_results.tsv> [<oct_results.tsv> [<part_three.tsv>]]');
   process.exit(1);
 }
 
@@ -247,9 +249,69 @@ if (m.f64.isCommutative([0]) !== (m.f64.call('rm_algebras_is_commutative', [1, 0
   fail('member isCommutative differs from call');
 }
 
+// The group of integral octonions, zero divisors and octonion symmetries: native bits and oracle.
+let octRows = 0;
+if (octPath !== undefined) {
+  const oracle = new Map();
+  const fixture = new URL('../../tests/fixtures/oct_wasm.tsv', import.meta.url);
+  for (const line of readFileSync(fixture, 'utf8').split('\n')) {
+    if (line === '' || line.startsWith('#') || line.startsWith('function\t')) continue;
+    const [name, id, , want] = line.split('\t');
+    oracle.set(`${name} ${id}`, want);
+  }
+  const covered = new Set();
+  let octEnd = -1;
+  for (const line of readFileSync(octPath, 'utf8').split('\n')) {
+    if (line === '') continue;
+    if (line.startsWith('END ')) {
+      octEnd = Number(line.slice(4));
+      continue;
+    }
+    const [tag, number, name, id, args, want, status, field] = line.split('\t');
+    if (tag !== 'O' || field === undefined) {
+      fail(`bad octonion line: ${line.slice(0, 80)}`);
+      continue;
+    }
+    octRows += 1;
+    const full = `rm_algebras_${name}`;
+    const at = `octonion ${name} ${id}`;
+    if (m.octonionNames[Number(number)] !== full) {
+      fail(`${at}: function number ${number} is ${m.octonionNames[Number(number)]}`);
+      continue;
+    }
+    covered.add(full);
+    let gotStatus = 0;
+    let gotField = '-';
+    let got = [];
+    try {
+      got = m.octonion.call(full, fromHex(args));
+    } catch (e) {
+      if (!(e instanceof AlgebrasError)) throw e;
+      gotStatus = e.status;
+      gotField = e.input === '' ? '-' : e.input;
+    }
+    if (String(gotStatus) !== status) fail(`${at}: status ${gotStatus}, native ${status}`);
+    else if (gotField !== field) fail(`${at}: detail field ${gotField}, native ${field}`);
+    else if (hexList(got) !== want) fail(`${at}: bits ${hexList(got)}, native ${want}`);
+    const exact = oracle.get(`${name} ${id}`);
+    if (exact === undefined) fail(`${at}: no fixture row`);
+    else if (exact !== '-') {
+      const approx = exact.startsWith('~');
+      const list = exact.slice(approx ? 1 : 0).split(',').map(Number);
+      const ok = got.length === list.length && list.every((w, i) =>
+        (approx ? Math.abs(got[i] - w) <= 64 * Number.EPSILON * Math.max(1, Math.abs(w)) : got[i] === w));
+      if (!ok) fail(`${at}: result ${got} vs oracle ${exact}`);
+    }
+  }
+  if (octEnd !== octRows) fail(`octonion count ${octRows} differs from END ${octEnd}`);
+  for (const n of m.octonionNames) {
+    if (!covered.has(n)) fail(`octonion function ${n} has no replay line`);
+  }
+}
+
 if (failures.length > 0) {
   for (const text of failures.slice(0, 20)) console.error(text);
   console.error(`wasm replay: ${failures.length} differences`);
   process.exit(1);
 }
-console.log(`wasm replay: ${rows} fixture rows with equal bits`);
+console.log(`wasm replay: ${rows} fixture rows and ${octRows} octonion rows with equal bits`);

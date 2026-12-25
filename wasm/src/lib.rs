@@ -5,6 +5,8 @@ use ricemath_algebras::{
     Signature, cd, division, dual, exp_log, matrix, properties, rotation, split_complex, split_quaternion,
 };
 use ricemath_algebras_capi as capi;
+mod octonion;
+pub use octonion::NAMES as OCTONION_NAMES;
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
@@ -66,6 +68,21 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > MAX_VALUES { return Err(Fault::BadCall("argument list too long")); }
     let value = dispatch(function, &mut Cursor(args))?;
     *out = value;
+    Ok(())
+}
+/// Dispatches one numbered call of the integral, zero-divisor and symmetry group (`octonion::NAMES`).
+///
+/// # Errors
+/// As [`call`].
+pub fn call_octonion(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("argument list too long"));
+    }
+    if usize::try_from(function).map_or(true, |n| n >= octonion::NAMES.len()) {
+        return Err(Fault::BadCall("unknown function"));
+    }
+    *out = octonion::dispatch(function, &mut Cursor(args))?;
     Ok(())
 }
 #[rustfmt::skip]
@@ -444,7 +461,15 @@ impl Default for State {
 #[rustfmt::skip]
 impl State {
     fn run(&mut self, function: u32) -> i32 {
-        self.detail = match call(function, &self.args, &mut self.out) {
+        let result = call(function, &self.args, &mut self.out);
+        self.settle(result)
+    }
+    fn run_octonion(&mut self, function: u32) -> i32 {
+        let result = call_octonion(function, &self.args, &mut self.out);
+        self.settle(result)
+    }
+    fn settle(&mut self, result: Result<(), Fault>) -> i32 {
+        self.detail = match result {
             Ok(()) => zero_detail(),
             Err(Fault::Core(fault)) => fault.detail(),
             Err(Fault::BadCall(reason)) => {
@@ -476,6 +501,19 @@ pub extern "C" fn rm_algebras_wasm_args(count: u32) -> u32 {
 pub extern "C" fn rm_algebras_wasm_call(function: u32) -> i32 {
     STATE.with(|s| s.borrow_mut().run(function))
 }
+/// Runs the prepared call of the integral, zero-divisor and symmetry group; returns zero, a C error code, or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_octonion_call(function: u32) -> i32 {
+    STATE.with(|s| s.borrow_mut().run_octonion(function))
+}
+/// Address of the NUL-terminated C export name of a call of that group, or zero for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_octonion_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|n| octonion::NAMES.get(n))
+        .map_or(0, |s| address(s.as_ptr()))
+}
 macro_rules! access {
     ($name:ident,$doc:literal,$body:expr) => {
         #[doc = $doc]
@@ -501,6 +539,8 @@ pub extern "C" fn rm_algebras_wasm_function_name(function: u32) -> u32 { usize::
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub extern "C" fn rm_algebras_wasm_status_name(status: i32) -> u32 { if status == RM_ALGEBRAS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_algebras_error_kind_name(status)) } }
+#[rustfmt::skip]
+access!(rm_algebras_wasm_octonion_count,"Number of calls of the integral, zero-divisor and symmetry group.",|_: &State| 47);
 #[rustfmt::skip]
 access!(rm_algebras_wasm_version,"Address of the NUL-terminated package version.",|_: &State| address(capi::rm_algebras_version()));
 #[cfg(test)]
@@ -671,6 +711,29 @@ mod tests {
             let want = capi::fault_of(&error,&params).detail();
             assert_eq!(state.run(id),want.code); assert_eq!(state.detail.field,want.field); assert_eq!(state.detail.reason,want.reason); assert_eq!(state.out.len(),0);
         }
+    }
+    #[test]
+    fn given_octonion_calls_when_dispatched_then_core_bits() {
+        use ricemath_algebras::{integral as ig, octonion_symmetry as sym, zero_divisors as zd};
+        let (a, b) = ([6_i64, 2, 0, 0, 0, 0, 0, 0], [4_i64, 2, 0, 0, 0, 0, 0, 0]);
+        let (q, r) = ig::octonion_div_rem_right(1, &a, &b).unwrap();
+        let wire: Vec<f64> = [1_i64].iter().chain(&a).chain(&b).map(|&x| f64::from(i32::try_from(x).unwrap())).collect();
+        let mut out = vec![];
+        call_octonion(18, &wire, &mut out).unwrap();
+        let want: Vec<f64> = q.iter().chain(&r).map(|&x| f64::from(i32::try_from(x).unwrap())).collect();
+        assert_eq!(out, want);
+        let mut v = [0_i64; 32]; v[1] = 1; v[10] = 1;
+        let mut work = [0_i64; 1024];
+        assert!(zd::is_zero_divisor_in(&Signature::standard(5).unwrap(), zd::Side::Left, &v, &mut work).unwrap());
+        let mut wire = vec![5.0, -1.0, -1.0, -1.0, -1.0, -1.0, 0.0];
+        wire.extend(v.iter().map(|&x| f64::from(i32::try_from(x).unwrap())));
+        call_octonion(21, &wire, &mut out).unwrap();
+        assert_eq!(out, vec![1.0]);
+        let basis = sym::derivation_basis::<f64>().unwrap();
+        call_octonion(32, &[], &mut out).unwrap();
+        assert_eq!(out.len(), 896); assert_eq!(out.first(), basis.first().and_then(|m| m.first()).and_then(|r| r.first()));
+        for id in 0..47 { assert!(call_octonion(id, &[1.0e300], &mut out).is_err()); assert_eq!(out.len(),0); }
+        assert!(matches!(call_octonion(47, &[], &mut out), Err(Fault::BadCall(_))));
     }
     #[test]
     fn given_c_exports_when_named_then_same_order_and_count() {

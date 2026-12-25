@@ -141,11 +141,75 @@ export interface Precision extends Functions {
   call(name: string, args: Numbers): number[];
 }
 
+export type DivRem = Readonly<{ quotient: Element; remainder: Element }>;
+export type TwoTermCounts = Readonly<{ elements: number; planes: number }>;
+export type DerivationExp = Readonly<{ matrix: Element; defect: number }>;
+
+/**
+ * Integral quaternions and octonions (integers in doubled coordinates, exact up to 2^53), zero
+ * divisors to dimension 64 and octonion symmetries. A matrix of 8 by 8 is 64 numbers, row by row.
+ */
+export interface OctonionFunctions {
+  isHurwitz(x: Numbers): boolean;
+  isIntegralOctonion(order: number, x: Numbers): boolean;
+  hurwitzMul(a: Numbers, b: Numbers): Element;
+  hurwitzNorm(a: Numbers): number;
+  integralOctonionMul(order: number, a: Numbers, b: Numbers): Element;
+  octonionNorm(order: number, a: Numbers): number;
+  hurwitzCount(n: number): number;
+  octonionCount(n: number): number;
+  hurwitzForEach(n: number): ReadonlyArray<Element>;
+  octonionForEach(order: number, n: number): ReadonlyArray<Element>;
+  hurwitzUnit(index: number): Element;
+  octonionUnit(order: number, index: number): Element;
+  hurwitzNearest(p: Numbers): Element;
+  hurwitzNearestExact(num: Numbers, den: Numbers): Element;
+  octonionNearest(order: number, p: Numbers): Element;
+  octonionNearestExact(order: number, num: Numbers, den: Numbers): Element;
+  hurwitzDivRemRight(a: Numbers, b: Numbers): DivRem;
+  hurwitzDivRemLeft(a: Numbers, b: Numbers): DivRem;
+  octonionDivRemRight(order: number, a: Numbers, b: Numbers): DivRem;
+  octonionDivRemLeft(order: number, a: Numbers, b: Numbers): DivRem;
+  zeroDivisorWorkLen(levels: number): number;
+  isZeroDivisorIn(sig: Numbers, side: number, v: Numbers): boolean;
+  isZeroDivisorFloatIn(sig: Numbers, side: number, v: Numbers): number;
+  annihilatorIn(sig: Numbers, side: number, v: Numbers): ReadonlyArray<Element>;
+  annihilatorFloatIn(sig: Numbers, side: number, v: Numbers): ReadonlyArray<Element>;
+  twoTermZeroDivisorCount(levels: number): TwoTermCounts;
+  twoTermZeroDivisorPlanes(levels: number): ReadonlyArray<Element>;
+  annihilatorAngles(v: Numbers, u: Numbers): Element;
+  zeroDivisorFromOctonions(a: Numbers, b: Numbers): Element;
+  derivationMatrix(a: Numbers, b: Numbers): Element;
+  isDerivation(m: Numbers): boolean;
+  isAutomorphism(m: Numbers): boolean;
+  derivationBasis(): Element;
+  automorphismFromTriple(u: Numbers): Element;
+  trialityMatrices(u: Numbers): Element;
+  trialityIdentityHolds(u: Numbers, x: Numbers, y: Numbers): boolean;
+  derivationMatrixI64(a: Numbers, b: Numbers): Element;
+  isDerivationI64(m: Numbers): boolean;
+  isAutomorphismI64(m: Numbers): boolean;
+  derivationBasisI64(): Element;
+  automorphismFromTripleI64(u: Numbers): Element;
+  trialityMatricesI64(u: Numbers): Element;
+  trialityIdentityHoldsI64(u: Numbers, x: Numbers, y: Numbers): boolean;
+  derivationDefect(m: Numbers): number;
+  automorphismDefect(m: Numbers): number;
+  automorphismFromTripleFloat(u: Numbers, tol: number): Element;
+  expDerivation(d: Numbers): DerivationExp;
+}
+
+export interface OctonionCalls extends OctonionFunctions {
+  call(name: string, args: Numbers): number[];
+}
+
 export interface Algebras {
   readonly version: string;
   readonly exports: WebAssembly.Exports;
   readonly functionNames: string[];
   readonly f64: Precision;
+  readonly octonion: OctonionCalls;
+  readonly octonionNames: string[];
 }
 
 /** With no argument, loads algebras.wasm packaged next to algebras.js. */
