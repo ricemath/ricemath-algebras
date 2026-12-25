@@ -219,7 +219,7 @@ package body Rotation_Tests is
                      Fwd : constant Product_Result :=
                        Table_Product (Table, I, J);
                      Rev : constant Product_Result :=
-                       Table_Product (Table, J, I);
+                       Table_Product (Table => Table, I => J, J => I);
                   begin
                      Assert
                        (Fwd.Err.Kind = No_Error
