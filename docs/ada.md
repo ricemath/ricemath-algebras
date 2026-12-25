@@ -189,6 +189,12 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 **In plain words:** Gives the smallest angle between two rotations. Same as Rust `angle_between`. **Call:** `RT.Angle_Between (A, B : Quat) return Angle_Result`. **Units:** Result in rad, 0 to pi. **Limits:** Quat has four finite coefficients [w, x, y, z]; the function scales it to length 1; it must not be all zero. **Errors:** Invalid_Input a or b for a zero or nonfinite quaternion; No_Value on arithmetic overflow. **Example:** `R := RT.Angle_Between ([1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]);`
 ### Slerp
 **In plain words:** Gives a rotation on the short arc between two rotations. Same as Rust `slerp`. **Call:** `RT.Slerp (A, B : Quat; T : Real) return Quat_Result`. **Units:** 1. **Limits:** Quat has four finite coefficients [w, x, y, z]; the function scales it to length 1; it must not be all zero. T is in 0 .. 1. **Errors:** Invalid_Input a, b or t (t also outside 0 .. 1); No_Value on arithmetic overflow. **Example:** `R := RT.Slerp ([1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], 0.5);`
+### Compose_U
+**In plain words:** Composes two rotations and adds the covariance of both. Same as Rust `compose_u`. **Call:** `RT.Compose_U (A : Quat; CA : Mat3; B : Quat; CB : Mat3) return Quat_Cov_Result`. **Units:** quaternion 1; covariance rad^2. **Limits:** Each quaternion has four finite coefficients, not all zero. Each covariance has nine finite numbers, row by row, symmetric and positive semidefinite within 128 `Real'Model_Epsilon` after scaling by the largest entry. **Errors:** Invalid_Input a, ca, b or cb; No_Value on arithmetic overflow. **Example:** `R := RT.Compose_U ([1.0, 0.0, 0.0, 0.0], [others => 0.0], [1.0, 0.0, 0.0, 0.0], [others => 0.0]);`
+### Inverse_Rotation_U
+**In plain words:** Inverts a rotation and moves its covariance. Same as Rust `inverse_rotation_u`. **Call:** `RT.Inverse_Rotation_U (Q : Quat; CQ : Mat3) return Quat_Cov_Result`. **Units:** quaternion 1; covariance rad^2. **Limits:** As for `Compose_U`. **Errors:** Invalid_Input q or covariance_q; No_Value on arithmetic overflow. **Example:** `R := RT.Inverse_Rotation_U ([1.0, 0.0, 0.0, 0.0], [others => 0.0]);`
+### Table_Product
+**In plain words:** Gives the product of two octonion basis units in the table Doubling or Cycling. Same as Rust `OctonionTable::product` and C `octonion_table_product`. **Call:** `Octonion_Table.Table_Product (Table : Table_Kind; I, J : Natural) return Product_Result`. **Units:** 1. **Limits:** I and J are 0 .. 7. **Errors:** Invalid_Input i or j above 7. **Example:** `R := Octonion_Table.Table_Product (Cycling, 1, 2);`
 ### Dim
 **In plain words:** Returns the number of coefficients. **Call:** `Signatures.Dim (S : Signature) return Positive`. **Units:** 1. **Limits:** Levels 0 .. 6. **Errors:** None. **Example:** `N := Signatures.Dim (Quaternion);`
 ### Invalid
@@ -235,10 +241,10 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 These C functions have no Ada function in this release. Each is open work of the modules named here, and a later change adds it.
 
 - `interval`: `interval_mul`, `interval_norm`.
-- `rotation`: the uncertainty forms `compose_u` and `inverse_rotation_u` (the plain functions `compose` and `inverse_rotation` do not exist in Rust).
-- `octonion_table`: `octonion_table_product`.
-- `integral`: `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact`, `octonion_nearest_exact`.
-- `fast` and others: `big_ratio_quotient`, `for_each`, `cd_mul` (use `Cd.Mul`), `quaternion_mul`, `split_octonion_mul`.
+- `integral`: `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact`, `octonion_nearest_exact`, `hurwitz_for_each`, `octonion_for_each` (`for_each`).
+- `big/ratio`: `big_ratio_quotient`.
+
+These C names are in Ada under another name or by a generic call, so they are not missing: `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul` with the signature of the algebra; `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `Split_Quaternion.To_Matrix` and `From_Matrix`; `cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`. `compose_u`, `inverse_rotation_u` and `octonion_table_product` are `Compose_U`, `Inverse_Rotation_U` and `Table_Product` above (the plain `compose` and `inverse_rotation` do not exist in Rust).
 
 `cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`; `split_quaternion_from_matrix` and `split_quaternion_to_matrix` are `SQ.From_Matrix` and `SQ.To_Matrix`.
 

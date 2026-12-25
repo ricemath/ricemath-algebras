@@ -99,9 +99,9 @@ test('Given the C header, when the Ada units are read, then each listed C name h
   const units = readdirSync(join(root, 'ada/src')).filter((name) => name.endsWith('.ads'))
     .map((name) => readFileSync(join(root, `ada/src/${name}`), 'utf8')).join('\n');
   const page = readFileSync(join(root, 'docs/ada.md'), 'utf8');
-  const covered = { angle_between: 'Angle_Between', from_axis_angle: 'From_Axis_Angle', rotate: 'Rotate', rotation_to_matrix: 'Rotation_To_Matrix', slerp: 'Slerp', cd_conj: 'Conj', cd_norm: 'Norm' };
+  const covered = { angle_between: 'Angle_Between', from_axis_angle: 'From_Axis_Angle', rotate: 'Rotate', rotation_to_matrix: 'Rotation_To_Matrix', slerp: 'Slerp', cd_conj: 'Conj', cd_norm: 'Norm', compose_u: 'Compose_U', inverse_rotation_u: 'Inverse_Rotation_U', octonion_table_product: 'Table_Product', cd_mul: 'Mul', quaternion_mul: 'Mul', split_octonion_mul: 'Mul', split_quaternion_to_matrix: 'To_Matrix', split_quaternion_from_matrix: 'From_Matrix' };
   // A C name without an Ada function needs a reason: the C form has no plain Rust function or its module is open on the page.
-  const reasons = { compose_u: 'rotation', inverse_rotation_u: 'rotation', interval_mul: 'interval', interval_norm: 'interval', octonion_table_product: 'octonion_table' };
+  const reasons = { interval_mul: 'interval', interval_norm: 'interval', hurwitz_div_rem_left: 'integral', hurwitz_div_rem_right: 'integral', octonion_div_rem_left: 'integral', octonion_div_rem_right: 'integral', hurwitz_nearest_exact: 'integral', octonion_nearest_exact: 'integral', hurwitz_for_each: 'integral', octonion_for_each: 'integral', big_ratio_quotient: 'big/ratio' };
   const missing = [];
   for (const [c, ada] of Object.entries(covered)) {
     assert.ok(header.includes(`rm_algebras_${c}(`), `the C header has no ${c}`);

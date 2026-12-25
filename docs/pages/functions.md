@@ -810,7 +810,11 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 ## Rotations in Go and Ada
 
-The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between` and `slerp` work with a quaternion `[w, x, y, z]`. The function scales a quaternion to length 1 first. A zero or nonfinite quaternion is an invalid input. Go has them as `RotationToMatrix`, `Rotate`, `FromAxisAngle`, `AngleBetween` and `Slerp`. Ada has them in the unit `Rotation` as `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`. The names `cd_conj` and `cd_norm` are `Conj` and `Norm` in Go and `Cd.Conj` and `Cd.Norm` in Ada. The interval, integral division, table product and uncertainty forms are not yet in Go or Ada; the user page of each language names them.
+The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between` and `slerp` work with a quaternion `[w, x, y, z]`. The function scales a quaternion to length 1 first. A zero or nonfinite quaternion is an invalid input. Go has them as `RotationToMatrix`, `Rotate`, `FromAxisAngle`, `AngleBetween` and `Slerp`. Ada has them in the unit `Rotation` as `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`. The names `cd_conj` and `cd_norm` are `Conj` and `Norm` in Go and `Cd.Conj` and `Cd.Norm` in Ada.
+
+The uncertainty forms `compose_u` and `inverse_rotation_u` are `ComposeU` and `InverseRotationU` in Go and `Compose_U` and `Inverse_Rotation_U` in Ada. The plain `compose` and `inverse_rotation` do not exist in Rust. The table product `octonion_table_product` is `OctonionTableProduct` in Go and `Octonion_Table.Table_Product` in Ada.
+
+Go also has `interval_mul` and `interval_norm` (`IntervalMul`, `IntervalNorm`) and the integral functions `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact` and `octonion_nearest_exact` (`HurwitzDivRemLeft` and so on). Ada does not have these yet; `docs/ada.md` names each with its module. In Ada, `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul`, and `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `To_Matrix` and `From_Matrix` of `Split_Quaternion`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
