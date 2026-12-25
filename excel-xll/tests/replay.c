@@ -87,23 +87,31 @@ typedef XLOPER12 * (WINAPI *OctQBQ)(XLOPER12 *, double, XLOPER12 *);
 typedef XLOPER12 * (WINAPI *Oct0)(void);
 typedef XLOPER12 * (WINAPI *OctQQQ)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
 /* The wire slots of a function of numbers 55 and up are the arguments in order; a signature has its length first. */
+static const XLOPER12 *invoke_oct_arrays(const char *shape, void (*raw)(void), double *slots, size_t count, XLOPER12 storage[3][256]) {
+    if (strcmp(shape, "o_q") == 0) { XLOPER12 x = range(slots, count, storage[0]); return ((Dual)raw)(&x); }
+    if (strcmp(shape, "o_qq") == 0) { const size_t h = count / 2; XLOPER12 x = range(slots, h, storage[0]); XLOPER12 y = range(slots + h, count - h, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))raw)(&x, &y); }
+    const size_t h = count / 3; XLOPER12 x = range(slots, h, storage[0]); XLOPER12 y = range(slots + h, h, storage[1]); XLOPER12 z = range(slots + 2 * h, count - 2 * h, storage[2]);
+    return ((OctQQQ)raw)(&x, &y, &z);
+}
+static const XLOPER12 *invoke_oct_mixed(const char *shape, void (*raw)(void), double *slots, size_t count, XLOPER12 storage[3][256]) {
+    if (strcmp(shape, "o_bq") == 0) { XLOPER12 x = range(slots + 1, count - 1, storage[0]); return ((OctBQ)raw)(slots[0], &x); }
+    if (strcmp(shape, "o_qb") == 0) { XLOPER12 x = range(slots, count - 1, storage[0]); return ((OctQB)raw)(&x, slots[count - 1]); }
+    if (strcmp(shape, "o_bqq") == 0) { const size_t h = (count - 1) / 2; XLOPER12 x = range(slots + 1, h, storage[0]); XLOPER12 y = range(slots + 1 + h, count - 1 - h, storage[1]); return ((OctBQQ)raw)(slots[0], &x, &y); }
+    const size_t n = (size_t)slots[0]; XLOPER12 x = range(slots + 1, n, storage[0]); XLOPER12 y = range(slots + n + 2, count - n - 2, storage[1]);
+    return ((OctQBQ)raw)(&x, slots[n + 1], &y);
+}
+static int signature_ok(const char *shape, const double *slots, size_t count) {
+    if (strcmp(shape, "o_qbq") != 0) { return 1; }
+    return slots[0] >= 0 && slots[0] <= 6 && floor(slots[0]) == slots[0] && (size_t)slots[0] + 2 <= count;
+}
 static const XLOPER12 *invoke_oct(FARPROC address, size_t function, double *slots, size_t count) {
     XLOPER12 storage[3][256]; const char *shape = oct_shapes[function - FIRST_OCT]; void (*raw)(void) = (void (*)(void))address;
     if (strcmp(shape, "o_none") == 0) { return count == 0 ? ((Oct0)raw)() : NULL; }
     if (strcmp(shape, "o_b") == 0) { return count == 1 ? ((OctB)raw)(slots[0]) : NULL; }
     if (strcmp(shape, "o_bb") == 0) { return count == 2 ? ((OctBB)raw)(slots[0], slots[1]) : NULL; }
-    if (strcmp(shape, "o_q") == 0) { XLOPER12 x = range(slots, count, storage[0]); return ((Dual)raw)(&x); }
-    if (strcmp(shape, "o_bq") == 0) { if (count == 0) { return NULL; } XLOPER12 x = range(slots + 1, count - 1, storage[0]); return ((OctBQ)raw)(slots[0], &x); }
-    if (strcmp(shape, "o_qb") == 0) { if (count == 0) { return NULL; } XLOPER12 x = range(slots, count - 1, storage[0]); return ((OctQB)raw)(&x, slots[count - 1]); }
-    if (strcmp(shape, "o_qq") == 0) { const size_t h = count / 2; XLOPER12 x = range(slots, h, storage[0]); XLOPER12 y = range(slots + h, count - h, storage[1]); return ((XLOPER12 *(WINAPI *)(XLOPER12 *, XLOPER12 *))raw)(&x, &y); }
-    if (strcmp(shape, "o_bqq") == 0) { if (count == 0) { return NULL; } const size_t h = (count - 1) / 2; XLOPER12 x = range(slots + 1, h, storage[0]); XLOPER12 y = range(slots + 1 + h, count - 1 - h, storage[1]); return ((OctBQQ)raw)(slots[0], &x, &y); }
-    if (strcmp(shape, "o_qqq") == 0) { const size_t h = count / 3; XLOPER12 x = range(slots, h, storage[0]); XLOPER12 y = range(slots + h, h, storage[1]); XLOPER12 z = range(slots + 2 * h, count - 2 * h, storage[2]); return ((OctQQQ)raw)(&x, &y, &z); }
-    if (strcmp(shape, "o_qbq") == 0) {
-        if (count == 0 || !(slots[0] >= 0 && slots[0] <= 6) || floor(slots[0]) != slots[0] || (size_t)slots[0] + 2 > count) { return NULL; }
-        const size_t n = (size_t)slots[0]; XLOPER12 x = range(slots + 1, n, storage[0]); XLOPER12 y = range(slots + n + 2, count - n - 2, storage[1]);
-        return ((OctQBQ)raw)(&x, slots[n + 1], &y);
-    }
-    return NULL;
+    if (strcmp(shape, "o_q") == 0 || strcmp(shape, "o_qq") == 0 || strcmp(shape, "o_qqq") == 0) { return invoke_oct_arrays(shape, raw, slots, count, storage); }
+    if (count == 0 || !signature_ok(shape, slots, count)) { return NULL; }
+    return invoke_oct_mixed(shape, raw, slots, count, storage);
 }
 static int has_signature(size_t function) { return function == 0 || (function >= 28 && function <= 36) || (function >= 38 && function <= 44); }
 static const XLOPER12 *invoke(FARPROC address, size_t function, double *slots, size_t count) {
