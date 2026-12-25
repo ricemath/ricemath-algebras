@@ -45,7 +45,12 @@ fn order_of(order: i32) -> Result<EulerOrder, Error> {
         9 => EulerOrder::Yzy,
         10 => EulerOrder::Zxz,
         11 => EulerOrder::Zyz,
-        _ => return Err(Error::InvalidInput { name: "order", reason: "must be 0 to 11" }),
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "order",
+                reason: "must be 0 to 11",
+            });
+        }
     })
 }
 
@@ -59,10 +64,14 @@ pub unsafe extern "C" fn rm_algebras_rotation_from_matrix(
     out: *mut f64,
     detail: *mut RmAlgebrasErrorDetail,
 ) -> i32 {
-    entry!(detail, [(matrix, matrix.is_null()), (out, out.is_null())], {
-        wr(out, &rotation::rotation_from_matrix(&arr::<9>(matrix))?);
-        Ok(())
-    })
+    entry!(
+        detail,
+        [(matrix, matrix.is_null()), (out, out.is_null())],
+        {
+            wr(out, &rotation::rotation_from_matrix(&arr::<9>(matrix))?);
+            Ok(())
+        }
+    )
 }
 
 /// The unit axis (3 doubles) and the angle in radians (one double) of the unit quaternion `q`.
@@ -78,7 +87,11 @@ pub unsafe extern "C" fn rm_algebras_to_axis_angle(
 ) -> i32 {
     entry!(
         detail,
-        [(q, q.is_null()), (axis, axis.is_null()), (angle, angle.is_null())],
+        [
+            (q, q.is_null()),
+            (axis, axis.is_null()),
+            (angle, angle.is_null())
+        ],
         {
             let (a, t) = rotation::to_axis_angle(&arr::<4>(q))?;
             wr(axis, &a);
@@ -99,10 +112,14 @@ pub unsafe extern "C" fn rm_algebras_from_rotation_vector(
     out: *mut f64,
     detail: *mut RmAlgebrasErrorDetail,
 ) -> i32 {
-    entry!(detail, [(vector, vector.is_null()), (out, out.is_null())], {
-        wr(out, &rotation::from_rotation_vector(&arr::<3>(vector))?);
-        Ok(())
-    })
+    entry!(
+        detail,
+        [(vector, vector.is_null()), (out, out.is_null())],
+        {
+            wr(out, &rotation::from_rotation_vector(&arr::<3>(vector))?);
+            Ok(())
+        }
+    )
 }
 
 /// The rotation vector (3 doubles) of the unit quaternion `q` (4 doubles).
@@ -132,11 +149,15 @@ pub unsafe extern "C" fn rm_algebras_from_euler(
     out: *mut f64,
     detail: *mut RmAlgebrasErrorDetail,
 ) -> i32 {
-    entry!(detail, [(angles, angles.is_null()), (out, out.is_null())], {
-        let o = order_of(order)?;
-        wr(out, &rotation::from_euler(&arr::<3>(angles), o)?);
-        Ok(())
-    })
+    entry!(
+        detail,
+        [(angles, angles.is_null()), (out, out.is_null())],
+        {
+            let o = order_of(order)?;
+            wr(out, &rotation::from_euler(&arr::<3>(angles), o)?);
+            Ok(())
+        }
+    )
 }
 
 /// The 3 Euler angles (radians) of `q` in sequence `order`; `gimbal` gets 1 at gimbal lock, else 0.
@@ -153,7 +174,11 @@ pub unsafe extern "C" fn rm_algebras_to_euler(
 ) -> i32 {
     entry!(
         detail,
-        [(q, q.is_null()), (angles, angles.is_null()), (gimbal, gimbal.is_null())],
+        [
+            (q, q.is_null()),
+            (angles, angles.is_null()),
+            (gimbal, gimbal.is_null())
+        ],
         {
             let o = order_of(order)?;
             let (a, g) = rotation::to_euler(&arr::<4>(q), o)?;
@@ -188,7 +213,10 @@ pub unsafe extern "C" fn rm_algebras_mean_rotation(
         {
             const MAX: usize = 64;
             if n > MAX {
-                return Err(Error::InvalidInput { name: "n", reason: "at most 64 quaternions" });
+                return Err(Error::InvalidInput {
+                    name: "n",
+                    reason: "at most 64 quaternions",
+                });
             }
             let mut qs = [[0.0_f64; 4]; MAX];
             let mut ws = [0.0_f64; MAX];
