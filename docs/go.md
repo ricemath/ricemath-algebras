@@ -92,6 +92,20 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `rotation_to_matrix` | `RotationToMatrix` | 1 |
 | `rotate` | `Rotate` | 1 |
 | `slerp` | `Slerp` | 1 |
+| `compose_u` | `ComposeU` | rad^2 |
+| `inverse_rotation_u` | `InverseRotationU` | rad^2 |
+| `mul_interval` | `IntervalMul` | unit of a times unit of b |
+| `norm_interval` | `IntervalNorm` | square of the unit of a |
+| `Interval::new` | `NewInterval` | 1 |
+| `OctonionTable::product` | `OctonionTableProduct` | 1 |
+| `is_hurwitz` | `IsHurwitz` | 1 |
+| `is_integral_octonion` | `IsIntegralOctonion` | 1 |
+| `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
+| `octonion_nearest_exact` | `OctonionNearestExact` | 1 |
+| `hurwitz_div_rem_right` | `HurwitzDivRemRight` | 1 |
+| `hurwitz_div_rem_left` | `HurwitzDivRemLeft` | 1 |
+| `octonion_div_rem_right` | `OctonionDivRemRight` | 1 |
+| `octonion_div_rem_left` | `OctonionDivRemLeft` | 1 |
 | `split_quaternion_from_matrix` | `SplitQuaternionFromMatrix` | 1 |
 | `split_quaternion_kind` | `SplitQuaternionKind` | 1 |
 | `split_quaternion_to_matrix` | `SplitQuaternionToMatrix` | 1 |
