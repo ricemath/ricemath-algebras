@@ -143,7 +143,7 @@ These functions multiply elements, flip them and measure their size.
 
 **More detail:** Every element is a sum of basic blocks `e_0`, `e_1`, ... `e_(n-1)`, where `e_0` is the real number 1. The product of two blocks is always one block, with a sign: `e_i * e_j = s * e_k`. The number `k` is `i` [XOR](https://en.wikipedia.org/wiki/Exclusive_or) `j`, that is the bits where `i` and `j` differ. The sign `s` comes from the doubling rule of the [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction), applied from the top level down. It is 0 only when one doubling of the signature has the value 0, as in the dual numbers. For the quaternions, `basis_product` of 2 and 1 gives `(-1, 3)`: `j * i = -k`.
 
-**How it fits:** Use it for one pair of blocks and use [mul](#mul) for whole elements. [mul](#mul) adds up these block products.
+**How it fits:** Use it for one pair of blocks and use [mul](#mul) for whole elements. [mul](#mul) adds up these block products. The [multiplication tables page](../guide/multiplication-tables.md) shows every table, the sign rule and the conventions of other authors.
 
 **Inputs:**
 - `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
