@@ -1,4 +1,4 @@
-"""Check the text that a user reads: no plan rows, no task names, no `Row` or `task` before a task name.
+"""Check the text that a user reads for plan rows, task names and task-row wording.
 
 Reads README.md, CHANGELOG.md, */README.md (not cobol/), docs/*.md, docs/pages/, docs/guide/,
 docs/validation/, the citation fields (source, via, read, locator, note) of spec/*.yaml, and the
@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Work notes in docs/ that no page links to. They are not user text. Each has a reason.
-WORK_NOTES = {}
+WORK_NOTES: dict[str, str] = {}
 
 TEXT_SUFFIXES = {".md", ".txt", ".html", ".json", ".yaml", ".yml"}
 
@@ -38,17 +38,16 @@ RULES = [
 ]
 
 
-def scan_lines(lines, mode):
+def scan_lines(lines: list[str], mode: str) -> list[tuple[int, str]]:
     """Return (line number, message) for each finding. mode is md, doc or cite."""
-    found = []
+    found: list[tuple[int, str]] = []
     fenced = False
     for number, line in enumerate(lines, start=1):
         if mode == "doc":
             stripped = line.lstrip()
-            if stripped.startswith(("//!", "///")):
-                text = stripped[3:]
-            else:
+            if not stripped.startswith(("//!", "///")):
                 continue
+            text = stripped[3:]
         elif mode == "cite":
             match = CITE_KEYS.match(line)
             if not match:
@@ -67,10 +66,12 @@ def scan_lines(lines, mode):
     return found
 
 
-def _doc_files():
+def _doc_files() -> list[tuple[Path, str]]:
     """Return (path, mode) for the Markdown and text pages a user reads."""
-    files = [(ROOT / name, "md") for name in ("README.md", "CHANGELOG.md") if (ROOT / name).is_file()]
-    files += [(path, "md") for path in sorted(ROOT.glob("*/README.md")) if path.parent.name != "cobol"]
+    files = [(ROOT / name, "md")
+             for name in ("README.md", "CHANGELOG.md") if (ROOT / name).is_file()]
+    files += [(path, "md") for path in sorted(ROOT.glob("*/README.md"))
+              if path.parent.name != "cobol"]
     files += [(path, "md") for path in sorted((ROOT / "docs").glob("*.md"))]
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
         files += [(path, "md") for path in sorted((ROOT / folder).rglob("*"))
@@ -78,16 +79,17 @@ def _doc_files():
     return files
 
 
-def targets():
-    """Return (relative path, mode) for every file that a user reads."""
+def targets() -> list[tuple[Path, str]]:
+    """Return (path, mode) for every file that a user reads."""
     files = _doc_files()
     files += [(path, "cite") for path in sorted((ROOT / "spec").glob("*.yaml"))]
     files += [(path, "doc") for path in sorted((ROOT / "src").rglob("*.rs"))]
     return files
 
 
-def run_repository():
-    problems = []
+def run_repository() -> tuple[list[str], int]:
+    """Check every user-facing file; return the findings and the file count."""
+    problems: list[str] = []
     count = 0
     for path, mode in targets():
         rel = path.relative_to(ROOT).as_posix()
@@ -100,26 +102,34 @@ def run_repository():
     return problems, count
 
 
-def self_test():
-    failures = []
+def _expect(failures: list[str], name: str, lines: list[str], mode: str,
+            *, hits: bool) -> None:
+    """Record a failure when the scan finds a problem differently from `hits`."""
+    got = len(scan_lines(lines, mode))
+    if (got > 0) != hits:
+        expected = "a finding" if hits else "no finding"
+        failures.append(f"{name}: expected {expected}, got {got}")
 
-    def expect(name, lines, mode, hits):
-        got = len(scan_lines(lines, mode))
-        if (got > 0) != hits:
-            failures.append(f"{name}: expected {'a finding' if hits else 'no finding'}, got {got}")
 
-    expect("plan row fails", ["Each plan row is checked."], "md", True)
-    expect("plan rows fails", ["Two plan rows."], "md", True)
-    expect("task name fails", ["See ALGEBRAS-HYPER-BIG-FRACTIONS for it."], "md", True)
-    expect("Row before task name fails", ["Row `ALGEBRAS-HYPER-BIG`."], "md", True)
-    expect("task before task name fails", ["task ALGEBRAS-HYPER-BIG."], "md", True)
-    expect("COBOL name passes", ["The paragraph RM-ADD-OK is run."], "md", False)
-    expect("two words after prefix pass", ["ALGEBRAS-HYPER-BIG only."], "md", False)
-    expect("code block passes", ["```", "plan row", "```"], "md", False)
-    expect("doc comment fails", ["//! Row `ALGEBRAS-OCT-X-Y-Z`."], "doc", True)
-    expect("doc comment without marker passes", ["plan row"], "doc", False)
-    expect("citation source fails", ["  source: ALGEBRAS-OCT-X-Y-Z"], "cite", True)
-    expect("row key passes", ["row: ALGEBRAS-OCT-X-Y-Z"], "cite", False)
+def self_test() -> int:
+    """Run the built-in cases; return 0 when all pass."""
+    failures: list[str] = []
+    cases = [
+        ("plan row fails", ["Each plan row is checked."], "md", True),
+        ("plan rows fails", ["Two plan rows."], "md", True),
+        ("task name fails", ["See ALGEBRAS-HYPER-BIG-FRACTIONS for it."], "md", True),
+        ("Row before task name fails", ["Row `ALGEBRAS-HYPER-BIG`."], "md", True),
+        ("task before task name fails", ["task ALGEBRAS-HYPER-BIG."], "md", True),
+        ("COBOL name passes", ["The paragraph RM-ADD-OK is run."], "md", False),
+        ("two words after prefix pass", ["ALGEBRAS-HYPER-BIG only."], "md", False),
+        ("code block passes", ["```", "plan row", "```"], "md", False),
+        ("doc comment fails", ["//! Row `ALGEBRAS-OCT-X-Y-Z`."], "doc", True),
+        ("doc comment without marker passes", ["plan row"], "doc", False),
+        ("citation source fails", ["  source: ALGEBRAS-OCT-X-Y-Z"], "cite", True),
+        ("row key passes", ["row: ALGEBRAS-OCT-X-Y-Z"], "cite", False),
+    ]
+    for name, lines, mode, hits in cases:
+        _expect(failures, name, lines, mode, hits=hits)
 
     if failures:
         for failure in failures:
@@ -129,7 +139,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test, then check the repository; return the exit status."""
     if "--self-test" in argv:
         return self_test()
     if self_test() != 0:
