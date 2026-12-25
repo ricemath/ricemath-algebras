@@ -153,7 +153,7 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/exp_log.md#exp
+/// - method: `docs/methods/exp_log.md#exp`
 ///
 /// # See also
 ///
@@ -216,7 +216,7 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/exp_log.md#ln
+/// - method: `docs/methods/exp_log.md#ln`
 ///
 /// # See also
 ///
@@ -308,7 +308,7 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/exp_log.md#powf
+/// - method: `docs/methods/exp_log.md#powf`
 ///
 /// # See also
 ///
@@ -382,7 +382,7 @@ fn element_trig<T: Float>(
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/exp_log.md#sin
+/// - method: `docs/methods/exp_log.md#sin`
 ///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
@@ -408,7 +408,7 @@ pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/exp_log.md#cos
+/// - method: `docs/methods/exp_log.md#cos`
 ///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
@@ -434,7 +434,7 @@ pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/exp_log.md#sinh
+/// - method: `docs/methods/exp_log.md#sinh`
 ///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
@@ -460,7 +460,7 @@ pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/exp_log.md#cosh
+/// - method: `docs/methods/exp_log.md#cosh`
 ///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.

@@ -143,7 +143,7 @@ fn scale<T: Float>(b: T, d: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_sin
+/// - method: `docs/methods/dual.md#dual_sin`
 ///
 /// # See also
 ///
@@ -188,7 +188,7 @@ pub fn dual_sin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_cos
+/// - method: `docs/methods/dual.md#dual_cos`
 ///
 /// # See also
 ///
@@ -232,7 +232,7 @@ pub fn dual_cos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_tan
+/// - method: `docs/methods/dual.md#dual_tan`
 ///
 /// # See also
 ///
@@ -278,7 +278,7 @@ pub fn dual_tan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_sinh
+/// - method: `docs/methods/dual.md#dual_sinh`
 ///
 /// # See also
 ///
@@ -321,7 +321,7 @@ pub fn dual_sinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_cosh
+/// - method: `docs/methods/dual.md#dual_cosh`
 ///
 /// # See also
 ///
@@ -365,7 +365,7 @@ pub fn dual_cosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_tanh
+/// - method: `docs/methods/dual.md#dual_tanh`
 ///
 /// # See also
 ///
@@ -411,7 +411,7 @@ pub fn dual_tanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_atan
+/// - method: `docs/methods/dual.md#dual_atan`
 ///
 /// # See also
 ///
@@ -461,7 +461,7 @@ pub fn dual_atan<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_sqrt
+/// - method: `docs/methods/dual.md#dual_sqrt`
 ///
 /// # See also
 ///
@@ -507,7 +507,7 @@ pub fn dual_sqrt<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_powf
+/// - method: `docs/methods/dual.md#dual_powf`
 ///
 /// # See also
 ///
@@ -545,7 +545,7 @@ fn circular_root<T: Float>(a: T) -> Result<T, Error> {
 /// ```
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_asin
+/// - method: `docs/methods/dual.md#dual_asin`
 ///
 /// # See also
 /// [`dual_sin`] evaluates the related dual function.
@@ -566,7 +566,7 @@ pub fn dual_asin<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_acos
+/// - method: `docs/methods/dual.md#dual_acos`
 ///
 /// # See also
 /// [`dual_asin`] evaluates the related dual function.
@@ -587,7 +587,7 @@ pub fn dual_acos<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_asinh
+/// - method: `docs/methods/dual.md#dual_asinh`
 ///
 /// # See also
 /// [`dual_sinh`] evaluates the related dual function.
@@ -622,7 +622,7 @@ pub fn dual_asinh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_acosh
+/// - method: `docs/methods/dual.md#dual_acosh`
 ///
 /// # See also
 /// [`dual_cosh`] evaluates the related dual function.
@@ -655,7 +655,7 @@ pub fn dual_acosh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_atanh
+/// - method: `docs/methods/dual.md#dual_atanh`
 ///
 /// # See also
 /// [`dual_tanh`] evaluates the related dual function.
@@ -681,7 +681,7 @@ pub fn dual_atanh<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_exp_m1
+/// - method: `docs/methods/dual.md#dual_exp_m1`
 ///
 /// # See also
 /// [`dual_ln_1p`] evaluates the related dual function.
@@ -701,7 +701,7 @@ pub fn dual_exp_m1<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
 /// ```
 /// # References
 ///
-/// - method: docs/methods/dual.md#dual_ln_1p
+/// - method: `docs/methods/dual.md#dual_ln_1p`
 ///
 /// # See also
 /// [`dual_exp_m1`] evaluates the related dual function.

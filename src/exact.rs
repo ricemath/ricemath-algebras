@@ -47,7 +47,7 @@ impl Ratio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#rationew
+    /// - method: `docs/methods/exact.md#rationew`
     ///
     /// # See also
     /// [`Ratio::numerator`], [`Ratio::denominator`].
@@ -91,7 +91,7 @@ impl Ratio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#rationumerator
+    /// - method: `docs/methods/exact.md#rationumerator`
     ///
     /// # See also
     /// [`Ratio::denominator`].
@@ -110,7 +110,7 @@ impl Ratio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#ratiodenominator
+    /// - method: `docs/methods/exact.md#ratiodenominator`
     ///
     /// # See also
     /// [`Ratio::numerator`].
@@ -132,7 +132,7 @@ impl Ratio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#ratioinverse
+    /// - method: `docs/methods/exact.md#ratioinverse`
     ///
     /// # See also
     /// [`Exact::checked_div`].
@@ -273,7 +273,7 @@ impl<const D: i32> Surd<D> {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#surdnew
+    /// - method: `docs/methods/exact.md#surdnew`
     ///
     /// # See also
     /// [`Surd::coefficients`], [`Surd::inverse`].
@@ -294,7 +294,7 @@ impl<const D: i32> Surd<D> {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#surdcoefficients
+    /// - method: `docs/methods/exact.md#surdcoefficients`
     ///
     /// # See also
     /// [`Surd::new`].
@@ -317,7 +317,7 @@ impl<const D: i32> Surd<D> {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#surdinverse
+    /// - method: `docs/methods/exact.md#surdinverse`
     ///
     /// # See also
     /// [`Exact::checked_div`].
@@ -338,7 +338,7 @@ impl<const D: i32> Surd<D> {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/exact.md#surdsign
+    /// - method: `docs/methods/exact.md#surdsign`
     ///
     /// # See also
     /// [`Surd::coefficients`].

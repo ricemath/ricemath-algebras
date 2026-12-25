@@ -60,7 +60,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratiofrom_i64
+    /// - method: `docs/methods/ratio.md#bigratiofrom_i64`
     ///
     /// # See also
     /// [`BigRatio::from_ratio`], [`BigRatio::from_f64`].
@@ -85,7 +85,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratiofrom_ratio
+    /// - method: `docs/methods/ratio.md#bigratiofrom_ratio`
     ///
     /// # See also
     /// [`BigRatio::to_ratio`].
@@ -112,7 +112,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratioto_ratio
+    /// - method: `docs/methods/ratio.md#bigratioto_ratio`
     ///
     /// # See also
     /// [`BigRatio::from_ratio`].
@@ -139,7 +139,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratiofrom_f64
+    /// - method: `docs/methods/ratio.md#bigratiofrom_f64`
     ///
     /// # See also
     /// [`BigRatio::to_f64`].
@@ -192,7 +192,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratioto_f64
+    /// - method: `docs/methods/ratio.md#bigratioto_f64`
     ///
     /// # See also
     /// [`BigRatio::from_f64`].
@@ -255,7 +255,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratiofrom_decimal
+    /// - method: `docs/methods/ratio.md#bigratiofrom_decimal`
     ///
     /// # See also
     /// [`BigRatio::numerator_decimal`], [`BigRatio::denominator_decimal`].
@@ -282,7 +282,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigrationumerator_decimal
+    /// - method: `docs/methods/ratio.md#bigrationumerator_decimal`
     ///
     /// # See also
     /// [`BigRatio::denominator_decimal`].
@@ -303,7 +303,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratiodenominator_decimal
+    /// - method: `docs/methods/ratio.md#bigratiodenominator_decimal`
     ///
     /// # See also
     /// [`BigRatio::numerator_decimal`].
@@ -327,7 +327,7 @@ impl BigRatio {
     /// ```
     /// # References
     ///
-    /// - method: docs/methods/ratio.md#bigratioquotient
+    /// - method: `docs/methods/ratio.md#bigratioquotient`
     ///
     /// # See also
     /// [`BigRatio::from_decimal`].

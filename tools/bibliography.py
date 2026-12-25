@@ -293,7 +293,8 @@ def source_items(reg: Register, name: str) -> list[str]:
 def rustdoc_block(reg: Register, name: str, indent: str) -> list[str]:
     """Return the `# References` lines of a function."""
     out = [f"{indent}/// # References", f"{indent}///"]
-    out += [f"{indent}/// - {item}" for item in source_items(reg, name)]
+    for item in source_items(reg, name):
+        out.append(f"{indent}/// - " + re.sub(r"^method: (\S+)$", r"method: `\1`", item))
     return out
 
 

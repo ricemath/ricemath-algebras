@@ -70,7 +70,7 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/division.md#inverse
+/// - method: `docs/methods/division.md#inverse`
 ///
 /// # See also
 ///
@@ -137,7 +137,7 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 ///
 /// # References
 ///
-/// - method: docs/methods/division.md#div_right
+/// - method: `docs/methods/division.md#div_right`
 ///
 /// # See also
 ///
@@ -180,7 +180,7 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 ///
 /// # References
 ///
-/// - method: docs/methods/division.md#div_left
+/// - method: `docs/methods/division.md#div_left`
 ///
 /// # See also
 ///
@@ -223,7 +223,7 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 ///
 /// # References
 ///
-/// - method: docs/methods/division.md#commutator
+/// - method: `docs/methods/division.md#commutator`
 ///
 /// # See also
 ///
@@ -275,7 +275,7 @@ pub fn commutator<S: Scalar>(
 ///
 /// # References
 ///
-/// - method: docs/methods/division.md#associator
+/// - method: `docs/methods/division.md#associator`
 ///
 /// # See also
 ///
@@ -371,7 +371,7 @@ fn defect<S: Scalar>(
 ///
 /// # References
 ///
-/// - method: docs/methods/division.md#moufang_left
+/// - method: `docs/methods/division.md#moufang_left`
 ///
 /// # See also
 ///
@@ -417,7 +417,7 @@ pub fn moufang_left<S: Scalar>(
 ///
 /// # References
 ///
-/// - method: docs/methods/division.md#moufang_right
+/// - method: `docs/methods/division.md#moufang_right`
 ///
 /// # See also
 ///
@@ -463,7 +463,7 @@ pub fn moufang_right<S: Scalar>(
 ///
 /// # References
 ///
-/// - method: docs/methods/division.md#moufang_middle
+/// - method: `docs/methods/division.md#moufang_middle`
 ///
 /// # See also
 ///
@@ -508,7 +508,7 @@ pub fn moufang_middle<S: Scalar>(
 ///
 /// - Baez 2001, The octonions; locator missing; not read by us; for the formula
 /// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
-/// - method: docs/methods/division.md#inverse_exact
+/// - method: `docs/methods/division.md#inverse_exact`
 ///
 /// # See also
 /// [`div_right_exact`], [`div_left_exact`], [`crate::Exact`].
