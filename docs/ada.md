@@ -236,3 +236,15 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Functions that Ada does not have yet
+
+These C functions have no Ada function in this release. Each is open work of the modules named here, and a later change adds it.
+
+- `interval`: `interval_mul`, `interval_norm`.
+- `rotation`: the uncertainty forms `compose_u` and `inverse_rotation_u` (the plain functions `compose` and `inverse_rotation` do not exist in Rust).
+- `octonion_table`: `octonion_table_product`.
+- `integral`: `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact`, `octonion_nearest_exact`.
+- `fast` and others: `big_ratio_quotient`, `for_each`, `cd_mul` (use `Cd.Mul`), `quaternion_mul`, `split_octonion_mul`.
+
+`cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`; `split_quaternion_from_matrix` and `split_quaternion_to_matrix` are `SQ.From_Matrix` and `SQ.To_Matrix`.
