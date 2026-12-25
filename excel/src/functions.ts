@@ -679,7 +679,11 @@ export function octonion_nearest(order: number, p: number[][]): number[][] {
  * @param den Eight positive whole denominators, read row by row.
  * @returns Column of eight doubled coordinates, in the units of num over den.
  */
-export function octonion_nearest_exact(order: number, num: number[][], den: number[][]): number[][] {
+export function octonion_nearest_exact(
+  order: number,
+  num: number[][],
+  den: number[][],
+): number[][] {
   return call(() => column(engine().f64.octonionNearestExact(order, num.flat(), den.flat())));
 }
 /** Divide Hurwitz quaternions with remainder, a = q b + r.
