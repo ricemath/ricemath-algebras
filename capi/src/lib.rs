@@ -28,6 +28,8 @@ mod hyper;
 pub use hyper::*;
 mod hyper_more;
 pub use hyper_more::*;
+mod rotation_conv;
+pub use rotation_conv::*;
 mod oct_more;
 pub use oct_more::*;
 

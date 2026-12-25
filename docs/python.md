@@ -282,6 +282,8 @@ with it a function returns `(result, covariance)`; without it, only the result.
 | `quaternion_mul`, `octonion_mul`, `split_octonion_mul` | float tuples | float tuple |
 | `rotate(q, v, std_dev=None)`, `compose(a, b, std_dev=None)`, `inverse_rotation(q, std_dev=None)` | quaternion, 3-vector; covariances in the squared unit of the input | result, or result and covariance |
 | `rotation_to_matrix(q)`, `from_axis_angle(axis, angle)`, `angle_between(a, b)`, `slerp(a, b, t)` | angle in radians | tuple or float |
+| `rotation_from_matrix(matrix)`, `to_axis_angle(q)`, `from_rotation_vector(vector)`, `to_rotation_vector(q)` | matrix of 9 numbers; the angle is in radians | tuple; `to_axis_angle` gives `(axis, angle)` |
+| `from_euler(angles, order)`, `to_euler(q, order)`, `mean_rotation(quaternions, weights)` | `order` is a name such as `"xyz"` or `"zxz"`; at most 64 quaternions | tuple; `to_euler` gives `(angles, gimbal_lock)`. An unknown `order` raises `ValueError` |
 | `mul_std_dev(sig, a, b, std_dev)` | element lists with covariances | product and covariance |
 | `octonion_table_product(table, i, j)` | table number, basis indexes | `(sign, index)` |
 
