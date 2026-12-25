@@ -13,5 +13,6 @@ function [out, varargout] = integral_octonion_mul(order, a, b)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_exact_call('integral_octonion_mul', order, a, b);
+    call = @ricemath_algebras_exact_call;
+    [out, varargout{1:nargout - 1}] = call('integral_octonion_mul', order, a, b);
 end

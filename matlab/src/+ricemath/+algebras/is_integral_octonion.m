@@ -13,5 +13,6 @@ function [out, varargout] = is_integral_octonion(order, x)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_exact_call('is_integral_octonion', order, x);
+    call = @ricemath_algebras_exact_call;
+    [out, varargout{1:nargout - 1}] = call('is_integral_octonion', order, x);
 end
