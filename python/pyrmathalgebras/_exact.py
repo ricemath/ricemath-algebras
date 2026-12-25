@@ -218,4 +218,74 @@ def split_octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, .
     return _fast("split_octonion_mul", 8, a, b)
 
 
+def _ints(values: Sequence[int]) -> ct.Array:
+    return (ct.c_int64 * len(values))(*values)
+
+
+def _nearest_exact(function: str, order: tuple[int, ...], p: Sequence[Fraction | int]) -> list[int]:
+    """Call a nearest_exact function: numerators and denominators go as two int64 arrays."""
+    fractions = [Fraction(v) for v in p]
+    num = _ints([f.numerator for f in fractions])
+    den = _ints([f.denominator for f in fractions])
+    out = _ints([0] * len(fractions))
+    _run(function, *order, num, den, out)
+    return list(out)
+
+
+def _div_rem(
+    function: str, order: tuple[int, ...], a: Sequence[int], b: Sequence[int]
+) -> tuple[list[int], list[int]]:
+    """Call a div_rem function on doubled integer coordinates; return (quotient, remainder)."""
+    quotient, remainder = _ints([0] * len(a)), _ints([0] * len(a))
+    _run(function, *order, _ints(a), _ints(b), quotient, remainder)
+    return list(quotient), list(remainder)
+
+
+def hurwitz_nearest_exact(p: Sequence[Fraction | int]) -> list[int]:
+    """Nearest Hurwitz integer (doubled coordinates) to the exact point p of 4 fractions."""
+    return _nearest_exact("hurwitz_nearest_exact", (), p)
+
+
+def octonion_nearest_exact(order: int, p: Sequence[Fraction | int]) -> list[int]:
+    """Nearest integral octonion of the given order to the exact point p of 8 fractions."""
+    return _nearest_exact("octonion_nearest_exact", (order,), p)
+
+
+def hurwitz_div_rem_right(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+    """Division with remainder, a = q*b + r (Hurwitz, doubled coordinates); b zero is an error."""
+    return _div_rem("hurwitz_div_rem_right", (), a, b)
+
+
+def hurwitz_div_rem_left(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+    """Division with remainder, a = b*q + r (Hurwitz, doubled coordinates); b zero is an error."""
+    return _div_rem("hurwitz_div_rem_left", (), a, b)
+
+
+def octonion_div_rem_right(
+    order: int, a: Sequence[int], b: Sequence[int]
+) -> tuple[list[int], list[int]]:
+    """Right division with remainder of integral octonions of the given order."""
+    return _div_rem("octonion_div_rem_right", (order,), a, b)
+
+
+def octonion_div_rem_left(
+    order: int, a: Sequence[int], b: Sequence[int]
+) -> tuple[list[int], list[int]]:
+    """Left division with remainder of integral octonions of the given order."""
+    return _div_rem("octonion_div_rem_left", (order,), a, b)
+
+
+_PROTOTYPES |= {
+    "hurwitz_nearest_exact": [_PTR(ct.c_int64)] * 3 + [_DETAIL],
+    "octonion_nearest_exact": [_Z] + [_PTR(ct.c_int64)] * 3 + [_DETAIL],
+    "hurwitz_div_rem_right": [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "hurwitz_div_rem_left": [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "octonion_div_rem_right": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "octonion_div_rem_left": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+}
+for _name in list(_PROTOTYPES)[-6:]:
+    _fn = getattr(LIB, "rm_algebras_" + _name)
+    _fn.argtypes = _PROTOTYPES[_name]
+    _fn.restype = ct.c_int32
+
 NAMES = tuple(_PROTOTYPES)
