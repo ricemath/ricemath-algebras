@@ -29,7 +29,7 @@ def test_four_threads_equal_serial_bits() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a GIL-free interpreter, when the package is imported, then the GIL stays off."""
-    env = dict(os.environ)
+    env = os.environ.copy()
     if env.get("PYRMATHALGEBRAS_WHEEL") != "1":
         env["PYTHONPATH"] = str(SOURCE)
     done = subprocess.run(
