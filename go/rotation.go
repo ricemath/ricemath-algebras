@@ -234,3 +234,156 @@ func Slerp[T float32 | float64](a, b [4]T, t T) ([4]T, error) {
 	}
 	return [4]T(u), nil
 }
+
+func rotEpsilon[T float32 | float64]() T {
+	if unsafeSize[T]() == 4 {
+		return T(1.1920929e-07)
+	}
+	return T(2.220446049250313e-16)
+}
+
+// unsafeSize gives the byte size of T without the unsafe package: float32 loses the low bits of 1+2^-30.
+func unsafeSize[T float32 | float64]() int {
+	one, tiny := T(1), T(1e-10)
+	if one+tiny == one {
+		return 4
+	}
+	return 8
+}
+
+// rotCovariance checks that c (row-major 3 by 3) is finite, symmetric and positive semidefinite
+// within 128 epsilon after scaling by the largest entry.
+func rotCovariance[T float32 | float64](name string, c [9]T) error {
+	if e := rotCheck(name, c[:]...); e != nil {
+		return e
+	}
+	var scale T
+	for _, x := range c {
+		scale = max(scale, T(math.Abs(float64(x))))
+	}
+	if scale <= 0 {
+		return nil
+	}
+	d := &rotEval[T]{}
+	tol := d.mul(128, rotEpsilon[T]())
+	var a, lower [9]T
+	for i, x := range c {
+		a[i] = d.div(x, scale)
+	}
+	for i := 0; i < 3; i++ {
+		if a[i*3+i] < 0 {
+			return &InvalidInputError{Name: name, Reason: "must be positive semidefinite"}
+		}
+		for j := 0; j < i; j++ {
+			if T(math.Abs(float64(d.sub(a[i*3+j], a[j*3+i])))) > tol {
+				return &InvalidInputError{Name: name, Reason: "must be symmetric"}
+			}
+		}
+	}
+	for i := 0; i < 3; i++ {
+		for j := 0; j <= i; j++ {
+			residual := a[i*3+j]
+			for k := 0; k < j; k++ {
+				residual = d.sub(residual, d.mul(lower[i*3+k], lower[j*3+k]))
+			}
+			pivot := lower[j*3+j]
+			var v T
+			switch {
+			case i == j:
+				if residual < -tol {
+					return &InvalidInputError{Name: name, Reason: "must be positive semidefinite"}
+				}
+				if residual > 0 {
+					v = T(math.Sqrt(float64(residual)))
+				}
+			case pivot > 0:
+				v = d.div(residual, pivot)
+			default:
+				if T(math.Abs(float64(residual))) > tol {
+					return &InvalidInputError{Name: name, Reason: "must be positive semidefinite"}
+				}
+			}
+			lower[i*3+j] = v
+		}
+	}
+	return d.err
+}
+
+// rotPropagate returns J C J^T for row-major 3 by 3 matrices.
+func rotPropagate[T float32 | float64](j, c [9]T) ([9]T, error) {
+	d := &rotEval[T]{}
+	var out [9]T
+	for i := 0; i < 3; i++ {
+		for r := 0; r < 3; r++ {
+			var sum T
+			for k := 0; k < 3; k++ {
+				for l := 0; l < 3; l++ {
+					sum = d.add(sum, d.mul(d.mul(j[i*3+k], c[k*3+l]), j[r*3+l]))
+				}
+			}
+			out[i*3+r] = sum
+		}
+	}
+	return out, d.err
+}
+
+// ComposeU composes the rotations a b (b acts first) with independent left rotation covariances ca and cb.
+// It returns the normalized product quaternion and Ca + Ra Cb Ra^T.
+// A zero or nonfinite quaternion, or a covariance that is not symmetric positive semidefinite, gives InvalidInputError.
+func ComposeU[T float32 | float64](a [4]T, ca [9]T, b [4]T, cb [9]T) ([4]T, [9]T, error) {
+	ua, e := rotUnit(a[:], "a")
+	if e == nil {
+		e = rotCovariance("ca", ca)
+	}
+	var ub []T
+	if e == nil {
+		ub, e = rotUnit(b[:], "b")
+	}
+	if e == nil {
+		e = rotCovariance("cb", cb)
+	}
+	if e != nil {
+		return [4]T{}, [9]T{}, e
+	}
+	p, e := rotProduct(ua, ub)
+	if e != nil {
+		return [4]T{}, [9]T{}, e
+	}
+	q, e := rotUnit(p[:], "q")
+	if e != nil {
+		return [4]T{}, [9]T{}, e
+	}
+	m, e := RotationToMatrix([4]T(ua))
+	if e != nil {
+		return [4]T{}, [9]T{}, e
+	}
+	moved, e := rotPropagate(m, cb)
+	if e != nil {
+		return [4]T{}, [9]T{}, e
+	}
+	d := &rotEval[T]{}
+	var cov [9]T
+	for i := range cov {
+		cov[i] = d.add(ca[i], moved[i])
+	}
+	return [4]T(q), cov, d.err
+}
+
+// InverseRotationU inverts the rotation q and returns the conjugate quaternion and R^T C R.
+// A zero or nonfinite q, or a covariance that is not symmetric positive semidefinite, gives InvalidInputError.
+func InverseRotationU[T float32 | float64](q [4]T, cq [9]T) ([4]T, [9]T, error) {
+	u, e := rotUnit(q[:], "q")
+	if e == nil {
+		e = rotCovariance("covariance_q", cq)
+	}
+	if e != nil {
+		return [4]T{}, [9]T{}, e
+	}
+	inv := [4]T(rotConj(u))
+	m, e := RotationToMatrix(inv)
+	if e != nil {
+		return [4]T{}, [9]T{}, e
+	}
+	cov, e := rotPropagate(m, cq)
+	return inv, cov, e
+}
