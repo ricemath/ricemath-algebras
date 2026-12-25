@@ -99,38 +99,6 @@ End Module
 
 Both programs print the product `-5` and `10`.
 
-## More examples
-
-An integral quaternion or octonion holds doubled coordinates: the value 1/2 is the number 1.
-The first example divides two integral octonions of the order 1 with remainder.
-The second example tests an element of dimension 32 for a zero divisor and counts the two-term zero divisors of that dimension.
-
-```csharp
-using RiceMath.Algebras;
-
-long[] a = [10, 4, 2, 6, 0, 0, 0, 0];
-long[] b = [4, 2, 0, 0, 0, 0, 0, 0];
-var (quotient, remainder) = Algebras.OctonionDivRemRight(1, a, b);
-Console.WriteLine($"quotient [{string.Join(", ", quotient)}]");
-Console.WriteLine($"remainder [{string.Join(", ", remainder)}]");
-sbyte[] sig = [-1, -1, -1, -1, -1];
-var v = new long[32];
-v[1] = 1;
-v[10] = 1;
-Console.WriteLine($"zero divisor {Algebras.IsZeroDivisorIn(sig, "left", v)}");
-Console.WriteLine($"annihilator rows {Algebras.AnnihilatorIn(sig, "left", v).Length}");
-var (elements, planes) = Algebras.TwoTermZeroDivisorCount(5);
-Console.WriteLine($"two-term zero divisors {elements} {planes}");
-```
-
-```text
-quotient [5, -1, -1, 3, 0, 0, 0, 0]
-remainder [-1, 1, 1, -1, 0, 0, 0, 0]
-zero divisor True
-annihilator rows 8
-two-term zero divisors 588 294
-```
-
 ## Errors
 
 A call that the library rejects throws `AlgebrasException`. The property `Kind` is an `ErrorKind`:
@@ -154,32 +122,16 @@ All methods are `static` methods of the class `Algebras`. Names are in PascalCas
 Methods are safe to call from more than one thread.
 Numbers have no physical unit unless the text says so. An angle is in radians.
 A dual number `[a, b]` stores a value and a slope.
-An integral quaternion or octonion is a `long[]` of doubled coordinates (4 or 8 numbers; the value 1/2 is the number 1).
-A matrix of 8 by 8 is 64 numbers, row by row.
-A side is the text `"left"` or `"right"`.
-The methods that divide with remainder return a tuple `(Quotient, Remainder)`.
 
-The assembly has `103` methods:
+The assembly has `56` methods:
 
-- [`AnnihilatorAngles`](#annihilatorangles)
-- [`AnnihilatorFloatIn`](#annihilatorfloatin)
-- [`AnnihilatorIn`](#annihilatorin)
 - [`Associator`](#associator)
-- [`AutomorphismDefect`](#automorphismdefect)
-- [`AutomorphismFromTriple`](#automorphismfromtriple)
-- [`AutomorphismFromTripleFloat`](#automorphismfromtriplefloat)
-- [`AutomorphismFromTripleI64`](#automorphismfromtriplei64)
 - [`BasisProduct`](#basisproduct)
 - [`Commutator`](#commutator)
 - [`Conj`](#conj)
 - [`Cos`](#cos)
 - [`Cosh`](#cosh)
 - [`Cross7`](#cross7)
-- [`DerivationBasis`](#derivationbasis)
-- [`DerivationBasisI64`](#derivationbasisi64)
-- [`DerivationDefect`](#derivationdefect)
-- [`DerivationMatrix`](#derivationmatrix)
-- [`DerivationMatrixI64`](#derivationmatrixi64)
 - [`DivLeft`](#divleft)
 - [`DivRight`](#divright)
 - [`DualAcos`](#dualacos)
@@ -199,32 +151,13 @@ The assembly has `103` methods:
 - [`DualTan`](#dualtan)
 - [`DualTanh`](#dualtanh)
 - [`Exp`](#exp)
-- [`ExpDerivation`](#expderivation)
 - [`FromNullBasis`](#fromnullbasis)
-- [`HurwitzCount`](#hurwitzcount)
-- [`HurwitzDivRemLeft`](#hurwitzdivremleft)
-- [`HurwitzDivRemRight`](#hurwitzdivremright)
-- [`HurwitzForEach`](#hurwitzforeach)
-- [`HurwitzMul`](#hurwitzmul)
-- [`HurwitzNearest`](#hurwitznearest)
-- [`HurwitzNearestExact`](#hurwitznearestexact)
-- [`HurwitzNorm`](#hurwitznorm)
-- [`HurwitzUnit`](#hurwitzunit)
-- [`IntegralOctonionMul`](#integraloctonionmul)
 - [`Inverse`](#inverse)
 - [`IsAlternative`](#isalternative)
 - [`IsAssociative`](#isassociative)
-- [`IsAutomorphism`](#isautomorphism)
-- [`IsAutomorphismI64`](#isautomorphismi64)
 - [`IsCommutative`](#iscommutative)
 - [`IsComposition`](#iscomposition)
-- [`IsDerivation`](#isderivation)
-- [`IsDerivationI64`](#isderivationi64)
 - [`IsFlexible`](#isflexible)
-- [`IsHurwitz`](#ishurwitz)
-- [`IsIntegralOctonion`](#isintegraloctonion)
-- [`IsZeroDivisorFloatIn`](#iszerodivisorfloatin)
-- [`IsZeroDivisorIn`](#iszerodivisorin)
 - [`IsZeroDivisorPair`](#iszerodivisorpair)
 - [`LeftMulMatrix`](#leftmulmatrix)
 - [`Ln`](#ln)
@@ -233,14 +166,6 @@ The assembly has `103` methods:
 - [`MoufangRight`](#moufangright)
 - [`Mul`](#mul)
 - [`Norm`](#norm)
-- [`OctonionCount`](#octonioncount)
-- [`OctonionDivRemLeft`](#octoniondivremleft)
-- [`OctonionDivRemRight`](#octoniondivremright)
-- [`OctonionForEach`](#octonionforeach)
-- [`OctonionNearest`](#octonionnearest)
-- [`OctonionNearestExact`](#octonionnearestexact)
-- [`OctonionNorm`](#octonionnorm)
-- [`OctonionUnit`](#octonionunit)
 - [`Powf`](#powf)
 - [`RightMulMatrix`](#rightmulmatrix)
 - [`Sin`](#sin)
@@ -254,16 +179,8 @@ The assembly has `103` methods:
 - [`SplitSin`](#splitsin)
 - [`SplitSqrt`](#splitsqrt)
 - [`ToNullBasis`](#tonullbasis)
-- [`TrialityIdentityHolds`](#trialityidentityholds)
-- [`TrialityIdentityHoldsI64`](#trialityidentityholdsi64)
-- [`TrialityMatrices`](#trialitymatrices)
-- [`TrialityMatricesI64`](#trialitymatricesi64)
-- [`TwoTermZeroDivisorCount`](#twotermzerodivisorcount)
-- [`TwoTermZeroDivisorPlanes`](#twotermzerodivisorplanes)
 - [`TwoTermZeroDivisors`](#twotermzerodivisors)
 - [`Version`](#version)
-- [`ZeroDivisorFromOctonions`](#zerodivisorfromoctonions)
-- [`ZeroDivisorWorkLen`](#zerodivisorworklen)
 
 ### Functions without a C# method
 
@@ -273,51 +190,7 @@ These functions of the C library have no C# method:
   The binding turns each status code into an `ErrorKind`, so a status code never reaches the caller.
 
 The C library has only the `double` form of each function, so the assembly has no `float` overload.
-The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the C library gives to a callback and return them as an array.
-
-### AnnihilatorAngles
-
-**In plain words:** Gives the four angles of the annihilators of two zero divisors of dimension 16.
-
-**C#:** `double[] AnnihilatorAngles(ReadOnlySpan<double> v, ReadOnlySpan<double> u)`
-
-**Inputs:**
-- `v`: the first zero divisor: 16 numbers
-- `u`: the second zero divisor: 16 numbers
-
-**Result:** The four angles, in radians.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### AnnihilatorFloatIn
-
-**In plain words:** Gives a basis of the annihilator of the element.
-
-**C#:** `double[][] AnnihilatorFloatIn(ReadOnlySpan<sbyte> sig, string side, ReadOnlySpan<double> v)`
-
-**Inputs:**
-- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
-- `side0`: the side: "left" or "right"
-- `v`: the element: 2^n numbers for n gamma values
-
-**Result:** The basis vectors of the annihilator, one per row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### AnnihilatorIn
-
-**In plain words:** Gives a basis of the annihilator of the element.
-
-**C#:** `long[][] AnnihilatorIn(ReadOnlySpan<sbyte> sig, string side, ReadOnlySpan<long> v)`
-
-**Inputs:**
-- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
-- `side0`: the side: "left" or "right"
-- `v`: the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates)
-
-**Result:** The basis vectors of the annihilator, one per row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+The C library has no callback, so the assembly has no delegate parameter.
 
 ### Associator
 
@@ -332,59 +205,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 - `c`: an element, 2^n numbers
 
 **Result:** The associator (a b) c - a (b c).
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### AutomorphismDefect
-
-**In plain words:** Gives how far a matrix is from a automorphism of the octonions.
-
-**C#:** `double AutomorphismDefect(ReadOnlySpan<double> m)`
-
-**Inputs:**
-- `m`: the matrix of 8 by 8: 64 numbers row by row
-
-**Result:** The defect, 0 for an exact automorphism.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### AutomorphismFromTriple
-
-**In plain words:** Gives the automorphism matrix of a triple of octonions. The float form.
-
-**C#:** `double[] AutomorphismFromTriple(ReadOnlySpan<double> u)`
-
-**Inputs:**
-- `u`: the triple: 24 real numbers
-
-**Result:** The matrix of 8 by 8, 64 numbers row by row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### AutomorphismFromTripleFloat
-
-**In plain words:** Gives the automorphism matrix of a triple of octonions that is near a valid triple.
-
-**C#:** `double[] AutomorphismFromTripleFloat(ReadOnlySpan<double> u, double tol)`
-
-**Inputs:**
-- `u`: the triple: 24 numbers
-- `tol`: the tolerance, above 0
-
-**Result:** The matrix of 8 by 8, 64 numbers row by row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### AutomorphismFromTripleI64
-
-**In plain words:** Gives the automorphism matrix of a triple of octonions. The exact (whole numbers) form.
-
-**C#:** `long[] AutomorphismFromTripleI64(ReadOnlySpan<long> u)`
-
-**Inputs:**
-- `u`: the triple: 24 whole numbers
-
-**Result:** The matrix of 8 by 8, 64 numbers row by row.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -471,67 +291,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 - `v`: 7 numbers
 
 **Result:** The cross product, 7 numbers.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### DerivationBasis
-
-**In plain words:** Gives the 14 derivation matrices that span the derivation algebra. The float form.
-
-**C#:** `double[][] DerivationBasis()`
-
-**Result:** 14 matrices, each 64 numbers row by row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### DerivationBasisI64
-
-**In plain words:** Gives the 14 derivation matrices that span the derivation algebra. The exact (whole numbers) form.
-
-**C#:** `long[][] DerivationBasisI64()`
-
-**Result:** 14 matrices, each 64 numbers row by row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### DerivationDefect
-
-**In plain words:** Gives how far a matrix is from a derivation of the octonions.
-
-**C#:** `double DerivationDefect(ReadOnlySpan<double> m)`
-
-**Inputs:**
-- `m`: the matrix of 8 by 8: 64 numbers row by row
-
-**Result:** The defect, 0 for an exact derivation.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### DerivationMatrix
-
-**In plain words:** Gives the derivation matrix of an octonion pair. The float form.
-
-**C#:** `double[] DerivationMatrix(ReadOnlySpan<double> a, ReadOnlySpan<double> b)`
-
-**Inputs:**
-- `a`: the first octonion: 8 real numbers
-- `b`: the second octonion: 8 real numbers
-
-**Result:** The matrix of 8 by 8, 64 numbers row by row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### DerivationMatrixI64
-
-**In plain words:** Gives the derivation matrix of an octonion pair. The exact (whole numbers) form.
-
-**C#:** `long[] DerivationMatrixI64(ReadOnlySpan<long> a, ReadOnlySpan<long> b)`
-
-**Inputs:**
-- `a`: the first octonion: 8 whole numbers
-- `b`: the second octonion: 8 whole numbers
-
-**Result:** The matrix of 8 by 8, 64 numbers row by row.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -788,19 +547,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
-### ExpDerivation
-
-**In plain words:** Gives the exponential of a derivation matrix.
-
-**C#:** `(double[] Matrix, double Defect) ExpDerivation(ReadOnlySpan<double> d0)`
-
-**Inputs:**
-- `d`: the derivation matrix of 8 by 8: 64 numbers row by row
-
-**Result:** The matrix and its defect.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
 ### FromNullBasis
 
 **In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
@@ -811,142 +557,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 - `p`: 2 numbers
 
 **Result:** The split-complex number.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzCount
-
-**In plain words:** Counts the Hurwitz quaternions of norm n.
-
-**C#:** `ulong HurwitzCount(ulong n)`
-
-**Inputs:**
-- `n`: the norm, a whole number from 0
-
-**Result:** The number of elements.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzDivRemLeft
-
-**In plain words:** Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b.
-
-**C#:** `(long[] Quotient, long[] Remainder) HurwitzDivRemLeft(ReadOnlySpan<long> a, ReadOnlySpan<long> b)`
-
-**Inputs:**
-- `a`: the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-- `b`: the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The quotient and the remainder.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzDivRemRight
-
-**In plain words:** Divides with remainder on the right: a = quotient b + remainder or a = b quotient + remainder as the library defines for the right side, with the remainder of smaller norm than b.
-
-**C#:** `(long[] Quotient, long[] Remainder) HurwitzDivRemRight(ReadOnlySpan<long> a, ReadOnlySpan<long> b)`
-
-**Inputs:**
-- `a`: the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-- `b`: the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The quotient and the remainder.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzForEach
-
-**In plain words:** Lists the Hurwitz quaternions of norm n. The list is held in memory: the library bounds n.
-
-**C#:** `long[][] HurwitzForEach(ulong n)`
-
-**Inputs:**
-- `n`: the norm, a whole number from 0
-
-**Result:** The elements, each in the same form.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzMul
-
-**In plain words:** Multiplies two Hurwitz quaternions.
-
-**C#:** `long[] HurwitzMul(ReadOnlySpan<long> a, ReadOnlySpan<long> b)`
-
-**Inputs:**
-- `a`: the first factor: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-- `b`: the second factor: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The product, in the same form.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzNearest
-
-**In plain words:** Gives the Hurwitz quaternion nearest to a point.
-
-**C#:** `long[] HurwitzNearest(ReadOnlySpan<double> p)`
-
-**Inputs:**
-- `p`: the point: 4 real coordinates (not doubled)
-
-**Result:** The nearest element.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzNearestExact
-
-**In plain words:** Gives the Hurwitz quaternion nearest to a point with exact rational coordinates, with no rounding.
-
-**C#:** `long[] HurwitzNearestExact(ReadOnlySpan<long> num, ReadOnlySpan<long> den)`
-
-**Inputs:**
-- `num`: the 4 numerators
-- `den`: the 4 denominators, each above 0
-
-**Result:** The nearest element.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzNorm
-
-**In plain words:** Gives the norm of a Hurwitz quaternion, as the library defines it for doubled coordinates.
-
-**C#:** `long HurwitzNorm(ReadOnlySpan<long> a)`
-
-**Inputs:**
-- `a`: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The norm.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### HurwitzUnit
-
-**In plain words:** Gives a Hurwitz quaternion of norm 1 by its index.
-
-**C#:** `long[] HurwitzUnit(nuint index)`
-
-**Inputs:**
-- `index`: the index of the unit, from 0
-
-**Result:** The unit.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### IntegralOctonionMul
-
-**In plain words:** Multiplies two integral octonions.
-
-**C#:** `long[] IntegralOctonionMul(int order, ReadOnlySpan<long> a, ReadOnlySpan<long> b)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `a`: the first factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-- `b`: the second factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The product, in the same form.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -990,32 +600,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
-### IsAutomorphism
-
-**In plain words:** Tests whether a matrix is a automorphism of the octonions. The float form.
-
-**C#:** `bool IsAutomorphism(ReadOnlySpan<double> m)`
-
-**Inputs:**
-- `m`: the matrix of 8 by 8: 64 real numbers row by row
-
-**Result:** True when it is.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### IsAutomorphismI64
-
-**In plain words:** Tests whether a matrix is a automorphism of the octonions. The exact (whole numbers) form.
-
-**C#:** `bool IsAutomorphismI64(ReadOnlySpan<long> m)`
-
-**Inputs:**
-- `m`: the matrix of 8 by 8: 64 whole numbers row by row
-
-**Result:** True when it is.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
 ### IsCommutative
 
 **In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
@@ -1042,32 +626,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
-### IsDerivation
-
-**In plain words:** Tests whether a matrix is a derivation of the octonions. The float form.
-
-**C#:** `bool IsDerivation(ReadOnlySpan<double> m)`
-
-**Inputs:**
-- `m`: the matrix of 8 by 8: 64 real numbers row by row
-
-**Result:** True when it is.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### IsDerivationI64
-
-**In plain words:** Tests whether a matrix is a derivation of the octonions. The exact (whole numbers) form.
-
-**C#:** `bool IsDerivationI64(ReadOnlySpan<long> m)`
-
-**Inputs:**
-- `m`: the matrix of 8 by 8: 64 whole numbers row by row
-
-**Result:** True when it is.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
 ### IsFlexible
 
 **In plain words:** Tells you if `(a*b)*a` equals `a*(b*a)` in this algebra.
@@ -1078,63 +636,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 - `sig`: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
 
 **Result:** True when the algebra has the property.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### IsHurwitz
-
-**In plain words:** Tests whether the element is a Hurwitz quaternion.
-
-**C#:** `bool IsHurwitz(ReadOnlySpan<long> x)`
-
-**Inputs:**
-- `x`: the 4 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** True when it is.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### IsIntegralOctonion
-
-**In plain words:** Tests whether the element is a integral octonion.
-
-**C#:** `bool IsIntegralOctonion(int order, ReadOnlySpan<long> x)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `x`: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** True when it is.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### IsZeroDivisorFloatIn
-
-**In plain words:** Tests whether the element is a zero divisor, with a float test that may not decide.
-
-**C#:** `bool? IsZeroDivisorFloatIn(ReadOnlySpan<sbyte> sig, string side, ReadOnlySpan<double> v)`
-
-**Inputs:**
-- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
-- `side0`: the side: "left" or "right"
-- `v`: the element: 2^n numbers for n gamma values
-
-**Result:** True or false, or empty when the float test cannot decide.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### IsZeroDivisorIn
-
-**In plain words:** Tests whether the element is a zero divisor.
-
-**C#:** `bool IsZeroDivisorIn(ReadOnlySpan<sbyte> sig, string side, ReadOnlySpan<long> v)`
-
-**Inputs:**
-- `sig`: the gamma values of the algebra: at most 6 values, each -1, 0 or 1
-- `side0`: the side: "left" or "right"
-- `v`: the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates)
-
-**Result:** True when it is a zero divisor.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1255,120 +756,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 - `a`: an element
 
 **Result:** The norm (unitless).
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionCount
-
-**In plain words:** Counts the integral octonions of norm n.
-
-**C#:** `ulong OctonionCount(ulong n)`
-
-**Inputs:**
-- `n`: the norm, a whole number from 0
-
-**Result:** The number of elements.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionDivRemLeft
-
-**In plain words:** Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b.
-
-**C#:** `(long[] Quotient, long[] Remainder) OctonionDivRemLeft(int order, ReadOnlySpan<long> a, ReadOnlySpan<long> b)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `a`: the dividend: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-- `b`: the divisor, not zero: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The quotient and the remainder.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionDivRemRight
-
-**In plain words:** Divides with remainder on the right: a = quotient b + remainder or a = b quotient + remainder as the library defines for the right side, with the remainder of smaller norm than b.
-
-**C#:** `(long[] Quotient, long[] Remainder) OctonionDivRemRight(int order, ReadOnlySpan<long> a, ReadOnlySpan<long> b)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `a`: the dividend: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-- `b`: the divisor, not zero: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The quotient and the remainder.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionForEach
-
-**In plain words:** Lists the integral octonions of norm n. The list is held in memory: the library bounds n.
-
-**C#:** `long[][] OctonionForEach(int order, ulong n)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `n`: the norm, a whole number from 0
-
-**Result:** The elements, each in the same form.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionNearest
-
-**In plain words:** Gives the integral octonion nearest to a point.
-
-**C#:** `long[] OctonionNearest(int order, ReadOnlySpan<double> p)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `p`: the point: 8 real coordinates (not doubled)
-
-**Result:** The nearest element.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionNearestExact
-
-**In plain words:** Gives the integral octonion nearest to a point with exact rational coordinates, with no rounding.
-
-**C#:** `long[] OctonionNearestExact(int order, ReadOnlySpan<long> num, ReadOnlySpan<long> den)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `num`: the 8 numerators
-- `den`: the 8 denominators, each above 0
-
-**Result:** The nearest element.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionNorm
-
-**In plain words:** Gives the norm of a integral octonion, as the library defines it for doubled coordinates.
-
-**C#:** `long OctonionNorm(int order, ReadOnlySpan<long> a)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `a`: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
-
-**Result:** The norm.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### OctonionUnit
-
-**In plain words:** Gives a integral octonion of norm 1 by its index.
-
-**C#:** `long[] OctonionUnit(int order, nuint index)`
-
-**Inputs:**
-- `order`: the order of the integral octonions (a whole number, checked by the library)
-- `index`: the index of the unit, from 0
-
-**Result:** The unit.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1547,88 +934,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
-### TrialityIdentityHolds
-
-**In plain words:** Tests the triality identity for a triple and two octonions. The float form.
-
-**C#:** `bool TrialityIdentityHolds(ReadOnlySpan<double> u, ReadOnlySpan<double> x, ReadOnlySpan<double> y)`
-
-**Inputs:**
-- `u`: the triple: 24 real numbers
-- `x`: the first octonion: 8 real numbers
-- `y`: the second octonion: 8 real numbers
-
-**Result:** True when the identity holds.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### TrialityIdentityHoldsI64
-
-**In plain words:** Tests the triality identity for a triple and two octonions. The exact (whole numbers) form.
-
-**C#:** `bool TrialityIdentityHoldsI64(ReadOnlySpan<long> u, ReadOnlySpan<long> x, ReadOnlySpan<long> y)`
-
-**Inputs:**
-- `u`: the triple: 24 whole numbers
-- `x`: the first octonion: 8 whole numbers
-- `y`: the second octonion: 8 whole numbers
-
-**Result:** True when the identity holds.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### TrialityMatrices
-
-**In plain words:** Gives the three triality matrices of a triple of octonions. The float form.
-
-**C#:** `double[][] TrialityMatrices(ReadOnlySpan<double> u)`
-
-**Inputs:**
-- `u`: the triple: 24 real numbers
-
-**Result:** 3 matrices, each 64 numbers row by row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### TrialityMatricesI64
-
-**In plain words:** Gives the three triality matrices of a triple of octonions. The exact (whole numbers) form.
-
-**C#:** `long[][] TrialityMatricesI64(ReadOnlySpan<long> u)`
-
-**Inputs:**
-- `u`: the triple: 24 whole numbers
-
-**Result:** 3 matrices, each 64 numbers row by row.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### TwoTermZeroDivisorCount
-
-**In plain words:** Counts the two-term zero divisors of the Cayley-Dickson algebra of dimension 2^levels.
-
-**C#:** `(nuint Elements, nuint Planes) TwoTermZeroDivisorCount(nuint levels)`
-
-**Inputs:**
-- `levels`: the number of doublings, at most 6
-
-**Result:** The number of elements and the number of planes, in this order.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### TwoTermZeroDivisorPlanes
-
-**In plain words:** Lists the planes of the two-term zero divisors of the Cayley-Dickson algebra of dimension 2^levels.
-
-**C#:** `byte[][] TwoTermZeroDivisorPlanes(nuint levels)`
-
-**Inputs:**
-- `levels`: the number of doublings, at most 6
-
-**Result:** The planes, each a pair of basis indices.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
 ### TwoTermZeroDivisors
 
 **In plain words:** Lists the two-term zero-divisor pairs of the algebra. Each pair is six numbers `[i, j, s, k, l, t]` (dimensionless).
@@ -1649,33 +954,6 @@ The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the
 **C#:** `string Version()`
 
 **Result:** The version text.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### ZeroDivisorFromOctonions
-
-**In plain words:** Builds the zero divisor of dimension 16 from two octonions.
-
-**C#:** `double[] ZeroDivisorFromOctonions(ReadOnlySpan<double> a, ReadOnlySpan<double> b)`
-
-**Inputs:**
-- `a`: the first octonion: 8 numbers
-- `b`: the second octonion: 8 numbers
-
-**Result:** The zero divisor: 16 numbers.
-
-**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
-
-### ZeroDivisorWorkLen
-
-**In plain words:** Gives the size of the work array that the zero-divisor tests need.
-
-**C#:** `nuint ZeroDivisorWorkLen(nuint levels)`
-
-**Inputs:**
-- `levels`: the number of gamma values, at most 6
-
-**Result:** The number of entries.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 

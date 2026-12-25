@@ -99,38 +99,6 @@ End Module
 
 Both programs print the product `-5` and `10`.
 
-## More examples
-
-An integral quaternion or octonion holds doubled coordinates: the value 1/2 is the number 1.
-The first example divides two integral octonions of the order 1 with remainder.
-The second example tests an element of dimension 32 for a zero divisor and counts the two-term zero divisors of that dimension.
-
-```csharp
-using RiceMath.Algebras;
-
-long[] a = [10, 4, 2, 6, 0, 0, 0, 0];
-long[] b = [4, 2, 0, 0, 0, 0, 0, 0];
-var (quotient, remainder) = Algebras.OctonionDivRemRight(1, a, b);
-Console.WriteLine($"quotient [{string.Join(", ", quotient)}]");
-Console.WriteLine($"remainder [{string.Join(", ", remainder)}]");
-sbyte[] sig = [-1, -1, -1, -1, -1];
-var v = new long[32];
-v[1] = 1;
-v[10] = 1;
-Console.WriteLine($"zero divisor {Algebras.IsZeroDivisorIn(sig, "left", v)}");
-Console.WriteLine($"annihilator rows {Algebras.AnnihilatorIn(sig, "left", v).Length}");
-var (elements, planes) = Algebras.TwoTermZeroDivisorCount(5);
-Console.WriteLine($"two-term zero divisors {elements} {planes}");
-```
-
-```text
-quotient [5, -1, -1, 3, 0, 0, 0, 0]
-remainder [-1, 1, 1, -1, 0, 0, 0, 0]
-zero divisor True
-annihilator rows 8
-two-term zero divisors 588 294
-```
-
 ## Errors
 
 A call that the library rejects throws `AlgebrasException`. The property `Kind` is an `ErrorKind`:
@@ -154,10 +122,6 @@ All methods are `static` methods of the class `Algebras`. Names are in PascalCas
 Methods are safe to call from more than one thread.
 Numbers have no physical unit unless the text says so. An angle is in radians.
 A dual number `[a, b]` stores a value and a slope.
-An integral quaternion or octonion is a `long[]` of doubled coordinates (4 or 8 numbers; the value 1/2 is the number 1).
-A matrix of 8 by 8 is 64 numbers, row by row.
-A side is the text `"left"` or `"right"`.
-The methods that divide with remainder return a tuple `(Quotient, Remainder)`.
 
 The assembly has `{COUNT}` methods:
 
@@ -171,4 +135,4 @@ These functions of the C library have no C# method:
   The binding turns each status code into an `ErrorKind`, so a status code never reaches the caller.
 
 The C library has only the `double` form of each function, so the assembly has no `float` overload.
-The methods `HurwitzForEach` and `OctonionForEach` collect the elements that the C library gives to a callback and return them as an array.
+The C library has no callback, so the assembly has no delegate parameter.
