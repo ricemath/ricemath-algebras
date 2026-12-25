@@ -9,8 +9,8 @@ use super::{Error, RmAlgebrasErrorDetail, finish, put, run};
 use alloc::vec::Vec;
 use ricemath_algebras::exact::Ratio;
 use ricemath_algebras::expression::check_expression;
-use ricemath_algebras::{division, exact_scalar, uncertainty, zero_divisors};
 use ricemath_algebras::uncertainty::Uncertainty;
+use ricemath_algebras::{division, exact_scalar, uncertainty, zero_divisors};
 
 macro_rules! entry {
     ($detail:ident, [$(($n:ident, $null:expr)),*], $body:block) => {{
@@ -57,7 +57,11 @@ pub unsafe extern "C" fn rm_algebras_associator_exact(
         ],
         {
             let s = sig_in(sig, sig_len)?;
-            let (av, bv, cv) = (ratios_in(a, a_len)?, ratios_in(b, b_len)?, ratios_in(c, c_len)?);
+            let (av, bv, cv) = (
+                ratios_in(a, a_len)?,
+                ratios_in(b, b_len)?,
+                ratios_in(c, c_len)?,
+            );
             let mut o = alloc::vec![Ratio::default(); out_len];
             exact_scalar::associator_exact(&s, &av, &bv, &cv, &mut o)?;
             out_ratios(out, out_len, &o);
@@ -133,8 +137,16 @@ macro_rules! exact_div {
     };
 }
 
-exact_div!(rm_algebras_div_right_exact, division::div_right_exact, "The exact right quotient `a inverse(b)`.");
-exact_div!(rm_algebras_div_left_exact, division::div_left_exact, "The exact left quotient `inverse(b) a`.");
+exact_div!(
+    rm_algebras_div_right_exact,
+    division::div_right_exact,
+    "The exact right quotient `a inverse(b)`."
+);
+exact_div!(
+    rm_algebras_div_left_exact,
+    division::div_left_exact,
+    "The exact left quotient `inverse(b) a`."
+);
 
 macro_rules! sedenion_scalar {
     ($name:ident, $core:path, $doc:literal) => {
@@ -159,8 +171,16 @@ macro_rules! sedenion_scalar {
     };
 }
 
-sedenion_scalar!(rm_algebras_zero_divisor_quartic, zero_divisors::zero_divisor_quartic::<Ratio>, "The quartic `D2` of a sedenion (16 fractions).");
-sedenion_scalar!(rm_algebras_left_determinant, zero_divisors::left_determinant::<Ratio>, "The determinant `N^4 D2^2` of the left multiplication matrix of a sedenion (16 fractions).");
+sedenion_scalar!(
+    rm_algebras_zero_divisor_quartic,
+    zero_divisors::zero_divisor_quartic::<Ratio>,
+    "The quartic `D2` of a sedenion (16 fractions)."
+);
+sedenion_scalar!(
+    rm_algebras_left_determinant,
+    zero_divisors::left_determinant::<Ratio>,
+    "The determinant `N^4 D2^2` of the left multiplication matrix of a sedenion (16 fractions)."
+);
 
 macro_rules! quotient_u {
     ($name:ident, $core:path, $doc:literal) => {
@@ -213,8 +233,16 @@ macro_rules! quotient_u {
     };
 }
 
-quotient_u!(rm_algebras_div_right_u, uncertainty::div_right_u, "Right quotient `a inverse(b)` with covariance; `cov_*` hold `dim * dim` doubles.");
-quotient_u!(rm_algebras_div_left_u, uncertainty::div_left_u, "Left quotient `inverse(b) a` with covariance; `cov_*` hold `dim * dim` doubles.");
+quotient_u!(
+    rm_algebras_div_right_u,
+    uncertainty::div_right_u,
+    "Right quotient `a inverse(b)` with covariance; `cov_*` hold `dim * dim` doubles."
+);
+quotient_u!(
+    rm_algebras_div_left_u,
+    uncertainty::div_left_u,
+    "Left quotient `inverse(b) a` with covariance; `cov_*` hold `dim * dim` doubles."
+);
 
 /// Evaluates a postfix expression with covariance. `inputs` is `input_count` elements of `dim`
 /// doubles and `covs` is `input_count` covariances of `dim * dim` doubles, one after the other.
@@ -249,7 +277,12 @@ pub unsafe extern "C" fn rm_algebras_evaluate_u(
             let s = sig_in(sig, sig_len)?;
             let sv = steps_in(steps, steps_len)?;
             let n = s.dim();
-            let (nn, total) = (n * n, input_count.checked_mul(n * n).ok_or(Error::NoValue { reason: "too many inputs" })?);
+            let (nn, total) = (
+                n * n,
+                input_count.checked_mul(n * n).ok_or(Error::NoValue {
+                    reason: "too many inputs",
+                })?,
+            );
             let depth = check_expression(&sv, input_count).map_err(|e| Error::InvalidInput {
                 name: "steps",
                 reason: e.reason,
