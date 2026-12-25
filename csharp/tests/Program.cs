@@ -319,12 +319,12 @@ threads.ForEach(t => t.Join());
         angleRows++;
     }
 
-    Check(angleRows > 100, "annihilator angle replay rows");
+    Check(angleRows > 100, "annihilator angle replay rotRows");
 }
 
 // New functions: rotation fixture replay, one result of each other function, one invalid input of each.
 {
-    var rows = 0;
+    var rotRows = 0;
     foreach (var line in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "rotation.tsv")).Where(l => l.Length > 0 && l[0] != '#').Skip(1))
     {
         var f = line.Split('\t');
@@ -338,7 +338,7 @@ threads.ForEach(t => t.Join());
             default: continue;
         }
 
-        rows++;
+        rotRows++;
         var want = Elem(f[2]);
         var scale = Elem(f[4]);
         var k = double.Parse(f[5], CultureInfo.InvariantCulture);
@@ -349,7 +349,7 @@ threads.ForEach(t => t.Join());
         }
     }
 
-    Check(rows >= 15, "rotation replay rows");
+    Check(rotRows >= 15, "rotation replay rotRows");
     double[] id = [1, 0, 0, 0];
     var q = Algebras.FromAxisAngle([0, 0, 1], Math.PI / 2);
     double[] c9 = new double[9];
