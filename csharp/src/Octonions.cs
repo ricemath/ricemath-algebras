@@ -82,7 +82,7 @@ public static unsafe partial class Algebras
     {
         dim = 1 << Math.Min(sig.Length, 7);
         CheckLength("v", 2, vLength, dim);
-        workLength = ZeroDivisorWorkLen((nuint)sig.Length);
+        workLength = (nuint)ZeroDivisorWorkLen((nuint)sig.Length);
     }
 
     /// <summary>Tests whether v is a zero divisor on the given side.</summary>
