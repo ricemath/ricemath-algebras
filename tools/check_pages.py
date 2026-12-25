@@ -64,6 +64,15 @@ PAGES = [
     "java/README.md",
     "csharp/README.md",
 ]
+MODULES = [
+    "src/exact.rs",
+    "src/big/ratio.rs",
+    "src/exact_scalar.rs",
+    "src/interval.rs",
+    "src/expression.rs",
+    "src/uncertainty.rs",
+]
+PUB_FN = re.compile(r"^( *)pub (?:const )?fn (\w+)", re.MULTILINE)
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 NOT_IN = re.compile(r"^Not in this language:\s*(.+)$", re.MULTILINE)
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[^\n]*(?:\n(?!\n)[^\n]*)*", re.MULTILINE)
@@ -109,6 +118,19 @@ def check_functions(text: str, names: list[str]) -> tuple[list[str], dict[str, s
         else:
             paras[norm(name)] = found.group(0).strip()
     return errors, paras
+
+
+def check_module(text: str, source: str, label: str) -> list[str]:
+    """Check that each pub fn of a module has a section (function) or a table row (method)."""
+    errors: list[str] = []
+    heads = [norm(h) for h in re.findall(r"^### +`?(\w+)", text, re.MULTILINE)]
+    for indent, name in sorted(set(PUB_FN.findall(source))):
+        if indent:
+            if not re.search(rf"^\| `{name}\b", text, re.MULTILINE):
+                errors.append(f"functions.md: method {name} of {label} has no table row")
+        elif heads.count(norm(name)) != 1:
+            errors.append(f"functions.md: no single ### section for {name} of {label}")
+    return errors
 
 
 def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
@@ -157,6 +179,12 @@ def run(root: pathlib.Path) -> list[str]:
         errors += check_page("docs/pages/functions.md", ftext, paras)
     else:
         errors.append("functions.md: no user-page line")
+    for module in MODULES:
+        mpath = root / module
+        if not mpath.exists():
+            errors.append(f"{module} is missing")
+        else:
+            errors += check_module(ftext, mpath.read_text(), module)
     files = [root / p for p in PAGES]
     files += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in files:
@@ -194,6 +222,14 @@ def self_test() -> int:
     failed += [k for k, t in ok.items() if check_page("p.md", t, paras)]
     if len(check_functions("### norm\n\nno plain words\n", ["norm", "mul"])[0]) != 2:
         failed.append("functions.md faults")
+    page = "### Thing\n\n| `go()` | Goes. |\n\n### run_it\n\ntext\n"
+    src = "pub fn run_it() {}\nimpl Thing {\n    pub const fn go(self) {}\n}\n"
+    if check_module(page, src, "m.rs"):
+        failed.append("module check rejects a good page")
+    if len(check_module(page, src + "pub fn added() {}\n", "m.rs")) != 1:
+        failed.append("missing function name")
+    if len(check_module(page, src + "    pub fn added(self) {}\n", "m.rs")) != 1:
+        failed.append("missing method name")
     if failed:
         print("self-test failed:", ", ".join(failed))
         return 1
