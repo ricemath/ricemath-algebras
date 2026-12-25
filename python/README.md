@@ -126,7 +126,7 @@ Python has no `_f32` forms.
 - Seven-dimensional cross product: [`cross7`](#cross7).
 - Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
 - Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
-- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`associator_exact`](#associator_exact), [`inverse_exact`](#inverse_exact), [`div_right_exact`](#div_right_exact), [`div_left_exact`](#div_left_exact), [`zero_divisor_quartic`](#zero_divisor_quartic), [`left_determinant`](#left_determinant), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul), [`hurwitz_nearest_exact`](#hurwitz_nearest_exact), [`octonion_nearest_exact`](#octonion_nearest_exact), [`hurwitz_div_rem_right`](#hurwitz_div_rem_right), [`hurwitz_div_rem_left`](#hurwitz_div_rem_left), [`octonion_div_rem_right`](#octonion_div_rem_right), [`octonion_div_rem_left`](#octonion_div_rem_left).
+- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`associator_exact`](#associator_exact), [`inverse_exact`](#inverse_exact), [`div_right_exact`](#div_right_exact), [`div_left_exact`](#div_left_exact), [`zero_divisor_quartic`](#zero_divisor_quartic), [`left_determinant`](#left_determinant), [`div_right_std_dev`](#div_right_std_dev), [`div_left_std_dev`](#div_left_std_dev), [`evaluate_std_dev`](#evaluate_std_dev), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul), [`hurwitz_nearest_exact`](#hurwitz_nearest_exact), [`octonion_nearest_exact`](#octonion_nearest_exact), [`hurwitz_div_rem_right`](#hurwitz_div_rem_right), [`hurwitz_div_rem_left`](#hurwitz_div_rem_left), [`octonion_div_rem_right`](#octonion_div_rem_right), [`octonion_div_rem_left`](#octonion_div_rem_left).
 
 ### basis_product
 
@@ -2659,7 +2659,7 @@ Output:
 
 **In plain words:** Gives the right quotient `a * inverse(b)` and, when asked, its covariance.
 
-**Call:** `div_right_std_dev(sig: Sequence[int], a: _V, b: _V, std_dev: tuple | None = None) -> tuple`
+**Call:** `div_right_std_dev(sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None=None) -> tuple`
 
 **Inputs:**
 
@@ -2698,7 +2698,7 @@ Output:
 
 **In plain words:** Gives the left quotient `inverse(b) * a` and, when asked, its covariance.
 
-**Call:** `div_left_std_dev(sig: Sequence[int], a: _V, b: _V, std_dev: tuple | None = None) -> tuple`
+**Call:** `div_left_std_dev(sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None=None) -> tuple`
 
 **Inputs:**
 
@@ -2737,7 +2737,7 @@ Output:
 
 **In plain words:** Evaluates a list of postfix steps and, when asked, the covariance of the result.
 
-**Call:** `evaluate_std_dev(sig: Sequence[int], steps: Sequence[int], inputs: Sequence[_V], std_dev: Sequence[Sequence[float] | None] | None = None) -> tuple`
+**Call:** `evaluate_std_dev(sig: Sequence[int], steps: Sequence[int], inputs: Sequence[Sequence[float]], std_dev: Sequence[Sequence[float] | None] | None=None) -> tuple`
 
 **Inputs:**
 
