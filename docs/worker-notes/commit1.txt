@@ -1,7 +1,0 @@
-docs: Python page rows for nearest_exact and div_rem; notes
-
-The Python names div_rem_left, div_rem_right and nearest_exact are the hurwitz_ and octonion_ forms of the C header.
-PARTIAL: wasm (16 names), excel (14 names) and Perl compose_u are not written. The wasm32 target is not
-installed in this run, so a wasm change could not be built or replayed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
