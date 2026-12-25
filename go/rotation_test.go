@@ -201,6 +201,11 @@ func conversionReplay[T float32 | float64](t *testing.T, file string) {
 	if len(table.Rows) != 47 {
 		t.Fatalf("rows %d", len(table.Rows))
 	}
+	replayRows[T](t, table)
+}
+
+func replayRows[T float32 | float64](t *testing.T, table *fixture.Table) {
+	t.Helper()
 	col := func(n string) int { return table.Col(n) }
 	for _, row := range table.Rows {
 		name := row[col("function")]
