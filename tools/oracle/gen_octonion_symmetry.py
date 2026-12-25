@@ -10,6 +10,7 @@ import hashlib
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
