@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Go: the rotation functions `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween` and `Slerp`, with a test that reads the C header and names a missing Go function. Interval products, integral division, the octonion table product and the rotation uncertainty forms are not yet in Go; `docs/go.md` names each with its module.
 - MATLAB and Octave: the 27 functions of the zero divisor module (zero divisors to dimension 64, annihilators, two-term zero divisors, annihilator angles) and of the octonion symmetry module (derivations, automorphisms, triality, exact `_i64` forms). Each calls the C library; `docs/matlab.md` has the inputs, units and results and the example of the zero divisors of dimension 32.
 - Python: the release workflow builds a source package (`extra-sdist`, no built C library) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - MATLAB and Octave: the 20 functions for integral quaternions and octonions (Hurwitz and integral octonion products, norms, counts, lists, units, nearest element, division with remainder). They are on the MATLAB page.
