@@ -45,6 +45,7 @@ static int doc_ids(const char *text) {
     static const char *const ids[] = {
 #define UDF(c, id, shape, help) "ALGEBRAS." #id,
 #include "udf_list.h"
+#include "udf_oct.h"
 #undef UDF
     };
     for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {

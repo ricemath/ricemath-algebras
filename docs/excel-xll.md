@@ -73,6 +73,53 @@ Each UDF takes cell ranges (one row or one column) and numbers, and returns a ro
 | `ALGEBRAS.INTERVAL_NORM` | signature row, interval row (unit u) | one pair lo, hi (unit u squared) | `rm_algebras_interval_norm` |
 | `ALGEBRAS.BIG_RATIO_NORMALIZE` | text p/q or p, any length | text in lowest terms | `rm_algebras_big_ratio_normalize` |
 | `ALGEBRAS.BIG_RATIO_QUOTIENT` | two texts p/q or p | text x/y exactly; #NUM! if y is 0 | `rm_algebras_big_ratio_quotient` |
+| `ALGEBRAS.IS_HURWITZ` | Four whole numbers, the doubled coordinates | numeric 0 or 1. Dimensionless | `rm_algebras_is_hurwitz` |
+| `ALGEBRAS.IS_INTEGRAL_OCTONION` | Order 1 through 7 and eight doubled coordinates | numeric 0 or 1. Dimensionless | `rm_algebras_is_integral_octonion` |
+| `ALGEBRAS.HURWITZ_MUL` | Two rows of four doubled coordinates | row of four, in the product of the input units | `rm_algebras_hurwitz_mul` |
+| `ALGEBRAS.HURWITZ_NORM` | Row of four doubled coordinates | whole number norm, in squared input units | `rm_algebras_hurwitz_norm` |
+| `ALGEBRAS.INTEGRAL_OCTONION_MUL` | Order 1 through 7 and two rows of eight doubled coordinates | row of eight, in the product of the input units | `rm_algebras_integral_octonion_mul` |
+| `ALGEBRAS.OCTONION_NORM` | Order 1 through 7 and a row of eight doubled coordinates | whole number norm, in squared input units | `rm_algebras_octonion_norm` |
+| `ALGEBRAS.HURWITZ_COUNT` | Whole number norm n 0 or more | count of Hurwitz quaternions of that norm. Dimensionless | `rm_algebras_hurwitz_count` |
+| `ALGEBRAS.OCTONION_COUNT` | Whole number norm n 0 or more | count of integral octonions of that norm. Dimensionless | `rm_algebras_octonion_count` |
+| `ALGEBRAS.HURWITZ_FOR_EACH` | Whole number norm n 0 or more | one row of all elements, four doubled coordinates each, in order. At most 4096 values | `rm_algebras_hurwitz_for_each` |
+| `ALGEBRAS.OCTONION_FOR_EACH` | Order 1 through 7 and whole number norm | one row of all elements, eight doubled coordinates each. At most 4096 values | `rm_algebras_octonion_for_each` |
+| `ALGEBRAS.HURWITZ_UNIT` | Index 0 through 23 | row of four doubled coordinates. Dimensionless | `rm_algebras_hurwitz_unit` |
+| `ALGEBRAS.OCTONION_UNIT` | Order 1 through 7 and index 0 through 239 | row of eight doubled coordinates. Dimensionless | `rm_algebras_octonion_unit` |
+| `ALGEBRAS.HURWITZ_NEAREST` | Row of four finite coordinates | the nearest Hurwitz quaternion as four doubled coordinates, in input units | `rm_algebras_hurwitz_nearest` |
+| `ALGEBRAS.HURWITZ_NEAREST_EXACT` | Four whole numerators and four positive whole denominators | four doubled coordinates, in the units of numerator over denominator | `rm_algebras_hurwitz_nearest_exact` |
+| `ALGEBRAS.OCTONION_NEAREST` | Order 1 through 7 and eight finite coordinates | eight doubled coordinates, in input units | `rm_algebras_octonion_nearest` |
+| `ALGEBRAS.OCTONION_NEAREST_EXACT` | Order 1 through 7, eight whole numerators, eight positive whole denominators | eight doubled coordinates | `rm_algebras_octonion_nearest_exact` |
+| `ALGEBRAS.HURWITZ_DIV_REM_RIGHT` | Two rows of four doubled coordinates a and b | row of quotient then remainder (8 values) with a = q b + r | `rm_algebras_hurwitz_div_rem_right` |
+| `ALGEBRAS.HURWITZ_DIV_REM_LEFT` | Two rows of four doubled coordinates a and b | row of quotient then remainder (8 values) with a = b q + r | `rm_algebras_hurwitz_div_rem_left` |
+| `ALGEBRAS.OCTONION_DIV_REM_RIGHT` | Order 1 through 7 and two rows of eight doubled coordinates | row of quotient then remainder (16 values), right division | `rm_algebras_octonion_div_rem_right` |
+| `ALGEBRAS.OCTONION_DIV_REM_LEFT` | Order 1 through 7 and two rows of eight doubled coordinates | row of quotient then remainder (16 values), left division | `rm_algebras_octonion_div_rem_left` |
+| `ALGEBRAS.ZERO_DIVISOR_WORK_LEN` | Levels 0 through 8 (values above 8 count as 8) | length of the work array. Dimensionless | `rm_algebras_zero_divisor_work_len` |
+| `ALGEBRAS.IS_ZERO_DIVISOR_IN` | Signature gammas, side 0 (left) or 1 (right) and whole number coefficients | numeric 0 or 1. Dimensionless | `rm_algebras_is_zero_divisor_in` |
+| `ALGEBRAS.IS_ZERO_DIVISOR_FLOAT_IN` | Signature gammas, side 0 or 1 and float coefficients | numeric 0 (no), 1 (yes) or 2 (unknown). Dimensionless | `rm_algebras_is_zero_divisor_float_in` |
+| `ALGEBRAS.ANNIHILATOR_IN` | Signature gammas, side 0 or 1 and whole number coefficients | row [count, basis elements row by row]. Dimensionless | `rm_algebras_annihilator_in` |
+| `ALGEBRAS.ANNIHILATOR_FLOAT_IN` | Signature gammas, side 0 or 1 and float coefficients | row [count, basis elements row by row]. Dimensionless | `rm_algebras_annihilator_float_in` |
+| `ALGEBRAS.TWO_TERM_ZERO_DIVISOR_COUNT` | Levels | row [elements, planes]. Dimensionless | `rm_algebras_two_term_zero_divisor_count` |
+| `ALGEBRAS.TWO_TERM_ZERO_DIVISOR_PLANES` | Levels | row [count, index pairs]. Dimensionless | `rm_algebras_two_term_zero_divisor_planes` |
+| `ALGEBRAS.ANNIHILATOR_ANGLES` | Two sedenion rows of 16 coefficients | row of four angles in radians | `rm_algebras_annihilator_angles` |
+| `ALGEBRAS.ZERO_DIVISOR_FROM_OCTONIONS` | Two rows of seven coefficients | row of 16 sedenion coefficients, in the product of the input units | `rm_algebras_zero_divisor_from_octonions` |
+| `ALGEBRAS.DERIVATION_MATRIX` | Two rows of eight coefficients | 8 by 8 matrix, row by row in one row. Dimensionless | `rm_algebras_derivation_matrix` |
+| `ALGEBRAS.IS_DERIVATION` | Matrix of 64 coefficients, row by row | numeric 0 or 1. Dimensionless | `rm_algebras_is_derivation` |
+| `ALGEBRAS.IS_AUTOMORPHISM` | Matrix of 64 coefficients, row by row | numeric 0 or 1. Dimensionless | `rm_algebras_is_automorphism` |
+| `ALGEBRAS.DERIVATION_BASIS` | No input | the 14 basis derivations, 64 values each, in one row. Dimensionless | `rm_algebras_derivation_basis` |
+| `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE` | Three rows of eight coefficients (24 values) | 8 by 8 matrix in one row. Dimensionless | `rm_algebras_automorphism_from_triple` |
+| `ALGEBRAS.TRIALITY_MATRICES` | Row of eight coefficients | three 8 by 8 matrices in one row (192 values). Dimensionless | `rm_algebras_triality_matrices` |
+| `ALGEBRAS.TRIALITY_IDENTITY_HOLDS` | Three rows of eight coefficients u, x, y | numeric 0 or 1. Dimensionless | `rm_algebras_triality_identity_holds` |
+| `ALGEBRAS.DERIVATION_MATRIX_I64` | Two rows of eight whole numbers | 8 by 8 whole number matrix in one row. Dimensionless | `rm_algebras_derivation_matrix_i64` |
+| `ALGEBRAS.IS_DERIVATION_I64` | Matrix of 64 whole numbers, row by row | numeric 0 or 1. Dimensionless | `rm_algebras_is_derivation_i64` |
+| `ALGEBRAS.IS_AUTOMORPHISM_I64` | Matrix of 64 whole numbers, row by row | numeric 0 or 1. Dimensionless | `rm_algebras_is_automorphism_i64` |
+| `ALGEBRAS.DERIVATION_BASIS_I64` | No input | the 14 whole number basis derivations, 64 values each, in one row. Dimensionless | `rm_algebras_derivation_basis_i64` |
+| `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_I64` | Three rows of eight whole numbers (24 values) | 8 by 8 whole number matrix in one row. Dimensionless | `rm_algebras_automorphism_from_triple_i64` |
+| `ALGEBRAS.TRIALITY_MATRICES_I64` | Row of eight whole numbers | three 8 by 8 whole number matrices in one row. Dimensionless | `rm_algebras_triality_matrices_i64` |
+| `ALGEBRAS.TRIALITY_IDENTITY_HOLDS_I64` | Three rows of eight whole numbers u, x, y | numeric 0 or 1. Dimensionless | `rm_algebras_triality_identity_holds_i64` |
+| `ALGEBRAS.DERIVATION_DEFECT` | Matrix of 64 coefficients, row by row | defect as a number, in matrix units | `rm_algebras_derivation_defect` |
+| `ALGEBRAS.AUTOMORPHISM_DEFECT` | Matrix of 64 coefficients, row by row | defect as a number, in matrix units | `rm_algebras_automorphism_defect` |
+| `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT` | Three rows of eight coefficients (24 values) and a tolerance | 8 by 8 matrix in one row. Dimensionless | `rm_algebras_automorphism_from_triple_float` |
+| `ALGEBRAS.EXP_DERIVATION` | Derivation matrix of 64 coefficients, row by row | row of the 64 matrix values then the defect. Dimensionless | `rm_algebras_exp_derivation` |
 
 ## Rotations, bounds and exact fractions
 
@@ -80,6 +127,15 @@ The functions ROTATE, ROTATION_TO_MATRIX, FROM_AXIS_ANGLE, ANGLE_BETWEEN, SLERP,
 An interval row lists lo and hi for each part: for the quaternions (signature -1, -1) it has eight cells. A fraction is text, so that it can have any number of digits (up to 2000). The quotient of `1/3` and `2/9` is the text `3/2`.
 Not in Excel: the expression walk (the functions that read an expression tree) stays out, because an Excel cell holds a value and no tree. The functions with a covariance (`_u`) are also not in Excel: a covariance is a matrix argument and the sheet has no good place for the result pair. Use the MATLAB functions for them.
 The Office.js add-in (docs/excel.md) does not have these functions: its engine is the WebAssembly package, which does not export them. The XLL has them.
+
+## Integral octonions, zero divisors and octonion symmetries
+
+The 47 functions of `src/integral.rs`, `src/zero_divisors.rs` and `src/octonion_symmetry.rs` are in the table above, from `ALGEBRAS.IS_HURWITZ` to `ALGEBRAS.EXP_DERIVATION`. The harness replays each one bit for bit against the rows of the native producer (numbers 55 to 101).
+An integral element is written in doubled coordinates: the value 1/2 is the whole number 1. Every whole number must be exact (at most 2^53 in size); a cell that is not a whole number, or a result beyond 2^53, gives `#NUM!`. A function that returns a list fills a range: the result is one row, and the cells spill to the right. A matrix goes in and out row by row in one row (64 cells for 8 by 8). `HURWITZ_FOR_EACH` and `OCTONION_FOR_EACH` give at most 4096 cells; a longer list gives `#NUM!`. The units of each function are in the table and in the function help.
+
+Division with remainder of integral octonions: `=ALGEBRAS.OCTONION_DIV_REM_RIGHT(1, {9,5,3,7,1,1,1,1}, {4,2,0,0,0,0,0,0})` gives the row `4, 0, 0, 4, 0, 0, 0, 0, 1, 1, -1, -1, 1, 1, 1, 1`: the quotient q, then the remainder r, with a = q b + r. The norm of b is 5 and the norm of r is 2.
+
+The zero divisors of dimension 32: the element e1 + e10 of the algebra of five doublings is a zero divisor. `=ALGEBRAS.IS_ZERO_DIVISOR_IN({-1,-1,-1,-1,-1}, 0, v)` gives 1 for the 32 cells `v` with 1 at index 1 and index 10. `=ALGEBRAS.ANNIHILATOR_IN({-1,-1,-1,-1,-1}, 0, v)` gives the count 8 first, then the 8 vectors of 32 cells. `=ALGEBRAS.TWO_TERM_ZERO_DIVISOR_COUNT(5)` gives the row `588, 294`: 588 elements in 294 planes.
 
 ## Errors
 

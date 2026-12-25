@@ -12,6 +12,9 @@ use ricemath_algebras::{Error, Signature, cd, division, exp_log, matrix};
 use ricemath_algebras_capi as capi;
 use ricemath_algebras_wasm::{FUNCTION_NAMES, Fault, call};
 
+#[path = "part_three/calls.rs"]
+mod calls;
+
 const FILES: [(&str, &str); 11] = [
     ("exact", include_str!("../../tests/fixtures/exact.tsv")),
     ("values", include_str!("../../tests/fixtures/values.tsv")),
@@ -305,7 +308,45 @@ fn main() -> std::process::ExitCode {
     let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
     let mut count = 0_usize;
     let mut failures = 0_usize;
-    for (kind, text) in FILES {
+    if std::env::args().any(|arg| arg == "--part-three") {
+        // Only the calls of numbers 55 and up: the Node replay reads this stream after the fixtures.
+        for (name, case, slots) in calls::part_three_calls() {
+            let Some(function) = function_number(name) else {
+                failures += 1;
+                let _ = writeln!(std::io::stderr(), "part three {name}: unknown function");
+                continue;
+            };
+            let mut out = Vec::new();
+            let (status, field) = match call(function, &slots, &mut out) {
+                Ok(()) => (0, "-".to_string()),
+                Err(Fault::BadCall(_)) => (100, "-".to_string()),
+                Err(Fault::Core(fault)) => {
+                    let d = fault.detail();
+                    let field = detail_text(&d.field);
+                    (
+                        d.code,
+                        if field.is_empty() {
+                            "-".to_string()
+                        } else {
+                            field
+                        },
+                    )
+                }
+            };
+            let _ = writeln!(
+                stdout,
+                "R\tpart_three\t{function}\t{name}\t{case}\t{}\t{}\t{status}\t{field}",
+                hex(&slots),
+                hex(&out)
+            );
+            count += 1;
+        }
+    }
+    for (kind, text) in if std::env::args().any(|arg| arg == "--part-three") {
+        &FILES[..0]
+    } else {
+        &FILES[..]
+    } {
         for line in text
             .lines()
             .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))

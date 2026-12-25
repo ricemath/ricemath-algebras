@@ -4,9 +4,12 @@
 import { readFileSync } from 'node:fs';
 import { AlgebrasError, load } from '../js/algebras.js';
 
-const [wasmPath, tsvPath] = process.argv.slice(2);
+const [wasmPath, tsvPath, extraPath] = process.argv.slice(2);
+// The fresh oracle points cover the first 55 functions; numbers 55 and up replay the rows of the
+// native producer with --part-three (extraPath), which are checked bit for bit.
+const FRESH_FUNCTIONS = 55;
 if (!wasmPath || !tsvPath) {
-  console.error('usage: replay.mjs <module.wasm> <fixture_results.tsv>');
+  console.error('usage: replay.mjs <module.wasm> <fixture_results.tsv> [part_three.tsv]');
   process.exit(1);
 }
 
@@ -40,10 +43,10 @@ const fail = (text) => {
 const seen = new Set();
 let rows = 0;
 let end = -1;
-for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
+for (const line of [tsvPath, extraPath].filter(Boolean).flatMap((p) => readFileSync(p, 'utf8').split('\n'))) {
   if (line === '') continue;
   if (line.startsWith('END ')) {
-    end = Number(line.slice(4));
+    end = (end < 0 ? 0 : end) + Number(line.slice(4));
     continue;
   }
   const [tag, kind, number, name, id, args, want, status, field] = line.split('\t');
@@ -134,18 +137,17 @@ for (const line of readFileSync(freshPath, 'utf8').split('\n')) {
     }
   });
 }
-if (fresh.size !== m.functionNames.length) {
-  fail(`fresh points cover ${fresh.size} of ${m.functionNames.length} functions`);
+if (fresh.size !== FRESH_FUNCTIONS) {
+  fail(`fresh points cover ${fresh.size} of ${FRESH_FUNCTIONS} functions`);
 }
 
 // The module version equals the core VERSION (Cargo.toml) and every wasm name is a C name.
 const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 const coreVersion = /^version = "([^"]+)"/m.exec(cargo)?.[1];
 if (m.version !== coreVersion) fail(`wasm version ${m.version}, core ${coreVersion}`);
-const header = readFileSync(
-  new URL('../../capi/include/ricemath_algebras.h', import.meta.url),
-  'utf8',
-);
+const header = ['ricemath_algebras.h', 'ricemath_algebras_octonion.h']
+  .map((f) => readFileSync(new URL('../../capi/include/' + f, import.meta.url), 'utf8'))
+  .join('\n');
 for (const n of m.functionNames) {
   if (!header.includes(`${n}(`)) fail(`wasm function ${n} is not declared in the C header`);
 }
