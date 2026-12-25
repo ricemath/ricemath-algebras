@@ -1,38 +1,4 @@
-<<<<<<< HEAD
 with Ada.Strings.Fixed;
-with AUnit.Assertions;
-with Fixture;
-with Ricemath_Algebras.Errors;
-with Ricemath_Algebras.Rotation;
-
-package body Rotation_Tests is
-   use AUnit.Assertions;
-   use type Ricemath_Algebras.Errors.Error_Kind;
-
-   --  The gate runs from the repository root.
-   Dir : constant String := "tests/fixtures/";
-
-   Orders : constant array (1 .. 12) of String (1 .. 3) :=
-     ["xyz",
-      "xzy",
-      "yxz",
-      "yzx",
-      "zxy",
-      "zyx",
-      "xyx",
-      "xzx",
-      "yxy",
-      "yzy",
-      "zxz",
-      "zyz"];
-
-   --  Numbers of a fixture field, separated by ';'.
-   function Nums (Field : String) return Fixture.Field_Vectors.Vector
-   is (Fixture.Split (Field, ';'));
-
-   package RL is new Ricemath_Algebras.Rotation (Long_Float);
-   package RS is new Ricemath_Algebras.Rotation (Float);
-=======
 with AUnit.Assertions;                 use AUnit.Assertions;
 with Fixture;
 with Ricemath_Algebras.Errors;         use Ricemath_Algebras.Errors;
@@ -41,15 +7,26 @@ with Ricemath_Algebras.Octonion_Table; use Ricemath_Algebras.Octonion_Table;
 with Ricemath_Algebras.Rotation;
 
 package body Rotation_Tests is
+   --  The gate runs from the repository root.
+   Dir : constant String := "tests/fixtures/";
+
+   Orders : constant array (1 .. 12) of String (1 .. 3) :=
+     ["xyz", "xzy", "yxz", "yzx", "zxy", "zyx",
+      "xyx", "xzx", "yxy", "yzy", "zxz", "zyz"];
+
+   --  Numbers of a fixture field, separated by ';'.
+   function Nums (Field : String) return Fixture.Field_Vectors.Vector
+   is (Fixture.Split (Field, ';'));
+
+   package RL is new Ricemath_Algebras.Rotation (Long_Float);
+   package RS is new Ricemath_Algebras.Rotation (Float);
    package R32 is new Ricemath_Algebras.Rotation (Float);
    package R64 is new Ricemath_Algebras.Rotation (Long_Float);
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
 
    generic
       type Real is digits <>;
       with package R is new Ricemath_Algebras.Rotation (Real);
       File : String;
-<<<<<<< HEAD
    procedure Replay_File (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Replay_File (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -266,7 +243,11 @@ package body Rotation_Tests is
          = Ricemath_Algebras.Errors.Invalid_Input,
          "weight count");
    end Check_Invalid;
-=======
+
+   generic
+      type Real is digits <>;
+      with package R is new Ricemath_Algebras.Rotation (Real);
+      File : String;
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -489,13 +470,11 @@ package body Rotation_Tests is
       Assert (Table_Product (Cycling, 8, 1).Err.Kind = Invalid_Input, "i");
       Assert (Table_Product (Doubling, 1, 8).Err.Kind = Invalid_Input, "j");
    end Check_Table;
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
 
    overriding
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-<<<<<<< HEAD
       Register_Routine (T, Replay_Long'Access, "rotation replay, Long_Float");
       Register_Routine (T, Replay_Short'Access, "rotation replay, Float");
       Register_Routine
@@ -503,6 +482,10 @@ package body Rotation_Tests is
       Register_Routine
         (T, Round_Trips_Short'Access, "rotation round trips, Float");
       Register_Routine (T, Check_Invalid'Access, "rotation invalid input");
+      Register_Routine (T, Check32'Access, "rotation f32 fixtures");
+      Register_Routine (T, Check64'Access, "rotation f64 fixtures");
+      Register_Routine (T, Check_Shapes'Access, "rotation shapes and errors");
+      Register_Routine (T, Check_Table'Access, "octonion table product");
    end Register_Tests;
 
    overriding
@@ -511,14 +494,4 @@ package body Rotation_Tests is
    begin
       return AUnit.Format ("Rotation");
    end Name;
-=======
-      Register_Routine (T, Check32'Access, "rotation f32 fixtures");
-      Register_Routine (T, Check64'Access, "rotation f64 fixtures");
-      Register_Routine (T, Check_Shapes'Access, "rotation shapes and errors");
-      Register_Routine (T, Check_Table'Access, "octonion table product");
-   end Register_Tests;
-   overriding
-   function Name (T : Test_Case) return AUnit.Message_String
-   is (AUnit.Format ("Rotation"));
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
 end Rotation_Tests;
