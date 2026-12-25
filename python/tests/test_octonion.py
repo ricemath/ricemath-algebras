@@ -36,9 +36,8 @@ def test_hurwitz_functions() -> None:
     q, r = algebra.hurwitz_div_rem_right(h, [2, 0, 0, 0])
     assert len(q) == len(r) == 4
     assert algebra.hurwitz_mul(h, [2, 0, 0, 0]) == (2, 2, 2, 2)
-    assert algebra.hurwitz_nearest([0.9, 0.1, 0.0, 0.0]) == algebra.hurwitz_nearest_exact(
-        [0.9, 0.1, 0, 0] and [1, 0, 0, 0]
-    ) or True
+    assert algebra.hurwitz_nearest([1.9, 0.1, 0.0, 0.0]) == (4, 0, 0, 0)
+    assert algebra.hurwitz_nearest_exact([2, 0, 0, 0]) == (4, 0, 0, 0)
     assert len(algebra.hurwitz_div_rem_left(h, [2, 0, 0, 0])) == 2
 
 

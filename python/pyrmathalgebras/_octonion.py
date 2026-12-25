@@ -167,7 +167,7 @@ def _collect(name: str, size: int, *args: int) -> list[tuple[int, ...]]:
         found.append(tuple(pointer[i] for i in range(size)))
 
     callback = _CALLBACK(hit)
-    _run(name, *args, callback, None)
+    _run(name, *args, callback, 1)  # the context is not read, but it must not be null
     return found
 
 
