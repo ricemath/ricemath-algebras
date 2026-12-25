@@ -3,7 +3,6 @@
 --  Quaternions are (w, x, y, z). Matrices are row-major. Angles are radians.
 --  The arithmetic runs in Long_Float and the result is rounded to Real.
 
-
 with Ricemath_Algebras.Errors;
 
 generic

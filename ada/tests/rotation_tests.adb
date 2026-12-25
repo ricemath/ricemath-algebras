@@ -11,8 +11,18 @@ package body Rotation_Tests is
    Dir : constant String := "tests/fixtures/";
 
    Orders : constant array (1 .. 12) of String (1 .. 3) :=
-     ["xyz", "xzy", "yxz", "yzx", "zxy", "zyx",
-      "xyx", "xzx", "yxy", "yzy", "zxz", "zyz"];
+     ["xyz",
+      "xzy",
+      "yxz",
+      "yzx",
+      "zxy",
+      "zyx",
+      "xyx",
+      "xzx",
+      "yxy",
+      "yzy",
+      "zxz",
+      "zyz"];
 
    --  Numbers of a fixture field, separated by ';'.
    function Nums (Field : String) return Fixture.Field_Vectors.Vector
