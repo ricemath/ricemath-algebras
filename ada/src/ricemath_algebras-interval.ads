@@ -1,4 +1,5 @@
 with Ricemath_Algebras.Errors;
+with Ricemath_Algebras.Expression;
 with Ricemath_Algebras.Signatures;
 
 generic
@@ -29,4 +30,43 @@ is
    --  Unit: square of the unit of a. Invalid_Input names a.
    procedure Interval_Norm
      (Sig : Signature; A : Bounds_Array; Item : out Bounds; Err : out Error);
+   --  The conjugate of A: the first interval is kept, the others are
+   --  negated. Invalid_Input names a. Item needs the length of A.
+   procedure Interval_Conj
+     (Sig  : Signature;
+      A    : Bounds_Array;
+      Item : in out Bounds_Array;
+      Err  : out Error);
+
+   --  Intervals that hold (a b) c - a (b c) for every element of A, B, C.
+   --  Invalid_Input names a, b, c or out; No_Value on overflow.
+   procedure Interval_Associator
+     (Sig     : Signature;
+      A, B, C : Bounds_Array;
+      Item    : in out Bounds_Array;
+      Err     : out Error);
+
+   --  Evaluates the postfix expression Steps. Inputs holds the input
+   --  elements one after the other (Input_Count times Dim (Sig) intervals).
+   --  The result holds the value for every choice of elements inside the
+   --  inputs. Invalid_Input names steps, inputs or out. No_Value on overflow
+   --  or for the inverse of an element whose norm interval holds 0.
+   procedure Interval_Evaluate
+     (Sig         : Signature;
+      Steps       : Ricemath_Algebras.Expression.Step_Array;
+      Input_Count : Natural;
+      Inputs      : Bounds_Array;
+      Item        : in out Bounds_Array;
+      Err         : out Error);
+
+   --  Intervals that hold the product of the factors in every bracketing:
+   --  the hull over all bracketings. Factors holds Count elements one after
+   --  the other. Invalid_Input names factors (Count below 1, a wrong length
+   --  or a bad interval) or out.
+   procedure Interval_Product_All_Orders
+     (Sig     : Signature;
+      Count   : Natural;
+      Factors : Bounds_Array;
+      Item    : in out Bounds_Array;
+      Err     : out Error);
 end Ricemath_Algebras.Interval;
