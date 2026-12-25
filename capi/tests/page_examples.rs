@@ -4,7 +4,7 @@ use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const HEAD: &str = "#include \"ricemath_algebras.h\"\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n";
+const HEAD: &str = "#include \"ricemath_algebras.h\"\n#include \"ricemath_algebras_octonion.h\"\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -119,7 +119,11 @@ fn quick_start_programs_print_what_the_page_shows() {
 fn every_function_example_prints_what_the_page_shows() {
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).unwrap();
     let examples = blocks(&page, "<!-- example -->");
-    assert_eq!(examples.len(), 58, "one example for each exported function");
+    assert_eq!(
+        examples.len(),
+        60,
+        "one example for each exported function of the page, and two for the integral functions"
+    );
     let mut source = String::from(HEAD);
     for (n, (code, _)) in examples.iter().enumerate() {
         let _ = write!(source, "static void ex{n}(void)\n{{\n{code}}}\n");
