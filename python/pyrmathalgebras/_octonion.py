@@ -147,14 +147,14 @@ def octonion_norm(order: int, a: Sequence[int]) -> int:
 
 
 def hurwitz_count(n: int) -> int:
-    """Number of Hurwitz quaternions of norm n."""
+    """Return the number of Hurwitz quaternions of norm n."""
     out = ct.c_uint64()
     _run("hurwitz_count", n, ct.byref(out))
     return out.value
 
 
 def octonion_count(n: int) -> int:
-    """Number of integral octonions of norm n (maximal order)."""
+    """Return the number of integral octonions of norm n (maximal order)."""
     out = ct.c_uint64()
     _run("octonion_count", n, ct.byref(out))
     return out.value
@@ -182,14 +182,14 @@ def octonion_for_each(order: int, n: int) -> list[tuple[int, ...]]:
 
 
 def hurwitz_unit(index: int) -> tuple[int, ...]:
-    """Unit number index of the Hurwitz quaternions (4 integers)."""
+    """Return the unit number index of the Hurwitz quaternions (4 integers)."""
     out = (ct.c_int64 * 4)()
     _run("hurwitz_unit", index, out)
     return tuple(out)
 
 
 def octonion_unit(order: int, index: int) -> tuple[int, ...]:
-    """Unit number index of the integral octonions of order (8 integers)."""
+    """Return the unit number index of the integral octonions of order (8 integers)."""
     out = (ct.c_int64 * 8)()
     _run("octonion_unit", order, index, out)
     return tuple(out)
@@ -274,7 +274,7 @@ def _zd_args(sig: Sequence[int], v: Sequence, ctype: type, side: str) -> tuple:
 
 
 def is_zero_divisor_in(sig: Sequence[int], v: Sequence[int], side: str = "left") -> bool:
-    """Exact test: is v (integers, 2**len(sig) of them) a zero divisor of side?"""
+    """Return whether v (2**len(sig) integers) is a zero divisor of side (exact)."""
     v = [int(x) for x in _ints(v, len(v), "v")]
     return bool(_flag("is_zero_divisor_in", *_zd_args(sig, v, ct.c_int64, side)))
 
@@ -304,14 +304,14 @@ def annihilator_float_in(sig: Sequence[int], v: Sequence[float], side: str = "le
 
 
 def two_term_zero_divisor_count(levels: int) -> tuple[int, int]:
-    """Number of elements and planes of the two-term zero divisors for levels (1 to 6)."""
+    """Return the number of elements and planes of the two-term zero divisors (levels 1 to 6)."""
     elements, planes = _Z(), _Z()
     _run("two_term_zero_divisor_count", levels, ct.byref(elements), ct.byref(planes))
     return elements.value, planes.value
 
 
 def two_term_zero_divisor_planes(levels: int) -> list[tuple[int, int]]:
-    """The planes (i, j) of the two-term zero divisors for levels (1 to 6)."""
+    """Return the planes (i, j) of the two-term zero divisors for levels (1 to 6)."""
     planes = two_term_zero_divisor_count(levels)[1]
     out, count = (ct.c_uint8 * (2 * planes))(), _Z()
     _run("two_term_zero_divisor_planes", levels, out, planes, ct.byref(count))
@@ -319,14 +319,14 @@ def two_term_zero_divisor_planes(levels: int) -> list[tuple[int, int]]:
 
 
 def annihilator_angles(v: Sequence[float], u: Sequence[float]) -> tuple[float, ...]:
-    """The 4 annihilator angles (radians) of the zero divisors v and u (16 numbers each)."""
+    """Return the 4 annihilator angles (radians) of the zero divisors v and u (16 numbers each)."""
     out = (ct.c_double * 4)()
     _run("annihilator_angles", _floats(v, 16, "v"), 16, _floats(u, 16, "u"), 16, out, 4)
     return tuple(out)
 
 
 def zero_divisor_from_octonions(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:
-    """The zero divisor of dimension 16 of the orthonormal imaginary octonions a, b (7 each)."""
+    """Return the zero divisor of dimension 16 of the orthonormal imaginary octonions a, b."""
     out = (ct.c_double * 16)()
     _run("zero_divisor_from_octonions", _floats(a, 7, "a"), 7, _floats(b, 7, "b"), 7, out, 16)
     return tuple(out)
@@ -376,28 +376,28 @@ for _suffix in ("", "_i64"):
 
 
 def derivation_defect(m: Sequence[float]) -> float:
-    """Size of the defect of the derivation m (64 numbers)."""
+    """Return the size of the defect of the derivation m (64 numbers)."""
     out = ct.c_double()
     _run("derivation_defect", _floats(m, 64, "m"), ct.byref(out))
     return out.value
 
 
 def automorphism_defect(m: Sequence[float]) -> float:
-    """Size of the defect of the automorphism m (64 numbers)."""
+    """Return the size of the defect of the automorphism m (64 numbers)."""
     out = ct.c_double()
     _run("automorphism_defect", _floats(m, 64, "m"), ct.byref(out))
     return out.value
 
 
 def automorphism_from_triple_float(u: Sequence[float], tol: float) -> tuple[float, ...]:
-    """The automorphism (64 numbers) of a triple u (24 numbers) that is basic within tol."""
+    """Return the automorphism (64 numbers) of a triple u (24 numbers) that is basic within tol."""
     out = (ct.c_double * 64)()
     _run("automorphism_from_triple_float", _floats(u, 24, "u"), tol, out)
     return tuple(out)
 
 
 def exp_derivation(d: Sequence[float]) -> tuple[tuple[float, ...], float]:
-    """Exponential of the derivation d (64 numbers): the automorphism (64 numbers), its defect."""
+    """Return the exponential of the derivation d: (automorphism of 64 numbers, defect)."""
     out, defect = (ct.c_double * 64)(), ct.c_double()
     _run("exp_derivation", _floats(d, 64, "d"), out, ct.byref(defect))
     return tuple(out), defect.value

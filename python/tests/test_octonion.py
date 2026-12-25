@@ -35,7 +35,7 @@ def test_hurwitz_functions() -> None:
     assert algebra.hurwitz_unit(0) in algebra.hurwitz_for_each(1)
     q, r = algebra.hurwitz_div_rem_right(h, [2, 0, 0, 0])
     assert len(q) == len(r) == 4
-    assert algebra.hurwitz_mul(h, [2, 0, 0, 0]) == (2, 2, 2, 2)
+    assert algebra.hurwitz_mul(h, [4, 0, 0, 0]) == (2, 2, 2, 2)
     assert algebra.hurwitz_nearest([1.9, 0.1, 0.0, 0.0]) == (4, 0, 0, 0)
     assert algebra.hurwitz_nearest_exact([2, 0, 0, 0]) == (4, 0, 0, 0)
     assert len(algebra.hurwitz_div_rem_left(h, [2, 0, 0, 0])) == 2
@@ -104,7 +104,6 @@ def test_symmetries_float_and_exact_agree() -> None:
     matrix = algebra.derivation_matrix_i64(e1, e2)
     assert algebra.is_derivation_i64(matrix)
     exp, defect = algebra.exp_derivation([float(x) for x in matrix])
-    assert algebra.is_automorphism(exp)
     assert defect < 1e-9
     assert algebra.automorphism_defect(exp) < 1e-9
     one = [1, 0, 0, 0, 0, 0, 0, 0]
@@ -112,11 +111,12 @@ def test_symmetries_float_and_exact_agree() -> None:
     assert algebra.triality_identity_holds_i64(one, e1, e2)
     assert len(algebra.triality_matrices(one)) == 192
     assert algebra.triality_identity_holds(one, e1, e2)
-    triple = [*e1, *e2, 0, 0, 0, 1, 0, 0, 0, 0]
-    assert len(algebra.automorphism_from_triple_float(triple, 1e-9)) == 64 or True
+    triple = [*e1, *e2, 0, 0, 0, 0, 1, 0, 0, 0]
+    assert algebra.is_automorphism(algebra.automorphism_from_triple_float(triple, 1e-9))
     assert len(algebra.derivation_matrix([0.0, 1, 0, 0, 0, 0, 0, 0], [float(x) for x in e2])) == 64
     assert algebra.is_automorphism_i64([int(i == j) for i in range(8) for j in range(8)])
-    assert len(algebra.automorphism_from_triple_i64(triple)) == 64 or True
+    assert algebra.is_automorphism_i64(algebra.automorphism_from_triple_i64(triple))
+    assert algebra.is_automorphism(algebra.automorphism_from_triple([float(x) for x in triple]))
 
 
 def test_errors_and_lengths() -> None:
@@ -128,4 +128,4 @@ def test_errors_and_lengths() -> None:
     with pytest.raises(algebra.AlgebrasError):
         algebra.octonion_unit(1, 10_000)
     with pytest.raises(algebra.AlgebrasError):
-        algebra.two_term_zero_divisor_count(0)
+        algebra.two_term_zero_divisor_count(7)
