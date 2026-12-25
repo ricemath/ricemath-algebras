@@ -295,4 +295,156 @@ package body Ricemath_Algebras.Rotation is
       when Arithmetic_Failure =>
          return Overflow_Q;
    end Slerp;
+
+   Name_Ca   : aliased constant String := "ca";
+   Name_Cb   : aliased constant String := "cb";
+   Name_Cq   : aliased constant String := "covariance_q";
+   Bad_Psd   : aliased constant String := "must be positive semidefinite";
+   Bad_Sym   : aliased constant String := "must be symmetric";
+
+   function Check_Cov (Name : Text; C : Mat3) return Error;
+   function Propagate (J, C : Mat3) return Mat3;
+
+   --  Finite, symmetric and positive semidefinite within 128 epsilon after
+   --  scaling by the largest entry (a scaled Cholesky factor).
+   function Check_Cov (Name : Text; C : Mat3) return Error is
+      Scale : Real := 0.0;
+      A     : Mat3 := [others => 0.0];
+      L     : Mat3 := [others => 0.0];
+      Tol   : constant Real := 128.0 * Real'Model_Epsilon;
+   begin
+      for X of C loop
+         if not F.Is_Finite (X) then
+            return Invalid (Name, Bad_Finite'Access);
+         end if;
+         Scale := Real'Max (Scale, F.Abs_Value (X));
+      end loop;
+      if Scale <= 0.0 then
+         return (Kind => No_Error);
+      end if;
+      for I in C'Range loop
+         A (I) := Quot (C (I), Scale);
+      end loop;
+      for I in 1 .. 3 loop
+         if A (3 * (I - 1) + I) < 0.0 then
+            return Invalid (Name, Bad_Psd'Access);
+         end if;
+         for J in 1 .. I - 1 loop
+            if F.Abs_Value (Sub (A (3 * (I - 1) + J), A (3 * (J - 1) + I)))
+              > Tol
+            then
+               return Invalid (Name, Bad_Sym'Access);
+            end if;
+         end loop;
+      end loop;
+      for I in 1 .. 3 loop
+         for J in 1 .. I loop
+            declare
+               Residual : Real := A (3 * (I - 1) + J);
+               Pivot    : Real;
+               Value    : Real := 0.0;
+            begin
+               for K in 1 .. J - 1 loop
+                  Residual :=
+                    Sub
+                      (Residual,
+                       Mul (L (3 * (I - 1) + K), L (3 * (J - 1) + K)));
+               end loop;
+               Pivot := L (3 * (J - 1) + J);
+               if I = J then
+                  if Residual < -Tol then
+                     return Invalid (Name, Bad_Psd'Access);
+                  elsif Residual > 0.0 then
+                     Value := M.Sqrt (Residual);
+                  end if;
+               elsif Pivot > 0.0 then
+                  Value := Quot (Residual, Pivot);
+               elsif F.Abs_Value (Residual) > Tol then
+                  return Invalid (Name, Bad_Psd'Access);
+               end if;
+               L (3 * (I - 1) + J) := Value;
+            end;
+         end loop;
+      end loop;
+      return (Kind => No_Error);
+   exception
+      when Arithmetic_Failure =>
+         return Overflow;
+   end Check_Cov;
+
+   --  J C J^T for row-major 3 by 3 matrices.
+   function Propagate (J, C : Mat3) return Mat3 is
+      R : Mat3 := [others => 0.0];
+   begin
+      for I in 1 .. 3 loop
+         for N in 1 .. 3 loop
+            for K in 1 .. 3 loop
+               for L in 1 .. 3 loop
+                  R (3 * (I - 1) + N) :=
+                    Add
+                      (R (3 * (I - 1) + N),
+                       Mul
+                         (Mul (J (3 * (I - 1) + K), C (3 * (K - 1) + L)),
+                          J (3 * (N - 1) + L)));
+               end loop;
+            end loop;
+         end loop;
+      end loop;
+      return R;
+   end Propagate;
+
+   function Compose_U (A : Quat; CA : Mat3; B : Quat; CB : Mat3)
+      return Quat_Cov_Result
+   is
+      Ea  : constant Error := Check (Name_A'Access, A);
+      Eca : constant Error := Check_Cov (Name_Ca'Access, CA);
+      Eb  : constant Error := Check (Name_B'Access, B);
+      Ecb : constant Error := Check_Cov (Name_Cb'Access, CB);
+      Bad : constant Error :=
+        (if Ea.Kind /= No_Error then Ea
+         elsif Eca.Kind /= No_Error then Eca
+         elsif Eb.Kind /= No_Error then Eb
+         else Ecb);
+   begin
+      if Bad.Kind /= No_Error then
+         return (Err => Bad, others => <>);
+      end if;
+      declare
+         Ua    : constant Quat := Unit (A);
+         Moved : constant Mat3 := Propagate (Matrix_Of (Ua), CB);
+         Cov   : Mat3;
+      begin
+         for I in Cov'Range loop
+            Cov (I) := Add (CA (I), Moved (I));
+         end loop;
+         return
+           (Item => Unit (Unit (Product (Ua, Unit (B)))),
+            Cov  => Cov,
+            Err  => (Kind => No_Error));
+      end;
+   exception
+      when Arithmetic_Failure =>
+         return (Err => Overflow, others => <>);
+   end Compose_U;
+
+   function Inverse_Rotation_U (Q : Quat; CQ : Mat3) return Quat_Cov_Result is
+      Eq  : constant Error := Check (Name_Q'Access, Q);
+      Ec  : constant Error := Check_Cov (Name_Cq'Access, CQ);
+      Bad : constant Error := (if Eq.Kind /= No_Error then Eq else Ec);
+   begin
+      if Bad.Kind /= No_Error then
+         return (Err => Bad, others => <>);
+      end if;
+      declare
+         Inv : constant Quat := Conj (Unit (Q));
+      begin
+         return
+           (Item => Inv,
+            Cov  => Propagate (Matrix_Of (Inv), CQ),
+            Err  => (Kind => No_Error));
+      end;
+   exception
+      when Arithmetic_Failure =>
+         return (Err => Overflow, others => <>);
+   end Inverse_Rotation_U;
 end Ricemath_Algebras.Rotation;
