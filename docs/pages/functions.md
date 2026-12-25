@@ -3748,7 +3748,8 @@ assert!((v[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 
 ```rust
 use ricemath_algebras::rotation::{EulerOrder, from_euler};
-let q = from_euler(&[0.0_f64, 0.0, core::f64::consts::FRAC_PI_2], EulerOrder::Xyz)?;
+let a = [0.0_f64, 0.0, core::f64::consts::FRAC_PI_2];
+let q = from_euler(&a, EulerOrder::Xyz)?;
 let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
