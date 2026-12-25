@@ -1691,6 +1691,16 @@ The methods `hurwitzForEach` and `octonionForEach` collect the elements that the
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### Exact division, determinant and uncertain quotient
+
+These methods give the nine functions `associatorExact`, `inverseExact`, `divRightExact`, `divLeftExact`, `zeroDivisorQuartic`, `leftDeterminant`, `divRightU`, `divLeftU` and `evaluateU`.
+
+- An exact element is a `Ratio[]` of 2^n fractions. A `Ratio` holds a numerator and a denominator of 128 bits at most; a larger part throws `AlgebrasException`.
+- `inverseExact`, `divRightExact` and `divLeftExact` throw `AlgebrasException` with the kind `NO_VALUE` when the norm of the divisor is 0.
+- `zeroDivisorQuartic` and `leftDeterminant` take a sedenion of 16 fractions. Another length throws `INVALID_INPUT`.
+- `divRightU`, `divLeftU` and `evaluateU` take covariances of 4^n numbers, row by row, and return the value and its covariance as a `double[][]`.
+- `evaluateU` has no callback, so an error in a callback cannot cross the C call.
+
 ## Release notes
 
 ### Unreleased

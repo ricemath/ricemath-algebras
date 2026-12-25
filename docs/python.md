@@ -296,6 +296,10 @@ with it a function returns `(result, covariance)`; without it, only the result.
 | `rotation_from_matrix(matrix)`, `to_axis_angle(q)`, `from_rotation_vector(vector)`, `to_rotation_vector(q)` | matrix of 9 numbers; the angle is in radians | tuple; `to_axis_angle` gives `(axis, angle)` |
 | `from_euler(angles, order)`, `to_euler(q, order)`, `mean_rotation(quaternions, weights)` | `order` is a name such as `"xyz"` or `"zxz"`; at most 64 quaternions | tuple; `to_euler` gives `(angles, gimbal_lock)`. An unknown `order` raises `ValueError` |
 | `mul_std_dev(sig, a, b, std_dev)` | element lists with covariances | product and covariance |
+| `div_right_std_dev(sig, a, b, std_dev)`, `div_left_std_dev(sig, a, b, std_dev)` | element lists with covariances | quotient and covariance |
+| `evaluate_std_dev(sig, steps, inputs, std_dev)` | postfix steps, input elements, one covariance for each input | value and covariance |
+| `associator_exact(sig, a, b, c)`, `inverse_exact(sig, a)`, `div_right_exact(sig, a, b)`, `div_left_exact(sig, a, b)` | `Fraction` lists | `Fraction` list |
+| `zero_divisor_quartic(v)`, `left_determinant(v)` | 16 `Fraction` or `int` values | `Fraction` |
 | `octonion_table_product(table, i, j)` | table number, basis indexes | `(sign, index)` |
 
 Examples: an exact inverse with `ratio_inverse(Fraction(3, 7))` gives `Fraction(7, 3)`; a bound over
