@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function of the C library crate.
 #[used]
-static KEEP: [AtomicPtr<()>; 128] = [
+static KEEP: [AtomicPtr<()>; 135] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_angle_between as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_annihilator_angles as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_annihilator_float_in as *mut ()),
@@ -61,6 +61,7 @@ static KEEP: [AtomicPtr<()>; 128] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_exp as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_exp_derivation as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_axis_angle as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_euler as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_null_basis as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_hurwitz_count as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_hurwitz_div_rem_left as *mut ()),
@@ -72,6 +73,7 @@ static KEEP: [AtomicPtr<()>; 128] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_hurwitz_norm as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_hurwitz_unit as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_integral_octonion_mul as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_from_rotation_vector as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_interval_inverse as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_interval_mul as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_interval_norm as *mut ()),
@@ -92,6 +94,7 @@ static KEEP: [AtomicPtr<()>; 128] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_is_zero_divisor_pair as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_left_mul_matrix as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_ln as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mean_rotation as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_u as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_octonion_count as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_octonion_div_rem_left as *mut ()),
@@ -110,6 +113,7 @@ static KEEP: [AtomicPtr<()>; 128] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_right_mul_matrix as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_rotate as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_rotate_u as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_rotation_from_matrix as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_rotation_to_matrix as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_sin as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_sinh as *mut ()),
@@ -123,6 +127,8 @@ static KEEP: [AtomicPtr<()>; 128] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_split_quaternion_to_matrix as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_split_sin as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_split_sqrt as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_axis_angle as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_euler as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_null_basis as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_triality_identity_holds as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_triality_identity_holds_i64 as *mut ()),
@@ -130,6 +136,7 @@ static KEEP: [AtomicPtr<()>; 128] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_triality_matrices_i64 as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_two_term_zero_divisor_count as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_two_term_zero_divisor_planes as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_to_rotation_vector as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_two_term_zero_divisors as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_version as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_zero_divisor_from_octonions as *mut ()),

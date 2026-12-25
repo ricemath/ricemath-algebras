@@ -1104,6 +1104,100 @@ Use the module `ricemath_algebras_hyper` next to `ricemath_algebras`. A fraction
 
 **It fails when:** q is not a unit quaternion (invalid input).
 
+### rotation_from_matrix
+
+**In plain words:** Gives the unit quaternion of a rotation matrix.
+
+**Fortran call:** `call rm_rotation_from_matrix(..., err)`
+
+**Inputs:**
+- `matrix`: nine numbers, row by row (a 3 by 3 rotation matrix)
+
+**Result:** A unit quaternion.
+
+**It fails when:** the matrix is not a rotation matrix (invalid input).
+
+### to_axis_angle
+
+**In plain words:** Gives the axis and the angle of a rotation.
+
+**Fortran call:** `call rm_to_axis_angle(..., err)`
+
+**Inputs:**
+- `q`: a unit quaternion
+
+**Result:** The unit axis (3 numbers) and the angle in radian.
+
+**It fails when:** q is not a unit quaternion (invalid input).
+
+### from_rotation_vector
+
+**In plain words:** Gives the unit quaternion of a rotation vector.
+
+**Fortran call:** `call rm_from_rotation_vector(..., err)`
+
+**Inputs:**
+- `vector`: three numbers; its length is the angle in radian
+
+**Result:** A unit quaternion.
+
+**It fails when:** an input is not finite (invalid input).
+
+### to_rotation_vector
+
+**In plain words:** Gives the rotation vector of a rotation.
+
+**Fortran call:** `call rm_to_rotation_vector(..., err)`
+
+**Inputs:**
+- `q`: a unit quaternion
+
+**Result:** Three numbers; the length is the angle in radian.
+
+**It fails when:** q is not a unit quaternion (invalid input).
+
+### from_euler
+
+**In plain words:** Gives the unit quaternion of three Euler angles.
+
+**Fortran call:** `call rm_from_euler(..., err)`
+
+**Inputs:**
+- `angles`: three angles in radian
+- `order`: the turn order (a number from 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz)
+
+**Result:** A unit quaternion.
+
+**It fails when:** an angle is not finite or the order is not known (invalid input).
+
+### to_euler
+
+**In plain words:** Gives the three Euler angles of a rotation and a flag for gimbal lock.
+
+**Fortran call:** `call rm_to_euler(..., err)`
+
+**Inputs:**
+- `q`: a unit quaternion
+- `order`: the turn order (a number from 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz)
+
+**Result:** Three angles in radian and the gimbal lock flag.
+
+**It fails when:** q is not a unit quaternion or the order is not known (invalid input).
+
+### mean_rotation
+
+**In plain words:** Gives the weighted mean of up to 64 rotations.
+
+**Fortran call:** `call rm_mean_rotation(..., err)`
+
+**Inputs:**
+- `quaternions`: unit quaternions (a 4 by n array, one in each column)
+- `weights`: one weight for each quaternion, not negative, with a positive sum
+
+**Result:** A unit quaternion.
+
+**It fails when:** an input is not valid (invalid input).
+
 ### angle_between
 
 **In plain words:** Gives the angle between two rotations.
