@@ -28,6 +28,12 @@ fn mixed(levels: usize, s: &mut u64) -> Vec<i8> {
         .collect()
 }
 
+/// Exact conversion of an `i64` (the two halves are exactly representable).
+fn to_f64(v: i64) -> f64 {
+    f64::from(i32::try_from(v >> 32).unwrap()) * 4_294_967_296.0
+        + f64::from(u32::try_from(v & 0xffff_ffff).unwrap())
+}
+
 fn fast(g: &[i8], a: &[i64], b: &[i64]) -> Vec<i64> {
     let n = a.len();
     let mut out = vec![0; n];
@@ -104,7 +110,7 @@ fn given_the_oracle_fixture_when_replayed_then_every_row_is_equal() {
         if f[0] == "large_work_len" {
             assert_eq!(
                 large_work_len(1 << f[1].parse::<usize>().unwrap()),
-                want[0] as usize
+                usize::try_from(want[0]).unwrap()
             );
             rows += 1;
             continue;
@@ -114,14 +120,14 @@ fn given_the_oracle_fixture_when_replayed_then_every_row_is_equal() {
             "large_fast_multiplication_count" => {
                 assert_eq!(
                     large_fast_multiplication_count(&g).unwrap(),
-                    want[0] as u64,
+                    u64::try_from(want[0]).unwrap(),
                     "{tag}"
                 );
             }
             "large_multiplication_count" => {
                 assert_eq!(
                     large_multiplication_count(&g).unwrap(),
-                    want[0] as u64,
+                    u64::try_from(want[0]).unwrap(),
                     "{tag}"
                 );
             }
@@ -157,8 +163,8 @@ fn worst<F: Fn(&[f64], &[f64]) -> Vec<f64>>(lv: usize, seed: u64, eps: f64, run:
     let g = vec![-1_i8; lv];
     let (ai, bi) = (ints(n, &mut s, 30_000_000), ints(n, &mut s, 30_000_000));
     let exact = direct(&g, &ai, &bi);
-    let a: Vec<f64> = ai.iter().map(|&v| v as f64 / 33_554_432.0).collect();
-    let b: Vec<f64> = bi.iter().map(|&v| v as f64 / 33_554_432.0).collect();
+    let a: Vec<f64> = ai.iter().map(|&v| to_f64(v) / 33_554_432.0).collect();
+    let b: Vec<f64> = bi.iter().map(|&v| to_f64(v) / 33_554_432.0).collect();
     let mut scale = vec![0.0_f64; n];
     for (i, x) in a.iter().enumerate() {
         for (j, y) in b.iter().enumerate() {
@@ -168,7 +174,7 @@ fn worst<F: Fn(&[f64], &[f64]) -> Vec<f64>>(lv: usize, seed: u64, eps: f64, run:
     let got = run(&a, &b);
     (0..n)
         .map(|i| {
-            (got[i] - exact[i] as f64 / (33_554_432.0 * 33_554_432.0)).abs() / (eps * scale[i])
+            (got[i] - to_f64(exact[i]) / (33_554_432.0 * 33_554_432.0)).abs() / (eps * scale[i])
         })
         .fold(0.0, f64::max)
 }
@@ -209,13 +215,19 @@ fn given_f32_data_when_multiplied_then_the_result_is_close_to_the_f64_result() {
     let g = vec![-1_i8; 7];
     let (ai, bi) = (ints(128, &mut s, 100), ints(128, &mut s, 100));
     let want = direct(&g, &ai, &bi);
-    let a: Vec<f32> = ai.iter().map(|&v| v as f32).collect();
-    let b: Vec<f32> = bi.iter().map(|&v| v as f32).collect();
+    let a: Vec<f32> = ai
+        .iter()
+        .map(|&v| f32::from(i16::try_from(v).unwrap()))
+        .collect();
+    let b: Vec<f32> = bi
+        .iter()
+        .map(|&v| f32::from(i16::try_from(v).unwrap()))
+        .collect();
     let mut out = vec![0.0_f32; 128];
     let mut work = vec![0.0_f32; large_work_len(128)];
     mul_large(&g, &a, &b, &mut out, &mut work).unwrap();
     for (o, w) in out.iter().zip(&want) {
-        assert!((f64::from(*o) - *w as f64).abs() <= 1e-3 * (1.0 + (*w as f64).abs()) + 128.0);
+        assert!((f64::from(*o) - to_f64(*w)).abs() <= 1e-3 * (1.0 + to_f64(*w).abs()) + 128.0);
     }
 }
 
