@@ -1386,7 +1386,7 @@ public final class Algebras {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
             MemorySegment out = arena.allocate(4, 4);
-            call("is_zero_divisor_in", arena, gammas(arena, sig), (long) sig.length, side, ints(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out);
+            call("is_zero_divisor_in", arena, gammas(arena, sig), (long) sig.length, side, ints(arena, "v", 2, v, dim), (long) dim, work, work.byteSize() / 8 - 1, out);
             int f = out.get(ValueLayout.JAVA_INT, 0);
             return f != 0;
         }
@@ -1407,7 +1407,7 @@ public final class Algebras {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
             MemorySegment out = arena.allocate(4, 4);
-            call("is_zero_divisor_float_in", arena, gammas(arena, sig), (long) sig.length, side, vecChecked(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out);
+            call("is_zero_divisor_float_in", arena, gammas(arena, sig), (long) sig.length, side, vecChecked(arena, "v", 2, v, dim), (long) dim, work, work.byteSize() / 8 - 1, out);
             int f = out.get(ValueLayout.JAVA_INT, 0);
             return f == 2 ? java.util.Optional.empty() : java.util.Optional.of(f == 1);
         }
@@ -1429,7 +1429,7 @@ public final class Algebras {
             MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
             MemorySegment out = arena.allocate((long) dim * dim * 8L + 8L, 8);
             MemorySegment count = arena.allocate(8, 8);
-            call("annihilator_in", arena, gammas(arena, sig), (long) sig.length, side, ints(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out, (long) dim * dim, count);
+            call("annihilator_in", arena, gammas(arena, sig), (long) sig.length, side, ints(arena, "v", 2, v, dim), (long) dim, work, work.byteSize() / 8 - 1, out, (long) dim * dim, count);
             int rows = (int) count.get(ValueLayout.JAVA_LONG, 0);
             long[][] r = new long[rows][dim];
             for (int i = 0; i < rows; i++) {
@@ -1455,7 +1455,7 @@ public final class Algebras {
             MemorySegment work = arena.allocate((zeroDivisorWorkLen(sig.length) + 1) * 8L, 8);
             MemorySegment out = arena.allocate((long) dim * dim * 8L + 8L, 8);
             MemorySegment count = arena.allocate(8, 8);
-            call("annihilator_float_in", arena, gammas(arena, sig), (long) sig.length, side, vecChecked(arena, "v", 2, v, dim), work, work.byteSize() / 8 - 1, out, (long) dim * dim, count);
+            call("annihilator_float_in", arena, gammas(arena, sig), (long) sig.length, side, vecChecked(arena, "v", 2, v, dim), (long) dim, work, work.byteSize() / 8 - 1, out, (long) dim * dim, count);
             int rows = (int) count.get(ValueLayout.JAVA_LONG, 0);
             double[][] r = new double[rows][dim];
             for (int i = 0; i < rows; i++) {
