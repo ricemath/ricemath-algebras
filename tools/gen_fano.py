@@ -101,13 +101,13 @@ def plane(name: str, triples: list[list[int]], ox: float) -> list[str]:
                 f"stroke='{RED}' stroke-width='2' marker-end='url(#arrow)'/>"
             )
     for s, (x, y) in enumerate(pos):
-        out.append(
-            f"<circle cx='{f(x)}' cy='{f(y)}' r='{f(R)}' fill='#fff' stroke='#000' "
-            "stroke-width='1.5'/>"
-        )
-        out.append(
-            f"<text x='{f(x)}' y='{f(y + 5)}' text-anchor='middle' font-size='14' "
-            f"font-family='sans-serif'>e{perm[s]}</text>"
+        out.extend(
+            (
+                f"<circle cx='{f(x)}' cy='{f(y)}' r='{f(R)}' fill='#fff' stroke='#000' "
+                "stroke-width='1.5'/>",
+                f"<text x='{f(x)}' y='{f(y + 5)}' text-anchor='middle' font-size='14' "
+                f"font-family='sans-serif'>e{perm[s]}</text>",
+            )
         )
     out.append("</g>")
     return out
