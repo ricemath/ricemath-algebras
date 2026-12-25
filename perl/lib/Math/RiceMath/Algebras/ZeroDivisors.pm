@@ -1,6 +1,10 @@
 package Math::RiceMath::Algebras::ZeroDivisors;
 use 5.020;
 ## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
+## no critic (ControlStructures::ProhibitDeepNests) -- The elimination loops follow the algorithm.
+## no critic (NamingConventions::ProhibitAmbiguousNames) -- Short names follow the Rust source.
+## no critic (Subroutines::ProhibitManyArgs) -- The two-term test has seven indices.
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
 use strict;
 use warnings;
 use Exporter                            qw(import);
@@ -27,12 +31,16 @@ sub _fit {
 
 sub _check {
     my ( $sig, $side, $v, $exact ) = @_;
-    invalid( 'side', 'must be left or right' )->throw if !defined $side || $side !~ /\A(?:left|right)\z/xms;
+    invalid( 'side', 'must be left or right' )->throw
+        if !defined $side || $side !~ /\A(?:left|right)\z/xms;
     invalid( 'v', 'the length must be the dimension of the signature' )->throw
         if ref $v ne 'ARRAY' || @{$v} != $sig->dim;
     for my $x ( @{$v} ) {
-        invalid( 'v', $exact ? 'a coefficient is not an i64 integer' : 'a coefficient is NaN or infinite' )->throw
-            if !defined $x || ( $exact ? "$x" !~ /\A-?[0-9]+\z/xms : ( $x != $x || ( $x - $x ) != 0 ) );
+        invalid( 'v',
+            $exact ? 'a coefficient is not an i64 integer' : 'a coefficient is NaN or infinite' )
+            ->throw
+            if !defined $x
+            || ( $exact ? "$x" !~ /\A-?[0-9]+\z/xms : ( $x != $x || ( $x - $x ) != 0 ) );
     }
     return;
 }
@@ -46,8 +54,11 @@ sub _matrix {
             [   map {
                     my $j = $_;
                     my $i = $k ^ $j;
-                    my $s = $side eq 'left' ? basis_product( $sig, $i, $j )->[0] : basis_product( $sig, $j, $i )->[0];
-                    my $x = $exact ? Math::BigInt->new( "$v->[$i]" ) : 0.0 + $v->[$i];
+                    my $s
+                        = $side eq 'left'
+                        ? basis_product( $sig, $i, $j )->[0]
+                        : basis_product( $sig, $j, $i )->[0];
+                    my $x = $exact ? Math::BigInt->new("$v->[$i]") : 0.0 + $v->[$i];
                     $s < 0 ? -$x : $x
                 } 0 .. $n - 1
             ]
@@ -57,7 +68,7 @@ sub _matrix {
 
 # Fraction-free Gauss-Jordan elimination (Bareiss); every division is exact.
 sub _eliminate {
-    my ($m) = @_;
+    my ($m)  = @_;
     my $n    = @{$m};
     my $prev = Math::BigInt->new(1);
     my ( $rank, @pivots ) = (0);
@@ -110,14 +121,16 @@ sub annihilator_in {
 sub _tol {
     my ($m) = @_;
     my $big = 0.0;
-    for my $x ( map { @{$_} } @{$m} ) { $big = abs $x if abs $x > $big }
+    for my $x ( map { @{$_} } @{$m} ) {
+        $big = abs $x if abs $x > $big;
+    }
     return $big * 2**-52 * 16 * @{$m};
 }
 
 sub _eliminate_float {
     my ($m) = @_;
-    my $n    = @{$m};
-    my $tol  = _tol($m);
+    my $n   = @{$m};
+    my $tol = _tol($m);
     my ( $rank, @pivots, $rejected ) = (0);
     my $smallest = 1.7976931348623157e308;
     $rejected = 0.0;
@@ -148,7 +161,8 @@ sub is_zero_divisor_float_in {
     my $m = _matrix( $sig, $side, $v, 0 );
     my ( $rank, $smallest, $rejected, undef, $tol ) = _eliminate_float($m);
     my $n = $sig->dim;
-    return $rank == $n ? ( $smallest > $tol * 1024 ? 'no' : 'unknown' )
+    return $rank == $n
+        ? ( $smallest > $tol * 1024      ? 'no'  : 'unknown' )
         : ( $rejected * 1024 < $smallest ? 'yes' : 'unknown' );
 }
 
@@ -217,20 +231,23 @@ sub _marks {
 
 sub _enumerate {
     my ($levels) = @_;
-    my $sig = Math::RiceMath::Algebras::Signature->standard($levels);
-    my $n   = $sig->dim;
+    my $sig      = Math::RiceMath::Algebras::Signature->standard($levels);
+    my $n        = $sig->dim;
     my %flags;
     for my $i ( 0 .. $n - 1 ) {
         for my $j ( $i + 1 .. $n - 1 ) {
             for my $bit ( 0, 1 ) {
-                my $s = $bit ? -1 : 1;
+                my $s     = $bit ? -1 : 1;
                 my $found = 0;
-              SEARCH:
+            SEARCH:
                 for my $k ( 0 .. $n - 1 ) {
                     for my $l ( $k + 1 .. $n - 1 ) {
                         for my $t ( 1, -1 ) {
                             next if $k == $i && $l == $j && $t == $s;
-                            if ( _vanishes( $sig, $i, $j, $s, $k, $l, $t ) ) { $found = 1; last SEARCH }
+                            if ( _vanishes( $sig, $i, $j, $s, $k, $l, $t ) ) {
+                                $found = 1;
+                                last SEARCH;
+                            }
                         }
                     }
                 }
@@ -243,7 +260,7 @@ sub _enumerate {
 
 sub two_term_zero_divisor_count {
     my ($levels) = @_;
-    my $flags = _marks($levels);
+    my $flags    = _marks($levels);
     my $elements = 0;
     $elements += ( $_ & 1 ) + ( $_ >> 1 ) for values %{$flags};
     return ( $elements, scalar keys %{$flags} );
@@ -251,7 +268,7 @@ sub two_term_zero_divisor_count {
 
 sub two_term_zero_divisor_planes {
     my ( $levels, $out ) = @_;
-    my $flags = _marks($levels);
+    my $flags  = _marks($levels);
     my @planes = map { [ split /,/xms ] } keys %{$flags};
     @planes = sort { $a->[0] <=> $b->[0] || $a->[1] <=> $b->[1] } @planes;
     if ( ref $out eq 'ARRAY' ) {
@@ -268,10 +285,13 @@ sub zero_divisor_from_octonions {
     for my $x ( @{$a}, @{$b} ) {
         invalid( 'a', 'finite coefficients are needed' )->throw if !defined $x || ( $x - $x ) != 0;
     }
-    my $dot = sub { my ( $p, $q ) = @_; my $s = 0.0; $s += $p->[$_] * $q->[$_] for 0 .. 6; return $s };
+    my $dot
+        = sub { my ( $p, $q ) = @_; my $s = 0.0; $s += $p->[$_] * $q->[$_] for 0 .. 6; return $s };
     my $tol = 2**-52 * 1024;
     invalid( 'a', 'a and b must be orthonormal' )->throw
-        if abs( $dot->( $a, $a ) - 1 ) > $tol || abs( $dot->( $b, $b ) - 1 ) > $tol || abs $dot->( $a, $b ) > $tol;
+        if abs( $dot->( $a, $a ) - 1 ) > $tol
+        || abs( $dot->( $b, $b ) - 1 ) > $tol
+        || abs $dot->( $a, $b ) > $tol;
     return [ 0.0, @{$a}, 0.0, @{$b} ];
 }
 
@@ -288,7 +308,7 @@ sub _angle_basis {
 }
 
 sub annihilator_angles {
-    my ( $v, $u ) = @_;
+    my ( $v,  $u )  = @_;
     my ( $ba, $bb ) = ( _angle_basis($v), _angle_basis($u) );
     my @cols;
     for my $j ( 0 .. 3 ) {
@@ -305,7 +325,7 @@ sub annihilator_angles {
         }
         push @cols, \@col;
     }
-    my $eps = 2**-52;
+    my $eps  = 2**-52;
     my $done = 0;
     for ( 1 .. 60 ) {
         $done = 1;
@@ -317,7 +337,10 @@ sub annihilator_angles {
                     $beta  += $cols[$q][$k]**2;
                     $gamma += $cols[$p][$k] * $cols[$q][$k];
                 }
-                next if $gamma == 0 || abs($gamma) <= $eps * sqrt( $alpha * $beta ) || ( $alpha <= $eps * $eps && $beta <= $eps * $eps );
+                next
+                    if $gamma == 0
+                    || abs($gamma) <= $eps * sqrt( $alpha * $beta )
+                    || ( $alpha <= $eps * $eps && $beta <= $eps * $eps );
                 $done = 0;
                 my $zeta = ( $beta - $alpha ) / ( 2 * $gamma );
                 my $t    = ( $zeta < 0 ? -1 : 1 ) / ( abs($zeta) + sqrt( 1 + $zeta * $zeta ) );

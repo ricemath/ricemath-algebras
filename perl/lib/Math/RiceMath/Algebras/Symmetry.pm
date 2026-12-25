@@ -1,5 +1,6 @@
 package Math::RiceMath::Algebras::Symmetry;
 use 5.020;
+## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Per-component maps stay inline.
 use strict;
 use warnings;
 use Exporter                            qw(import);
@@ -13,8 +14,10 @@ our @EXPORT_OK = qw(derivation_matrix is_derivation derivation_defect is_automor
     automorphism_defect derivation_basis automorphism_from_triple automorphism_from_triple_float
     exp_derivation triality_matrices triality_identity_holds);
 
-my @PAIRS = ( [ 1, 2 ], [ 1, 3 ], [ 1, 4 ], [ 1, 5 ], [ 1, 6 ], [ 1, 7 ], [ 2, 3 ], [ 2, 4 ],
-    [ 2, 5 ], [ 2, 6 ], [ 2, 7 ], [ 4, 5 ], [ 4, 6 ], [ 4, 7 ] );
+my @PAIRS = (
+    [ 1, 2 ], [ 1, 3 ], [ 1, 4 ], [ 1, 5 ], [ 1, 6 ], [ 1, 7 ], [ 2, 3 ], [ 2, 4 ],
+    [ 2, 5 ], [ 2, 6 ], [ 2, 7 ], [ 4, 5 ], [ 4, 6 ], [ 4, 7 ]
+);
 
 my $FAST = bless { exact => scalar_type('i64') }, 'Math::RiceMath::Algebras::Symmetry::FastInt';
 
@@ -91,7 +94,7 @@ sub _derivation {
     my @out;
     for my $j ( 0 .. 7 ) {
         my $x  = _unit( $t, $j );
-        my $t1 = _vsub( $t, _omul( $t, $c, $x ), _omul( $t, $x, $c ) );
+        my $t1 = _vsub( $t, _omul( $t, $c,  $x ), _omul( $t, $x, $c ) );
         my $t2 = _vsub( $t, _omul( $t, $ab, $x ), _omul( $t, $a, _omul( $t, $b, $x ) ) );
         $out[$_][$j] = $t->sub_( $t1->[$_], $t->mul( $three, $t2->[$_] ) ) for 0 .. 7;
     }
@@ -102,8 +105,8 @@ sub derivation_matrix { my ( $a, $b ) = @_; return _derivation( _type(0), $a, $b
 
 sub _gap {
     my ( $t, $m, $i, $j, $auto ) = @_;
-    my ( $ei, $ej ) = ( _unit( $t, $i ), _unit( $t, $j ) );
-    my ( $mi, $mj ) = ( _apply( $t, $m, $ei ), _apply( $t, $m, $ej ) );
+    my ( $ei, $ej )              = ( _unit( $t, $i ), _unit( $t, $j ) );
+    my ( $mi, $mj )              = ( _apply( $t, $m, $ei ), _apply( $t, $m, $ej ) );
     my $lhs = _apply( $t, $m, _omul( $t, $ei, $ej ) );
     my $rhs;
     if ($auto) { $rhs = _omul( $t, $mi, $mj ) }
@@ -149,9 +152,7 @@ sub derivation_basis {
 
 sub _word {
     my ( $t, $k, $g ) = @_;
-    my @w = (
-        $g->[0], $g->[1], undef, $g->[2], undef, undef, undef
-    );
+    my @w = ( $g->[0], $g->[1], undef, $g->[2], undef, undef, undef );
     return $w[$k] if defined $w[$k];
     return _omul( $t, $g->[0], $g->[1] ) if $k == 2;
     return _omul( $t, $g->[0], $g->[2] ) if $k == 4;
@@ -170,7 +171,12 @@ sub _triple_matrix {
         no_value('a word of the generators is zero')->throw if !defined $idx;
         $cols[$idx] = $src->[$idx] == 1 ? $image : [ map { fit( $t->checked_neg($_) ) } @{$image} ];
     }
-    return [ map { my $i = $_; [ map { $cols[$_][$i] } 0 .. 7 ] } 0 .. 7 ];
+    return [
+        map {
+            my $i = $_;
+            [ map { $cols[$_][$i] } 0 .. 7 ]
+        } 0 .. 7
+    ];
 }
 
 sub _triple_gaps {
@@ -180,8 +186,12 @@ sub _triple_gaps {
     _check_vector( $t, 'u', $_ ) for @{$u};
     my ( $u1, $u2, $u3 ) = @{$u};
     return (
-        $u1->[0], $u2->[0], $u3->[0],
-        _dot( $t, $u1, $u2 ), _dot( $t, $u1, $u3 ), _dot( $t, $u2, $u3 ),
+        $u1->[0],
+        $u2->[0],
+        $u3->[0],
+        _dot( $t, $u1, $u2 ),
+        _dot( $t, $u1, $u3 ),
+        _dot( $t, $u2, $u3 ),
         $t->sub_( _dot( $t, $u1, $u1 ), $t->one ),
         $t->sub_( _dot( $t, $u2, $u2 ), $t->one ),
         $t->sub_( _dot( $t, $u3, $u3 ), $t->one ),
@@ -214,13 +224,22 @@ sub exp_derivation {
     my $norm = 0.0;
     for my $row ( @{$d} ) {
         my $s = 0.0;
-        $s = $t->add( $s, abs $_ ) for @{$row};
+        $s    = $t->add( $s, abs $_ ) for @{$row};
         $norm = $s if $s > $norm;
     }
     my $scale = 0;
     while ( $norm > 0.5 && $scale < 2000 ) { $norm *= 0.5; $scale++ }
-    my $a     = [ map { [ map { POSIX::ldexp( $_, -$scale ) } @{$_} ] } @{$d} ];
-    my $ident = [ map { my $i = $_; [ map { $_ == $i ? 1.0 : 0.0 } 0 .. 7 ] } 0 .. 7 ];
+    my $a = [
+        map {
+            [ map { POSIX::ldexp( $_, -$scale ) } @{$_} ]
+        } @{$d}
+    ];
+    my $ident = [
+        map {
+            my $i = $_;
+            [ map { $_ == $i ? 1.0 : 0.0 } 0 .. 7 ]
+        } 0 .. 7
+    ];
     my ( $sum, $term ) = ( $ident, $ident );
     for my $k ( 1 .. 24 ) {
         $term = _matmul( $t, $term, $a );
@@ -229,7 +248,12 @@ sub exp_derivation {
                 $term->[$i][$j] /= $k;
             }
         }
-        $sum = [ map { my $i = $_; [ map { $t->add( $sum->[$i][$_], $term->[$i][$_] ) } 0 .. 7 ] } 0 .. 7 ];
+        $sum = [
+            map {
+                my $i = $_;
+                [ map { $t->add( $sum->[$i][$_], $term->[$i][$_] ) } 0 .. 7 ]
+            } 0 .. 7
+        ];
     }
     $sum = _matmul( $t, $sum, $sum ) for 1 .. $scale;
     return ( $sum, _largest( $t, $sum, 1 ) );
@@ -260,6 +284,8 @@ sub triality_identity_holds {
     return ( grep { $lhs->[$_] != $rhs->[$_] } 0 .. 7 ) ? 0 : 1;
 }
 
+1;
+
 ## no critic (Modules::ProhibitMultiplePackages) -- the fast i64 type is private to this file
 package Math::RiceMath::Algebras::Symmetry::FastInt;
 use strict;
@@ -268,8 +294,8 @@ use Math::RiceMath::Algebras::Error qw(fit);
 my $LIMIT = 2**52;
 
 # Native integers are exact below 2**52; larger values go through the checked i64 type.
-sub zero { return 0 }
-sub one  { return 1 }
+sub zero      { return 0 }
+sub one       { return 1 }
 sub is_valid  { return 1 }
 sub is_finite { return 1 }
 
@@ -283,7 +309,7 @@ sub _op {
 sub checked_add { my ( $self, $x, $y ) = @_; return $self->_op( 'add', $x, $y ) }
 sub checked_sub { my ( $self, $x, $y ) = @_; return $self->_op( 'sub', $x, $y ) }
 sub checked_mul { my ( $self, $x, $y ) = @_; return $self->_op( 'mul', $x, $y ) }
-sub checked_neg { my ( $self, $x ) = @_; return $self->{exact}->checked_neg($x) }
+sub checked_neg { my ( $self, $x )     = @_; return $self->{exact}->checked_neg($x) }
 sub add         { my ( $self, $x, $y ) = @_; return fit( $self->checked_add( $x, $y ) ) }
 sub sub_        { my ( $self, $x, $y ) = @_; return fit( $self->checked_sub( $x, $y ) ) }
 sub mul         { my ( $self, $x, $y ) = @_; return fit( $self->checked_mul( $x, $y ) ) }
