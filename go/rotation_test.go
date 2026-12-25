@@ -9,79 +9,6 @@ import (
 	"ricemath.com/algebras/internal/fixture"
 )
 
-<<<<<<< HEAD
-var rotationOrders = []string{"xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz"}
-
-func rotationSame[T float32 | float64](t *testing.T, a, b [4]T, bound float64) {
-	t.Helper()
-	plus, minus := 0.0, 0.0
-	for i := range a {
-		plus = math.Max(plus, math.Abs(float64(a[i])-float64(b[i])))
-		minus = math.Max(minus, math.Abs(float64(a[i])+float64(b[i])))
-	}
-	if math.Min(plus, minus) > bound {
-		t.Fatalf("%v != %v", a, b)
-	}
-}
-
-func rotationReplay[T float32 | float64](t *testing.T, file string) {
-	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(table.Rows) != 47 {
-		t.Fatalf("rows %d", len(table.Rows))
-	}
-	col := func(n string) int { return table.Col(n) }
-	for _, row := range table.Rows {
-		name := row[col("function")]
-		args := floatArgs[T](row[col("args")])
-		var got []T
-		var err error
-		switch {
-		case name == "from_rotation_vector":
-			var q [4]T
-			q, err = FromRotationVector([3]T(args[0]))
-			got = q[:]
-		case name == "mean_rotation":
-			var q [4]T
-			q, err = MeanRotation([][4]T{[4]T(args[0]), [4]T(args[1])}, args[2])
-			got = q[:]
-		case strings.HasPrefix(name, "from_euler_"):
-			var q [4]T
-			suffix := strings.TrimPrefix(name, "from_euler_")
-			for i, o := range rotationOrders {
-				if o == suffix {
-					q, err = FromEuler([3]T(args[0]), EulerOrder(i))
-				}
-			}
-			got = q[:]
-		default:
-			continue // rotate, rotation_to_matrix and from_axis_angle are not in this row
-		}
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		for _, c := range []string{"o", "x"} {
-			want := nums(row[col(c)])
-			scales := nums(row[col("scale")])
-			k := num(row[col("k")])
-			sign := 1.0
-			if len(got) == 4 {
-				dot := 0.0
-				for i := range got {
-					dot += float64(got[i]) * want[i]
-				}
-				if dot < 0 {
-					sign = -1
-				}
-			}
-			for i := range got {
-				if math.Abs(float64(got[i])*sign-want[i]) > k*eps[T]()*scales[i] {
-					t.Fatalf("%s %s[%d]: %v want %v", name, c, i, got[i], want[i])
-				}
-			}
-=======
 // rotationReplay runs the rows of one function of rotation.tsv (or rotation_f32.tsv) in place.
 func rotationReplay[T float32 | float64](t *testing.T, file, name string, call func([][]T) ([]T, error)) int {
 	t.Helper()
@@ -123,59 +50,10 @@ func rotationReplays[T float32 | float64](t *testing.T, file string) {
 	} {
 		if got := rotationReplay(t, file, f.name, f.call); got != f.rows {
 			t.Errorf("%s %s: %d rows, want %d", file, f.name, got, f.rows)
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
 		}
 	}
 }
 
-<<<<<<< HEAD
-func TestRotationReplay(t *testing.T) {
-	rotationReplay[float64](t, "rotation.tsv")
-	rotationReplay[float32](t, "rotation_f32.tsv")
-}
-
-func TestRotationRoundTrips(t *testing.T) {
-	seed := uint32(719)
-	random := func() float64 {
-		seed = seed*1664525 + 1013904223
-		return float64(seed)/float64(math.MaxUint32)*2 - 1
-	}
-	for n := 0; n < 200; n++ {
-		q0 := [4]float64{random(), random(), random(), random()}
-		un, _ := rotUnit("q", q0[:])
-		q := [4]float64(un)
-		u, _ := rotUnit("q", q[:])
-		m, err := RotationFromMatrix(([9]float64)(rotToMatrix(u)))
-		if err != nil {
-			t.Fatal(err)
-		}
-		rotationSame(t, q, m, 3e-14)
-		axis, angle, err := ToAxisAngle(q)
-		if err != nil {
-			t.Fatal(err)
-		}
-		fromAxis, _ := rotFromAxisAngle(axis[:], angle)
-		rotationSame(t, q, [4]float64(fromAxis), 3e-14)
-		v, err := ToRotationVector(q)
-		if err != nil {
-			t.Fatal(err)
-		}
-		fv, err := FromRotationVector(v)
-		if err != nil {
-			t.Fatal(err)
-		}
-		rotationSame(t, q, fv, 3e-14)
-		for o := EulerXYZ; o <= EulerZYZ; o++ {
-			angles, locked, err := ToEuler(q, o)
-			if err != nil || locked {
-				t.Fatalf("order %d: %v %v", o, err, locked)
-			}
-			fe, err := FromEuler(angles, o)
-			if err != nil {
-				t.Fatal(err)
-			}
-			rotationSame(t, q, fe, 4e-14)
-=======
 func TestRotationReplays(t *testing.T) {
 	t.Run("f64", func(t *testing.T) { rotationReplays[float64](t, "rotation.tsv") })
 	t.Run("f32", func(t *testing.T) { rotationReplays[float32](t, "rotation_f32.tsv") })
@@ -282,12 +160,150 @@ func TestComposeUAndInverseRotationUInvalid(t *testing.T) {
 	} {
 		if !errors.Is(e, ErrInvalidInput) {
 			t.Errorf("%s: %v", name, e)
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
 		}
 	}
 }
 
-<<<<<<< HEAD
+func second[A, B any](_ A, _ B, e error) error { return e }
+
+func closeTo(a, b []float64) bool {
+	const tol = 1e-12
+	for i := range a {
+		if math.Abs(a[i]-b[i]) > tol {
+			return false
+		}
+	}
+	return len(a) == len(b)
+}
+
+// T64 keeps the float64 type of a constant expression.
+func T64(x float64) float64 { return x }
+
+var rotationOrders = []string{"xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz"}
+
+func rotationSame[T float32 | float64](t *testing.T, a, b [4]T, bound float64) {
+	t.Helper()
+	plus, minus := 0.0, 0.0
+	for i := range a {
+		plus = math.Max(plus, math.Abs(float64(a[i])-float64(b[i])))
+		minus = math.Max(minus, math.Abs(float64(a[i])+float64(b[i])))
+	}
+	if math.Min(plus, minus) > bound {
+		t.Fatalf("%v != %v", a, b)
+	}
+}
+
+func conversionReplay[T float32 | float64](t *testing.T, file string) {
+	table, err := fixture.Read("../tests/fixtures/" + file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(table.Rows) != 47 {
+		t.Fatalf("rows %d", len(table.Rows))
+	}
+	col := func(n string) int { return table.Col(n) }
+	for _, row := range table.Rows {
+		name := row[col("function")]
+		args := floatArgs[T](row[col("args")])
+		var got []T
+		var err error
+		switch {
+		case name == "from_rotation_vector":
+			var q [4]T
+			q, err = FromRotationVector([3]T(args[0]))
+			got = q[:]
+		case name == "mean_rotation":
+			var q [4]T
+			q, err = MeanRotation([][4]T{[4]T(args[0]), [4]T(args[1])}, args[2])
+			got = q[:]
+		case strings.HasPrefix(name, "from_euler_"):
+			var q [4]T
+			suffix := strings.TrimPrefix(name, "from_euler_")
+			for i, o := range rotationOrders {
+				if o == suffix {
+					q, err = FromEuler([3]T(args[0]), EulerOrder(i))
+				}
+			}
+			got = q[:]
+		default:
+			continue // rotate, rotation_to_matrix and from_axis_angle are not in this row
+		}
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		for _, c := range []string{"o", "x"} {
+			want := nums(row[col(c)])
+			scales := nums(row[col("scale")])
+			k := num(row[col("k")])
+			sign := 1.0
+			if len(got) == 4 {
+				dot := 0.0
+				for i := range got {
+					dot += float64(got[i]) * want[i]
+				}
+				if dot < 0 {
+					sign = -1
+				}
+			}
+			for i := range got {
+				if math.Abs(float64(got[i])*sign-want[i]) > k*eps[T]()*scales[i] {
+					t.Fatalf("%s %s[%d]: %v want %v", name, c, i, got[i], want[i])
+				}
+			}
+		}
+	}
+}
+
+func TestRotationReplay(t *testing.T) {
+	conversionReplay[float64](t, "rotation.tsv")
+	conversionReplay[float32](t, "rotation_f32.tsv")
+}
+
+func TestRotationRoundTrips(t *testing.T) {
+	seed := uint32(719)
+	random := func() float64 {
+		seed = seed*1664525 + 1013904223
+		return float64(seed)/float64(math.MaxUint32)*2 - 1
+	}
+	for n := 0; n < 200; n++ {
+		q0 := [4]float64{random(), random(), random(), random()}
+		un, _ := cvUnit("q", q0[:])
+		q := [4]float64(un)
+		u, _ := cvUnit("q", q[:])
+		m, err := RotationFromMatrix(([9]float64)(rotToMatrix(u)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		rotationSame(t, q, m, 3e-14)
+		axis, angle, err := ToAxisAngle(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fromAxis, _ := rotFromAxisAngle(axis[:], angle)
+		rotationSame(t, q, [4]float64(fromAxis), 3e-14)
+		v, err := ToRotationVector(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fv, err := FromRotationVector(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rotationSame(t, q, fv, 3e-14)
+		for o := EulerXYZ; o <= EulerZYZ; o++ {
+			angles, locked, err := ToEuler(q, o)
+			if err != nil || locked {
+				t.Fatalf("order %d: %v %v", o, err, locked)
+			}
+			fe, err := FromEuler(angles, o)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rotationSame(t, q, fe, 4e-14)
+		}
+	}
+}
+
 func TestRotationGimbalLockAndMean(t *testing.T) {
 	q, err := FromEuler([3]float64{0.7, math.Pi / 2, -0.4}, EulerXYZ)
 	if err != nil {
@@ -335,19 +351,3 @@ func TestRotationInvalidInput(t *testing.T) {
 		t.Fatalf("weights: %v", err)
 	}
 }
-=======
-func second[A, B any](_ A, _ B, e error) error { return e }
-
-func closeTo(a, b []float64) bool {
-	const tol = 1e-12
-	for i := range a {
-		if math.Abs(a[i]-b[i]) > tol {
-			return false
-		}
-	}
-	return len(a) == len(b)
-}
-
-// T64 keeps the float64 type of a constant expression.
-func T64(x float64) float64 { return x }
->>>>>>> f4f11db8891ac6f8aee195dff8323d647877886d
