@@ -2,7 +2,6 @@ package algebras
 
 import (
 	"errors"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -99,10 +98,7 @@ func pointIv(v []float64) []Interval {
 func TestIntervalEvaluateReplaysHandCheckTable(t *testing.T) {
 	// Given the rows of docs/expressions-for-hand-check.tsv, when each expression is evaluated on point intervals,
 	// then every exact value lies inside the result.
-	raw, e := os.ReadFile("../docs/expressions-for-hand-check.tsv")
-	if e != nil {
-		t.Fatal(e)
-	}
+	raw := repoFile(t, "docs/expressions-for-hand-check.tsv")
 	sig, _ := SignatureStandard(3)
 	rows := 0
 	for _, line := range strings.Split(string(raw), "\n") {
