@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_algebraic.py version 1
-# Python: 3.14.6; fractions: standard library
+# Python: 3.14.4; fractions: standard library
 # mpmath/numpy/scipy/sympy: unused; date: 2026-12-25
 # bound: exact equality of coefficient lists for add, mul, inv (irreducible fields); f64 is the correctly rounded float of q(t) (bits); sign is -1, 0 or 1
 kind	poly	low	high	a	b	expected
