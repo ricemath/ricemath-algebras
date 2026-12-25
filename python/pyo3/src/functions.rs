@@ -18,7 +18,7 @@ use ricemath_algebras::{
 };
 
 /// The core error names of each C parameter, in C order (the `names!` table of the C library).
-type Params = &'static [&'static [&'static str]];
+pub(crate) type Params = &'static [&'static [&'static str]];
 
 /// The names of the signature parameters `sig` and `sig_len`.
 const SIG: &[&str] = &["sig", "gammas"];
@@ -104,7 +104,7 @@ fn fault_of(e: &Error, params: Params) -> (i32, &'static str, &'static str) {
 
 /// Runs the core math with the GIL released; a core error or a panic becomes the exception that
 /// the ctypes layer raises for the same C status.
-fn run<T: Send>(
+pub(crate) fn run<T: Send>(
     module: &Bound<'_, PyModule>,
     params: Params,
     f: impl FnOnce() -> Result<T, Error> + Send,
