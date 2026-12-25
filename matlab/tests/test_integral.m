@@ -26,7 +26,8 @@ end
 %!  assert(norm_of(both(:, 2)) < norm_of(b));
 
 %!test
-%! % Given norm 1, when Hurwitz quaternions are listed, then 24 units come in the order of hurwitz_unit.
+%! % Given norm 1, when Hurwitz quaternions are listed, then 24 units come in the order of
+%! % hurwitz_unit.
 %! units = ricemath.algebras.hurwitz_for_each(1);
 %! assert(size(units), [4, 24]);
 %! assert(ricemath.algebras.hurwitz_count(1), 24);
@@ -37,7 +38,8 @@ end
 %! end
 
 %!test
-%! % Given order 1 and norm 1, when integral octonions are listed, then each is a unit in the order of octonion_unit.
+%! % Given order 1 and norm 1, when integral octonions are listed, then each is a unit in the order
+%! % of octonion_unit.
 %! units = ricemath.algebras.octonion_for_each(1, 1);
 %! assert(columns(units), ricemath.algebras.octonion_count(1));
 %! for k = 1:columns(units)
@@ -47,7 +49,8 @@ end
 %! end
 
 %!test
-%! % Given two Hurwitz lists, when elements are multiplied, then the norm of the product is the product of the norms.
+%! % Given two Hurwitz lists, when elements are multiplied, then the norm of the product is the
+%! % product of the norms.
 %! a = ricemath.algebras.hurwitz_for_each(2);
 %! b = ricemath.algebras.hurwitz_for_each(3);
 %! for k = 1:4:columns(a)
@@ -59,7 +62,8 @@ end
 %! end
 
 %!test
-%! % Given integral octonions of orders 1 to 3, when multiplied, then the norm of the product is the product of the norms.
+%! % Given integral octonions of orders 1 to 3, when multiplied, then the norm of the product is
+%! % the product of the norms.
 %! for order = 1:3
 %!   a = ricemath.algebras.octonion_for_each(order, 2);
 %!   b = ricemath.algebras.octonion_for_each(order, 3);
@@ -73,7 +77,8 @@ end
 %! end
 
 %!test
-%! % Given Hurwitz quaternions, when divided with remainder on each side, then a = q b + r and norm(r) < norm(b).
+%! % Given Hurwitz quaternions, when divided with remainder on each side, then a = q b + r and
+%! % norm(r) < norm(b).
 %! a = ricemath.algebras.hurwitz_for_each(7);
 %! b = ricemath.algebras.hurwitz_for_each(3);
 %! for k = 1:ceil(columns(a) / 9):columns(a)
@@ -84,7 +89,8 @@ end
 %! end
 
 %!test
-%! % Given integral octonions, when divided with remainder on each side, then a = q b + r and norm(r) < norm(b).
+%! % Given integral octonions, when divided with remainder on each side, then a = q b + r and
+%! % norm(r) < norm(b).
 %! for order = 1:3
 %!   a = ricemath.algebras.octonion_for_each(order, 5);
 %!   b = ricemath.algebras.octonion_for_each(order, 2);
@@ -97,7 +103,8 @@ end
 %! end
 
 %!test
-%! % Given a unit as an exact or float point, when the nearest element is found, then it is that unit.
+%! % Given a unit as an exact or float point, when the nearest element is found, then it is that
+%! % unit.
 %! hu = ricemath.algebras.hurwitz_for_each(1);
 %! ou = ricemath.algebras.octonion_for_each(2, 1);
 %! for k = 1:columns(hu)
@@ -110,7 +117,8 @@ end
 %! end
 
 %!test
-%! % Given values that are not of the set, when asked, then the flags are 0 and products throw invalid_input.
+%! % Given values that are not of the set, when asked, then the flags are 0 and products throw
+%! % invalid_input.
 %! assert(ricemath.algebras.is_hurwitz([1; 0; 0; 0]), 0);
 %! assert(ricemath.algebras.is_hurwitz([2; 0; 0; 0]), 1);
 %! fail('ricemath.algebras.hurwitz_mul([1; 0; 0; 0], [2; 0; 0; 0])', 'not a Hurwitz');
@@ -126,27 +134,32 @@ end
 %! end
 
 %!test
-%! % Given an input that is not a whole number or has the wrong length, when called, then invalid_input is thrown.
+%! % Given an input that is not a whole number or has the wrong length, when called, then
+%! % invalid_input is thrown.
 %! fail('ricemath.algebras.hurwitz_norm([0.5; 0; 0; 0])', 'whole');
 %! fail('ricemath.algebras.hurwitz_norm([0; 0; 0])', 'wrong number');
 %! fail('ricemath.algebras.octonion_unit(1, -1)', 'negative');
 %! fail('ricemath.algebras.is_integral_octonion(9, zeros(8, 1))', 'order');
 
 %!test
-%! % Given a norm whose list is long, when listed, then the call throws overflow instead of a huge array.
+%! % Given a norm whose list is long, when listed, then the call throws overflow instead of a huge
+%! % array.
 %! fail('ricemath.algebras.octonion_for_each(1, 1000)', 'many');
 
 %!test
-%! % Given the user page, when it is read, then each integral function and the division example are on it.
+%! % Given the user page, when it is read, then each integral function and the division example are
+%! % on it.
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
-%! names = {'is_hurwitz', 'is_integral_octonion', 'hurwitz_mul', 'hurwitz_norm', 'integral_octonion_mul', ...
-%!          'octonion_norm', 'hurwitz_count', 'octonion_count', 'hurwitz_for_each', 'octonion_for_each', ...
-%!          'hurwitz_unit', 'octonion_unit', 'hurwitz_nearest', 'hurwitz_nearest_exact', 'octonion_nearest', ...
+%! names = {'is_hurwitz', 'is_integral_octonion', 'hurwitz_mul', 'hurwitz_norm', ...
+%!          'integral_octonion_mul', 'octonion_norm', 'hurwitz_count', 'octonion_count', ...
+%!          'hurwitz_for_each', 'octonion_for_each', 'hurwitz_unit', 'octonion_unit', ...
+%!          'hurwitz_nearest', 'hurwitz_nearest_exact', 'octonion_nearest', ...
 %!          'octonion_nearest_exact', 'hurwitz_div_rem_right', 'hurwitz_div_rem_left', ...
 %!          'octonion_div_rem_right', 'octonion_div_rem_left'};
+%! pkg_dir = fullfile(pwd(), 'matlab', 'src', '+ricemath', '+algebras');
 %! for k = 1:numel(names)
 %!   assert(~isempty(strfind(doc, ['`ricemath.algebras.', names{k}, '('])), names{k});
-%!   assert(exist(fullfile(pwd(), 'matlab', 'src', '+ricemath', '+algebras', [names{k}, '.m']), 'file'), 2);
+%!   assert(exist(fullfile(pkg_dir, [names{k}, '.m']), 'file'), 2);
 %! end
 %! pat = '```matlab\n(a = \[0 0 0 0 0 0 -4 2\].*?)```\s*```text\n(.*?)```';
 %! found = regexp(doc, ['(?s)', pat], 'tokens');

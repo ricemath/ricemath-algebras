@@ -8,7 +8,8 @@ function [out, varargout] = octonion_div_rem_left(order, a, b)
     %     b  8 doubled coordinates, not zero; unit v.
     %
     %   Outputs:
-    %     8-by-2 array: quotient q in column 1, remainder r in column 2, with norm(r) < norm(b); doubled coordinates.
+    %     8-by-2 array: quotient q in column 1, remainder r in column 2, with norm(r) < norm(b);
+    %       doubled coordinates.
     %
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %

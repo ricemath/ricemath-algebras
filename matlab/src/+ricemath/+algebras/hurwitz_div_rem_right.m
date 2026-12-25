@@ -7,7 +7,8 @@ function [out, varargout] = hurwitz_div_rem_right(a, b)
     %     b  4 doubled coordinates, not zero; unit v.
     %
     %   Outputs:
-    %     4-by-2 array: quotient q in column 1, remainder r in column 2, with norm(r) < norm(b); doubled coordinates.
+    %     4-by-2 array: quotient q in column 1, remainder r in column 2, with norm(r) < norm(b);
+    %       doubled coordinates.
     %
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %

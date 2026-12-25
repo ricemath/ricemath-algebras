@@ -6,7 +6,8 @@ function [out, varargout] = hurwitz_for_each(n)
     %     n  positive whole number; unit u^2.
     %
     %   Outputs:
-    %     4-by-K array, one doubled quaternion per column, K = hurwitz_count(n) (at most 2^20); unit u.
+    %     4-by-K array, one doubled quaternion per column, K = hurwitz_count(n) (at most 2^20); unit
+    %       u.
     %
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %

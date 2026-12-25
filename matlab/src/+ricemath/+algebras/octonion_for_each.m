@@ -7,7 +7,8 @@ function [out, varargout] = octonion_for_each(order, n)
     %     n  positive whole number; unit u^2.
     %
     %   Outputs:
-    %     8-by-K array, one doubled octonion per column, K = octonion_count(n) (at most 2^20); unit u.
+    %     8-by-K array, one doubled octonion per column, K = octonion_count(n) (at most 2^20); unit
+    %       u.
     %
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %

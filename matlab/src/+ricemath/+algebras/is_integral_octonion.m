@@ -1,5 +1,6 @@
 function [out, varargout] = is_integral_octonion(order, x)
-    % IS_INTEGRAL_OCTONION Test whether eight doubled coordinates are an integral octonion of an order.
+    % IS_INTEGRAL_OCTONION Test whether eight doubled coordinates are an integral octonion of an
+    %   order.
     %   out = ricemath.algebras.is_integral_octonion(order, x)
     %
     %   Inputs (real arrays, converted to double; every value a whole number below 2^53):

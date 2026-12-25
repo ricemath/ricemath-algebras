@@ -4,7 +4,8 @@ function [out, varargout] = octonion_nearest_exact(order, p)
     %
     %   Inputs (real arrays, converted to double; every value a whole number below 2^53):
     %     order  integer 1 to 3, the doubling order of the octonion ring; unitless.
-    %     p  2-by-8 array of fractions (numerators in row 1, positive denominators in row 2; not doubled); unit u.
+    %     p  2-by-8 array of fractions (numerators in row 1, positive denominators in row 2; not
+    %       doubled); unit u.
     %
     %   Outputs:
     %     column of 8 doubled coordinates; unit u.
