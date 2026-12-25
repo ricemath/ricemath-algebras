@@ -876,20 +876,20 @@ fn page_split_cos() -> Result<(), Error> {
 
 #[test]
 fn page_shows_every_example_line() {
-    // Given the examples above, when each line is searched in the page, then the page has it.
-    let page = include_str!("../docs/pages/functions.md");
+    // Given the examples above, when each is searched in the page, then the page has it.
+    let squash = |s: &str| s.split_whitespace().collect::<String>();
+    let page = squash(include_str!("../docs/pages/functions.md"));
     let this = include_str!("function_page_examples_modules.rs");
     let (_, tests) = this.split_once("// Given the example of the page").unwrap();
     let tests = tests
         .split("fn page_shows_every_example_line")
         .next()
         .unwrap();
-    for line in tests.lines().skip(1).map(str::trim) {
-        let skip = line.is_empty() || line == "Ok(())" || line == "}" || line == "#[test]";
-        let own = line.starts_with("fn page_") || line.starts_with("// Given");
-        assert!(
-            skip || own || page.contains(line),
-            "not on the page: {line}"
-        );
+    for block in tests.split("// Given the example of the page") {
+        let body = block.split_once('\n').unwrap().1;
+        let body = body.split("#[test]").next().unwrap().trim_end();
+        let body = body.trim_end_matches('}').trim_end();
+        let body = body.strip_suffix("Ok(())").unwrap_or(body);
+        assert!(page.contains(&squash(body)), "not on the page: {body}");
     }
 }
