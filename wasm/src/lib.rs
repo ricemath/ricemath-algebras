@@ -683,7 +683,7 @@ mod tests {
         for (id,args,field) in [(102,vec![2.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0],"matrix"),(103,vec![0.0;4],"q"),(104,vec![f64::NAN,0.0,0.0],"vector"),
             (105,vec![0.0;4],"q"),(106,vec![0.0,0.0,0.0,12.0],"order"),(107,vec![1.0,0.0,0.0,0.0,12.0],"order"),(108,vec![4.0,1.0,0.0,0.0,0.0,-1.0],"weights")] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
-            assert_eq!(state.run(id) & 255,1,"function {id}"); assert_eq!(state.detail.field.iter().take_while(|&&c| c != 0).map(|&c| c as u8 as char).collect::<String>(),field,"function {id}"); assert_eq!(state.out.len(),0);
+            assert_eq!(state.run(id) & 255,1,"function {id}"); assert_eq!(state.detail.field.iter().take_while(|&&c| c != 0).map(|&c| char::from(c.cast_unsigned())).collect::<String>(),field,"function {id}"); assert_eq!(state.out.len(),0);
         }
         for id in 102..109 {
             let mut state = State { args: vec![0.5; 2], ..State::default() }; state.out.push(1.0);
