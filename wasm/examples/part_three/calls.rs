@@ -1,32 +1,44 @@
+/// One fixed call: the function name, the case name and the wire slots.
+type Row = (&'static str, &'static str, Vec<f64>);
+
+fn unit(k: usize) -> Vec<f64> {
+    (0..8).map(|i| f64::from(u8::from(i == k))).collect()
+}
+fn imaginary(k: usize) -> Vec<f64> {
+    (1..8).map(|i| f64::from(u8::from(i == k))).collect()
+}
+fn units(ks: [usize; 3]) -> Vec<f64> {
+    ks.iter().flat_map(|&k| unit(k)).collect()
+}
+fn zero8(k: usize) -> Vec<f64> {
+    (0..8).map(|i| if i == k { 2.0 } else { 0.0 }).collect()
+}
+fn cat(parts: &[&[f64]]) -> Vec<f64> {
+    parts.concat()
+}
+fn identity() -> Vec<f64> {
+    (0..64)
+        .map(|i| f64::from(u8::from(i / 8 == i % 8)))
+        .collect()
+}
+
 /// Fixed calls for the functions of numbers 55 and up (integral octonions, zero divisors and octonion
 /// symmetries): the name, the case and the wire slots. The results are the bits of the core.
-pub(crate) fn part_three_calls() -> Vec<(&'static str, &'static str, Vec<f64>)> {
-    let unit = |k: usize| -> Vec<f64> { (0..8).map(|i| f64::from(u8::from(i == k))).collect() };
-    let imaginary =
-        |k: usize| -> Vec<f64> { (1..8).map(|i| f64::from(u8::from(i == k))).collect() };
-    let units = |ks: [usize; 3]| -> Vec<f64> { ks.iter().flat_map(|&k| unit(k)).collect() };
-    let zero8 = |k: usize| -> Vec<f64> { (0..8).map(|i| if i == k { 2.0 } else { 0.0 }).collect() };
+pub(crate) fn part_three_calls() -> Vec<Row> {
+    let mut rows = integral_calls();
+    rows.extend(divisor_calls());
+    rows.extend(symmetry_calls());
+    rows.push((
+        "is_hurwitz",
+        "beyond_2_53",
+        vec![9_007_199_254_740_994.0, 0.0, 0.0, 0.0],
+    ));
+    rows
+}
+
+fn integral_calls() -> Vec<Row> {
     let odd8 = vec![1.0; 8];
-    let identity: Vec<f64> = (0..64)
-        .map(|i| f64::from(u8::from(i / 8 == i % 8)))
-        .collect();
-    let sedenion = vec![4.0, -1.0, -1.0, -1.0, -1.0];
-    let zd16: Vec<f64> = (0..16)
-        .map(|i| f64::from(u8::from(i == 1 || i == 10)))
-        .collect();
-    let zd16_minus: Vec<f64> = (0..16)
-        .map(|i| {
-            if i == 1 {
-                1.0
-            } else if i == 10 {
-                -1.0
-            } else {
-                0.0
-            }
-        })
-        .collect();
-    let cat = |parts: &[&[f64]]| -> Vec<f64> { parts.concat() };
-    let mut rows: Vec<(&'static str, &'static str, Vec<f64>)> = vec![
+    vec![
         ("is_hurwitz", "ok", vec![1.0, 1.0, 1.0, 1.0]),
         ("is_hurwitz", "mixed_parity", vec![1.0, 0.0, 0.0, 0.0]),
         ("is_integral_octonion", "ok", cat(&[&[1.0], &odd8])),
@@ -91,6 +103,26 @@ pub(crate) fn part_three_calls() -> Vec<(&'static str, &'static str, Vec<f64>)> 
             "ok",
             cat(&[&[1.0], &[9.0, 5.0, 3.0, 7.0, 1.0, 1.0, 1.0, 1.0], &zero8(1)]),
         ),
+    ]
+}
+
+fn divisor_calls() -> Vec<Row> {
+    let sedenion = vec![4.0, -1.0, -1.0, -1.0, -1.0];
+    let zd16: Vec<f64> = (0..16)
+        .map(|i| f64::from(u8::from(i == 1 || i == 10)))
+        .collect();
+    let zd16_minus: Vec<f64> = (0..16)
+        .map(|i| {
+            if i == 1 {
+                1.0
+            } else if i == 10 {
+                -1.0
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    vec![
         ("zero_divisor_work_len", "ok", vec![4.0]),
         (
             "is_zero_divisor_in",
@@ -126,6 +158,12 @@ pub(crate) fn part_three_calls() -> Vec<(&'static str, &'static str, Vec<f64>)> 
             "ok",
             cat(&[&imaginary(1), &imaginary(2)]),
         ),
+    ]
+}
+
+fn symmetry_calls() -> Vec<Row> {
+    let identity = identity();
+    vec![
         ("derivation_matrix", "ok", cat(&[&unit(1), &unit(2)])),
         ("is_derivation", "ok", vec![0.0; 64]),
         ("is_automorphism", "ok", identity.clone()),
@@ -156,11 +194,5 @@ pub(crate) fn part_three_calls() -> Vec<(&'static str, &'static str, Vec<f64>)> 
             cat(&[&units([1, 2, 4]), &[1e-12]]),
         ),
         ("exp_derivation", "ok", vec![0.0; 64]),
-    ];
-    rows.push((
-        "is_hurwitz",
-        "beyond_2_53",
-        vec![9_007_199_254_740_994.0, 0.0, 0.0, 0.0],
-    ));
-    rows
+    ]
 }
