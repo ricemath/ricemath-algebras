@@ -2637,7 +2637,8 @@ import {
 } from "../src/functions.ts";
 
 const modulePath = process.argv[2];
-if (!modulePath) throw new Error("Usage: node --experimental-strip-types new_functions.ts <module.wasm>");
+if (!modulePath)
+  throw new Error("Usage: node --experimental-strip-types new_functions.ts <module.wasm>");
 setEngine(await load(await readFile(modulePath)));
 
 // Division with remainder of integral octonions of order 1, in doubled coordinates: a = q b + r.
