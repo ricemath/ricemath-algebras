@@ -142,9 +142,11 @@ pub(crate) fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>
             let n = input.number()?;
             input.end()?;
             match expression::bracketing_count(n) {
-                Some(c) if c <= (1 << 32) => {
-                    Ok(vec![f64::from(u32::try_from(c).unwrap_or(u32::MAX))])
-                }
+                Some(c) if c <= (1 << 53) => c
+                    .to_string()
+                    .parse::<f64>()
+                    .map(|x| vec![x])
+                    .map_err(|_| bad("count too large")),
                 _ => Err(bad("count is 0 or larger than 2^53")),
             }
         }
