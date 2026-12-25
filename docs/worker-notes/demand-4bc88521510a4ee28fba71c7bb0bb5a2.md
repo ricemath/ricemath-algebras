@@ -1,1 +1,2 @@
 - start: fix Go lint (exhaustive/gosec/prealloc/revive) and wasm fmt/clippy from review findings
+- Go lint fixed (golangci clean, go test pass); wasm clippy checked
