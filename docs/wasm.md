@@ -140,3 +140,19 @@ The gate step "WebAssembly: module builds; types check and fixture replay under 
 4. `wasm/tests/replay.mjs` rejects a module with imports, calls each `R` line through `call`, and compares status, bits (NaN by bits) and detail field. It prints at most 20 differences and exits 1. It also exits 1 when the count differs from `END` or a function number has no line. Then it checks three named members (`cdMul`, `dualSin`, `isCommutative`) against `call`. It prints `wasm replay: <n> fixture rows with equal bits`.
 
 If a result differs only in WebAssembly, no fixture changes: correct `wasm/src/lib.rs` or `wasm/js/algebras.js`.
+
+## Rotation conversions (numbers 102 to 108)
+
+A quaternion is [w, x, y, z]. A matrix has 9 slots, row by row. Angles are in radians. The Euler order is a whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. In JavaScript the members are `rotationFromMatrix`, `toAxisAngle`, `fromRotationVector`, `toRotationVector`, `fromEuler`, `toEuler` and `meanRotation`; each returns a list of numbers.
+
+| Number | Name | Argument slots | Result slots |
+|---|---|---|---|
+| 102 | `rm_algebras_rotation_from_matrix` | matrix (9 slots) | quaternion (4 slots) |
+| 103 | `rm_algebras_to_axis_angle` | q (4 slots) | axis (3 slots), angle |
+| 104 | `rm_algebras_from_rotation_vector` | vector (3 slots) | quaternion (4 slots) |
+| 105 | `rm_algebras_to_rotation_vector` | q (4 slots) | vector (3 slots) |
+| 106 | `rm_algebras_from_euler` | angles (3 slots), order | quaternion (4 slots) |
+| 107 | `rm_algebras_to_euler` | q (4 slots), order | angles (3 slots), lock (1 at gimbal lock, else 0) |
+| 108 | `rm_algebras_mean_rotation` | count of values (4 per quaternion), the quaternions, then one weight per quaternion | quaternion (4 slots) |
+
+An invalid input gives the status `INVALID_INPUT` with the name of the argument (`matrix`, `q`, `vector`, `angles`, `order`, `quaternions` or `weights`). The test `wasm/tests/replay.mjs` replays `tests/fixtures/rotation.tsv` through these calls.

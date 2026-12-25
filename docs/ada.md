@@ -226,3 +226,7 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Not yet in Ada: rotation conversions
+
+The seven conversions between quaternions, matrices, axis and angle, rotation vectors and Euler angles (`rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`) are not in Ada yet. The Ada port needs a new generic unit with its tests, its project entries and its gate steps (the machine epsilon would be `Real'Model_Epsilon`). A later task adds them.
