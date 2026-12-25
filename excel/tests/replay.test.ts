@@ -146,13 +146,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
     if (status === "0") {
       const got = fn(...parameters);
       if (Array.isArray(got)) {
-        assert.equal(
-          got.length,
-          name.startsWith("dual_") || ["basis_product", "two_term_zero_divisors"].includes(name)
-            ? 1
-            : expected.length,
-          at,
-        );
+        assert.equal(got.length, rowCount(name, expected.length), at);
       }
       assert.equal(toBits(Array.isArray(got) ? got.flat() : [Number(got)]), toBits(expected), at);
     } else {
@@ -171,6 +165,11 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
   t.diagnostic(`${String(replayed)} R lines replayed; every wrapper member bound`);
 });
 
+function rowCount(name: string, flat: number): number {
+  return name.startsWith("dual_") || ["basis_product", "two_term_zero_divisors"].includes(name)
+    ? 1
+    : flat;
+}
 function requireBinding(member: string, name: string, available: typeof bound): void {
   assert.equal(typeof available[name], "function", `${member}: missing custom function ${name}`);
 }
