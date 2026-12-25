@@ -73,7 +73,10 @@ fn elements(
     let want = n.checked_mul(2 * dim).ok_or(bad("too long"))?;
     c.take(want)?
         .chunks_exact(2)
-        .map(|p| Interval::new(p[0], p[1]).map_err(|e| fault(&e, name)))
+        .map(|p| match p {
+            [lo, hi] => Interval::new(*lo, *hi).map_err(|e| fault(&e, name)),
+            _ => Err(bad("interval pair")),
+        })
         .collect()
 }
 
@@ -119,7 +122,7 @@ pub(crate) fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>
             let steps = steps_of(input.slice()?)?;
             input.end()?;
             expression::check_expression(&steps, count)
-                .map(|d| vec![d as f64])
+                .map(|d| vec![f64::from(u32::try_from(d).unwrap_or(u32::MAX))])
                 .map_err(|e| {
                     fault(
                         &Error::InvalidInput {
@@ -139,7 +142,9 @@ pub(crate) fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>
             let n = input.number()?;
             input.end()?;
             match expression::bracketing_count(n) {
-                Some(c) if c <= (1 << 53) => Ok(vec![c as f64]),
+                Some(c) if c <= (1 << 32) => {
+                    Ok(vec![f64::from(u32::try_from(c).unwrap_or(u32::MAX))])
+                }
                 _ => Err(bad("count is 0 or larger than 2^53")),
             }
         }
