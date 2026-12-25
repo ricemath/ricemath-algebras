@@ -2212,7 +2212,8 @@ A <abbr title="a number that is not zero but gives zero when you multiply it by 
 **Method:** Computes the square of the number of parts.
 
 ```rust
-assert_eq!(ricemath_algebras::zero_divisors::zero_divisor_work_len(5), 1024);
+use ricemath_algebras::zero_divisors::zero_divisor_work_len;
+assert_eq!(zero_divisor_work_len(5), 1024);
 ```
 
 ### is_zero_divisor_in
@@ -4271,52 +4272,6 @@ assert!((y[1] - 1.0 / 3.0_f64.sqrt()).abs() < 1e-12);
 ```rust
 use ricemath_algebras::dual::dual_atanh;
 let y = dual_atanh(&[0.0_f64, 1.0])?;
-assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
-```
-
-### dual_exp_m1
-
-**In plain words:** Gives `exp(a) - 1` of a dual number, exact also for `a` near zero, with its slope.
-
-**More detail:** The slope is `b * exp(a)`. Any finite `a` is allowed.
-
-**How it fits:** [dual_ln_1p](#dual_ln_1p) is the inverse. [exp](#exp) is the exponential of an element.
-
-**Inputs:**
-- `x`: a dual number `[a, b]`
-
-**Result:** A dual number `[exp(a) - 1, b * exp(a)]`.
-
-**It fails when:** `x` is not finite (`InvalidInput`); the result is not finite (`NoValue`).
-
-**Method:** Uses the stable form of the module.
-
-```rust
-use ricemath_algebras::dual::dual_exp_m1;
-let y = dual_exp_m1(&[0.0_f64, 1.0])?;
-assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
-```
-
-### dual_ln_1p
-
-**In plain words:** Gives `ln(1 + a)` of a dual number, exact also for `a` near zero, with its slope.
-
-**More detail:** The slope is `b / (1 + a)`. The value `a` must be above -1.
-
-**How it fits:** [dual_exp_m1](#dual_exp_m1) is the inverse.
-
-**Inputs:**
-- `x`: a dual number `[a, b]`
-
-**Result:** A dual number `[ln(1 + a), b / (1 + a)]`.
-
-**It fails when:** `x` is not finite (`InvalidInput`); `a` is not above -1 or the result is not finite (`NoValue`).
-
-**Method:** Uses the stable form of the module.
-
-```rust
-use ricemath_algebras::dual::dual_ln_1p;
-let y = dual_ln_1p(&[0.0_f64, 1.0])?;
 assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
 ```
 

@@ -5,10 +5,8 @@ use ricemath_algebras::Error;
 
 #[test]
 fn page_zero_divisor_work_len() {
-    assert_eq!(
-        ricemath_algebras::zero_divisors::zero_divisor_work_len(5),
-        1024
-    );
+    use ricemath_algebras::zero_divisors::zero_divisor_work_len;
+    assert_eq!(zero_divisor_work_len(5), 1024);
 }
 #[test]
 fn page_is_zero_divisor_in() -> Result<(), Error> {
@@ -669,20 +667,6 @@ fn page_dual_atanh() -> Result<(), Error> {
     Ok(())
 }
 #[test]
-fn page_dual_exp_m1() -> Result<(), Error> {
-    use ricemath_algebras::dual::dual_exp_m1;
-    let y = dual_exp_m1(&[0.0_f64, 1.0])?;
-    assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
-    Ok(())
-}
-#[test]
-fn page_dual_ln_1p() -> Result<(), Error> {
-    use ricemath_algebras::dual::dual_ln_1p;
-    let y = dual_ln_1p(&[0.0_f64, 1.0])?;
-    assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
-    Ok(())
-}
-#[test]
 fn page_split_sqrt() -> Result<(), Error> {
     use ricemath_algebras::split_complex::split_sqrt;
     assert_eq!(split_sqrt(&[4.0_f64, 0.0])?[0].to_bits(), 2.0_f64.to_bits());
@@ -713,7 +697,9 @@ fn page_shows_every_example_line() {
         .next()
         .unwrap();
     for block in tests.split("#[test]") {
-        let body = block.split_once('\n').unwrap().1;
+        let Some((_, body)) = block.split_once("{\n") else {
+            continue;
+        };
         let body = body.trim_end().trim_end_matches('}').trim_end();
         let body = body.strip_suffix("Ok(())").unwrap_or(body);
         let body = body.trim_end().trim_end_matches('#').trim_end();
