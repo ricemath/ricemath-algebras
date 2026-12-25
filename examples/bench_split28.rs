@@ -7,7 +7,7 @@ use std::time::Instant;
 
 fn time<F: FnMut()>(mut f: F, n: u32) -> f64 {
     let mut best = f64::MAX;
-    for _ in 0..25 {
+    for _ in 0..12 {
         let t = Instant::now();
         for _ in 0..n {
             f();
