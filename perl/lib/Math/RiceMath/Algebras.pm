@@ -42,6 +42,7 @@ use Math::RiceMath::Algebras::ZeroDivisors qw(is_zero_divisor_in annihilator_in
     is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
     two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
     zero_divisor_work_len);
+use Math::RiceMath::Algebras::Integral qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = 'v0.1.2';
@@ -62,7 +63,7 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in
     is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
     two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
-    zero_divisor_work_len);
+    zero_divisor_work_len is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
 
 1;
 
@@ -573,5 +574,85 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 =head1 COPYRIGHT AND LICENSE
 
 Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the LICENSE file in this distribution. See also L<https://justanyone.com>.
+
+=head2 is_hurwitz
+
+Tells you whether four doubled coordinates give a Hurwitz quaternion (all even or all odd). B<Call:> C<is_hurwitz(x)> B<Returns:> 1 or 0. B<Errors:> C<InvalidInput> for a wrong length.
+
+=head2 is_integral_octonion
+
+Tells you whether eight doubled coordinates give an integral octonion of the order. B<Call:> C<is_integral_octonion(order, x)> B<Returns:> 1 or 0. B<Errors:> C<InvalidInput> for an order outside 1 to 7 or a wrong length.
+
+=head2 hurwitz_mul
+
+Multiplies two Hurwitz quaternions. B<Call:> C<hurwitz_mul(a, b)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for an argument that is not Hurwitz; C<NoValue> on overflow of the 64-bit integer.
+
+=head2 hurwitz_norm
+
+Gives the norm of a Hurwitz quaternion, an integer. B<Call:> C<hurwitz_norm(a)> B<Returns:> The norm. B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
+
+=head2 integral_octonion_mul
+
+Multiplies two integral octonions of one order. B<Call:> C<integral_octonion_mul(order, a, b)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order, an element outside the order or a product that is not integral; C<NoValue> on overflow.
+
+=head2 octonion_norm
+
+Gives the norm of an integral octonion, an integer. B<Call:> C<octonion_norm(order, a)> B<Returns:> The norm. B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
+
+=head2 hurwitz_count
+
+Counts the Hurwitz quaternions of norm n: 24 times the sum of the odd divisors. B<Call:> C<hurwitz_count(n)> B<Returns:> A count. B<Errors:> C<InvalidInput> for n = 0; C<NoValue> on overflow.
+
+=head2 octonion_count
+
+Counts the integral octonions of norm n: 240 times the sum of the cubes of the divisors. B<Call:> C<octonion_count(n)> B<Returns:> A count. B<Errors:> C<InvalidInput> for n = 0; C<NoValue> on overflow.
+
+=head2 hurwitz_for_each
+
+Calls the callback with each Hurwitz quaternion of norm n, in a fixed order. B<Call:> C<hurwitz_for_each(n, callback)> B<Returns:> Nothing; the callback gets an array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for n = 0; C<NoValue> when 4 n does not fit.
+
+=head2 octonion_for_each
+
+Calls the callback with each integral octonion of the order and norm n. B<Call:> C<octonion_for_each(order, n, callback)> B<Returns:> Nothing; the callback gets an array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order or n = 0; C<NoValue> when 4 n does not fit.
+
+=head2 hurwitz_unit
+
+Gives unit number index (0 to 23) in the order of hurwitz_for_each. B<Call:> C<hurwitz_unit(index)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for an index outside 0 to 23.
+
+=head2 octonion_unit
+
+Gives unit number index (0 to 239) in the order of octonion_for_each. B<Call:> C<octonion_unit(order, index)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order or an index outside 0 to 239.
+
+=head2 hurwitz_nearest
+
+Gives the nearest Hurwitz quaternion to a point. B<Call:> C<hurwitz_nearest(p)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<InvalidInput> for a nonfinite coordinate; C<NoValue> for a coordinate that is too large.
+
+=head2 hurwitz_nearest_exact
+
+Gives the nearest Hurwitz quaternion to an exact point. Fractions are strings such as `1/3`. B<Call:> C<hurwitz_nearest_exact(p)> B<Returns:> An array ref of 4 doubled coordinates. B<Errors:> C<NoValue> for a coordinate that is too large.
+
+=head2 octonion_nearest
+
+Gives the nearest integral octonion of the order to a point. B<Call:> C<octonion_nearest(order, p)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order or a nonfinite coordinate; C<NoValue>.
+
+=head2 octonion_nearest_exact
+
+Gives the nearest integral octonion of the order to an exact point. B<Call:> C<octonion_nearest_exact(order, p)> B<Returns:> An array ref of 8 doubled coordinates. B<Errors:> C<InvalidInput> for a bad order; C<NoValue>.
+
+=head2 hurwitz_div_rem_right
+
+Divides with remainder: a = q b + r with N(r) <= N(b)/2. B<Call:> C<hurwitz_div_rem_right(a, b)> B<Returns:> The list (q, r) of array refs of doubled coordinates. B<Errors:> C<InvalidInput> for an argument that is not Hurwitz or b zero; C<NoValue> on overflow.
+
+=head2 hurwitz_div_rem_left
+
+Divides with remainder on the other side: a = b q + r. B<Call:> C<hurwitz_div_rem_left(a, b)> B<Returns:> The list (q, r). B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
+
+=head2 octonion_div_rem_right
+
+Divides integral octonions with remainder: r = a - q b. B<Division with remainder:B< order 1, a = (14,2,0,0,0,0,0,0) and b = (4,2,0,0,0,2,0,0) give q = (6,-2,0,0,0,-2,0,0) and r = (-2,0,0,0,0,-2,0,0). B<Call:> C<octonion_div_rem_right(order, a, b)> B<Returns:> The list (q, r) of array refs of doubled coordinates. B<Errors:> C<InvalidInput> for a bad order, an element outside the order or b zero; C<NoValue> on overflow.
+
+=head2 octonion_div_rem_left
+
+Divides on the other side: r = a - b q. B<Call:> C<octonion_div_rem_left(order, a, b)> B<Returns:> The list (q, r). B<Errors:> C<InvalidInput>; C<NoValue> on overflow.
 
 =cut

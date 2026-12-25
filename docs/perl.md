@@ -153,6 +153,26 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`exp_derivation`](#exp_derivation) | d | The list (matrix, defect): the matrix exp(d) and the measured automorphism defect. |
 | [`triality_matrices`](#triality_matrices) | u | An array ref of the matrices L, R and B = L R. |
 | [`triality_identity_holds`](#triality_identity_holds) | u, x, y | 1 when both sides are equal, else 0. |
+| [`is_hurwitz`](#is_hurwitz) | x (4 doubled coordinates) | 1 or 0. |
+| [`is_integral_octonion`](#is_integral_octonion) | order, x (8 doubled coordinates) | 1 or 0. |
+| [`hurwitz_mul`](#hurwitz_mul) | a, b | An array ref of 4 doubled coordinates. |
+| [`hurwitz_norm`](#hurwitz_norm) | a | The norm. |
+| [`integral_octonion_mul`](#integral_octonion_mul) | order, a, b | An array ref of 8 doubled coordinates. |
+| [`octonion_norm`](#octonion_norm) | order, a | The norm. |
+| [`hurwitz_count`](#hurwitz_count) | n | A count. |
+| [`octonion_count`](#octonion_count) | n | A count. |
+| [`hurwitz_for_each`](#hurwitz_for_each) | n, callback | Nothing; the callback gets an array ref of 4 doubled coordinates. |
+| [`octonion_for_each`](#octonion_for_each) | order, n, callback | Nothing; the callback gets an array ref of 8 doubled coordinates. |
+| [`hurwitz_unit`](#hurwitz_unit) | index | An array ref of 4 doubled coordinates. |
+| [`octonion_unit`](#octonion_unit) | order, index | An array ref of 8 doubled coordinates. |
+| [`hurwitz_nearest`](#hurwitz_nearest) | p (4 numbers, units) | An array ref of 4 doubled coordinates. |
+| [`hurwitz_nearest_exact`](#hurwitz_nearest_exact) | p (4 fractions) | An array ref of 4 doubled coordinates. |
+| [`octonion_nearest`](#octonion_nearest) | order, p (8 numbers, units) | An array ref of 8 doubled coordinates. |
+| [`octonion_nearest_exact`](#octonion_nearest_exact) | order, p (8 fractions) | An array ref of 8 doubled coordinates. |
+| [`hurwitz_div_rem_right`](#hurwitz_div_rem_right) | a, b | The list (q, r) of array refs of doubled coordinates. |
+| [`hurwitz_div_rem_left`](#hurwitz_div_rem_left) | a, b | The list (q, r). |
+| [`octonion_div_rem_right`](#octonion_div_rem_right) | order, a, b | The list (q, r) of array refs of doubled coordinates. |
+| [`octonion_div_rem_left`](#octonion_div_rem_left) | order, a, b | The list (q, r). |
 | [`two_term_zero_divisor_count`](#two_term_zero_divisor_count) | levels | The list (elements, planes), as counts: 16 dimensions give 84 and 42, 32 give 588 and 294, 64 give 3036 and 1518. |
 | [`two_term_zero_divisor_planes`](#two_term_zero_divisor_planes) | levels, out | The number of planes |
 | [`zero_divisor_work_len`](#zero_divisor_work_len) | levels | The integer dim times dim. |
@@ -3354,6 +3374,466 @@ Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` 
   ```
 
 - **Method:** Both sides are computed with the octonion product. Derived; read: none.
+
+### `is_hurwitz`
+
+- **In plain words:** Tells you whether four doubled coordinates give a Hurwitz quaternion (all even or all odd).
+- **Call:** `is_hurwitz(x)`
+- **Inputs:** x (4 doubled coordinates). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** 1 or 0.
+- **Errors:** `InvalidInput` for a wrong length.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print is_hurwitz([1,1,1,1]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `is_integral_octonion`
+
+- **In plain words:** Tells you whether eight doubled coordinates give an integral octonion of the order.
+- **Call:** `is_integral_octonion(order, x)`
+- **Inputs:** order, x (8 doubled coordinates). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** 1 or 0.
+- **Errors:** `InvalidInput` for an order outside 1 to 7 or a wrong length.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print is_integral_octonion(1, [2,0,0,0,0,0,0,0]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_mul`
+
+- **In plain words:** Multiplies two Hurwitz quaternions.
+- **Call:** `hurwitz_mul(a, b)`
+- **Inputs:** a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for an argument that is not Hurwitz; `NoValue` on overflow of the 64-bit integer.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join q{;}, @{ hurwitz_mul([2,0,0,0],[0,2,0,0]) }, "\n";
+  ```
+
+  ```text
+  0;2;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_norm`
+
+- **In plain words:** Gives the norm of a Hurwitz quaternion, an integer.
+- **Call:** `hurwitz_norm(a)`
+- **Inputs:** a. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The norm.
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print hurwitz_norm([2,0,0,0]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `integral_octonion_mul`
+
+- **In plain words:** Multiplies two integral octonions of one order.
+- **Call:** `integral_octonion_mul(order, a, b)`
+- **Inputs:** order, a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order, an element outside the order or a product that is not integral; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join q{;}, @{ integral_octonion_mul(1, [2,0,0,0,0,0,0,0], [0,2,0,0,0,0,0,0]) }, "\n";
+  ```
+
+  ```text
+  0;2;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_norm`
+
+- **In plain words:** Gives the norm of an integral octonion, an integer.
+- **Call:** `octonion_norm(order, a)`
+- **Inputs:** order, a. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The norm.
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print octonion_norm(1, [2,0,0,0,0,0,0,0]), "\n";
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_count`
+
+- **In plain words:** Counts the Hurwitz quaternions of norm n: 24 times the sum of the odd divisors.
+- **Call:** `hurwitz_count(n)`
+- **Inputs:** n. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** A count.
+- **Errors:** `InvalidInput` for n = 0; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print hurwitz_count(2), "\n";
+  ```
+
+  ```text
+  24
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_count`
+
+- **In plain words:** Counts the integral octonions of norm n: 240 times the sum of the cubes of the divisors.
+- **Call:** `octonion_count(n)`
+- **Inputs:** n. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** A count.
+- **Errors:** `InvalidInput` for n = 0; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print octonion_count(2), "\n";
+  ```
+
+  ```text
+  2160
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_for_each`
+
+- **In plain words:** Calls the callback with each Hurwitz quaternion of norm n, in a fixed order.
+- **Call:** `hurwitz_for_each(n, callback)`
+- **Inputs:** n, callback. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** Nothing; the callback gets an array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for n = 0; `NoValue` when 4 n does not fit.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print my $c = 0; hurwitz_for_each(1, sub { $c++ }); $c, "\n";
+  ```
+
+  ```text
+  24
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_for_each`
+
+- **In plain words:** Calls the callback with each integral octonion of the order and norm n.
+- **Call:** `octonion_for_each(order, n, callback)`
+- **Inputs:** order, n, callback. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** Nothing; the callback gets an array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order or n = 0; `NoValue` when 4 n does not fit.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print my $c = 0; octonion_for_each(1, 1, sub { $c++ }); $c, "\n";
+  ```
+
+  ```text
+  240
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_unit`
+
+- **In plain words:** Gives unit number index (0 to 23) in the order of hurwitz_for_each.
+- **Call:** `hurwitz_unit(index)`
+- **Inputs:** index. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for an index outside 0 to 23.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print scalar @{ hurwitz_unit(0) }, "\n";
+  ```
+
+  ```text
+  4
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_unit`
+
+- **In plain words:** Gives unit number index (0 to 239) in the order of octonion_for_each.
+- **Call:** `octonion_unit(order, index)`
+- **Inputs:** order, index. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order or an index outside 0 to 239.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print scalar @{ octonion_unit(1, 0) }, "\n";
+  ```
+
+  ```text
+  8
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_nearest`
+
+- **In plain words:** Gives the nearest Hurwitz quaternion to a point.
+- **Call:** `hurwitz_nearest(p)`
+- **Inputs:** p (4 numbers, units). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `InvalidInput` for a nonfinite coordinate; `NoValue` for a coordinate that is too large.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join q{;}, @{ hurwitz_nearest([0.4,0.4,0.4,0.4]) }, "\n";
+  ```
+
+  ```text
+  1;1;1;1
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_nearest_exact`
+
+- **In plain words:** Gives the nearest Hurwitz quaternion to an exact point. Fractions are strings such as `1/3`.
+- **Call:** `hurwitz_nearest_exact(p)`
+- **Inputs:** p (4 fractions). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 4 doubled coordinates.
+- **Errors:** `NoValue` for a coordinate that is too large.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join q{;}, @{ hurwitz_nearest_exact(['1/3','0','0','0']) }, "\n";
+  ```
+
+  ```text
+  0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_nearest`
+
+- **In plain words:** Gives the nearest integral octonion of the order to a point.
+- **Call:** `octonion_nearest(order, p)`
+- **Inputs:** order, p (8 numbers, units). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order or a nonfinite coordinate; `NoValue`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join q{;}, @{ octonion_nearest(1, [1,0,0,0,0,0,0,0]) }, "\n";
+  ```
+
+  ```text
+  2;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_nearest_exact`
+
+- **In plain words:** Gives the nearest integral octonion of the order to an exact point.
+- **Call:** `octonion_nearest_exact(order, p)`
+- **Inputs:** order, p (8 fractions). Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** An array ref of 8 doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order; `NoValue`.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print join q{;}, @{ octonion_nearest_exact(1, ['1',0,0,0,0,0,0,0]) }, "\n";
+  ```
+
+  ```text
+  2;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_div_rem_right`
+
+- **In plain words:** Divides with remainder: a = q b + r with N(r) <= N(b)/2.
+- **Call:** `hurwitz_div_rem_right(a, b)`
+- **Inputs:** a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r) of array refs of doubled coordinates.
+- **Errors:** `InvalidInput` for an argument that is not Hurwitz or b zero; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print my ($q, $r) = hurwitz_div_rem_right([4,0,0,0],[2,0,0,0]); join q{;}, @{$q}, @{$r}, "\n";
+  ```
+
+  ```text
+  2;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `hurwitz_div_rem_left`
+
+- **In plain words:** Divides with remainder on the other side: a = b q + r.
+- **Call:** `hurwitz_div_rem_left(a, b)`
+- **Inputs:** a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r).
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print my ($q, $r) = hurwitz_div_rem_left([4,0,0,0],[2,0,0,0]); join q{;}, @{$q}, @{$r}, "\n";
+  ```
+
+  ```text
+  2;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_div_rem_right`
+
+- **In plain words:** Divides integral octonions with remainder: r = a - q b. **Division with remainder:** order 1, a = (14,2,0,0,0,0,0,0) and b = (4,2,0,0,0,2,0,0) give q = (6,-2,0,0,0,-2,0,0) and r = (-2,0,0,0,0,-2,0,0).
+- **Call:** `octonion_div_rem_right(order, a, b)`
+- **Inputs:** order, a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r) of array refs of doubled coordinates.
+- **Errors:** `InvalidInput` for a bad order, an element outside the order or b zero; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print my ($q, $r) = octonion_div_rem_right(1, [14,2,0,0,0,0,0,0], [4,2,0,0,0,2,0,0]); join q{;}, @{$q}, q{|}, @{$r}, "\n";
+  ```
+
+  ```text
+  6;-2;0;0;0;-2;0;0|;-2;0;0;0;0;-2;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
+
+### `octonion_div_rem_left`
+
+- **In plain words:** Divides on the other side: r = a - b q.
+- **Call:** `octonion_div_rem_left(order, a, b)`
+- **Inputs:** order, a, b. Integral coordinates are doubled: the value 1/2 is stored as 1. Units: a coordinate counts half units; norms and counts have no unit.
+- **Result:** The list (q, r).
+- **Errors:** `InvalidInput`; `NoValue` on overflow.
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+
+  print my ($q, $r) = octonion_div_rem_left(1, [4,0,0,0,0,0,0,0], [2,0,0,0,0,0,0,0]); join q{;}, @{$q}, "\n";
+  ```
+
+  ```text
+  2;0;0;0;0;0;0;0
+  ```
+
+- **Method:** Checked 64-bit integer arithmetic. Derived from the definitions; read: none.
 
 ### `two_term_zero_divisor_count`
 

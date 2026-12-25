@@ -58,8 +58,11 @@ t/fixtures/values.tsv
 t/fixtures/values_f32.tsv
 t/fixtures/zero_divisors.tsv
 t/lib/Fixture.pm
+lib/Math/RiceMath/Algebras/Integral.pm
 lib/Math/RiceMath/Algebras/Symmetry.pm
 lib/Math/RiceMath/Algebras/ZeroDivisors.pm
 t/28-octonion-symmetry.t
+t/29-integral.t
+t/fixtures/integral.tsv
 t/fixtures/octonion_symmetry.tsv
 t/fixtures/annihilator_angles.tsv
