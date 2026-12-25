@@ -317,10 +317,10 @@ sub annihilator_angles {
                     $beta  += $cols[$q][$k]**2;
                     $gamma += $cols[$p][$k] * $cols[$q][$k];
                 }
-                next if $gamma == 0 || abs $gamma <= $eps * sqrt( $alpha * $beta ) || ( $alpha <= $eps * $eps && $beta <= $eps * $eps );
+                next if $gamma == 0 || abs($gamma) <= $eps * sqrt( $alpha * $beta ) || ( $alpha <= $eps * $eps && $beta <= $eps * $eps );
                 $done = 0;
                 my $zeta = ( $beta - $alpha ) / ( 2 * $gamma );
-                my $t    = ( $zeta < 0 ? -1 : 1 ) / ( abs $zeta + sqrt( 1 + $zeta * $zeta ) );
+                my $t    = ( $zeta < 0 ? -1 : 1 ) / ( abs($zeta) + sqrt( 1 + $zeta * $zeta ) );
                 my $c    = 1 / sqrt( 1 + $t * $t );
                 my $s    = $c * $t;
                 for my $k ( 0 .. 19 ) {
