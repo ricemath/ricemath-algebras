@@ -3338,7 +3338,8 @@ assert!(is_automorphism(&m)?);
 **Method:** The same steps as the exact form, with each equality tested within `tol`.
 
 ```rust
-use ricemath_algebras::octonion_symmetry::{automorphism_defect, automorphism_from_triple_float};
+use ricemath_algebras::octonion_symmetry::automorphism_defect;
+use ricemath_algebras::octonion_symmetry::automorphism_from_triple_float;
 let e = |k: usize| core::array::from_fn(|i| f64::from(u8::from(i == k)));
 let m = automorphism_from_triple_float(&[e(1), e(2), e(4)], 1e-12)?;
 assert!(automorphism_defect(&m)? < 1e-12);
