@@ -236,16 +236,22 @@ Calls show parameter types and result types. Examples are Ada statements. Declar
 **In plain words:** Multiplies two elements whose coefficients are closed intervals. Each result interval holds the product of every choice of values inside the input intervals. **Call:** `Interval_Mul (Sig : Signature; A, B : Bounds_Array; Item : in out Bounds_Array; Err : out Error)`, in the generic package `Ricemath_Algebras.Interval`. **Units:** the unit of a coefficient times the unit of b coefficient. **Limits:** `A` and `B` have `Dim (Sig)` intervals with finite ends and `Lo <= Hi`. Each inexact operation rounds outward by one step of `Real'Model_Epsilon`. **Errors:** Invalid_Input names a, b or out for a wrong length, an end that is not finite or an inverted interval. No_Value on overflow. **Example:** `Interval_Mul (Quaternion, A, B, Item, E);`
 ### Interval_Norm
 **In plain words:** Gives an interval that holds the norm of every element inside the input intervals. **Call:** `Interval_Norm (Sig : Signature; A : Bounds_Array; Item : out Bounds; Err : out Error)`. **Units:** square of the unit of a coefficient. **Limits:** as `Interval_Mul`. **Errors:** Invalid_Input for a wrong length, an end that is not finite or an inverted interval. No_Value on overflow. **Example:** `Interval_Norm (Complex, A, N, E);`
+### Hurwitz_Nearest_Exact, Octonion_Nearest_Exact
+**In plain words:** Finds the Hurwitz quaternion or the integral octonion nearest to an exact point. **Call:** `Hurwitz_Nearest_Exact (P : Ratio_Array; Item : out Int_Array; Err : out Error)` and `Octonion_Nearest_Exact (Order : Integer; P : Ratio_Array; Item : out Int_Array; Err : out Error)`, in `Ricemath_Algebras.Integral`. **Units:** 1. The result has doubled coordinates: the value 1/2 is stored as 1. **Limits:** `P` has 4 or 8 exact fractions. `Order` is 1 to 7. **Errors:** Invalid_Input names order, p or out. No_Value when a result does not fit `Long_Long_Integer`. **Example:** `Hurwitz_Nearest_Exact (P, Item, E);`
+### Hurwitz_Div_Rem_Right, Hurwitz_Div_Rem_Left, Octonion_Div_Rem_Right, Octonion_Div_Rem_Left
+**In plain words:** Divides with a remainder: A = Q B + R (right) or A = B Q + R (left), with N(R) smaller than N(B). **Call:** `Hurwitz_Div_Rem_Right (A, B : Int_Array; Q, R : out Int_Array; Err : out Error)`, and the same for the other three; the octonion forms have an `Order : Integer` first. **Units:** 1. Doubled coordinates. **Limits:** `A` and `B` are in the lattice (all even or all odd for Hurwitz); `B` is not zero. **Errors:** Invalid_Input names order, a, b or out. No_Value on overflow. **Example:** `Hurwitz_Div_Rem_Left (A, B, Q, R, E);`
+### Hurwitz_For_Each, Octonion_For_Each
+**In plain words:** Calls your procedure once for each lattice element of norm N. **Call:** a generic procedure with the formal `procedure Visit (X : Int_Array)`: `Hurwitz_For_Each (N : Long_Long_Integer; Err : out Error)` and `Octonion_For_Each (Order : Integer; N : Long_Long_Integer; Err : out Error)`. **Units:** 1. Doubled coordinates. **Limits:** N is above 0 and `4 N` fits `Long_Long_Integer`. **Errors:** Invalid_Input names order or n. No_Value when `4 N` does not fit. **Example:** `procedure Each is new Hurwitz_For_Each (Visit); Each (1, E);`
+### Big_Ratio_Quotient
+**In plain words:** Divides two fractions of any size exactly. **Call:** `Big_Ratio_Quotient (X, Y : String; Item : out Unbounded_String; Error : out Errors.Error)`, in `Ricemath_Algebras.Exact`. **Units:** 1. **Limits:** X and Y are decimal text `p/q` or `p`, with q above 0. The result is text `p/q` in lowest terms. **Errors:** Invalid_Input names x or y. No_Value when Y is zero. **Example:** `Big_Ratio_Quotient ("1", "3/9", Item, E);` gives `3/1`.
 ## Release notes
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
 
 ## Functions that Ada does not have yet
 
-These C functions have no Ada function in this release. Each is open work of the modules named here, and a later change adds it.
+Every C function of the algebras header and the exact header has an Ada function in this release, by its own name or by another name that is listed below. The coverage test in `ada/tests/gate.mjs` reads the C header and fails when a name is missing.
 
-- `integral`: `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact`, `octonion_nearest_exact`, `hurwitz_for_each`, `octonion_for_each` (`for_each`).
-- `big/ratio`: `big_ratio_quotient`.
 
 These C names are in Ada under another name or by a generic call, so they are not missing: `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul` with the signature of the algebra; `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `Split_Quaternion.To_Matrix` and `From_Matrix`; `cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`. `compose_u`, `inverse_rotation_u` and `octonion_table_product` are `Compose_U`, `Inverse_Rotation_U` and `Table_Product` above (the plain `compose` and `inverse_rotation` do not exist in Rust).
 
