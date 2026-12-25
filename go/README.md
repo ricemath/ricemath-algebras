@@ -2046,7 +2046,7 @@ fmt.Printf("%.6f\n", value)
 **Example:**
 
 ```go
-q, err := algebras.FromEuler([3]float64{math.Pi / 2, 0, 0}, algebras.EulerXYZ)
+q, err := algebras.FromEuler([3]float64{1.5707963267948966, 0, 0}, algebras.EulerXYZ)
 if err != nil {
 	panic(err)
 }
@@ -2078,7 +2078,7 @@ fmt.Printf("%.6f\n", q)
 **Example:**
 
 ```go
-q, err := algebras.FromRotationVector([3]float64{0, 0, math.Pi})
+q, err := algebras.FromRotationVector([3]float64{0, 0, 3.141592653589793})
 if err != nil {
 	panic(err)
 }
