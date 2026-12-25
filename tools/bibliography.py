@@ -233,15 +233,15 @@ def check_specs(reg: Register) -> list[str]:
     """Check that a spec citation with `work:` claims no more than the register."""
     errs = []
     for path in sorted((reg.root / "spec").glob("*.yaml")):
-        cur = {}
-        for line in [*read_text(path).splitlines(), "  - source: end"]:
+        cur: dict[str, str] = {}
+        for line in (*read_text(path).splitlines(), "  - source: end"):
             m = re.match(r"\s+(?:- )?(source|work|read):\s*(\S+)", line)
             if not m:
                 continue
             if m.group(1) == "source" and cur.get("work"):
                 if cur["work"] not in reg.works:
                     errs.append(f"{path.name}: citation work {cur['work']} is not in works.toml")
-                elif RANK.get(cur.get("read"), 0) > register_read(reg, cur["work"]):
+                elif RANK.get(cur.get("read", ""), 0) > register_read(reg, cur["work"]):
                     errs.append(
                         f"{path.name}: citation of {cur['work']} says read: {cur['read']}, "
                         "more than the register"
@@ -271,10 +271,11 @@ def read_words(reg: Register, r: dict) -> str:
 
 def ref_line(reg: Register, r: dict) -> str:
     """Return one plain line for a ref."""
-    w = reg.works.get(r.get("work"), {})
+    work = str(r.get("work"))
+    w = reg.works.get(work, {})
     loc = r.get("locator", "missing")
     return (
-        f"{label(reg, r.get('work'))}, {w.get('title', '?')}; locator {loc}; "
+        f"{label(reg, work)}, {w.get('title', '?')}; locator {loc}; "
         f"{read_words(reg, r)}; for the {r.get('role')}"
     )
 
@@ -357,8 +358,7 @@ def bib_text(reg: Register) -> str:
     out = []
     for key, w in reg.works.items():
         kind = {"paper": "article", "book": "book", "report": "techreport"}.get(w["kind"], "misc")
-        out.append(f"@{kind}{{{key},")
-        out.append(f"  author = {{{' and '.join(w['authors'])}}},")
+        out.extend((f"@{kind}{{{key},", f"  author = {{{' and '.join(w['authors'])}}},"))
         out.append(f"  title = {{{w['title']}}},")
         out.append(f"  year = {{{w['year']}}},")
         for k_toml, k_bib in (
@@ -462,7 +462,7 @@ def outputs(reg: Register) -> dict[str, str]:
 
 def main(argv: list[str]) -> int:
     """Run the command line."""
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--list", action="store_true")

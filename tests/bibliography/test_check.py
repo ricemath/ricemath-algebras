@@ -11,6 +11,8 @@ from typing import NamedTuple
 SPEC = importlib.util.spec_from_file_location(
     "bibliography", pathlib.Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
 )
+assert SPEC is not None
+assert SPEC.loader is not None
 TOOL = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(TOOL)
 
@@ -142,25 +144,22 @@ class CheckTest(unittest.TestCase):
         )
         self.fails("three: not a public function of src/")
 
-    def test_ref_with_unknown_work_fails(self) -> None:
-        """Case: ref with unknown work fails."""
-        sample(self.root, funcs=FUNCS + TWO.replace("smith2000", "nobody1999"))
-        self.fails("two: ref names the work 'nobody1999'")
-
-    def test_via_without_via_key_fails(self) -> None:
-        """Case: via without via key fails."""
-        sample(self.root, funcs=FUNCS + TWO.replace('"direct"', '"via"'))
-        self.fails("two: a via ref needs `via`")
+    def test_bad_ref_fails(self) -> None:
+        """Case: unknown work, via without key, direct ref without locator."""
+        cases = (
+            (("smith2000", "nobody1999"), "two: ref names the work 'nobody1999'"),
+            (('"direct"', '"via"'), "two: a via ref needs `via`"),
+            (('"p. 1"', '"missing"'), "two: a direct or via ref needs a locator"),
+        )
+        for (old, new), msg in cases:
+            with self.subTest(msg=msg):
+                sample(self.root, funcs=FUNCS + TWO.replace(old, new))
+                self.fails(msg)
 
     def test_missing_heading_fails(self) -> None:
         """Case: missing heading fails."""
         sample(self.root, methods="## one\n\n**Definition:** one is 1.\n")
         self.fails("two: method 'docs/methods/m.md#two' has no heading")
-
-    def test_direct_ref_without_locator_fails(self) -> None:
-        """Case: direct ref without locator fails."""
-        sample(self.root, funcs=FUNCS + TWO.replace('"p. 1"', '"missing"'))
-        self.fails("two: a direct or via ref needs a locator")
 
     def test_stale_written_file_fails(self) -> None:
         """Case: stale written file fails."""
