@@ -4,6 +4,7 @@ with Cd_Tests;
 with Division_Tests;
 with Exact_Tests;
 with Rotation_Tests;
+with Interval_Tests;
 
 package body Algebras_Suite is
 
@@ -15,6 +16,7 @@ package body Algebras_Suite is
    Divs : aliased Division_Tests.Test_Case;
    Exct : aliased Exact_Tests.Test_Case;
    Rots : aliased Rotation_Tests.Test_Case;
+   Ivls : aliased Interval_Tests.Test_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
    begin
@@ -24,6 +26,7 @@ package body Algebras_Suite is
       Result.Add_Test (Divs'Access);
       Result.Add_Test (Exct'Access);
       Result.Add_Test (Rots'Access);
+      Result.Add_Test (Ivls'Access);
       return Result'Access;
    end Suite;
 

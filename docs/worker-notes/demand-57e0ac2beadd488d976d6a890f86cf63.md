@@ -1,1 +1,2 @@
 - Start: Go done, Ada partly; check remaining Ada names vs C header, add coverage test.
+- Added ada Interval unit (spec+body); next build, test, docs, gate.mjs list

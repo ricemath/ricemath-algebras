@@ -7,6 +7,7 @@ package body Ricemath_Algebras.Interval is
 
    Name_A       : aliased constant String := "a";
    Name_B       : aliased constant String := "b";
+   Name_Lo      : aliased constant String := "lo";
    Name_Out     : aliased constant String := "out";
    Length_Text  : aliased constant String :=
      "length is not the dimension of the signature";
@@ -139,8 +140,10 @@ package body Ricemath_Algebras.Interval is
       end if;
    end Sqr;
 
-   function Check (Sig : Signature; Name : Text; A : Bounds_Array) return Error;
-   function Check (Sig : Signature; Name : Text; A : Bounds_Array) return Error
+   function Check
+     (Sig : Signature; Name : Text; A : Bounds_Array) return Error;
+   function Check
+     (Sig : Signature; Name : Text; A : Bounds_Array) return Error
    is
    begin
       if A'Length /= Dim (Sig) then
@@ -178,10 +181,12 @@ package body Ricemath_Algebras.Interval is
       for I in 0 .. Dim (Sig) - 1 loop
          for J in 0 .. Dim (Sig) - 1 loop
             declare
-               S : constant Integer := C.Sign (Sig, I, J);
-               K : constant Natural := C.Xor_Index (I, J);
+               S : Integer;
+               K : Natural;
                P : Bounds;
+               E : Error;
             begin
+               C.Basis_Product (Sig, I, J, S, K, E);
                if S /= 0 then
                   P := Mul (D, A (A'First + I), B (B'First + J));
                   if S < 0 then
