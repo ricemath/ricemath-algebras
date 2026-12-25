@@ -42,6 +42,11 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 - Get the exact slope of a formula with the value in one call: [dual_sin](#dual_sin), [dual_sqrt](#dual_sqrt) and [dual_powf](#dual_powf).
 - Multiply and divide octonions and sedenions, and find where two sedenions that are not zero give the product zero: [mul](#mul), [inverse](#inverse) and `is_zero_divisor`.
 - Turn a product into a matrix: [left_mul_matrix](#left_mul_matrix) and [right_mul_matrix](#right_mul_matrix).
+- Keep numbers exact, with fractions of any size or numbers with a square root: [Ratio](#ratio), [Surd](#surd), [Exact](#exact) and [BigRatio](#bigratio).
+- Multiply, take the norm and divide with exact parts and no rounding: [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [inverse_exact](#inverse_exact).
+- Get a range that surely holds the true result: [Interval](#interval), [mul_interval](#mul_interval), [evaluate_interval](#evaluate_interval) and [product_all_orders_interval](#product_all_orders_interval).
+- Write a formula with brackets that stay, read it from text, or walk over every bracketing: [Step](#step), [parse_expression](#parse_expression), [evaluate](#evaluate) and [next_bracketing](#next_bracketing).
+- Get the uncertainty of a product, an inverse or a whole formula: [Uncertainty](#uncertainty), [mul_u](#mul_u) and [evaluate_u](#evaluate_u).
 
 **Who uses it:**
 
@@ -807,6 +812,1289 @@ These functions turn products into matrices and give the cross product of 3D spa
 **It fails when:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`).
 
 **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
+
+## Exact fractions and numbers
+
+These types hold numbers with no rounding. Use them when a result must be exact.
+
+### Ratio
+
+**In plain words:** A fraction of two whole numbers, kept in lowest terms. You need it when a result must be exact and a float would round it.
+
+**More detail:** A `Ratio` has a numerator and a denominator, both of the type `i128`. The denominator is always above 0 and the fraction is always in lowest terms, so two equal fractions are equal values. The default value is 0. Every sum, product or quotient is checked: when a step does not fit in `i128`, you get no value and never a wrong one.
+
+**How it fits:** A `Ratio` is a coefficient for [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [inverse_exact](#inverse_exact). Use [BigRatio](#bigratio) when `i128` is too small, and [Surd](#surd) when a square root is needed.
+
+**Methods and variants:**
+
+| Name | What it does |
+| --- | --- |
+| `new(numerator, denominator)` | Builds the reduced fraction. A zero denominator is an error. |
+| `numerator()` | The reduced numerator, a signed whole number. |
+| `denominator()` | The reduced denominator, always above 0 (it is 1 for 0). |
+| `inverse()` | The reciprocal of a fraction that is not zero. |
+
+**Result:** A reduced fraction.
+
+**It fails when:** `new` fails with `InvalidInput` for a zero denominator, and with `NoValue` when the reduced form does not fit. `inverse` fails with `NoValue` for zero or when the reciprocal does not fit.
+
+**Method:** Divides the numerator and the denominator by their greatest common divisor and moves the sign to the numerator.
+
+**Example:**
+
+```rust
+use ricemath_algebras::Ratio;
+let half = Ratio::new(2, 4)?;
+assert_eq!(half.numerator(), 1);
+assert_eq!(half.denominator(), 2);
+assert_eq!(half.inverse()?, Ratio::new(2, 1)?);
+```
+
+### Surd
+
+**In plain words:** An exact number of the form `a + b*sqrt(D)`, where `a` and `b` are fractions. You need it for exact answers that hold a square root, such as the golden ratio.
+
+**More detail:** `D` is a whole number that has no square factor and is not 0 or 1; it is part of the type, as in `Surd::<2>`. A negative `D` is allowed. `a` and `b` are [Ratio](#ratio) values. The sum, the product and the inverse are exact: the inverse of `a + b*sqrt(D)` is `(a - b*sqrt(D)) / (a*a - D*b*b)`. The real sign of the number is known only for a positive `D`; it is found with whole-number products and never with a float.
+
+**How it fits:** A `Surd` is a coefficient for [mul_exact](#mul_exact) and the other exact functions, like [Ratio](#ratio).
+
+**Methods and variants:**
+
+| Name | What it does |
+| --- | --- |
+| `new(a, b)` | Builds `a + b*sqrt(D)` after it checks that `D` has no square factor. |
+| `coefficients()` | The pair `(a, b)` of fractions. |
+| `inverse()` | The exact inverse of a number that is not zero. |
+| `sign()` | The real sign, -1, 0 or 1, for a positive `D`. |
+
+**Result:** A number with two fraction parts.
+
+**It fails when:** `new` fails with `InvalidInput` when `D` is 0, 1 or has a square factor. `inverse` fails with `NoValue` for zero, for a wrong `D` or when a step does not fit. `sign` fails with `InvalidInput` when `D` is not positive.
+
+**Method:** Works on the pair `(a, b)` with the rule `sqrt(D) * sqrt(D) = D`.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Ratio, Scalar, Surd};
+let x = Surd::<2>::new(Ratio::ONE, Ratio::ONE)?;
+assert_eq!(x.sign()?, 1);
+assert_eq!(x.checked_mul(x.inverse()?), Some(Surd::<2>::ONE));
+assert_eq!(Surd::<2>::default().coefficients(), (Ratio::ZERO, Ratio::ZERO));
+```
+
+### Exact
+
+**In plain words:** The trait of the exact number types that can divide. You need it to write code that works for both [Ratio](#ratio) and [Surd](#surd).
+
+**More detail:** `Exact` is implemented for [Ratio](#ratio) and [Surd](#surd) and for nothing else. Its one method, `checked_div`, gives `None` for a zero divisor and for a result that does not fit. The functions [div_right_exact](#div_right_exact) and [div_left_exact](#div_left_exact) take any `Exact` type.
+
+**How it fits:** `Exact` builds on the trait `ExactScalar` of [mul_exact](#mul_exact). `ExactScalar` also covers `i64` and [BigRatio](#bigratio), which divide with other rules.
+
+**Methods and variants:**
+
+| Name | What it does |
+| --- | --- |
+| `checked_div(other)` | The quotient, or `None` for a zero divisor or a result that does not fit. |
+
+**Result:** `Some(quotient)` or `None`.
+
+**It fails when:** It never gives an error. `None` means a zero divisor or a result that does not fit.
+
+**Method:** Multiplies by the inverse with checked arithmetic.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Exact, Ratio};
+let six = Ratio::new(6, 1)?;
+assert_eq!(six.checked_div(Ratio::new(4, 1)?), Some(Ratio::new(3, 2)?));
+assert_eq!(six.checked_div(Ratio::new(0, 1)?), None);
+```
+
+### BigRatio
+
+**In plain words:** A fraction of any size, kept in lowest terms. You need it when long exact calculations make numbers that do not fit in `i128`.
+
+**More detail:** A `BigRatio` has a signed numerator and a positive denominator, both without a size limit; memory is the only limit. Sums, differences and products never fail. Only a division by zero fails. It is in the library when the feature `exact` is on. The conversion from an `f64` is exact, and the conversion back gives the nearest `f64`.
+
+**How it fits:** A `BigRatio` is a coefficient for [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [associator_exact](#associator_exact). A [Ratio](#ratio) is smaller and faster but can run out of range.
+
+**Methods and variants:**
+
+| Name | What it does |
+| --- | --- |
+| `from_i64(v)` | The fraction `v / 1`. |
+| `from_ratio(r)` | The same value as a [Ratio](#ratio). |
+| `to_ratio()` | Back to a [Ratio](#ratio), when the value fits. |
+| `from_f64(x)` | The exact value of a finite `f64`. |
+| `to_f64()` | The nearest `f64`; a value that is too big gives an infinity. |
+| `from_decimal(numerator, denominator)` | Reads two whole numbers from text. |
+| `numerator_decimal()` | The numerator as text. |
+| `denominator_decimal()` | The denominator as text. |
+| `quotient(o)` | The quotient `self / o`. |
+
+**Result:** A reduced fraction of any size.
+
+**It fails when:** `to_ratio` fails with `NoValue` when the value does not fit `i128`. `from_f64` fails with `InvalidInput` for NaN and infinity. `from_decimal` fails with `InvalidInput` for text that is not a whole number or for a denominator that is 0 or negative. `quotient` fails with `NoValue` for a zero divisor.
+
+**Method:** Keeps the numerator and the denominator as big whole numbers and divides both by their greatest common divisor.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{BigRatio, Ratio};
+let r = BigRatio::from_decimal("-10", "4")?;
+assert_eq!(r.to_string(), "-5/2");
+assert_eq!(BigRatio::from_f64(0.75)?.to_string(), "3/4");
+let third = BigRatio::from_i64(1).quotient(&BigRatio::from_i64(3))?;
+assert_eq!(third.to_string(), "1/3");
+let five_sevenths = Ratio::new(5, 7)?;
+assert_eq!(BigRatio::from_ratio(five_sevenths).to_ratio(), Ok(five_sevenths));
+```
+
+## Exact products and quotients
+
+These functions multiply and divide elements whose parts are exact numbers. The answer has no rounding error. A step that does not fit gives an error.
+
+### mul_exact
+
+**In plain words:** Multiplies two elements that have exact parts, such as fractions. You need it for a product with no rounding at all.
+
+**More detail:** The product is the same double sum as in [mul](#mul), but each part is an exact number. The part type can be `i64`, [Ratio](#ratio), [Surd](#surd) or [BigRatio](#bigratio). Each step is checked. A step that does not fit gives an error and never a wrong number. [BigRatio](#bigratio) never runs out of range.
+
+**How it fits:** [conj_exact](#conj_exact), [norm_exact](#norm_exact) and [associator_exact](#associator_exact) work on the same part types. [mul](#mul) is the version for `i64`, `f32` and `f64`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`, `b`: two elements, each a list of exactly `sig.dim()` valid exact numbers
+- `out`: room for the answer, at least `sig.dim()` numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** An input has the wrong length or a part that is not valid, or `out` is too short (`InvalidInput`); a step does not fit in the type (`NoValue`).
+
+**Method:** Applies the doubling rule of the [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction) with checked exact arithmetic.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Ratio, Signature, exact_scalar::{ExactScalar, mul_exact}};
+let h = Ratio::new(1, 2)?;
+let mut out = [Ratio::exact_zero(), Ratio::exact_zero()];
+mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
+assert_eq!(out, [Ratio::new(0, 1)?, Ratio::new(1, 2)?]);
+```
+
+### conj_exact
+
+**In plain words:** Flips the sign of every part of an element except its real part, with exact parts. You need it to build exact inverses.
+
+**More detail:** The real part stays. Every other part changes its sign. The result is exact. A sign change that does not fit gives an error.
+
+**How it fits:** [mul_exact](#mul_exact) multiplies by the conjugate to give the norm, and [norm_exact](#norm_exact) is the result. [conj](#conj) is the version for `i64`, `f32` and `f64`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`: an element, a list of exactly `sig.dim()` valid exact numbers
+- `out`: room for the answer, at least `sig.dim()` numbers
+
+**Result:** The conjugate, written into `out`.
+
+**It fails when:** `a` has the wrong length or a part that is not valid, or `out` is too short (`InvalidInput`); a sign change does not fit (`NoValue`).
+
+**Method:** Negates each part after the first with a checked step.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, exact_scalar::conj_exact};
+let mut out = [0_i64; 2];
+conj_exact(&Signature::COMPLEX, &[3_i64, 4], &mut out)?;
+assert_eq!(out, [3, -4]);
+```
+
+### norm_exact
+
+**In plain words:** Gives the squared size of an element that has exact parts. You need it to know if an exact element has an inverse.
+
+**More detail:** The norm is the sum of the squares of the parts, each with the weight of its block. In the split algebras some weights are negative, so the norm can be negative or zero. The result is exact.
+
+**How it fits:** [inverse_exact](#inverse_exact) divides the conjugate by this norm. [norm](#norm) is the version for `i64`, `f32` and `f64`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`: an element, a list of exactly `sig.dim()` valid exact numbers
+
+**Result:** The norm, one exact number.
+
+**It fails when:** `a` has the wrong length or a part that is not valid (`InvalidInput`); a step does not fit (`NoValue`).
+
+**Method:** Sums `w_i * a_i * a_i` with checked exact arithmetic.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, exact_scalar::norm_exact};
+assert_eq!(norm_exact(&Signature::QUATERNION, &[1_i64, 2, 3, 4])?, 30);
+```
+
+### associator_exact
+
+**In plain words:** Measures, with exact parts, how much the grouping of a product matters for three elements. You need it to prove that a grouping gives the same result.
+
+**More detail:** The associator is `(a b) c - a (b c)`. It is zero in every algebra up to the quaternions. From the octonions on it can be different from zero. The result is exact, so a zero result is a proof.
+
+**How it fits:** It calls [mul_exact](#mul_exact). [associator](#associator) is the version for `i64`, `f32` and `f64`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`, `b`, `c`: three elements, each a list of exactly `sig.dim()` valid exact numbers
+- `out`: room for the answer, at least `sig.dim()` numbers
+
+**Result:** The associator, written into `out`.
+
+**It fails when:** An input has the wrong length or a part that is not valid, or `out` is too short (`InvalidInput`); a step does not fit (`NoValue`).
+
+**Method:** Forms both groupings with [mul_exact](#mul_exact) and subtracts them.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, exact_scalar::associator_exact};
+let mut out = [0_i64; 2];
+associator_exact(&Signature::COMPLEX, &[1_i64, 2], &[3, 4], &[5, 6], &mut out)?;
+assert_eq!(out, [0, 0]);
+```
+
+### inverse_exact
+
+**In plain words:** Gives the exact inverse of an element. You need it to undo a product with no rounding.
+
+**More detail:** The inverse is the conjugate divided by the norm, so the element must have a norm that is not zero. The part type is any exact type that can divide, for example [Ratio](#ratio) or [Surd](#surd). It does not need to be a float.
+
+**How it fits:** [div_right_exact](#div_right_exact) and [div_left_exact](#div_left_exact) multiply by this inverse. [inverse](#inverse) is the version for `f32` and `f64`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`: an element, a list of exactly `sig.dim()` valid exact numbers
+- `out`: room for the answer, at least `sig.dim()` numbers
+
+**Result:** The inverse, written into `out`.
+
+**It fails when:** `a` has the wrong length or a part that is not valid, or `out` is too short (`InvalidInput`); the norm is zero or a step does not fit (`NoValue`).
+
+**Method:** Divides [conj_exact](#conj_exact) of `a` by [norm_exact](#norm_exact) of `a`.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Ratio, Scalar, Signature, division::inverse_exact};
+let mut out = [Ratio::ZERO];
+inverse_exact(&Signature::REAL, &[Ratio::new(2, 3)?], &mut out)?;
+assert_eq!(out[0], Ratio::new(3, 2)?);
+```
+
+### div_right_exact
+
+**In plain words:** Divides one exact element by another from the right: `a` times the inverse of `b`. You need it for an exact quotient.
+
+**More detail:** The result is `a * inverse(b)`. The order matters from the quaternions on. For the real numbers and the complex numbers both quotients are the same.
+
+**How it fits:** [div_left_exact](#div_left_exact) multiplies from the other side. It uses [inverse_exact](#inverse_exact). [div_right](#div_right) is the version for `f32` and `f64`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`, `b`: two elements, each a list of exactly `sig.dim()` valid exact numbers; `b` has a norm that is not zero
+- `out`: room for the answer, at least `sig.dim()` numbers
+
+**Result:** The quotient, written into `out`.
+
+**It fails when:** An input has the wrong length or a part that is not valid, or `out` is too short (`InvalidInput`); the norm of `b` is zero or a step does not fit (`NoValue`).
+
+**Method:** Multiplies `a` by the exact inverse of `b`.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Ratio, Scalar, Signature, division::div_right_exact};
+let mut out = [Ratio::ZERO];
+div_right_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
+assert_eq!(out[0], Ratio::new(3, 2)?);
+```
+
+### div_left_exact
+
+**In plain words:** Divides one exact element by another from the left: the inverse of `b` times `a`. You need it for an exact quotient when the order matters.
+
+**More detail:** The result is `inverse(b) * a`. In an algebra where the order of a product matters it can differ from [div_right_exact](#div_right_exact).
+
+**How it fits:** It uses [inverse_exact](#inverse_exact). [div_left](#div_left) is the version for `f32` and `f64`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`, `b`: two elements, each a list of exactly `sig.dim()` valid exact numbers; `b` has a norm that is not zero
+- `out`: room for the answer, at least `sig.dim()` numbers
+
+**Result:** The quotient, written into `out`.
+
+**It fails when:** An input has the wrong length or a part that is not valid, or `out` is too short (`InvalidInput`); the norm of `b` is zero or a step does not fit (`NoValue`).
+
+**Method:** Multiplies the exact inverse of `b` by `a`.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Ratio, Scalar, Signature, division::div_left_exact};
+let mut out = [Ratio::ZERO];
+div_left_exact(&Signature::REAL, &[Ratio::new(3, 1)?], &[Ratio::new(2, 1)?], &mut out)?;
+assert_eq!(out[0], Ratio::new(3, 2)?);
+```
+
+## Guaranteed bounds with intervals
+
+An <abbr title="a range of numbers that surely holds the true value">interval</abbr> is a range. These functions give a range that surely holds the true result, with every rounding error counted.
+
+### Interval
+
+**In plain words:** A range `[lo, hi]` of numbers that surely holds the true value. You need it when you must know a result cannot be outside a limit, with every rounding error counted.
+
+**More detail:** Both ends are finite floats and `lo <= hi`. Each operation rounds outward: the lower end goes down and the upper end goes up by at most two units in the last place. An end does not move when the operation is shown exact, so whole numbers give a range of width 0. A bound is a sure limit. It is not a standard uncertainty: see [bounds and standard uncertainty](../guide/bounds-and-standard-uncertainty.md).
+
+**How it fits:** The functions [mul_interval](#mul_interval), [norm_interval](#norm_interval) and [evaluate_interval](#evaluate_interval) take and give intervals. For a spread of values that is not a sure limit see [mul_u](#mul_u).
+
+**Methods and variants:**
+
+| Name | What it does |
+| --- | --- |
+| `new(lo, hi)` | The interval `[lo, hi]`. |
+| `point(x)` | The interval `[x, x]` of width 0. |
+| `lo()` | The lower end. |
+| `hi()` | The upper end. |
+| `width()` | `hi - lo`, for display only; it is not a bound. |
+| `contains(x)` | True when `lo <= x <= hi`. |
+
+**Result:** A closed range of floats.
+
+**It fails when:** `new` fails with `InvalidInput` when an end is not finite or `lo > hi`.
+
+**Method:** Each end is the exact float result moved outward by one step when it is not shown exact.
+
+**Example:**
+
+```rust
+use ricemath_algebras::interval::Interval;
+let x = Interval::new(1.0f64, 2.0)?;
+assert!(x.contains(1.5));
+assert!(!x.contains(2.5));
+assert_eq!(x.width().to_bits(), 1.0f64.to_bits());
+assert_eq!(Interval::point(3.0f64).lo().to_bits(), 3.0f64.to_bits());
+assert!(Interval::new(2.0f64, 1.0).is_err());
+```
+
+### mul_interval
+
+**In plain words:** Multiplies two elements that are given as intervals. You need it for a product with a sure bound.
+
+**More detail:** Each part of the exact product of any two elements inside `a` and `b` lies inside the matching interval of `out`. The terms of [mul](#mul) are interval products, added with interval sums.
+
+**How it fits:** [associator_interval](#associator_interval) and [product_all_orders_interval](#product_all_orders_interval) are built on it. [mul](#mul) is the version for plain numbers.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`, `b`: two elements given as lists of exactly `sig.dim()` intervals
+- `out`: room for the answer, at least `sig.dim()` intervals
+
+**Result:** The product intervals, written into `out`.
+
+**It fails when:** An input has the wrong length or `out` is too short (`InvalidInput`); an end is not finite (`NoValue`).
+
+**Method:** Sums the terms `s_ij * a_i * b_j` of the [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction), each as an interval product.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, interval::{Interval, mul_interval}};
+let a = [Interval::point(2.0f64)];
+let b = [Interval::point(3.0f64)];
+let mut out = [Interval::point(0.0f64)];
+mul_interval(&Signature::REAL, &a, &b, &mut out)?;
+assert!(out[0].contains(6.0));
+```
+
+### conj_interval
+
+**In plain words:** Gives the conjugate of an element that is given as intervals. You need it to build an inverse with a sure bound.
+
+**More detail:** The interval of the real part stays. The intervals of the other parts change their sign. No rounding is needed, so the result is exact.
+
+**How it fits:** [norm_interval](#norm_interval) and [inverse_interval](#inverse_interval) go with it. [conj](#conj) is the version for plain numbers.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`: an element given as a list of exactly `sig.dim()` intervals
+- `out`: room for the answer, at least `sig.dim()` intervals
+
+**Result:** The conjugate intervals, written into `out`.
+
+**It fails when:** `a` has the wrong length or `out` is too short (`InvalidInput`).
+
+**Method:** Keeps the first interval and negates the others.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, interval::{Interval, conj_interval}};
+let a = [Interval::point(2.0f64)];
+let mut out = [Interval::point(0.0f64)];
+conj_interval(&Signature::REAL, &a, &mut out)?;
+assert!(out[0].contains(2.0));
+```
+
+### norm_interval
+
+**In plain words:** Gives a sure bound for the squared size of an element that is given as intervals.
+
+**More detail:** Each square is the square of an interval. It is never below 0 and it is tight when the interval holds 0. This is better than the product of the interval with itself.
+
+**How it fits:** [inverse_interval](#inverse_interval) divides by this norm and [is_zero](#is_zero) tells if an element is surely zero. [norm](#norm) is the version for plain numbers.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`: an element given as a list of exactly `sig.dim()` intervals
+
+**Result:** One interval that holds the norm.
+
+**It fails when:** `a` has the wrong length (`InvalidInput`); an end is not finite (`NoValue`).
+
+**Method:** Sums the weighted squares `w_i * a_i * a_i` as intervals.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, interval::{Interval, norm_interval}};
+let a = [Interval::point(3.0f64)];
+let n = norm_interval(&Signature::REAL, &a)?;
+assert!(n.contains(9.0));
+```
+
+### inverse_interval
+
+**In plain words:** Gives a sure bound for the inverse of an element that is given as intervals. You need it to divide with a sure bound.
+
+**More detail:** The inverse is the conjugate divided by the norm. The call fails when the norm interval holds 0, because then the element may be zero and may have no inverse.
+
+**How it fits:** It uses [conj_interval](#conj_interval) and [norm_interval](#norm_interval). [inverse](#inverse) is the version for plain numbers.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`: an element given as a list of exactly `sig.dim()` intervals
+- `out`: room for the answer, at least `sig.dim()` intervals
+
+**Result:** The inverse intervals, written into `out`.
+
+**It fails when:** `a` has the wrong length or `out` is too short (`InvalidInput`); the norm interval holds 0 or an end is not finite (`NoValue`).
+
+**Method:** Divides each interval of the conjugate by the norm interval.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, interval::{Interval, inverse_interval}};
+let a = [Interval::point(4.0f64)];
+let mut out = [Interval::point(0.0f64)];
+inverse_interval(&Signature::REAL, &a, &mut out)?;
+assert!(out[0].contains(0.25));
+let z = [Interval::new(-1.0f64, 1.0)?];
+assert!(inverse_interval(&Signature::REAL, &z, &mut out).is_err());
+```
+
+### associator_interval
+
+**In plain words:** Gives a sure bound for `(a b) c - a (b c)` of three elements that are given as intervals. You need it to see how far the grouping of a product matters.
+
+**More detail:** The bound holds for every three exact elements inside the three inputs. In an associative algebra the exact value is 0.
+
+**How it fits:** It uses [mul_interval](#mul_interval). [product_all_orders_interval](#product_all_orders_interval) bounds every grouping at once. [associator](#associator) is the version for plain numbers.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`, `b`, `c`: three elements given as lists of exactly `sig.dim()` intervals
+- `out`: room for the answer, at least `sig.dim()` intervals
+
+**Result:** The associator intervals, written into `out`.
+
+**It fails when:** An input has the wrong length or `out` is too short (`InvalidInput`); an end is not finite (`NoValue`).
+
+**Method:** Subtracts the interval product `a (b c)` from `(a b) c`.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, interval::{Interval, associator_interval}};
+let x = [Interval::point(2.0f64)];
+let mut out = [Interval::point(1.0f64)];
+associator_interval(&Signature::REAL, &x, &x, &x, &mut out)?;
+assert!(out[0].contains(0.0));
+```
+
+### evaluate_interval
+
+**In plain words:** Works out an expression on intervals and gives a sure bound for the result. You need it to bound a whole formula with your own brackets.
+
+**More detail:** The expression keeps its brackets, and the bound holds for that bracketing only. From the octonions on, another bracketing of the same factors can give a value outside the bound. Use [product_all_orders_interval](#product_all_orders_interval) for a bound over every bracketing. `stack` holds `depth * dim` intervals, where `depth` is the number that [check_expression](#check_expression) gives.
+
+**How it fits:** It is the interval form of [evaluate](#evaluate). Build the steps with [parse_expression](#parse_expression).
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `steps`: an expression in postfix order, a list of [Step](#step)
+- `inputs`: a list of elements, each given as `sig.dim()` intervals
+- `stack`: room for `depth * sig.dim()` intervals
+- `out`: room for the answer, at least `sig.dim()` intervals
+
+**Result:** The bound of the result, written into `out`.
+
+**It fails when:** The expression is not valid, `stack` or `out` is too short, an input is missing or has the wrong length (`InvalidInput`); an end is not finite or an inverse has a norm interval that holds 0 (`NoValue`).
+
+**Method:** Runs each step with the interval functions of this group.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, expression::{Step, check_expression}};
+use ricemath_algebras::interval::{Interval, evaluate_interval};
+let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+let depth = check_expression(&steps, 2).unwrap();
+let a = [Interval::point(2.0f64)];
+let b = [Interval::point(3.0f64)];
+let mut stack = vec![Interval::point(0.0f64); depth];
+let mut out = [Interval::point(0.0f64)];
+evaluate_interval(&Signature::REAL, &steps, &[&a, &b], &mut stack, &mut out)?;
+assert!(out[0].contains(6.0));
+```
+
+### product_all_orders_interval
+
+**In plain words:** Gives one sure bound that holds for every bracketing of a product of `n` factors. You need it when you do not know how the product will be grouped.
+
+**More detail:** The factors stay in the given order. For each run of neighbours the bound is the hull of the interval products over each split of the run. That takes about `n^3` interval products and does not list the Catalan number of trees. The bound is safe but it can be wider than the true spread, because a hull forgets which values go together. `work` holds `n * n * dim` intervals.
+
+**How it fits:** [evaluate_interval](#evaluate_interval) bounds one bracketing. [bracketing_count](#bracketing_count) tells how many bracketings exist.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `factors`: a list of `n` elements, each given as `sig.dim()` intervals
+- `work`: room for `n * n * sig.dim()` intervals
+- `out`: room for the answer, at least `sig.dim()` intervals
+
+**Result:** The bound for every bracketing, written into `out`.
+
+**It fails when:** There is no factor, a factor has the wrong length, or `work` or `out` is too short (`InvalidInput`); an end is not finite (`NoValue`).
+
+**Method:** Fills a table of hulls for the runs `i..=j` and takes the entry for the whole product.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, interval::{Interval, product_all_orders_interval}};
+let f = [Interval::point(2.0f64)];
+let mut work = vec![Interval::point(0.0f64); 9];
+let mut out = [Interval::point(0.0f64)];
+product_all_orders_interval(&Signature::REAL, &[&f, &f, &f], &mut work, &mut out)?;
+assert!(out[0].contains(8.0));
+```
+
+### is_zero
+
+**In plain words:** Tells whether an element that is given as intervals is surely zero, surely not zero, or not decided.
+
+**More detail:** The answer is a `Zeroness`. `Zero` means that every part is exactly the interval `[0, 0]`. `NonZero` means that at least one part does not hold 0. `Unknown` means that every part holds 0 and one is wider than a point.
+
+**How it fits:** Use it on the output of [mul_interval](#mul_interval) or [associator_interval](#associator_interval), for example to prove that an associator is zero.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `a`: an element given as a list of exactly `sig.dim()` intervals
+
+**Result:** `Zeroness::Zero`, `Zeroness::NonZero` or `Zeroness::Unknown`.
+
+**It fails when:** `a` has the wrong length (`InvalidInput`).
+
+**Method:** Looks at the ends of each part interval.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, interval::{Interval, Zeroness, is_zero}};
+let z = [Interval::point(0.0f64)];
+assert_eq!(is_zero(&Signature::REAL, &z)?, Zeroness::Zero);
+let p = [Interval::new(1.0f64, 2.0)?];
+assert_eq!(is_zero(&Signature::REAL, &p)?, Zeroness::NonZero);
+let w = [Interval::new(-1.0f64, 1.0)?];
+assert_eq!(is_zero(&Signature::REAL, &w)?, Zeroness::Unknown);
+```
+
+## Expressions that keep their brackets
+
+From the octonions on, `(ab)c` and `a(bc)` can differ. An expression is a list of steps, so the brackets stay as you wrote them.
+
+### Step
+
+**In plain words:** One step of an expression in postfix order. You need it to write a formula whose brackets are kept.
+
+**More detail:** A postfix expression is a list of steps. `Input(k)` pushes the element number `k`. `Mul`, `Add` and `Sub` take two elements `a` and `b` off the stack and push `a*b`, `a+b` or `a-b`. `Neg`, `Conj` and `Inv` replace the top element by its negative, conjugate or inverse. A valid expression leaves exactly one element. An expression error (`ExpressionError`) holds the position of the bad step and the reason.
+
+**How it fits:** [check_expression](#check_expression) checks a list of steps. [evaluate](#evaluate) and [evaluate_interval](#evaluate_interval) run it. [parse_expression](#parse_expression) builds it from text.
+
+**Methods and variants:**
+
+| Name | What it does |
+| --- | --- |
+| `Input(k)` | Push input number `k`. |
+| `Mul` | Push the product `a*b`. |
+| `Add` | Push the sum `a+b`. |
+| `Sub` | Push the difference `a-b`. |
+| `Neg` | Replace the top by its negative. |
+| `Conj` | Replace the top by its conjugate. |
+| `Inv` | Replace the top by its inverse. |
+
+**Result:** A step.
+
+**It fails when:** A list of steps fails in [check_expression](#check_expression) when the stack has too few elements, an input number is out of range, or the end does not leave one element.
+
+**Method:** The list is read from the first step to the last, with one stack.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, check_expression};
+let steps = [Step::Input(0), Step::Conj, Step::Input(1), Step::Mul];
+assert_eq!(check_expression(&steps, 2), Ok(2));
+```
+
+### check_expression
+
+**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run [evaluate](#evaluate).
+
+**More detail:** `input_count` is the number of inputs. An `Input(k)` with `k` at `input_count` or above is an error. The number that you get is the stack depth, counted in elements. The stack of [evaluate](#evaluate) holds this number times `sig.dim()` coefficients.
+
+**How it fits:** Run it first, then call [evaluate](#evaluate) or [evaluate_interval](#evaluate_interval).
+
+**Inputs:**
+- `steps`: a list of [Step](#step)
+- `input_count`: the number of inputs
+
+**Result:** The stack depth, in elements.
+
+**It fails when:** A step has too few elements on the stack, an input is out of range, or the end of the list does not leave exactly one element (`ExpressionError` with the position of the step).
+
+**Method:** Follows the stack size from step to step.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, check_expression};
+let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+assert_eq!(check_expression(&steps, 2), Ok(2));
+assert!(check_expression(&steps, 1).is_err());
+```
+
+### evaluate
+
+**In plain words:** Works out an expression with the brackets that you gave. You need it from the octonions on, where `(ab)c` and `a(bc)` can differ.
+
+**More detail:** `inputs` holds one element for each input number, each of length `sig.dim()`. `stack` holds `depth * sig.dim()` coefficients, where `depth` is the answer of [check_expression](#check_expression). The part type is `i64`, `f32`, `f64`, [Ratio](#ratio), [Surd](#surd) or [BigRatio](#bigratio). The value is the same as the matching calls of [mul](#mul), [conj](#conj) and [inverse](#inverse) in the same order.
+
+**How it fits:** [evaluate_interval](#evaluate_interval) gives a sure bound for the same steps, and [evaluate_u](#evaluate_u) gives the uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+- `steps`: an expression, a list of [Step](#step)
+- `inputs`: a list of elements, each a list of `sig.dim()` numbers
+- `stack`: room for `depth * sig.dim()` numbers
+- `out`: room for the answer, at least `sig.dim()` numbers
+
+**Result:** The value of the expression, written into `out`.
+
+**It fails when:** The expression is not valid, `stack` or `out` is too short, or an input is missing or not valid (`InvalidInput`); a step has no value or does not fit (`NoValue`).
+
+**Method:** Runs the steps one by one on a stack.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, expression::{Step, evaluate}};
+let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+let mut stack = [0i64; 2];
+let mut out = [0i64; 1];
+evaluate(&Signature::REAL, &steps, &[&[2i64], &[3i64]], &mut stack, &mut out)?;
+assert_eq!(out, [6]);
+```
+
+### left_bracketing
+
+**In plain words:** Writes the steps of `((x0 x1) x2) ...` for `n` factors. You need it for the grouping that multiplies the running product by the next factor.
+
+**More detail:** The inputs are numbered from 0 to `n - 1`, from left to right. The expression has `2n - 1` steps. This is the last word in the order of [next_bracketing](#next_bracketing).
+
+**How it fits:** [right_bracketing](#right_bracketing) and [balanced_bracketing](#balanced_bracketing) give the other two common groupings.
+
+**Inputs:**
+- `n`: the number of factors, at least 1
+- `out`: room for at least `2 * n - 1` steps
+
+**Result:** The number of steps, written at the start of `out`.
+
+**It fails when:** `n` is 0 or `out` is too short (`ExpressionError`).
+
+**Method:** Pushes an input and then a product for each factor after the first.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, left_bracketing};
+let mut steps = [Step::Mul; 5];
+assert_eq!(left_bracketing(3, &mut steps), Ok(5));
+assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
+```
+
+### right_bracketing
+
+**In plain words:** Writes the steps of `x0 (x1 (x2 ...))` for `n` factors. You need it as the first grouping when you walk over all groupings.
+
+**More detail:** The expression has `2n - 1` steps. This is the first word in the order of [next_bracketing](#next_bracketing).
+
+**How it fits:** [left_bracketing](#left_bracketing) is the other end of the walk.
+
+**Inputs:**
+- `n`: the number of factors, at least 1
+- `out`: room for at least `2 * n - 1` steps
+
+**Result:** The number of steps, written at the start of `out`.
+
+**It fails when:** `n` is 0 or `out` is too short (`ExpressionError`).
+
+**Method:** Pushes all inputs and then all products.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, right_bracketing};
+let mut steps = [Step::Mul; 5];
+assert_eq!(right_bracketing(3, &mut steps), Ok(5));
+assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Input(2), Step::Mul, Step::Mul]);
+```
+
+### balanced_bracketing
+
+**In plain words:** Writes a grouping that splits the factors in halves at every level. You need it for a product tree that is as flat as possible.
+
+**More detail:** The left half gets `n / 2` factors. The expression has `2n - 1` steps.
+
+**How it fits:** [left_bracketing](#left_bracketing) and [right_bracketing](#right_bracketing) are the two deepest trees.
+
+**Inputs:**
+- `n`: the number of factors, at least 1
+- `out`: room for at least `2 * n - 1` steps
+
+**Result:** The number of steps, written at the start of `out`.
+
+**It fails when:** `n` is 0 or `out` is too short (`ExpressionError`).
+
+**Method:** Splits the range of factors in two and writes the left half, the right half and one product.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, balanced_bracketing, check_expression};
+let mut steps = [Step::Mul; 7];
+assert_eq!(balanced_bracketing(4, &mut steps), Ok(7));
+assert_eq!(check_expression(&steps, 4), Ok(3));
+```
+
+### bracketing_count
+
+**In plain words:** Tells how many groupings a product of `n` factors has. You need it to know how long a walk over all groupings is.
+
+**More detail:** The number is the Catalan number `C(n - 1)`: 1, 1, 2, 5, 14, ... It grows fast. The sum uses checked arithmetic.
+
+**How it fits:** [next_bracketing](#next_bracketing) walks over all of them.
+
+**Inputs:**
+- `n`: the number of factors
+
+**Result:** `Some(count)`, or `None`.
+
+**It fails when:** It gives `None` when `n` is 0 or the count does not fit in `u64`.
+
+**Method:** Adds up the products of the counts of the two parts, for each split.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::bracketing_count;
+assert_eq!(bracketing_count(4), Some(5));
+assert_eq!(bracketing_count(0), None);
+```
+
+### next_bracketing
+
+**In plain words:** Changes a grouping of `n` factors to the next grouping. You need it to visit every grouping once.
+
+**More detail:** The order is the lexicographic order of the words, with `Input` before `Mul`. It starts at [right_bracketing](#right_bracketing) and ends at [left_bracketing](#left_bracketing). The inputs are numbered again. At the last word the call gives `false` and leaves the word as it was.
+
+**How it fits:** [bracketing_count](#bracketing_count) tells how many calls give `true` plus one.
+
+**Inputs:**
+- `word`: a grouping of the factors, only the part that a bracketing function gave back
+
+**Result:** `true` when it moved to the next word, `false` at the last word.
+
+**It fails when:** `word` has a step other than `Input` or `Mul`, or a wrong shape (`ExpressionError`).
+
+**Method:** Finds the last place where a product can move to the left and writes the smallest word after it.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, right_bracketing, next_bracketing};
+let mut steps = [Step::Mul; 5];
+right_bracketing(3, &mut steps).unwrap();
+assert_eq!(next_bracketing(&mut steps), Ok(true));
+assert_eq!(next_bracketing(&mut steps), Ok(false));
+```
+
+### write_expression
+
+**In plain words:** Writes an expression as text. You need it to show or store a formula.
+
+**More detail:** Every operand that is a product, a sum or a difference gets brackets. The text can be read again with [parse_expression](#parse_expression) and gives the same steps. The destination is any `core::fmt::Write`, for example a `String`.
+
+**How it fits:** It is the opposite of [parse_expression](#parse_expression).
+
+**Inputs:**
+- `steps`: a valid expression, a list of [Step](#step)
+- `f`: the destination of the text
+
+**Result:** The text is written to `f`.
+
+**It fails when:** `steps` is not a valid expression or the writer fails (`ExpressionError`).
+
+**Method:** Walks the steps with a stack of text pieces.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, write_expression};
+let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+let mut text = String::new();
+write_expression(&steps, &mut text).unwrap();
+assert_eq!(text, "x0*x1");
+```
+
+### parse_expression
+
+**In plain words:** Reads an expression from text. You need it to take a formula from a user or a file.
+
+**More detail:** The text form is `x0` for an input, `(a*b)`, `a+b`, `a-b`, `-a`, `conj(a)` and `inv(a)`. The sign `*` binds tighter than `+` and `-`. A product of three factors with no brackets, such as `x0*x1*x2`, is an error that asks for brackets. Use the returned number to see which part of `out` is the expression.
+
+**How it fits:** [write_expression](#write_expression) is the opposite. [check_expression](#check_expression) checks the result.
+
+**Inputs:**
+- `text`: the formula
+- `out`: room for the steps
+
+**Result:** The number of steps, written at the start of `out`.
+
+**It fails when:** The text has a product of three factors with no brackets, a bad character or text after the expression, or `out` is too short (`ExpressionError` with the byte position).
+
+**Method:** A small recursive reader of the text.
+
+**Example:**
+
+```rust
+use ricemath_algebras::expression::{Step, parse_expression};
+let mut steps = [Step::Mul; 5];
+assert_eq!(parse_expression("(x0*x1)*x2", &mut steps), Ok(5));
+assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
+```
+
+## Standard uncertainty of a result
+
+A <abbr title="one sigma: the typical size of the error of a value">standard uncertainty</abbr> says how far a result is likely to be from the true value. It is not a sure limit. These functions pass the uncertainty of the inputs on to the result.
+
+### Uncertainty
+
+**In plain words:** The uncertainty of one input element. You need it to say how well you know an input.
+
+**More detail:** `StdDev` holds one standard deviation for each part; the errors of the parts are independent. `Covariance` holds the full covariance matrix, `dim * dim` numbers, row by row. Different input elements are independent of each other. The result is a standard uncertainty (one sigma). It is not a sure bound: for a sure bound use [Interval](#interval).
+
+**How it fits:** All functions of this group take an `Uncertainty` for each input. [std_devs](#std_devs) turns a result covariance into standard deviations.
+
+**Methods and variants:**
+
+| Name | What it does |
+| --- | --- |
+| `StdDev(values)` | One standard deviation for each part. |
+| `Covariance(values)` | The covariance matrix, row by row. |
+
+**Result:** A choice of the two forms.
+
+**It fails when:** A standard deviation that is not finite or is negative is an error (`InvalidInput`, named `std_dev`).
+
+**Method:** The first derivative: the result covariance is `J C J^T`, where `J` is the Jacobian of the function.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let by_dev = Uncertainty::StdDev(&[0.5_f64]);
+let by_cov = Uncertainty::Covariance(&[0.25_f64]);
+let (mut out, mut cov1, mut cov2) = ([0.0_f64], [0.0_f64], [0.0_f64]);
+norm_u(&sig, &[3.0], &by_dev, &mut cov1)?;
+norm_u(&sig, &[3.0], &by_cov, &mut cov2)?;
+assert!((cov1[0] - cov2[0]).abs() < 1e-12);
+exp_u(&sig, &[0.0], &by_dev, &mut out, &mut cov1)?;
+assert!((out[0] - 1.0).abs() < 1e-12);
+```
+
+### std_devs
+
+**In plain words:** Turns a covariance matrix into standard deviations. You need it to read the uncertainty of each part of a result.
+
+**More detail:** A standard deviation is the square root of a diagonal entry of the covariance matrix.
+
+**How it fits:** Call it on the `cov` that [mul_u](#mul_u), [inverse_u](#inverse_u) or [evaluate_u](#evaluate_u) gave.
+
+**Inputs:**
+- `cov`: a covariance matrix of `n * n` numbers
+- `n`: the number of parts
+- `out`: room for `n` numbers
+
+**Result:** The `n` standard deviations, written into `out`.
+
+**It fails when:** `cov` or `out` has the wrong length (`InvalidInput`).
+
+**Method:** Takes the square root of each diagonal entry.
+
+**Example:**
+
+```rust
+use ricemath_algebras::uncertainty::std_devs;
+let mut out = [0.0_f64];
+std_devs(&[4.0_f64], 1, &mut out)?;
+assert!((out[0] - 2.0).abs() < 1e-12);
+```
+
+### mul_u
+
+**In plain words:** Multiplies two elements and tells how uncertain the product is. You need it for the error of a product.
+
+**More detail:** The covariance of the product `a b` is `R_b C_a R_b^T + L_a C_b L_a^T`. `R_b` and `L_a` are the right and left multiplication matrices (see [right_mul_matrix](#right_mul_matrix) and [left_mul_matrix](#left_mul_matrix)). The first derivative leaves out a small second-order term; it is small when the relative uncertainties are small.
+
+**How it fits:** [evaluate_u](#evaluate_u) does the same for a whole formula. [mul](#mul) is the product without uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `a`, `b`: two elements, each a list of `sig.dim()` finite numbers
+- `ua`: the uncertainty of `a`: `Uncertainty::StdDev` (one standard deviation for each part) or `Uncertainty::Covariance` (a full matrix)
+- `ub`: the uncertainty of `b`, in the same two forms
+- `out`: room for the product, at least `sig.dim()` numbers
+- `cov`: room for the covariance of the result, `n * n` numbers (`n` is the number of result parts), row by row
+
+**Result:** The product in `out` and its covariance in `cov`.
+
+**It fails when:** an argument is not valid, or `cov` is too short (`InvalidInput`, with the name of the argument); the value itself has no result (`NoValue`).
+
+**Method:** Multiplies the covariance by the Jacobian on both sides.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let ua = Uncertainty::StdDev(&[0.5_f64]);
+let ub = Uncertainty::StdDev(&[0.25_f64]);
+let mut out = [0.0_f64];
+let mut cov = [0.0_f64];
+mul_u(&sig, &[2.0], &ua, &[3.0], &ub, &mut out, &mut cov)?;
+assert!((out[0] - 6.0).abs() < 1e-12);
+assert!((cov[0] - 2.5).abs() < 1e-12);
+```
+
+### norm_u
+
+**In plain words:** Gives the squared size of an element and tells how uncertain it is.
+
+**More detail:** The row of the Jacobian is `2 w_i a_i`. The covariance has one number, the variance of the norm.
+
+**How it fits:** [norm](#norm) is the norm without uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `a`: an element, a list of `sig.dim()` finite numbers
+- `ua`: the uncertainty of `a`: `Uncertainty::StdDev` (one standard deviation for each part) or `Uncertainty::Covariance` (a full matrix)
+- `cov`: room for one number, the variance of the norm
+
+**Result:** The norm as the returned value and its variance in `cov[0]`.
+
+**It fails when:** an argument is not valid, or `cov` is too short (`InvalidInput`, with the name of the argument); the value itself has no result (`NoValue`).
+
+**Method:** Multiplies the covariance by the row of derivatives on both sides.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let ua = Uncertainty::StdDev(&[0.5_f64]);
+let mut cov = [0.0_f64];
+let n = norm_u(&sig, &[3.0], &ua, &mut cov)?;
+assert!((n - 9.0).abs() < 1e-12);
+assert!((cov[0] - 9.0).abs() < 1e-12);
+```
+
+### inverse_u
+
+**In plain words:** Gives the inverse of an element and tells how uncertain it is.
+
+**More detail:** The Jacobian of the inverse is `-R_{a^-1} L_{a^-1}`.
+
+**How it fits:** [inverse](#inverse) is the inverse without uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `a`: an element, a list of `sig.dim()` finite numbers
+- `ua`: the uncertainty of `a`: `Uncertainty::StdDev` (one standard deviation for each part) or `Uncertainty::Covariance` (a full matrix)
+- `out`: room for the inverse, at least `sig.dim()` numbers
+- `cov`: room for the covariance of the result, `n * n` numbers (`n` is the number of result parts), row by row
+
+**Result:** The inverse in `out` and its covariance in `cov`.
+
+**It fails when:** an argument is not valid, or `cov` is too short (`InvalidInput`, with the name of the argument); the value itself has no result (`NoValue`); the inverse does not exist.
+
+**Method:** Multiplies the covariance by the Jacobian of the inverse on both sides.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let ua = Uncertainty::StdDev(&[0.5_f64]);
+let mut out = [0.0_f64];
+let mut cov = [0.0_f64];
+inverse_u(&sig, &[2.0], &ua, &mut out, &mut cov)?;
+assert!((out[0] - 0.5).abs() < 1e-12);
+assert!((cov[0] - 0.015625).abs() < 1e-12);
+```
+
+### div_right_u
+
+**In plain words:** Divides one element by another from the right and tells how uncertain the quotient is.
+
+**More detail:** The quotient is `a` times the inverse of `b`. In the real and complex numbers both quotients are equal. The covariance comes from the first derivative, as in [mul_u](#mul_u).
+
+**How it fits:** [div_left_u](#div_left_u) divides from the other side. [div_right](#div_right) is the quotient without uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `a`, `b`: two elements, each a list of `sig.dim()` finite numbers; `b` has an inverse
+- `ua`: the uncertainty of `a`: `Uncertainty::StdDev` (one standard deviation for each part) or `Uncertainty::Covariance` (a full matrix)
+- `ub`: the uncertainty of `b`, in the same two forms
+- `out`: room for the quotient, at least `sig.dim()` numbers
+- `cov`: room for the covariance of the result, `n * n` numbers (`n` is the number of result parts), row by row
+
+**Result:** The quotient in `out` and its covariance in `cov`.
+
+**It fails when:** an argument is not valid, or `cov` is too short (`InvalidInput`, with the name of the argument); the value itself has no result (`NoValue`); `b` has no inverse.
+
+**Method:** Multiplies the covariance by the Jacobian on both sides.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let ua = Uncertainty::StdDev(&[0.5_f64]);
+let ub = Uncertainty::StdDev(&[0.25_f64]);
+let mut out = [0.0_f64];
+let mut cov = [0.0_f64];
+div_right_u(&sig, &[6.0], &ua, &[2.0], &ub, &mut out, &mut cov)?;
+assert!((out[0] - 3.0).abs() < 1e-12);
+assert!((cov[0] - 0.203125).abs() < 1e-12);
+```
+
+### div_left_u
+
+**In plain words:** Divides one element by another from the left and tells how uncertain the quotient is.
+
+**More detail:** The quotient is the inverse of `b` times `a`. In the real and complex numbers both quotients are equal. The covariance comes from the first derivative, as in [mul_u](#mul_u).
+
+**How it fits:** [div_right_u](#div_right_u) divides from the other side. [div_left](#div_left) is the quotient without uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `a`, `b`: two elements, each a list of `sig.dim()` finite numbers; `b` has an inverse
+- `ua`: the uncertainty of `a`: `Uncertainty::StdDev` (one standard deviation for each part) or `Uncertainty::Covariance` (a full matrix)
+- `ub`: the uncertainty of `b`, in the same two forms
+- `out`: room for the quotient, at least `sig.dim()` numbers
+- `cov`: room for the covariance of the result, `n * n` numbers (`n` is the number of result parts), row by row
+
+**Result:** The quotient in `out` and its covariance in `cov`.
+
+**It fails when:** an argument is not valid, or `cov` is too short (`InvalidInput`, with the name of the argument); the value itself has no result (`NoValue`); `b` has no inverse.
+
+**Method:** Multiplies the covariance by the Jacobian on both sides.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let ua = Uncertainty::StdDev(&[0.5_f64]);
+let ub = Uncertainty::StdDev(&[0.25_f64]);
+let mut out = [0.0_f64];
+let mut cov = [0.0_f64];
+div_left_u(&sig, &[6.0], &ua, &[2.0], &ub, &mut out, &mut cov)?;
+assert!((out[0] - 3.0).abs() < 1e-12);
+assert!((cov[0] - 0.203125).abs() < 1e-12);
+```
+
+### exp_u
+
+**In plain words:** Gives the exponential of an element and tells how uncertain it is.
+
+**More detail:** The Jacobian is a central difference of [exp](#exp), worked out in `f64`. The result is close to the exact derivative but not exact.
+
+**How it fits:** [exp](#exp) is the exponential without uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `a`: an element, a list of `sig.dim()` finite numbers
+- `ua`: the uncertainty of `a`: `Uncertainty::StdDev` (one standard deviation for each part) or `Uncertainty::Covariance` (a full matrix)
+- `out`: room for the exponential, at least `sig.dim()` numbers
+- `cov`: room for the covariance of the result, `n * n` numbers (`n` is the number of result parts), row by row
+
+**Result:** The exponential in `out` and its covariance in `cov`.
+
+**It fails when:** an argument is not valid, or `cov` is too short (`InvalidInput`, with the name of the argument); the value itself has no result (`NoValue`).
+
+**Method:** Central differences of the function, then `J C J^T`.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let ua = Uncertainty::StdDev(&[0.5_f64]);
+let mut out = [0.0_f64];
+let mut cov = [0.0_f64];
+exp_u(&sig, &[0.0], &ua, &mut out, &mut cov)?;
+assert!((out[0] - 1.0).abs() < 1e-12);
+assert!((cov[0] - 0.25).abs() < 1e-6);
+```
+
+### ln_u
+
+**In plain words:** Gives the natural logarithm of an element and tells how uncertain it is.
+
+**More detail:** The Jacobian is a central difference of [ln](#ln), worked out in `f64`. The result is close to the exact derivative but not exact.
+
+**How it fits:** [ln](#ln) is the logarithm without uncertainty.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `a`: an element, a list of `sig.dim()` finite numbers
+- `ua`: the uncertainty of `a`: `Uncertainty::StdDev` (one standard deviation for each part) or `Uncertainty::Covariance` (a full matrix)
+- `out`: room for the logarithm, at least `sig.dim()` numbers
+- `cov`: room for the covariance of the result, `n * n` numbers (`n` is the number of result parts), row by row
+
+**Result:** The logarithm in `out` and its covariance in `cov`.
+
+**It fails when:** an argument is not valid, or `cov` is too short (`InvalidInput`, with the name of the argument); the value itself has no result (`NoValue`); `a` has no logarithm.
+
+**Method:** Central differences of the function, then `J C J^T`.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, uncertainty::*};
+let sig = Signature::REAL;
+let ua = Uncertainty::StdDev(&[0.5_f64]);
+let mut out = [0.0_f64];
+let mut cov = [0.0_f64];
+ln_u(&sig, &[1.0], &ua, &mut out, &mut cov)?;
+assert!(out[0].abs() < 1e-12);
+assert!((cov[0] - 0.25).abs() < 1e-6);
+```
+
+### evaluate_u_work_len
+
+**In plain words:** Tells how much working room [evaluate_u](#evaluate_u) needs. You need it to size the `work` array.
+
+**More detail:** The number is `depth * dim` values and `(depth + 1) * dim * (inputs * dim)` derivatives, counted in `f64`.
+
+**How it fits:** Call it first, then give [evaluate_u](#evaluate_u) a `work` array of that size.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `steps`: an expression, a list of [Step](#step)
+- `inputs`: the number of inputs
+
+**Result:** The number of `f64` values for `work`.
+
+**It fails when:** `steps` is not a valid expression (`InvalidInput`, named `steps`).
+
+**Method:** Gets the stack depth from [check_expression](#check_expression) and counts.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, expression::Step, uncertainty::evaluate_u_work_len};
+let steps = [Step::Input(0), Step::Input(0), Step::Mul];
+assert!(evaluate_u_work_len(&Signature::REAL, &steps, 1)? > 0);
+```
+
+### evaluate_u
+
+**In plain words:** Works out a whole expression and tells how uncertain the result is. You need it for a formula where one input occurs more than once.
+
+**More detail:** An input that occurs twice is one variable. Each stack entry carries its derivatives with respect to all parts of all inputs, so `x * conj(x)` has the right uncertainty. The value is the same as the value of [evaluate](#evaluate), bit for bit.
+
+**How it fits:** [evaluate](#evaluate) gives the value alone. [evaluate_u_work_len](#evaluate_u_work_len) gives the size of `work`.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers; the covariance needs a size of at most 32)
+- `steps`: an expression, a list of [Step](#step)
+- `inputs`: a list of elements, each a list of `sig.dim()` finite numbers
+- `uncertainties`: one [Uncertainty](#uncertainty) for each input
+- `stack`: the stack of [evaluate](#evaluate)
+- `work`: room for [evaluate_u_work_len](#evaluate_u_work_len) numbers
+- `out`: room for the value, at least `sig.dim()` numbers
+- `cov`: room for the covariance of the result, `n * n` numbers (`n` is the number of result parts), row by row
+
+**Result:** The value in `out` and its covariance in `cov`.
+
+**It fails when:** The expression is not valid, or an argument is not valid, or `work` or `cov` is too short (`InvalidInput`); a step has no value (`NoValue`).
+
+**Method:** Carries the derivatives with each stack entry and uses the first derivative at the end.
+
+**Example:**
+
+```rust
+use ricemath_algebras::{Signature, expression::Step, uncertainty::*};
+let sig = Signature::REAL;
+let steps = [Step::Input(0), Step::Input(0), Step::Mul];
+let mut work = vec![0.0_f64; evaluate_u_work_len(&sig, &steps, 1)?];
+let (mut stack, mut out, mut cov) = ([0.0_f64; 8], [0.0_f64], [0.0_f64]);
+let x = [2.0_f64];
+let u = [Uncertainty::StdDev(&[0.5])];
+evaluate_u(&sig, &steps, &[&x], &u, &mut stack, &mut work, &mut out, &mut cov)?;
+assert!((out[0] - 4.0).abs() < 1e-12);
+assert!((cov[0] - 4.0).abs() < 1e-12);
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
