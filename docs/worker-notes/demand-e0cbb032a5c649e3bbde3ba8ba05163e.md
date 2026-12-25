@@ -3,3 +3,4 @@ t1: read wasm numbered-f64 wire + capi oct_more.rs; checking python + replay tes
 t2: decided: python ctypes _octonion.py first (table-driven), then wasm numbered calls 55+, docs, changelog
 t3: wrote python/_octonion.py, committed; building capi release
 t4: python layer + tests + pyi pass (8 tests, ruff clean). Next: wasm calls 55+, JS table, docs
+t5: wrote wasm/src/octonion.rs (47 calls); next wire into lib.rs + JS
