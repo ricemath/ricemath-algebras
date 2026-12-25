@@ -135,3 +135,20 @@ end
 %!test
 %! % Given a norm whose list is long, when listed, then the call throws overflow instead of a huge array.
 %! fail('ricemath.algebras.octonion_for_each(1, 1000)', 'many');
+
+%!test
+%! % Given the user page, when it is read, then each integral function and the division example are on it.
+%! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
+%! names = {'is_hurwitz', 'is_integral_octonion', 'hurwitz_mul', 'hurwitz_norm', 'integral_octonion_mul', ...
+%!          'octonion_norm', 'hurwitz_count', 'octonion_count', 'hurwitz_for_each', 'octonion_for_each', ...
+%!          'hurwitz_unit', 'octonion_unit', 'hurwitz_nearest', 'hurwitz_nearest_exact', 'octonion_nearest', ...
+%!          'octonion_nearest_exact', 'hurwitz_div_rem_right', 'hurwitz_div_rem_left', ...
+%!          'octonion_div_rem_right', 'octonion_div_rem_left'};
+%! for k = 1:numel(names)
+%!   assert(~isempty(strfind(doc, ['`ricemath.algebras.', names{k}, '('])), names{k});
+%!   assert(exist(fullfile(pwd(), 'matlab', 'src', '+ricemath', '+algebras', [names{k}, '.m']), 'file'), 2);
+%! end
+%! pat = '```matlab\n(a = \[0 0 0 0 0 0 -4 2\].*?)```\s*```text\n(.*?)```';
+%! found = regexp(doc, ['(?s)', pat], 'tokens');
+%! assert(numel(found), 1);
+%! assert(strtrim(evalc(found{1}{1})), strtrim(found{1}{2}));

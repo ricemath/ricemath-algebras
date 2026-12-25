@@ -1748,6 +1748,50 @@ fprintf('%g ', r.value); fprintf('| '); fprintf('%g ', diag(r.covariance)); fpri
 0 1 0 | 0.0001 0 0.0001
 ```
 
+## Integral quaternions and octonions
+
+These functions work on the Hurwitz quaternions and the integral octonions of the three orders (1 to 3). An element is a column of whole numbers in doubled coordinates: the value 1/2 is stored as 1, so a Hurwitz quaternion has four coordinates that are all even or all odd. Every input is a real array of whole numbers below 2^53 (the nearest functions with float input take any finite number). Every result comes from the C library; the wrappers do no arithmetic. A norm is the whole-number norm of the element itself, not of the doubled coordinates. An input that is not an element of the set throws `ricemath:algebras:invalid_input`; a result that does not fit throws `ricemath:algebras:overflow`. With two outputs, `[out, err] = ...` returns the error as a struct.
+
+| Function | Inputs (unit) | Result (unit) |
+|---|---|---|
+| `ricemath.algebras.is_hurwitz(x)` | 4 doubled coordinates `x` (u) | 0 or 1 |
+| `ricemath.algebras.is_integral_octonion(order, x)` | `order` 1 to 3; 8 doubled coordinates `x` (u) | 0 or 1 |
+| `ricemath.algebras.hurwitz_mul(a, b)` | 4 doubled coordinates each, Hurwitz (u, v) | 4 by 1 doubled (u v) |
+| `ricemath.algebras.hurwitz_norm(a)` | 4 doubled coordinates, Hurwitz (u) | whole number (u^2) |
+| `ricemath.algebras.integral_octonion_mul(order, a, b)` | `order`; 8 doubled coordinates each (u, v) | 8 by 1 doubled (u v) |
+| `ricemath.algebras.octonion_norm(order, a)` | `order`; 8 doubled coordinates (u) | whole number (u^2) |
+| `ricemath.algebras.hurwitz_count(n)` | positive whole number `n` (u^2) | number of Hurwitz quaternions of norm `n` |
+| `ricemath.algebras.octonion_count(n)` | positive whole number `n` (u^2) | number of integral octonions of norm `n` |
+| `ricemath.algebras.hurwitz_for_each(n)` | positive whole number `n` (u^2) | 4 by K doubled, one per column (u); K at most 2^20, else `overflow` |
+| `ricemath.algebras.octonion_for_each(order, n)` | `order`; positive whole number `n` (u^2) | 8 by K doubled, one per column (u); K at most 2^20, else `overflow` |
+| `ricemath.algebras.hurwitz_unit(index)` | `index` 0 to 23 | 4 by 1 doubled unit |
+| `ricemath.algebras.octonion_unit(order, index)` | `order`; `index` from 0 | 8 by 1 doubled unit |
+| `ricemath.algebras.hurwitz_nearest(p)` | 4 finite numbers (u, not doubled) | 4 by 1 doubled (u) |
+| `ricemath.algebras.hurwitz_nearest_exact(p)` | 2 by 4 fractions, numerators in row 1, denominators in row 2 (u) | 4 by 1 doubled (u) |
+| `ricemath.algebras.octonion_nearest(order, p)` | `order`; 8 finite numbers (u, not doubled) | 8 by 1 doubled (u) |
+| `ricemath.algebras.octonion_nearest_exact(order, p)` | `order`; 2 by 8 fractions (u) | 8 by 1 doubled (u) |
+| `ricemath.algebras.hurwitz_div_rem_right(a, b)` | 4 doubled coordinates each, `b` not zero (u, v) | 4 by 2: quotient `q`, remainder `r` with `a = q b + r`, norm `r` below norm `b` |
+| `ricemath.algebras.hurwitz_div_rem_left(a, b)` | as above | 4 by 2: `a = b q + r` |
+| `ricemath.algebras.octonion_div_rem_right(order, a, b)` | `order`; 8 doubled coordinates each, `b` not zero (u, v) | 8 by 2: quotient `q`, remainder `r` with `a = q b + r`, norm `r` below norm `b` |
+| `ricemath.algebras.octonion_div_rem_left(order, a, b)` | as above | 8 by 2: `a = b q + r` |
+
+### Example: division with remainder of integral octonions
+
+Divide the integral octonion `a` by `b` (order 1, doubled coordinates). The result has the quotient in column 1 and the remainder in column 2. The norm of the remainder is smaller than the norm of `b`.
+
+```matlab
+a = [0 0 0 0 0 0 -4 2]'; b = [0 0 0 0 0 0 -2 -2]';
+qr = ricemath.algebras.octonion_div_rem_right(1, a, b);
+fprintf('q = %s\nr = %s\n', mat2str(qr(:, 1).'), mat2str(qr(:, 2).'));
+fprintf('norm b = %d, norm r = %d\n', ricemath.algebras.octonion_norm(1, b), ricemath.algebras.octonion_norm(1, qr(:, 2)));
+```
+
+```text
+q = [2 4 0 0 0 0 0 0]
+r = [0 0 0 0 0 0 2 0]
+norm b = 2, norm r = 1
+```
+
 ## Errors
 
 There are two output forms:
