@@ -9,8 +9,8 @@ forms must still agree bit for bit), `~` marks a float oracle within 64 eps. The
 
 import contextlib
 import inspect
-import itertools
 import io
+import itertools
 import math
 import operator
 import re

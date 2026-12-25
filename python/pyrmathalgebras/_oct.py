@@ -9,7 +9,6 @@ tuples of numbers. A C failure raises the same errors as the other functions.
 
 import ctypes as ct
 from collections.abc import Sequence
-from typing import Any
 from fractions import Fraction
 
 from ._exact import _run, _sig
@@ -143,7 +142,7 @@ def octonion_count(n: int) -> int:
 def _each(function: str, width: int, *args: object) -> tuple[tuple[int, ...], ...]:
     found: list[tuple[int, ...]] = []
 
-    def collect(element: Any, _ctx: object) -> None:
+    def collect(element: ct.Array[ct.c_int64], _ctx: object) -> None:
         found.append(tuple(element[i] for i in range(width)))
 
     callback = _CALLBACK(collect)
@@ -236,7 +235,7 @@ def zero_divisor_work_len(levels: int) -> int:
     return _size("zero_divisor_work_len", levels)
 
 
-def _zd_args(sig: Sequence[int], side: int, v: Sequence, kind: Any) -> tuple:
+def _zd_args(sig: Sequence[int], side: int, v: Sequence, kind: type) -> tuple:
     gammas, count = _sig(sig)
     values = (kind * len(v))(*v)
     work = (kind * zero_divisor_work_len(len(sig)))()
@@ -255,7 +254,7 @@ def is_zero_divisor_float_in(sig: Sequence[int], side: int, v: Sequence[float]) 
     return out.value
 
 
-def _annihilator(function: str, kind: Any, sig: Sequence[int], side: int, v: Sequence) -> tuple:
+def _annihilator(function: str, kind: type, sig: Sequence[int], side: int, v: Sequence) -> tuple:
     dim = len(v)
     out = (kind * (dim * dim))()
     count = ct.c_size_t()
@@ -403,4 +402,53 @@ def exp_derivation(d: Sequence[float]) -> tuple[tuple[float, ...], float]:
     return tuple(matrix), defect.value
 
 
-NAMES = tuple(row.split()[0] for row in _PROTOTYPES.replace("\n", ";").split(";"))
+_FUNCTIONS = (
+    is_hurwitz,
+    is_integral_octonion,
+    hurwitz_mul,
+    hurwitz_norm,
+    integral_octonion_mul,
+    octonion_norm,
+    hurwitz_count,
+    octonion_count,
+    hurwitz_for_each,
+    octonion_for_each,
+    hurwitz_unit,
+    octonion_unit,
+    hurwitz_nearest,
+    hurwitz_nearest_exact,
+    octonion_nearest,
+    octonion_nearest_exact,
+    hurwitz_div_rem_right,
+    hurwitz_div_rem_left,
+    octonion_div_rem_right,
+    octonion_div_rem_left,
+    zero_divisor_work_len,
+    is_zero_divisor_in,
+    is_zero_divisor_float_in,
+    annihilator_in,
+    annihilator_float_in,
+    two_term_zero_divisor_count,
+    two_term_zero_divisor_planes,
+    annihilator_angles,
+    zero_divisor_from_octonions,
+    derivation_matrix,
+    derivation_matrix_i64,
+    is_derivation,
+    is_derivation_i64,
+    is_automorphism,
+    is_automorphism_i64,
+    derivation_basis,
+    derivation_basis_i64,
+    automorphism_from_triple,
+    automorphism_from_triple_i64,
+    triality_matrices,
+    triality_matrices_i64,
+    triality_identity_holds,
+    triality_identity_holds_i64,
+    derivation_defect,
+    automorphism_defect,
+    automorphism_from_triple_float,
+    exp_derivation,
+)
+NAMES = tuple(function.__name__ for function in _FUNCTIONS)
