@@ -1,4 +1,5 @@
 //! Replay of the rotation fixtures and round trips for the conversion functions of the C library.
+#![cfg(test)]
 use core::ptr::null_mut;
 use ricemath_algebras_capi::*;
 
@@ -80,6 +81,9 @@ fn round_trips() {
             rm_algebras_rotation_to_matrix(q.as_ptr(), m.as_mut_ptr(), null_mut()),
             0
         );
+    }
+    // SAFETY: valid pointers.
+    unsafe {
         assert_eq!(
             rm_algebras_rotation_from_matrix(m.as_ptr(), back.as_mut_ptr(), null_mut()),
             0
@@ -90,9 +94,12 @@ fn round_trips() {
     // SAFETY: valid pointers.
     unsafe {
         assert_eq!(
-            rm_algebras_to_axis_angle(q.as_ptr(), axis.as_mut_ptr(), &mut angle, null_mut()),
+            rm_algebras_to_axis_angle(q.as_ptr(), axis.as_mut_ptr(), &raw mut angle, null_mut()),
             0
         );
+    }
+    // SAFETY: valid pointers.
+    unsafe {
         assert_eq!(
             rm_algebras_from_axis_angle(axis.as_ptr(), angle, r.as_mut_ptr(), null_mut()),
             0
@@ -106,6 +113,9 @@ fn round_trips() {
             rm_algebras_to_rotation_vector(q.as_ptr(), rv.as_mut_ptr(), null_mut()),
             0
         );
+    }
+    // SAFETY: valid pointers.
+    unsafe {
         assert_eq!(
             rm_algebras_from_rotation_vector(rv.as_ptr(), r.as_mut_ptr(), null_mut()),
             0
@@ -116,9 +126,12 @@ fn round_trips() {
     // SAFETY: valid pointers.
     unsafe {
         assert_eq!(
-            rm_algebras_to_euler(q.as_ptr(), 0, e.as_mut_ptr(), &mut g, null_mut()),
+            rm_algebras_to_euler(q.as_ptr(), 0, e.as_mut_ptr(), &raw mut g, null_mut()),
             0
         );
+    }
+    // SAFETY: valid pointers.
+    unsafe {
         assert_eq!(
             rm_algebras_from_euler(e.as_ptr(), 0, r.as_mut_ptr(), null_mut()),
             0
