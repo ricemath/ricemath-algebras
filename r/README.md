@@ -690,6 +690,110 @@ A fraction is text `"n/d"`. A list of bounds is a matrix with two columns, lo an
 
 **It fails when:** an input has the wrong length (invalid input).
 
+### check_expression
+
+**In plain words:** Checks a list of expression steps.
+
+**R call:** `rm_check_expression(steps, input_count)`
+
+**Inputs:**
+- `steps`: integer step codes (`k >= 0` is input `k`; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv); `input_count`: the number of inputs
+
+**Result:** The stack size, one number.
+
+**It fails when:** a step is wrong (invalid input).
+
+### left_bracketing, right_bracketing, balanced_bracketing
+
+**In plain words:** Gives the step codes of one bracketing of n factors.
+
+**R call:** `rm_left_bracketing(n)`, `rm_right_bracketing(n)`, `rm_balanced_bracketing(n)`
+
+**Inputs:**
+- `n`: the number of factors, at least 1
+
+**Result:** An integer vector of 2n - 1 step codes. `rm_bracketing_length(n)` gives that length.
+
+**It fails when:** `n` is 0 (invalid input).
+
+### bracketing_count
+
+**In plain words:** Counts the bracketings of n factors (a Catalan number).
+
+**R call:** `rm_bracketing_count(n)`
+
+**Inputs:**
+- `n`: the number of factors
+
+**Result:** One number.
+
+**It fails when:** `n` is 0 or the count does not fit 64 bits (no value).
+
+### next_bracketing
+
+**In plain words:** Gives the next bracketing after `word`.
+
+**R call:** `rm_next_bracketing(word)`
+
+**Inputs:**
+- `word`: step codes of a bracketing
+
+**Result:** The next integer vector, or NULL when `word` is the last one.
+
+**It fails when:** `word` is not a bracketing (invalid input).
+
+### conj_interval
+
+**In plain words:** Gives bounds that hold the conjugate.
+
+**R call:** `rm_conj_interval(sig, a)`
+
+**Inputs:**
+- `sig`: the algebra; `a`: an element of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### associator_interval
+
+**In plain words:** Gives bounds that hold the associator (a b) c - a (b c).
+
+**R call:** `rm_associator_interval(sig, a, b, c)`
+
+**Inputs:**
+- `sig`: the algebra; `a`, `b`, `c`: elements of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** an input has the wrong length (invalid input), or a bound is not finite (no value).
+
+### evaluate_interval
+
+**In plain words:** Evaluates an expression with bounds as inputs.
+
+**R call:** `rm_evaluate_interval(sig, steps, inputs)`
+
+**Inputs:**
+- `sig`: the algebra; `steps`: step codes; `inputs`: a list of elements of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** the steps or inputs are wrong (invalid input), or an inverse has a norm that holds 0 (no value).
+
+### product_all_orders_interval
+
+**In plain words:** Gives bounds that hold the product in every bracketing.
+
+**R call:** `rm_product_all_orders_interval(sig, factors)`
+
+**Inputs:**
+- `sig`: the algebra; `factors`: a list of elements of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** there is no factor or one has the wrong length (invalid input).
+
 ### quaternion_mul
 
 **In plain words:** Fast product of two quaternions.

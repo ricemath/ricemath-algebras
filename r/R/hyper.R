@@ -70,6 +70,32 @@ rm_interval_norm <- function(sig, a) {
   .interval_matrix(.Call(rm_r_interval, 2L, .sig(sig), .intervals(a), NULL))
 }
 
+.brk <- function(op, count, sig = NULL, steps = NULL, a = NULL, b = NULL, c = NULL) {
+  .Call(rm_r_brackets, as.integer(op), as.numeric(count), sig, steps, a, b, c)
+}
+.steps <- function(steps) as.integer(steps)
+.flat <- function(items) unlist(lapply(items, .intervals), use.names = FALSE)
+
+rm_bracketing_length <- function(n) .brk(10L, n)
+rm_check_expression <- function(steps, input_count) .brk(0L, input_count, steps = .steps(steps))
+rm_left_bracketing <- function(n) .brk(1L, n)
+rm_right_bracketing <- function(n) .brk(2L, n)
+rm_balanced_bracketing <- function(n) .brk(3L, n)
+rm_bracketing_count <- function(n) .brk(4L, n)
+rm_next_bracketing <- function(word) .brk(5L, 0, steps = .steps(word))
+rm_conj_interval <- function(sig, a) {
+  .interval_matrix(.brk(6L, 0, .sig(sig), a = .intervals(a)))
+}
+rm_associator_interval <- function(sig, a, b, c) {
+  .interval_matrix(.brk(7L, 0, .sig(sig), a = .intervals(a), b = .intervals(b), c = .intervals(c)))
+}
+rm_evaluate_interval <- function(sig, steps, inputs) {
+  .interval_matrix(.brk(8L, length(inputs), .sig(sig), .steps(steps), a = .flat(inputs)))
+}
+rm_product_all_orders_interval <- function(sig, factors) {
+  .interval_matrix(.brk(9L, length(factors), .sig(sig), a = .flat(factors)))
+}
+
 rm_quaternion_mul <- function(a, b) .Call(rm_r_fast_mul, 0L, .num(a), .num(b))
 rm_octonion_mul <- function(a, b) .Call(rm_r_fast_mul, 1L, .num(a), .num(b))
 rm_split_octonion_mul <- function(a, b) .Call(rm_r_fast_mul, 2L, .num(a), .num(b))
