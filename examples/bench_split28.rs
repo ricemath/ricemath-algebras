@@ -36,7 +36,7 @@ fn main() {
     let t2 = time(|| fast::split_octonion_mul_28(black_box(&ia), black_box(&ib), &mut io).unwrap(), n);
     println!("i64\t{t0:.0}\t{t1:.0}\t{t2:.0}");
     // Ratio with denominators that make each product and sum reduce (gcd of i128).
-    for (name, nn, dd) in [("Ratio small", 3_i128, 7_i128), ("Ratio large", 1_000_000_007_i128, 998_244_353_i128)] {
+    for (name, nn, dd) in [("Ratio small", 3_i128, 7_i128), ("Ratio large", 1009_i128, 1013_i128)] {
         let ra: [Ratio; 8] = core::array::from_fn(|i| Ratio::new(nn + i as i128 * 11, dd + i as i128).unwrap());
         let rb: [Ratio; 8] = core::array::from_fn(|i| Ratio::new(nn * 2 - i as i128 * 5, dd + 2 * i as i128).unwrap());
         let mut ro = [Ratio::default(); 8];
