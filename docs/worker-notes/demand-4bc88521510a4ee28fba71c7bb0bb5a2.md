@@ -1,0 +1,1 @@
+- start: fix Go lint (exhaustive/gosec/prealloc/revive) and wasm fmt/clippy from review findings
