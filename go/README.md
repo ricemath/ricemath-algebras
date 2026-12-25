@@ -169,6 +169,13 @@ sections explain how to select an algebra.
 | [`SplitCos`](#splitcos) | `split_cos` | input angles rad; output 1 |
 | [`SplitFromPolar`](#splitfrompolar) | `split_from_polar` | 1 |
 | [`SplitPolar`](#splitpolar) | `split_polar` | 1 |
+| [`FromEuler`](#fromeuler) | `from_euler` | 1 |
+| [`FromRotationVector`](#fromrotationvector) | `from_rotation_vector` | 1 |
+| [`MeanRotation`](#meanrotation) | `mean_rotation` | 1 |
+| [`RotationFromMatrix`](#rotationfrommatrix) | `rotation_from_matrix` | 1 |
+| [`ToAxisAngle`](#toaxisangle) | `to_axis_angle` | 1 |
+| [`ToEuler`](#toeuler) | `to_euler` | 1 |
+| [`ToRotationVector`](#torotationvector) | `to_rotation_vector` | 1 |
 | [`SplitQuaternionFromMatrix`](#splitquaternionfrommatrix) | `split_quaternion_from_matrix` | 1 |
 | [`SplitQuaternionKind`](#splitquaternionkind) | `split_quaternion_kind` | 1 |
 | [`SplitQuaternionToMatrix`](#splitquaterniontomatrix) | `split_quaternion_to_matrix` | 1 |
@@ -2018,6 +2025,233 @@ fmt.Printf("%.6f\n", value)
 ```
 
 **Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
+
+### FromEuler
+
+**In plain words:** Builds a rotation quaternion from three Euler angles. The angles turn about fixed axes, in the order of the letters of the order name.
+
+**Call:** `func FromEuler[T float32 | float64](angles [3]T, order EulerOrder) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angles` | `[3]T` | rad | three angles, in the order of the letters | Finite numbers |
+| `order` | `EulerOrder` | 1 | one of the twelve orders, for example `EulerXYZ` | `EulerXYZ` to `EulerZYZ` |
+
+**Result:** `([4]T, error)`; The unit quaternion [w, x, y, z].
+
+**Errors:** `angles` holds NaN or infinity, or `order` is not one of the twelve orders (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+q, err := algebras.FromEuler([3]float64{math.Pi / 2, 0, 0}, algebras.EulerXYZ)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", q)
+```
+
+```text
+[0.707107 0.707107 0.000000 0.000000]
+```
+
+**Method:** Makes one axis rotation for each angle and multiplies them in order.
+
+### FromRotationVector
+
+**In plain words:** Turns a rotation vector into a quaternion. The direction of the vector is the axis. Its length is the angle.
+
+**Call:** `func FromRotationVector[T float32 | float64](v [3]T) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[3]T` | rad | the rotation vector | Finite numbers |
+
+**Result:** `([4]T, error)`; The unit quaternion [w, x, y, z].
+
+**Errors:** `v` holds NaN or infinity (`ErrInvalidInput`); the length of `v` is not a finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+q, err := algebras.FromRotationVector([3]float64{0, 0, math.Pi})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", q)
+```
+
+```text
+[0.000000 0.000000 0.000000 1.000000]
+```
+
+**Method:** For a very small length the function uses the first-order form, so it does not divide an underflowed half-angle. Other lengths use the axis and the angle.
+
+### MeanRotation
+
+**In plain words:** Finds the weighted mean of some rotations. The sign of a quaternion has no effect.
+
+**Call:** `func MeanRotation[T float32 | float64](quaternions [][4]T, weights []T) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `quaternions` | `[][4]T` | 1 | one or more quaternions [w, x, y, z] | Finite, not all zero |
+| `weights` | `[]T` | 1 | one weight for each quaternion | Finite, not negative, with a positive sum |
+
+**Result:** `([4]T, error)`; The unit quaternion of the mean rotation.
+
+**Errors:** `quaternions` is empty, or the number of weights differs, or a weight or a quaternion is not valid (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+q, err := algebras.MeanRotation([][4]float64{{1, 0, 0, 0}, {1, 0, 0, 0}}, []float64{1, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", q)
+```
+
+```text
+[1.000000 0.000000 0.000000 0.000000]
+```
+
+**Method:** Adds the weighted matrices `w q q^T` and takes the eigenvector of the largest eigenvalue with Jacobi turns.
+
+### RotationFromMatrix
+
+**In plain words:** Reads a 3 by 3 rotation matrix back as a quaternion.
+
+**Call:** `func RotationFromMatrix[T float32 | float64](matrix [9]T) ([4]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `matrix` | `[9]T` | 1 | nine numbers, a matrix in row order | A proper rotation: the residuals of `M M^T - I` and `det(M) - 1` are at most 128 epsilon |
+
+**Result:** `([4]T, error)`; The unit quaternion [w, x, y, z].
+
+**Errors:** `matrix` holds NaN or infinity, is not orthogonal, or does not have determinant one (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+q, err := algebras.RotationFromMatrix([9]float64{1, 0, 0, 0, 1, 0, 0, 0, 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", q)
+```
+
+```text
+[1.000000 0.000000 0.000000 0.000000]
+```
+
+**Method:** Takes the largest of four squared quaternion parts and finds the other parts from the matrix cells. The function does not correct a bad matrix.
+
+### ToAxisAngle
+
+**In plain words:** Gives the axis and the angle of a rotation quaternion.
+
+**Call:** `func ToAxisAngle[T float32 | float64](q [4]T) ([3]T, T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | a quaternion [w, x, y, z]; the function scales it to length 1 | Finite, not all zero |
+
+**Result:** `([3]T, T, error)`; The unit axis, and the angle in rad. The sign of the quaternion is chosen so that `w` is not negative. For no rotation the axis is [1, 0, 0] and the angle is 0.
+
+**Errors:** `q` holds NaN or infinity, or is zero (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+axis, angle, err := algebras.ToAxisAngle([4]float64{0.5, 0.5, 0.5, 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f %.6f\n", axis, angle)
+```
+
+```text
+[0.577350 0.577350 0.577350] 2.094395
+```
+
+**Method:** The angle is `2 atan2(|v|, w)`, with `v` the vector part, so small angles keep their relative accuracy.
+
+### ToEuler
+
+**In plain words:** Gives three Euler angles for a rotation quaternion, and a flag for gimbal lock.
+
+**Call:** `func ToEuler[T float32 | float64](q [4]T, order EulerOrder) ([3]T, bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | a quaternion [w, x, y, z]; the function scales it to length 1 | Finite, not all zero |
+| `order` | `EulerOrder` | 1 | one of the twelve orders, for example `EulerXYZ` | `EulerXYZ` to `EulerZYZ` |
+
+**Result:** `([3]T, bool, error)`; The three angles in rad, and `true` when the rotation is at gimbal lock. At lock the third angle is 0.
+
+**Errors:** `q` holds NaN or infinity or is zero, or `order` is not one of the twelve orders (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+angles, locked, err := algebras.ToEuler([4]float64{0.707107, 0.707107, 0, 0}, algebras.EulerXYZ)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.4f %v\n", angles[0], locked)
+```
+
+```text
+1.5708 false
+```
+
+**Method:** Makes the rotation matrix and reads the angles from its cells with `atan2`. Lock is the case that the two cells that fix the middle angle are at most 16 epsilon.
+
+### ToRotationVector
+
+**In plain words:** Gives the rotation vector of a quaternion: the axis times the angle.
+
+**Call:** `func ToRotationVector[T float32 | float64](q [4]T) ([3]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | a quaternion [w, x, y, z]; the function scales it to length 1 | Finite, not all zero |
+
+**Result:** `([3]T, error)`; The vector in rad. Its length is at most pi.
+
+**Errors:** `q` holds NaN or infinity, or is zero (`ErrInvalidInput`); a step gives no finite number (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+
+```go
+v, err := algebras.ToRotationVector([4]float64{0.5, 0.5, 0.5, 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", v)
+```
+
+```text
+[1.209200 1.209200 1.209200]
+```
+
+**Method:** Uses `ToAxisAngle` and multiplies the axis by the angle.
 
 ### SplitQuaternionFromMatrix
 
