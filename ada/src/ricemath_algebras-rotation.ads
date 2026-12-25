@@ -56,7 +56,8 @@ is
    --  Unit axis and angle in [0, 2*pi]. The identity gives (1, 0, 0) and 0.
    function To_Axis_Angle (Q : Quad) return Axis_Angle_Result;
 
-   --  Exponential of a rotation vector: direction is the axis, length the angle.
+   --  Exponential of a rotation vector: the direction is the axis and
+   --  the length is the angle.
    function From_Rotation_Vector (Vector : Vec3) return Quad_Result;
 
    --  Principal rotation vector, with length at most pi.

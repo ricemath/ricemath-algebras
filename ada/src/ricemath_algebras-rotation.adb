@@ -37,6 +37,22 @@ package body Ricemath_Algebras.Rotation is
    Machine_Eps : constant Long_Float := Long_Float (F.Epsilon);
    Eps_64      : constant Long_Float := 2.220446049250313e-16;
 
+   function Hypot (A, B : Long_Float) return Long_Float;
+   procedure Check_Finite (Name : Text; A : Wide_Array; Err : in out Error);
+   procedure Check_Out (A : Wide_Array; Err : in out Error);
+   procedure Unit
+     (Name : Text; A : Wide_Array; R : out Wide_Array; Err : in out Error);
+   function To_Matrix (Q : W4) return W9;
+   procedure From_Axis_Angle
+     (Axis : W3; Angle : Long_Float; Q : out W4; Err : in out Error);
+   procedure From_Vector (V : W3; Q : out W4; Err : in out Error);
+   procedure To_Axis_Angle_Wide
+     (Q_In  : W4;
+      Axis  : out W3;
+      Angle : out Long_Float;
+      Err   : in out Error);
+   procedure Jacobi (Mat, Vec : in out W16; P, Q : Natural);
+
    function Finite (X : Long_Float) return Boolean
    is (Ricemath_Algebras.Long_Float_Types.Is_Finite (X));
 
