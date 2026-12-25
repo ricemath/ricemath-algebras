@@ -457,7 +457,8 @@ package body Ricemath_Algebras.Interval is
       begin
          for S of Steps loop
             declare
-               B0 : constant Natural := (if Top >= 1 then (Top - 1) * N else 0);
+               B0 : constant Natural :=
+                 (if Top >= 1 then (Top - 1) * N else 0);
                A0 : constant Natural :=
                  (if Top >= 2 then (Top - 2) * N else 0);
             begin
