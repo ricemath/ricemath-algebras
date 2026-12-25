@@ -80,6 +80,12 @@ is
       N      : Natural;
       Pivots : out Pivot_Array;
       Rank   : out Natural;
+      Last   : out Int);
+   procedure Eliminate
+     (Work   : in out Int_Array;
+      N      : Natural;
+      Pivots : out Pivot_Array;
+      Rank   : out Natural;
       Last   : out Int)
    is
       B    : constant Natural := Work'First;
@@ -132,6 +138,11 @@ is
       Last := Prev;
    end Eliminate;
 
+   procedure Fill_Int
+     (Sg   : Signature;
+      S    : Side;
+      V    : Int_Array;
+      Work : in out Int_Array);
    procedure Fill_Int
      (Sg   : Signature;
       S    : Side;
@@ -229,6 +240,7 @@ is
          Err := Overflow;
    end Annihilator_In;
 
+   function Float_Tol (Work : Float_Array; N : Natural) return Long_Float;
    function Float_Tol (Work : Float_Array; N : Natural) return Long_Float is
       Big : Long_Float := 0.0;
    begin
@@ -240,6 +252,13 @@ is
       return Big * Long_Float'Epsilon * (16.0 * Long_Float (N));
    end Float_Tol;
 
+   procedure Eliminate_Float
+     (Work     : in out Float_Array;
+      N        : Natural;
+      Pivots   : out Pivot_Array;
+      Rank     : out Natural;
+      Smallest : out Long_Float;
+      Rejected : out Long_Float);
    procedure Eliminate_Float
      (Work     : in out Float_Array;
       N        : Natural;
@@ -303,6 +322,12 @@ is
       end loop;
    end Eliminate_Float;
 
+   procedure Fill_Float
+     (Sg   : Signature;
+      S    : Side;
+      V    : Float_Array;
+      Work : in out Float_Array;
+      Err  : out Error);
    procedure Fill_Float
      (Sg   : Signature;
       S    : Side;
@@ -436,6 +461,7 @@ is
    end Annihilator_Float_In;
 
    --  The standard signature of the given levels.
+   function Standard (Levels : Natural) return Signature;
    function Standard (Levels : Natural) return Signature is
       G : Gamma_Array := [others => 0];
    begin
@@ -447,6 +473,12 @@ is
 
    type Flags is array (0 .. 4095) of Interfaces.Unsigned_8;
 
+   function Vanishes
+     (Sg   : Signature;
+      I, J : Natural;
+      S    : Integer;
+      K, L : Natural;
+      T    : Integer) return Boolean;
    function Vanishes
      (Sg   : Signature;
       I, J : Natural;
@@ -477,6 +509,7 @@ is
       return True;
    end Vanishes;
 
+   procedure Mark (Sg : Signature; F : out Flags);
    procedure Mark (Sg : Signature; F : out Flags) is
       N : constant Natural := Dim (Sg);
       S : Integer;
@@ -566,6 +599,7 @@ is
    type Column is array (0 .. Stack - 1) of Long_Float;
    type Columns is array (0 .. Angles - 1) of Column;
 
+   procedure Jacobi (Cols : in out Columns; Ok : out Boolean);
    procedure Jacobi (Cols : in out Columns; Ok : out Boolean) is
       Tiny    : constant Long_Float := Long_Float'Epsilon;
       Floor   : constant Long_Float := Tiny * Tiny;
