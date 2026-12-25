@@ -9,8 +9,10 @@ forms must still agree bit for bit), `~` marks a float oracle within 64 eps. The
 
 import contextlib
 import inspect
+import itertools
 import io
 import math
+import operator
 import re
 import struct
 from collections.abc import Callable
@@ -44,35 +46,35 @@ def _exact(a: list, first: int) -> list:
     """Return the fractions of a row: numerators then denominators, from slot `first`."""
     half = (len(a) - first) // 2
     nums, dens = a[first : first + half], a[first + half :]
-    return [Fraction(n, d) for n, d in zip(nums, dens, strict=True)]
+    return list(itertools.starmap(Fraction, zip(nums, dens, strict=True)))
 
 
 # Name -> the call arguments of a row, as the layout of docs/wasm.md.
 LAYOUT: dict[str, Callable[[list], tuple]] = {
-    "hurwitz_mul": lambda a: (a[:4], a[4:8]),
-    "hurwitz_div_rem_right": lambda a: (a[:4], a[4:8]),
-    "hurwitz_div_rem_left": lambda a: (a[:4], a[4:8]),
+    "hurwitz_mul": operator.itemgetter(slice(None, 4), slice(4, 8)),
+    "hurwitz_div_rem_right": operator.itemgetter(slice(None, 4), slice(4, 8)),
+    "hurwitz_div_rem_left": operator.itemgetter(slice(None, 4), slice(4, 8)),
     "hurwitz_nearest_exact": lambda a: (_exact(a, 0),),
     "octonion_nearest_exact": lambda a: (a[0], _exact(a, 1)),
-    "integral_octonion_mul": lambda a: (a[0], a[1:9], a[9:17]),
-    "octonion_div_rem_right": lambda a: (a[0], a[1:9], a[9:17]),
-    "octonion_div_rem_left": lambda a: (a[0], a[1:9], a[9:17]),
-    "is_integral_octonion": lambda a: (a[0], a[1:9]),
-    "octonion_norm": lambda a: (a[0], a[1:9]),
-    "octonion_nearest": lambda a: (a[0], a[1:9]),
-    "octonion_for_each": lambda a: (a[0], a[1]),
-    "octonion_unit": lambda a: (a[0], a[1]),
+    "integral_octonion_mul": operator.itemgetter(0, slice(1, 9), slice(9, 17)),
+    "octonion_div_rem_right": operator.itemgetter(0, slice(1, 9), slice(9, 17)),
+    "octonion_div_rem_left": operator.itemgetter(0, slice(1, 9), slice(9, 17)),
+    "is_integral_octonion": operator.itemgetter(0, slice(1, 9)),
+    "octonion_norm": operator.itemgetter(0, slice(1, 9)),
+    "octonion_nearest": operator.itemgetter(0, slice(1, 9)),
+    "octonion_for_each": operator.itemgetter(0, 1),
+    "octonion_unit": operator.itemgetter(0, 1),
     "is_zero_divisor_in": _zero_divisor,
     "is_zero_divisor_float_in": _zero_divisor,
     "annihilator_in": _zero_divisor,
     "annihilator_float_in": _zero_divisor,
-    "annihilator_angles": lambda a: (a[:16], a[16:32]),
-    "zero_divisor_from_octonions": lambda a: (a[:7], a[7:14]),
-    "derivation_matrix": lambda a: (a[:8], a[8:16]),
-    "derivation_matrix_i64": lambda a: (a[:8], a[8:16]),
-    "triality_identity_holds": lambda a: (a[:8], a[8:16], a[16:24]),
-    "triality_identity_holds_i64": lambda a: (a[:8], a[8:16], a[16:24]),
-    "automorphism_from_triple_float": lambda a: (a[:24], a[24]),
+    "annihilator_angles": operator.itemgetter(slice(None, 16), slice(16, 32)),
+    "zero_divisor_from_octonions": operator.itemgetter(slice(None, 7), slice(7, 14)),
+    "derivation_matrix": operator.itemgetter(slice(None, 8), slice(8, 16)),
+    "derivation_matrix_i64": operator.itemgetter(slice(None, 8), slice(8, 16)),
+    "triality_identity_holds": operator.itemgetter(slice(None, 8), slice(8, 16), slice(16, 24)),
+    "triality_identity_holds_i64": operator.itemgetter(slice(None, 8), slice(8, 16), slice(16, 24)),
+    "automorphism_from_triple_float": operator.itemgetter(slice(None, 24), 24),
     "derivation_basis": lambda _a: (),
     "derivation_basis_i64": lambda _a: (),
 }
@@ -199,7 +201,7 @@ def test_both_forms_refuse_bad_lengths_the_same_way(compiled: ModuleType) -> Non
 def test_the_python_pending_list_holds_no_name_of_the_three_modules() -> None:
     """Given the pending list, when the tests run, then it holds no name of the three modules."""
     assert not set(PENDING) & set(ctypes_form.NAMES)
-    assert PENDING == ()
+    assert not PENDING
 
 
 def test_each_public_function_has_a_documentation_line_and_the_same_parameters(

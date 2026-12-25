@@ -9,6 +9,7 @@ tuples of numbers. A C failure raises the same errors as the other functions.
 
 import ctypes as ct
 from collections.abc import Sequence
+from typing import Any
 from fractions import Fraction
 
 from ._exact import _run, _sig
@@ -142,7 +143,7 @@ def octonion_count(n: int) -> int:
 def _each(function: str, width: int, *args: object) -> tuple[tuple[int, ...], ...]:
     found: list[tuple[int, ...]] = []
 
-    def collect(element: object, _ctx: object) -> None:
+    def collect(element: Any, _ctx: object) -> None:
         found.append(tuple(element[i] for i in range(width)))
 
     callback = _CALLBACK(collect)
@@ -235,7 +236,7 @@ def zero_divisor_work_len(levels: int) -> int:
     return _size("zero_divisor_work_len", levels)
 
 
-def _zd_args(sig: Sequence[int], side: int, v: Sequence, kind: type) -> tuple:
+def _zd_args(sig: Sequence[int], side: int, v: Sequence, kind: Any) -> tuple:
     gammas, count = _sig(sig)
     values = (kind * len(v))(*v)
     work = (kind * zero_divisor_work_len(len(sig)))()
@@ -254,7 +255,7 @@ def is_zero_divisor_float_in(sig: Sequence[int], side: int, v: Sequence[float]) 
     return out.value
 
 
-def _annihilator(function: str, kind: type, sig: Sequence[int], side: int, v: Sequence) -> tuple:
+def _annihilator(function: str, kind: Any, sig: Sequence[int], side: int, v: Sequence) -> tuple:
     dim = len(v)
     out = (kind * (dim * dim))()
     count = ct.c_size_t()
