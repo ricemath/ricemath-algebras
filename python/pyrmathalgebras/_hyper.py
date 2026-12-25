@@ -270,10 +270,12 @@ def evaluate_std_dev(
     for x in inputs:
         _need(x, dim, "input")
     if std_dev is not None:
-        _need(std_dev, len(inputs), "std_dev list")
+        if len(std_dev) != len(inputs):
+            message = "std_dev list needs one entry for each input"
+            raise ValueError(message)
     covs = [_cov(None if std_dev is None else std_dev[i], dim) for i in range(len(inputs))]
-    flat = [v for x in inputs for v in x]
-    flat_cov = [v for c in covs for v in c]
+    flat = list(chain.from_iterable(inputs))
+    flat_cov = list(chain.from_iterable(covs))
     codes = (ct.c_int32 * len(steps))(*steps)
     out, cov = (ct.c_double * dim)(), (ct.c_double * (dim * dim))()
     args = (gammas, count, codes, len(steps), _arr(flat), _arr(flat_cov), len(inputs), out, cov)
