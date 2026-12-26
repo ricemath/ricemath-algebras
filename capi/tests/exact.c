@@ -50,6 +50,29 @@ static int check_bounds(RmAlgebrasErrorDetail *dp)
     return bad;
 }
 
+static int check_exact(RmAlgebrasErrorDetail *dp)
+{
+    int bad = 0;
+    /* Exact quaternion product (1 + i)(1 - i) = 2. */
+    {
+        const int8_t sig[2] = {-1, -1};
+        const RmAlgebrasRatio a[4] = {{1, 1}, {1, 1}, {0, 1}, {0, 1}};
+        const RmAlgebrasRatio b[4] = {{1, 1}, {-1, 1}, {0, 1}, {0, 1}};
+        RmAlgebrasRatio o[4];
+        bad += rm_algebras_exact_mul(sig, 2, a, 4, b, 4, o, 4, dp) != 0 || o[0].num != 2 || o[1].num != 0 ? fail("exact_mul") : 0;
+    }
+
+    /* A big fraction in text and the needed size. */
+    {
+        char buf[16];
+        char tiny[2];
+        size_t needed = 0;
+        bad += rm_algebras_big_ratio_quotient("1", "3/9", buf, sizeof buf, &needed, dp) != 0 || needed != 4 || strcmp(buf, "3/1") != 0 ? fail("big") : 0;
+        bad += rm_algebras_big_ratio_normalize("100000000000000000000/300000000000000000000", tiny, sizeof tiny, &needed, dp) != 0 || needed != 4 || tiny[0] != 0 ? fail("size") : 0;
+    }
+    return bad;
+}
+
 int main(void)
 {
     int bad = 0;
@@ -63,24 +86,7 @@ int main(void)
     bad += (rm_algebras_ratio_inverse(&x, &r, &d) & 255) != RM_ALGEBRAS_NO_VALUE ? fail("zero") : 0;
     bad += (rm_algebras_ratio_inverse(NULL, &r, &d) & 255) != RM_ALGEBRAS_NULL_POINTER ? fail("null") : 0;
 
-    /* Exact quaternion product (1 + i)(1 - i) = 2. */
-    {
-        const int8_t sig[2] = {-1, -1};
-        const RmAlgebrasRatio a[4] = {{1, 1}, {1, 1}, {0, 1}, {0, 1}};
-        const RmAlgebrasRatio b[4] = {{1, 1}, {-1, 1}, {0, 1}, {0, 1}};
-        RmAlgebrasRatio o[4];
-        bad += rm_algebras_exact_mul(sig, 2, a, 4, b, 4, o, 4, &d) != 0 || o[0].num != 2 || o[1].num != 0 ? fail("exact_mul") : 0;
-    }
-
-    /* A big fraction in text and the needed size. */
-    {
-        char buf[16];
-        char tiny[2];
-        size_t needed = 0;
-        bad += rm_algebras_big_ratio_quotient("1", "3/9", buf, sizeof buf, &needed, &d) != 0 || needed != 4 || strcmp(buf, "3/1") != 0 ? fail("big") : 0;
-        bad += rm_algebras_big_ratio_normalize("100000000000000000000/300000000000000000000", tiny, sizeof tiny, &needed, &d) != 0 || needed != 4 || tiny[0] != 0 ? fail("size") : 0;
-    }
-
+    bad += check_exact(&d);
     bad += check_bounds(&d);
     bad += check_large(&d);
     if (bad == 0) {
