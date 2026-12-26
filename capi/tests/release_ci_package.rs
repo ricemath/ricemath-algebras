@@ -1,5 +1,7 @@
 //! Checks that `release-ci.yml` tests the crate package as a user gets it, in the jobs native, Alpine and emulated.
 
+#![cfg(test)]
+
 use std::path::Path;
 
 fn read(rel: &str) -> String {
