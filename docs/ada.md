@@ -340,9 +340,28 @@ These C names are in Ada under another name or by a generic call, so they are no
 
 `cd_conj` and `cd_norm` are `Cd.Conj` and `Cd.Norm`; `split_quaternion_from_matrix` and `split_quaternion_to_matrix` are `SQ.From_Matrix` and `SQ.To_Matrix`.
 
-## Functions that this language does not have yet
+## Exact division, determinant and uncertain quotient
 
-These nine Rust functions have no Ada port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the Ada package has a `Ratio` type but no generic exact product, determinant or uncertainty-propagation code for them yet; not written in this change. Go has all nine (`EvaluateU` is the last one, added with its test). Use the Rust crate or Go for these functions.
+All nine Rust functions `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u` are in Ada. The six exact ones are in package `Ricemath_Algebras.Exact_Division` (over `Exact.Ratio`, no float). The three with a covariance are in the generic package `Ricemath_Algebras.Uncertain_Division`. Tests: `ada/tests/exact_division_tests.adb` (rows of `tests/fixtures/coefficients.tsv` with a zero irrational part, and of `tests/fixtures/sedenion.tsv`) and `ada/tests/uncertain_division_tests.adb` (central differences, and one invalid input each). Rows of `coefficients.tsv` with a nonzero irrational part (a surd `a + b sqrt(d)`) are not run in Ada, because Ada has no `Surd` type; that is a limit of the test, not of the functions.
+
+### Associator_Exact
+**In plain words:** Gives (a b) c - a (b c) with fractions. **Call:** `Exact_Division.Associator_Exact (Sig, A, B, C, O, E)`. **Units:** Cubed units of the coefficients. **Limits:** Each element has Dim fractions. **Errors:** Invalid_Input for a bad length; No_Value outside the i128 range. **Example:** `Associator_Exact (Sig, A, B, C, O, E)`
+### Inverse_Exact
+**In plain words:** Gives a* / N(a) with fractions. **Call:** `Exact_Division.Inverse_Exact (Sig, A, O, E)`. **Units:** Reciprocal units. **Limits:** Dim fractions. **Errors:** Invalid_Input; No_Value for a zero norm or a result outside the i128 range. **Example:** `Inverse_Exact (Sig, A, O, E)`
+### Div_Right_Exact
+**In plain words:** Gives a inverse(b) with fractions. **Call:** `Exact_Division.Div_Right_Exact (Sig, A, B, O, E)`. **Units:** Ratio of the units. **Limits:** Dim fractions each. **Errors:** As Inverse_Exact for b. **Example:** `Div_Right_Exact (Sig, A, B, O, E)`
+### Div_Left_Exact
+**In plain words:** Gives inverse(b) a with fractions. **Call:** `Exact_Division.Div_Left_Exact (Sig, A, B, O, E)`. **Units:** Ratio of the units. **Limits:** Dim fractions each. **Errors:** As Inverse_Exact for b. **Example:** `Div_Left_Exact (Sig, A, B, O, E)`
+### Zero_Divisor_Quartic
+**In plain words:** Gives the quartic that is zero exactly for a sedenion zero divisor. **Call:** `Exact_Division.Zero_Divisor_Quartic (V, Value, E)`. **Units:** Fourth power of the units. **Limits:** 16 coordinates. **Errors:** Invalid_Input when the length is not 16; No_Value outside the i128 range. **Example:** `Zero_Divisor_Quartic (V, X, E)`
+### Left_Determinant
+**In plain words:** Gives the determinant of the left multiplication matrix of a sedenion. **Call:** `Exact_Division.Left_Determinant (V, Value, E)`. **Units:** Sixteenth power of the units. **Limits:** 16 coordinates. **Errors:** As Zero_Divisor_Quartic. **Example:** `Left_Determinant (V, X, E)`
+### Div_Right_U
+**In plain words:** Gives a inverse(b) and its covariance matrix (Dim * Dim numbers, row by row). **Call:** `Uncertain_Division.Div_Right_U (Sig, A, Cov_A, B, Cov_B, O, Cov, E)`. **Units:** Ratio of the units, and its square for the covariance. **Limits:** Covariances finite, symmetric and positive. Float instance. **Errors:** Invalid_Input for a bad element, covariance or output length; No_Value for a zero b. **Example:** `Div_Right_U (Sig, A, CA, B, CB, O, C, E)`
+### Div_Left_U
+**In plain words:** Gives inverse(b) a and its covariance matrix. **Call:** `Uncertain_Division.Div_Left_U (Sig, A, Cov_A, B, Cov_B, O, Cov, E)`. **Units:** As Div_Right_U. **Limits:** As Div_Right_U. **Errors:** As Div_Right_U. **Example:** `Div_Left_U (Sig, A, CA, B, CB, O, C, E)`
+### Evaluate_U
+**In plain words:** Gives the value and covariance of a postfix expression. The step codes are Step_Mul, Step_Add, Step_Sub, Step_Neg, Step_Conj and Step_Inv, as in the C library; an input that occurs twice is one variable. **Call:** `Uncertain_Division.Evaluate_U (Sig, Steps, Inputs, Covs, Input_Count, O, Cov, E)`. **Units:** Units of the expression, squared for the covariance. **Limits:** Inputs holds Input_Count * Dim numbers; Covs holds Input_Count * Dim * Dim. **Errors:** Invalid_Input for a bad expression, element or covariance; No_Value for a zero inverse or an overflow. **Example:** `Evaluate_U (Sig, [0, 1, Step_Inv, Step_Mul], X, C, 2, O, Cv, E)`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
