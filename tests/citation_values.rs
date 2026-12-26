@@ -224,6 +224,27 @@ fn given_a_geodesic_and_euler_orders_when_evaluated_then_the_rotation_equations_
 }
 
 #[test]
+fn given_repeated_euler_axes_when_the_middle_angle_is_zero_or_pi_then_lock_is_reported() {
+    derivations("rotation", &["to_euler"]);
+    for order in [
+        EulerOrder::Xyx,
+        EulerOrder::Xzx,
+        EulerOrder::Yxy,
+        EulerOrder::Yzy,
+        EulerOrder::Zxz,
+        EulerOrder::Zyz,
+    ] {
+        for middle in [0.0, core::f64::consts::PI] {
+            let q = from_euler(&[0.25, middle, -0.75], order).unwrap();
+            let (angles, lock) = to_euler(&q, order).unwrap();
+            assert!(lock);
+            let rebuilt = from_euler(&angles, order).unwrap();
+            assert!(angle_between(&q, &rebuilt).unwrap() < 128.0 * f64::EPSILON);
+        }
+    }
+}
+
+#[test]
 fn given_split_coordinates_when_functions_are_evaluated_then_idempotent_rules_hold() {
     derivations(
         "split_complex",
@@ -300,4 +321,12 @@ fn given_binary_fractions_when_rounded_then_subnormal_and_even_tie_rules_hold() 
     let least = BigRatio::from_f64(f64::from_bits(1)).unwrap();
     let half_least = least.quotient(&BigRatio::from_i64(2)).unwrap();
     assert_eq!(half_least.to_f64().to_bits(), 0.0_f64.to_bits());
+    let negative_half = half_least.quotient(&BigRatio::from_i64(-1)).unwrap();
+    assert_eq!(negative_half.to_f64().to_bits(), (-0.0_f64).to_bits());
+    let maximum = BigRatio::from_f64(f64::MAX).unwrap();
+    let half_ulp_at_maximum = BigRatio::from_f64(libm::ldexp(1.0, 970)).unwrap();
+    assert_eq!(
+        (&maximum + &half_ulp_at_maximum).to_f64().to_bits(),
+        f64::INFINITY.to_bits()
+    );
 }
