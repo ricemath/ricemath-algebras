@@ -223,7 +223,6 @@ The gate step "WebAssembly: module builds; types check and fixture replay under 
 
 If a result differs only in WebAssembly, no fixture changes: correct `wasm/src/lib.rs` or `wasm/js/algebras.js`.
 
-<<<<<<< HEAD
 ## Exact division, determinants and uncertain quotients
 
 A third group of nine numbered calls is in `m.division` (`rm_algebras_wasm_division_call`, `rm_algebras_wasm_division_count`, `rm_algebras_wasm_division_name`). The call numbers 0 to 8 are separate from the two other groups and follow the order of `capi/include/ricemath_algebras_exact.h`. A signature is a list with its length first (as everywhere). A list of fractions is a list of numerators followed by a list of denominators; each is an integer of at most 2^53, and a result that is larger gives `bad_call`. A covariance is `dim * dim` numbers, row by row. Every call has a member of the same name in camel case and the member `call(name, args)`.
@@ -251,7 +250,7 @@ console.log(e.value[0], e.cov[0]); // 4 4
 ```
 
 **Tests.** `wasm/tests/division.mjs` (a gate step after `octonion.mjs`) reads the rows of `tests/fixtures/coefficients.tsv` and `tests/fixtures/sedenion.tsv` in place, the same rows as `python/tests/test_division_exact.py`, and compares each result exactly (fractions as text `n/d`; a row with a number above 2^53 is skipped, or must give an error for the integer calls). It also checks the zero-covariance quotients, the variance of `x * x` and one invalid input for each kind (a list of three numbers for the determinant, an unknown step code, a zero inverse). These calls are not in `fixture_results`, so they have no row in the replay of the three other groups; the group has its own test.
-=======
+
 ## Rotation conversions (numbers 102 to 108)
 
 A quaternion is [w, x, y, z]. A matrix has 9 slots, row by row. Angles are in radians. The Euler order is a whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. In JavaScript the members are `rotationFromMatrix`, `toAxisAngle`, `fromRotationVector`, `toRotationVector`, `fromEuler`, `toEuler` and `meanRotation`; each returns a list of numbers.
@@ -267,7 +266,6 @@ A quaternion is [w, x, y, z]. A matrix has 9 slots, row by row. Angles are in ra
 | 108 | `rm_algebras_mean_rotation` | count of values (4 per quaternion), the quaternions, then one weight per quaternion | quaternion (4 slots) |
 
 An invalid input gives the status `INVALID_INPUT` with the name of the argument (`matrix`, `q`, `vector`, `angles`, `order`, `quaternions` or `weights`). The test `wasm/tests/replay.mjs` replays `tests/fixtures/rotation.tsv` through these calls.
->>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 
 ## Functions that this language does not have yet
 
