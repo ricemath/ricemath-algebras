@@ -1,8 +1,7 @@
 //! Exact coefficients that need not be `Copy`: the trait [`ExactScalar`] and the functions
 //! `mul_exact`, `conj_exact`, `norm_exact`, `associator_exact` and `inverse_exact`.
 //!
-//! Status: implemented. Row `ALGEBRAS-HYPER-BIG-FRACTIONS`; tests in `tests/big.rs`, specification
-//! in `spec/big.yaml`. The module allocates nothing: working arrays are `[S; MAX_DIM]` built with
+//! The tests are in `tests/big.rs`, and the specification is in `spec/big.yaml`. The module allocates nothing: working arrays are `[S; MAX_DIM]` built with
 //! `core::array::from_fn`, so it is part of the default build. [`crate::Scalar`] is unchanged
 //! (it needs `Copy`); `BigRatio` (feature `exact`) implements this trait.
 

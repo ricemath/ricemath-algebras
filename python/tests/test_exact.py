@@ -2,6 +2,7 @@
 """Given the exact, interval and fast functions, when called, then results match known values."""
 
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathalgebras as algebra
 import pytest
@@ -63,3 +64,55 @@ def test_fast_products_agree_with_generic_mul() -> None:
     algebra.mul([-1, -1, -1], a8, b8, out)
     assert algebra.octonion_mul(a8, b8) == tuple(out)
     assert len(algebra.split_octonion_mul(a8, b8)) == 8
+
+
+def _integral_rows(name: str) -> list[tuple[list[str], str]]:
+    """Read the rows of one function from the integral fixture, in place."""
+    root = Path(__file__).resolve().parents[2]
+    rows = []
+    for line in (root / "tests/fixtures/integral.tsv").read_text().splitlines():
+        parts = line.split("\t")
+        if len(parts) == 4 and parts[1] == name:
+            rows.append((parts[2].split("|"), parts[3]))
+    return rows
+
+
+def _ints(text: str) -> list[int]:
+    return [int(v) for v in text.split(";")]
+
+
+@pytest.mark.parametrize("side", ["right", "left"])
+@pytest.mark.parametrize("kind", ["hurwitz", "octonion"])
+def test_div_rem_replays_the_fixture(kind: str, side: str) -> None:
+    """Given integral fixture rows, when divided with remainder, then q and r are equal."""
+    name = f"{kind}_div_rem_{side}"
+    function = getattr(algebra, name)
+    rows = _integral_rows(name)
+    assert rows
+    for args, result in rows:
+        order = [int(args[0])] if kind == "octonion" else []
+        got = function(*order, _ints(args[1]), _ints(args[2]))
+        quotient, remainder = result.split("|")
+        assert got == (_ints(quotient), _ints(remainder)), (name, args)
+
+
+@pytest.mark.parametrize("kind", ["hurwitz", "octonion"])
+def test_div_rem_by_zero_is_an_error(kind: str) -> None:
+    """Given a zero divisor, when dividing with remainder, then an error is raised."""
+    size = 4 if kind == "hurwitz" else 8
+    order = [1] if kind == "octonion" else []
+    one = [2] + [0] * (size - 1)
+    for side in ("right", "left"):
+        with pytest.raises(algebra.InvalidInputError):
+            getattr(algebra, f"{kind}_div_rem_{side}")(*order, one, [0] * size)
+
+
+def test_nearest_exact_rounds_to_an_integral_point() -> None:
+    """Given exact points, when rounded, then the nearest integral point is returned."""
+    half = Fraction(1, 2)
+    assert algebra.hurwitz_nearest_exact([half] * 4) == [1, 1, 1, 1]
+    assert algebra.octonion_nearest_exact(1, [0] * 8) == [0] * 8
+    with pytest.raises(algebra.InvalidInputError):
+        algebra.hurwitz_nearest_exact([half] * 3)
+    with pytest.raises(algebra.InvalidInputError):
+        algebra.octonion_nearest_exact(9, [0] * 8)

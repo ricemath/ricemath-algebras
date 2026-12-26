@@ -170,6 +170,11 @@ sections explain how to select an algebra.
 | [`SplitFromPolar`](#splitfrompolar) | `split_from_polar` | 1 |
 | [`SplitPolar`](#splitpolar) | `split_polar` | 1 |
 | [`SplitQuaternionFromMatrix`](#splitquaternionfrommatrix) | `split_quaternion_from_matrix` | 1 |
+| [`AngleBetween`](#anglebetween) | `angle_between` | rad |
+| [`FromAxisAngle`](#fromaxisangle) | `from_axis_angle` | input angle rad; output 1 |
+| [`RotationToMatrix`](#rotationtomatrix) | `rotation_to_matrix` | 1 |
+| [`Rotate`](#rotate) | `rotate` | 1 |
+| [`Slerp`](#slerp) | `slerp` | 1 |
 | [`SplitQuaternionKind`](#splitquaternionkind) | `split_quaternion_kind` | 1 |
 | [`SplitQuaternionToMatrix`](#splitquaterniontomatrix) | `split_quaternion_to_matrix` | 1 |
 | [`SplitSin`](#splitsin) | `split_sin` | input angles rad; output 1 |
@@ -2083,6 +2088,520 @@ fmt.Println(value)
 
 **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
 
+### RotationToMatrix
+
+**In plain words:** Writes the rotation of a quaternion as a 3 by 3 matrix. You need it to turn many vectors with matrix tools.
+
+**Call:** `func RotationToMatrix[T float32 | float64](q [4]T) ([9]T, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | `[w, x, y, z]`, four finite numbers; the function scales q to length 1 | Not all zero |
+
+**Result:** `([9]T, error)`; the matrix in row order. The rotation is active: it turns vectors against the clock about the axis.
+
+**Errors:** `q` is zero, or holds NaN or infinity (`ErrInvalidInput`, name `q`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+```go
+m, _ := algebras.RotationToMatrix([4]float64{1, 0, 0, 0})
+fmt.Println(m)
+```
+```text
+[1 0 0 0 1 0 0 0 1]
+```
+
+**Method:** Scales `q` to length 1, then uses the usual formula with products of its parts. Same as Rust `rotation_to_matrix`.
+
+### Rotate
+
+**In plain words:** Turns a 3-D vector with the rotation of a quaternion.
+
+**Call:** `func Rotate[T float32 | float64](q [4]T, v [3]T) ([3]T, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | `[w, x, y, z]`, four finite numbers; the function scales q to length 1 | Not all zero |
+| `v` | `[3]T` | 1 | The vector to turn | Finite numbers |
+
+**Result:** `([3]T, error)`; the turned vector.
+
+**Errors:** `q` is zero or not finite (`ErrInvalidInput`, name `q`); `v` holds NaN or infinity (`ErrInvalidInput`, name `v`); a product gets too big for the type (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+```go
+y, _ := algebras.Rotate([4]float64{1, 0, 0, 0}, [3]float64{1, 2, 3})
+fmt.Println(y)
+```
+```text
+[1 2 3]
+```
+
+**Method:** Builds the matrix of `RotationToMatrix` and multiplies it with `v`. Same as Rust `rotate`.
+
+### FromAxisAngle
+
+**In plain words:** Makes the quaternion of a turn by an angle about an axis.
+
+**Call:** `func FromAxisAngle[T float32 | float64](axis [3]T, angle T) ([4]T, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `axis` | `[3]T` | 1 | The axis of the turn; the function scales it to length 1 | Finite, not all zero |
+| `angle` | `T` | rad | The angle of the turn | Finite number |
+
+**Result:** `([4]T, error)`; the quaternion `[w, x, y, z]` of length 1.
+
+**Errors:** `axis` is zero or not finite (`ErrInvalidInput`, name `axis`); `angle` is NaN or infinite (`ErrInvalidInput`, name `angle`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+```go
+q, _ := algebras.FromAxisAngle([3]float64{0, 0, 1}, 0)
+fmt.Println(q)
+```
+```text
+[1 0 0 0]
+```
+
+**Method:** Uses `w = cos(angle/2)` and the unit axis times `sin(angle/2)`. Same as Rust `from_axis_angle`.
+
+### AngleBetween
+
+**In plain words:** Gives the smallest angle that turns one rotation into another.
+
+**Call:** `func AngleBetween[T float32 | float64](a, b [4]T) (T, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]T` | 1 | First quaternion `[w, x, y, z]` | Finite, not all zero |
+| `b` | `[4]T` | 1 | Second quaternion `[w, x, y, z]` | Finite, not all zero |
+
+**Result:** `(T, error)`; the angle in rad, from 0 to pi. The sign of a quaternion does not change it.
+
+**Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+```go
+angle, _ := algebras.AngleBetween([4]float64{1, 0, 0, 0}, [4]float64{0, 1, 0, 0})
+fmt.Println(angle)
+```
+```text
+3.141592653589793
+```
+
+**Method:** Multiplies the conjugate of `a` with `b` and takes `2 * atan2(length of the vector part, abs(w))`. Same as Rust `angle_between`.
+
+### Slerp
+
+**In plain words:** Gives a rotation on the short arc between two rotations.
+
+**Call:** `func Slerp[T float32 | float64](a, b [4]T, t T) ([4]T, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]T` | 1 | Start quaternion | Finite, not all zero |
+| `b` | `[4]T` | 1 | End quaternion | Finite, not all zero |
+| `t` | `T` | 1 | Place on the arc | 0 to 1 |
+
+**Result:** `([4]T, error)`; the quaternion of length 1. At a half turn, one of the two short arcs is used.
+
+**Errors:** `a` or `b` is zero or not finite (`ErrInvalidInput`, name `a` or `b`); `t` is NaN, infinite or outside 0 to 1 (`ErrInvalidInput`, name `t`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Example:**
+```go
+q, _ := algebras.Slerp([4]float64{1, 0, 0, 0}, [4]float64{1, 0, 0, 0}, 0.5)
+fmt.Println(q)
+```
+```text
+[1 0 0 0]
+```
+
+**Method:** Takes the rotation vector of `conj(a) * b`, scales it by `t`, turns it into a quaternion and multiplies with `a`. Same as Rust `slerp`.
+
+### IntervalMul
+
+**In plain words:** Multiplies two elements with interval coefficients. The result holds the product of every pair of elements.
+
+**Call:** `func IntervalMul(sig *Signature, a, b []Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `a` | `[]Interval` | unit of a | First factor | Length is the dimension of `sig` |
+| `b` | `[]Interval` | unit of b | Second factor | Length is the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the product, unit of `a` times unit of `b`. Each end is moved out by one step unless the float operation is exact.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`, name `a`, `b` or `lo`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Multiplies the four end pairs of each coefficient pair, keeps the lowest and highest end, and adds the signed terms. Same as Rust `mul_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+a := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 0, Hi: 0}}
+b := []algebras.Interval{{Lo: 2, Hi: 2}, {Lo: 0, Hi: 0}}
+v, _ := algebras.IntervalMul(sig, a, b)
+fmt.Println(v)
+```
+```text
+[{2 2} {0 0}]
+```
+
+### IntervalNorm
+
+**In plain words:** Gives an interval that holds the norm of every element with these interval coefficients.
+
+**Call:** `func IntervalNorm(sig *Signature, a []Interval) (Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `a` | `[]Interval` | unit of a | The element | Length is the dimension of `sig` |
+
+**Result:** `(Interval, error)`; the norm, unit of `a` squared.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`, name `a` or `lo`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Adds the signed squares of the coefficient intervals; a square of an interval that holds 0 starts at 0. Same as Rust `norm_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+a := []algebras.Interval{{Lo: 3, Hi: 3}, {Lo: 4, Hi: 4}}
+v, _ := algebras.IntervalNorm(sig, a)
+fmt.Println(v)
+```
+```text
+{25 25}
+```
+
+### OctonionTableProduct
+
+**In plain words:** Gives the product of two octonion basis units in one of two named tables.
+
+**Call:** `func OctonionTableProduct(table int32, i, j int) (sign int8, index int, err error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | `int32` | 1 | Table number | 0 (index doubling) or 1 (cycling) |
+| `i` | `int` | 1 | First unit | 0 to 7 |
+| `j` | `int` | 1 | Second unit | 0 to 7 |
+
+**Result:** `(int8, int, error)`; the product is `sign * e_index`.
+
+**Errors:** `table` is not 0 or 1, or `i` or `j` is above 7 (`ErrInvalidInput`, name `table`, `i` or `j`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Finds the pair in the seven oriented triples of the table. Same as Rust `OctonionTable::product`.
+
+**Example:**
+```go
+s, k, _ := algebras.OctonionTableProduct(1, 1, 2)
+fmt.Println(s, k)
+```
+```text
+1 4
+```
+
+### ComposeU
+
+**In plain words:** Composes two rotations and adds the covariance of both.
+
+**Call:** `func ComposeU[T float32 | float64](a [4]T, ca [9]T, b [4]T, cb [9]T) ([4]T, [9]T, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]T` | 1 | Left quaternion | Finite, not all zero |
+| `ca` | `[9]T` | rad^2 | Left covariance, row by row | Symmetric, positive semidefinite |
+| `b` | `[4]T` | 1 | Right quaternion (acts first) | Finite, not all zero |
+| `cb` | `[9]T` | rad^2 | Right covariance, row by row | Symmetric, positive semidefinite |
+
+**Result:** `([4]T, [9]T, error)`; the quaternion of length 1 and the covariance `Ca + Ra Cb Ra^T`.
+
+**Errors:** A zero or not finite quaternion, or a covariance that is not symmetric positive semidefinite (`ErrInvalidInput`, name `a`, `b`, `ca` or `cb`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Normalizes both quaternions, multiplies them and moves the covariance of `b` with the matrix of `a`. Same as Rust `compose_u`.
+
+**Example:**
+```go
+id := [4]float64{1, 0, 0, 0}
+q, _, _ := algebras.ComposeU(id, [9]float64{}, id, [9]float64{})
+fmt.Println(q)
+```
+```text
+[1 0 0 0]
+```
+
+### DivRightU
+
+**In plain words:** Divides `a` by `b` on the right and gives the covariance of the quotient.
+
+**Call:** `func DivRightU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b []T, ub Uncertainty[T], out, cov []T) error`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | none | The algebra | Not nil |
+| `a` | `[]T` | unit of a | Dividend | Finite, `sig.Dim()` values |
+| `ua` | `Uncertainty[T]` | unit of a | Standard deviation of each component, or a covariance matrix | Standard deviation finite and not negative; covariance symmetric and positive |
+| `b` | `[]T` | unit of b | Divisor | Finite, `sig.Dim()` values, norm not 0 |
+| `ub` | `Uncertainty[T]` | unit of b | Standard deviation of each component, or a covariance matrix | As `ua` |
+| `out` | `[]T` | unit of a / unit of b | Quotient | `sig.Dim()` values |
+| `cov` | `[]T` | (unit of a / unit of b)^2 | Covariance of the quotient, row by row | At least `sig.Dim()^2` values |
+
+**Result:** `error`; `out` has the quotient and `cov` has its covariance. The value part is the same as `DivRight`.
+
+**Errors:** A wrong length, a standard deviation that is not finite or is negative, a covariance that is not symmetric and positive, or a `cov` that is too short (`ErrInvalidInput`); a divisor with norm 0 or an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain.
+
+**Method:** Linear propagation of the covariance with the Jacobian of the quotient, computed in float64. Inputs are independent of each other. Same as Rust `div_right_u`.
+
+**Example:**
+```go
+sig, _ := algebras.SignatureStandard(0)
+z := algebras.Uncertainty[float64]{StdDev: []float64{0}}
+out, cov := make([]float64, 1), make([]float64, 1)
+_ = algebras.DivRightU(sig, []float64{6}, z, []float64{2}, z, out, cov)
+fmt.Println(out, cov)
+```
+```text
+[3] [0]
+```
+
+### DivLeftU
+
+**In plain words:** Divides `a` by `b` on the left and gives the covariance of the quotient.
+
+**Call:** `func DivLeftU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b []T, ub Uncertainty[T], out, cov []T) error`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | none | The algebra | Not nil |
+| `a` | `[]T` | unit of a | Dividend | Finite, `sig.Dim()` values |
+| `ua` | `Uncertainty[T]` | unit of a | Standard deviation of each component, or a covariance matrix | Standard deviation finite and not negative; covariance symmetric and positive |
+| `b` | `[]T` | unit of b | Divisor | Finite, `sig.Dim()` values, norm not 0 |
+| `ub` | `Uncertainty[T]` | unit of b | Standard deviation of each component, or a covariance matrix | As `ua` |
+| `out` | `[]T` | unit of a / unit of b | Quotient | `sig.Dim()` values |
+| `cov` | `[]T` | (unit of a / unit of b)^2 | Covariance of the quotient, row by row | At least `sig.Dim()^2` values |
+
+**Result:** `error`; `out` has the quotient and `cov` has its covariance. The value part is the same as `DivLeft`.
+
+**Errors:** A wrong length, a standard deviation that is not finite or is negative, a covariance that is not symmetric and positive, or a `cov` that is too short (`ErrInvalidInput`); a divisor with norm 0 or an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain.
+
+**Method:** Linear propagation of the covariance with the Jacobian of the quotient, computed in float64. Inputs are independent of each other. Same as Rust `div_left_u`.
+
+**Example:**
+```go
+sig, _ := algebras.SignatureStandard(0)
+z := algebras.Uncertainty[float64]{StdDev: []float64{0}}
+out, cov := make([]float64, 1), make([]float64, 1)
+_ = algebras.DivLeftU(sig, []float64{6}, z, []float64{2}, z, out, cov)
+fmt.Println(out, cov)
+```
+```text
+[3] [0]
+```
+
+### InverseRotationU
+
+**In plain words:** Inverts a rotation and moves its covariance.
+
+**Call:** `func InverseRotationU[T float32 | float64](q [4]T, cq [9]T) ([4]T, [9]T, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `[4]T` | 1 | Quaternion | Finite, not all zero |
+| `cq` | `[9]T` | rad^2 | Covariance, row by row | Symmetric, positive semidefinite |
+
+**Result:** `([4]T, [9]T, error)`; the conjugate quaternion and `R^T C R`.
+
+**Errors:** A zero or not finite quaternion, or a covariance that is not symmetric positive semidefinite (`ErrInvalidInput`, name `q` or `covariance_q`); a product gets too big (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Normalizes `q`, takes the conjugate and moves the covariance with its matrix. Same as Rust `inverse_rotation_u`.
+
+**Example:**
+```go
+q, _, _ := algebras.InverseRotationU([4]float64{1, 0, 0, 0}, [9]float64{})
+fmt.Println(q[0])
+```
+```text
+1
+```
+
+### HurwitzNearestExact
+
+**In plain words:** Finds the Hurwitz quaternion nearest to an exact point.
+
+**Call:** `func HurwitzNearestExact(p [4]Ratio) ([4]int64, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `[4]Ratio` | 1 | Point | Exact fractions |
+
+**Result:** `([4]int64, error)`; the doubled coordinates of the nearest element.
+
+**Errors:** A coordinate that does not fit `int64` (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Tests the two cosets (all even, all odd), rounds each coordinate and keeps the smaller squared distance. Same as Rust `hurwitz_nearest_exact`.
+
+**Example:**
+```go
+one, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(1))
+v, _ := algebras.HurwitzNearestExact([4]algebras.Ratio{one})
+fmt.Println(v)
+```
+```text
+[2 0 0 0]
+```
+
+### OctonionNearestExact
+
+**In plain words:** Finds the integral octonion of an order nearest to an exact point.
+
+**Call:** `func OctonionNearestExact(order int, p [8]Ratio) ([8]int64, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order | 1 to 7 |
+| `p` | `[8]Ratio` | 1 | Point | Exact fractions |
+
+**Result:** `([8]int64, error)`; the doubled coordinates of the nearest element.
+
+**Errors:** `order` is not 1 to 7 (`ErrInvalidInput`, name `order`); a coordinate that does not fit `int64` (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Tests the 16 parity patterns and keeps the smallest squared distance. Same as Rust `octonion_nearest_exact`.
+
+**Example:**
+```go
+v, _ := algebras.OctonionNearestExact(1, [8]algebras.Ratio{})
+fmt.Println(v)
+```
+```text
+[0 0 0 0 0 0 0 0]
+```
+
+### HurwitzDivRemRight
+
+**In plain words:** Divides Hurwitz quaternions on the right with a remainder of smaller norm.
+
+**Call:** `func HurwitzDivRemRight(a, b [4]int64) (q, r [4]int64, err error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]int64` | 1 | Dividend, doubled coordinates | Hurwitz quaternion |
+| `b` | `[4]int64` | 1 | Divisor, doubled coordinates | Hurwitz quaternion, not zero |
+
+**Result:** `(q, r, error)`; `a = q b + r` and the norm of `r` is below the norm of `b`.
+
+**Errors:** `a` or `b` is not Hurwitz, or `b` is zero (`ErrInvalidInput`, name `a` or `b`); an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Finds the element nearest to the exact quotient. Same as Rust `hurwitz_div_rem_right`.
+
+**Example:**
+```go
+q, r, _ := algebras.HurwitzDivRemRight([4]int64{2, 0, 0, 0}, [4]int64{2, 0, 0, 0})
+fmt.Println(q, r)
+```
+```text
+[2 0 0 0] [0 0 0 0]
+```
+
+### HurwitzDivRemLeft
+
+**In plain words:** Divides Hurwitz quaternions on the left with a remainder of smaller norm.
+
+**Call:** `func HurwitzDivRemLeft(a, b [4]int64) (q, r [4]int64, err error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]int64` | 1 | Dividend, doubled coordinates | Hurwitz quaternion |
+| `b` | `[4]int64` | 1 | Divisor, doubled coordinates | Hurwitz quaternion, not zero |
+
+**Result:** `(q, r, error)`; `a = b q + r` and the norm of `r` is below the norm of `b`.
+
+**Errors:** `a` or `b` is not Hurwitz, or `b` is zero (`ErrInvalidInput`, name `a` or `b`); an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Finds the element nearest to the exact quotient. Same as Rust `hurwitz_div_rem_left`.
+
+**Example:**
+```go
+q, r, _ := algebras.HurwitzDivRemLeft([4]int64{2, 0, 0, 0}, [4]int64{2, 0, 0, 0})
+fmt.Println(q, r)
+```
+```text
+[2 0 0 0] [0 0 0 0]
+```
+
+### OctonionDivRemRight
+
+**In plain words:** Divides integral octonions on the right with a remainder of smaller norm.
+
+**Call:** `func OctonionDivRemRight(order int, a, b [8]int64) (q, r [8]int64, err error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order | 1 to 7 |
+| `a` | `[8]int64` | 1 | Dividend, doubled coordinates | Integral octonion of the order |
+| `b` | `[8]int64` | 1 | Divisor, doubled coordinates | Integral octonion of the order, not zero |
+
+**Result:** `(q, r, error)`; `a = q b + r` and the norm of `r` is below the norm of `b`.
+
+**Errors:** `order` is not 1 to 7, an input is not integral, or `b` is zero (`ErrInvalidInput`, name `order`, `a` or `b`); an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Finds the element nearest to the exact quotient. Same as Rust `octonion_div_rem_right`.
+
+**Example:**
+```go
+q, r, _ := algebras.OctonionDivRemRight(1, [8]int64{2}, [8]int64{2})
+fmt.Println(q, r)
+```
+```text
+[2 0 0 0 0 0 0 0] [0 0 0 0 0 0 0 0]
+```
+
+### OctonionDivRemLeft
+
+**In plain words:** Divides integral octonions on the left with a remainder of smaller norm.
+
+**Call:** `func OctonionDivRemLeft(order int, a, b [8]int64) (q, r [8]int64, err error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order | 1 to 7 |
+| `a` | `[8]int64` | 1 | Dividend, doubled coordinates | Integral octonion of the order |
+| `b` | `[8]int64` | 1 | Divisor, doubled coordinates | Integral octonion of the order, not zero |
+
+**Result:** `(q, r, error)`; `a = b q + r` and the norm of `r` is below the norm of `b`.
+
+**Errors:** `order` is not 1 to 7, an input is not integral, or `b` is zero (`ErrInvalidInput`, name `order`, `a` or `b`); an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain. Reduce values that overflow.
+
+**Method:** Finds the element nearest to the exact quotient. Same as Rust `octonion_div_rem_left`.
+
+**Example:**
+```go
+q, r, _ := algebras.OctonionDivRemLeft(1, [8]int64{2}, [8]int64{2})
+fmt.Println(q, r)
+```
+```text
+[2 0 0 0 0 0 0 0] [0 0 0 0 0 0 0 0]
+```
+
 ### SplitQuaternionToMatrix
 
 **In plain words:** Writes a split quaternion as a 2 by 2 matrix. You need it to use matrix tools on split quaternions.
@@ -2808,6 +3327,1256 @@ fmt.Println(len(algebras.ZeroDivisorPlanes()))
 ```
 
 **Method:** D2=N^2-4*(aa*bb-ab^2); determinant N^4*D2^2. Kernels use exact elimination or two-pass Gram-Schmidt. Derived from the defining equations; read: none.
+
+### IsHurwitz
+
+**In plain words:** Tests whether four doubled coordinates are a Hurwitz quaternion.
+
+**Call:** `func IsHurwitz(x [4]int64) bool`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[4]int64` | 1 | doubled coordinates (1/2 is stored as 1) | all even or all odd |
+
+**Result:** Result is true when the four numbers have the same parity. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** IsHurwitz cannot fail.
+
+**Example:**
+
+```go
+fmt.Println(algebras.IsHurwitz([4]int64{1, 1, 1, 1}), algebras.IsHurwitz([4]int64{1, 0, 0, 0}))
+```
+
+```text
+true false
+```
+
+**Method:** A Hurwitz quaternion has whole or all half-whole coordinates; the parity of the doubled coordinates tells which.
+
+### IsIntegralOctonion
+
+**In plain words:** Tests whether eight doubled coordinates are an integral octonion of one of the seven orders.
+
+**Call:** `func IsIntegralOctonion(order int, x [8]int64) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `x` | `[8]int64` | 1 | doubled coordinates | any |
+
+**Result:** Result is true when x is in the order. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for an order outside 1 to 7.
+
+**Example:**
+
+```go
+ok, err := algebras.IsIntegralOctonion(1, [8]int64{2, 0, 0, 0, 0, 0, 0, 0})
+fmt.Println(ok, err)
+_, err = algebras.IsIntegralOctonion(0, [8]int64{})
+fmt.Println(errors.Is(err, algebras.ErrInvalidInput))
+```
+
+```text
+true <nil>
+true
+```
+
+**Method:** The set S of odd places is the whole numbers, all halves, `{0}` with a line of the table, or the four places left; order k exchanges places 0 and k. Derived from the definition; read: none.
+
+### HurwitzMul
+
+**In plain words:** Multiplies two Hurwitz quaternions.
+
+**Call:** `func HurwitzMul(a, b [4]int64) ([4]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]int64` | 1 | doubled coordinates | Hurwitz |
+| `b` | `[4]int64` | 1 | doubled coordinates | Hurwitz |
+
+**Result:** The product in doubled coordinates; units multiply. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` when an input is not Hurwitz; `ErrNoValue` on int64 overflow.
+
+**Example:**
+
+```go
+w := [4]int64{1, 1, 1, 1}
+p, err := algebras.HurwitzMul(w, w)
+fmt.Println(p, err)
+```
+
+```text
+[-1 1 1 1] <nil>
+```
+
+**Method:** Quaternion product of the doubled coordinates, then halved. Derived from the definition; read: none.
+
+### HurwitzNorm
+
+**In plain words:** Gives the norm, a whole number, of a Hurwitz quaternion.
+
+**Call:** `func HurwitzNorm(a [4]int64) (int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]int64` | 1 | doubled coordinates | Hurwitz |
+
+**Result:** The norm; a unit gives 1. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` when a is not Hurwitz; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+n, err := algebras.HurwitzNorm([4]int64{3, 1, 1, 1})
+fmt.Println(n, err)
+```
+
+```text
+3 <nil>
+```
+
+**Method:** Sum of squares of the doubled coordinates, divided by 4. Derived from the definition; read: none.
+
+### IntegralOctonionMul
+
+**In plain words:** Multiplies two integral octonions of one order.
+
+**Call:** `func IntegralOctonionMul(order int, a, b [8]int64) ([8]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `a` | `[8]int64` | 1 | doubled coordinates | in the order |
+| `b` | `[8]int64` | 1 | doubled coordinates | in the order |
+
+**Result:** The product in doubled coordinates; each order is closed under the product. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order or an element outside the order; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+a := [8]int64{2, 0, 0, 0, 0, 0, 0, 0}
+b := [8]int64{0, 2, 0, 0, 0, 0, 0, 0}
+p, err := algebras.IntegralOctonionMul(1, a, b)
+fmt.Println(p, err)
+```
+
+```text
+[0 2 0 0 0 0 0 0] <nil>
+```
+
+**Method:** Octonion product of the doubled coordinates, then halved. Derived from the definition; read: none.
+
+### OctonionNorm
+
+**In plain words:** Gives the norm of an integral octonion.
+
+**Call:** `func OctonionNorm(order int, a [8]int64) (int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `a` | `[8]int64` | 1 | doubled coordinates | in the order |
+
+**Result:** The norm, a whole number. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order or an element outside the order; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+n, err := algebras.OctonionNorm(1, [8]int64{2, 2, 0, 0, 0, 0, 0, 0})
+fmt.Println(n, err)
+```
+
+```text
+2 <nil>
+```
+
+**Method:** Sum of squares of the doubled coordinates, divided by 4. Derived from the definition; read: none.
+
+### HurwitzCount
+
+**In plain words:** Counts the Hurwitz quaternions of norm n.
+
+**Call:** `func HurwitzCount(n uint64) (uint64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64` | 1 | norm | at least 1 |
+
+**Result:** 24 times the sum of the odd divisors of n. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for n = 0; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+c, err := algebras.HurwitzCount(2)
+fmt.Println(c, err)
+```
+
+```text
+24 <nil>
+```
+
+**Method:** Closed form of the number of representations. Derived and tested against the walk; read: none.
+
+### OctonionCount
+
+**In plain words:** Counts the integral octonions of norm n in one order.
+
+**Call:** `func OctonionCount(n uint64) (uint64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64` | 1 | norm | at least 1 |
+
+**Result:** 240 times the sum of the cubes of the divisors of n. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for n = 0; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+c, err := algebras.OctonionCount(2)
+fmt.Println(c, err)
+```
+
+```text
+2160 <nil>
+```
+
+**Method:** Closed form of the theta series of the E8 lattice. Derived and tested against the walk; read: none.
+
+### HurwitzForEach
+
+**In plain words:** Calls f for every Hurwitz quaternion of norm n.
+
+**Call:** `func HurwitzForEach(n uint64, f func([4]int64)) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64` | 1 | norm | at least 1 |
+| `f` | `func([4]int64)` | 1 | visitor | not nil |
+
+**Result:** f receives each element in a fixed order. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for n = 0; `ErrNoValue` when 4n does not fit.
+
+**Example:**
+
+```go
+count := 0
+err := algebras.HurwitzForEach(1, func([4]int64) { count++ })
+fmt.Println(count, err)
+```
+
+```text
+24 <nil>
+```
+
+**Method:** Recursive walk over doubled coordinates with sum of squares 4n, keeping the members. Derived; read: none.
+
+### OctonionForEach
+
+**In plain words:** Calls f for every integral octonion of norm n in one order.
+
+**Call:** `func OctonionForEach(order int, n uint64, f func([8]int64)) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `n` | `uint64` | 1 | norm | at least 1 |
+| `f` | `func([8]int64)` | 1 | visitor | not nil |
+
+**Result:** f receives each element in a fixed order. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order or n = 0; `ErrNoValue` when 4n does not fit.
+
+**Example:**
+
+```go
+count := 0
+err := algebras.OctonionForEach(1, 1, func([8]int64) { count++ })
+fmt.Println(count, err)
+```
+
+```text
+240 <nil>
+```
+
+**Method:** Recursive walk as for the quaternions, keeping the members of the order. Derived; read: none.
+
+### HurwitzUnit
+
+**In plain words:** Gives unit number index of the Hurwitz order.
+
+**Call:** `func HurwitzUnit(index int) ([4]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `index` | `int` | 1 | position in the walk of norm 1 | 0 to 23 |
+
+**Result:** The unit in doubled coordinates. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for an index of 24 or more.
+
+**Example:**
+
+```go
+u, err := algebras.HurwitzUnit(0)
+fmt.Println(u, err)
+```
+
+```text
+[0 0 0 2] <nil>
+```
+
+**Method:** The index-th element of the walk of norm 1. Derived; read: none.
+
+### OctonionUnit
+
+**In plain words:** Gives unit number index of one integral order.
+
+**Call:** `func OctonionUnit(order, index int) ([8]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `index` | `int` | 1 | position in the walk of norm 1 | 0 to 239 |
+
+**Result:** The unit in doubled coordinates. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order or an index of 240 or more.
+
+**Example:**
+
+```go
+u, err := algebras.OctonionUnit(1, 0)
+fmt.Println(u, err)
+```
+
+```text
+[0 0 0 0 0 0 0 2] <nil>
+```
+
+**Method:** The index-th element of the walk of norm 1. Derived; read: none.
+
+### HurwitzNearest
+
+**In plain words:** Finds the Hurwitz quaternion nearest to a real point.
+
+**Call:** `func HurwitzNearest(p [4]float64) ([4]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `[4]float64` | 1 | point, true coordinates | finite |
+
+**Result:** The nearest element in doubled coordinates. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coordinate; `ErrNoValue` for a coordinate beyond 4e18.
+
+**Example:**
+
+```go
+q, err := algebras.HurwitzNearest([4]float64{0.4, 0.6, 0.4, 0.6})
+fmt.Println(q, err)
+```
+
+```text
+[1 1 1 1] <nil>
+```
+
+**Method:** Round each coordinate in the whole and the half coset; the least squared distance wins, ties go to the larger value, then to the first coset. Derived; read: none.
+
+### HurwitzNearestExact
+
+**In plain words:** Finds the Hurwitz quaternion nearest to an exact point.
+
+**Call:** `func HurwitzNearestExact(p [4]Ratio) ([4]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `[4]Ratio` | 1 | point, true coordinates | any |
+
+**Result:** The nearest element in doubled coordinates. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrNoValue` for a coordinate beyond the int64 range.
+
+**Example:**
+
+```go
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+q, err := algebras.HurwitzNearestExact([4]algebras.Ratio{h, h, h, h})
+fmt.Println(q, err)
+```
+
+```text
+[1 1 1 1] <nil>
+```
+
+**Method:** As HurwitzNearest, with exact fractions. Derived; read: none.
+
+### OctonionNearest
+
+**In plain words:** Finds the integral octonion of one order nearest to a real point.
+
+**Call:** `func OctonionNearest(order int, p [8]float64) ([8]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `p` | `[8]float64` | 1 | point, true coordinates | finite |
+
+**Result:** The nearest element in doubled coordinates. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order or nonfinite coordinate; `ErrNoValue` for a coordinate beyond 4e18.
+
+**Example:**
+
+```go
+q, err := algebras.OctonionNearest(1, [8]float64{0.4, 0.6, 0.1, 0, 0, 0, 0, 0})
+fmt.Println(q, err)
+```
+
+```text
+[0 2 0 0 0 0 0 0] <nil>
+```
+
+**Method:** Rounding in each of the 16 cosets of the whole lattice; the least squared distance wins. Derived; read: none.
+
+### OctonionNearestExact
+
+**In plain words:** Finds the integral octonion of one order nearest to an exact point.
+
+**Call:** `func OctonionNearestExact(order int, p [8]Ratio) ([8]int64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `p` | `[8]Ratio` | 1 | point, true coordinates | any |
+
+**Result:** The nearest element in doubled coordinates. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order; `ErrNoValue` for a coordinate beyond the int64 range.
+
+**Example:**
+
+```go
+var p [8]algebras.Ratio
+h, _ := algebras.NewRatio(big.NewInt(1), big.NewInt(2))
+p[0], p[1] = h, h
+q, err := algebras.OctonionNearestExact(1, p)
+fmt.Println(q, err)
+```
+
+```text
+[2 2 0 0 0 0 0 0] <nil>
+```
+
+**Method:** As OctonionNearest, with exact fractions. Derived; read: none.
+
+### HurwitzDivRemRight
+
+**In plain words:** Divides with remainder: a = q b + r.
+
+**Call:** `func HurwitzDivRemRight(a, b [4]int64) (q, r [4]int64, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]int64` | 1 | dividend, doubled | Hurwitz |
+| `b` | `[4]int64` | 1 | divisor, doubled | Hurwitz, not zero |
+
+**Result:** The quotient q and the remainder r, doubled; norm(r) is at most norm(b)/2. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a non-Hurwitz input or b = 0; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+q, r, err := algebras.HurwitzDivRemRight([4]int64{6, 2, 0, 0}, [4]int64{2, 2, 0, 0})
+fmt.Println(q, r, err)
+```
+
+```text
+[4 -2 0 0] [0 0 0 0] <nil>
+```
+
+**Method:** q is the nearest element to a b^-1, r = a - q b. Derived; read: none.
+
+### HurwitzDivRemLeft
+
+**In plain words:** Divides with remainder: a = b q + r.
+
+**Call:** `func HurwitzDivRemLeft(a, b [4]int64) (q, r [4]int64, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[4]int64` | 1 | dividend, doubled | Hurwitz |
+| `b` | `[4]int64` | 1 | divisor, doubled | Hurwitz, not zero |
+
+**Result:** The quotient q and the remainder r, doubled; norm(r) is at most norm(b)/2. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a non-Hurwitz input or b = 0; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+q, r, err := algebras.HurwitzDivRemLeft([4]int64{6, 2, 0, 0}, [4]int64{2, 2, 0, 0})
+fmt.Println(q, r, err)
+```
+
+```text
+[4 -2 0 0] [0 0 0 0] <nil>
+```
+
+**Method:** q is the nearest element to b^-1 a, r = a - b q. Derived; read: none.
+
+### OctonionDivRemRight
+
+**In plain words:** Divides integral octonions with remainder: r = a - q b.
+
+**Call:** `func OctonionDivRemRight(order int, a, b [8]int64) (q, r [8]int64, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `a` | `[8]int64` | 1 | dividend, doubled | in the order |
+| `b` | `[8]int64` | 1 | divisor, doubled | in the order, not zero |
+
+**Result:** The quotient q and the remainder r, doubled; norm(r) is at most norm(b)/2. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order, an element outside the order or b = 0; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+a := [8]int64{7, 3, 1, 1, 1, 1, 1, 1}
+b := [8]int64{2, 2, 0, 0, 0, 0, 0, 0}
+q, r, err := algebras.OctonionDivRemRight(1, a, b)
+fmt.Println(q, r, err)
+```
+
+```text
+[6 -1 0 1 0 1 1 0] [0 -2 0 0 0 0 0 0] <nil>
+```
+
+**Method:** q is the nearest element to a b^-1, r = a - q b. Derived; read: none.
+
+### OctonionDivRemLeft
+
+**In plain words:** Divides integral octonions with remainder: r = a - b q.
+
+**Call:** `func OctonionDivRemLeft(order int, a, b [8]int64) (q, r [8]int64, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | number of the order | 1 to 7 |
+| `a` | `[8]int64` | 1 | dividend, doubled | in the order |
+| `b` | `[8]int64` | 1 | divisor, doubled | in the order, not zero |
+
+**Result:** The quotient q and the remainder r, doubled; norm(r) is at most norm(b)/2. Doubled coordinates are twice the true value; all values are dimensionless.
+
+**Errors:** `ErrInvalidInput` for a bad order, an element outside the order or b = 0; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+a := [8]int64{7, 3, 1, 1, 1, 1, 1, 1}
+b := [8]int64{2, 2, 0, 0, 0, 0, 0, 0}
+q, r, err := algebras.OctonionDivRemLeft(1, a, b)
+fmt.Println(q, r, err)
+```
+
+```text
+[5 -2 1 0 1 0 0 1] [0 0 0 0 0 0 0 0] <nil>
+```
+
+**Method:** q is the nearest element to b^-1 a, r = a - b q. Derived; read: none.
+
+### DerivationMatrix
+
+**In plain words:** Builds the derivation D(x) = [[a, b], x] - 3 [a, b, x] of the octonions.
+
+**Call:** `func DerivationMatrix[T int64 | float32 | float64](a, b [8]T) (Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[8]T` | 1 | first octonion | finite |
+| `b` | `[8]T` | 1 | second octonion | finite |
+
+**Result:** The 8 by 8 matrix of D; column j holds D(e_j). All values are dimensionless.
+
+**Errors:** `ErrNoValue` on integer overflow or a nonfinite result.
+
+**Example:**
+
+```go
+d, err := algebras.DerivationMatrix([8]int64{0, 1}, [8]int64{0, 0, 1})
+ok, _ := algebras.IsDerivation(&d)
+fmt.Println(ok, d[3][1], err)
+```
+
+```text
+true 0 <nil>
+```
+
+**Method:** D(x) is the commutator of [a, b] with x minus 3 times the associator. Derived; read: none.
+
+### IsDerivation
+
+**In plain words:** Tests exactly whether a map obeys M(xy) = M(x)y + xM(y).
+
+**Call:** `func IsDerivation[T int64 | float32 | float64](m *Matrix8[T]) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** `true` when the rule holds on all 64 basis pairs; the test is exact.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[int64]
+ok, err := algebras.IsDerivation(&m)
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** The rule is bilinear, so the basis pairs are enough. Derived; read: none.
+
+### DerivationDefect
+
+**In plain words:** Measures how far a map is from a derivation.
+
+**Call:** `func DerivationDefect[T float32 | float64](m *Matrix8[T]) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** The largest absolute gap of the derivation rule over the basis pairs; dimensionless; 0 for a derivation.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[float64]
+m[0][0] = 1
+d, err := algebras.DerivationDefect(&m)
+fmt.Println(d, err)
+```
+
+```text
+1 <nil>
+```
+
+**Method:** The largest absolute coefficient of M(xy) - M(x)y - xM(y). Derived; read: none.
+
+### IsAutomorphism
+
+**In plain words:** Tests exactly whether a map obeys M(xy) = M(x)M(y).
+
+**Call:** `func IsAutomorphism[T int64 | float32 | float64](m *Matrix8[T]) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** `true` when the rule holds on all 64 basis pairs.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[int64]
+for i := range m {
+	m[i][i] = 1
+}
+ok, err := algebras.IsAutomorphism(&m)
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** The rule is bilinear, so the basis pairs are enough. Derived; read: none.
+
+### AutomorphismDefect
+
+**In plain words:** Measures how far a map is from an automorphism.
+
+**Call:** `func AutomorphismDefect[T float32 | float64](m *Matrix8[T]) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `*Matrix8[T]` | 1 | 8 by 8 map; `m[i][j]` is coefficient i of the image of e_j | finite |
+
+**Result:** The largest absolute gap of the automorphism rule; dimensionless; 0 for an automorphism.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient.
+
+**Example:**
+
+```go
+var m algebras.Matrix8[float64]
+for i := range m {
+	m[i][i] = 1
+}
+d, err := algebras.AutomorphismDefect(&m)
+fmt.Println(d, err)
+```
+
+```text
+0 <nil>
+```
+
+**Method:** The largest absolute coefficient of M(xy) - M(x)M(y). Derived; read: none.
+
+### DerivationBasis
+
+**In plain words:** Gives 14 matrices that span the derivations of the octonions (the Lie algebra of G2).
+
+**Call:** `func DerivationBasis[T int64 | float32 | float64]() ([14]Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| none | | | | |
+
+**Result:** Fourteen matrices D(e_i, e_j) for the pairs (1,2) to (1,7), (2,3) to (2,7) and (4,5) to (4,7); dimensionless.
+
+**Errors:** `ErrNoValue` only on an arithmetic failure; none for the standard types.
+
+**Example:**
+
+```go
+b, err := algebras.DerivationBasis[int64]()
+ok, _ := algebras.IsDerivation(&b[0])
+fmt.Println(len(b), ok, err)
+```
+
+```text
+14 true <nil>
+```
+
+**Method:** The rank 14 is proved by exact elimination in the Rust tests. Derived; read: none.
+
+### AutomorphismFromTriple
+
+**In plain words:** Builds the automorphism of the octonions that sends e1, e2, e4 to a given basic triple.
+
+**Call:** `func AutomorphismFromTriple[T int64 | float32 | float64](u [3][8]T) (Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[3][8]T` | 1 | images of e1, e2, e4 | unit imaginary, at right angles, u3 also normal to u1 u2 |
+
+**Result:** The 8 by 8 matrix of the automorphism; dimensionless.
+
+**Errors:** `ErrInvalidInput` when the triple is not basic or a coefficient is not finite; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+u := [3][8]int64{{0, 0, 1}, {0, 1}, {0, 0, 0, 0, 1}}
+m, err := algebras.AutomorphismFromTriple(u)
+ok, _ := algebras.IsAutomorphism(&m)
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** The other units are words in e1, e2, e4; they go to the same words in u. Derived; read: none.
+
+### AutomorphismFromTripleFloat
+
+**In plain words:** Builds the automorphism for a floating triple with a tolerance.
+
+**Call:** `func AutomorphismFromTripleFloat[T float32 | float64](u [3][8]T, tol T) (Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[3][8]T` | 1 | images of e1, e2, e4 | basic within `tol` |
+| `tol` | `T` | 1 | bound on each gap | finite, not negative |
+
+**Result:** The 8 by 8 matrix; dimensionless. It is an automorphism up to the tolerance.
+
+**Errors:** `ErrInvalidInput` for a bad `tol`, a nonfinite coefficient or a triple that is not basic within `tol`.
+
+**Example:**
+
+```go
+u := [3][8]float64{{0, 0, 1}, {0, 1}, {0, 0, 0, 0, 1}}
+m, err := algebras.AutomorphismFromTripleFloat(u, 1e-12)
+fmt.Println(m[3][1], err)
+```
+
+```text
+0 <nil>
+```
+
+**Method:** The same words as the exact function, with each gap compared with `tol`. Derived; read: none.
+
+### ExpDerivation
+
+**In plain words:** Computes the exponential of a derivation: an automorphism of the octonions (a point of G2).
+
+**Call:** `func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `*Matrix8[T]` | 1 | derivation matrix | finite |
+
+**Result:** The matrix exp(d) and the measured automorphism defect; dimensionless.
+
+**Errors:** `ErrInvalidInput` for a nonfinite coefficient; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+var d algebras.Matrix8[float64]
+m, defect, err := algebras.ExpDerivation(&d)
+fmt.Println(m[0][0], defect, err)
+```
+
+```text
+1 0 <nil>
+```
+
+**Method:** Scale by a power of 2 to norm at most 1/2, 24 Taylor terms, then repeated squaring. Derived; read: none.
+
+### TrialityMatrices
+
+**In plain words:** Gives the three maps of triality for an octonion u: L(x) = u x, R(x) = x u and B(x) = u x u.
+
+**Call:** `func TrialityMatrices[T int64 | float32 | float64](u [8]T) ([3]Matrix8[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[8]T` | 1 | octonion | finite |
+
+**Result:** The matrices L, R and B = L R; dimensionless.
+
+**Errors:** `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+r, err := algebras.TrialityMatrices([8]int64{0, 1})
+fmt.Println(r[0][1][0], r[2][0][0], err)
+```
+
+```text
+1 -1 <nil>
+```
+
+**Method:** For a unit u the Moufang rule u(xy)u = (ux)(yu) ties the three maps together. Derived; read: none.
+
+### TrialityIdentityHolds
+
+**In plain words:** Tests exactly the Moufang rule u(xy)u = (ux)(yu) for three octonions.
+
+**Call:** `func TrialityIdentityHolds[T int64 | float32 | float64](u, x, y [8]T) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `[8]T` | 1 | octonion | finite |
+| `x` | `[8]T` | 1 | octonion | finite |
+| `y` | `[8]T` | 1 | octonion | finite |
+
+**Result:** `true` when both sides are equal.
+
+**Errors:** `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+ok, err := algebras.TrialityIdentityHolds([8]int64{1, 2}, [8]int64{0, 1, 3}, [8]int64{2, 0, 0, 1})
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Both sides are computed with the octonion product. Derived; read: none.
+
+### TwoTermZeroDivisorCount
+
+**In plain words:** Counts the two-term zero divisors e_i + e_j and e_i - e_j of the standard algebra, and the planes that hold them.
+
+**Call:** `func TwoTermZeroDivisorCount(levels int) (elements, planes int, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | number of doublings | 1 to 6 |
+
+**Result:** The number of elements and of planes (i, j); dimensionless counts: 16 dimensions give 84 and 42, 32 give 588 and 294, 64 give 3036 and 1518.
+
+**Errors:** `ErrInvalidInput` when `levels` is above 6.
+
+**Example:**
+
+```go
+e, p, err := algebras.TwoTermZeroDivisorCount(5)
+fmt.Println(e, p, err)
+```
+
+```text
+588 294 <nil>
+```
+
+**Method:** Full enumeration of all two-term products. The work in dimension 64 takes about a second. Derived; read: none.
+
+### TwoTermZeroDivisorPlanes
+
+**In plain words:** Lists the planes [i, j] that hold a two-term zero divisor (dimension 32 has 294).
+
+**Call:** `func TwoTermZeroDivisorPlanes(levels int, out [][2]uint8) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | number of doublings | 1 to 6 |
+| `out` | `[][2]uint8` | 1 | output planes | 294 slots for 32 dimensions |
+
+**Result:** The number of planes, also when `out` is too short; the first planes are written in order with i < j.
+
+**Errors:** `ErrInvalidInput` when `levels` is above 6.
+
+**Example:**
+
+```go
+out := make([][2]uint8, 294)
+n, err := algebras.TwoTermZeroDivisorPlanes(5, out)
+fmt.Println(n, out[0], err)
+```
+
+```text
+294 [1 10] <nil>
+```
+
+**Method:** Full enumeration; a plane is listed when e_i + e_j or e_i - e_j is a zero divisor. Derived; read: none.
+
+### ZeroDivisorWorkLen
+
+**In plain words:** Gives the work length of the any-dimension functions: 4 to the power `levels`.
+
+**Call:** `func ZeroDivisorWorkLen(levels int) int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `int` | 1 | number of doublings | 1 to 6 |
+
+**Result:** The number of work entries, dim times dim; dimensionless.
+
+**Errors:** None.
+
+**Example:**
+
+```go
+fmt.Println(algebras.ZeroDivisorWorkLen(5))
+```
+
+```text
+1024
+```
+
+**Method:** The work holds the matrix of one-sided multiplication. Derived; read: none.
+
+### IsZeroDivisorIn
+
+**In plain words:** Tests exactly whether a nonzero element of any standard algebra up to dimension 64 is a zero divisor on one side.
+
+**Call:** `func IsZeroDivisorIn(sig *Signature, side Side, v, work []int64) (bool, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]int64` | 1 | element | length dim |
+| `work` | `[]int64` | 1 | scratch | at least dim * dim |
+
+**Result:** `true` when the matrix of one-sided multiplication by v is singular; zero is not a zero divisor.
+
+**Errors:** `ErrInvalidInput` for a wrong length or a short work; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(5)
+v := make([]int64, 32)
+v[1], v[10] = 1, 1
+ok, err := algebras.IsZeroDivisorIn(sig, algebras.Left, v, make([]int64, 1024))
+fmt.Println(ok, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Fraction-free Gauss-Jordan elimination (Bareiss); each division is exact. Derived; read: none.
+
+### AnnihilatorIn
+
+**In plain words:** Gives an integer basis of the kernel of one-sided multiplication by v, in any dimension up to 64.
+
+**Call:** `func AnnihilatorIn(sig *Signature, side Side, v, work, out []int64) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]int64` | 1 | element | length dim |
+| `work` | `[]int64` | 1 | scratch | at least dim * dim |
+| `out` | `[]int64` | 1 | kernel vectors, dim entries each | dim * count |
+
+**Result:** The dimension of the kernel, also when `out` is too short; the vectors w with v w = 0 are written to `out`.
+
+**Errors:** `ErrInvalidInput` for a wrong length or a short work; `ErrNoValue` on overflow.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(4)
+v := make([]int64, 16)
+v[1], v[10] = 1, 1
+n, err := algebras.AnnihilatorIn(sig, algebras.Left, v, make([]int64, 256), make([]int64, 256))
+fmt.Println(n, err)
+```
+
+```text
+4 <nil>
+```
+
+**Method:** The free columns of the reduced matrix give the kernel, with no fractions. Derived; read: none.
+
+### IsZeroDivisorFloatIn
+
+**In plain words:** Tests with rounding whether an element of any standard algebra up to dimension 64 is a zero divisor.
+
+**Call:** `func IsZeroDivisorFloatIn[T float32 | float64](sig *Signature, side Side, v, work []T) (ZeroDivisorTest, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]T` | 1 | element | length dim |
+| `work` | `[]T` | 1 | scratch | at least dim * dim |
+
+**Result:** `ZeroDivisorYes`, `ZeroDivisorNo` or `ZeroDivisorUnknown`; the answer is never wrong in the first two cases.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value or a short work.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(5)
+v := make([]float64, 32)
+v[1], v[10] = 1, 1
+r, err := algebras.IsZeroDivisorFloatIn(sig, algebras.Left, v, make([]float64, 1024))
+fmt.Println(r == algebras.ZeroDivisorYes, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Pivoted elimination with a rank cutoff; the rank gap must exceed 1024 times the cutoff for a sure answer. Derived; read: none.
+
+### AnnihilatorFloatIn
+
+**In plain words:** Gives an orthonormal basis of the kernel of one-sided multiplication, in any dimension up to 64.
+
+**Call:** `func AnnihilatorFloatIn[T float32 | float64](sig *Signature, side Side, v, work, out []T) (int, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | standard signature | up to dimension 64 |
+| `side` | `Side` | 1 | `Left` or `Right` | two values |
+| `v` | `[]T` | 1 | element | length dim |
+| `work` | `[]T` | 1 | scratch | at least dim * dim |
+| `out` | `[]T` | 1 | kernel vectors, dim entries each | dim * count |
+
+**Result:** The dimension of the kernel, also when `out` is too short; orthonormal vectors are written to `out`.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value or a short work; `ErrNoValue` for a degenerate basis.
+
+**Example:**
+
+```go
+sig, _ := algebras.SignatureStandard(5)
+v := make([]float64, 32)
+v[1], v[10] = 1, 1
+n, err := algebras.AnnihilatorFloatIn(sig, algebras.Left, v, make([]float64, 1024), make([]float64, 1024))
+fmt.Println(n, err)
+```
+
+```text
+8 <nil>
+```
+
+**Method:** The kernel from pivoted elimination, then two-pass Gram-Schmidt. Derived; read: none.
+
+### ZeroDivisorFromOctonions
+
+**In plain words:** Builds a sedenion zero divisor from two orthonormal imaginary octonions.
+
+**Call:** `func ZeroDivisorFromOctonions[T float32 | float64](a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[]T` | 1 | imaginary octonion, 7 numbers | unit length |
+| `b` | `[]T` | 1 | imaginary octonion, 7 numbers | unit length, normal to a |
+| `out` | `[]T` | 1 | sedenion | 16 entries |
+
+**Result:** `out[1:8]` is a and `out[9:16]` is b; the other entries are 0.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value or vectors not orthonormal within 1024 epsilon.
+
+**Example:**
+
+```go
+a, b := make([]float64, 7), make([]float64, 7)
+a[0], b[1] = 1, 1
+out := make([]float64, 16)
+err := algebras.ZeroDivisorFromOctonions(a, b, out)
+fmt.Println(out[1], out[10], err)
+```
+
+```text
+1 1 <nil>
+```
+
+**Method:** N = 2 and |a|^2 |b|^2 - (a.b)^2 = 1 give D2 = 0. Derived; read: none.
+
+### AnnihilatorAngles
+
+**In plain words:** Gives the four principal angles between the annihilators of two sedenion zero divisors.
+
+**Call:** `func AnnihilatorAngles[T float32 | float64](v, u, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[]T` | 1 | sedenion zero divisor | length 16 |
+| `u` | `[]T` | 1 | sedenion zero divisor | length 16 |
+| `out` | `[]T` | rad | angles | 4 entries |
+
+**Result:** The angles in radians, smallest first, in [0, pi/2]; equal inputs give zeros. The error is about 64 epsilon.
+
+**Errors:** `ErrInvalidInput` for a wrong length, a nonfinite value, a short `out` or an input that is not a zero divisor; `ErrNoValue` when the test cannot decide.
+
+**Example:**
+
+```go
+v := make([]float64, 16)
+v[1], v[10] = 1, 1
+out := make([]float64, 4)
+err := algebras.AnnihilatorAngles(v, v, out)
+fmt.Println(out[0] < 1e-12, err)
+```
+
+```text
+true <nil>
+```
+
+**Method:** Singular values of A B^T by one-sided Jacobi, with sines from the residual. Derived; read: none.
 
 ## Errors
 

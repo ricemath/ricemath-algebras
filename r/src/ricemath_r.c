@@ -298,8 +298,10 @@ SEXP rm_r_ratio(SEXP, SEXP);
 SEXP rm_r_exact(SEXP, SEXP, SEXP, SEXP);
 SEXP rm_r_big(SEXP, SEXP, SEXP);
 SEXP rm_r_interval(SEXP, SEXP, SEXP, SEXP);
+SEXP rm_r_brackets(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP rm_r_fast_mul(SEXP, SEXP, SEXP);
 SEXP rm_r_rotation(SEXP, SEXP, SEXP, SEXP);
+SEXP rm_r_rotation_conv(SEXP, SEXP, SEXP);
 SEXP rm_r_rotation_u(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP rm_r_mul_u(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP rm_r_octonion_table(SEXP, SEXP);
@@ -310,8 +312,10 @@ static const R_CallMethodDef CALLS[] = {
     { "rm_r_exact", (DL_FUNC)&rm_r_exact, 4 },
     { "rm_r_big", (DL_FUNC)&rm_r_big, 3 },
     { "rm_r_interval", (DL_FUNC)&rm_r_interval, 4 },
+    { "rm_r_brackets", (DL_FUNC)&rm_r_brackets, 7 },
     { "rm_r_fast_mul", (DL_FUNC)&rm_r_fast_mul, 3 },
     { "rm_r_rotation", (DL_FUNC)&rm_r_rotation, 4 },
+    { "rm_r_rotation_conv", (DL_FUNC)&rm_r_rotation_conv, 3 },
     { "rm_r_rotation_u", (DL_FUNC)&rm_r_rotation_u, 5 },
     { "rm_r_mul_u", (DL_FUNC)&rm_r_mul_u, 5 },
     { "rm_r_octonion_table", (DL_FUNC)&rm_r_octonion_table, 2 },

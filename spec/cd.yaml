@@ -15,9 +15,11 @@ formula: "(a, b)(c, d) = (a c + g d* b, d a + b c*), (a, b)* = (a*, -b); e_i e_j
 range_note: "i64 exact (an overflow of a product or a partial sum is NoValue); f32 and f64 with finite inputs (a result that is not finite is NoValue); slices of length sig.dim(); out holds at least sig.dim() values"
 citations:
   - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    work: schafer1966
     locator: "missing"
     read: none
   - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    work: baez2002
     locator: "missing"
     read: none
   - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"

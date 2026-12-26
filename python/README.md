@@ -126,7 +126,7 @@ Python has no `_f32` forms.
 - Seven-dimensional cross product: [`cross7`](#cross7).
 - Algebra properties: [`is_commutative`](#is_commutative), [`is_associative`](#is_associative), [`is_alternative`](#is_alternative), [`is_flexible`](#is_flexible), [`is_composition`](#is_composition).
 - Zero divisors: [`two_term_zero_divisors`](#two_term_zero_divisors), [`is_zero_divisor_pair`](#is_zero_divisor_pair).
-- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul).
+- Exact values, bounds and fast products (named imports): [`ratio_new`](#ratio_new), [`ratio_inverse`](#ratio_inverse), [`exact_mul`](#exact_mul), [`exact_conj`](#exact_conj), [`exact_norm`](#exact_norm), [`big_ratio_normalize`](#big_ratio_normalize), [`big_ratio_quotient`](#big_ratio_quotient), [`interval_mul`](#interval_mul), [`interval_inverse`](#interval_inverse), [`interval_norm`](#interval_norm), [`bracketing_length`](#bracketing_length), [`check_expression`](#check_expression), [`left_bracketing`](#left_bracketing), [`right_bracketing`](#right_bracketing), [`balanced_bracketing`](#balanced_bracketing), [`bracketing_count`](#bracketing_count), [`next_bracketing`](#next_bracketing), [`conj_interval`](#conj_interval), [`associator_interval`](#associator_interval), [`evaluate_interval`](#evaluate_interval), [`product_all_orders_interval`](#product_all_orders_interval), [`quaternion_mul`](#quaternion_mul), [`octonion_mul`](#octonion_mul), [`split_octonion_mul`](#split_octonion_mul), [`hurwitz_nearest_exact`](#hurwitz_nearest_exact), [`octonion_nearest_exact`](#octonion_nearest_exact), [`hurwitz_div_rem_right`](#hurwitz_div_rem_right), [`hurwitz_div_rem_left`](#hurwitz_div_rem_left), [`octonion_div_rem_right`](#octonion_div_rem_right), [`octonion_div_rem_left`](#octonion_div_rem_left).
 
 ### basis_product
 
@@ -456,7 +456,7 @@ Output:
 
 ### moufang_left
 
-**In plain words:** Tells you how far three elements are from the left Moufang rule for grouping products. A zero result means that the rule holds for these inputs.
+**In plain words:** Measures how far three elements are from the left Moufang identity.
 
 **Call:** `moufang_left(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -498,7 +498,7 @@ Output:
 
 ### moufang_right
 
-**In plain words:** Tells you how far three elements are from the right Moufang rule for grouping products. A zero result means that the rule holds for these inputs.
+**In plain words:** Measures how far three elements are from the right Moufang identity.
 
 **Call:** `moufang_right(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -540,7 +540,7 @@ Output:
 
 ### moufang_middle
 
-**In plain words:** Tells you how far three elements are from the middle Moufang rule for grouping products. A zero result means that the rule holds for these inputs.
+**In plain words:** Measures how far three elements are from the middle Moufang identity.
 
 **Call:** `moufang_middle(sig: Sequence[int], x: Sequence[float], y: Sequence[float], z: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -953,7 +953,7 @@ Output:
 
 ### dual_asin
 
-**In plain words:** Gives the angle whose sine is the value and its slope.
+**In plain words:** Gives the inverse sine of a dual number, with its exact slope.
 
 **Call:** `dual_asin(x: Sequence[float]) -> tuple[float, float]`
 
@@ -990,7 +990,7 @@ Output:
 
 ### dual_acos
 
-**In plain words:** Gives the angle whose cosine is the value and its slope.
+**In plain words:** Gives the inverse cosine of a dual number, with its exact slope.
 
 **Call:** `dual_acos(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1027,7 +1027,7 @@ Output:
 
 ### dual_asinh
 
-**In plain words:** Gives the inverse hyperbolic sine and its slope.
+**In plain words:** Gives the inverse hyperbolic sine of a dual number, with its exact slope.
 
 **Call:** `dual_asinh(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1064,7 +1064,7 @@ Output:
 
 ### dual_acosh
 
-**In plain words:** Gives the inverse hyperbolic cosine and its slope.
+**In plain words:** Gives the inverse hyperbolic cosine of a dual number, with its exact slope.
 
 **Call:** `dual_acosh(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1101,7 +1101,7 @@ Output:
 
 ### dual_atanh
 
-**In plain words:** Gives the inverse hyperbolic tangent and its slope.
+**In plain words:** Gives the inverse hyperbolic tangent of a dual number, with its exact slope.
 
 **Call:** `dual_atanh(x: Sequence[float]) -> tuple[float, float]`
 
@@ -1340,7 +1340,7 @@ Output:
 
 ### sin
 
-**In plain words:** Gives the sine of an element of the selected algebra.
+**In plain words:** Gives the sine of an element of any algebra with a quadratic relation.
 
 **Call:** `sin(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1380,7 +1380,7 @@ Output:
 
 ### cos
 
-**In plain words:** Gives the cosine of an element of the selected algebra.
+**In plain words:** Gives the cosine of an element of any algebra with a quadratic relation.
 
 **Call:** `cos(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1420,7 +1420,7 @@ Output:
 
 ### sinh
 
-**In plain words:** Gives the hyperbolic sine of an element of the selected algebra.
+**In plain words:** Gives the hyperbolic sine of an element.
 
 **Call:** `sinh(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1460,7 +1460,7 @@ Output:
 
 ### cosh
 
-**In plain words:** Gives the hyperbolic cosine of an element of the selected algebra.
+**In plain words:** Gives the hyperbolic cosine of an element.
 
 **Call:** `cosh(sig: Sequence[int], a: Sequence[float], out: MutableSequence[float]) -> None`
 
@@ -1618,7 +1618,7 @@ Output:
 
 ### two_term_zero_divisors
 
-**In plain words:** Finds pairs of elements with two parts each whose product is zero.
+**In plain words:** Lists the pairs of two-term elements that multiply to zero. You need it to find zero divisors in any small algebra, for example the split-complex numbers.
 
 **Call:** `two_term_zero_divisors(sig: Sequence[int], out: MutableSequence[Sequence[int]]) -> int`
 
@@ -1661,7 +1661,7 @@ Output:
 
 ### is_zero_divisor_pair
 
-**In plain words:** Tells you if two nonzero elements give zero when you multiply them in the given order.
+**In plain words:** Tells you if two elements that are not zero multiply to zero. You need it to check a pair you found.
 
 **Call:** `is_zero_divisor_pair(sig: Sequence[int], a: Sequence[float], b: Sequence[float]) -> bool`
 
@@ -2022,7 +2022,7 @@ Output:
 
 ### split_sqrt
 
-**In plain words:** Gives the square root of a split-complex number, including the boundary where its norm is zero.
+**In plain words:** Gives the square root of a split-complex number, also on the null lines.
 
 **Call:** `split_sqrt(z: Sequence[float]) -> tuple[float, float]`
 
@@ -2611,9 +2611,414 @@ Output:
 
 **Method:** Adds the weighted squares of the parts, with outward rounding.
 
+### bracketing_length
+
+**In plain words:** Gives the number of steps of a bracketing word for `n` factors.
+
+**Call:** `bracketing_length(n: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `int`, unit `1`: the word length, `2n - 1`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.bracketing_length(4))
+```
+
+Output:
+
+```text
+7
+```
+
+**Method:** Counts one step for each factor and one for each product.
+
+### check_expression
+
+**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run `evaluate`.
+
+**Call:** `check_expression(steps: Sequence[int], input_count: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `steps` | `Sequence[int]` | 1 | Expression steps: a factor index, or -1 for a product | Each at least -1 |
+| `input_count` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `int`, unit `1`: the stack depth that the expression needs.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a step is below -1, a factor index is out of range, a product has too few values, or the expression leaves more than one value. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.check_expression([0, 1, -1], 2))
+```
+
+Output:
+
+```text
+2
+```
+
+**Method:** Walks the steps once and counts the values on the stack.
+
+### left_bracketing
+
+**In plain words:** Writes the steps of `((x0 x1) x2) ...` for `n` factors. You need it for the grouping that multiplies the running product by the next factor.
+
+**Call:** `left_bracketing(n: int) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `list[int]` of `2n - 1` steps.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.left_bracketing(3))
+```
+
+Output:
+
+```text
+[0, 1, -1, 2, -1]
+```
+
+**Method:** Writes factor 0, then each next factor followed by a product step.
+
+### right_bracketing
+
+**In plain words:** Writes the steps of `x0 (x1 (x2 ...))` for `n` factors. You need it as the first grouping when you walk over all groupings.
+
+**Call:** `right_bracketing(n: int) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `list[int]` of `2n - 1` steps.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.right_bracketing(3))
+```
+
+Output:
+
+```text
+[0, 1, 2, -1, -1]
+```
+
+**Method:** Writes all factors, then all product steps.
+
+### balanced_bracketing
+
+**In plain words:** Writes a grouping that splits the factors in halves at every level. You need it for a product tree that is as flat as possible.
+
+**Call:** `balanced_bracketing(n: int) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `list[int]` of `2n - 1` steps.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.balanced_bracketing(4))
+```
+
+Output:
+
+```text
+[0, 1, -1, 2, 3, -1, -1]
+```
+
+**Method:** Splits the factors in halves, level by level.
+
+### bracketing_count
+
+**In plain words:** Tells how many groupings a product of `n` factors has. You need it to know how long a walk over all groupings is.
+
+**Call:** `bracketing_count(n: int) -> int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `int`, unit `1`: the number of groupings (a Catalan number).
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `n` is below 1. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.bracketing_count(4))
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Computes the Catalan number of n - 1.
+
+### next_bracketing
+
+**In plain words:** Changes a grouping of `n` factors to the next grouping. You need it to visit every grouping once.
+
+**Call:** `next_bracketing(word: Sequence[int]) -> list[int] | None`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | `Sequence[int]` | 1 | A bracketing word | A valid word for n factors |
+
+**Result:** `list[int]` with the next grouping, or `None` after the last one.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the word is not a valid bracketing. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.next_bracketing([0, 1, 2, -1, -1]))
+```
+
+Output:
+
+```text
+[0, 1, -1, 2, -1]
+```
+
+**Method:** Steps to the next word in a fixed order.
+
+### conj_interval
+
+**In plain words:** Gives the conjugate of an element that is given as intervals. You need it to build an inverse with a sure bound.
+
+**Call:** `conj_interval(sig: Sequence[int], a: Sequence[_Pair]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds of the conjugate.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, the length is wrong, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.conj_interval([-1], [(1.0, 1.0), (2.0, 2.0)]))
+```
+
+Output:
+
+```text
+[(1.0, 1.0), (-2.0, -2.0)]
+```
+
+**Method:** Keeps the real part and flips the sign of the other parts, with outward rounding.
+
+### associator_interval
+
+**In plain words:** Gives a sure bound for `(a b) c - a (b c)` of three elements that are given as intervals. You need it to see how far the grouping of a product matters.
+
+**Call:** `associator_interval(sig: Sequence[int], a: Sequence[_Pair], b: Sequence[_Pair], c: Sequence[_Pair]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `a` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+| `b` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+| `c` | `Sequence[_Pair]` | 1 | Interval coefficients, each (low, high) | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds of `(a b) c - a (b c)`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, a length is wrong, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.associator_interval(
+        [-1], [(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)], [(1.0, 1.0), (2.0, 2.0)]
+    )
+)
+```
+
+Output:
+
+```text
+[(0.0, 0.0), (0.0, 0.0)]
+```
+
+**Method:** Forms both groupings with outward rounding and subtracts the bounds.
+
+### evaluate_interval
+
+**In plain words:** Works out an expression on intervals and gives a sure bound for the result. You need it to bound a whole formula with your own brackets.
+
+**Call:** `evaluate_interval(sig: Sequence[int], steps: Sequence[int], inputs: Sequence[Sequence[_Pair]]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `steps` | `Sequence[int]` | 1 | Expression steps: a factor index, or -1 for a product | Each at least -1 |
+| `inputs` | `Sequence[Sequence[_Pair]]` | 1 | One interval element for each factor | Exactly n finite pairs with low at most high |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds of the result.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, the expression is invalid, the number of inputs is wrong, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.evaluate_interval(
+        [-1], [0, 1, -1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]
+    )
+)
+```
+
+Output:
+
+```text
+[(11.0, 11.0), (2.0, 2.0)]
+```
+
+**Method:** Runs the steps on a stack of intervals, with outward rounding at each product.
+
+### product_all_orders_interval
+
+**In plain words:** Gives one sure bound that holds for every bracketing of a product of `n` factors. You need it when you do not know how the product will be grouped.
+
+**Call:** `product_all_orders_interval(sig: Sequence[int], factors: Sequence[Sequence[_Pair]]) -> list[_Pair]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `Sequence[int]` | 1 | Algebra signature | 0 to 6 integers; each -1, 0 or 1 |
+| `factors` | `Sequence[Sequence[_Pair]]` | 1 | Interval elements to multiply | 1 or more elements, each with exactly n finite pairs |
+
+**Result:** `list[tuple[float, float]]` of n pairs, unit `1`: bounds that hold for every grouping.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): signature is invalid, there is no factor, or a bound is invalid. Correct the listed inputs.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(
+    algebra.product_all_orders_interval(
+        [-1], [[(1.0, 1.0), (2.0, 2.0)], [(3.0, 3.0), (-4.0, -4.0)]]
+    )
+)
+```
+
+Output:
+
+```text
+[(11.0, 11.0), (2.0, 2.0)]
+```
+
+**Method:** Joins the bounds of every grouping into one box.
+
 ### quaternion_mul
 
-**In plain words:** Multiplies two quaternions with a fixed table, which is faster than `mul`.
+**In plain words:** Multiplies two quaternions with 12 multiplications. You need it when you want a short fixed formula for the quaternion product.
 
 **Call:** `quaternion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 
@@ -2650,7 +3055,7 @@ Output:
 
 ### octonion_mul
 
-**In plain words:** Multiplies two octonions with a fixed table, which is faster than `mul`.
+**In plain words:** Multiplies two octonions with 48 multiplications. You need it when you want a short fixed formula for the octonion product.
 
 **Call:** `octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 
@@ -2691,7 +3096,7 @@ Output:
 
 ### split_octonion_mul
 
-**In plain words:** Multiplies two split octonions with a fixed table, which is faster than `mul`.
+**In plain words:** Multiplies two split octonions with 48 multiplications.
 
 **Call:** `split_octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 
@@ -2729,6 +3134,233 @@ Output:
 ```
 
 **Method:** Applies the multiplication table of the algebra directly.
+
+### hurwitz_nearest_exact
+
+**In plain words:** Finds the Hurwitz quaternion that is nearest to an exact point of fractions.
+
+**Call:** `hurwitz_nearest_exact(p: _Q) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `_Q` | 1 | Exact point | Exactly 4 fractions |
+
+**Result:** `list[int]` of 4 integers in doubled coordinates: the nearest Hurwitz quaternion.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): `p` does not have 4 entries. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+from fractions import Fraction
+
+print(algebra.hurwitz_nearest_exact([Fraction(1, 2)] * 4))
+```
+
+Output:
+
+```text
+[1, 1, 1, 1]
+```
+
+**Method:** Rounds in exact fractions.
+
+### octonion_nearest_exact
+
+**In plain words:** Finds the integral octonion of one order that is nearest to an exact point.
+
+**Call:** `octonion_nearest_exact(order: int, p: _Q) -> list[int]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order of the integral octonions | 1 to 7 |
+| `p` | `_Q` | 1 | Exact point | Exactly 8 fractions |
+
+**Result:** `list[int]` of 8 integers in doubled coordinates: the nearest integral octonion.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the order is bad or `p` does not have 8 entries. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.octonion_nearest_exact(1, [0] * 8))
+```
+
+Output:
+
+```text
+[0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+**Method:** Rounds in exact fractions.
+
+### hurwitz_div_rem_right
+
+**In plain words:** Divides one Hurwitz quaternion by another and gives a quotient and a remainder.
+
+**Call:** `hurwitz_div_rem_right(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | Hurwitz quaternion, doubled coordinates | Exactly 4 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 4 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = q b + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_div_rem_right([2, 0, 0, 0], [2, 0, 0, 0]))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0], [0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+### hurwitz_div_rem_left
+
+**In plain words:** Divides one Hurwitz quaternion by another from the left and gives a quotient and a remainder.
+
+**Call:** `hurwitz_div_rem_left(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Sequence[int]` | 1 | Hurwitz quaternion, doubled coordinates | Exactly 4 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 4 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = b q + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.hurwitz_div_rem_left([2, 0, 0, 0], [2, 0, 0, 0]))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0], [0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+### octonion_div_rem_right
+
+**In plain words:** Divides one integral octonion by another and gives a quotient and a remainder.
+
+**Call:** `octonion_div_rem_right(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order of the integral octonions | 1 to 7 |
+| `a` | `Sequence[int]` | 1 | Integral octonion, doubled coordinates | Exactly 8 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 8 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = q b + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the order is bad, a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+one = [2, 0, 0, 0, 0, 0, 0, 0]
+print(algebra.octonion_div_rem_right(1, one, one))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+### octonion_div_rem_left
+
+**In plain words:** Divides one integral octonion by another from the left and gives a quotient and a remainder.
+
+**Call:** `octonion_div_rem_left(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `int` | 1 | Order of the integral octonions | 1 to 7 |
+| `a` | `Sequence[int]` | 1 | Integral octonion, doubled coordinates | Exactly 8 integers |
+| `b` | `Sequence[int]` | 1 | Divisor, doubled coordinates | Exactly 8 integers; not zero |
+
+**Result:** `tuple[list[int], list[int]]`: the quotient and the remainder, with `a = b q + r`.
+
+**Errors:**
+
+- `InvalidInputError` (also `ValueError`): the order is bad, a length is wrong, an input is not a member or `b` is 0. Correct the listed inputs.
+- `NoValueError` (also `ArithmeticError`): a number gets too big.
+- See [Errors](#errors) for argument conversion and unexpected failures.
+
+**Example:**
+
+```python
+import pyrmathalgebras as algebra
+
+one = [2, 0, 0, 0, 0, 0, 0, 0]
+print(algebra.octonion_div_rem_left(1, one, one))
+```
+
+Output:
+
+```text
+([2, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0])
+```
+
+**Method:** Rounds the exact quotient to the nearest member.
 
 ## Errors
 

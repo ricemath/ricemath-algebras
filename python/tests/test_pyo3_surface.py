@@ -15,7 +15,7 @@ from unittest import TestCase
 
 import pyrmathalgebras as ctypes_layer
 import pytest
-from pyrmathalgebras import _errors, _functions
+from pyrmathalgebras import _errors, _functions, _oct
 from test_pyo3_errors import build
 
 verify = TestCase().assertTrue
@@ -121,7 +121,7 @@ def test_the_f64_and_f32_forms_are_equal(native: ModuleType) -> None:
     public = {n for n in dir(native) if not n.startswith("_") and callable(getattr(native, n))}
     extra = {"error_class", "raise_status", "raise_core_error"}
     classes = {n for n in public if isinstance(getattr(native, n), type)}
-    same(public - extra - classes, set(NAMES))
+    same(public - extra - classes, set(NAMES) | set(_oct.NAMES))
     same([n for n in public if n.endswith(("_f32", "_f64"))], [])
 
 

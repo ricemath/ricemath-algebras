@@ -64,6 +64,12 @@ use crate::signature::Signature;
 /// assert_eq!(basis_product(&Signature::QUATERNION, 2, 1), Ok((-1, 3)));
 /// ```
 ///
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/cd.md#basis_product`
+///
 /// # See also
 ///
 /// [`mul`] multiplies whole elements; [`conj`] conjugates an element.
@@ -131,6 +137,12 @@ pub(crate) fn sign(sig: &Signature, i: usize, j: usize) -> i8 {
 ///
 /// Supply valid gammas and basis indices when computing a sign in a constant expression.
 /// Use [`basis_product`] when inputs need validation and the output index is also needed.
+///
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/cd.md#basis_sign`
 ///
 /// # See also
 ///
@@ -218,6 +230,12 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 /// assert_eq!(out, [3, 10]);
 /// ```
 ///
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/cd.md#mul`
+///
 /// # See also
 ///
 /// [`basis_product`] multiplies basis units; [`conj`] changes vector signs;
@@ -278,6 +296,10 @@ pub fn mul<S: Scalar>(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Resul
 /// assert_eq!(out, [1, -2, -3, -4]);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/cd.md#conj`
+///
 /// # See also
 ///
 /// [`norm`] gives the scalar product with the conjugate;
@@ -327,6 +349,10 @@ pub fn conj<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Er
 /// // A nonzero split-complex element can have zero norm.
 /// assert_eq!(norm(&Signature::SPLIT_COMPLEX, &[1_i64, 1]), Ok(0));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/cd.md#norm`
 ///
 /// # See also
 ///

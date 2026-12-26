@@ -17,8 +17,20 @@ It needs no JNI and no other package.
 
 ## Install
 
-The jar holds the C library for each platform, so you install no C library. Add one dependency.
-The jar is published to Maven Central when the release workflow `maven.yml` runs for a `v*` tag.
+Until then, build it from the source. The package is not on Maven Central yet. Run these steps:
+
+```sh
+git clone https://github.com/ricemath/ricemath-algebras
+cd ricemath-algebras
+cargo build --release -p ricemath-algebras-capi
+mkdir -p out
+javac --release 22 -d out java/src/main/java/com/ricemath/algebras/*.java
+jar --create --file ricemath-algebras.jar -C out .
+```
+
+Put `ricemath-algebras.jar` on your class path. Give the path of the C library with the system property `ricemath.algebras.lib`, for example `-Dricemath.algebras.lib=$PWD/target/release/libricemath_algebras_capi.so`.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -36,19 +48,11 @@ Gradle (Kotlin or Groovy):
 implementation("com.ricemath:ricemath-algebras:0.1.2")
 ```
 
+The published jar will hold the C library for each platform.
 Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64,
 macos-aarch64 and windows-x86_64. On another platform the error names the platform and the system
 property `ricemath.algebras.lib`, with which you give the path of a library that you built.
 The loader copies the file to a private temporary folder, loads it, and removes it when the process ends.
-
-To build from a checkout instead:
-
-```sh
-git clone https://github.com/ricemath/ricemath-algebras
-cd ricemath-algebras
-cargo build --release --manifest-path capi/Cargo.toml
-javac --release 22 -d out java/src/main/java/com/ricemath/algebras/*.java
-```
 
 Use Java 22 or later. Run your program with `--enable-native-access=ALL-UNNAMED`.
 The package finds the C library `ricemath_algebras_capi` in this order:
@@ -1686,6 +1690,17 @@ The methods `hurwitzForEach` and `octonionForEach` collect the elements that the
 **Result:** The number of entries.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+## Rotations, intervals, exact values and tables
+
+These methods call the functions of `ricemath_algebras_exact.h`. A length that is not right gives an `AlgebrasException` of the kind `INVALID_INPUT` with the name of the argument.
+
+- `rotate(q, v)`, `rotationToMatrix(q)`, `fromAxisAngle(axis, angle)`, `angleBetween(a, b)` and `slerp(a, b, t)` work with a quaternion `[w, x, y, z]`.
+- `rotateU`, `composeU`, `inverseRotationU` and `mulU` are the forms with an uncertainty (`rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`). Each gives the value and the covariance as `double[][]`.
+- `splitOctonionMul(a, b)` is the fast product of two split octonions.
+- `intervalMul(sig, a, b)` and `intervalNorm(sig, a)` take an element as an array of intervals `[lo, hi]` and give the bounds.
+- `bigRatioQuotient(x, y)` divides two big fractions that are written as text; a zero divisor gives `NO_VALUE`. `ratioInverse(num, den)` gives the exact inverse of a fraction (`BigInteger`, 127 bits at most); zero gives `NO_VALUE`.
+- `tableProduct(table, i, j)` gives the sign and the index of the product of two basis elements of the octonions (`rm_algebras_octonion_table_product`).
 
 ## Release notes
 

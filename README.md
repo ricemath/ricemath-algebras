@@ -204,6 +204,7 @@ Guides with longer examples:
 - [Convert split-quaternions (coquaternions) to real matrices](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/split-quaternion-matrix-form.md).
 - [Compute forward-mode derivatives with dual numbers](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/dual-number-derivatives.md).
 - [Build multiplication matrices and a seven-dimensional cross product](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/multiplication-matrices-and-seven-dimensional-cross-product.md).
+- [Read the multiplication tables and their conventions](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/multiplication-tables.md).
 - [Guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-algebras/blob/main/docs/guide/index.md).
 
 This table is the index. The measured accuracy of each function is in [docs/function-accuracy.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/function-accuracy.md).
@@ -2817,6 +2818,9 @@ The authors compared each function with an independent calculation. [The validat
 
 ## Sources
 
+<!-- bibliography:start -->
+Sources: 44 of 197 public functions show a complete source and method; the others are listed in docs/missing-citations.txt. See the [bibliography](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/bibliography.md).
+<!-- bibliography:end -->
 - The code is new. It follows the mathematics of the Cayley-Dickson construction.
 - Reference values for the tests come from mpmath, numpy, scipy and sympy. The library does not use them.
 - The books and papers that the specs cite are listed in [PROVENANCE.md](https://github.com/ricemath/ricemath-algebras/blob/main/PROVENANCE.md). That page has a "Read" column: it says which source text the authors read. Where it says `none`, nobody read that source for this crate.

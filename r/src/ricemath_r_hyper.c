@@ -337,6 +337,83 @@ SEXP rm_r_rotation(SEXP op, SEXP p1, SEXP p2, SEXP t)
     return out;
 }
 
+/* Conversions. op: 0 rotation_from_matrix(m9), 1 to_axis_angle(q), 2 from_rotation_vector(v),
+ * 3 to_rotation_vector(q), 4 from_euler(angles, order), 5 to_euler(q, order),
+ * 6 mean_rotation(quaternions 4n, weights n). Answers the numbers of the output; to_axis_angle ends
+ * with the angle and to_euler with the gimbal flag (0 or 1). `order` is a number from 0 to 11. */
+SEXP rm_r_rotation_conv(SEXP op, SEXP p1, SEXP p2)
+{
+    int k = INTEGER(op)[0];
+    size_t l = 0;
+    const double *x = dv(p1, &l);
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    double o[5] = { 0 };
+    size_t n = 4;
+    int32_t code = 0;
+    const char *nm = "rotation_conv";
+    int32_t order = 0;
+    if (k == 4 || k == 5) {
+        want(p2, 1);
+        order = (int32_t)REAL(p2)[0];
+        if (REAL(p2)[0] != (double)order)
+            Rf_error("ricemathalgebras: invalid_input: order must be a whole number from 0 to 11");
+    }
+    switch (k) {
+    case 0:
+        want(p1, 9);
+        code = rm_algebras_rotation_from_matrix(x, o, &d);
+        nm = "rotation_from_matrix";
+        break;
+    case 1:
+        want(p1, 4);
+        code = rm_algebras_to_axis_angle(x, o, &o[3], &d);
+        nm = "to_axis_angle";
+        n = 4;
+        break;
+    case 2:
+        want(p1, 3);
+        code = rm_algebras_from_rotation_vector(x, o, &d);
+        nm = "from_rotation_vector";
+        break;
+    case 3:
+        want(p1, 4);
+        code = rm_algebras_to_rotation_vector(x, o, &d);
+        nm = "to_rotation_vector";
+        n = 3;
+        break;
+    case 4:
+        want(p1, 3);
+        code = rm_algebras_from_euler(x, order, o, &d);
+        nm = "from_euler";
+        break;
+    case 5: {
+        int32_t g = 0;
+        want(p1, 4);
+        code = rm_algebras_to_euler(x, order, o, &g, &d);
+        o[3] = (double)g;
+        nm = "to_euler";
+        n = 4;
+        break;
+    }
+    default: {
+        size_t lw = 0;
+        const double *w = dv(p2, &lw);
+        if (l != 4 * lw)
+            Rf_error("ricemathalgebras: invalid_input: quaternions need 4 numbers each, one weight each");
+        code = rm_algebras_mean_rotation(x, w, lw, o, &d);
+        nm = "mean_rotation";
+        break;
+    }
+    }
+    if (code != 0)
+        fail(nm, code, &d);
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    memcpy(REAL(out), o, n * sizeof(double));
+    UNPROTECT(1);
+    return out;
+}
+
 /* op: 0 rotate_u(q,cq,v,cv), 1 compose_u(a,ca,b,cb), 2 inverse_rotation_u(q,cq). Answers a list of
  * the value and the covariance. */
 SEXP rm_r_rotation_u(SEXP op, SEXP q, SEXP cq, SEXP v, SEXP cv)
@@ -425,6 +502,113 @@ SEXP rm_r_octonion_table(SEXP table, SEXP ij)
     SEXP out = PROTECT(Rf_allocVector(REALSXP, 2));
     REAL(out)[0] = (double)sign;
     REAL(out)[1] = (double)index;
+    UNPROTECT(1);
+    return out;
+}
+
+/* Bracketed products and interval bounds. op: 0 check_expression, 1 left, 2 right, 3 balanced,
+ * 4 count, 5 next, 6 conj_interval, 7 associator_interval, 8 evaluate_interval,
+ * 9 product_all_orders_interval, 10 bracketing_length. count is n, input_count or factor_count.
+ * steps is an integer vector of step codes; a, b, c are interval vectors lo1, hi1, lo2, hi2, ... */
+SEXP rm_r_brackets(SEXP op, SEXP count, SEXP sig, SEXP steps, SEXP a, SEXP b, SEXP c)
+{
+    int k = INTEGER(op)[0];
+    double cd = REAL(count)[0];
+    if (!(cd >= 0 && cd < 9007199254740992.0))
+        Rf_error("ricemathalgebras: invalid_input: count: a whole number from 0 is needed");
+    size_t cnt = (size_t)cd, sl = 0, al = 0, bl = 0, cl = 0;
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = 0;
+    const char *nm = "brackets";
+    if (k <= 5 || k == 10) {
+        size_t sn = Rf_isNull(steps) ? 0 : (size_t)XLENGTH(steps), len = 0, wr = 0;
+        int32_t *w = (int32_t *)R_alloc(sn + 2 * cnt + 1, sizeof *w);
+        for (size_t j = 0; j < sn; j++)
+            w[j] = INTEGER(steps)[j];
+        uint64_t num = 0;
+        int32_t more = 0;
+        if (k == 0) {
+            nm = "check_expression";
+            code = rm_algebras_check_expression(w, sn, cnt, &len, &d);
+        } else if (k == 10) {
+            nm = "bracketing_length";
+            code = rm_algebras_bracketing_length(cnt, &len, &d);
+        } else if (k == 4) {
+            nm = "bracketing_count";
+            code = rm_algebras_bracketing_count(cnt, &num, &d);
+        } else if (k == 5) {
+            nm = "next_bracketing";
+            code = rm_algebras_next_bracketing(w, sn, &more, &d);
+        } else {
+            size_t room = 0;
+            nm = k == 1 ? "left_bracketing" : k == 2 ? "right_bracketing" : "balanced_bracketing";
+            code = rm_algebras_bracketing_length(cnt, &room, &d);
+            if (code == 0) {
+                int32_t *o = (int32_t *)R_alloc(room + 1, sizeof *o);
+                code = (k == 1 ? rm_algebras_left_bracketing
+                        : k == 2 ? rm_algebras_right_bracketing
+                                 : rm_algebras_balanced_bracketing)(cnt, o, room, &wr, &d);
+                if (code == 0) {
+                    SEXP out = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)wr));
+                    for (size_t j = 0; j < wr; j++)
+                        INTEGER(out)[j] = (int)o[j];
+                    UNPROTECT(1);
+                    return out;
+                }
+            }
+        }
+        if (code != 0)
+            fail(nm, code, &d);
+        if (k == 5) {
+            if (!more)
+                return R_NilValue;
+            SEXP out = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)sn));
+            for (size_t j = 0; j < sn; j++)
+                INTEGER(out)[j] = (int)w[j];
+            UNPROTECT(1);
+            return out;
+        }
+        return Rf_ScalarReal(k == 4 ? (double)num : (double)len);
+    }
+    const int8_t *s = gam(sig, &sl);
+    const double *x = dv(a, &al);
+    size_t n = sl < 20 ? ((size_t)1 << sl) : 0;
+    if (al % 2 != 0)
+        Rf_error("ricemathalgebras: invalid_input: an interval list holds pairs lo, hi");
+    RmAlgebrasInterval *o = (RmAlgebrasInterval *)R_alloc(n + 1, sizeof *o);
+    memset(o, 0, (n + 1) * sizeof *o);
+    const RmAlgebrasInterval *ia = (const RmAlgebrasInterval *)x;
+    if (k == 6) {
+        nm = "conj_interval";
+        code = rm_algebras_conj_interval(s, sl, ia, al / 2, o, n, &d);
+    } else if (k == 7) {
+        nm = "associator_interval";
+        const double *y = dv(b, &bl);
+        const double *z = dv(c, &cl);
+        if (bl % 2 != 0 || cl % 2 != 0)
+            Rf_error("ricemathalgebras: invalid_input: an interval list holds pairs lo, hi");
+        code = rm_algebras_associator_interval(s, sl, ia, al / 2, (const RmAlgebrasInterval *)y,
+                                               bl / 2, (const RmAlgebrasInterval *)z, cl / 2, o, n,
+                                               &d);
+    } else if (k == 8) {
+        nm = "evaluate_interval";
+        size_t sn = Rf_isNull(steps) ? 0 : (size_t)XLENGTH(steps);
+        int32_t *w = (int32_t *)R_alloc(sn + 1, sizeof *w);
+        for (size_t j = 0; j < sn; j++)
+            w[j] = INTEGER(steps)[j];
+        code = rm_algebras_evaluate_interval(s, sl, w, sn, ia, al / 2, cnt, o, n, &d);
+    } else {
+        nm = "product_all_orders_interval";
+        code = rm_algebras_product_all_orders_interval(s, sl, ia, al / 2, cnt, o, n, &d);
+    }
+    if (code != 0)
+        fail(nm, code, &d);
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(2 * n)));
+    for (size_t j = 0; j < n; j++) {
+        REAL(out)[2 * j] = o[j].lo;
+        REAL(out)[2 * j + 1] = o[j].hi;
+    }
     UNPROTECT(1);
     return out;
 }

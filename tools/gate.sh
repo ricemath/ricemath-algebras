@@ -210,12 +210,20 @@ PY_PACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "bibliography register: sources and methods of the public functions (standard-library check)"
+python3 -I tests/bibliography/test_check.py
+python3 -I tools/bibliography.py --check
+
 step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
 python3 -I tools/check_pages.py
 python3 -I tools/check_pages.py --self-test
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
+
+step "user text has no plan row, no task name and no Row or task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "every public function has Usage, Examples, See also (and Errors) sections"
 python3 -I tools/lint/check_fn_docs.py
@@ -277,11 +285,29 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_REPO_TESTS=1
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
+
+step "multiplication tables page: tables, triples, conversion example and Fano drawing are current"
+mkdir -p target/tables-page
+for mode in tables triples convert; do
+  if [ "$mode" = tables ]; then arg=""; else arg="$mode"; fi
+  cargo run -q --offline --locked $J --example tables $arg > "target/tables-page/$mode.txt"
+  python3 tools/check_tables_page.py docs/guide/multiplication-tables.md "$mode" "target/tables-page/$mode.txt"
+done
+python3 tools/gen_fano.py target/tables-page/triples.txt | diff - docs/images/fano-planes.svg \
+  || { echo "docs/images/fano-planes.svg is stale: run python3 tools/gen_fano.py <(cargo run -q --offline --example tables triples) > docs/images/fano-planes.svg"; exit 1; }
+# A changed cell must fail, and the message must say how to make the table again.
+sed '0,/^| \*\*e1\*\* | e1 | -1 |$/s//| **e1** | e1 | 1 |/' docs/guide/multiplication-tables.md > target/tables-page/changed.md
+if python3 tools/check_tables_page.py target/tables-page/changed.md tables target/tables-page/tables.txt 2> target/tables-page/message.txt; then
+  echo "a changed cell was not found"; exit 1
+fi
+grep -q 'cargo run --offline --example tables' target/tables-page/message.txt
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -454,9 +480,11 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_algebras_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --octonion > target/wasm/oct_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results -- --part-three > target/wasm/part_three.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv target/wasm/part_three.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/fixture_results.tsv target/wasm/oct_results.tsv target/wasm/part_three.tsv
 RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" node --test wasm/tests/readme.mjs
+node wasm/tests/octonion.mjs target/wasm/ricemath_algebras_wasm.wasm
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'
