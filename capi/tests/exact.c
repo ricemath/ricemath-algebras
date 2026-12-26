@@ -73,6 +73,11 @@ static int check_exact(RmAlgebrasErrorDetail *dp)
     return bad;
 }
 
+static int check_inverse(const RmAlgebrasRatio *x, RmAlgebrasRatio *r, RmAlgebrasErrorDetail *d)
+{
+    return rm_algebras_ratio_inverse(x, r, d) != 0 || r->num != -2 || r->den != 3 ? fail("inverse") : 0;
+}
+
 int main(void)
 {
     int bad = 0;
@@ -81,7 +86,7 @@ int main(void)
     RmAlgebrasRatio r = {0, 1};
 
     /* An exact inverse: 1 / (-3/2) = -2/3. */
-    bad += rm_algebras_ratio_inverse(&x, &r, &d) != 0 || r.num != -2 || r.den != 3 ? fail("inverse") : 0;
+    bad += check_inverse(&x, &r, &d);
     x.num = 0;
     bad += (rm_algebras_ratio_inverse(&x, &r, &d) & 255) != RM_ALGEBRAS_NO_VALUE ? fail("zero") : 0;
     bad += (rm_algebras_ratio_inverse(NULL, &r, &d) & 255) != RM_ALGEBRAS_NULL_POINTER ? fail("null") : 0;
@@ -89,8 +94,6 @@ int main(void)
     bad += check_exact(&d);
     bad += check_bounds(&d);
     bad += check_large(&d);
-    if (bad == 0) {
-        printf("exact.c: ok\n");
-    }
+    printf(bad == 0 ? "exact.c: ok\n" : "");
     return bad;
 }
