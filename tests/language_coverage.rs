@@ -144,14 +144,23 @@ fn cobol_names_each_function_it_calls_or_gives_a_reason() {
     text.push_str(&read("cobol/example/quaternions.cob"));
     // ratio_inverse has no COBOL call: the README gives the reason (a 128-bit fraction cannot be aligned).
     let exceptions = [
-        ("ratio_inverse", "a fraction of 128 bits cannot be aligned in COBOL storage"),
+        (
+            "ratio_inverse",
+            "a fraction of 128 bits cannot be aligned in COBOL storage",
+        ),
         ("associator_exact", "takes and gives fractions of 128 bits"),
         ("inverse_exact", "takes and gives fractions of 128 bits"),
         ("div_right_exact", "takes and gives fractions of 128 bits"),
         ("div_left_exact", "takes and gives fractions of 128 bits"),
-        ("zero_divisor_quartic", "takes and gives fractions of 128 bits"),
+        (
+            "zero_divisor_quartic",
+            "takes and gives fractions of 128 bits",
+        ),
         ("left_determinant", "takes and gives fractions of 128 bits"),
-        ("evaluate_u", "variable inputs and an array of steps do not fit fixed storage"),
+        (
+            "evaluate_u",
+            "variable inputs and an array of steps do not fit fixed storage",
+        ),
     ];
     let have = |n: &str| text.contains(&format!("rm_algebras_{n}"));
     let gone = missing(&header, &have, &exceptions);
