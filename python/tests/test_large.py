@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import importlib
 from pathlib import Path
-from typing import Any
+from types import ModuleType
 
 import pytest
 
@@ -63,7 +63,7 @@ def test_replay_large_fixture() -> None:
     assert rows == 162
 
 
-def _numpy_or_none() -> Any:
+def _numpy_or_none() -> ModuleType | None:
     try:
         return importlib.import_module("numpy")
     except ImportError:

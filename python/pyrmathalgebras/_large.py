@@ -43,8 +43,11 @@ _PROTOTYPES = (
 for _row in _PROTOTYPES.split(";"):
     _name, _kinds = _row.split()
     _fn = getattr(LIB, "rm_algebras_" + _name)
-    _fn.argtypes = [_KINDS[k] for k in _kinds] + [ct.c_void_p]  # vulture: ignore
-    _fn.restype = ct.c_int32  # vulture: ignore
+    for _attr, _val in (
+        ("argtypes", [_KINDS[k] for k in _kinds] + [ct.c_void_p]),
+        ("restype", ct.c_int32),
+    ):
+        setattr(_fn, _attr, _val)
 
 NAMES = (
     "large_work_len",
@@ -68,7 +71,9 @@ def _g_buf(gammas: Sequence[int]) -> tuple[ct.Array, int]:
     return ((ct.c_int8 * max(1, len(vals)))(*vals), len(vals))
 
 
-def _buf(ctype: type, values: Sequence[float]) -> tuple[ct.Array, int]:
+def _buf(
+    ctype: type[ct.c_double] | type[ct.c_float], values: Sequence[float]
+) -> tuple[ct.Array, int]:
     vals = list(values)
     return ((ctype * max(1, len(vals)))(*vals), len(vals))
 
@@ -86,7 +91,7 @@ def large_work_len(n: int) -> int:
     return int(out.value)
 
 
-def _make_mul(fn: str, ctype: type, *, with_work: bool) -> object:
+def _make_mul(fn: str, ctype: type[ct.c_double] | type[ct.c_float], *, with_work: bool) -> object:
     def mul(gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
         gb, gn = _g_buf(gammas)
         ab, an = _buf(ctype, a)
@@ -102,12 +107,10 @@ def _make_mul(fn: str, ctype: type, *, with_work: bool) -> object:
             return np.array(list(out), dtype=np.float32 if ctype is ct.c_float else np.float64)
         return list(out)
 
-    mul.__name__ = fn
-    mul.__doc__ = f"Multiply two large-dimension elements with `{fn}`."
     return mul
 
 
-def _make_conj(fn: str, ctype: type) -> object:
+def _make_conj(fn: str, ctype: type[ct.c_double] | type[ct.c_float]) -> object:
     def conj(gammas: Sequence[int], a: Sequence[float]) -> object:
         gb, gn = _g_buf(gammas)
         ab, an = _buf(ctype, a)
@@ -118,12 +121,10 @@ def _make_conj(fn: str, ctype: type) -> object:
             return np.array(list(out), dtype=np.float32 if ctype is ct.c_float else np.float64)
         return list(out)
 
-    conj.__name__ = fn
-    conj.__doc__ = f"Conjugate of a large-dimension element with `{fn}`."
     return conj
 
 
-def _make_norm(fn: str, ctype: type) -> object:
+def _make_norm(fn: str, ctype: type[ct.c_double] | type[ct.c_float]) -> object:
     def norm(gammas: Sequence[int], a: Sequence[float]) -> float:
         gb, gn = _g_buf(gammas)
         ab, an = _buf(ctype, a)
@@ -131,8 +132,6 @@ def _make_norm(fn: str, ctype: type) -> object:
         _run(fn, gb, gn, ab, an, ct.byref(out))
         return float(out.value)
 
-    norm.__name__ = fn
-    norm.__doc__ = f"Norm of a large-dimension element with `{fn}`."
     return norm
 
 
@@ -143,8 +142,6 @@ def _make_count(fn: str) -> object:
         _run(fn, gb, gn, ct.byref(out))
         return int(out.value)
 
-    count.__name__ = fn
-    count.__doc__ = f"Scalar multiplication count: `{fn}`."
     return count
 
 
