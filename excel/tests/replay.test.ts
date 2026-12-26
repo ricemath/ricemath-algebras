@@ -181,7 +181,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
   for (const rows of sources.values()) assert.equal(rows.length, 0);
   // The rotation conversions and the nine division calls have no native result rows; excel/tests/rotation.test.ts and division.test.ts check them.
   // The large_* functions are replayed from tests/fixtures/large.tsv by large.test.ts.
- for (const name of Object.keys(functions).filter(
+  for (const name of Object.keys(functions).filter(
     (n): boolean => !rotationNames.has(n) && !n.startsWith("large_"),
   )) {
     assert.ok(seen.has(name), `${name}: no replay rows`);
