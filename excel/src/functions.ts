@@ -1043,3 +1043,62 @@ export function large_fast_mult_count(sig: Range): number {
 export function large_mult_count(sig: Range): number {
   return call(() => engine().large.largeMultiplicationCount(sig.flat()));
 }
+/** Convert a 3 by 3 rotation matrix to a unit quaternion.
+ * @customfunction ROTATION_FROM_MATRIX
+ * @param matrix Nine finite entries of a proper rotation matrix, read row by row; dimensionless.
+ * @returns Column [w,x,y,z] of the unit quaternion, dimensionless.
+ */
+export function rotation_from_matrix(matrix: number[][]): number[][] {
+  return call(() => column(engine().f64.rotationFromMatrix(matrix.flat())));
+}
+/** Give the axis and the angle of a rotation quaternion.
+ * @customfunction TO_AXIS_ANGLE
+ * @param q Four finite coefficients [w,x,y,z], not all zero; dimensionless.
+ * @returns Column [x,y,z,angle]: the unit axis, then the angle in radians.
+ */
+export function to_axis_angle(q: number[][]): number[][] {
+  return call(() => column(engine().f64.toAxisAngle(q.flat())));
+}
+/** Convert a rotation vector to a unit quaternion.
+ * @customfunction FROM_ROTATION_VECTOR
+ * @param vector Three finite entries: the direction is the axis, the length is the angle in radians.
+ * @returns Column [w,x,y,z] of the unit quaternion, dimensionless.
+ */
+export function from_rotation_vector(vector: number[][]): number[][] {
+  return call(() => column(engine().f64.fromRotationVector(vector.flat())));
+}
+/** Convert a rotation quaternion to its rotation vector.
+ * @customfunction TO_ROTATION_VECTOR
+ * @param q Four finite coefficients [w,x,y,z], not all zero; dimensionless.
+ * @returns Column of three entries in radians; the length is at most pi.
+ */
+export function to_rotation_vector(q: number[][]): number[][] {
+  return call(() => column(engine().f64.toRotationVector(q.flat())));
+}
+/** Convert three fixed-axis Euler angles to a unit quaternion.
+ * @customfunction FROM_EULER
+ * @param angles Three finite angles in radians, applied in the order of the letters.
+ * @param order Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz.
+ * @returns Column [w,x,y,z] of the unit quaternion, dimensionless.
+ */
+export function from_euler(angles: number[][], order: number): number[][] {
+  return call(() => column(engine().f64.fromEuler(angles.flat(), order)));
+}
+/** Give the fixed-axis Euler angles of a rotation quaternion.
+ * @customfunction TO_EULER
+ * @param q Four finite coefficients [w,x,y,z], not all zero; dimensionless.
+ * @param order Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz.
+ * @returns Column [a,b,c,lock]: three angles in radians, then 1 at gimbal lock (c is 0) or else 0.
+ */
+export function to_euler(q: number[][], order: number): number[][] {
+  return call(() => column(engine().f64.toEuler(q.flat(), order)));
+}
+/** Find the weighted mean of some rotations.
+ * @customfunction MEAN_ROTATION
+ * @param quaternions Finite quaternions [w,x,y,z], one per row, not all zero; dimensionless.
+ * @param weights Finite non-negative weights, one per quaternion, with a positive sum.
+ * @returns Column [w,x,y,z] of the unit quaternion of the mean rotation.
+ */
+export function mean_rotation(quaternions: number[][], weights: number[][]): number[][] {
+  return call(() => column(engine().f64.meanRotation(quaternions.flat(), weights.flat())));
+}

@@ -2171,6 +2171,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "LARGE_MUL",
       "name": "LARGE_MUL",
       "description": "Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell. */\nfunction largeGammas(sig: Range, parts: number): number[] {\nconst cells: unknown[] = sig.flat();\nconst text = cells[0];\nif (typeof text !== \"string\") return sig.flat();\nif (cells.length !== 1 || text.trim().toLowerCase() !== \"standard\") {\nthrow new AlgebrasError(STATUS.INVALID_INPUT, \"invalid_input\", \"sig\", \"must be standard or a list of -1 and 1\");\n}\nconst levels = Math.log2(parts);\nif (!Number.isInteger(levels) || levels < 1 || levels > 12) {\nthrow new AlgebrasError(STATUS.INVALID_INPUT, \"invalid_input\", \"a\", \"length must be a power of 2 from 2 to 4096\");\n}\nreturn Array.from({ length: levels }, (): number => -1);\n}\n/** Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).",
@@ -2190,6 +2191,15 @@
         {
           "name": "b",
           "description": "Finite coordinates, same length as a, read row by row.",
+=======
+      "id": "ROTATION_FROM_MATRIX",
+      "name": "ROTATION_FROM_MATRIX",
+      "description": "Convert a 3 by 3 rotation matrix to a unit quaternion.",
+      "parameters": [
+        {
+          "name": "matrix",
+          "description": "Nine finite entries of a proper rotation matrix, read row by row; dimensionless.",
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2200,6 +2210,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "LARGE_MUL_FAST",
       "name": "LARGE_MUL_FAST",
       "description": "Compute the product of two elements with 2 to 4096 parts, always by the fast method.",
@@ -2219,6 +2230,15 @@
         {
           "name": "b",
           "description": "Finite coordinates, same length as a, read row by row.",
+=======
+      "id": "TO_AXIS_ANGLE",
+      "name": "TO_AXIS_ANGLE",
+      "description": "Give the axis and the angle of a rotation quaternion.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Four finite coefficients [w,x,y,z], not all zero; dimensionless.",
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2229,6 +2249,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "LARGE_MUL_DIRECT",
       "name": "LARGE_MUL_DIRECT",
       "description": "Compute the product of two elements with 2 to 4096 parts by the direct sum.",
@@ -2248,6 +2269,15 @@
         {
           "name": "b",
           "description": "Finite coordinates, same length as a, read row by row.",
+=======
+      "id": "FROM_ROTATION_VECTOR",
+      "name": "FROM_ROTATION_VECTOR",
+      "description": "Convert a rotation vector to a unit quaternion.",
+      "parameters": [
+        {
+          "name": "vector",
+          "description": "Three finite entries: the direction is the axis, the length is the angle in radians.",
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2258,6 +2288,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "LARGE_CONJ",
       "name": "LARGE_CONJ",
       "description": "Conjugate an element with 2 to 4096 parts.",
@@ -2271,6 +2302,15 @@
         {
           "name": "a",
           "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+=======
+      "id": "TO_ROTATION_VECTOR",
+      "name": "TO_ROTATION_VECTOR",
+      "description": "Convert a rotation quaternion to its rotation vector.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Four finite coefficients [w,x,y,z], not all zero; dimensionless.",
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2281,6 +2321,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "LARGE_NORM",
       "name": "LARGE_NORM",
       "description": "Compute the quadratic norm of an element with 2 to 4096 parts.",
@@ -2288,10 +2329,20 @@
         {
           "name": "sig",
           "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+=======
+      "id": "FROM_EULER",
+      "name": "FROM_EULER",
+      "description": "Convert three fixed-axis Euler angles to a unit quaternion.",
+      "parameters": [
+        {
+          "name": "angles",
+          "description": "Three finite angles in radians, applied in the order of the letters.",
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
           "type": "number",
           "dimensionality": "matrix"
         },
         {
+<<<<<<< HEAD
           "name": "a",
           "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
           "type": "number",
@@ -2311,12 +2362,17 @@
         {
           "name": "n",
           "description": "Dimensionless number of parts, a power of 2 from 2 to 4096.",
+=======
+          "name": "order",
+          "description": "Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz.",
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
           "type": "number",
           "dimensionality": "scalar"
         }
       ],
       "result": {
         "type": "number",
+<<<<<<< HEAD
         "dimensionality": "scalar"
       }
     },
@@ -2328,12 +2384,55 @@
         {
           "name": "sig",
           "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row.",
+=======
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TO_EULER",
+      "name": "TO_EULER",
+      "description": "Give the fixed-axis Euler angles of a rotation quaternion.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Four finite coefficients [w,x,y,z], not all zero; dimensionless.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "order",
+          "description": "Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN_ROTATION",
+      "name": "MEAN_ROTATION",
+      "description": "Find the weighted mean of some rotations.",
+      "parameters": [
+        {
+          "name": "quaternions",
+          "description": "Finite quaternions [w,x,y,z], one per row, not all zero; dimensionless.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Finite non-negative weights, one per quaternion, with a positive sum.",
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
           "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
         "type": "number",
+<<<<<<< HEAD
         "dimensionality": "scalar"
       }
     },
@@ -2352,6 +2451,9 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+=======
+        "dimensionality": "matrix"
+>>>>>>> 3a90177da42d6023b4a872e64fe65c4b4251d689
       }
     }
   ]

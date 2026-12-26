@@ -3,7 +3,7 @@ with AUnit.Test_Cases;
 package Rotation_Tests
   with
     SPARK_Mode => Off
-    --  The tests use access values and float arithmetic.
+    --  The tests read fixture files, use access values and float arithmetic.
 is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
    overriding
