@@ -1702,6 +1702,29 @@ assert_eq!(half.denom(), 2);
 assert_eq!(fraction_inverse(half)?, fraction(2, 1)?);
 ```
 
+### fraction_inverse
+
+**In plain words:** The reciprocal of a fraction: 1 divided by it. You need it to invert an exact coefficient with no rounding.
+
+**More detail:** It takes a [Fraction](#fraction) and swaps its numerator and denominator, with the sign kept on the numerator. The result is in lowest terms. The error rules are those of this library.
+
+**How it fits:** It is the checked form of `Fraction::recip`. [inverse_exact](#inverse_exact) uses the same rule for each coefficient.
+
+**Result:** A reduced fraction.
+
+**It fails when:** It fails with `NoValue` for zero, or when the reciprocal does not fit.
+
+**Method:** Swaps the two parts of the fraction and moves the sign to the numerator.
+
+**Example:**
+
+```rust
+use ricemath_algebras::exact::{fraction, fraction_inverse};
+assert_eq!(fraction_inverse(fraction(2, 3)?)?, fraction(3, 2)?);
+```
+
+**Sources:** method: docs/methods/exact.md#fraction_inverse.
+
 ### Surd
 
 **In plain words:** An exact number of the form `a + b*sqrt(D)`, where `a` and `b` are fractions. You need it for exact answers that hold a square root, such as the golden ratio.
