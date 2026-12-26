@@ -33,20 +33,19 @@ package body Uncertain_Division_Tests is
    --  code with the analytic Jacobian.
    function Numeric_Cov (Right : Boolean) return U.Element;
    function Numeric_Cov (Right : Boolean) return U.Element is
-      H    : constant Long_Float := 1.0e-6;
-      Cov  : U.Element (0 .. 15) := [others => 0.0];
+      H              : constant Long_Float := 1.0e-6;
+      Cov            : U.Element (0 .. 15) := [others => 0.0];
       Plus, Minus, Q : D.Element (0 .. 3);
-      E    : Er.Error;
-      Jac  : array (0 .. 3, 0 .. 3) of Long_Float;
+      E              : Er.Error;
+      Jac            : array (0 .. 3, 0 .. 3) of Long_Float;
    begin
       for Which in 0 .. 1 loop
          for K in 0 .. 3 loop
             for Side in 0 .. 1 loop
                declare
-                  X : U.Element := A;
-                  Y : U.Element := B;
-                  Step : constant Long_Float :=
-                    (if Side = 0 then H else -H);
+                  X    : U.Element := A;
+                  Y    : U.Element := B;
+                  Step : constant Long_Float := (if Side = 0 then H else -H);
                begin
                   if Which = 0 then
                      X (K) := X (K) + Step;
@@ -84,8 +83,7 @@ package body Uncertain_Division_Tests is
       return Cov;
    end Numeric_Cov;
 
-   procedure Close
-     (Got, Want : U.Element; Name : String);
+   procedure Close (Got, Want : U.Element; Name : String);
    procedure Close (Got, Want : U.Element; Name : String) is
    begin
       for I in Want'Range loop
@@ -146,11 +144,11 @@ package body Uncertain_Division_Tests is
    procedure Check_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      O   : U.Element (0 .. 3) := [others => 0.0];
-      Cov : U.Element (0 .. 15) := [others => 0.0];
-      Bad : U.Element := Diagonal;
+      O    : U.Element (0 .. 3) := [others => 0.0];
+      Cov  : U.Element (0 .. 15) := [others => 0.0];
+      Bad  : U.Element := Diagonal;
       Zero : constant U.Element (0 .. 3) := [others => 0.0];
-      E   : Er.Error;
+      E    : Er.Error;
    begin
       --  Given a negative variance, a zero divisor, a bad step list or a
       --  short element, then the error is Invalid_Input or No_Value.

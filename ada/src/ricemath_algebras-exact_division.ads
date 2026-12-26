@@ -20,10 +20,7 @@ is
    --  (a b) c - a (b c); cubed units. Invalid_Input: a, b, c, out in order;
    --  No_Value on a result outside the i128 range.
    procedure Associator_Exact
-     (Sig     : Signature;
-      A, B, C : Element;
-      O       : in out Element;
-      E       : out Error);
+     (Sig : Signature; A, B, C : Element; O : in out Element; E : out Error);
 
    --  a* / N(a); reciprocal units. Invalid_Input: a, out; No_Value for a
    --  zero norm or a result outside the i128 range.

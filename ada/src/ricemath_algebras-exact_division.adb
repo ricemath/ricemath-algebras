@@ -97,10 +97,7 @@ package body Ricemath_Algebras.Exact_Division is
    end Product;
 
    procedure Associator_Exact
-     (Sig     : Signature;
-      A, B, C : Element;
-      O       : in out Element;
-      E       : out Error)
+     (Sig : Signature; A, B, C : Element; O : in out Element; E : out Error)
    is
       N            : constant Natural := Dim (Sig);
       AB, BC, L, R : Element (0 .. N - 1);
@@ -272,9 +269,10 @@ package body Ricemath_Algebras.Exact_Division is
       N : Exact.Ratio;
    begin
       Value := Exact.Zero;
-      E := (if V'Length /= 16
-            then Invalid (Name_V'Access, Sixteen'Access)
-            else (Kind => No_Error));
+      E :=
+        (if V'Length /= 16
+         then Invalid (Name_V'Access, Sixteen'Access)
+         else (Kind => No_Error));
       if E.Kind = No_Error then
          Quartic (V, N, Value, E);
       end if;
@@ -286,9 +284,10 @@ package body Ricemath_Algebras.Exact_Division is
       N, N2, N4, D, D2 : Exact.Ratio := Exact.Zero;
    begin
       Value := Exact.Zero;
-      E := (if V'Length /= 16
-            then Invalid (Name_V'Access, Sixteen'Access)
-            else (Kind => No_Error));
+      E :=
+        (if V'Length /= 16
+         then Invalid (Name_V'Access, Sixteen'Access)
+         else (Kind => No_Error));
       if E.Kind /= No_Error then
          return;
       end if;

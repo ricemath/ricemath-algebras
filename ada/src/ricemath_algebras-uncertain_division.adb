@@ -42,8 +42,7 @@ package body Ricemath_Algebras.Uncertain_Division is
                X : constant Real := Scale * A (A'First + I * K + L);
             begin
                for J in 0 .. W - 1 loop
-                  O (I * W + J) :=
-                    O (I * W + J) + X * B (B'First + L * W + J);
+                  O (I * W + J) := O (I * W + J) + X * B (B'First + L * W + J);
                end loop;
             end;
          end loop;
@@ -53,8 +52,7 @@ package body Ricemath_Algebras.Uncertain_Division is
 
    function Sandwich (J : Element; N : Natural; C : Element) return Element;
    --  J C J^T for J (N x N).
-   function Sandwich (J : Element; N : Natural; C : Element) return Element
-   is
+   function Sandwich (J : Element; N : Natural; C : Element) return Element is
       JT : Element (0 .. N * N - 1);
    begin
       for I in 0 .. N - 1 loop
@@ -87,9 +85,10 @@ package body Ricemath_Algebras.Uncertain_Division is
                Dji : constant Real := C (F + J * N + I);
             begin
                if abs (Dij - Dji) > 1.0e-9 * (abs Dij + abs Dji)
-                 or else
-                   Dij * Dij
-                   > C (F + I * N + I) * C (F + J * N + J) * (1.0 + 1.0e-9)
+                 or else Dij * Dij
+                         > C (F + I * N + I)
+                           * C (F + J * N + J)
+                           * (1.0 + 1.0e-9)
                then
                   return Invalid (Name_Cov'Access, Why_Cov'Access);
                end if;
@@ -127,19 +126,19 @@ package body Ricemath_Algebras.Uncertain_Division is
    end Inverse_Jacobian;
 
    procedure Quotient
-     (Sig            : Signature;
-      A, Cov_A       : Element;
-      B, Cov_B       : Element;
-      Right          : Boolean;
-      O, Cov         : in out Element;
-      E              : out Error);
+     (Sig      : Signature;
+      A, Cov_A : Element;
+      B, Cov_B : Element;
+      Right    : Boolean;
+      O, Cov   : in out Element;
+      E        : out Error);
    procedure Quotient
-     (Sig            : Signature;
-      A, Cov_A       : Element;
-      B, Cov_B       : Element;
-      Right          : Boolean;
-      O, Cov         : in out Element;
-      E              : out Error)
+     (Sig      : Signature;
+      A, Cov_A : Element;
+      B, Cov_B : Element;
+      Right    : Boolean;
+      O, Cov   : in out Element;
+      E        : out Error)
    is
       N  : constant Natural := Dim (Sig);
       Q  : D.Element (0 .. N - 1) := [others => 0.0];
@@ -203,8 +202,7 @@ package body Ricemath_Algebras.Uncertain_Division is
          end if;
          declare
             C1 : constant Element := Sandwich (Element (Mm), N, Ca);
-            Jb : constant Element :=
-              Gemm (Element (Ma), N, N, Ji, N, 1.0);
+            Jb : constant Element := Gemm (Element (Ma), N, N, Ji, N, 1.0);
             C2 : constant Element := Sandwich (Jb, N, Cov_B);
          begin
             for I in 0 .. N - 1 loop
@@ -218,32 +216,33 @@ package body Ricemath_Algebras.Uncertain_Division is
    end Quotient;
 
    procedure Div_Right_U
-     (Sig            : Signature;
-      A, Cov_A       : Element;
-      B, Cov_B       : Element;
-      O, Cov         : in out Element;
-      E              : out Error) is
+     (Sig      : Signature;
+      A, Cov_A : Element;
+      B, Cov_B : Element;
+      O, Cov   : in out Element;
+      E        : out Error) is
    begin
       Quotient (Sig, A, Cov_A, B, Cov_B, True, O, Cov, E);
    end Div_Right_U;
 
    procedure Div_Left_U
-     (Sig            : Signature;
-      A, Cov_A       : Element;
-      B, Cov_B       : Element;
-      O, Cov         : in out Element;
-      E              : out Error) is
+     (Sig      : Signature;
+      A, Cov_A : Element;
+      B, Cov_B : Element;
+      O, Cov   : in out Element;
+      E        : out Error) is
    begin
       Quotient (Sig, A, Cov_A, B, Cov_B, False, O, Cov, E);
    end Div_Left_U;
 
    --  The stack depth that Steps need, or an error.
    procedure Check_Steps
-     (Steps : Step_Array; Inputs : Natural; Depth : out Natural;
-      E     : out Error);
+     (Steps  : Step_Array;
+      Inputs : Natural;
+      Depth  : out Natural;
+      E      : out Error);
    procedure Check_Steps
-     (Steps : Step_Array; Inputs : Natural; Depth : out Natural;
-      E     : out Error)
+     (Steps : Step_Array; Inputs : Natural; Depth : out Natural; E : out Error)
    is
       Cur   : Natural := 0;
       Arity : Natural;
@@ -317,7 +316,8 @@ package body Ricemath_Algebras.Uncertain_Division is
               Check_Cov
                 (N,
                  Covs
-                   (Covs'First + K * N * N
+                   (Covs'First
+                    + K * N * N
                     .. Covs'First + (K + 1) * N * N - 1));
          end if;
       end loop;
@@ -331,8 +331,7 @@ package body Ricemath_Algebras.Uncertain_Division is
 
          function V (S : Natural) return Element;
          function V (S : Natural) return Element is
-            R : constant Element (0 .. N - 1) :=
-              Vals (S * N .. S * N + N - 1);
+            R : constant Element (0 .. N - 1) := Vals (S * N .. S * N + N - 1);
          begin
             return R;
          end V;
@@ -360,7 +359,8 @@ package body Ricemath_Algebras.Uncertain_Division is
                Put_V
                  (Top,
                   Inputs
-                    (Inputs'First + Code * N
+                    (Inputs'First
+                     + Code * N
                      .. Inputs'First + Code * N + N - 1));
                declare
                   Id : Element (0 .. N * Width - 1) := [others => 0.0];
@@ -491,7 +491,8 @@ package body Ricemath_Algebras.Uncertain_Division is
                          (Jm,
                           N,
                           Covs
-                            (Covs'First + K * N * N
+                            (Covs'First
+                             + K * N * N
                              .. Covs'First + (K + 1) * N * N - 1));
                   begin
                      for Q in Cv'Range loop

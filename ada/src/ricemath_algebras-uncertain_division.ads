@@ -7,8 +7,7 @@ with Ricemath_Algebras.Signatures;
 
 generic
    type Real is digits <>;
-package Ricemath_Algebras.Uncertain_Division
-  with
+package Ricemath_Algebras.Uncertain_Division with
     SPARK_Mode => Off
     --  The unit does float arithmetic and uses error text access values.
 is
@@ -34,19 +33,19 @@ is
    --  Cov_B must be finite, symmetric and positive. Invalid_Input: a, b,
    --  the covariances, o, cov; No_Value as Division.Div_Right.
    procedure Div_Right_U
-     (Sig            : Signature;
-      A, Cov_A       : Element;
-      B, Cov_B       : Element;
-      O, Cov         : in out Element;
-      E              : out Error);
+     (Sig      : Signature;
+      A, Cov_A : Element;
+      B, Cov_B : Element;
+      O, Cov   : in out Element;
+      E        : out Error);
 
    --  inverse(b) a and its covariance; errors as Div_Right_U.
    procedure Div_Left_U
-     (Sig            : Signature;
-      A, Cov_A       : Element;
-      B, Cov_B       : Element;
-      O, Cov         : in out Element;
-      E              : out Error);
+     (Sig      : Signature;
+      A, Cov_A : Element;
+      B, Cov_B : Element;
+      O, Cov   : in out Element;
+      E        : out Error);
 
    --  Value O (Dim values) and covariance Cov (Dim * Dim values) of the
    --  postfix expression Steps. Inputs holds Input_Count * Dim numbers and

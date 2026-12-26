@@ -84,10 +84,8 @@ package body Exact_Division_Tests is
       end loop;
    end Parse_Rational_Surds;
 
-   procedure Check_Coefficients
-     (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Check_Coefficients
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Check_Coefficients (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Check_Coefficients (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       Table   : constant Fixture.Table :=
@@ -99,13 +97,13 @@ package body Exact_Division_Tests is
       --  No_Value where the row says NoValue.
       for Row of Table.Rows loop
          declare
-            Name : constant String := Row (1);
-            Sig  : constant Sg.Signature := Parse_Signature (Row (3));
-            N    : constant Positive := Sg.Dim (Sig);
-            A, B, Want, Got : ED.Element (0 .. N - 1) :=
-              [others => Ex.Zero];
+            Name             : constant String := Row (1);
+            Sig              : constant Sg.Signature :=
+              Parse_Signature (Row (3));
+            N                : constant Positive := Sg.Dim (Sig);
+            A, B, Want, Got  : ED.Element (0 .. N - 1) := [others => Ex.Zero];
             Ok_A, Ok_B, Ok_W : Boolean;
-            E    : Er.Error;
+            E                : Er.Error;
          begin
             if Name /= "mul" then
                Parse_Rational_Surds (Row (4), A, Ok_A);
@@ -142,8 +140,7 @@ package body Exact_Division_Tests is
    procedure Check_Sedenion (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_Sedenion (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Table   : constant Fixture.Table :=
-        Fixture.Read (Dir & "sedenion.tsv");
+      Table   : constant Fixture.Table := Fixture.Read (Dir & "sedenion.tsv");
       Checked : Natural := 0;
    begin
       --  Given the quartic and determinant rows of sedenion.tsv, when the
