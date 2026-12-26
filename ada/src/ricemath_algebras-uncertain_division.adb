@@ -403,6 +403,14 @@ package body Ricemath_Algebras.Uncertain_Division is
       return Cv;
    end Output_Covariance;
 
+   procedure Copy_Out (Dest : in out Element; Src : Element; Count : Natural);
+   procedure Copy_Out (Dest : in out Element; Src : Element; Count : Natural) is
+   begin
+      for I in 0 .. Count - 1 loop
+         Dest (Dest'First + I) := Src (Src'First + I);
+      end loop;
+   end Copy_Out;
+
    procedure Evaluate_U
      (Sig         : Signature;
       Steps       : Step_Array;
@@ -543,16 +551,12 @@ package body Ricemath_Algebras.Uncertain_Division is
                end;
             end if;
          end loop;
-         for I in 0 .. N - 1 loop
-            O (O'First + I) := Vals (I);
-         end loop;
+         Copy_Out (O, Vals, N);
          declare
             Cv : constant Element :=
               Output_Covariance (J (0), Covs, N, Width, Input_Count);
          begin
-            for I in 0 .. N * N - 1 loop
-               Cov (Cov'First + I) := Cv (Cv'First + I);
-            end loop;
+            Copy_Out (Cov, Cv, N * N);
          end;
       end;
    end Evaluate_U;
