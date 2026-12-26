@@ -4,15 +4,17 @@ with Ricemath_Algebras.Errors; use Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Large;
 
 package body Large_Tests is
+   package L32 is new Ricemath_Algebras.Large (Float);
+   package L64 is new Ricemath_Algebras.Large (Long_Float);
 
    generic
       type Real is digits <>;
+      with package L is new Ricemath_Algebras.Large (Real);
       Tolerance : Long_Float;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package L is new Ricemath_Algebras.Large (Real);
 
       function Numbers (S : String) return L.Element;
       function Gammas (S : String) return L.Gamma_List;
@@ -144,8 +146,8 @@ package body Large_Tests is
       end;
    end Run;
 
-   procedure Check_F32 is new Run (Float, 1.0e-3);
-   procedure Check_F64 is new Run (Long_Float, 1.0e-9);
+   procedure Check_F32 is new Run (Float, L32, 1.0e-3);
+   procedure Check_F64 is new Run (Long_Float, L64, 1.0e-9);
 
    overriding
    procedure Register_Tests (T : in out Test_Case) is
