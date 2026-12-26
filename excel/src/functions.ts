@@ -955,6 +955,119 @@ export function automorphism_from_triple_float(u: number[][], tol: number): numb
 export function exp_derivation(d: number[][]): number[][] {
   return call(() => column(engine().f64.expDerivation(d.flat())));
 }
+/** Check an expression and give the stack size that it needs.
+ * @customfunction CHECK_EXPRESSION
+ * @param inputCount Dimensionless whole number of inputs of the expression.
+ * @param steps Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse.
+ * @returns Scalar whole number of elements of stack that evaluation needs.
+ */
+export function check_expression(inputCount: number, steps: number[][]): number {
+  return call(() => engine().bracket.checkExpression(inputCount, steps.flat()));
+}
+/** Write the steps of the product of n factors, bracketed from the left.
+ * @customfunction LEFT_BRACKETING
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+ */
+export function left_bracketing(n: number): number[][] {
+  return call(() => column(engine().bracket.leftBracketing(n)));
+}
+/** Write the steps of the product of n factors, bracketed from the right.
+ * @customfunction RIGHT_BRACKETING
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+ */
+export function right_bracketing(n: number): number[][] {
+  return call(() => column(engine().bracket.rightBracketing(n)));
+}
+/** Write the steps of the product of n factors, bracketed in halves.
+ * @customfunction BALANCED_BRACKETING
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+ */
+export function balanced_bracketing(n: number): number[][] {
+  return call(() => column(engine().bracket.balancedBracketing(n)));
+}
+/** Count the ways to put brackets on n factors.
+ * @customfunction BRACKETING_COUNT
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Scalar whole number, the Catalan number C(n-1), at most 2^53.
+ */
+export function bracketing_count(n: number): number {
+  return call(() => engine().bracket.bracketingCount(n));
+}
+/** Give the bracketing that follows a bracketing in the documented order.
+ * @customfunction NEXT_BRACKETING
+ * @param word Whole numbers of a bracketing, one per step, read row by row: k from 0 is input k, -1 is multiply.
+ * @returns Column: 1 and then the next word, or 0 and then the same word for the last bracketing.
+ */
+export function next_bracketing(word: number[][]): number[][] {
+  return call(() => {
+    const next = engine().bracket.nextBracketing(word.flat());
+    return column([next.changed ? 1 : 0, ...next.word]);
+  });
+}
+/** Conjugate an element with interval coefficients.
+ * @customfunction CONJ_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param a Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @returns Column of lower and upper ends, in input units.
+ */
+export function conj_interval(sig: number[][], a: number[][]): number[][] {
+  return call(() => column(engine().bracket.conjInterval(sig.flat(), a.flat())));
+}
+/** Bound the associator of three elements with interval coefficients.
+ * @customfunction ASSOCIATOR_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param a Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @param b Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @param c Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @returns Column of lower and upper ends, in the product of the input units.
+ */
+export function associator_interval(
+  sig: number[][],
+  a: number[][],
+  b: number[][],
+  c: number[][],
+): number[][] {
+  return call(() =>
+    column(engine().bracket.associatorInterval(sig.flat(), a.flat(), b.flat(), c.flat())),
+  );
+}
+/** Evaluate an expression on elements with interval coefficients.
+ * @customfunction EVALUATE_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param steps Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse.
+ * @param inputCount Dimensionless whole number of inputs of the expression.
+ * @param inputs Lower and upper end of each coefficient of each input, one input after the other, read row by row, in input units.
+ * @returns Column of lower and upper ends, in the units of the expression.
+ */
+export function evaluate_interval(
+  sig: number[][],
+  steps: number[][],
+  inputCount: number,
+  inputs: number[][],
+): number[][] {
+  return call(() =>
+    column(engine().bracket.evaluateInterval(sig.flat(), steps.flat(), inputCount, inputs.flat())),
+  );
+}
+/** Bound the product of factors in every bracketing.
+ * @customfunction PRODUCT_ALL_ORDERS_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param count Dimensionless whole number of factors, 1 or more.
+ * @param factors Lower and upper end of each coefficient of each factor, one factor after the other, read row by row, in input units.
+ * @returns Column of lower and upper ends, in the product of the factor units.
+ */
+export function product_all_orders_interval(
+  sig: number[][],
+  count: number,
+  factors: number[][],
+): number[][] {
+  return call(() =>
+    column(engine().bracket.productAllOrdersInterval(sig.flat(), count, factors.flat())),
+  );
+}
 
 // Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell.
 function largeGammas(sig: Range, parts: number): number[] {

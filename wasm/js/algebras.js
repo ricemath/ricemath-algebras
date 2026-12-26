@@ -48,6 +48,9 @@ export class AlgebrasError extends Error {
  *   rm_algebras_wasm_octonion_call: (index: number) => number,
  *   rm_algebras_wasm_octonion_count: () => number,
  *   rm_algebras_wasm_octonion_name: (index: number) => number,
+ *   rm_algebras_wasm_bracket_call: (index: number) => number,
+ *   rm_algebras_wasm_bracket_count: () => number,
+ *   rm_algebras_wasm_bracket_name: (index: number) => number,
  *   rm_algebras_wasm_version: () => number
  * }} ModuleExports
  */
@@ -228,6 +231,23 @@ const OCTONION_TABLE = [
   ['expDerivation', 'exp_derivation', 'd:R', 'x'],
 ];
 
+// The bracketed products and the guaranteed bounds. A step is one number: k >= 0 is Input(k) and
+// -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv. An interval element is lo and hi of each
+// coefficient, 2 * dim numbers; a list of elements is one flat list. Result kinds: s number,
+// e list, w word (list of steps), n next bracketing (flag and word), i interval element.
+const BRACKET_TABLE = [
+  ['checkExpression', 'check_expression', 'inputCount:N,steps:S', 's'],
+  ['leftBracketing', 'left_bracketing', 'n:N', 'e'],
+  ['rightBracketing', 'right_bracketing', 'n:N', 'e'],
+  ['balancedBracketing', 'balanced_bracketing', 'n:N', 'e'],
+  ['bracketingCount', 'bracketing_count', 'n:N', 's'],
+  ['nextBracketing', 'next_bracketing', 'word:S', 'n'],
+  ['conjInterval', 'conj_interval', 'sig:S,a:R', 'e'],
+  ['associatorInterval', 'associator_interval', 'sig:S,a:R,b:R,c:R', 'e'],
+  ['evaluateInterval', 'evaluate_interval', 'sig:S,steps:S,inputCount:N,inputs:R', 'e'],
+  ['productAllOrdersInterval', 'product_all_orders_interval', 'sig:S,count:N,factors:R', 'e'],
+];
+
 // Products of elements with 2 to 4096 parts (module `large`). Lists have a length slot; gammas
 // are -1 or +1, level 1 first. Only f64 numbers are offered.
 const LARGE_TABLE = [
@@ -297,6 +317,7 @@ const decode = (kind, out, pairCount) => {
     case 'x': return Object.freeze({ matrix: Object.freeze(out.slice(0, 64)), defect: out[64] });
     case 'd': return Object.freeze({ value: out[0], derivative: out[1] });
     case 'p': return Object.freeze({ sign: out[0], index: out[1] });
+    case 'n': return Object.freeze({ changed: out[0] !== 0, word: Object.freeze(out.slice(1)) });
     case 's': return out[0];
     case 'b': return out[0] !== 0;
     case 'z': {
@@ -320,7 +341,7 @@ class Precision {
    * @param {ModuleExports} ex
    * @param {string[]} names
    * @param {string[][]} [table]
-   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_large_call'} [caller]
+   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_bracket_call' | 'rm_algebras_wasm_large_call'} [caller]
    */
   constructor(ex, names, table = TABLE, caller = 'rm_algebras_wasm_call') {
     this.#ex = ex;
@@ -412,7 +433,7 @@ async function packagedBytes(url) {
 /**
  * Loads the module. With no argument, loads algebras.wasm packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], large: Precision, largeNames: string[]}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], bracket: Precision, bracketNames: string[], large: Precision, largeNames: string[]}>}
  */
 export async function load(source) {
   const bytes = source ?? await packagedBytes(new URL(PACKAGED_WASM, import.meta.url));
@@ -432,12 +453,17 @@ export async function load(source) {
   for (let n = 0; n < ex.rm_algebras_wasm_octonion_count(); n += 1) {
     octonionNames.push(cString(ex, ex.rm_algebras_wasm_octonion_name(n)));
   }
+  const bracketNames = [];
+  for (let n = 0; n < ex.rm_algebras_wasm_bracket_count(); n += 1) {
+    bracketNames.push(cString(ex, ex.rm_algebras_wasm_bracket_name(n)));
+  }
   const largeNames = [];
   for (let n = 0; n < ex.rm_algebras_wasm_large_count(); n += 1) {
     largeNames.push(cString(ex, ex.rm_algebras_wasm_large_name(n)));
   }
   const version = cString(ex, ex.rm_algebras_wasm_version());
   const octonion = new Precision(ex, octonionNames, OCTONION_TABLE, 'rm_algebras_wasm_octonion_call');
+  const bracket = new Precision(ex, bracketNames, BRACKET_TABLE, 'rm_algebras_wasm_bracket_call');
   const large = new Precision(ex, largeNames, LARGE_TABLE, 'rm_algebras_wasm_large_call');
-  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, large, largeNames };
+  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, bracket, bracketNames, large, largeNames };
 }

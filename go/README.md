@@ -2517,6 +2517,312 @@ fmt.Println(v)
 {25 25}
 ```
 
+### InputStep
+
+**In plain words:** Makes the step that pushes input number `k`.
+
+**Call:** `func InputStep(k int) Step`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `int` | 1 | Input number | 0 or more |
+
+**Result:** `Step`; a step of kind `StepInput`.
+
+**Errors:** None. `CheckExpression` finds a bad number.
+
+**Method:** Sets `Kind` to `StepInput` and `Input` to `k`.
+
+**Example:**
+```go
+s := algebras.InputStep(2)
+fmt.Println(s.Input)
+```
+```text
+2
+```
+
+### CheckExpression
+
+**In plain words:** Checks a postfix expression and gives the stack size that it needs.
+
+**Call:** `func CheckExpression(steps []Step, inputCount int) (int, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `steps` | `[]Step` | 1 | The expression in postfix order | Any length |
+| `inputCount` | `int` | 1 | Number of inputs | 0 or more |
+
+**Result:** `(int, error)`; the largest number of elements on the stack.
+
+**Errors:** Too few elements on the stack, an input number out of range, or a final stack that does not hold exactly one element (`ErrInvalidInput`, name `steps`, with the position). Correct the expression.
+
+**Method:** Counts the stack depth step by step. Same as Rust `check_expression`.
+
+**Example:**
+```go
+steps := []algebras.Step{algebras.InputStep(0), algebras.InputStep(1), {Kind: algebras.StepMul}}
+n, _ := algebras.CheckExpression(steps, 2)
+fmt.Println(n)
+```
+```text
+2
+```
+
+### LeftBracketing
+
+**In plain words:** Makes the word `((x0*x1)*x2)*...` of `n` factors.
+
+**Call:** `func LeftBracketing(n int) ([]Step, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `([]Step, error)`; `2n - 1` steps.
+
+**Errors:** `n` below 1 (`ErrInvalidInput`, name `n`). Use at least one factor.
+
+**Method:** Same as Rust `left_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.LeftBracketing(3)
+fmt.Println(len(w), w[3].Input)
+```
+```text
+5 2
+```
+
+### RightBracketing
+
+**In plain words:** Makes the word `x0*(x1*(x2*...))` of `n` factors. It is the first word of the walk of `NextBracketing`.
+
+**Call:** `func RightBracketing(n int) ([]Step, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `([]Step, error)`; `2n - 1` steps.
+
+**Errors:** `n` below 1 (`ErrInvalidInput`, name `n`). Use at least one factor.
+
+**Method:** Same as Rust `right_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.RightBracketing(3)
+fmt.Println(len(w), w[2].Input, w[3].Kind == algebras.StepMul)
+```
+```text
+5 2 true
+```
+
+### BalancedBracketing
+
+**In plain words:** Makes the word that splits the factors in two halves at each level (the left half gets `n / 2`).
+
+**Call:** `func BalancedBracketing(n int) ([]Step, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `([]Step, error)`; `2n - 1` steps.
+
+**Errors:** `n` below 1 (`ErrInvalidInput`, name `n`). Use at least one factor.
+
+**Method:** Same as Rust `balanced_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.BalancedBracketing(4)
+d, _ := algebras.CheckExpression(w, 4)
+fmt.Println(len(w), d)
+```
+```text
+7 3
+```
+
+### BracketingCount
+
+**In plain words:** Counts the bracketings of `n` factors (the Catalan number `C(n-1)`).
+
+**Call:** `func BracketingCount(n int) (count uint64, ok bool)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `(uint64, bool)`; the count, and false for `n` below 1 or a count that does not fit `uint64`.
+
+**Errors:** None. The second result is false instead of an error.
+
+**Method:** Multiplies and divides exactly with 128-bit steps. Same as Rust `bracketing_count`.
+
+**Example:**
+```go
+c, ok := algebras.BracketingCount(4)
+fmt.Println(c, ok)
+```
+```text
+5 true
+```
+
+### NextBracketing
+
+**In plain words:** Changes a bracketing word to the next one in the walk from `RightBracketing` to `LeftBracketing`.
+
+**Call:** `func NextBracketing(word []Step) (bool, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | `[]Step` | 1 | A bracketing word; changed in place | Only `StepInput` and `StepMul`; a valid shape |
+
+**Result:** `(bool, error)`; false when `word` is the last word (it stays as it is).
+
+**Errors:** A step that is not `StepInput` or `StepMul`, or a bad shape (`ErrInvalidInput`, name `steps`). Pass a word from the bracketing functions.
+
+**Method:** Finds the last place where an input can become a product, and renumbers the inputs. Same as Rust `next_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.RightBracketing(3)
+more, _ := algebras.NextBracketing(w)
+again, _ := algebras.NextBracketing(w)
+fmt.Println(more, again)
+```
+```text
+true false
+```
+
+### IntervalConj
+
+**In plain words:** Gives the conjugate of an element with interval coefficients.
+
+**Call:** `func IntervalConj(sig *Signature, a []Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `a` | `[]Interval` | unit of a | The element | Length is the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the conjugate, unit of `a`.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Reduce values that overflow.
+
+**Method:** Keeps component 0 and negates the others. Same as Rust `conj_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+a := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 2, Hi: 3}}
+v, _ := algebras.IntervalConj(sig, a)
+fmt.Println(v)
+```
+```text
+[{1 1} {-3 -2}]
+```
+
+### IntervalAssociator
+
+**In plain words:** Gives intervals that hold `(a b) c - a (b c)` for every choice of elements in `a`, `b` and `c`.
+
+**Call:** `func IntervalAssociator(sig *Signature, a, b, c []Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `a, b, c` | `[]Interval` | unit of a, b, c | The elements | Length is the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the associator, product of the three units.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Reduce values that overflow.
+
+**Method:** Forms both products with outward rounding and subtracts. Same as Rust `associator_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+p := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 2, Hi: 2}}
+v, _ := algebras.IntervalAssociator(sig, p, p, p)
+fmt.Println(v)
+```
+```text
+[{0 0} {0 0}]
+```
+
+### IntervalEvaluate
+
+**In plain words:** Evaluates a postfix expression on elements with interval coefficients.
+
+**Call:** `func IntervalEvaluate(sig *Signature, steps []Step, inputs [][]Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `steps` | `[]Step` | 1 | The expression | Passes `CheckExpression` |
+| `inputs` | `[][]Interval` | unit of input | The input elements | Each has the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the value of the expression.
+
+**Errors:** A bad expression, a missing input, a wrong length or an invalid interval (`ErrInvalidInput`); an overflow or an inverse whose norm interval holds 0 (`ErrNoValue`). Correct the inputs.
+
+**Method:** Runs the steps with outward rounding. Same as Rust `evaluate_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+steps := []algebras.Step{algebras.InputStep(0), algebras.InputStep(1), {Kind: algebras.StepMul}}
+x := []algebras.Interval{{Lo: 2, Hi: 2}, {Lo: 0, Hi: 0}}
+y := []algebras.Interval{{Lo: 3, Hi: 3}, {Lo: 0, Hi: 0}}
+v, _ := algebras.IntervalEvaluate(sig, steps, [][]algebras.Interval{x, y})
+fmt.Println(v)
+```
+```text
+[{6 6} {0 0}]
+```
+
+### IntervalProductAllOrders
+
+**In plain words:** Gives intervals that hold the product of the factors in every bracketing.
+
+**Call:** `func IntervalProductAllOrders(sig *Signature, factors [][]Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `factors` | `[][]Interval` | unit of factor | The factors, in order | At least one; each has the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the hull of all bracketings.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Reduce values that overflow. No factor is also `ErrInvalidInput`.
+
+**Method:** Dynamic programming over the sub-ranges; joins the interval products of each split. Same as Rust `product_all_orders_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+p := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 1, Hi: 1}}
+v, _ := algebras.IntervalProductAllOrders(sig, [][]algebras.Interval{p, p, p})
+fmt.Println(v)
+```
+```text
+[{-2 -2} {2 2}]
+```
+
 ### OctonionTableProduct
 
 **In plain words:** Gives the product of two octonion basis units in one of two named tables.

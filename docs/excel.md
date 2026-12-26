@@ -180,6 +180,16 @@ The table is the index of the functions. Each link goes to the section of that f
 | `ALGEBRAS.AUTOMORPHISM_DEFECT(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [AUTOMORPHISM_DEFECT](#automorphism_defect) |
 | `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT(u, tol)` | `u`: Twenty-four finite coefficients: three octonions of eight, read row by row.; `tol`: Finite non-negative tolerance of the checks, in input units. | [AUTOMORPHISM_FROM_TRIPLE_FLOAT](#automorphism_from_triple_float) |
 | `ALGEBRAS.EXP_DERIVATION(d)` | `d`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [EXP_DERIVATION](#exp_derivation) |
+| `ALGEBRAS.CHECK_EXPRESSION(inputCount, steps)` | `inputCount`: Dimensionless whole number of inputs of the expression.; `steps`: Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse. | [CHECK_EXPRESSION](#check_expression) |
+| `ALGEBRAS.LEFT_BRACKETING(n)` | `n`: Dimensionless whole number of factors, 1 or more. | [LEFT_BRACKETING](#left_bracketing) |
+| `ALGEBRAS.RIGHT_BRACKETING(n)` | `n`: Dimensionless whole number of factors, 1 or more. | [RIGHT_BRACKETING](#right_bracketing) |
+| `ALGEBRAS.BALANCED_BRACKETING(n)` | `n`: Dimensionless whole number of factors, 1 or more. | [BALANCED_BRACKETING](#balanced_bracketing) |
+| `ALGEBRAS.BRACKETING_COUNT(n)` | `n`: Dimensionless whole number of factors, 1 or more. | [BRACKETING_COUNT](#bracketing_count) |
+| `ALGEBRAS.NEXT_BRACKETING(word)` | `word`: Whole numbers of a bracketing, one per step, read row by row: k from 0 is input k, -1 is multiply. | [NEXT_BRACKETING](#next_bracketing) |
+| `ALGEBRAS.CONJ_INTERVAL(sig, a)` | `sig`: Dimensionless gammas, -1, 0 or 1, at most six, read row by row.; `a`: Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units. | [CONJ_INTERVAL](#conj_interval) |
+| `ALGEBRAS.ASSOCIATOR_INTERVAL(sig, a, b, c)` | `sig`: Dimensionless gammas, -1, 0 or 1, at most six, read row by row.; `a`: Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.; `b`: Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.; `c`: Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units. | [ASSOCIATOR_INTERVAL](#associator_interval) |
+| `ALGEBRAS.EVALUATE_INTERVAL(sig, steps, inputCount, inputs)` | `sig`: Dimensionless gammas, -1, 0 or 1, at most six, read row by row.; `steps`: Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse.; `inputCount`: Dimensionless whole number of inputs of the expression.; `inputs`: Lower and upper end of each coefficient of each input, one input after the other, read row by row, in input units. | [EVALUATE_INTERVAL](#evaluate_interval) |
+| `ALGEBRAS.PRODUCT_ALL_ORDERS_INTERVAL(sig, count, factors)` | `sig`: Dimensionless gammas, -1, 0 or 1, at most six, read row by row.; `count`: Dimensionless whole number of factors, 1 or more.; `factors`: Lower and upper end of each coefficient of each factor, one factor after the other, read row by row, in input units. | [PRODUCT_ALL_ORDERS_INTERVAL](#product_all_orders_interval) |
 | `ALGEBRAS.LARGE_MUL(sig, a, b)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.; `b`: Finite coordinates, same length as a, read row by row. | [LARGE_MUL](#large_mul) |
 | `ALGEBRAS.LARGE_MUL_FAST(sig, a, b)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.; `b`: Finite coordinates, same length as a, read row by row. | [LARGE_MUL_FAST](#large_mul_fast) |
 | `ALGEBRAS.LARGE_MUL_DIRECT(sig, a, b)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.; `b`: Finite coordinates, same length as a, read row by row. | [LARGE_MUL_DIRECT](#large_mul_direct) |
@@ -2632,6 +2642,246 @@ This function has no inputs.
 ```
 
 - **Method:** Calls the library function `exp_derivation` through the wasm module; the Excel layer does no arithmetic.
+
+### `CHECK_EXPRESSION`
+
+**In plain words:** Check an expression and give the stack size that it needs.
+
+- **Call:** `=ALGEBRAS.CHECK_EXPRESSION(inputCount, steps)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `inputCount` | number | see the limits | input | Dimensionless whole number of inputs of the expression. |
+| `steps` | range of numbers | see the limits | input | Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse. |
+
+- **Result:** One cell with a number. Scalar whole number of elements of stack that evaluation needs.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.CHECK_EXPRESSION(2,{0,1,-1}) | 2.00000000000
+```
+
+- **Method:** Calls the library function `check_expression` through the wasm module; the Excel layer does no arithmetic.
+
+### `LEFT_BRACKETING`
+
+**In plain words:** Write the steps of the product of n factors, bracketed from the left.
+
+- **Call:** `=ALGEBRAS.LEFT_BRACKETING(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | see the limits | input | Dimensionless whole number of factors, 1 or more. |
+
+- **Result:** A column of cells (it spills down). Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.LEFT_BRACKETING(4) | 0.00000000000; 1.00000000000; -1.00000000000; 2.00000000000; -1.00000000000; 3.00000000000; -1.00000000000
+```
+
+- **Method:** Calls the library function `left_bracketing` through the wasm module; the Excel layer does no arithmetic.
+
+### `RIGHT_BRACKETING`
+
+**In plain words:** Write the steps of the product of n factors, bracketed from the right.
+
+- **Call:** `=ALGEBRAS.RIGHT_BRACKETING(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | see the limits | input | Dimensionless whole number of factors, 1 or more. |
+
+- **Result:** A column of cells (it spills down). Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.RIGHT_BRACKETING(4) | 0.00000000000; 1.00000000000; 2.00000000000; 3.00000000000; -1.00000000000; -1.00000000000; -1.00000000000
+```
+
+- **Method:** Calls the library function `right_bracketing` through the wasm module; the Excel layer does no arithmetic.
+
+### `BALANCED_BRACKETING`
+
+**In plain words:** Write the steps of the product of n factors, bracketed in halves.
+
+- **Call:** `=ALGEBRAS.BALANCED_BRACKETING(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | see the limits | input | Dimensionless whole number of factors, 1 or more. |
+
+- **Result:** A column of cells (it spills down). Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.BALANCED_BRACKETING(4) | 0.00000000000; 1.00000000000; -1.00000000000; 2.00000000000; 3.00000000000; -1.00000000000; -1.00000000000
+```
+
+- **Method:** Calls the library function `balanced_bracketing` through the wasm module; the Excel layer does no arithmetic.
+
+### `BRACKETING_COUNT`
+
+**In plain words:** Count the ways to put brackets on n factors.
+
+- **Call:** `=ALGEBRAS.BRACKETING_COUNT(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | see the limits | input | Dimensionless whole number of factors, 1 or more. |
+
+- **Result:** One cell with a number. Scalar whole number, the Catalan number C(n-1), at most 2^53.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.BRACKETING_COUNT(5) | 14.0000000000
+```
+
+- **Method:** Calls the library function `bracketing_count` through the wasm module; the Excel layer does no arithmetic.
+
+### `NEXT_BRACKETING`
+
+**In plain words:** Give the bracketing that follows a bracketing in the documented order.
+
+- **Call:** `=ALGEBRAS.NEXT_BRACKETING(word)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | range of numbers | see the limits | input | Whole numbers of a bracketing, one per step, read row by row: k from 0 is input k, -1 is multiply. |
+
+- **Result:** A column of cells (it spills down). Column: 1 and then the next word, or 0 and then the same word for the last bracketing.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.NEXT_BRACKETING({0,1,-1,2,-1}) | 0.00000000000; 0.00000000000; 1.00000000000; -1.00000000000; 2.00000000000; -1.00000000000
+```
+
+- **Method:** Calls the library function `next_bracketing` through the wasm module; the Excel layer does no arithmetic.
+
+### `CONJ_INTERVAL`
+
+**In plain words:** Conjugate an element with interval coefficients.
+
+- **Call:** `=ALGEBRAS.CONJ_INTERVAL(sig, a)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas, -1, 0 or 1, at most six, read row by row. |
+| `a` | range of numbers | see the limits | input | Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units. |
+
+- **Result:** A column of cells (it spills down). Column of lower and upper ends, in input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.CONJ_INTERVAL({-1,-1},{1,1,2,2,-1,-1,0.5,0.5}) | 1.00000000000; 1.00000000000; -2.00000000000; -2.00000000000; 1.00000000000; 1.00000000000; -0.500000000000; -0.500000000000
+```
+
+- **Method:** Calls the library function `conj_interval` through the wasm module; the Excel layer does no arithmetic.
+
+### `ASSOCIATOR_INTERVAL`
+
+**In plain words:** Bound the associator of three elements with interval coefficients.
+
+- **Call:** `=ALGEBRAS.ASSOCIATOR_INTERVAL(sig, a, b, c)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas, -1, 0 or 1, at most six, read row by row. |
+| `a` | range of numbers | see the limits | input | Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units. |
+| `b` | range of numbers | see the limits | input | Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units. |
+| `c` | range of numbers | see the limits | input | Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units. |
+
+- **Result:** A column of cells (it spills down). Column of lower and upper ends, in the product of the input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ASSOCIATOR_INTERVAL({-1,-1},{1,1,2,2,-1,-1,0.5,0.5},{0,0,1,1,2,2,-1,-1},{2,2,-1,-1,1,1,1,1}) | 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Calls the library function `associator_interval` through the wasm module; the Excel layer does no arithmetic.
+
+### `EVALUATE_INTERVAL`
+
+**In plain words:** Evaluate an expression on elements with interval coefficients.
+
+- **Call:** `=ALGEBRAS.EVALUATE_INTERVAL(sig, steps, inputCount, inputs)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas, -1, 0 or 1, at most six, read row by row. |
+| `steps` | range of numbers | see the limits | input | Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse. |
+| `inputCount` | number | see the limits | input | Dimensionless whole number of inputs of the expression. |
+| `inputs` | range of numbers | see the limits | input | Lower and upper end of each coefficient of each input, one input after the other, read row by row, in input units. |
+
+- **Result:** A column of cells (it spills down). Column of lower and upper ends, in the units of the expression.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.EVALUATE_INTERVAL({-1,-1},{0,1,-1,2,-1},3,{1,1,2,2,-1,-1,0.5,0.5,0,0,1,1,2,2,-1,-1,2,2,-1,-1,1,1,1,1}) | -6.50000000000; -6.50000000000; 2.00000000000; 2.00000000000; 4.50000000000; 4.50000000000; 14.0000000000; 14.0000000000
+```
+
+- **Method:** Calls the library function `evaluate_interval` through the wasm module; the Excel layer does no arithmetic.
+
+### `PRODUCT_ALL_ORDERS_INTERVAL`
+
+**In plain words:** Bound the product of factors in every bracketing.
+
+- **Call:** `=ALGEBRAS.PRODUCT_ALL_ORDERS_INTERVAL(sig, count, factors)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas, -1, 0 or 1, at most six, read row by row. |
+| `count` | number | see the limits | input | Dimensionless whole number of factors, 1 or more. |
+| `factors` | range of numbers | see the limits | input | Lower and upper end of each coefficient of each factor, one factor after the other, read row by row, in input units. |
+
+- **Result:** A column of cells (it spills down). Column of lower and upper ends, in the product of the factor units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.PRODUCT_ALL_ORDERS_INTERVAL({-1,-1},3,{1,1,2,2,-1,-1,0.5,0.5,0,0,1,1,2,2,-1,-1,2,2,-1,-1,1,1,1,1}) | -6.50000000000; -6.50000000000; 2.00000000000; 2.00000000000; 4.50000000000; 4.50000000000; 14.0000000000; 14.0000000000
+```
+
+- **Method:** Calls the library function `product_all_orders_interval` through the wasm module; the Excel layer does no arithmetic.
 
 ### `LARGE_MUL`
 
