@@ -254,3 +254,323 @@ of = "norm"
 ["associator_exact"]
 kind = "same-as"
 of = "associator"
+
+["check_expression"]
+kind = "algorithm"
+method = "docs/methods/expression.md#check_expression"
+
+["evaluate"]
+kind = "algorithm"
+method = "docs/methods/expression.md#evaluate"
+
+["left_bracketing"]
+kind = "algorithm"
+method = "docs/methods/expression.md#left_bracketing"
+
+["right_bracketing"]
+kind = "algorithm"
+method = "docs/methods/expression.md#right_bracketing"
+
+["balanced_bracketing"]
+kind = "algorithm"
+method = "docs/methods/expression.md#balanced_bracketing"
+
+["bracketing_count"]
+kind = "algorithm"
+method = "docs/methods/expression.md#bracketing_count"
+
+["next_bracketing"]
+kind = "algorithm"
+method = "docs/methods/expression.md#next_bracketing"
+
+["write_expression"]
+kind = "algorithm"
+method = "docs/methods/expression.md#write_expression"
+
+["parse_expression"]
+kind = "algorithm"
+method = "docs/methods/expression.md#parse_expression"
+
+["quaternion_mul"]
+kind = "algorithm"
+method = "docs/methods/fast.md#quaternion_mul"
+
+["octonion_mul"]
+kind = "algorithm"
+method = "docs/methods/fast.md#octonion_mul"
+
+["split_octonion_mul"]
+kind = "algorithm"
+method = "docs/methods/fast.md#split_octonion_mul"
+
+["is_hurwitz"]
+kind = "definition"
+method = "docs/methods/integral.md#is_hurwitz"
+
+["is_integral_octonion"]
+kind = "algorithm"
+method = "docs/methods/integral.md#is_integral_octonion"
+
+["hurwitz_mul"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_mul"
+
+["hurwitz_norm"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_norm"
+
+["integral_octonion_mul"]
+kind = "algorithm"
+method = "docs/methods/integral.md#integral_octonion_mul"
+
+["octonion_norm"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_norm"
+
+["hurwitz_count"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_count"
+
+["octonion_count"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_count"
+
+["hurwitz_for_each"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_for_each"
+
+["octonion_for_each"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_for_each"
+
+["hurwitz_unit"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_unit"
+
+["octonion_unit"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_unit"
+
+["hurwitz_nearest"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_nearest"
+
+["hurwitz_nearest_exact"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_nearest_exact"
+
+["octonion_nearest"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_nearest"
+
+["octonion_nearest_exact"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_nearest_exact"
+
+["hurwitz_div_rem_right"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_div_rem_right"
+
+["hurwitz_div_rem_left"]
+kind = "algorithm"
+method = "docs/methods/integral.md#hurwitz_div_rem_left"
+
+["octonion_div_rem_right"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_div_rem_right"
+
+["octonion_div_rem_left"]
+kind = "algorithm"
+method = "docs/methods/integral.md#octonion_div_rem_left"
+
+["Interval::new"]
+kind = "definition"
+method = "docs/methods/interval.md#intervalnew"
+
+["Interval::point"]
+kind = "definition"
+method = "docs/methods/interval.md#intervalpoint"
+
+["Interval::lo"]
+kind = "definition"
+method = "docs/methods/interval.md#intervallo"
+
+["Interval::hi"]
+kind = "definition"
+method = "docs/methods/interval.md#intervalhi"
+
+["Interval::width"]
+kind = "definition"
+method = "docs/methods/interval.md#intervalwidth"
+
+["Interval::contains"]
+kind = "definition"
+method = "docs/methods/interval.md#intervalcontains"
+
+["mul_interval"]
+kind = "algorithm"
+method = "docs/methods/interval.md#mul_interval"
+
+["conj_interval"]
+kind = "definition"
+method = "docs/methods/interval.md#conj_interval"
+
+["norm_interval"]
+kind = "algorithm"
+method = "docs/methods/interval.md#norm_interval"
+
+["inverse_interval"]
+kind = "algorithm"
+method = "docs/methods/interval.md#inverse_interval"
+
+["associator_interval"]
+kind = "algorithm"
+method = "docs/methods/interval.md#associator_interval"
+
+["evaluate_interval"]
+kind = "algorithm"
+method = "docs/methods/interval.md#evaluate_interval"
+
+["product_all_orders_interval"]
+kind = "algorithm"
+method = "docs/methods/interval.md#product_all_orders_interval"
+
+["is_zero"]
+kind = "algorithm"
+method = "docs/methods/interval.md#is_zero"
+
+["left_mul_matrix"]
+kind = "definition"
+method = "docs/methods/matrix.md#left_mul_matrix"
+
+["right_mul_matrix"]
+kind = "definition"
+method = "docs/methods/matrix.md#right_mul_matrix"
+
+["cross7"]
+kind = "definition"
+method = "docs/methods/matrix.md#cross7"
+
+["two_term_zero_divisors"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#two_term_zero_divisors"
+
+["is_zero_divisor_pair"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#is_zero_divisor_pair"
+
+["zero_divisor_quartic"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#zero_divisor_quartic"
+
+["left_determinant"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#left_determinant"
+
+["is_zero_divisor"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#is_zero_divisor"
+
+["is_zero_divisor_float"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#is_zero_divisor_float"
+
+["annihilator"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#annihilator"
+
+["annihilator_float"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#annihilator_float"
+
+["zero_divisor_planes"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#zero_divisor_planes"
+
+["derivation_matrix"]
+kind = "algorithm"
+method = "docs/methods/octonion_symmetry.md#derivation_matrix"
+
+["is_derivation"]
+kind = "definition"
+method = "docs/methods/octonion_symmetry.md#is_derivation"
+
+["derivation_defect"]
+kind = "definition"
+method = "docs/methods/octonion_symmetry.md#derivation_defect"
+
+["is_automorphism"]
+kind = "definition"
+method = "docs/methods/octonion_symmetry.md#is_automorphism"
+
+["automorphism_defect"]
+kind = "definition"
+method = "docs/methods/octonion_symmetry.md#automorphism_defect"
+
+["derivation_basis"]
+kind = "algorithm"
+method = "docs/methods/octonion_symmetry.md#derivation_basis"
+
+["automorphism_from_triple"]
+kind = "algorithm"
+method = "docs/methods/octonion_symmetry.md#automorphism_from_triple"
+
+["automorphism_from_triple_float"]
+kind = "algorithm"
+method = "docs/methods/octonion_symmetry.md#automorphism_from_triple_float"
+
+["exp_derivation"]
+kind = "algorithm"
+method = "docs/methods/octonion_symmetry.md#exp_derivation"
+
+["triality_matrices"]
+kind = "definition"
+method = "docs/methods/octonion_symmetry.md#triality_matrices"
+
+["triality_identity_holds"]
+kind = "definition"
+method = "docs/methods/octonion_symmetry.md#triality_identity_holds"
+
+["OctonionTable::new"]
+kind = "definition"
+method = "docs/methods/octonion_table.md#octoniontablenew"
+
+["OctonionTable::triples"]
+kind = "definition"
+method = "docs/methods/octonion_table.md#octoniontabletriples"
+
+["OctonionTable::product"]
+kind = "definition"
+method = "docs/methods/octonion_table.md#octoniontableproduct"
+
+["OctonionTable::validate"]
+kind = "algorithm"
+method = "docs/methods/octonion_table.md#octoniontablevalidate"
+
+["OctonionTable::to_crate"]
+kind = "algorithm"
+method = "docs/methods/octonion_table.md#octoniontableto_crate"
+
+["OctonionTable::from_crate"]
+kind = "algorithm"
+method = "docs/methods/octonion_table.md#octoniontablefrom_crate"
+
+["is_commutative"]
+kind = "algorithm"
+method = "docs/methods/properties.md#is_commutative"
+
+["is_associative"]
+kind = "algorithm"
+method = "docs/methods/properties.md#is_associative"
+
+["is_alternative"]
+kind = "algorithm"
+method = "docs/methods/properties.md#is_alternative"
+
+["is_flexible"]
+kind = "algorithm"
+method = "docs/methods/properties.md#is_flexible"
+
+["is_composition"]
+kind = "algorithm"
+method = "docs/methods/properties.md#is_composition"
