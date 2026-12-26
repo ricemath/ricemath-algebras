@@ -180,6 +180,15 @@ The table is the index of the functions. Each link goes to the section of that f
 | `ALGEBRAS.AUTOMORPHISM_DEFECT(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [AUTOMORPHISM_DEFECT](#automorphism_defect) |
 | `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT(u, tol)` | `u`: Twenty-four finite coefficients: three octonions of eight, read row by row.; `tol`: Finite non-negative tolerance of the checks, in input units. | [AUTOMORPHISM_FROM_TRIPLE_FLOAT](#automorphism_from_triple_float) |
 | `ALGEBRAS.EXP_DERIVATION(d)` | `d`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [EXP_DERIVATION](#exp_derivation) |
+| `ALGEBRAS.ASSOCIATOR_EXACT(sig, a_num, a_den, b_num, b_den, c_num, c_den)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a_num`: Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `a_den`: Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `b_num`: Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.; `b_den`: Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.; `c_num`: Numerators of the c fractions. Whole numbers, exactly dimension entries, read row by row.; `c_den`: Denominators (not zero) of the c fractions. Whole numbers, exactly dimension entries, read row by row. | [ASSOCIATOR_EXACT](#associator_exact) |
+| `ALGEBRAS.INVERSE_EXACT(sig, a_num, a_den)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a_num`: Numerators of the fractions. Whole numbers, exactly dimension entries, read row by row.; `a_den`: Denominators (not zero) of the fractions. Whole numbers, exactly dimension entries, read row by row. | [INVERSE_EXACT](#inverse_exact) |
+| `ALGEBRAS.DIV_RIGHT_EXACT(sig, a_num, a_den, b_num, b_den)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a_num`: Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `a_den`: Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `b_num`: Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.; `b_den`: Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row. | [DIV_RIGHT_EXACT](#div_right_exact) |
+| `ALGEBRAS.DIV_LEFT_EXACT(sig, a_num, a_den, b_num, b_den)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a_num`: Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `a_den`: Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `b_num`: Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.; `b_den`: Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row. | [DIV_LEFT_EXACT](#div_left_exact) |
+| `ALGEBRAS.ZERO_DIVISOR_QUARTIC(v)` | `v`: Sixteen whole numbers, read row by row. | [ZERO_DIVISOR_QUARTIC](#zero_divisor_quartic) |
+| `ALGEBRAS.LEFT_DETERMINANT(v)` | `v`: Sixteen whole numbers, read row by row. | [LEFT_DETERMINANT](#left_determinant) |
+| `ALGEBRAS.DIV_RIGHT_U(sig, a, b, cov_a, cov_b)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a`: Finite coordinates, exactly dimension entries, read row by row.; `b`: Finite coordinates, exactly dimension entries, read row by row.; `cov_a`: Finite covariance of a, dimension squared entries, read row by row.; `cov_b`: Finite covariance of b, dimension squared entries, read row by row. | [DIV_RIGHT_U](#div_right_u) |
+| `ALGEBRAS.DIV_LEFT_U(sig, a, b, cov_a, cov_b)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a`: Finite coordinates, exactly dimension entries, read row by row.; `b`: Finite coordinates, exactly dimension entries, read row by row.; `cov_a`: Finite covariance of a, dimension squared entries, read row by row.; `cov_b`: Finite covariance of b, dimension squared entries, read row by row. | [DIV_LEFT_U](#div_left_u) |
+| `ALGEBRAS.EVALUATE_U(sig, steps, count, inputs, covs)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `steps`: Step codes, read row by row: an input number from 0, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 invert.; `count`: Dimensionless whole number of inputs.; `inputs`: Finite coordinates, count times dimension entries, read row by row.; `covs`: Finite covariances, count times dimension squared entries, read row by row. | [EVALUATE_U](#evaluate_u) |
 
 Rules for the domain of the functions:
 
@@ -1103,7 +1112,7 @@ Rules for the domain of the functions:
 
 ## Functions that this language does not have yet
 
-These nine Rust functions have no Excel port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: Excel goes over the JavaScript package, and that package does not have them. `evaluate_u` also needs a list of steps, which a cell cannot hold. Go has all nine (`EvaluateU` is the last one, added with its test). Use the Rust crate or Go for these functions.
+None of the nine functions of `ricemath_algebras_exact.h` is missing in Excel. The nine functions go over the `division` call group of the JavaScript package. A list of fractions is two ranges (numerators, denominators); the result of an exact function is one column: the numerators, then the denominators.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -2617,6 +2626,241 @@ This function has no inputs.
 ```
 
 - **Method:** Calls the library function `exp_derivation` through the wasm module; the Excel layer does no arithmetic.
+
+### `ASSOCIATOR_EXACT`
+
+**In plain words:** Compute (a b) c minus a (b c) exactly, for fractions.
+
+- **Call:** `=ALGEBRAS.ASSOCIATOR_EXACT(sig, a_num, a_den, b_num, b_den, c_num, c_den)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `a_num` | range of numbers | see the limits | input | Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `b_num` | range of numbers | see the limits | input | Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `b_den` | range of numbers | see the limits | input | Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `c_num` | range of numbers | see the limits | input | Numerators of the c fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `c_den` | range of numbers | see the limits | input | Denominators (not zero) of the c fractions. Whole numbers, exactly dimension entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Product of the input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ASSOCIATOR_EXACT({-1},{1,2},{1,1},{3,4},{1,1},{5,6},{1,1}) | 0.00000000000; 0.00000000000; 1.00000000000; 1.00000000000
+```
+
+- **Method:** Calls the library function `associator_exact` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `INVERSE_EXACT`
+
+**In plain words:** Compute the exact inverse of a fraction element.
+
+- **Call:** `=ALGEBRAS.INVERSE_EXACT(sig, a_num, a_den)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `a_num` | range of numbers | see the limits | input | Numerators of the fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the fractions. Whole numbers, exactly dimension entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Reciprocal of the input units.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.INVERSE_EXACT({-1},{1,2},{2,3}) | 18.0000000000; -24.0000000000; 25.0000000000; 25.0000000000
+```
+
+- **Method:** Calls the library function `inverse_exact` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `DIV_RIGHT_EXACT`
+
+**In plain words:** Compute the exact right quotient a times the inverse of b.
+
+- **Call:** `=ALGEBRAS.DIV_RIGHT_EXACT(sig, a_num, a_den, b_num, b_den)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `a_num` | range of numbers | see the limits | input | Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `b_num` | range of numbers | see the limits | input | Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `b_den` | range of numbers | see the limits | input | Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DIV_RIGHT_EXACT({-1,-1},{1,2,3,4},{1,1,1,1},{1,0,0,0},{2,1,1,1}) | 2.00000000000; 4.00000000000; 6.00000000000; 8.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000
+```
+
+- **Method:** Calls the library function `div_right_exact` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `DIV_LEFT_EXACT`
+
+**In plain words:** Compute the exact left quotient of the inverse of b times a.
+
+- **Call:** `=ALGEBRAS.DIV_LEFT_EXACT(sig, a_num, a_den, b_num, b_den)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `a_num` | range of numbers | see the limits | input | Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `b_num` | range of numbers | see the limits | input | Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row. |
+| `b_den` | range of numbers | see the limits | input | Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DIV_LEFT_EXACT({-1,-1},{1,2,3,4},{1,1,1,1},{1,0,0,0},{2,1,1,1}) | 2.00000000000; 4.00000000000; 6.00000000000; 8.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000
+```
+
+- **Method:** Calls the library function `div_left_exact` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `ZERO_DIVISOR_QUARTIC`
+
+**In plain words:** Compute the quartic of a sedenion with whole coordinates.
+
+- **Call:** `=ALGEBRAS.ZERO_DIVISOR_QUARTIC(v)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | range of numbers | see the limits | input | Sixteen whole numbers, read row by row. |
+
+- **Result:** One cell with a number. Scalar whole number, at most 2^53 in size.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ZERO_DIVISOR_QUARTIC({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | 0.00000000000
+```
+
+- **Method:** Calls the library function `zero_divisor_quartic` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `LEFT_DETERMINANT`
+
+**In plain words:** Compute the determinant of the left multiplication matrix of a sedenion with whole coordinates.
+
+- **Call:** `=ALGEBRAS.LEFT_DETERMINANT(v)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | range of numbers | see the limits | input | Sixteen whole numbers, read row by row. |
+
+- **Result:** One cell with a number. Scalar whole number, at most 2^53 in size.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.LEFT_DETERMINANT({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | 0.00000000000
+```
+
+- **Method:** Calls the library function `left_determinant` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `DIV_RIGHT_U`
+
+**In plain words:** Compute the right quotient with its covariance.
+
+- **Call:** `=ALGEBRAS.DIV_RIGHT_U(sig, a, b, cov_a, cov_b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `a` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
+| `b` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
+| `cov_a` | range of numbers | see the limits | input | Finite covariance of a, dimension squared entries, read row by row. |
+| `cov_b` | range of numbers | see the limits | input | Finite covariance of b, dimension squared entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of dimension coefficients, then dimension squared covariance entries.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DIV_RIGHT_U({-1},{1,2},{2,1},{0.01,0,0,0.01},{0.01,0,0,0.01}) | 0.800000000000; 0.600000000000; 0.00400000000000; 0.00000000000; 0.00000000000; 0.00400000000000
+```
+
+- **Method:** Calls the library function `div_right_u` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `DIV_LEFT_U`
+
+**In plain words:** Compute the left quotient with its covariance.
+
+- **Call:** `=ALGEBRAS.DIV_LEFT_U(sig, a, b, cov_a, cov_b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `a` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
+| `b` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
+| `cov_a` | range of numbers | see the limits | input | Finite covariance of a, dimension squared entries, read row by row. |
+| `cov_b` | range of numbers | see the limits | input | Finite covariance of b, dimension squared entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of dimension coefficients, then dimension squared covariance entries.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.DIV_LEFT_U({-1},{1,2},{2,1},{0.01,0,0,0.01},{0.01,0,0,0.01}) | 0.800000000000; 0.600000000000; 0.00400000000000; 0.00000000000; 0.00000000000; 0.00400000000000
+```
+
+- **Method:** Calls the library function `div_left_u` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+
+### `EVALUATE_U`
+
+**In plain words:** Evaluate an expression with the covariance of its inputs.
+
+- **Call:** `=ALGEBRAS.EVALUATE_U(sig, steps, count, inputs, covs)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
+| `steps` | range of numbers | see the limits | input | Step codes, read row by row: an input number from 0, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 invert. |
+| `count` | number | see the limits | input | Dimensionless whole number of inputs. |
+| `inputs` | range of numbers | see the limits | input | Finite coordinates, count times dimension entries, read row by row. |
+| `covs` | range of numbers | see the limits | input | Finite covariances, count times dimension squared entries, read row by row. |
+
+- **Result:** A column of cells (it spills down). Column of dimension coefficients, then dimension squared covariance entries.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.EVALUATE_U({},{0,0,-1},1,{2},{0.25}) | 4.00000000000; 4.00000000000
+```
+
+- **Method:** Calls the library function `evaluate_u` through the wasm module (`division` call group); the Excel layer does no arithmetic.
 
 ## Worked examples
 
