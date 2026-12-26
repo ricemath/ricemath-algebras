@@ -1838,14 +1838,15 @@ These functions multiply and divide elements whose parts are exact numbers. The 
 **Example:**
 
 ```rust
+use ricemath_algebras::exact::fraction;
 use ricemath_algebras::{
     Fraction, Signature,
     exact_scalar::{ExactScalar, mul_exact},
 };
-let h = Fraction::new(1, 2)?;
+let h = fraction(1, 2)?;
 let mut out = [Fraction::exact_zero(), Fraction::exact_zero()];
 mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
-assert_eq!(out, [Fraction::new(0, 1)?, Fraction::new(1, 2)?]);
+assert_eq!(out, [fraction(0, 1)?, fraction(1, 2)?]);
 ```
 
 **Sources:** same as `mul`; see the sources of that function.
@@ -1963,10 +1964,11 @@ Go has this function as `InverseExact`. Ada, JavaScript and Excel do not have it
 **Example:**
 
 ```rust
-use ricemath_algebras::{Fraction, Scalar, Signature, division::inverse_exact};
+use ricemath_algebras::exact::fraction;
+use ricemath_algebras::{Fraction, Signature, division::inverse_exact};
 let mut out = [Fraction::ZERO];
-inverse_exact(&Signature::REAL, &[Fraction::new(2, 3)?], &mut out)?;
-assert_eq!(out[0], Fraction::new(3, 2)?);
+inverse_exact(&Signature::REAL, &[fraction(2, 3)?], &mut out)?;
+assert_eq!(out[0], fraction(3, 2)?);
 ```
 
 **Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/division.md#inverse_exact.
@@ -1995,15 +1997,16 @@ Go has this function as `DivRightExact`. Ada, JavaScript and Excel do not have i
 **Example:**
 
 ```rust
-use ricemath_algebras::{Fraction, Scalar, Signature, division::div_right_exact};
+use ricemath_algebras::exact::fraction;
+use ricemath_algebras::{Fraction, Signature, division::div_right_exact};
 let mut out = [Fraction::ZERO];
 div_right_exact(
     &Signature::REAL,
-    &[Fraction::new(3, 1)?],
-    &[Fraction::new(2, 1)?],
+    &[fraction(3, 1)?],
+    &[fraction(2, 1)?],
     &mut out,
 )?;
-assert_eq!(out[0], Fraction::new(3, 2)?);
+assert_eq!(out[0], fraction(3, 2)?);
 ```
 
 **Sources:** same as `div_right`; see the sources of that function.
@@ -2032,15 +2035,16 @@ Go has this function as `DivLeftExact`. Ada, JavaScript and Excel do not have it
 **Example:**
 
 ```rust
-use ricemath_algebras::{Fraction, Scalar, Signature, division::div_left_exact};
+use ricemath_algebras::exact::fraction;
+use ricemath_algebras::{Fraction, Signature, division::div_left_exact};
 let mut out = [Fraction::ZERO];
 div_left_exact(
     &Signature::REAL,
-    &[Fraction::new(3, 1)?],
-    &[Fraction::new(2, 1)?],
+    &[fraction(3, 1)?],
+    &[fraction(2, 1)?],
     &mut out,
 )?;
-assert_eq!(out[0], Fraction::new(3, 2)?);
+assert_eq!(out[0], fraction(3, 2)?);
 ```
 
 **Sources:** same as `div_left`; see the sources of that function.
