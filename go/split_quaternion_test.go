@@ -140,7 +140,6 @@ func pendingGoNames() map[string]string {
 		"exp_u":                       "uncertainty",
 		"ln_u":                        "uncertainty",
 		"evaluate_u_work_len":         "uncertainty",
-		"evaluate_u":                  "uncertainty",
 		"rotation_from_matrix":        "rotation",
 		"to_axis_angle":               "rotation",
 		"from_rotation_vector":        "rotation",
