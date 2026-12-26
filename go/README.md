@@ -2647,6 +2647,76 @@ fmt.Println(q)
 [1 0 0 0]
 ```
 
+### DivRightU
+
+**In plain words:** Divides `a` by `b` on the right and gives the covariance of the quotient.
+
+**Call:** `func DivRightU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b []T, ub Uncertainty[T], out, cov []T) error`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | none | The algebra | Not nil |
+| `a` | `[]T` | unit of a | Dividend | Finite, `sig.Dim()` values |
+| `ua` | `Uncertainty[T]` | unit of a | Standard deviation of each component, or a covariance matrix | Standard deviation finite and not negative; covariance symmetric and positive |
+| `b` | `[]T` | unit of b | Divisor | Finite, `sig.Dim()` values, norm not 0 |
+| `ub` | `Uncertainty[T]` | unit of b | Standard deviation of each component, or a covariance matrix | As `ua` |
+| `out` | `[]T` | unit of a / unit of b | Quotient | `sig.Dim()` values |
+| `cov` | `[]T` | (unit of a / unit of b)^2 | Covariance of the quotient, row by row | At least `sig.Dim()^2` values |
+
+**Result:** `error`; `out` has the quotient and `cov` has its covariance. The value part is the same as `DivRight`.
+
+**Errors:** A wrong length, a standard deviation that is not finite or is negative, a covariance that is not symmetric and positive, or a `cov` that is too short (`ErrInvalidInput`); a divisor with norm 0 or an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain.
+
+**Method:** Linear propagation of the covariance with the Jacobian of the quotient, computed in float64. Inputs are independent of each other. Same as Rust `div_right_u`.
+
+**Example:**
+```go
+sig, _ := algebras.SignatureStandard(0)
+z := algebras.Uncertainty[float64]{StdDev: []float64{0}}
+out, cov := make([]float64, 1), make([]float64, 1)
+_ = algebras.DivRightU(sig, []float64{6}, z, []float64{2}, z, out, cov)
+fmt.Println(out, cov)
+```
+```text
+[3] [0]
+```
+
+### DivLeftU
+
+**In plain words:** Divides `a` by `b` on the left and gives the covariance of the quotient.
+
+**Call:** `func DivLeftU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b []T, ub Uncertainty[T], out, cov []T) error`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | none | The algebra | Not nil |
+| `a` | `[]T` | unit of a | Dividend | Finite, `sig.Dim()` values |
+| `ua` | `Uncertainty[T]` | unit of a | Standard deviation of each component, or a covariance matrix | Standard deviation finite and not negative; covariance symmetric and positive |
+| `b` | `[]T` | unit of b | Divisor | Finite, `sig.Dim()` values, norm not 0 |
+| `ub` | `Uncertainty[T]` | unit of b | Standard deviation of each component, or a covariance matrix | As `ua` |
+| `out` | `[]T` | unit of a / unit of b | Quotient | `sig.Dim()` values |
+| `cov` | `[]T` | (unit of a / unit of b)^2 | Covariance of the quotient, row by row | At least `sig.Dim()^2` values |
+
+**Result:** `error`; `out` has the quotient and `cov` has its covariance. The value part is the same as `DivLeft`.
+
+**Errors:** A wrong length, a standard deviation that is not finite or is negative, a covariance that is not symmetric and positive, or a `cov` that is too short (`ErrInvalidInput`); a divisor with norm 0 or an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain.
+
+**Method:** Linear propagation of the covariance with the Jacobian of the quotient, computed in float64. Inputs are independent of each other. Same as Rust `div_left_u`.
+
+**Example:**
+```go
+sig, _ := algebras.SignatureStandard(0)
+z := algebras.Uncertainty[float64]{StdDev: []float64{0}}
+out, cov := make([]float64, 1), make([]float64, 1)
+_ = algebras.DivLeftU(sig, []float64{6}, z, []float64{2}, z, out, cov)
+fmt.Println(out, cov)
+```
+```text
+[3] [0]
+```
+
 ### InverseRotationU
 
 **In plain words:** Inverts a rotation and moves its covariance.

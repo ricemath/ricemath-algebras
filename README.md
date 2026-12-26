@@ -2818,6 +2818,9 @@ The authors compared each function with an independent calculation. [The validat
 
 ## Sources
 
+<!-- bibliography:start -->
+Sources: 44 of 197 public functions show a complete source and method; the others are listed in docs/missing-citations.txt. See the [bibliography](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/bibliography.md).
+<!-- bibliography:end -->
 - The code is new. It follows the mathematics of the Cayley-Dickson construction.
 - Reference values for the tests come from mpmath, numpy, scipy and sympy. The library does not use them.
 - The books and papers that the specs cite are listed in [PROVENANCE.md](https://github.com/ricemath/ricemath-algebras/blob/main/PROVENANCE.md). That page has a "Read" column: it says which source text the authors read. Where it says `none`, nobody read that source for this crate.
