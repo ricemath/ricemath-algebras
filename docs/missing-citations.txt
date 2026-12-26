@@ -91,6 +91,7 @@ parse_expression	no source was read; no full derivation yet
 product_all_orders_interval	no source was read; no full derivation yet
 right_bracketing	no source was read; no full derivation yet
 rotate_u	no source was read; no full derivation yet
+to_euler	differs from the source: repeated-axis orders lock at middle angle 0 or pi, not at plus or minus pi/2
 two_term_zero_divisor_count	no source was read; no full derivation yet
 two_term_zero_divisor_planes	no source was read; no full derivation yet
 two_term_zero_divisors	no source was read; the search is exact but not derived in full

@@ -140,6 +140,10 @@ is assumed. Angles are dimensionless radians.
 
 ## to_euler
 
+**Comparison:** differs from the supplied source summary for repeated-axis lock
+angles (0 or pi, rather than plus or minus pi/2). This entry remains in the gap
+list; the derivation below records the implemented rule without changing code.
+
 **What it calculates:** three Euler angles and a lock flag.
 
 **Steps the code does:** builds the matrix of `q`; for a proper order (all different axes) the middle angle is `atan2(-m_ki, hypot(m_ii, m_ji))`, for a repeated order `atan2(hypot(m_ij, m_ik), m_ii)`; the lock flag is set when the measure `hypot(...)` is at or below `16 eps`; then the first angle comes from `atan2` of matrix entries and the last angle is 0; when not locked both outer angles are from `atan2` of matrix entries; an odd order negates all three angles.

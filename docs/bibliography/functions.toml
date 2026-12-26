@@ -742,7 +742,8 @@ kind = "derived"
 method = "docs/methods/rotation.md#from_euler"
 
 ["to_euler"]
-kind = "derived"
+kind = "algorithm"
+note = "differs from the source: repeated-axis orders lock at middle angle 0 or pi, not at plus or minus pi/2; the implemented branches are derived in the method section"
 method = "docs/methods/rotation.md#to_euler"
 
 ["angle_between"]
