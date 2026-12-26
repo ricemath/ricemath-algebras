@@ -5,13 +5,11 @@ use ricemath_algebras::Error;
 #[test]
 fn page_example_ratio() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
-    let half = ricemath_algebras::exact::fraction(2, 4)?;
+    use ricemath_algebras::exact::{fraction, fraction_inverse};
+    let half = fraction(2, 4)?;
     assert_eq!(half.numer(), 1);
     assert_eq!(half.denom(), 2);
-    assert_eq!(
-        ricemath_algebras::exact::fraction_inverse(half)?,
-        ricemath_algebras::exact::fraction(2, 1)?
-    );
+    assert_eq!(fraction_inverse(half)?, fraction(2, 1)?);
     Ok(())
 }
 

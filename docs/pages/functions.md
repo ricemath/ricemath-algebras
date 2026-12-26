@@ -1695,10 +1695,11 @@ These types hold numbers with no rounding. Use them when a result must be exact.
 **Example:**
 
 ```rust
-let half = ricemath_algebras::exact::fraction(2, 4)?;
+use ricemath_algebras::exact::{fraction, fraction_inverse};
+let half = fraction(2, 4)?;
 assert_eq!(half.numer(), 1);
 assert_eq!(half.denom(), 2);
-assert_eq!(ricemath_algebras::exact::fraction_inverse(half)?, ricemath_algebras::exact::fraction(2, 1)?);
+assert_eq!(fraction_inverse(half)?, fraction(2, 1)?);
 ```
 
 ### Surd
