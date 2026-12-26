@@ -402,7 +402,7 @@ threads.ForEach(t => t.Join());
 
     // Large-dimension fixture replay (f64 and f32) and invalid input check.
     var largeRows = 0;
-    foreach (var raw in File.ReadLines(Path.Combine(fixtures, "large.tsv")))
+    foreach (var raw in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "large.tsv")))
     {
         if (raw.Length == 0 || raw[0] == '#' || raw.StartsWith("function\t", StringComparison.Ordinal))
         {
