@@ -276,18 +276,26 @@ package body Ricemath_Algebras.Uncertain_Division is
       end if;
    end Check_Steps;
 
-   procedure Evaluate_U
+   procedure Check_Inputs
      (Sig         : Signature;
       Steps       : Step_Array;
       Inputs      : Element;
       Covs        : Element;
       Input_Count : Natural;
-      O, Cov      : in out Element;
+      O, Cov      : Element;
+      Depth       : out Natural;
+      E           : out Error);
+   procedure Check_Inputs
+     (Sig         : Signature;
+      Steps       : Step_Array;
+      Inputs      : Element;
+      Covs        : Element;
+      Input_Count : Natural;
+      O, Cov      : Element;
+      Depth       : out Natural;
       E           : out Error)
    is
-      N     : constant Natural := Dim (Sig);
-      Width : constant Natural := Input_Count * N;
-      Depth : Natural;
+      N : constant Natural := Dim (Sig);
    begin
       Check_Steps (Steps, Input_Count, Depth, E);
       if E.Kind = No_Error
@@ -321,6 +329,94 @@ package body Ricemath_Algebras.Uncertain_Division is
                     .. Covs'First + (K + 1) * N * N - 1));
          end if;
       end loop;
+   end Check_Inputs;
+
+   function Negate_All (X : Element) return Element;
+   function Negate_All (X : Element) return Element is
+      R : Element := X;
+   begin
+      for Q of R loop
+         Q := -Q;
+      end loop;
+      return R;
+   end Negate_All;
+
+   function Conjugate_Value (X : Element) return Element;
+   function Conjugate_Value (X : Element) return Element is
+      R : Element := X;
+   begin
+      for I in R'First + 1 .. R'Last loop
+         R (I) := -R (I);
+      end loop;
+      return R;
+   end Conjugate_Value;
+
+   function Conjugate_Jacobian
+     (X : Element; N, Width : Natural) return Element;
+   function Conjugate_Jacobian
+     (X : Element; N, Width : Natural) return Element
+   is
+      R : Element := X;
+   begin
+      for I in 1 .. N - 1 loop
+         for C in 0 .. Width - 1 loop
+            R (I * Width + C) := -R (I * Width + C);
+         end loop;
+      end loop;
+      return R;
+   end Conjugate_Jacobian;
+
+   function Output_Covariance
+     (Jr : Element; Covs : Element; N, Width, Input_Count : Natural)
+      return Element;
+   function Output_Covariance
+     (Jr : Element; Covs : Element; N, Width, Input_Count : Natural)
+      return Element
+   is
+      Cv : Element (0 .. N * N - 1) := [others => 0.0];
+   begin
+      for K in 0 .. Input_Count - 1 loop
+         declare
+            Jm : Element (0 .. N * N - 1);
+         begin
+            for R in 0 .. N - 1 loop
+               for C in 0 .. N - 1 loop
+                  Jm (R * N + C) := Jr (R * Width + K * N + C);
+               end loop;
+            end loop;
+            declare
+               S : constant Element :=
+                 Sandwich
+                   (Jm,
+                    N,
+                    Covs
+                      (Covs'First
+                       + K * N * N
+                       .. Covs'First + (K + 1) * N * N - 1));
+            begin
+               for Q in Cv'Range loop
+                  Cv (Q) := Cv (Q) + S (Q - Cv'First);
+               end loop;
+            end;
+         end;
+      end loop;
+      return Cv;
+   end Output_Covariance;
+
+   procedure Evaluate_U
+     (Sig         : Signature;
+      Steps       : Step_Array;
+      Inputs      : Element;
+      Covs        : Element;
+      Input_Count : Natural;
+      O, Cov      : in out Element;
+      E           : out Error)
+   is
+      N     : constant Natural := Dim (Sig);
+      Width : constant Natural := Input_Count * N;
+      Depth : Natural;
+   begin
+      Check_Inputs (Sig, Steps, Inputs, Covs, Input_Count, O, Cov, Depth, E);
       if E.Kind /= No_Error then
          return;
       end if;
@@ -424,33 +520,11 @@ package body Ricemath_Algebras.Uncertain_Division is
                   Put_J (Top, Nj);
                end;
             elsif Code = Step_Neg then
-               declare
-                  Nv : Element := V (Top);
-                  Nj : Element := J (Top);
-               begin
-                  for X of Nv loop
-                     X := -X;
-                  end loop;
-                  for X of Nj loop
-                     X := -X;
-                  end loop;
-                  Put_V (Top, Nv);
-                  Put_J (Top, Nj);
-               end;
+               Put_V (Top, Negate_All (V (Top)));
+               Put_J (Top, Negate_All (J (Top)));
             elsif Code = Step_Conj then
-               declare
-                  Nv : Element := V (Top);
-                  Nj : Element := J (Top);
-               begin
-                  for I in 1 .. N - 1 loop
-                     Nv (I) := -Nv (I);
-                     for C in 0 .. Width - 1 loop
-                        Nj (I * Width + C) := -Nj (I * Width + C);
-                     end loop;
-                  end loop;
-                  Put_V (Top, Nv);
-                  Put_J (Top, Nj);
-               end;
+               Put_V (Top, Conjugate_Value (V (Top)));
+               Put_J (Top, Conjugate_Jacobian (J (Top), N, Width));
             else
                declare
                   Nv : constant Element := V (Top);
@@ -473,36 +547,11 @@ package body Ricemath_Algebras.Uncertain_Division is
             O (O'First + I) := Vals (I);
          end loop;
          declare
-            Jr : constant Element := J (0);
-            Cv : Element (0 .. N * N - 1) := [others => 0.0];
+            Cv : constant Element :=
+              Output_Covariance (J (0), Covs, N, Width, Input_Count);
          begin
-            for K in 0 .. Input_Count - 1 loop
-               declare
-                  Jm : Element (0 .. N * N - 1);
-               begin
-                  for R in 0 .. N - 1 loop
-                     for C in 0 .. N - 1 loop
-                        Jm (R * N + C) := Jr (R * Width + K * N + C);
-                     end loop;
-                  end loop;
-                  declare
-                     S : constant Element :=
-                       Sandwich
-                         (Jm,
-                          N,
-                          Covs
-                            (Covs'First
-                             + K * N * N
-                             .. Covs'First + (K + 1) * N * N - 1));
-                  begin
-                     for Q in Cv'Range loop
-                        Cv (Q) := Cv (Q) + S (Q - Cv'First);
-                     end loop;
-                  end;
-               end;
-            end loop;
             for I in 0 .. N * N - 1 loop
-               Cov (Cov'First + I) := Cv (I);
+               Cov (Cov'First + I) := Cv (Cv'First + I);
             end loop;
          end;
       end;

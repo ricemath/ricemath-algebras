@@ -104,6 +104,11 @@ package body Ricemath_Algebras.Expression is
 
    procedure Fill_Balanced
      (First, N : Natural; Item : in out Step_Array; Pos : in out Natural);
+   --  The recursion halves N each time, so its depth is at most log2 (N) + 1.
+   pragma
+     Annotate
+       (gnatcheck, Exempt_On, "Recursive_Subprograms",
+        "halving recursion with a depth limit");
    procedure Fill_Balanced
      (First, N : Natural; Item : in out Step_Array; Pos : in out Natural) is
    begin
@@ -117,6 +122,7 @@ package body Ricemath_Algebras.Expression is
          Pos := Pos + 1;
       end if;
    end Fill_Balanced;
+   pragma Annotate (gnatcheck, Exempt_Off, "Recursive_Subprograms");
 
    procedure Balanced_Bracketing
      (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
