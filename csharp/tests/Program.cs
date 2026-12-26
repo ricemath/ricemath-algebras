@@ -474,6 +474,107 @@ threads.ForEach(t => t.Join());
     Fails(() => Algebras.LargeMultiplicationCount([]), ErrorKind.InvalidInput, "large_multiplication_count empty");
 }
 
+// Replay of the exact division and determinant rows, and the uncertain quotient.
+{
+    static Ratio R(string text)
+    {
+        var p = text.Split('/');
+        return new Ratio(Int128.Parse(p[0], CultureInfo.InvariantCulture), Int128.Parse(p[1], CultureInfo.InvariantCulture));
+    }
+
+    static Ratio[] V(string text) => text.Split(';').Select(x => R(x.Split(',')[0])).ToArray();
+
+    var exactRows = 0;
+    foreach (var line in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "coefficients.tsv")).Where(l => l.Length > 0 && l[0] != '#').Skip(1))
+    {
+        var f = line.Split('\t');
+        if (f[1] != "0" || f[0] == "mul")
+        {
+            continue;
+        }
+
+        sbyte[] sig = f[2] == "-" ? [] : f[2].Split(',').Select(sbyte.Parse).ToArray();
+        var a = V(f[3]);
+        var b = V(f[4]);
+        try
+        {
+            var got = f[0] switch
+            {
+                "inverse_exact" => Algebras.InverseExact(sig, b),
+                "div_right_exact" => Algebras.DivRightExact(sig, a, b),
+                _ => Algebras.DivLeftExact(sig, a, b),
+            };
+            Check(f[5] != "NoValue" && got.SequenceEqual(V(f[5])), "exact " + line);
+        }
+        catch (AlgebrasException e)
+        {
+            Check(f[5] == "NoValue" && e.Kind == ErrorKind.NoValue, "exact error " + line);
+        }
+
+        exactRows++;
+    }
+
+    Check(exactRows > 20, "exact rows");
+    var sedenionRows = 0;
+    foreach (var line in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "sedenion.tsv")).Where(l => l.Length > 0 && l[0] != '#').Skip(1))
+    {
+        var f = line.Split('\t');
+        if (f[0] is not ("zero_divisor_quartic" or "left_determinant"))
+        {
+            continue;
+        }
+
+        var v = f[3].Split(';').Select(x => new Ratio(Int128.Parse(x, CultureInfo.InvariantCulture), 1)).ToArray();
+        var got = f[0] == "left_determinant" ? Algebras.LeftDeterminant(v) : Algebras.ZeroDivisorQuartic(v);
+        Check(got == new Ratio(Int128.Parse(f[5], CultureInfo.InvariantCulture), 1), "sedenion " + line);
+        sedenionRows++;
+    }
+
+    Check(sedenionRows > 10, "sedenion rows");
+    var two = new Ratio[] { new(1, 2), new(3, 1) };
+    Check(Algebras.AssociatorExact(new sbyte[] { -1 }, two, two, two)[0].Num == 0, "associator_exact");
+    try
+    {
+        Algebras.LeftDeterminant(new Ratio[3]);
+        Check(false, "short sedenion");
+    }
+    catch (AlgebrasException e)
+    {
+        Check(e.Kind == ErrorKind.InvalidInput, "short sedenion kind");
+    }
+
+    try
+    {
+        Algebras.InverseExact(new sbyte[] { -1 }, new Ratio[] { new(0, 1), new(0, 1) });
+        Check(false, "zero inverse");
+    }
+    catch (AlgebrasException e)
+    {
+        Check(e.Kind == ErrorKind.NoValue, "zero inverse kind");
+    }
+
+    sbyte[] q = [-1, -1];
+    double[] qa = [1, 2, 3, 4];
+    double[] qb = [0.5, -1, 2, 0.25];
+    var zero = new double[16];
+    foreach (var r in new[] { Algebras.DivRightU(q, qa, zero, qb, zero), Algebras.DivLeftU(q, qa, zero, qb, zero) })
+    {
+        Check(r.Covariance.All(c => BitConverter.DoubleToInt64Bits(c) == 0), "zero covariance");
+    }
+
+    var ev = Algebras.EvaluateU([], [0, 0, -1], [[2.0]], [[0.25]]);
+    Check(Math.Abs(ev.Value[0] - 4.0) < 1e-12 && Math.Abs(ev.Covariance[0] - 4.0) < 1e-9, "evaluate_u");
+    try
+    {
+        Algebras.EvaluateU([], [-1], [[2.0]], [[0.25]]);
+        Check(false, "bad steps");
+    }
+    catch (AlgebrasException e)
+    {
+        Check(e.Kind == ErrorKind.InvalidInput, "bad steps kind");
+    }
+}
+
 foreach (var failure in failures.Take(20))
 {
     Console.Error.WriteLine("FAIL: " + failure);

@@ -92,6 +92,15 @@ A quaternion is `(w, x, y, z)`; angles are in radians; a rotation covariance is 
 | `rm_algebras_compose_u` | `a`, `ca`, `b`, `cb` | quaternion, covariance |
 | `rm_algebras_inverse_rotation_u` | `q`, `cq` | quaternion, covariance |
 | `rm_algebras_mul_u` | signature, `a`, `cov_a`, `b`, `cov_b` | product, covariance (dim*dim) |
+| `rm_algebras_associator_exact` | `sig`, `a`, `b`, `c`, `out` (`1 << sig_len` fractions) | product of the three units | Exact `(a b) c - a (b c)`. A part that does not fit in 128 bits is `NO_VALUE`. |
+| `rm_algebras_inverse_exact` | `sig`, `a`, `out` | inverse of the unit of `a` | Exact inverse. A zero norm is `NO_VALUE`. |
+| `rm_algebras_div_right_exact` | `sig`, `a`, `b`, `out` | unit of `a` per unit of `b` | Exact `a inverse(b)`. A zero norm of `b` is `NO_VALUE`. |
+| `rm_algebras_div_left_exact` | `sig`, `a`, `b`, `out` | unit of `a` per unit of `b` | Exact `inverse(b) a`. A zero norm of `b` is `NO_VALUE`. |
+| `rm_algebras_zero_divisor_quartic` | `v` (16 fractions), `v_len`, `out` (one fraction) | fourth power of the unit of `v` | Exact quartic of a sedenion. It is 0 for a zero divisor. Another length is `INVALID_INPUT`. |
+| `rm_algebras_left_determinant` | `v` (16 fractions), `v_len`, `out` (one fraction) | 16th power of the unit of `v` | Exact determinant of the left multiplication matrix of a sedenion. |
+| `rm_algebras_div_right_u` | `sig`, `a`, `cov_a`, `b`, `cov_b`, `out`, `cov_out` (doubles) | unit of `a` per unit of `b`, and its square | Right quotient with covariance (`dim * dim` numbers, row by row). A zero norm of `b` is `NO_VALUE`. |
+| `rm_algebras_div_left_u` | as `rm_algebras_div_right_u` | as `rm_algebras_div_right_u` | Left quotient with covariance. |
+| `rm_algebras_evaluate_u` | `sig`, `steps`, `inputs` (`input_count * dim` doubles), `covs` (`input_count * dim * dim`), `input_count`, `out`, `cov_out` | unit of the result, and its square | Value and covariance of a postfix expression. The step codes are the codes of `rm_algebras_check_expression`. |
 | `rm_algebras_octonion_table_product` | table 0 or 1, `i`, `j` | sign, index |
 
 Example: a rotation with uncertainty.

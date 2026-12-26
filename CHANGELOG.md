@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- C, C#, Java and Python: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u` (C names `rm_algebras_<name>`; Python names `div_right_std_dev`, `div_left_std_dev` and `evaluate_std_dev` for the three uncertain functions). The C and Python function is for fractions and `double`; Java and C# give a `Ratio` of 128-bit parts.
 - Rust (feature `exact`): `NumberField` and `Algebraic` give exact coefficients from a real number field, such as the cube root of 2, `sqrt(2) + sqrt(3)` or `2 cos(2 pi / 7)`; they work with `mul_exact`, `norm_exact`, `associator_exact` and `evaluate`.
 - C and Python: the conversions between quaternions, matrices, axis and angle, rotation vectors and Euler angles (`rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`). Go, Ada (`Ricemath_Algebras.Rotation`), JavaScript (wasm) and Excel have them too (Excel: a result of several values spills into cells).
 - Go: `DivRightU` and `DivLeftU` (the quotient with a covariance). `AssociatorExact`, `InverseExact`, `DivRightExact`, `DivLeftExact`, `ZeroDivisorQuartic` and `LeftDeterminant` were already in Go. `evaluate_u` is not in Go: it needs the expression module. Ada, JavaScript and Excel do not have these functions yet.

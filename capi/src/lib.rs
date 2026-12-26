@@ -30,6 +30,10 @@ pub use hyper::*;
 mod brackets;
 #[cfg(feature = "exact")]
 pub use brackets::*;
+#[cfg(feature = "exact")]
+mod exact_more;
+#[cfg(feature = "exact")]
+pub use exact_more::*;
 mod hyper_more;
 pub use hyper_more::*;
 mod rotation_conv;
