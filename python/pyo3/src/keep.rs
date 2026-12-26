@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function of the C library crate.
 #[used]
-static KEEP: [AtomicPtr<()>; 146] = [
+static KEEP: [AtomicPtr<()>; 159] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_angle_between as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_annihilator_angles as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_annihilator_float_in as *mut ()),
@@ -27,6 +27,8 @@ static KEEP: [AtomicPtr<()>; 146] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_check_expression as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_compose_u as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_conj_interval as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_conj_large as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_conj_large_f32 as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_cos as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_cosh as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_cross7 as *mut ()),
@@ -99,12 +101,23 @@ static KEEP: [AtomicPtr<()>; 146] = [
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_is_zero_divisor_float_in as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_is_zero_divisor_in as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_is_zero_divisor_pair as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_large_fast_multiplication_count as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_large_multiplication_count as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_large_work_len as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_left_bracketing as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_left_mul_matrix as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_ln as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mean_rotation as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_large as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_large_direct as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_large_direct_f32 as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_large_f32 as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_large_fast as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_large_fast_f32 as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_mul_u as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_next_bracketing as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_norm_large as *mut ()),
+    AtomicPtr::new(ricemath_algebras_capi::rm_algebras_norm_large_f32 as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_octonion_count as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_octonion_div_rem_left as *mut ()),
     AtomicPtr::new(ricemath_algebras_capi::rm_algebras_octonion_div_rem_right as *mut ()),

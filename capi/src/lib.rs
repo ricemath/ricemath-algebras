@@ -36,6 +36,8 @@ mod rotation_conv;
 pub use rotation_conv::*;
 mod oct_more;
 pub use oct_more::*;
+mod large;
+pub use large::*;
 
 /// Success.
 pub const RM_ALGEBRAS_OK: i32 = 0;
