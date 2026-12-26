@@ -54,13 +54,6 @@ When the library names the argument, the message also gives its position, counte
 tryCatch(rm_norm(integer(0), 4294967296), error = function(e) conditionMessage(e))
 ```
 
-## Functions the R package does not offer
-
-The R package has no wrapper for nine exports of the C library: `associator_exact`,
-`inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`,
-`div_right_u`, `div_left_u` and `evaluate_u`. The reason: the owner order for these nine functions
-names the C library, C#, Java and Python only. R is outside that order.
-
 ## Functions
 
 Each function name starts with `rm_`. In R you do not give room for the answer: the function
