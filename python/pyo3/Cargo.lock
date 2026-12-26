@@ -105,6 +105,7 @@ dependencies = [
  "pyo3",
  "ricemath-algebras",
  "ricemath-algebras-capi",
+ "ricemath-core",
 ]
 
 [[package]]

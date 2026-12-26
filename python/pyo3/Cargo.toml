@@ -18,6 +18,9 @@ pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 # The C library crate as a Rust library: keep.rs keeps its exports in the module file, so a source
 # package needs no built C library (the ctypes layer loads the module file).
 ricemath-algebras-capi = { path = "../../capi" }
+# The checked copy of the shared number crate, named here so that the source package holds it
+# (maturin copies path dependencies); the patch below makes every other use the same copy.
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]

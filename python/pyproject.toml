@@ -51,11 +51,7 @@ python-packages = ["pyrmathalgebras"]
 # The free-threaded build uses --no-default-features --features free-threaded.
 locked = true
 # The C library of capi/, copied in before the build (git ignores it in the source tree).
-include = [
-  { path = "pyrmathalgebras/_lib/*", format = "wheel" },
-  # The checked copy of the shared number crate: the Cargo patch of the source package needs it.
-  { path = "../vendor/generated/num-core/**", format = "sdist" },
-]
+include = [{ path = "pyrmathalgebras/_lib/*", format = "wheel" }]
 exclude = [
   "tests/**",
   "examples/**",
