@@ -12,6 +12,23 @@ static int fail(const char *what)
     return 1;
 }
 
+static int check_large(RmAlgebrasErrorDetail *dp)
+{
+    int bad = 0;
+    /* Large-dimension product (N = 8, octonions). */
+    const int8_t g[3] = {-1, -1, -1};
+    const double a[8] = {1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    const double b[8] = {1.0, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    double o[8];
+    double work[128];
+    size_t wlen = 0;
+    uint64_t cnt = 0;
+    bad += rm_algebras_large_work_len(8, &wlen, dp) != 0 || wlen == 0 || wlen > 128 ? fail("large_work_len") : 0;
+    bad += wlen > 128 || rm_algebras_mul_large(g, 3, a, 8, b, 8, o, 8, work, wlen, dp) != 0 || o[0] != 5.0 || o[1] != 0.0 ? fail("mul_large") : 0;
+    bad += rm_algebras_large_multiplication_count(g, 3, &cnt, dp) != 0 || cnt != 58 ? fail("large_count") : 0;
+return bad;
+    }
+
 int main(void)
 {
     int bad = 0;
@@ -59,19 +76,7 @@ int main(void)
         bad += rm_algebras_quaternion_mul(p, 4, q, 4, o, 4, &d) != 0 || o[0] != 2.0 || o[1] != 0.0 ? fail("fast") : 0;
     }
 
-    /* Large-dimension product (N = 8, octonions). */
-    {
-        const int8_t g[3] = {-1, -1, -1};
-        const double a[8] = {1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-        const double b[8] = {1.0, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-        double o[8];
-        double work[128];
-        size_t wlen = 0;
-        uint64_t cnt = 0;
-        bad += rm_algebras_large_work_len(8, &wlen, &d) != 0 || wlen == 0 || wlen > 128 ? fail("large_work_len") : 0;
-        bad += wlen > 128 || rm_algebras_mul_large(g, 3, a, 8, b, 8, o, 8, work, wlen, &d) != 0 || o[0] != 5.0 || o[1] != 0.0 ? fail("mul_large") : 0;
-        bad += rm_algebras_large_multiplication_count(g, 3, &cnt, &d) != 0 || cnt != 58 ? fail("large_count") : 0;
-    }
+    bad += check_large(&d);
     if (bad == 0) {
         printf("exact.c: ok\n");
     }
