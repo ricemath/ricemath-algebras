@@ -76,7 +76,7 @@ pub mod uncertainty;
 pub mod zero_divisors;
 
 #[cfg(feature = "exact")]
-pub use big::BigRatio;
+pub use big::{Algebraic, BigRatio, NumberField};
 pub use error::Error;
 pub use exact::{Exact, Ratio, Surd};
 pub use exact_scalar::ExactScalar;
