@@ -26,7 +26,7 @@ await test("Given tests/fixtures/large.tsv, when each row is called, then the re
     const g = [nums(c[3] ?? "")];
     const a = col(nums(c[4] ?? ""));
     const b = col(nums(c[5] ?? ""));
-    const got = {
+    const calls: Record<string, () => unknown> = {
       mul_large: (): unknown => f.large_mul(g, a, b),
       mul_large_fast: (): unknown => f.large_mul_fast(g, a, b),
       mul_large_direct: (): unknown => f.large_mul_direct(g, a, b),
@@ -34,7 +34,8 @@ await test("Given tests/fixtures/large.tsv, when each row is called, then the re
       norm_large: (): unknown => f.large_norm(g, a),
       large_fast_multiplication_count: (): unknown => f.large_fast_mult_count(g),
       large_multiplication_count: (): unknown => f.large_mult_count(g),
-    }[c[0] ?? ""]?.();
+    };
+    const got = calls[c[0] ?? ""]?.();
     const flat = typeof got === "number" ? [got] : (got as number[][]).flat();
     assert.deepEqual(flat.map((v): number => v + 0), want, line);
     rows += 1;
