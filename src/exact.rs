@@ -34,7 +34,7 @@ pub type Ratio = Fraction;
 /// ```
 /// # References
 ///
-/// - method: `docs/methods/exact.md#rationew`
+/// - method: `docs/methods/exact.md#fraction`
 ///
 /// # See also
 /// [`Fraction::new`], [`fraction_inverse`].
@@ -58,7 +58,7 @@ pub fn fraction(numerator: i128, denominator: i128) -> Result<Fraction, Error> {
 /// ```
 /// # References
 ///
-/// - method: `docs/methods/exact.md#ratioinverse`
+/// - method: `docs/methods/exact.md#fraction_inverse`
 ///
 /// # See also
 /// [`Fraction::recip`].
