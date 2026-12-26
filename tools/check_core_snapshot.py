@@ -13,94 +13,88 @@ import shutil
 import sys
 from pathlib import Path
 
-DEFAULT = os.path.join("vendor", "generated", "num-core")
+DEFAULT = Path("vendor/generated/num-core")
 SNAPSHOT = "SNAPSHOT"
 
 
-def read_list(folder):
+def read_list(folder: Path) -> dict[str, str]:
     """Return the {path: sha256} map of the file lines of SNAPSHOT."""
     listed = {}
-    with open(os.path.join(folder, SNAPSHOT), encoding="utf-8") as handle:
-        for line in handle:
-            parts = line.rstrip("\n").split(" ")
-            if parts[0] == "file" and len(parts) == 3:
-                listed[parts[2]] = parts[1]
+    for line in (folder / SNAPSHOT).read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ")
+        if parts[0] == "file" and len(parts) == 3:
+            listed[parts[2]] = parts[1]
     return listed
 
 
-def digest(path):
+def digest(path: Path) -> str:
     """Return the SHA-256 of a file as lower-case hex digits."""
-    with open(path, "rb") as handle:
-        return hashlib.sha256(handle.read()).hexdigest()
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def present(folder):
+def present(folder: Path) -> set[str]:
     """Return every file and link below folder, relative, except SNAPSHOT itself."""
-    found = set()
-    for root, dirs, files in os.walk(folder):
-        for name in dirs + files:
-            full = os.path.join(root, name)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if os.path.islink(full) or not os.path.isdir(full):
-                found.add(rel)
+    found = {
+        full.relative_to(folder).as_posix()
+        for full in folder.rglob("*")
+        if full.is_symlink() or not full.is_dir()
+    }
     found.discard(SNAPSHOT)
     return found
 
 
-def check(folder):
+def check(folder: Path) -> list[str]:
     """Return the list of error texts for a folder (empty when it matches)."""
-    if not os.path.isfile(os.path.join(folder, SNAPSHOT)):
+    if not (folder / SNAPSHOT).is_file():
         return [f"{SNAPSHOT}: missing"]
     errors = []
     listed = read_list(folder)
     for rel, want in sorted(listed.items()):
-        full = os.path.join(folder, rel)
-        if os.path.islink(full):
+        full = folder / rel
+        if full.is_symlink():
             errors.append(f"{rel}: is a link")
-        elif not os.path.isfile(full):
+        elif not full.is_file():
             errors.append(f"{rel}: missing")
         elif digest(full) != want:
             errors.append(f"{rel}: changed")
-    for rel in sorted(present(folder) - set(listed)):
-        errors.append(f"{rel}: extra")
+    errors.extend(f"{rel}: extra" for rel in sorted(present(folder) - set(listed)))
     return errors
 
 
-def report(folder):
+def report(folder: Path) -> int:
     """Print the errors of a folder and return the exit code."""
     errors = check(folder)
     for error in errors:
-        print(f"check_core_snapshot: {error}", file=sys.stderr)
+        sys.stderr.write(f"check_core_snapshot: {error}\n")
     return 1 if errors else 0
 
 
-def damage_changed(folder):
+def damage_changed(folder: Path) -> None:
     """Append one byte to a listed file."""
-    with open(os.path.join(folder, "src", "lib.rs"), "ab") as handle:
+    with (folder / "src" / "lib.rs").open("ab") as handle:
         handle.write(b" ")
 
 
-def damage_missing(folder):
+def damage_missing(folder: Path) -> None:
     """Delete a listed file of the copy."""
-    Path(folder, "src", "dual.rs").unlink()
+    (folder / "src" / "dual.rs").unlink()
 
 
-def damage_extra(folder):
+def damage_extra(folder: Path) -> None:
     """Add a file that SNAPSHOT does not list."""
-    with open(os.path.join(folder, "extra.rs"), "w", encoding="utf-8") as handle:
-        handle.write("x")
+    (folder / "extra.rs").write_text("x", encoding="utf-8")
 
 
-def damage_linked(folder):
+def damage_linked(folder: Path) -> None:
     """Replace a listed file by a link."""
-    Path(folder, "NOTICE").unlink()
-    os.symlink("README.md", os.path.join(folder, "NOTICE"))
+    (folder / "NOTICE").unlink()
+    (folder / "NOTICE").symlink_to("README.md")
 
 
-def self_test():
+def self_test() -> int:
     """Copy the folder below target/, damage the copies in four ways and expect each error."""
-    base = os.path.join("target", "core-snapshot-self-test")
-    if os.path.isdir(base):
+    base = Path("target/core-snapshot-self-test")
+    if base.is_dir():
         shutil.rmtree(base)
     cases = [
         ("changed", damage_changed, "src/lib.rs"),
@@ -108,30 +102,31 @@ def self_test():
         ("extra", damage_extra, "extra.rs"),
         ("linked", damage_linked, "NOTICE"),
     ]
-    clean = os.path.join(base, "clean")
+    clean = base / "clean"
     shutil.copytree(DEFAULT, clean)
     if check(clean):
-        print("check_core_snapshot: self-test: a clean copy failed", file=sys.stderr)
+        sys.stderr.write("check_core_snapshot: self-test: a clean copy failed\n")
         return 1
     for name, damage, named in cases:
-        copy = os.path.join(base, name)
+        copy = base / name
         shutil.copytree(DEFAULT, copy, symlinks=True)
         damage(copy)
         errors = check(copy)
         if not any(error.startswith(named + ":") for error in errors):
-            print(f"check_core_snapshot: self-test: case {name} not found: {errors}", file=sys.stderr)
+            sys.stderr.write(f"check_core_snapshot: self-test: case {name} not found: {errors}\n")
             return 1
     shutil.rmtree(base)
-    print("check_core_snapshot: self-test ok")
+    sys.stdout.write("check_core_snapshot: self-test ok\n")
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Entry point."""
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    root = Path(__file__).resolve().parent.parent
+    os.chdir(root)
     if argv[1:] == ["--self-test"]:
         return self_test()
-    return report(argv[1] if len(argv) > 1 else DEFAULT)
+    return report(Path(argv[1]) if len(argv) > 1 else DEFAULT)
 
 
 if __name__ == "__main__":

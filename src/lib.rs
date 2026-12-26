@@ -78,12 +78,17 @@ pub mod zero_divisors;
 #[cfg(feature = "exact")]
 pub use big::{Algebraic, BigRatio, NumberField};
 pub use error::Error;
-#[expect(deprecated, reason = "the deprecated alias stays exported")]
-pub use exact::Ratio;
 pub use exact::{Exact, Fraction, Surd};
 pub use exact_scalar::ExactScalar;
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
+
+/// The former name of [`Fraction`].
+#[deprecated(
+    since = "0.2.0",
+    note = "use `Fraction`, the shared type of the number crate"
+)]
+pub type Ratio = Fraction;
 
 // Root-level exports of the release functions.
 pub use cd::{basis_product, conj, mul, norm};

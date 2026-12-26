@@ -94,14 +94,3 @@ fn given_the_trait_and_the_core_methods_when_called_then_the_results_are_equal()
     assert!(<num_core::Fraction as Scalar>::checked_neg(fraction(i128::MIN, 1)?).is_none());
     Ok(())
 }
-
-#[test]
-#[expect(deprecated, reason = "the test names the old alias on purpose")]
-fn given_user_code_naming_ratio_when_built_then_it_builds_with_a_warning() -> Result<(), Error> {
-    // Given the old type name, when used as a type and as a path, then it is the same type.
-    let old: ricemath_algebras::Ratio = fraction(1, 2)?;
-    let new: ricemath_algebras::Fraction = old;
-    let alias: ricemath_algebras::exact::Ratio = new;
-    assert_eq!(alias, fraction(1, 2)?);
-    Ok(())
-}

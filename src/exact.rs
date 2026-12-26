@@ -15,6 +15,18 @@ use crate::{Error, Scalar};
 pub use num_core::Fraction;
 
 /// The former name of [`Fraction`].
+///
+/// Code that names it still builds, with a deprecation warning:
+/// ```
+/// let old: ricemath_algebras::exact::Ratio = ricemath_algebras::exact::fraction(1, 2)?;
+/// let new: ricemath_algebras::Fraction = old;
+/// # Ok::<(), ricemath_algebras::Error>(())
+/// ```
+/// The warning is real: with `deny(deprecated)` the same code does not build.
+/// ```compile_fail
+/// #![deny(deprecated)]
+/// let _old: Option<ricemath_algebras::exact::Ratio> = None;
+/// ```
 #[deprecated(
     since = "0.2.0",
     note = "use `Fraction`, the shared type of the number crate"
