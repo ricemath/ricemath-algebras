@@ -60,6 +60,10 @@ use crate::signature::Signature;
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/matrix.md#left_mul_matrix`
+///
 /// # See also
 ///
 /// - [`right_mul_matrix`]: matrix for multiplication on the other side.
@@ -100,6 +104,10 @@ pub fn left_mul_matrix<S: Scalar>(sig: &Signature, a: &[S], out: &mut [S]) -> Re
 /// assert_eq!(out, [1, 0, 2, 1]);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/matrix.md#right_mul_matrix`
 ///
 /// # See also
 ///
@@ -168,6 +176,10 @@ fn multiplication_matrix<S: Scalar>(
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/matrix.md#cross7`
+///
 /// # See also
 ///
 /// - [`mul`](crate::mul): full product for any signature.
@@ -215,6 +227,10 @@ pub fn cross7<S: Scalar>(u: &[S; 7], v: &[S; 7]) -> Result<[S; 7], Error> {
 /// let mut pairs = [[0; 6]; 4];
 /// assert!(two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut pairs) > 0);
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#two_term_zero_divisors`
+///
 /// # See also
 /// [`is_zero_divisor_pair`] checks elements; [`crate::cd::basis_product`] gives basis products.
 pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
@@ -270,6 +286,10 @@ pub fn two_term_zero_divisors(sig: &Signature, out: &mut [[i8; 6]]) -> usize {
 /// assert!(is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &[1_i64, 1], &[1, -1])?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#is_zero_divisor_pair`
+///
 /// # See also
 /// [`two_term_zero_divisors`] searches basis pairs; [`crate::cd::mul`] computes products.
 pub fn is_zero_divisor_pair<S: Scalar>(sig: &Signature, a: &[S], b: &[S]) -> Result<bool, Error> {
@@ -380,6 +400,10 @@ fn check16<S: ExactScalar>(v: &[S]) -> Result<(), Error> {
 /// assert_eq!(zero_divisor_quartic(&v)?, 0);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#zero_divisor_quartic`
+///
 /// # See also
 /// [`left_determinant`], [`is_zero_divisor`].
 pub fn zero_divisor_quartic<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
@@ -402,6 +426,10 @@ pub fn zero_divisor_quartic<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
 /// assert_eq!(left_determinant(&v)?, 1);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#left_determinant`
+///
 /// # See also
 /// [`zero_divisor_quartic`].
 pub fn left_determinant<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
@@ -429,6 +457,10 @@ pub fn left_determinant<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
 /// assert!(is_zero_divisor(&v)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#is_zero_divisor`
+///
 /// # See also
 /// [`is_zero_divisor_float`], [`annihilator`].
 pub fn is_zero_divisor<S: ExactScalar>(v: &[S]) -> Result<bool, Error> {
@@ -455,6 +487,10 @@ pub fn is_zero_divisor<S: ExactScalar>(v: &[S]) -> Result<bool, Error> {
 /// assert_eq!(is_zero_divisor_float(&v)?, ZeroDivisorTest::Yes);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#is_zero_divisor_float`
+///
 /// # See also
 /// [`is_zero_divisor`].
 pub fn is_zero_divisor_float<T: Float>(v: &[T]) -> Result<ZeroDivisorTest, Error> {
@@ -567,6 +603,10 @@ fn eliminate<S: ExactScalar>(m: &mut Matrix<S>) -> Result<([usize; DIM], usize, 
 /// assert_eq!(annihilator(&v, &mut out)?, 4);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#annihilator`
+///
 /// # See also
 /// [`annihilator_float`], [`is_zero_divisor`].
 pub fn annihilator<S: ExactScalar>(v: &[S], out: &mut [[S; DIM]]) -> Result<usize, Error> {
@@ -665,6 +705,10 @@ fn extend<T: Float>(
 /// assert_eq!(annihilator_float(&v, &mut out)?, 4);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#annihilator_float`
+///
 /// # See also
 /// [`annihilator`].
 pub fn annihilator_float<T: Float>(v: &[T], out: &mut [[T; DIM]]) -> Result<usize, Error> {
@@ -719,6 +763,10 @@ pub fn annihilator_float<T: Float>(v: &[T], out: &mut [[T; DIM]]) -> Result<usiz
 /// use ricemath_algebras::zero_divisors::zero_divisor_planes;
 /// assert_eq!(zero_divisor_planes().len(), 42);
 /// ```
+/// # References
+///
+/// - method: `docs/methods/matrix.md#zero_divisor_planes`
+///
 /// # See also
 /// [`crate::matrix::two_term_zero_divisors`].
 #[must_use]

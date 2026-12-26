@@ -70,6 +70,10 @@ fn associator(sig: &Signature, i: usize, j: usize, k: usize) -> i32 {
 /// assert!(!is_commutative(&Signature::QUATERNION));
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/properties.md#is_commutative`
+///
 /// # See also
 ///
 /// - [`is_associative`]: whether products may be regrouped.
@@ -109,6 +113,10 @@ pub fn is_commutative(sig: &Signature) -> bool {
 /// assert!(is_associative(&Signature::QUATERNION));
 /// assert!(!is_associative(&Signature::OCTONION));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/properties.md#is_associative`
 ///
 /// # See also
 ///
@@ -151,6 +159,10 @@ pub fn is_associative(sig: &Signature) -> bool {
 /// assert!(is_alternative(&Signature::OCTONION));
 /// assert!(!is_alternative(&Signature::SEDENION));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/properties.md#is_alternative`
 ///
 /// # See also
 ///
@@ -195,6 +207,10 @@ pub fn is_alternative(sig: &Signature) -> bool {
 /// assert!(is_flexible(&Signature::SEDENION));
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/properties.md#is_flexible`
+///
 /// # See also
 ///
 /// - [`is_alternative`]: stronger repeated-factor identities.
@@ -236,6 +252,10 @@ pub fn is_flexible(sig: &Signature) -> bool {
 /// assert!(is_composition(&Signature::SPLIT_OCTONION));
 /// assert!(!is_composition(&Signature::SEDENION));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/properties.md#is_composition`
 ///
 /// # See also
 ///
