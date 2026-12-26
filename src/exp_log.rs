@@ -149,6 +149,12 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
 /// assert_eq!(out.map(f64::to_bits), [1.0_f64, 2.0].map(f64::to_bits));
 /// ```
 ///
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/exp_log.md#exp`
+///
 /// # See also
 ///
 /// [`ln`] is the principal inverse on its domain; [`powf`] composes logarithm and exponential.
@@ -205,6 +211,12 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// ln(&Signature::DUAL, &[1.0, 2.0], &mut out).unwrap();
 /// assert_eq!(out.map(f64::to_bits), [0.0_f64, 2.0].map(f64::to_bits));
 /// ```
+///
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/exp_log.md#ln`
 ///
 /// # See also
 ///
@@ -292,6 +304,12 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 /// assert_eq!(out.map(f64::to_bits), [1.0_f64, 4.0].map(f64::to_bits));
 /// ```
 ///
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/exp_log.md#powf`
+///
 /// # See also
 ///
 /// [`ln`] defines the principal domain; [`exp`] completes the power calculation;
@@ -360,6 +378,12 @@ fn element_trig<T: Float>(
 /// assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/exp_log.md#sin`
+///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -380,6 +404,12 @@ pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// assert_eq!(out.map(f64::to_bits), [1.0_f64, -0.0].map(f64::to_bits));
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/exp_log.md#cos`
+///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -400,6 +430,12 @@ pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/exp_log.md#sinh`
+///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -420,6 +456,12 @@ pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 /// assert_eq!(out.map(f64::to_bits), [1.0_f64, 0.0].map(f64::to_bits));
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/exp_log.md#cosh`
+///
 /// # See also
 /// [`exp`] uses the same quadratic decomposition; null vectors use `f(r)+f'(r)v`.
 pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
