@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the checked copy of the shared number crate against its SNAPSHOT list.
 
 Usage: tools/check_core_snapshot.py [folder]     (default: vendor/generated/num-core)
@@ -12,6 +11,7 @@ import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
 DEFAULT = os.path.join("vendor", "generated", "num-core")
 SNAPSHOT = "SNAPSHOT"
@@ -82,7 +82,7 @@ def damage_changed(folder):
 
 def damage_missing(folder):
     """Delete a listed file of the copy."""
-    os.unlink(os.path.join(folder, "src", "dual.rs"))
+    Path(folder, "src", "dual.rs").unlink()
 
 
 def damage_extra(folder):
@@ -93,7 +93,7 @@ def damage_extra(folder):
 
 def damage_linked(folder):
     """Replace a listed file by a link."""
-    os.unlink(os.path.join(folder, "NOTICE"))
+    Path(folder, "NOTICE").unlink()
     os.symlink("README.md", os.path.join(folder, "NOTICE"))
 
 
