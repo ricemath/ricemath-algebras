@@ -145,7 +145,9 @@ static void exact_uncertain(HMODULE dll) {
     Udf4 compose = (Udf4)(void (*)(void))udf_address(dll, "xll_compose_u");
     Udf2 inverse = (Udf2)(void (*)(void))udf_address(dll, "xll_inverse_rotation_u");
     Udf5 mul = (Udf5)(void (*)(void))udf_address(dll, "xll_mul_u");
-    if (rotate == NULL || compose == NULL || inverse == NULL || mul == NULL) { return; }
+    Udf5 divr = (Udf5)(void (*)(void))udf_address(dll, "xll_div_right_u");
+    Udf5 divl = (Udf5)(void (*)(void))udf_address(dll, "xll_div_left_u");
+    if (rotate == NULL || compose == NULL || inverse == NULL || mul == NULL || divr == NULL || divl == NULL) { return; }
     check(rm_algebras_rotate_u(q, c3, v, c3v, out, cov, NULL) == 0); check(unc_row_equals(rotate(&rq, &rs, &rv, &rs), out, cov, 3, 3));
     check(is_error(rotate(&rq, &rneg, &rv, &rs)));
     check(rm_algebras_compose_u(q, c3, r, c3v, out, cov, NULL) == 0); check(unc_row_equals(compose(&rq, &rs, &rr, &rs), out, cov, 4, 3));
@@ -154,6 +156,10 @@ static void exact_uncertain(HMODULE dll) {
     check(is_error(inverse(&rq, &rneg)));
     check(rm_algebras_mul_u(sig, 1, a2, c2a, b2, c2b, out, cov, NULL) == 0); check(unc_row_equals(mul(&rg, &ra, &rsd, &rb, &rsd), out, cov, 2, 2));
     check(is_error(mul(&rg, &ra, &rs, &rb, &rsd)));
+    check(rm_algebras_div_right_u(sig, 1, a2, c2a, b2, c2b, out, cov, NULL) == 0); check(unc_row_equals(divr(&rg, &ra, &rsd, &rb, &rsd), out, cov, 2, 2));
+    check(is_error(divr(&rg, &ra, &rs, &rb, &rsd)));
+    check(rm_algebras_div_left_u(sig, 1, a2, c2a, b2, c2b, out, cov, NULL) == 0); check(unc_row_equals(divl(&rg, &ra, &rsd, &rb, &rsd), out, cov, 2, 2));
+    check(is_error(divl(&rg, &ra, &rs, &rb, &rsd)));
 }
 int xll_exact(HMODULE dll) {
     failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); exact_uncertain(dll); return failures == 0;
