@@ -30,22 +30,36 @@ fn int(v: f64) -> Result<i64, Fault> {
     if !v.is_finite() || v.fract() != 0.0 || v.abs() > EXACT {
         return Err(Fault::BadCall("integer slot"));
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "value range-checked before the cast"
-    )]
-    Ok(v as i64)
+    exact_i64(v).ok_or(Fault::BadCall("integer slot"))
+}
+
+/// Exact value of an integral, finite `f64` of at most 2^53 in size, read from its bits.
+fn exact_i64(v: f64) -> Option<i64> {
+    let bits = v.to_bits();
+    let exp = u32::try_from((bits >> 52) & 0x7ff).ok()?;
+    if exp == 0 {
+        return Some(0);
+    }
+    let mant = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    let mag = if exp >= 1075 {
+        mant.checked_shl(exp - 1075)?
+    } else {
+        mant.checked_shr(1075 - exp)?
+    };
+    let mag = i64::try_from(mag).ok()?;
+    Some(if bits >> 63 == 1 { -mag } else { mag })
 }
 
 fn int_out(n: i128) -> Result<f64, Fault> {
     if n.unsigned_abs() > 1_u128 << 53 {
         return Err(Fault::BadCall("integer result larger than 2^53"));
     }
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "integer checked to fit f64 exactly"
-    )]
-    Ok(n as f64)
+    let m = n.unsigned_abs();
+    let big = || Fault::BadCall("integer result larger than 2^53");
+    let hi = u32::try_from(m >> 32).map_err(|_| big())?;
+    let lo = u32::try_from(m & 0xffff_ffff).map_err(|_| big())?;
+    let f = f64::from(hi) * 4_294_967_296.0 + f64::from(lo);
+    Ok(if n < 0 { -f } else { f })
 }
 
 /// `dim` numerators, then `dim` denominators.
@@ -85,11 +99,7 @@ fn step_of(code: f64) -> Result<Step, Error> {
     if !code.is_finite() || code.fract() != 0.0 || code.abs() > 1e9 {
         return Err(bad);
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "value range-checked before the cast"
-    )]
-    Ok(match code as i64 {
+    Ok(match exact_i64(code).ok_or(bad)? {
         -1 => Step::Mul,
         -2 => Step::Add,
         -3 => Step::Sub,
