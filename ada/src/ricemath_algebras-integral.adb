@@ -407,6 +407,12 @@ is
       with procedure Visit (X : Int_Array);
    procedure Walk (X : in out Int_Array; I : Natural; Rest : Int);
    --  Every vector with the given sum of squares, in a fixed order, to Visit.
+   pragma
+     Annotate
+       (gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
+        "depth is the vector length, a fixed small limit");
    procedure Walk (X : in out Int_Array; I : Natural; Rest : Int) is
       V : Wide := 0;
    begin
@@ -427,6 +433,7 @@ is
       end loop;
       X (X'First + I) := 0;
    end Walk;
+   pragma Annotate (gnatcheck, Exempt_Off, "Recursive_Subprograms");
 
    generic
       with procedure Visit (X : Hurwitz);

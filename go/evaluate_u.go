@@ -60,7 +60,7 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 	if len(uncertainties) != k {
 		return &InvalidInputError{Name: "std_dev", Reason: "one uncertainty for each input"}
 	}
-	if e = checkOut(out, n); e != nil {
+	if e := checkOut(out, n); e != nil {
 		return e
 	}
 	if e = checkOut(cov, n*n); e != nil {
@@ -68,7 +68,7 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 	}
 	covs := make([][]float64, k)
 	for i, x := range inputs {
-		if e = checkElement(sig, "inputs", x); e != nil {
+		if e := checkElement(sig, "inputs", x); e != nil {
 			return e
 		}
 		if covs[i], e = uncertainties[i].toCov(n); e != nil {

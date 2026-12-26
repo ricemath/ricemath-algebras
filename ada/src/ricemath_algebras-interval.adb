@@ -419,17 +419,25 @@ package body Ricemath_Algebras.Interval is
       end;
    end Interval_Associator;
 
-   procedure Interval_Evaluate
+   procedure Check_Evaluate_Inputs
      (Sig         : Signature;
       Steps       : Ricemath_Algebras.Expression.Step_Array;
       Input_Count : Natural;
       Inputs      : Bounds_Array;
-      Item        : in out Bounds_Array;
+      Item        : Bounds_Array;
+      Stack       : out Natural;
+      Err         : out Error);
+   procedure Check_Evaluate_Inputs
+     (Sig         : Signature;
+      Steps       : Ricemath_Algebras.Expression.Step_Array;
+      Input_Count : Natural;
+      Inputs      : Bounds_Array;
+      Item        : Bounds_Array;
+      Stack       : out Natural;
       Err         : out Error)
    is
       use Ricemath_Algebras.Expression;
-      N     : constant Natural := Dim (Sig);
-      Stack : Natural;
+      N : constant Natural := Dim (Sig);
    begin
       Check_Expression (Steps, Input_Count, Stack, Err);
       if Err.Kind = No_Error and then Inputs'Length /= Input_Count * N then
@@ -447,6 +455,44 @@ package body Ricemath_Algebras.Interval is
       if Err.Kind = No_Error then
          Err := Out_Check (Sig, Item);
       end if;
+   end Check_Evaluate_Inputs;
+
+   procedure Add_Sub_Step
+     (D      : in out Eval;
+      St     : in out Bounds_Array;
+      N      : Natural;
+      A0, B0 : Natural;
+      Is_Sub : Boolean);
+   procedure Add_Sub_Step
+     (D      : in out Eval;
+      St     : in out Bounds_Array;
+      N      : Natural;
+      A0, B0 : Natural;
+      Is_Sub : Boolean) is
+   begin
+      for I in 0 .. N - 1 loop
+         St (A0 + I) :=
+           Add
+             (D,
+              St (A0 + I),
+              (if Is_Sub then Neg (St (B0 + I)) else St (B0 + I)));
+      end loop;
+   end Add_Sub_Step;
+
+   procedure Interval_Evaluate
+     (Sig         : Signature;
+      Steps       : Ricemath_Algebras.Expression.Step_Array;
+      Input_Count : Natural;
+      Inputs      : Bounds_Array;
+      Item        : in out Bounds_Array;
+      Err         : out Error)
+   is
+      use Ricemath_Algebras.Expression;
+      N     : constant Natural := Dim (Sig);
+      Stack : Natural;
+   begin
+      Check_Evaluate_Inputs
+        (Sig, Steps, Input_Count, Inputs, Item, Stack, Err);
       if Err.Kind /= No_Error then
          return;
       end if;
@@ -484,15 +530,7 @@ package body Ricemath_Algebras.Interval is
                      Top := Top - 1;
 
                   when Add | Sub =>
-                     for I in 0 .. N - 1 loop
-                        St (A0 + I) :=
-                          Add
-                            (D,
-                             St (A0 + I),
-                             (if S.Kind = Sub
-                              then Neg (St (B0 + I))
-                              else St (B0 + I)));
-                     end loop;
+                     Add_Sub_Step (D, St, N, A0, B0, S.Kind = Sub);
                      Top := Top - 1;
 
                   when Neg       =>
