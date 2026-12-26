@@ -342,7 +342,7 @@ These C names are in Ada under another name or by a generic call, so they are no
 
 ## Functions that this language does not have yet
 
-These nine Rust functions have no Ada port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the Ada package has no exact-scalar module (rational numbers, checked integers) and no uncertainty module. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.
+These nine Rust functions have no Ada port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the Ada package has a `Ratio` type but no generic exact product, determinant or uncertainty-propagation code for them yet; not written in this change. Go has all nine (`EvaluateU` is the last one, added with its test). Use the Rust crate or Go for these functions.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

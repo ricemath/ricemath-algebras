@@ -225,4 +225,4 @@ If a result differs only in WebAssembly, no fixture changes: correct `wasm/src/l
 
 ## Functions that this language does not have yet
 
-These nine Rust functions have no JavaScript port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the C library that the module wraps has no export for them yet, and the module has no exact-scalar or uncertainty module. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.
+These nine Rust functions have no JavaScript port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the C library now exports all nine (`capi/include/ricemath_algebras_exact.h`), but the module has no call group for them yet: a call group needs the replay rows of the generators in `tools/oracle`, which this change must not edit. Go has all nine (`EvaluateU` is the last one, added with its test). Use the Rust crate or Go for these functions.

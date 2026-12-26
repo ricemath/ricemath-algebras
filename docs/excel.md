@@ -1103,7 +1103,7 @@ Rules for the domain of the functions:
 
 ## Functions that this language does not have yet
 
-These nine Rust functions have no Excel port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: Excel goes over the JavaScript package, and that package does not have them. `evaluate_u` also needs a list of steps, which a cell cannot hold. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.
+These nine Rust functions have no Excel port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: Excel goes over the JavaScript package, and that package does not have them. `evaluate_u` also needs a list of steps, which a cell cannot hold. Go has all nine (`EvaluateU` is the last one, added with its test). Use the Rust crate or Go for these functions.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
