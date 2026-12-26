@@ -8,7 +8,10 @@ func octonionTriples(table int32) ([7][3]int, bool) {
 	switch table {
 	case 0:
 		var out [7][3]int
-		sig, _ := NewSignature([]int8{-1, -1, -1})
+		sig, sigErr := NewSignature([]int8{-1, -1, -1})
+		if sigErr != nil {
+			return out, false
+		}
 		for n, p := range [7][2]int{{1, 2}, {1, 4}, {1, 6}, {2, 4}, {2, 5}, {3, 4}, {3, 5}} {
 			a, b := p[0], p[1]
 			if s, _, e := BasisProduct(sig, a, b); e == nil && s > 0 {

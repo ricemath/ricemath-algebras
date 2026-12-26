@@ -16,10 +16,12 @@ MAP = {
 
 
 def main() -> int:
-    root = Path(".")
+    """Write the generated C# declarations and return the exit status."""
+    root = Path()
     text = (root / "capi/include/ricemath_algebras_octonion.h").read_text()
     out = [
-        "// Generated from capi/include/ricemath_algebras_octonion.h by csharp/tools/gen_native_oct.py. Do not edit by hand.",
+        ("// Generated from capi/include/ricemath_algebras_octonion.h "
+         "by csharp/tools/gen_native_oct.py. Do not edit by hand."),
         "using System.Runtime.InteropServices;",
         "",
         "namespace RiceMath.Algebras;",
@@ -27,13 +29,13 @@ def main() -> int:
         "internal static partial class Native",
         "{",
     ]
-    for m in re.finditer(r"^int32_t (rm_algebras_\w+)\(([^)]*)\);", text, re.M):
+    for m in re.finditer(r"^int32_t (rm_algebras_\w+)\(([^)]*)\);", text, re.MULTILINE):
         name, params = m.group(1), m.group(2)
         args = []
-        for p in params.split(","):
-            p = p.replace("const ", "").strip()
-            p = re.sub(r"\s*\*\s*", "* ", p).strip()
-            ty, nm = p.rsplit(" ", 1)
+        for param in params.split(","):
+            decl = param.replace("const ", "").strip()
+            decl = re.sub(r"\s*\*\s*", "* ", decl).strip()
+            ty, nm = decl.rsplit(" ", 1)
             ty = ty.replace(" ", "")
             nm = {"out": "output", "ctx": "ctx", "callback": "callback", "in": "input"}.get(nm, nm)
             args.append(f"{MAP[ty]} {nm}")

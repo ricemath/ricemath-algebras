@@ -24,12 +24,12 @@ func rotationReplay[T float32 | float64](t *testing.T, file, name string, call f
 		if e != nil {
 			t.Fatalf("%s %s: %v", file, name, e)
 		}
-		report := report{}
-		ok := checkValues(y, col, eps[T](), &report)
+		rep := report{}
+		ok := checkValues(y, col, eps[T](), &rep)
 		if !ok && name == "from_axis_angle" {
 			// A quaternion may differ in sign.
 			flipped := mapped(y, func(v T) T { return -v })
-			ok = checkValues(flipped, col, eps[T](), &report)
+			ok = checkValues(flipped, col, eps[T](), &rep)
 		}
 		if !ok {
 			t.Errorf("%s %s args=%s: got %v, want %s", file, name, col("args"), y, col("o"))

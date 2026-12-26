@@ -31,7 +31,7 @@ func (d *ivEval) finite(v float64) float64 {
 }
 
 // pair gives the ends around v, or (v, v) when the operation is exact.
-func (d *ivEval) pair(v float64, exact bool) (float64, float64) {
+func (d *ivEval) pair(v float64, exact bool) (lo, hi float64) {
 	v = d.finite(v)
 	if exact {
 		return v, v
@@ -40,14 +40,14 @@ func (d *ivEval) pair(v float64, exact bool) (float64, float64) {
 	return d.finite(float64(v - step)), d.finite(float64(v + step))
 }
 
-func (d *ivEval) addPair(a, b float64) (float64, float64) {
+func (d *ivEval) addPair(a, b float64) (lo, hi float64) {
 	s := float64(a + b)
 	bb := float64(s - a)
 	err := float64(float64(a-float64(s-bb)) + float64(b-bb))
 	return d.pair(s, math.Abs(err) <= 0)
 }
 
-func (d *ivEval) mulPair(a, b float64) (float64, float64) {
+func (d *ivEval) mulPair(a, b float64) (lo, hi float64) {
 	p := float64(a * b)
 	exact := false
 	switch {

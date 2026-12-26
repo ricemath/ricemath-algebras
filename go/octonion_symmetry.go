@@ -77,7 +77,10 @@ func symMatMul[T int64 | float32 | float64](a, b *Matrix8[T]) (out Matrix8[T], e
 // Coefficients are dimensionless; an integer overflow returns ErrNoValue.
 func DerivationMatrix[T int64 | float32 | float64](a, b [8]T) (out Matrix8[T], err error) {
 	ar := Arithmetic[T]{}
-	three, _ := ar.CheckedAdd(2, 1)
+	three, err := ar.CheckedAdd(2, 1)
+	if err != nil {
+		return out, err
+	}
 	ab, err := symMul(a, b)
 	if err != nil {
 		return out, err
@@ -138,8 +141,8 @@ func symGap[T int64 | float32 | float64](m *Matrix8[T], i, j int, auto bool) (ou
 	mi, e1 := symApply(m, ei)
 	mj, e2 := symApply(m, ej)
 	eij, e3 := symMul(ei, ej)
-	if err = firstErr(e1, e2, e3); err != nil {
-		return out, err
+	if ferr := firstErr(e1, e2, e3); ferr != nil {
+		return out, ferr
 	}
 	lhs, err := symApply(m, eij)
 	if err != nil {
@@ -154,8 +157,8 @@ func symGap[T int64 | float32 | float64](m *Matrix8[T], i, j int, auto bool) (ou
 	} else {
 		p, e1 := symMul(mi, ej)
 		q, e2 := symMul(ei, mj)
-		if err = firstErr(e1, e2); err != nil {
-			return out, err
+		if ferr := firstErr(e1, e2); ferr != nil {
+			return out, ferr
 		}
 		for k := range rhs {
 			if rhs[k], err = (Arithmetic[T]{}).CheckedAdd(p[k], q[k]); err != nil {
@@ -272,8 +275,8 @@ func symTripleMatrix[T int64 | float32 | float64](u [3][8]T) (out Matrix8[T], er
 	for k := 0; k < 7; k++ {
 		src, e1 := symWord(k, base)
 		image, e2 := symWord(k, u)
-		if err = firstErr(e1, e2); err != nil {
-			return out, err
+		if ferr := firstErr(e1, e2); ferr != nil {
+			return out, ferr
 		}
 		idx := -1
 		var pivot T
@@ -423,7 +426,6 @@ func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error) {
 	}
 	sum, term := identity, identity
 	for k := 1; k <= 24; k++ {
-		var err error
 		if term, err = symMatMul(&term, &a); err != nil {
 			return none, 0, err
 		}
@@ -438,7 +440,6 @@ func ExpDerivation[T float32 | float64](d *Matrix8[T]) (Matrix8[T], T, error) {
 		}
 	}
 	for i := 0; i < scale; i++ {
-		var err error
 		if sum, err = symMatMul(&sum, &sum); err != nil {
 			return none, 0, err
 		}
@@ -454,8 +455,8 @@ func TrialityMatrices[T int64 | float32 | float64](u [8]T) (out [3]Matrix8[T], e
 		e := symUnit[T](j)
 		lc, e1 := symMul(u, e)
 		rc, e2 := symMul(e, u)
-		if err = firstErr(e1, e2); err != nil {
-			return out, err
+		if ferr := firstErr(e1, e2); ferr != nil {
+			return out, ferr
 		}
 		for i := 0; i < 8; i++ {
 			l[i][j], r[i][j] = lc[i], rc[i]
