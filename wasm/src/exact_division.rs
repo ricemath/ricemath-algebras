@@ -44,8 +44,16 @@ fn int_out(n: i128) -> Result<f64, Fault> {
 
 /// `dim` numerators, then `dim` denominators.
 fn ratios(c: &mut Cursor<'_>, dim: usize, name: &'static str) -> Result<Vec<Ratio>, Fault> {
-    let num: Vec<i64> = c.take(dim)?.iter().map(|&v| int(v)).collect::<Result<_, _>>()?;
-    let den: Vec<i64> = c.take(dim)?.iter().map(|&v| int(v)).collect::<Result<_, _>>()?;
+    let num: Vec<i64> = c
+        .take(dim)?
+        .iter()
+        .map(|&v| int(v))
+        .collect::<Result<_, _>>()?;
+    let den: Vec<i64> = c
+        .take(dim)?
+        .iter()
+        .map(|&v| int(v))
+        .collect::<Result<_, _>>()?;
     num.iter()
         .zip(&den)
         .map(|(n, d)| Ratio::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
@@ -64,7 +72,10 @@ fn wire(v: &[Ratio]) -> Result<Vec<f64>, Fault> {
 }
 
 fn step_of(code: f64) -> Result<Step, Error> {
-    let bad = Error::InvalidInput { name: "steps", reason: "unknown step code" };
+    let bad = Error::InvalidInput {
+        name: "steps",
+        reason: "unknown step code",
+    };
     if !code.is_finite() || code.fract() != 0.0 || code.abs() > 1e9 {
         return Err(bad);
     }
@@ -89,9 +100,17 @@ pub(crate) fn dispatch(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fa
     let result = match function {
         0..=3 => exact(function, c)?,
         4 | 5 => {
-            let v = c.take(16)?.iter().map(|&x| int(x)).collect::<Result<Vec<_>, _>>()?;
-            let r = if function == 4 { matrix::zero_divisor_quartic(&v) } else { matrix::left_determinant(&v) }
-                .map_err(|e| fault(&e, &["v"]))?;
+            let v = c
+                .take(16)?
+                .iter()
+                .map(|&x| int(x))
+                .collect::<Result<Vec<_>, _>>()?;
+            let r = if function == 4 {
+                matrix::zero_divisor_quartic(&v)
+            } else {
+                matrix::left_determinant(&v)
+            }
+            .map_err(|e| fault(&e, &["v"]))?;
             vec![int_out(i128::from(r))?]
         }
         _ => uncertain(function, c)?,
@@ -133,7 +152,12 @@ fn uncertain(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     let mut out = vec![0.0_f64; n];
     let mut cov = vec![0.0_f64; n * n];
     if function == 8 {
-        let steps = c.slice()?.iter().map(|&v| step_of(v)).collect::<Result<Vec<_>, _>>().map_err(e)?;
+        let steps = c
+            .slice()?
+            .iter()
+            .map(|&v| step_of(v))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(e)?;
         let k = c.number()?;
         if k.checked_mul(n * n).is_none_or(|t| t > MAX_VALUES) {
             return Err(Fault::BadCall("too many inputs"));
@@ -141,13 +165,20 @@ fn uncertain(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
         let all = c.take(k * n)?;
         let covs = c.take(k * n * n)?;
         let depth = check_expression(&steps, k)
-            .map_err(|x| Error::InvalidInput { name: "steps", reason: x.reason })
+            .map_err(|x| Error::InvalidInput {
+                name: "steps",
+                reason: x.reason,
+            })
             .map_err(e)?;
         let xs: Vec<&[f64]> = all.chunks(n).collect();
-        let us: Vec<Uncertainty<'_, f64>> = covs.chunks(n * n).map(Uncertainty::Covariance).collect();
+        let us: Vec<Uncertainty<'_, f64>> =
+            covs.chunks(n * n).map(Uncertainty::Covariance).collect();
         let mut stack = vec![0.0_f64; depth * n];
         let mut work = vec![0.0_f64; uncertainty::evaluate_u_work_len(&sig, &steps, k).map_err(e)?];
-        uncertainty::evaluate_u(&sig, &steps, &xs, &us, &mut stack, &mut work, &mut out, &mut cov).map_err(e)?;
+        uncertainty::evaluate_u(
+            &sig, &steps, &xs, &us, &mut stack, &mut work, &mut out, &mut cov,
+        )
+        .map_err(e)?;
     } else {
         let a = c.take(n)?;
         let b = c.take(n)?;

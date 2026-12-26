@@ -7,8 +7,8 @@ use ricemath_algebras::{
 use ricemath_algebras_capi as capi;
 mod exact_division;
 mod octonion;
-pub use octonion::NAMES as OCTONION_NAMES;
 pub use exact_division::NAMES as DIVISION_NAMES;
+pub use octonion::NAMES as OCTONION_NAMES;
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
