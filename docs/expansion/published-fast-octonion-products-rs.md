@@ -8,8 +8,8 @@ Benchmark: `examples/bench_split28.rs`.
 
 | Paper | Read | Result |
 |---|---|---|
-| A. Cariow, G. Cariowa, B. Kubsik, *An algorithm for multiplication of split-octonions*, arXiv:1503.01058 (`docs/sources/cariow-split-octonions-1503.01058.pdf`) | yes | 28 multiplications, 92 additions; implemented |
-| A. Cariow, G. Cariowa, J. Knapinski, *Derivation of a low multiplicative complexity algorithm for multiplying hyperbolic octonions*, arXiv:1502.06250 (`docs/sources/cariow-hyperbolic-octonions-1502.06250.pdf`) | yes | 26 multiplications, 92 additions; not implemented (below) |
+| A. Cariow, G. Cariowa, B. Kubsik, *An algorithm for multiplication of split-octonions*, arXiv:1503.01058 (https://arxiv.org/abs/1503.01058) | yes | 28 multiplications, 92 additions; implemented |
+| A. Cariow, G. Cariowa, J. Knapinski, *Derivation of a low multiplicative complexity algorithm for multiplying hyperbolic octonions*, arXiv:1502.06250 (https://arxiv.org/abs/1502.06250) | yes | 26 multiplications, 92 additions; not implemented (below) |
 | A. Cariow, G. Cariowa, *Algorithm for multiplying two octonions*, Radioelectronics and Communications Systems 55 (2012) 464-473, doi 10.3103/S0735272712100056 | no (not open) | left out |
 
 The list of citations in the task named "A. Cariow, G. Cariowa" as authors of arXiv:1503.01058;

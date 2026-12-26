@@ -493,8 +493,7 @@ fn split_octonion_fast_core<S: Halve>(
 /// multiplications and 92 additions or subtractions of the method below, 24 halvings.
 ///
 /// Method (source: A. Cariow, G. Cariowa, B. Kubsik, An algorithm for multiplication of
-/// split-octonions, arXiv:1503.01058, sections 2 and 3; read: the file
-/// `docs/sources/cariow-split-octonions-1503.01058.pdf`; the matrix factorization of that text,
+/// split-octonions, arXiv:1503.01058, sections 2 and 3; read: https://arxiv.org/abs/1503.01058; the matrix factorization of that text,
 /// worked out here for the table of this crate; locator: section 3, equations (3) to (7)).
 /// The note `docs/expansion/published-fast-octonion-products-rs.md` gives the table mapping and the
 /// counts.
