@@ -39,9 +39,8 @@ if ! command -v gprbuild >/dev/null 2>&1; then
   echo "gate: ERROR: gprbuild is missing; the AUnit tests need it" >&2
   false
 fi
-# gprls fails when the object or library folders are missing, which is not a missing AUnit.
-mkdir -p "$ADA_BUILD/tests" "$ADA_BUILD/lib" "$ADA_BUILD/libdir"
-if ! gprls -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X" >/dev/null 2>&1; then
+# Probe the AUnit project itself: the test project fails in gprls when its build folders do not exist yet.
+if ! gprls -P aunit >/dev/null 2>&1; then
   echo "gate: ERROR: AUnit (aunit.gpr) is missing; the AUnit tests need it" >&2
   false
 fi
