@@ -3,6 +3,7 @@ with Ricemath_Algebras.Cd;
 
 package body Ricemath_Algebras.Exact_Division is
    use type Exact.Ratio;
+   use type Interfaces.Unsigned_32;
    package Signs is new Ricemath_Algebras.Cd (Long_Float);
 
    Name_A      : aliased constant String := "a";
@@ -26,34 +27,44 @@ package body Ricemath_Algebras.Exact_Division is
    procedure Mul (X, Y : Exact.Ratio; R : out Exact.Ratio; E : in out Error);
 
    procedure Add (X, Y : Exact.Ratio; R : out Exact.Ratio; E : in out Error) is
-      F : Error;
+      F   : Error;
+      Tmp : Exact.Ratio := Exact.Zero;
    begin
-      R := Exact.Zero;
       if E.Kind = No_Error then
-         Exact.Checked_Add (X, Y, R, F);
+         Exact.Checked_Add (X, Y, Tmp, F);
          E := F;
       end if;
+      R := Tmp;
    end Add;
 
    procedure Sub (X, Y : Exact.Ratio; R : out Exact.Ratio; E : in out Error) is
-      F : Error;
+      F   : Error;
+      Tmp : Exact.Ratio := Exact.Zero;
    begin
-      R := Exact.Zero;
       if E.Kind = No_Error then
-         Exact.Checked_Sub (X, Y, R, F);
+         Exact.Checked_Sub (X, Y, Tmp, F);
          E := F;
       end if;
+      R := Tmp;
    end Sub;
 
    procedure Mul (X, Y : Exact.Ratio; R : out Exact.Ratio; E : in out Error) is
-      F : Error;
+      F   : Error;
+      Tmp : Exact.Ratio := Exact.Zero;
    begin
-      R := Exact.Zero;
       if E.Kind = No_Error then
-         Exact.Checked_Mul (X, Y, R, F);
+         Exact.Checked_Mul (X, Y, Tmp, F);
          E := F;
       end if;
+      R := Tmp;
    end Mul;
+
+   procedure Product
+     (Sig : Signature; A, B : Element; Item : out Element; E : in out Error);
+   procedure Norm_Of
+     (Sig : Signature; A : Element; R : out Exact.Ratio; E : in out Error);
+   procedure Quartic
+     (V : Element; N : out Exact.Ratio; D : out Exact.Ratio; E : in out Error);
 
    --  Item (i xor j) += s(i,j) a_i b_j, i then j.
    procedure Product
@@ -91,9 +102,8 @@ package body Ricemath_Algebras.Exact_Division is
       O       : in out Element;
       E       : out Error)
    is
-      N          : constant Natural := Dim (Sig);
+      N            : constant Natural := Dim (Sig);
       AB, BC, L, R : Element (0 .. N - 1);
-      F          : Error;
    begin
       E := Check_Length (Sig, Name_A'Access, A);
       if E.Kind = No_Error then
@@ -115,8 +125,6 @@ package body Ricemath_Algebras.Exact_Division is
       for I in 0 .. N - 1 loop
          Sub (L (I), R (I), O (O'First + I), E);
       end loop;
-      F := E;
-      E := F;
    end Associator_Exact;
 
    --  The norm of a, sum of w_i a_i^2.
