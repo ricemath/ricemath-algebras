@@ -176,7 +176,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Equation:** `q = nearest(a b^-1), r = a - q b`.
 
-**Steps the code does:** forms `a b^-1` exactly as a `Ratio` point, takes the nearest Hurwitz quaternion `q`, and sets `r = a - q b`.
+**Steps the code does:** forms `a b*` with `cd::mul` (`b*` is the conjugate) and divides by the norm of `b` into a `Ratio` point (`a b^-1 = a b* / N(b)`), takes the nearest Hurwitz quaternion `q`, and sets `r = a - q b`.
 
 **Range and errors:** Range: `2 norm(r) <= norm(b)`. Errors: InvalidInput for a non-member or `b = 0`; NoValue on overflow.
 
@@ -188,7 +188,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Equation:** `q = nearest(b^-1 a), r = a - b q`.
 
-**Steps the code does:** forms `b^-1 a` exactly, takes the nearest Hurwitz quaternion `q`, and sets `r = a - b q`.
+**Steps the code does:** forms `b* a` with `cd::mul` and divides by the norm of `b` into a `Ratio` point, takes the nearest Hurwitz quaternion `q`, and sets `r = a - b q`.
 
 **Range and errors:** As `hurwitz_div_rem_right`.
 
@@ -200,7 +200,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Equation:** `q = nearest(a b^-1), r = a - q b`.
 
-**Steps the code does:** as `hurwitz_div_rem_right` with `octonion_nearest_exact` of the given order.
+**Steps the code does:** as `hurwitz_div_rem_right` with the octonion product and `octonion_nearest_exact` of the given order; checks that `a` is a member.
 
 **Range and errors:** Range: `2 norm(r) <= norm(b)`. Errors: InvalidInput for a bad order, a non-member or `b = 0`; NoValue on overflow.
 
