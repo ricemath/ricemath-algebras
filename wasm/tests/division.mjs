@@ -35,7 +35,7 @@ for (const row of rows('coefficients.tsv')) {
   const b = vec(row[4]);
   if (!fits(a) || !fits(b)) continue;
   if (row[5] === 'NoValue') {
-    assert.throws(() => calls[row[0]](sig, a, b), (e) => e instanceof AlgebrasError && e.kind === 'no_value', row.join(' '));
+    assert.throws(() => calls[row[0]](sig, a, b), (e) => e instanceof AlgebrasError && e.code === 'no_value', row.join(' '));
     noValue += 1;
   } else {
     const want = vec(row[5]);
@@ -83,7 +83,7 @@ assert.ok(Math.abs(e.cov[0] - 4) < 1e-12);
 // Invalid input.
 assert.throws(() => d.leftDeterminant([1, 2, 3]), AlgebrasError);
 assert.throws(() => d.zeroDivisorQuartic([1]), AlgebrasError);
-assert.throws(() => d.inverseExact([-1], [0, 0], [1, 1]), (x) => x instanceof AlgebrasError && x.kind === 'no_value');
+assert.throws(() => d.inverseExact([-1], [0, 0], [1, 1]), (x) => x instanceof AlgebrasError && x.code === 'no_value');
 assert.throws(() => d.evaluateU([], [-9], 1, [2], [0.25]), AlgebrasError);
 assert.throws(() => d.divRightU(sig, a, [1], zero, zero), AlgebrasError);
 console.log(`division.mjs: ${count} coefficient rows, ${sed} sedenion rows, all calls ok`);
