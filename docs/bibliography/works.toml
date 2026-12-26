@@ -26,3 +26,11 @@ title = "Quasilinear multiplication in the Cayley-Dickson tower"
 year = 2026
 container = "arXiv 2609.11588v5"
 checked = "no"
+
+[cariow2015]
+kind = "paper"
+authors = ["Cariow, A.", "Cariowa, G.", "Kubsik, B."]
+title = "An algorithm for multiplication of split-octonions"
+year = 2015
+container = "arXiv 1503.01058"
+checked = "no"
