@@ -45,6 +45,9 @@ export class AlgebrasError extends Error {
  *   rm_algebras_wasm_octonion_call: (index: number) => number,
  *   rm_algebras_wasm_octonion_count: () => number,
  *   rm_algebras_wasm_octonion_name: (index: number) => number,
+ *   rm_algebras_wasm_division_call: (index: number) => number,
+ *   rm_algebras_wasm_division_count: () => number,
+ *   rm_algebras_wasm_division_name: (index: number) => number,
  *   rm_algebras_wasm_version: () => number
  * }} ModuleExports
  */
@@ -162,6 +165,22 @@ const TABLE = [
   ['expDerivation', 'exp_derivation', 'd:R', 'e'],
 ];
 
+// The group of exact division, determinants and uncertain quotients. A list of fractions is a list
+// of numerators and a list of denominators (integers, exact up to 2^53); result kinds: f fractions
+// (num, den), s integer, u value and covariance (row by row). Steps of evaluateU: input number k
+// from 0, then -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv.
+const DIVISION_TABLE = [
+  ['associatorExact', 'associator_exact', 'sig:S,aNum:R,aDen:R,bNum:R,bDen:R,cNum:R,cDen:R', 'f'],
+  ['inverseExact', 'inverse_exact', 'sig:S,aNum:R,aDen:R', 'f'],
+  ['divRightExact', 'div_right_exact', 'sig:S,aNum:R,aDen:R,bNum:R,bDen:R', 'f'],
+  ['divLeftExact', 'div_left_exact', 'sig:S,aNum:R,aDen:R,bNum:R,bDen:R', 'f'],
+  ['zeroDivisorQuartic', 'zero_divisor_quartic', 'v:R', 's'],
+  ['leftDeterminant', 'left_determinant', 'v:R', 's'],
+  ['divRightU', 'div_right_u', 'sig:S,a:R,b:R,covA:R,covB:R', 'u'],
+  ['divLeftU', 'div_left_u', 'sig:S,a:R,b:R,covA:R,covB:R', 'u'],
+  ['evaluateU', 'evaluate_u', 'sig:S,steps:S,count:N,inputs:R,covs:R', 'u'],
+];
+
 // The group of integral elements, zero divisors and octonion symmetries. Integers are exact up to
 // 2^53; result kinds: b flag, s number, e list, q quotient and remainder, l4 l8 l2p lists of
 // elements, a annihilator basis, c two-term counts, x exponential of a derivation.
@@ -263,6 +282,11 @@ const decode = (kind, out, pairCount) => {
       const half = out.length / 2;
       return Object.freeze({ quotient: Object.freeze(out.slice(0, half)), remainder: Object.freeze(out.slice(half)) });
     }
+    case 'f': {
+      const half = out.length / 2;
+      return Object.freeze({ num: Object.freeze(out.slice(0, half)), den: Object.freeze(out.slice(half)) });
+    }
+    case 'u': return Object.freeze({ value: Object.freeze(out.slice(0, pairCount)), cov: Object.freeze(out.slice(pairCount)) });
     case 'l4': return chunks(out, 4);
     case 'l8': return chunks(out, 8);
     case 'l2p': return chunks(out.slice(1, 1 + 2 * out[0]), 2);
@@ -294,7 +318,7 @@ class Precision {
    * @param {ModuleExports} ex
    * @param {string[]} names
    * @param {string[][]} [table]
-   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call'} [caller]
+   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_division_call'} [caller]
    */
   constructor(ex, names, table = TABLE, caller = 'rm_algebras_wasm_call') {
     this.#ex = ex;
@@ -311,7 +335,7 @@ class Precision {
           const slots = [];
           spec.forEach(([n, kind], index) => slots.push(...flat(n, kind, values[index])));
           let capacity = name === 'two_term_zero_divisors' ? /** @type {number} */ (values[1]) : 0;
-          if (result === 'a') capacity = 2 ** /** @type {number[]} */ (values[0]).length;
+          if (result === 'a' || result === 'u') capacity = 2 ** /** @type {number[]} */ (values[0]).length;
           return decode(result, this.#slots(full, slots), capacity);
         },
       });
@@ -386,7 +410,7 @@ async function packagedBytes(url) {
 /**
  * Loads the module. With no argument, loads algebras.wasm packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[]}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], division: Precision, divisionNames: string[]}>}
  */
 export async function load(source) {
   const bytes = source ?? await packagedBytes(new URL(PACKAGED_WASM, import.meta.url));
@@ -406,7 +430,12 @@ export async function load(source) {
   for (let n = 0; n < ex.rm_algebras_wasm_octonion_count(); n += 1) {
     octonionNames.push(cString(ex, ex.rm_algebras_wasm_octonion_name(n)));
   }
+  const divisionNames = [];
+  for (let n = 0; n < ex.rm_algebras_wasm_division_count(); n += 1) {
+    divisionNames.push(cString(ex, ex.rm_algebras_wasm_division_name(n)));
+  }
+  const division = new Precision(ex, divisionNames, DIVISION_TABLE, 'rm_algebras_wasm_division_call');
   const version = cString(ex, ex.rm_algebras_wasm_version());
   const octonion = new Precision(ex, octonionNames, OCTONION_TABLE, 'rm_algebras_wasm_octonion_call');
-  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames };
+  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, division, divisionNames };
 }
