@@ -160,6 +160,16 @@ const TABLE = [
   ['automorphismDefect', 'automorphism_defect', 'm:R', 's'],
   ['automorphismFromTripleFloat', 'automorphism_from_triple_float', 'u:R,tol:N', 'e'],
   ['expDerivation', 'exp_derivation', 'd:R', 'e'],
+  // Rotation conversions. Quaternions are [w, x, y, z]; a matrix has 9 values by row; the Euler order is
+  // the index 0 to 11 (xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz).
+  // toAxisAngle returns [x, y, z, angle]; toEuler returns [a, b, c, gimbal] with gimbal 1 at lock.
+  ['rotationFromMatrix', 'rotation_from_matrix', 'matrix:R', 'e'],
+  ['toAxisAngle', 'to_axis_angle', 'q:R', 'e'],
+  ['fromRotationVector', 'from_rotation_vector', 'vector:R', 'e'],
+  ['toRotationVector', 'to_rotation_vector', 'q:R', 'e'],
+  ['fromEuler', 'from_euler', 'angles:R,order:N', 'e'],
+  ['toEuler', 'to_euler', 'q:R,order:N', 'e'],
+  ['meanRotation', 'mean_rotation', 'quaternions:L,weights:R', 'e'],
 ];
 
 // The group of integral elements, zero divisors and octonion symmetries. Integers are exact up to
