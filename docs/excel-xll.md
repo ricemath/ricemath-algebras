@@ -73,6 +73,15 @@ Each UDF takes cell ranges (one row or one column) and numbers, and returns a ro
 | `ALGEBRAS.INTERVAL_NORM` | signature row, interval row (unit u) | one pair lo, hi (unit u squared) | `rm_algebras_interval_norm` |
 | `ALGEBRAS.BIG_RATIO_NORMALIZE` | text p/q or p, any length | text in lowest terms | `rm_algebras_big_ratio_normalize` |
 | `ALGEBRAS.BIG_RATIO_QUOTIENT` | two texts p/q or p | text x/y exactly; #NUM! if y is 0 | `rm_algebras_big_ratio_quotient` |
+| `ALGEBRAS.CD_CONJ` | signature row, element row | row of coefficients, the conjugate, same unit | `rm_algebras_cd_conj` |
+| `ALGEBRAS.QUATERNION_MUL` | two quaternion rows (w, x, y, z) | row of four numbers, in the product of the units | `rm_algebras_quaternion_mul` |
+| `ALGEBRAS.SPLIT_OCTONION_MUL` | two rows of eight coefficients | row of eight numbers, in the product of the units | `rm_algebras_split_octonion_mul` |
+| `ALGEBRAS.DIVISION_COMMUTATOR` | signature row, two element rows | row of coefficients, a b - b a, no unit | `rm_algebras_division_commutator` |
+| `ALGEBRAS.DIVISION_ASSOCIATOR` | signature row, three element rows | row of coefficients, (a b) c - a (b c), no unit | `rm_algebras_division_associator` |
+| `ALGEBRAS.DIVISION_MOUFANG_LEFT` | signature row, three element rows x, y, z | row of coefficients, the left Moufang difference, no unit | `rm_algebras_division_moufang_left` |
+| `ALGEBRAS.DIVISION_MOUFANG_MIDDLE` | signature row, three element rows x, y, z | row of coefficients, the middle Moufang difference, no unit | `rm_algebras_division_moufang_middle` |
+| `ALGEBRAS.DIVISION_MOUFANG_RIGHT` | signature row, three element rows x, y, z | row of coefficients, the right Moufang difference, no unit | `rm_algebras_division_moufang_right` |
+| `ALGEBRAS.OCTONION_TABLE_PRODUCT` | table 0 or 1, indices i and j from 0 to 7 | row of two numbers: sign, index | `rm_algebras_octonion_table_product` |
 | `ALGEBRAS.IS_HURWITZ` | Four whole numbers, the doubled coordinates | numeric 0 or 1. Dimensionless | `rm_algebras_is_hurwitz` |
 | `ALGEBRAS.IS_INTEGRAL_OCTONION` | Order 1 through 7 and eight doubled coordinates | numeric 0 or 1. Dimensionless | `rm_algebras_is_integral_octonion` |
 | `ALGEBRAS.HURWITZ_MUL` | Two rows of four doubled coordinates | row of four, in the product of the input units | `rm_algebras_hurwitz_mul` |
@@ -181,3 +190,9 @@ The harness calls three UDFs of different modules (dual, exp_log and split_compl
 =ALGEBRAS.SPLIT_POLAR({2, 0.5}) = 1.9364916731, 0.255412811883
 =ALGEBRAS.DUAL_SQRT({-1, 1}) = #NUM!
 ```
+
+## Functions that the add-in does not offer
+
+- `ratio_inverse`: an exact fraction has parts of 128 bits, and an Excel number has 53 bits. Use `ALGEBRAS.BIG_RATIO_QUOTIENT` with the text `1` as x.
+- `rotate_u`, `compose_u`, `inverse_rotation_u` and `mul_u` (the forms with an uncertainty): they take a covariance matrix for each input and give a covariance matrix. The add-in has no `_U` form yet for the functions `compose`, `inverse_rotation`, `mul` and `rotate`.
+- `error_kind`, `error_kind_name` and `version`: a cell shows an error value, not a code.

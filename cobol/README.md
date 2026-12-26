@@ -677,7 +677,7 @@ The inputs, units and results are the same as in the other languages.
 
 ## Exact values, bounds, uncertainty and rotations
 
-COBOL calls the C library directly; the header is `ricemath_algebras_exact.h`. A fraction of 128 bits cannot be aligned in COBOL storage, so call the big fraction functions, which take text that ends with a 0 byte; the exact product, conjugate and norm of fractions have no COBOL call for that reason. Bounds are pairs of `COMP-2` (lo, hi). The `_u` functions are `rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`. The program `test/hyper.cob` shows calls.
+COBOL calls the C library directly; the header is `ricemath_algebras_exact.h`. A fraction of 128 bits cannot be aligned in COBOL storage, so call the big fraction functions, which take text that ends with a 0 byte; the exact product, conjugate and norm of fractions, `ratio_new` and `ratio_inverse` have no COBOL call for that reason. For the inverse of a fraction, call `rm_algebras_big_ratio_quotient` with the text `1` as x and the fraction as y. Bounds are pairs of `COMP-2` (lo, hi). The `_u` functions are `rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`. The program `test/hyper.cob` shows calls.
 
 ### big_ratio_normalize
 
