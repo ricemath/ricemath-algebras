@@ -10,6 +10,15 @@ const required =
     " ",
   );
 const rotationNames = new Set([
+  "associator_exact",
+  "inverse_exact",
+  "div_right_exact",
+  "div_left_exact",
+  "zero_divisor_quartic",
+  "left_determinant",
+  "div_right_u",
+  "div_left_u",
+  "evaluate_u",
   "rotation_from_matrix",
   "to_axis_angle",
   "from_rotation_vector",
@@ -170,7 +179,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
     seen.add(name);
   }
   for (const rows of sources.values()) assert.equal(rows.length, 0);
-  // The rotation conversions have no native result rows; excel/tests/rotation.test.ts replays them.
+  // The rotation conversions and the nine division calls have no native result rows; excel/tests/rotation.test.ts and division.test.ts check them.
   for (const name of Object.keys(functions).filter((n): boolean => !rotationNames.has(n))) {
     assert.ok(seen.has(name), `${name}: no replay rows`);
   }

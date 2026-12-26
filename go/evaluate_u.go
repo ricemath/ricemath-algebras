@@ -165,9 +165,7 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 			}
 		}
 	}
-	for i, v := range vals[0] {
-		out[i] = v
-	}
+	copy(out, vals[0])
 	jr := jacs[0]
 	c := make([]float64, n*n)
 	for i := 0; i < k; i++ {
