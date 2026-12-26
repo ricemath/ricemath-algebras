@@ -45,6 +45,9 @@ use Math::RiceMath::Algebras::ZeroDivisors qw(is_zero_divisor_in annihilator_in
     zero_divisor_work_len);
 use Math::RiceMath::Algebras::Integral
     qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+use Math::RiceMath::Algebras::Large
+    qw(large_work_len mul_large mul_large_fast mul_large_direct conj_large norm_large
+    large_fast_multiplication_count large_multiplication_count);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = 'v0.1.2';
@@ -65,7 +68,9 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in
     is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
     two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
-    zero_divisor_work_len is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+    zero_divisor_work_len is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left
+    large_work_len mul_large mul_large_fast mul_large_direct conj_large norm_large
+    large_fast_multiplication_count large_multiplication_count);
 
 1;
 
