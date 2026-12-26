@@ -79,7 +79,7 @@ func largeEval(fn string, row []string) ([]int64, error) {
 }
 
 func TestLargeReplaysTheReferenceFile(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/large.tsv")
+	table, err := fixture.Read(repoPath(t, "tests/fixtures/large.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
