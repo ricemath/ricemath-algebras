@@ -51,7 +51,7 @@ fn main() -> ExitCode {
     let ratio = |n: i128, d: i128, s: i128| -> Option<[ricemath_algebras::Fraction; 8]> {
         let mut r = [ricemath_algebras::Fraction::default(); 8];
         for (k, slot) in (0_i128..).zip(r.iter_mut()) {
-            *slot = ricemath_algebras::Fraction::new(n + k * s, d + k).ok()?;
+            *slot = ricemath_algebras::Fraction::new(n + k * s, d + k)?;
         }
         Some(r)
     };

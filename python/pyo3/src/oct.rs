@@ -188,7 +188,7 @@ fn to_ratios<const N: usize>(parts: &(Vec<i64>, Vec<i64>)) -> Result<[Fraction; 
         .0
         .iter()
         .zip(&parts.1)
-        .map(|(x, y)| Fraction::new(i128::from(*x), i128::from(*y)))
+        .map(|(x, y)| ricemath_algebras::fraction(i128::from(*x), i128::from(*y)))
         .collect::<Result<Vec<_>, Error>>()?;
     <[Fraction; N]>::try_from(v).map_err(|_| Error::InvalidInput {
         name: "num",

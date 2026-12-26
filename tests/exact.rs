@@ -135,7 +135,6 @@ fn given_route_o_fraction_products_when_compared_then_equal() {
 
 #[test]
 fn given_unrepresentable_results_when_computed_then_no_value() {
-    use ricemath_algebras::Exact;
     let max = Fraction::new(i128::MAX, 1).unwrap();
     let min = Fraction::new(i128::MIN, 1).unwrap();
     assert_eq!(max.checked_add(Fraction::ONE), None);

@@ -125,7 +125,7 @@ fn dist<const N: usize>(p: &[Fraction; N], x: &[i64; N]) -> Fraction {
 }
 
 fn at_most_half(r: Fraction) -> bool {
-    2 * r.numerator() <= r.denominator()
+    2 * r.numer() <= r.denom()
 }
 
 fn random_point<const N: usize>(rng: &mut Rng) -> [Fraction; N] {

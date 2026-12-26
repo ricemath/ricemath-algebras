@@ -255,7 +255,7 @@ fn page_hurwitz_nearest() -> Result<(), Error> {
 }
 #[test]
 fn page_hurwitz_nearest_exact() -> Result<(), Error> {
-    use ricemath_algebras::{Fraction, integral::hurwitz_nearest_exact};
+    use ricemath_algebras::{integral::hurwitz_nearest_exact};
     let half = ricemath_algebras::fraction(1, 2)?;
     assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
     Ok(())
@@ -268,7 +268,7 @@ fn page_octonion_nearest() -> Result<(), Error> {
 }
 #[test]
 fn page_octonion_nearest_exact() -> Result<(), Error> {
-    use ricemath_algebras::{Fraction, Scalar, integral::octonion_nearest_exact};
+    use ricemath_algebras::{Fraction, integral::octonion_nearest_exact};
     assert_eq!(octonion_nearest_exact(1, &[Fraction::ZERO; 8])?, [0; 8]);
     Ok(())
 }

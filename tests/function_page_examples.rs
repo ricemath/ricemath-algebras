@@ -7,9 +7,9 @@ fn page_example_ratio() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
     use ricemath_algebras::Fraction;
     let half = ricemath_algebras::fraction(2, 4)?;
-    assert_eq!(half.numerator(), 1);
-    assert_eq!(half.denominator(), 2);
-    assert_eq!(half.inverse()?, ricemath_algebras::fraction(2, 1)?);
+    assert_eq!(half.numer(), 1);
+    assert_eq!(half.denom(), 2);
+    assert_eq!(ricemath_algebras::fraction_inverse(half)?, ricemath_algebras::fraction(2, 1)?);
     Ok(())
 }
 
