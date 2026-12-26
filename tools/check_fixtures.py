@@ -37,7 +37,8 @@ def check_file(rel: str, digest: str, rows: str, errors: list[str]) -> None:
                "oct_wasm.tsv": "gen_oct_wasm.py",
                "integral.tsv": "gen_integral.py",
                "octonion_symmetry.tsv": "gen_octonion_symmetry.py",
-               "rotation.tsv": "gen_rotation.py", "rotation_f32.tsv": "gen_rotation.py"}
+               "rotation.tsv": "gen_rotation.py", "rotation_f32.tsv": "gen_rotation.py",
+               "algebraic.tsv": "gen_algebraic.py"}
         header = (f"# generator: tools/oracle/{own[path.name]} "
                   if path.name in own else HEADER)
         if not text or not text[0].startswith(header):

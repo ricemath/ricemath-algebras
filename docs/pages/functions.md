@@ -1137,6 +1137,459 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Sources:** method: docs/methods/matrix.md#cross7.
 
+## Number fields (feature `exact`)
+
+With the feature `exact`, `NumberField` and `Algebraic` give exact coefficients from a number field, such as the cube root of 2 or `cos(2 pi / 7)`. `Algebraic` also works with `mul_exact`, `norm_exact`, `associator_exact`, `evaluate`, `is_zero_divisor_in` and `annihilator_in`. A plain fraction (`Algebraic::from_i64`) goes with each field. These names are in Rust only for now.
+
+### NumberField::new
+
+**In plain words:** Builds a number field: all fractions plus one root `t` of a polynomial.
+
+**Inputs:** `poly` (fractions from the constant term up, with the leading 1; degree 1 to 8), `low` and `high` (fractions, `low < high`, the interval that holds exactly one root; no unit).
+
+**Result:** The field, in `Result`.
+
+**It fails when:** `poly` has a wrong length, is not monic or has a repeated root, or the interval is empty, has a root at an end or does not hold exactly one root (`InvalidInput`).
+
+**Method:** Counts the roots in the interval with a Sturm sequence and checks the gcd with the derivative.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = NumberField::new(&[r(-2), r(0), r(0), r(1)], r(1), r(2)).unwrap(); // cube root of 2
+assert_eq!(f.degree(), 3);
+```
+
+**Sources:** not yet listed.
+
+### NumberField::degree
+
+**In plain words:** Gives the degree of the polynomial of the field.
+
+**Inputs:** none.
+
+**Result:** A `usize`.
+
+**It fails when:** never.
+
+**Method:** Reads the polynomial.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap();
+assert_eq!(f.degree(), 2);
+```
+
+**Sources:** not yet listed.
+
+### NumberField::polynomial
+
+**In plain words:** Gives the polynomial of the field, constant term first.
+
+**Inputs:** none.
+
+**Result:** A list of fractions.
+
+**It fails when:** never.
+
+**Method:** Reads the stored coefficients.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap();
+assert_eq!(f.polynomial().len(), 3);
+```
+
+**Sources:** not yet listed.
+
+### NumberField::interval
+
+**In plain words:** Gives the interval that picks the root `t`.
+
+**Inputs:** none.
+
+**Result:** Two fractions, `low` and `high`.
+
+**It fails when:** never.
+
+**Method:** Reads the stored interval.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap();
+assert_eq!(f.interval().1.to_string(), "2");
+```
+
+**Sources:** not yet listed.
+
+### NumberField::generator
+
+**In plain words:** Gives the value `t` of a field.
+
+**Inputs:** `field`: an `Arc<NumberField>`.
+
+**Result:** An `Algebraic` value.
+
+**It fails when:** never for a valid field.
+
+**Method:** Builds the coefficient list `0, 1`.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = Arc::new(NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap());
+let t = NumberField::generator(&f).unwrap();
+assert!((t.to_f64() - 2f64.sqrt()).abs() < 1e-15);
+```
+
+**Sources:** not yet listed.
+
+### NumberField::square_roots
+
+**In plain words:** Builds the field of `sqrt(a) + sqrt(b)` and gives `sqrt(a)` and `sqrt(b)` as exact values of it.
+
+**Inputs:** `a`, `b`: integers above 0 (no unit); none of `a`, `b`, `a*b` is a perfect square.
+
+**Result:** The field, `sqrt(a)` and `sqrt(b)`.
+
+**It fails when:** `a` or `b` is not above 0 or is a square, or `a*b` is a square (`InvalidInput`).
+
+**Method:** Uses the polynomial `x^4 - 2(a+b)x^2 + (a-b)^2` and `sqrt(a) = (t^2 + a - b)/(2t)`.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let (_, sa, sb) = NumberField::square_roots(2, 3).unwrap();
+assert!((sa.to_f64() - 2f64.sqrt()).abs() < 1e-15);
+assert!((sb.to_f64() - 3f64.sqrt()).abs() < 1e-15);
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::new
+
+**In plain words:** Makes a value `c0 + c1 t + ...` of a field.
+
+**Inputs:** `field`: an `Arc<NumberField>`; `coeffs`: at most `degree` fractions, constant term first (no unit).
+
+**Result:** An `Algebraic` value.
+
+**It fails when:** there are more coefficients than the degree (`InvalidInput`).
+
+**Method:** Reduces the polynomial by the polynomial of the field.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = Arc::new(NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap());
+let v = Algebraic::new(&f, &[r(1), r(1)]).unwrap(); // 1 + t
+assert!((v.to_f64() - 2.414213562373095).abs() < 1e-15);
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::from_ratio
+
+**In plain words:** Makes a plain fraction that belongs to no field yet.
+
+**Inputs:** `r`: a `BigRatio`.
+
+**Result:** An `Algebraic` value.
+
+**It fails when:** never.
+
+**Method:** Stores one coefficient and no field.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+assert_eq!(Algebraic::from_ratio(&BigRatio::from_i64(3)).sign(), 1);
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::from_i64
+
+**In plain words:** Makes a plain integer that belongs to no field yet.
+
+**Inputs:** `v`: an `i64`.
+
+**Result:** An `Algebraic` value.
+
+**It fails when:** never.
+
+**Method:** Calls `from_ratio`.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+assert_eq!(Algebraic::from_i64(-3).sign(), -1);
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::field
+
+**In plain words:** Gives the field of a value, or nothing for a plain fraction.
+
+**Inputs:** none.
+
+**Result:** An `Option` of the shared field.
+
+**It fails when:** never.
+
+**Method:** Reads the stored field.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+assert!(Algebraic::from_i64(1).field().is_none());
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::coefficients
+
+**In plain words:** Gives the list `c0, c1, ...` of a value.
+
+**Inputs:** none.
+
+**Result:** A list of fractions: `degree` of them, or one for a plain fraction.
+
+**It fails when:** never.
+
+**Method:** Reads the stored list.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+assert_eq!(Algebraic::from_i64(5).coefficients().len(), 1);
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::try_add
+
+**In plain words:** Adds two values.
+
+**Inputs:** `self`, `o`: values of the same field, or plain fractions.
+
+**Result:** The sum.
+
+**It fails when:** the fields differ (`InvalidInput`).
+
+**Method:** Adds the coefficient lists.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let s = Algebraic::from_i64(1).try_add(&Algebraic::from_i64(2)).unwrap();
+assert_eq!(s, Algebraic::from_i64(3));
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::try_sub
+
+**In plain words:** Subtracts two values.
+
+**Inputs:** `self`, `o`: values of the same field, or plain fractions.
+
+**Result:** The difference.
+
+**It fails when:** the fields differ (`InvalidInput`).
+
+**Method:** Subtracts the coefficient lists.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let s = Algebraic::from_i64(1).try_sub(&Algebraic::from_i64(2)).unwrap();
+assert_eq!(s, Algebraic::from_i64(-1));
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::negated
+
+**In plain words:** Gives the negative of a value.
+
+**Inputs:** `self`: a value.
+
+**Result:** The negative.
+
+**It fails when:** never.
+
+**Method:** Negates each coefficient.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+assert_eq!(Algebraic::from_i64(1).negated(), Algebraic::from_i64(-1));
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::try_mul
+
+**In plain words:** Multiplies two values and reduces by the polynomial of the field.
+
+**Inputs:** `self`, `o`: values of the same field, or plain fractions.
+
+**Result:** The product.
+
+**It fails when:** the fields differ (`InvalidInput`).
+
+**Method:** Multiplies the polynomials and takes the remainder.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = Arc::new(NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap());
+let t = NumberField::generator(&f).unwrap();
+assert_eq!(t.try_mul(&t).unwrap(), Algebraic::from_i64(2));
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::inverse
+
+**In plain words:** Gives `1 / x` exactly.
+
+**Inputs:** `self`: a value that is not zero.
+
+**Result:** The inverse.
+
+**It fails when:** the value is zero in the field, a zero divisor (`NoValue`).
+
+**Method:** Uses the extended Euclid method on polynomials.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let h = Algebraic::from_i64(2).inverse().unwrap();
+assert_eq!(h.coefficients()[0].to_string(), "1/2");
+assert!(Algebraic::from_i64(0).inverse().is_err());
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::try_div
+
+**In plain words:** Divides one value by another.
+
+**Inputs:** `self`, `o`: values of the same field, or plain fractions; `o` is not zero.
+
+**Result:** The quotient.
+
+**It fails when:** the fields differ (`InvalidInput`); `o` is zero (`NoValue`).
+
+**Method:** Multiplies by the inverse.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let q = Algebraic::from_i64(1).try_div(&Algebraic::from_i64(4)).unwrap();
+assert_eq!(q.coefficients()[0].to_string(), "1/4");
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::sign
+
+**In plain words:** Gives the exact sign of a value: -1, 0 or 1. A value that is zero in the field gives 0 even when its list is not all zeros.
+
+**Inputs:** `self`: a value.
+
+**Result:** An `i32`.
+
+**It fails when:** never.
+
+**Method:** Finds zero with the gcd with the polynomial and a Sturm count; otherwise halves the interval until the value has one sign.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+let r = BigRatio::from_i64;
+let f = Arc::new(NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap());
+let t = NumberField::generator(&f).unwrap();
+assert_eq!(t.try_sub(&Algebraic::from_i64(1)).unwrap().sign(), 1);
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::compare
+
+**In plain words:** Compares two values exactly.
+
+**Inputs:** `self`, `o`: values of the same field, or plain fractions.
+
+**Result:** `Less`, `Equal` or `Greater`.
+
+**It fails when:** the fields differ (`InvalidInput`).
+
+**Method:** Takes the sign of the difference.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+use core::cmp::Ordering;
+let c = Algebraic::from_i64(1).compare(&Algebraic::from_i64(2)).unwrap();
+assert_eq!(c, Ordering::Less);
+```
+
+**Sources:** not yet listed.
+
+### Algebraic::to_f64
+
+**In plain words:** Gives the value as an `f64`, at most 1 unit in the last place away.
+
+**Inputs:** `self`: a value.
+
+**Result:** An `f64`.
+
+**It fails when:** never.
+
+**Method:** Halves the interval until both ends round to the same `f64`.
+
+**Example:**
+```rust
+use std::sync::Arc;
+use ricemath_algebras::{Algebraic, BigRatio, NumberField};
+assert_eq!(Algebraic::from_i64(3).to_f64().to_bits(), 3f64.to_bits());
+```
+
+**Sources:** not yet listed.
+
 ## Rotations in Go and Ada
 
 The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between` and `slerp` work with a quaternion `[w, x, y, z]`. The function scales a quaternion to length 1 first. A zero or nonfinite quaternion is an invalid input. Go has them as `RotationToMatrix`, `Rotate`, `FromAxisAngle`, `AngleBetween` and `Slerp`. Ada has them in the unit `Rotation` as `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`. The names `cd_conj` and `cd_norm` are `Conj` and `Norm` in Go and `Cd.Conj` and `Cd.Norm` in Ada. Java has `rotate`, `rotationToMatrix`, `fromAxisAngle`, `angleBetween`, `slerp`, `splitOctonionMul`, `intervalMul`, `intervalNorm`, `bigRatioQuotient`, `ratioInverse`, `tableProduct` and the `U` forms `rotateU`, `composeU`, `inverseRotationU` and `mulU`; C# has the same with capital first letters. The Excel add-in has `ALGEBRAS.CD_CONJ`, `ALGEBRAS.QUATERNION_MUL`, `ALGEBRAS.SPLIT_OCTONION_MUL`, `ALGEBRAS.DIVISION_COMMUTATOR`, `ALGEBRAS.DIVISION_ASSOCIATOR`, the three `ALGEBRAS.DIVISION_MOUFANG_*` functions and `ALGEBRAS.OCTONION_TABLE_PRODUCT`; it has no `ratio_inverse` (an Excel number has 53 bits) and it has the `U` forms `ALGEBRAS.ROTATE_U`, `ALGEBRAS.COMPOSE_U`, `ALGEBRAS.INVERSE_ROTATION_U` and `ALGEBRAS.MUL_U`. Each input has a row of standard deviations (one for each coefficient; 3 for a quaternion, in radians). The result is one row: the value cells, the standard deviation cells and a text note. The plain `compose`, `inverse_rotation` and `mul` have no cell function: use `ALGEBRAS.QUATERNION_MUL` for a product. COBOL has no `ratio_inverse` (a fraction of 128 bits cannot be aligned in COBOL storage); call `rm_algebras_big_ratio_quotient` with the text `1`.
