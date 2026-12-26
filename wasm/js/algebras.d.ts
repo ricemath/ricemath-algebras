@@ -220,6 +220,9 @@ export interface DivisionFunctions {
 }
 
 export interface DivisionCalls extends DivisionFunctions {
+  call(name: string, args: Numbers): number[];
+}
+
 export type NextBracketing = Readonly<{ changed: boolean; word: Element }>;
 
 /**

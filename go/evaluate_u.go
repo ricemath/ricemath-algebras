@@ -4,12 +4,12 @@ import "math"
 
 // Step codes of a postfix expression, the same as in the C library: k >= 0 pushes input k.
 const (
-	StepMul  int32 = -1
-	StepAdd  int32 = -2
-	StepSub  int32 = -3
-	StepNeg  int32 = -4
-	StepConj int32 = -5
-	StepInv  int32 = -6
+	UStepMul  int32 = -1
+	UStepAdd  int32 = -2
+	UStepSub  int32 = -3
+	UStepNeg  int32 = -4
+	UStepConj int32 = -5
+	UStepInv  int32 = -6
 )
 
 func invalidSteps(reason string) error { return &InvalidInputError{Name: "steps", Reason: reason} }
@@ -24,9 +24,9 @@ func checkSteps(steps []int32, inputs int) (int, error) {
 			if int(s) >= inputs {
 				return 0, invalidSteps("input number out of range")
 			}
-		case s == StepMul || s == StepAdd || s == StepSub:
+		case s == UStepMul || s == UStepAdd || s == UStepSub:
 			arity = 2
-		case s == StepNeg || s == StepConj || s == StepInv:
+		case s == UStepNeg || s == UStepConj || s == UStepInv:
 			arity = 1
 		default:
 			return 0, invalidSteps("unknown step code")
@@ -81,13 +81,13 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 		switch {
 		case s >= 0:
 			st.push(inputs[s], int(s))
-		case s == StepMul:
+		case s == UStepMul:
 			err = evalMul(st)
-		case s == StepAdd || s == StepSub:
-			err = evalSum(st, s == StepSub)
-		case s == StepNeg:
+		case s == UStepAdd || s == UStepSub:
+			err = evalSum(st, s == UStepSub)
+		case s == UStepNeg:
 			st.negate()
-		case s == StepConj:
+		case s == UStepConj:
 			st.conjugate()
 		default:
 			err = evalInv(st)

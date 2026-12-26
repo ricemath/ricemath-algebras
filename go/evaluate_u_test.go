@@ -11,7 +11,7 @@ import (
 func TestEvaluateUSquare(t *testing.T) {
 	sig := must(SignatureStandard(0))
 	out, cov := make([]float64, 1), make([]float64, 1)
-	err := EvaluateU(sig, []int32{0, 0, StepMul}, [][]float64{{2}}, []Uncertainty[float64]{{Covariance: []float64{0.25}}}, out, cov)
+	err := EvaluateU(sig, []int32{0, 0, UStepMul}, [][]float64{{2}}, []Uncertainty[float64]{{Covariance: []float64{0.25}}}, out, cov)
 	if err != nil || math.Abs(out[0]-4) > 1e-12 || math.Abs(cov[0]-4) > 1e-9 {
 		t.Fatalf("out %v cov %v err %v", out, cov, err)
 	}
@@ -23,7 +23,7 @@ func TestEvaluateUMatchesDivRightU(t *testing.T) {
 	ua := Uncertainty[float64]{StdDev: []float64{1e-3, 2e-3, 1e-3, 3e-3}}
 	ub := Uncertainty[float64]{StdDev: []float64{2e-3, 1e-3, 1e-3, 1e-3}}
 	out, cov := make([]float64, 4), make([]float64, 16)
-	if err := EvaluateU(sig, []int32{0, 1, StepInv, StepMul}, [][]float64{uncA, uncB}, []Uncertainty[float64]{ua, ub}, out, cov); err != nil {
+	if err := EvaluateU(sig, []int32{0, 1, UStepInv, UStepMul}, [][]float64{uncA, uncB}, []Uncertainty[float64]{ua, ub}, out, cov); err != nil {
 		t.Fatal(err)
 	}
 	wo, wc := make([]float64, 4), make([]float64, 16)
@@ -48,13 +48,13 @@ func TestEvaluateUInvalid(t *testing.T) {
 	out, cov := make([]float64, 1), make([]float64, 1)
 	u := []Uncertainty[float64]{{StdDev: []float64{0}}}
 	in := [][]float64{{2}}
-	if err := EvaluateU(sig, []int32{StepMul}, in, u, out, cov); !errors.Is(err, ErrInvalidInput) {
+	if err := EvaluateU(sig, []int32{UStepMul}, in, u, out, cov); !errors.Is(err, ErrInvalidInput) {
 		t.Fatalf("bad steps: %v", err)
 	}
 	if err := EvaluateU(sig, []int32{0}, in, nil, out, cov); !errors.Is(err, ErrInvalidInput) {
 		t.Fatalf("count: %v", err)
 	}
-	if err := EvaluateU(sig, []int32{0, StepInv}, [][]float64{{0}}, u, out, cov); !errors.Is(err, ErrNoValue) {
+	if err := EvaluateU(sig, []int32{0, UStepInv}, [][]float64{{0}}, u, out, cov); !errors.Is(err, ErrNoValue) {
 		t.Fatalf("zero inverse: %v", err)
 	}
 }

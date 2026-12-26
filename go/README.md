@@ -2961,7 +2961,7 @@ fmt.Println(out, cov)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sig` | `*Signature` | none | The algebra | Not nil |
-| `steps` | `[]int32` | none | Step codes: `k >= 0` pushes input `k`; `StepMul` -1, `StepAdd` -2, `StepSub` -3, `StepNeg` -4, `StepConj` -5, `StepInv` -6 | The expression leaves exactly one element |
+| `steps` | `[]int32` | none | Step codes: `k >= 0` pushes input `k`; `UStepMul` -1, `UStepAdd` -2, `UStepSub` -3, `UStepNeg` -4, `UStepConj` -5, `UStepInv` -6 | The expression leaves exactly one element |
 | `inputs` | `[][]T` | your choice | The input elements | Finite, `sig.Dim()` values each |
 | `uncertainties` | `[]Uncertainty[T]` | unit of each input | One uncertainty for each input | As `ua` of `DivRightU` |
 | `out` | `[]T` | unit of the result | The value | `sig.Dim()` values |
