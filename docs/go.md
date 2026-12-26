@@ -263,6 +263,8 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 
 `expression`: `check_expression`, `evaluate`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
 
+`fast`: `split_octonion_mul_28`, `split_octonion_mul_28_counted`. The 28-multiplication split-octonion product is deferred; the Go port keeps `SplitOctonionMul` with 48 multiplications.
+
 `interval` (`mul_interval` and `norm_interval` are ported as `IntervalMul` and `IntervalNorm`): `conj_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
 
 `uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
