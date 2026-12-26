@@ -1268,6 +1268,138 @@ Use the module `ricemath_algebras_hyper` next to `ricemath_algebras`. A fraction
 
 **It fails when:** an input has the wrong length (invalid input).
 
+### associator_exact
+
+**In plain words:** Gives the exact associator (a b) c - a (b c).
+
+**Fortran call:** `call rm_associator_exact(sig, anum, aden, bnum, bden, cnum, cden, onum, oden, err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `anum`, `aden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+- `bnum`, `bden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+- `cnum`, `cden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+
+**Result:** 2^n fractions in `onum` and `oden`.
+
+**It fails when:** a size is wrong (invalid input) or a result needs more than 64 bits (no value).
+
+### inverse_exact
+
+**In plain words:** Gives the exact inverse of an element.
+
+**Fortran call:** `call rm_inverse_exact(sig, anum, aden, onum, oden, err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `anum`, `aden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+
+**Result:** 2^n fractions in `onum` and `oden`.
+
+**It fails when:** a size is wrong (invalid input), the norm is 0 or the result needs more than 64 bits (no value).
+
+### div_right_exact
+
+**In plain words:** Divides a by b exactly, with b on the right: a inverse(b).
+
+**Fortran call:** `call rm_div_right_exact(sig, anum, aden, bnum, bden, onum, oden, err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `anum`, `aden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+- `bnum`, `bden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+
+**Result:** 2^n fractions in `onum` and `oden`.
+
+**It fails when:** a size is wrong (invalid input) or b has no inverse (no value).
+
+### div_left_exact
+
+**In plain words:** Divides a by b exactly, with b on the left: inverse(b) a.
+
+**Fortran call:** `call rm_div_left_exact(sig, anum, aden, bnum, bden, onum, oden, err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `anum`, `aden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+- `bnum`, `bden`: the numerators and the denominators of 2^n fractions (64-bit integers)
+
+**Result:** 2^n fractions in `onum` and `oden`.
+
+**It fails when:** a size is wrong (invalid input) or b has no inverse (no value).
+
+### zero_divisor_quartic
+
+**In plain words:** Gives the exact quartic of a sedenion; it is 0 only for zero and zero divisors.
+
+**Fortran call:** `call rm_zero_divisor_quartic(vnum, vden, onum, oden, err)`
+
+**Inputs:**
+- `vnum`, `vden`: 16 fractions (64-bit integers)
+
+**Result:** One fraction `onum/oden`.
+
+**It fails when:** v does not have 16 fractions (invalid input) or the result needs more than 64 bits (no value).
+
+### left_determinant
+
+**In plain words:** Gives the exact determinant of the left multiplication matrix of a sedenion.
+
+**Fortran call:** `call rm_left_determinant(vnum, vden, onum, oden, err)`
+
+**Inputs:**
+- `vnum`, `vden`: 16 fractions (64-bit integers)
+
+**Result:** One fraction `onum/oden`.
+
+**It fails when:** v does not have 16 fractions (invalid input) or the result needs more than 64 bits (no value).
+
+### div_right_u
+
+**In plain words:** Gives the right quotient a inverse(b) and its covariance.
+
+**Fortran call:** `call rm_div_right_u(sig, a, ca, b, cb, out, cov, err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n numbers
+- `ca`, `cb`: the n by n covariances
+
+**Result:** The quotient in `out` and its n by n covariance in `cov`.
+
+**It fails when:** a size is wrong (invalid input) or b has no inverse (no value).
+
+### div_left_u
+
+**In plain words:** Gives the left quotient inverse(b) a and its covariance.
+
+**Fortran call:** `call rm_div_left_u(sig, a, ca, b, cb, out, cov, err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n numbers
+- `ca`, `cb`: the n by n covariances
+
+**Result:** The quotient in `out` and its n by n covariance in `cov`.
+
+**It fails when:** a size is wrong (invalid input) or b has no inverse (no value).
+
+### evaluate_u
+
+**In plain words:** Runs a postfix expression and gives the covariance of the result. An input used twice is one variable.
+
+**Fortran call:** `call rm_evaluate_u(sig, steps, inputs, covs, out, cov, err)`
+
+**Inputs:**
+- `sig`: the algebra
+- `steps`: 32-bit integers; k >= 0 pushes input k; -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv
+- `inputs(n, k)`: one input in each column
+- `covs(n, n, k)`: the covariance of each input
+
+**Result:** The value in `out` and its n by n covariance in `cov`.
+
+**It fails when:** the expression is bad or a size is wrong (invalid input).
+
 ### Three examples
 
 An exact inverse:

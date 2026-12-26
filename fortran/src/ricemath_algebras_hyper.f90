@@ -18,6 +18,9 @@ module ricemath_algebras_hyper
   public :: rm_rotation_from_matrix, rm_to_axis_angle, rm_from_rotation_vector, rm_to_rotation_vector
   public :: rm_from_euler, rm_to_euler, rm_mean_rotation
   public :: rm_rotate_u, rm_compose_u, rm_inverse_rotation_u, rm_mul_u
+  public :: rm_associator_exact, rm_inverse_exact, rm_div_right_exact, rm_div_left_exact
+  public :: rm_zero_divisor_quartic, rm_left_determinant
+  public :: rm_div_right_u, rm_div_left_u, rm_evaluate_u
 
   interface
     integer(c_int32_t) function c_f_ratio(op, num, den, onum, oden, detail) bind(c, name='rm_f_ratio')
@@ -236,6 +239,52 @@ module ricemath_algebras_hyper
       integer(c_int8_t), intent(in) :: sig(*)
       integer(c_size_t), value :: n_sig
       real(c_double), intent(in) :: a(*), ca(*), b(*), cb(*)
+      real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_f_exact_more(op, sig, n_sig, anum, aden, na, bnum, bden, nb, cnum, cden, &
+      nc, onum, oden, n_out, detail) bind(c, name='rm_f_exact_more')
+      import
+      integer(c_int32_t), value :: op
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      integer(c_int64_t), intent(in) :: anum(*), aden(*)
+      integer(c_size_t), value :: na
+      integer(c_int64_t), intent(in) :: bnum(*), bden(*)
+      integer(c_size_t), value :: nb
+      integer(c_int64_t), intent(in) :: cnum(*), cden(*)
+      integer(c_size_t), value :: nc
+      integer(c_int64_t), intent(inout) :: onum(*), oden(*)
+      integer(c_size_t), value :: n_out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_div_right_u(sig, n_sig, a, ca, b, cb, out, cov, detail) &
+      bind(c, name='rm_algebras_div_right_u')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      real(c_double), intent(in) :: a(*), ca(*), b(*), cb(*)
+      real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_div_left_u(sig, n_sig, a, ca, b, cb, out, cov, detail) &
+      bind(c, name='rm_algebras_div_left_u')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      real(c_double), intent(in) :: a(*), ca(*), b(*), cb(*)
+      real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_evaluate_u(sig, n_sig, steps, n_steps, inputs, covs, count, out, cov, &
+      detail) bind(c, name='rm_algebras_evaluate_u')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig
+      integer(c_int32_t), intent(in) :: steps(*)
+      integer(c_size_t), value :: n_steps
+      real(c_double), intent(in) :: inputs(*), covs(*)
+      integer(c_size_t), value :: count
       real(c_double), intent(inout) :: out(*), cov(*)
       type(c_detail), intent(inout) :: detail
     end function
@@ -653,6 +702,169 @@ contains
     call finish(c_mul_u(gammas(sig), size(sig, kind=c_size_t), a, car, b, cbr, out, cr, detail), &
       detail, err)
     if (err%code == RM_OK) cov = transpose(reshape(cr, [n, n]))
+  end subroutine
+
+  subroutine exact_more(op, sig, anum, aden, bnum, bden, cnum, cden, onum, oden, err)
+    integer(c_int32_t), intent(in) :: op
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:), bnum(:), bden(:), cnum(:), cden(:)
+    integer(c_int64_t), intent(inout) :: onum(:), oden(:)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(anum) /= size(aden) .or. size(bnum) /= size(bden) .or. size(cnum) /= size(cden) &
+      .or. size(onum) /= size(oden)) then
+      call bad_size(err, 'a', 2, 'numerators and denominators must have the same size')
+      return
+    end if
+    call finish(c_f_exact_more(op, gammas(sig), size(sig, kind=c_size_t), anum, aden, &
+      size(anum, kind=c_size_t), bnum, bden, size(bnum, kind=c_size_t), cnum, cden, &
+      size(cnum, kind=c_size_t), onum, oden, size(onum, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Exact associator (a b) c - a (b c); each array holds 2**size(sig) fractions.
+  subroutine rm_associator_exact(sig, anum, aden, bnum, bden, cnum, cden, onum, oden, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:), bnum(:), bden(:), cnum(:), cden(:)
+    integer(c_int64_t), intent(inout) :: onum(:), oden(:)
+    type(rm_error), intent(out) :: err
+    call exact_more(0_c_int32_t, sig, anum, aden, bnum, bden, cnum, cden, onum, oden, err)
+  end subroutine
+
+  !> Exact inverse of a; a zero norm is RM_NO_VALUE.
+  subroutine rm_inverse_exact(sig, anum, aden, onum, oden, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:)
+    integer(c_int64_t), intent(inout) :: onum(:), oden(:)
+    type(rm_error), intent(out) :: err
+    call exact_more(1_c_int32_t, sig, anum, aden, anum, aden, anum, aden, onum, oden, err)
+  end subroutine
+
+  !> Exact right quotient a inverse(b); a zero norm of b is RM_NO_VALUE.
+  subroutine rm_div_right_exact(sig, anum, aden, bnum, bden, onum, oden, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:), bnum(:), bden(:)
+    integer(c_int64_t), intent(inout) :: onum(:), oden(:)
+    type(rm_error), intent(out) :: err
+    call exact_more(2_c_int32_t, sig, anum, aden, bnum, bden, bnum, bden, onum, oden, err)
+  end subroutine
+
+  !> Exact left quotient inverse(b) a; a zero norm of b is RM_NO_VALUE.
+  subroutine rm_div_left_exact(sig, anum, aden, bnum, bden, onum, oden, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int64_t), intent(in) :: anum(:), aden(:), bnum(:), bden(:)
+    integer(c_int64_t), intent(inout) :: onum(:), oden(:)
+    type(rm_error), intent(out) :: err
+    call exact_more(3_c_int32_t, sig, anum, aden, bnum, bden, bnum, bden, onum, oden, err)
+  end subroutine
+
+  !> Exact quartic of a sedenion (16 fractions; unit: fourth power of the unit of v).
+  subroutine rm_zero_divisor_quartic(vnum, vden, onum, oden, err)
+    integer(c_int64_t), intent(in) :: vnum(:), vden(:)
+    integer(c_int64_t), intent(inout) :: onum, oden
+    type(rm_error), intent(out) :: err
+    integer(c_int64_t) :: tn(1), td(1)
+    tn = 0
+    td = 1
+    call exact_more(4_c_int32_t, [integer ::], vnum, vden, vnum, vden, vnum, vden, tn, td, err)
+    if (err%code == RM_OK) then
+      onum = tn(1)
+      oden = td(1)
+    end if
+  end subroutine
+
+  !> Exact determinant of the left multiplication matrix of a sedenion (16 fractions).
+  subroutine rm_left_determinant(vnum, vden, onum, oden, err)
+    integer(c_int64_t), intent(in) :: vnum(:), vden(:)
+    integer(c_int64_t), intent(inout) :: onum, oden
+    type(rm_error), intent(out) :: err
+    integer(c_int64_t) :: tn(1), td(1)
+    tn = 0
+    td = 1
+    call exact_more(5_c_int32_t, [integer ::], vnum, vden, vnum, vden, vnum, vden, tn, td, err)
+    if (err%code == RM_OK) then
+      onum = tn(1)
+      oden = td(1)
+    end if
+  end subroutine
+
+  subroutine quotient_u(right, sig, a, ca, b, cb, out, cov, err)
+    logical, intent(in) :: right
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:), ca(:, :), b(:), cb(:, :)
+    real(c_double), intent(inout) :: out(:), cov(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    real(c_double), allocatable :: car(:), cbr(:), cr(:)
+    integer :: n
+    n = size(a)
+    if (size(b) /= n .or. size(out) /= n .or. any(shape(ca) /= n) .or. any(shape(cb) /= n) &
+      .or. any(shape(cov) /= n)) then
+      call bad_size(err, 'a', 2, 'every array must have the size of a')
+      return
+    end if
+    allocate (car(n * n), cbr(n * n), cr(n * n))
+    car = reshape(transpose(ca), [n * n])
+    cbr = reshape(transpose(cb), [n * n])
+    cr = 0
+    if (right) then
+      call finish(c_div_right_u(gammas(sig), size(sig, kind=c_size_t), a, car, b, cbr, out, cr, &
+        detail), detail, err)
+    else
+      call finish(c_div_left_u(gammas(sig), size(sig, kind=c_size_t), a, car, b, cbr, out, cr, &
+        detail), detail, err)
+    end if
+    if (err%code == RM_OK) cov = transpose(reshape(cr, [n, n]))
+  end subroutine
+
+  !> Right quotient a inverse(b) with covariance; the arrays are as in rm_mul_u.
+  subroutine rm_div_right_u(sig, a, ca, b, cb, out, cov, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:), ca(:, :), b(:), cb(:, :)
+    real(c_double), intent(inout) :: out(:), cov(:, :)
+    type(rm_error), intent(out) :: err
+    call quotient_u(.true., sig, a, ca, b, cb, out, cov, err)
+  end subroutine
+
+  !> Left quotient inverse(b) a with covariance; the arrays are as in rm_mul_u.
+  subroutine rm_div_left_u(sig, a, ca, b, cb, out, cov, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:), ca(:, :), b(:), cb(:, :)
+    real(c_double), intent(inout) :: out(:), cov(:, :)
+    type(rm_error), intent(out) :: err
+    call quotient_u(.false., sig, a, ca, b, cb, out, cov, err)
+  end subroutine
+
+  !> Postfix expression with covariance. steps: k >= 0 pushes input k; -1 mul, -2 add, -3 sub,
+  !> -4 neg, -5 conj, -6 inv. inputs(n, k) holds one input in each column; covs(n, n, k) the
+  !> covariance of each input. An input used twice is one variable.
+  subroutine rm_evaluate_u(sig, steps, inputs, covs, out, cov, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int32_t), intent(in) :: steps(:)
+    real(c_double), intent(in) :: inputs(:, :), covs(:, :, :)
+    real(c_double), intent(inout) :: out(:), cov(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    real(c_double), allocatable :: cr(:), covr(:), outr(:)
+    integer :: n, k, i
+    n = size(inputs, 1)
+    k = size(inputs, 2)
+    if (size(out) /= n .or. any(shape(cov) /= n) .or. size(covs, 1) /= n .or. size(covs, 2) /= n &
+      .or. size(covs, 3) /= k) then
+      call bad_size(err, 'inputs', 3, 'covs is n by n by k, out has n values and cov is n by n')
+      return
+    end if
+    allocate (covr(n * n * k), cr(n * n), outr(n))
+    do i = 1, k
+      covr((i - 1) * n * n + 1:i * n * n) = reshape(transpose(covs(:, :, i)), [n * n])
+    end do
+    cr = 0
+    outr = 0
+    call finish(c_evaluate_u(gammas(sig), size(sig, kind=c_size_t), steps, &
+      size(steps, kind=c_size_t), inputs, covr, int(k, c_size_t), outr, cr, detail), detail, err)
+    if (err%code == RM_OK) then
+      out = outr
+      cov = transpose(reshape(cr, [n, n]))
+    end if
   end subroutine
 
 end module

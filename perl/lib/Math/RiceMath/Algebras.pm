@@ -33,7 +33,7 @@ use Math::RiceMath::Algebras::Sedenion qw(zero_divisor_quartic left_determinant 
     is_zero_divisor_float annihilator annihilator_float zero_divisor_planes);
 use Math::RiceMath::Algebras::Uncertainty
     qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u
-    std_devs);
+    std_devs evaluate_u);
 use Math::RiceMath::Algebras::Rotation qw(rotate rotation_to_matrix from_axis_angle
     from_rotation_vector angle_between slerp);
 use Math::RiceMath::Algebras::Symmetry qw(derivation_matrix is_derivation derivation_defect
@@ -62,7 +62,7 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient
     zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float annihilator
     annihilator_float zero_divisor_planes rotate rotation_to_matrix from_axis_angle
-    from_rotation_vector angle_between slerp mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs
+    from_rotation_vector angle_between slerp mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs evaluate_u
     derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect
     derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation
     triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in
@@ -473,6 +473,10 @@ Gives the inverse of an element and its covariance. B<Call:> C<inverse_u(sig, a,
 =head2 div_right_u
 
 Gives the right quotient a inverse(b) and its covariance. B<Call:> C<div_right_u(sig, a, ua, b, ub, out)> B<Returns:> A list ref of dim * dim numbers: the covariance matrix of the quotient. B<Errors:> An input has the wrong length or is not finite, or an uncertainty is bad (C<InvalidInput>, name C<std_dev>); the plain function has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = div_right_u( ... ); >>
+
+=head2 evaluate_u
+
+Runs a stack expression on elements and gives the covariance of the result. An input that occurs twice is one variable. B<Call:> C<evaluate_u(sig, steps, inputs, uncertainties, out)> B<Inputs:> C<steps>: array ref of steps as in C<expression_evaluate>. C<inputs>: array ref of elements. C<uncertainties>: one C<{ std_dev =E<gt> [...] }> or C<{ covariance =E<gt> [...] }> for each input. B<Returns:> A list ref of dim * dim numbers: the covariance matrix of the result. The value is written into C<out>. B<Errors:> A bad expression (C<InvalidInput>, name C<steps>); an uncertainty is bad or missing (C<InvalidInput>, name C<std_dev>); a step has no value (C<NoValue>). B<Example:> C<< my @o = (0) x 4; my $c = evaluate_u( $q, [ 'x0', 'x0', 'mul' ], [ [ 1, 2, 3, 4 ] ], [ { std_dev =E<gt> [ 0.1, 0.1, 0.1, 0.1 ] } ], \@o ); >>
 
 =head2 div_left_u
 

@@ -83,3 +83,53 @@ int32_t rm_f_exact(int32_t op, const int8_t *sig, size_t sig_len, const int64_t 
         return c;
     return store(o, n, onum, oden) ? 0 : too_big(d);
 }
+
+int32_t rm_f_exact_more(int32_t op, const int8_t *sig, size_t sig_len, const int64_t *anum,
+                        const int64_t *aden, size_t na, const int64_t *bnum, const int64_t *bden,
+                        size_t nb, const int64_t *cnum, const int64_t *cden, size_t nc,
+                        int64_t *onum, int64_t *oden, size_t n_out, RmAlgebrasErrorDetail *d);
+
+/* op 0: associator, 1: inverse, 2: right quotient, 3: left quotient, 4: zero divisor quartic,
+ * 5: left determinant. At most 128 components; the last two answer one fraction. */
+int32_t rm_f_exact_more(int32_t op, const int8_t *sig, size_t sig_len, const int64_t *anum,
+                        const int64_t *aden, size_t na, const int64_t *bnum, const int64_t *bden,
+                        size_t nb, const int64_t *cnum, const int64_t *cden, size_t nc,
+                        int64_t *onum, int64_t *oden, size_t n_out, RmAlgebrasErrorDetail *d)
+{
+    RmAlgebrasRatio a[128], b[128], c[128], o[128];
+    if (na > 128 || nb > 128 || nc > 128 || n_out > 128)
+        return rm_algebras_exact_norm(sig, sig_len, NULL, 0, NULL, d);
+    memset(o, 0, sizeof o);
+    for (size_t k = 0; k < na; k++) {
+        a[k].num = anum[k];
+        a[k].den = aden[k];
+    }
+    for (size_t k = 0; k < nb; k++) {
+        b[k].num = bnum[k];
+        b[k].den = bden[k];
+    }
+    for (size_t k = 0; k < nc; k++) {
+        c[k].num = cnum[k];
+        c[k].den = cden[k];
+    }
+    int32_t code;
+    size_t n = n_out;
+    if (op == 0)
+        code = rm_algebras_associator_exact(sig, sig_len, a, na, b, nb, c, nc, o, n_out, d);
+    else if (op == 1)
+        code = rm_algebras_inverse_exact(sig, sig_len, a, na, o, n_out, d);
+    else if (op == 2)
+        code = rm_algebras_div_right_exact(sig, sig_len, a, na, b, nb, o, n_out, d);
+    else if (op == 3)
+        code = rm_algebras_div_left_exact(sig, sig_len, a, na, b, nb, o, n_out, d);
+    else if (op == 4) {
+        n = 1;
+        code = rm_algebras_zero_divisor_quartic(a, na, o, d);
+    } else {
+        n = 1;
+        code = rm_algebras_left_determinant(a, na, o, d);
+    }
+    if (code != 0)
+        return code;
+    return store(o, n, onum, oden) ? 0 : too_big(d);
+}

@@ -72,6 +72,8 @@ Each UDF takes cell ranges (one row or one column) and numbers, and returns a ro
 | `ALGEBRAS.INTERVAL_INVERSE` | signature row, interval row (unit u) | row of pairs lo, hi (unit 1/u); #NUM! if the norm interval holds 0 | `rm_algebras_interval_inverse` |
 | `ALGEBRAS.INTERVAL_NORM` | signature row, interval row (unit u) | one pair lo, hi (unit u squared) | `rm_algebras_interval_norm` |
 | `ALGEBRAS.BIG_RATIO_NORMALIZE` | text p/q or p, any length | text in lowest terms | `rm_algebras_big_ratio_normalize` |
+| `ALGEBRAS.DIV_RIGHT_U` | Signature gammas, then element rows a and b, each with one standard deviation per coefficient | row of a times the inverse of b, its standard deviations and a note `first order` | `rm_algebras_div_right_u` |
+| `ALGEBRAS.DIV_LEFT_U` | as `DIV_RIGHT_U` | row of the inverse of b times a, its standard deviations and a note | `rm_algebras_div_left_u` |
 | `ALGEBRAS.BIG_RATIO_QUOTIENT` | two texts p/q or p | text x/y exactly; #NUM! if y is 0 | `rm_algebras_big_ratio_quotient` |
 | `ALGEBRAS.CD_CONJ` | signature row, element row | row of coefficients, the conjugate, same unit | `rm_algebras_cd_conj` |
 | `ALGEBRAS.QUATERNION_MUL` | two quaternion rows (w, x, y, z) | row of four numbers, in the product of the units | `rm_algebras_quaternion_mul` |
@@ -134,7 +136,7 @@ Each UDF takes cell ranges (one row or one column) and numbers, and returns a ro
 
 The functions ROTATE, ROTATION_TO_MATRIX, FROM_AXIS_ANGLE, ANGLE_BETWEEN, SLERP, INTERVAL_MUL, INTERVAL_INVERSE, INTERVAL_NORM, BIG_RATIO_NORMALIZE and BIG_RATIO_QUOTIENT are in the table above. The harness replays each one against the C library bit for bit and checks one error case each.
 An interval row lists lo and hi for each part: for the quaternions (signature -1, -1) it has eight cells. A fraction is text, so that it can have any number of digits (up to 2000). The quotient of `1/3` and `2/9` is the text `3/2`.
-Not in Excel: the expression walk (the functions that read an expression tree) stays out, because an Excel cell holds a value and no tree. The functions with a covariance (`_u`) are also not in Excel: a covariance is a matrix argument and the sheet has no good place for the result pair. Use the MATLAB functions for them.
+Not in Excel: the expression walk (the functions that read an expression tree) stays out, because an Excel cell holds a value and no tree. The functions with a covariance (`_u`) take one standard deviation per coefficient (the covariance is diagonal); `DIV_RIGHT_U` and `DIV_LEFT_U` are in the table. The harness replays them against the C library.
 The Office.js add-in (docs/excel.md) does not have these functions: its engine is the WebAssembly package, which does not export them. The XLL has them.
 
 ## Integral octonions, zero divisors and octonion symmetries
@@ -194,5 +196,6 @@ The harness calls three UDFs of different modules (dual, exp_log and split_compl
 ## Functions that the add-in does not offer
 
 - `ratio_inverse`: an exact fraction has parts of 128 bits, and an Excel number has 53 bits. Use `ALGEBRAS.BIG_RATIO_QUOTIENT` with the text `1` as x.
-- `rotate_u`, `compose_u`, `inverse_rotation_u` and `mul_u` (the forms with an uncertainty): they take a covariance matrix for each input and give a covariance matrix. The add-in has no `_U` form yet for the functions `compose`, `inverse_rotation`, `mul` and `rotate`.
+- `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic` and `left_determinant`: they take and give exact fractions with parts of 128 bits, and an Excel number has 53 bits. The add-in has no text form of them.
+- `evaluate_u`: it takes a list of steps (a program) and a variable number of inputs with covariances; a sheet cell row has no good shape for that program.
 - `error_kind`, `error_kind_name` and `version`: a cell shows an error value, not a code.

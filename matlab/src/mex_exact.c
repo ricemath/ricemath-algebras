@@ -259,6 +259,89 @@ static int32_t h_exact_norm(const mxArray *const args[], mxArray *res[], RmAlgeb
     return code;
 }
 
+/* A fraction list of any length (2 by n); the C library checks the length. */
+static RmAlgebrasRatio *ratio_list(const mxArray *arr, size_t *n)
+{
+    size_t len = 0U;
+    (void)real_data(arr, &len);
+    if (len % 2U != 0U) {
+        fail("invalid_input", "fractions are a 2 by n array");
+        return mxCalloc(1U, sizeof(RmAlgebrasRatio));
+    }
+    *n = len / 2U;
+    return ratios_in(arr, *n);
+}
+
+static int32_t h_associator_exact(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const RmAlgebrasRatio *a = ratios_in(args[1], dim);
+    const RmAlgebrasRatio *b = ratios_in(args[2], dim);
+    const RmAlgebrasRatio *c = ratios_in(args[3], dim);
+    RmAlgebrasRatio *out = mxCalloc(dim, sizeof(RmAlgebrasRatio));
+    const int32_t code = rm_algebras_associator_exact(sig, sig_len, a, dim, b, dim, c, dim, out, dim, detail);
+    res[0] = ratios_out(out, code == 0 ? dim : 0U);
+    return code;
+}
+
+static int32_t h_inverse_exact(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const RmAlgebrasRatio *a = ratios_in(args[1], dim);
+    RmAlgebrasRatio *out = mxCalloc(dim, sizeof(RmAlgebrasRatio));
+    const int32_t code = rm_algebras_inverse_exact(sig, sig_len, a, dim, out, dim, detail);
+    res[0] = ratios_out(out, code == 0 ? dim : 0U);
+    return code;
+}
+
+static int32_t quotient_exact(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, int right)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const RmAlgebrasRatio *a = ratios_in(args[1], dim);
+    const RmAlgebrasRatio *b = ratios_in(args[2], dim);
+    RmAlgebrasRatio *out = mxCalloc(dim, sizeof(RmAlgebrasRatio));
+    const int32_t code = right ? rm_algebras_div_right_exact(sig, sig_len, a, dim, b, dim, out, dim, detail)
+                               : rm_algebras_div_left_exact(sig, sig_len, a, dim, b, dim, out, dim, detail);
+    res[0] = ratios_out(out, code == 0 ? dim : 0U);
+    return code;
+}
+
+static int32_t h_div_right_exact(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    return quotient_exact(args, res, detail, 1);
+}
+
+static int32_t h_div_left_exact(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    return quotient_exact(args, res, detail, 0);
+}
+
+static int32_t h_zero_divisor_quartic(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    size_t n = 0U;
+    const RmAlgebrasRatio *v = ratio_list(args[0], &n);
+    RmAlgebrasRatio out = {0, 1};
+    const int32_t code = rm_algebras_zero_divisor_quartic(v, n, &out, detail);
+    res[0] = ratio_one(&out, code);
+    return code;
+}
+
+static int32_t h_left_determinant(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    size_t n = 0U;
+    const RmAlgebrasRatio *v = ratio_list(args[0], &n);
+    RmAlgebrasRatio out = {0, 1};
+    const int32_t code = rm_algebras_left_determinant(v, n, &out, detail);
+    res[0] = ratio_one(&out, code);
+    return code;
+}
+
 /* Big fractions: the text comes in and goes out as one char row. */
 static int32_t big_text(const mxArray *const args[], size_t count, mxArray *res[],
                         RmAlgebrasErrorDetail *detail)
@@ -477,6 +560,75 @@ static int32_t h_mul_u(const mxArray *const args[], mxArray *res[], RmAlgebrasEr
     double *cov = mxCalloc(dim * dim, sizeof(double));
     const int32_t code = rm_algebras_mul_u(sig, sig_len, vector_of(args[1], dim), matrix_rows(args[2], dim),
                                            vector_of(args[3], dim), matrix_rows(args[4], dim), out, cov, detail);
+    res[0] = column_out(out, code == 0 ? dim : 0U);
+    res[1] = matrix_out(cov, dim);
+    return code;
+}
+
+static int32_t quotient_u(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail, int right)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    double *out = mxCalloc(dim, sizeof(double));
+    double *cov = mxCalloc(dim * dim, sizeof(double));
+    const double *a = vector_of(args[1], dim);
+    const double *ca = matrix_rows(args[2], dim);
+    const double *b = vector_of(args[3], dim);
+    const double *cb = matrix_rows(args[4], dim);
+    const int32_t code = right ? rm_algebras_div_right_u(sig, sig_len, a, ca, b, cb, out, cov, detail)
+                               : rm_algebras_div_left_u(sig, sig_len, a, ca, b, cb, out, cov, detail);
+    res[0] = column_out(out, code == 0 ? dim : 0U);
+    res[1] = matrix_out(cov, dim);
+    return code;
+}
+
+static int32_t h_div_right_u(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    return quotient_u(args, res, detail, 1);
+}
+
+static int32_t h_div_left_u(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    return quotient_u(args, res, detail, 0);
+}
+
+/* evaluate_u(sig, steps, inputs, covs): inputs is dim by k, covs is dim by dim by k. */
+static int32_t h_evaluate_u(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    size_t steps_len = 0U;
+    const double *steps_in = real_data(args[1], &steps_len);
+    int32_t *steps = mxCalloc(steps_len == 0U ? 1U : steps_len, sizeof(int32_t));
+    for (size_t k = 0; k < steps_len; ++k) {
+        if (steps_in[k] != floor(steps_in[k]) || fabs(steps_in[k]) > 1.0e9) {
+            fail("invalid_input", "a step is a whole number");
+            return 0;
+        }
+        steps[k] = (int32_t)steps_in[k];
+    }
+    size_t in_len = 0U;
+    const double *inputs = real_data(args[2], &in_len);
+    const size_t count = in_len / dim;
+    if (in_len % dim != 0U) {
+        fail("invalid_input", "inputs holds dim numbers for each input");
+        return 0;
+    }
+    const double *cov_in = vector_of(args[3], count * dim * dim);
+    double *covs = mxCalloc((count * dim * dim) + 1U, sizeof(double));
+    for (size_t c = 0; c < count; ++c) {
+        for (size_t i = 0; i < dim; ++i) {
+            for (size_t j = 0; j < dim; ++j) {
+                covs[(c * dim * dim) + (i * dim) + j] = cov_in[(c * dim * dim) + (j * dim) + i];
+            }
+        }
+    }
+    double *out = mxCalloc(dim, sizeof(double));
+    double *cov = mxCalloc(dim * dim, sizeof(double));
+    const int32_t code =
+        rm_algebras_evaluate_u(sig, sig_len, steps, steps_len, inputs, covs, count, out, cov, detail);
     res[0] = column_out(out, code == 0 ? dim : 0U);
     res[1] = matrix_out(cov, dim);
     return code;
@@ -1289,6 +1441,15 @@ static const RmExactEntry exact_table[] = {
     {"compose_u", 4U, 2, h_compose_u},
     {"inverse_rotation_u", 2U, 2, h_inverse_rotation_u},
     {"mul_u", 5U, 2, h_mul_u},
+    {"associator_exact", 4U, 1, h_associator_exact},
+    {"inverse_exact", 2U, 1, h_inverse_exact},
+    {"div_right_exact", 3U, 1, h_div_right_exact},
+    {"div_left_exact", 3U, 1, h_div_left_exact},
+    {"zero_divisor_quartic", 1U, 1, h_zero_divisor_quartic},
+    {"left_determinant", 1U, 1, h_left_determinant},
+    {"div_right_u", 5U, 2, h_div_right_u},
+    {"div_left_u", 5U, 2, h_div_left_u},
+    {"evaluate_u", 4U, 2, h_evaluate_u},
     {"octonion_table_product", 3U, 1, h_octonion_table_product},
     {"is_hurwitz", 1U, 1, h_is_hurwitz},
     {"is_integral_octonion", 2U, 1, h_is_integral_octonion},
