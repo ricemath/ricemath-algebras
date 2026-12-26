@@ -574,3 +574,234 @@ method = "docs/methods/properties.md#is_flexible"
 ["is_composition"]
 kind = "algorithm"
 method = "docs/methods/properties.md#is_composition"
+
+["Signature::new"]
+kind = "definition"
+method = "docs/methods/signature.md#signaturenew"
+
+["Signature::standard"]
+kind = "definition"
+method = "docs/methods/signature.md#signaturestandard"
+
+["Signature::gammas"]
+kind = "definition"
+method = "docs/methods/signature.md#signaturegammas"
+
+["Signature::levels"]
+kind = "definition"
+method = "docs/methods/signature.md#signaturelevels"
+
+["Signature::dim"]
+kind = "definition"
+method = "docs/methods/signature.md#signaturedim"
+
+["split_polar"]
+kind = "algorithm"
+method = "docs/methods/split_complex.md#split_polar"
+
+["split_from_polar"]
+kind = "definition"
+method = "docs/methods/split_complex.md#split_from_polar"
+
+["to_null_basis"]
+kind = "definition"
+method = "docs/methods/split_complex.md#to_null_basis"
+
+["from_null_basis"]
+kind = "definition"
+method = "docs/methods/split_complex.md#from_null_basis"
+
+["split_sqrt"]
+kind = "algorithm"
+method = "docs/methods/split_complex.md#split_sqrt"
+
+["split_sin"]
+kind = "algorithm"
+method = "docs/methods/split_complex.md#split_sin"
+
+["split_cos"]
+kind = "algorithm"
+method = "docs/methods/split_complex.md#split_cos"
+
+["split_quaternion_to_matrix"]
+kind = "algorithm"
+method = "docs/methods/split_quaternion.md#split_quaternion_to_matrix"
+
+["split_quaternion_from_matrix"]
+kind = "algorithm"
+method = "docs/methods/split_quaternion.md#split_quaternion_from_matrix"
+
+["split_quaternion_kind"]
+kind = "definition"
+method = "docs/methods/split_quaternion.md#split_quaternion_kind"
+
+["std_devs"]
+kind = "definition"
+method = "docs/methods/uncertainty.md#std_devs"
+
+["mul_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#mul_u"
+
+["norm_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#norm_u"
+
+["inverse_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#inverse_u"
+
+["div_right_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#div_right_u"
+
+["div_left_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#div_left_u"
+
+["exp_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#exp_u"
+
+["ln_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#ln_u"
+
+["evaluate_u_work_len"]
+kind = "definition"
+method = "docs/methods/uncertainty.md#evaluate_u_work_len"
+
+["evaluate_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#evaluate_u"
+
+["zero_divisor_work_len"]
+kind = "definition"
+method = "docs/methods/zero_divisors.md#zero_divisor_work_len"
+
+["is_zero_divisor_in"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#is_zero_divisor_in"
+
+["annihilator_in"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#annihilator_in"
+
+["is_zero_divisor_float_in"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#is_zero_divisor_float_in"
+
+["annihilator_float_in"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#annihilator_float_in"
+
+["two_term_zero_divisor_count"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#two_term_zero_divisor_count"
+
+["two_term_zero_divisor_planes"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#two_term_zero_divisor_planes"
+
+["annihilator_angles"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#annihilator_angles"
+
+["zero_divisor_from_octonions"]
+kind = "algorithm"
+method = "docs/methods/zero_divisors.md#zero_divisor_from_octonions"
+
+["rotate"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#rotate"
+
+["rotation_to_matrix"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#rotation_to_matrix"
+
+["rotation_from_matrix"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#rotation_from_matrix"
+
+["from_axis_angle"]
+kind = "definition"
+method = "docs/methods/rotation.md#from_axis_angle"
+
+["to_axis_angle"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#to_axis_angle"
+
+["from_rotation_vector"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#from_rotation_vector"
+
+["to_rotation_vector"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#to_rotation_vector"
+
+["from_euler"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#from_euler"
+
+["to_euler"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#to_euler"
+
+["angle_between"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#angle_between"
+
+["slerp"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#slerp"
+
+["mean_rotation"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#mean_rotation"
+
+["rotate_u"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#rotate_u"
+
+["compose_u"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#compose_u"
+
+["inverse_rotation_u"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#inverse_rotation_u"
+
+["large_work_len"]
+kind = "definition"
+method = "docs/methods/large.md#large_work_len"
+
+["mul_large"]
+kind = "algorithm"
+method = "docs/methods/large.md#mul_large"
+refs = [{work = "lemley2026", locator = "missing", read = "none", role = "algorithm"}]
+
+["mul_large_fast"]
+kind = "algorithm"
+method = "docs/methods/large.md#mul_large_fast"
+refs = [{work = "lemley2026", locator = "missing", read = "none", role = "algorithm"}]
+
+["mul_large_direct"]
+kind = "definition"
+method = "docs/methods/large.md#mul_large_direct"
+
+["conj_large"]
+kind = "definition"
+method = "docs/methods/large.md#conj_large"
+
+["norm_large"]
+kind = "definition"
+method = "docs/methods/large.md#norm_large"
+
+["large_fast_multiplication_count"]
+kind = "algorithm"
+method = "docs/methods/large.md#large_fast_multiplication_count"
+refs = [{work = "lemley2026", locator = "missing", read = "none", role = "algorithm"}]
+
+["large_multiplication_count"]
+kind = "definition"
+method = "docs/methods/large.md#large_multiplication_count"

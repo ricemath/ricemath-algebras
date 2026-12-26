@@ -39,3 +39,12 @@ Publication data checked: no.
 - `cos`: not read by us; locator missing
 - `sinh`: not read by us; locator missing
 - `cosh`: not read by us; locator missing
+
+## Lemley 2026
+
+Lemley, H.. Quasilinear multiplication in the Cayley-Dickson tower (2026).
+Publication data checked: no.
+
+- `mul_large`: not read by us; locator missing
+- `mul_large_fast`: not read by us; locator missing
+- `large_fast_multiplication_count`: not read by us; locator missing

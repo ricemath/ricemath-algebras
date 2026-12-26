@@ -268,7 +268,7 @@ mul_large(&g, &a, &b, &mut out, &mut work[..large_work_len(8)]).unwrap();
 assert_eq!(out[3], 1);
 ```
 
-**Sources:** not yet listed.
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large.
 
 ### mul_large_fast
 
@@ -299,7 +299,7 @@ mul_large_fast(&[-1], &[1, 2], &[3, 4], &mut out, &mut work).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large_fast.
 
 ### mul_large_direct
 
@@ -328,7 +328,7 @@ mul_large_direct(&[-1], &[1, 2], &[3, 4], &mut out).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#mul_large_direct.
 
 ### large_work_len
 
@@ -354,7 +354,7 @@ assert_eq!(large_work_len(2), 4);
 assert_eq!(large_work_len(3), 0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#large_work_len.
 
 ### conj_large
 
@@ -383,7 +383,7 @@ conj_large(&[-1], &[1, 2], &mut out).unwrap();
 assert_eq!(out, [1, -2]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#conj_large.
 
 ### norm_large
 
@@ -409,7 +409,7 @@ use ricemath_algebras::large::norm_large;
 assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#norm_large.
 
 ### large_fast_multiplication_count
 
@@ -434,7 +434,7 @@ use ricemath_algebras::large::large_fast_multiplication_count;
 assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 ```
 
-**Sources:** not yet listed.
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#large_fast_multiplication_count.
 
 ### large_multiplication_count
 
@@ -459,7 +459,7 @@ use ricemath_algebras::large::large_multiplication_count;
 assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#large_multiplication_count.
 
 ## Division and algebra tests
 
@@ -759,7 +759,7 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_complex.md#split_polar.
 
 ### split_from_polar
 
@@ -779,7 +779,7 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_complex.md#split_from_polar.
 
 ### to_null_basis
 
@@ -798,7 +798,7 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Method:** Adds and subtracts the two parts.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_complex.md#to_null_basis.
 
 ### from_null_basis
 
@@ -817,7 +817,7 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Method:** Adds and subtracts the two parts, then halves them.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_complex.md#from_null_basis.
 
 ## Split quaternions
 
@@ -840,7 +840,7 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 
 **Method:** Puts sums and differences of the four parts in the matrix cells.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_quaternion.md#split_quaternion_to_matrix.
 
 ### split_quaternion_from_matrix
 
@@ -859,7 +859,7 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 
 **Method:** Adds and subtracts matrix cells and halves them.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_quaternion.md#split_quaternion_from_matrix.
 
 ### split_quaternion_kind
 
@@ -878,7 +878,7 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 
 **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_quaternion.md#split_quaternion_kind.
 
 ## Dual numbers and derivatives
 
@@ -2239,7 +2239,7 @@ std_devs(&[4.0_f64], 1, &mut out)?;
 assert!((out[0] - 2.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#std_devs.
 
 ### mul_u
 
@@ -2277,7 +2277,7 @@ assert!((out[0] - 6.0).abs() < 1e-12);
 assert!((cov[0] - 2.5).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#mul_u.
 
 ### norm_u
 
@@ -2311,7 +2311,7 @@ assert!((n - 9.0).abs() < 1e-12);
 assert!((cov[0] - 9.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#norm_u.
 
 ### inverse_u
 
@@ -2347,7 +2347,7 @@ assert!((out[0] - 0.5).abs() < 1e-12);
 assert!((cov[0] - 1.0 / 64.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#inverse_u.
 
 ### div_right_u
 
@@ -2387,7 +2387,7 @@ assert!((out[0] - 3.0).abs() < 1e-12);
 assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#div_right_u.
 
 ### div_left_u
 
@@ -2427,7 +2427,7 @@ assert!((out[0] - 3.0).abs() < 1e-12);
 assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#div_left_u.
 
 ### exp_u
 
@@ -2463,7 +2463,7 @@ assert!((out[0] - 1.0).abs() < 1e-12);
 assert!((cov[0] - 0.25).abs() < 1e-6);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#exp_u.
 
 ### ln_u
 
@@ -2499,7 +2499,7 @@ assert!(out[0].abs() < 1e-12);
 assert!((cov[0] - 0.25).abs() < 1e-6);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#ln_u.
 
 ### evaluate_u_work_len
 
@@ -2528,7 +2528,7 @@ let steps = [Step::Input(0), Step::Input(0), Step::Mul];
 assert!(evaluate_u_work_len(&Signature::REAL, &steps, 1)? > 0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#evaluate_u_work_len.
 
 ### evaluate_u
 
@@ -2580,7 +2580,7 @@ assert!((out[0] - 4.0).abs() < 1e-12);
 assert!((cov[0] - 4.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/uncertainty.md#evaluate_u.
 
 ## Zero divisors
 
@@ -2608,7 +2608,7 @@ use ricemath_algebras::zero_divisors::zero_divisor_work_len;
 assert_eq!(zero_divisor_work_len(5), 1024);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#zero_divisor_work_len.
 
 ### is_zero_divisor_in
 
@@ -2641,7 +2641,7 @@ let mut work = [0_i64; 1024];
 assert!(is_zero_divisor_in(&sig, Side::Left, &v, &mut work)?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#is_zero_divisor_in.
 
 ### annihilator_in
 
@@ -2675,7 +2675,7 @@ let (mut work, mut out) = ([0_i64; 1024], [0_i64; 1024]);
 assert!(annihilator_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#annihilator_in.
 
 ### is_zero_divisor_float_in
 
@@ -2708,7 +2708,7 @@ let mut work = [0.0_f64; 1024];
 assert_eq!(is_zero_divisor_float_in(&sig, Side::Left, &v, &mut work)?, ZeroDivisorTest::Yes);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#is_zero_divisor_float_in.
 
 ### annihilator_float_in
 
@@ -2742,7 +2742,7 @@ let (mut work, mut out) = ([0.0_f64; 1024], [0.0_f64; 1024]);
 assert!(annihilator_float_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#annihilator_float_in.
 
 ### two_term_zero_divisor_count
 
@@ -2766,7 +2766,7 @@ use ricemath_algebras::zero_divisors::two_term_zero_divisor_count;
 assert_eq!(two_term_zero_divisor_count(4)?, (84, 42));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#two_term_zero_divisor_count.
 
 ### two_term_zero_divisor_planes
 
@@ -2792,7 +2792,7 @@ let mut out = [[0_u8; 2]; 42];
 assert_eq!(two_term_zero_divisor_planes(4, &mut out)?, 42);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#two_term_zero_divisor_planes.
 
 ### annihilator_angles
 
@@ -2823,7 +2823,7 @@ annihilator_angles(&v, &v, &mut out)?;
 assert!(out.iter().all(|a| *a < 1e-12));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#annihilator_angles.
 
 ### zero_divisor_from_octonions
 
@@ -2854,7 +2854,7 @@ zero_divisor_from_octonions(&a, &b, &mut v)?;
 assert!((v[1] - 1.0).abs() < 1e-12 && (v[10] - 1.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/zero_divisors.md#zero_divisor_from_octonions.
 
 ### two_term_zero_divisors
 
@@ -4085,7 +4085,7 @@ let v = rotate(&[1.0_f64, 0.0, 0.0, 1.0], &[1.0, 0.0, 0.0])?;
 assert!(v[0].abs() < 1e-12 && (v[1] - 1.0).abs() < 1e-12 && v[2].abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#rotate.
 
 ### rotation_to_matrix
 
@@ -4111,7 +4111,7 @@ let want = [0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 assert!(m.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-12));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#rotation_to_matrix.
 
 ### rotation_from_matrix
 
@@ -4137,7 +4137,7 @@ let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#rotation_from_matrix.
 
 ### from_axis_angle
 
@@ -4164,7 +4164,7 @@ let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#from_axis_angle.
 
 ### to_axis_angle
 
@@ -4190,7 +4190,7 @@ assert!((axis[2] - 1.0).abs() < 1e-12);
 assert!((angle - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#to_axis_angle.
 
 ### from_rotation_vector
 
@@ -4216,7 +4216,7 @@ let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#from_rotation_vector.
 
 ### to_rotation_vector
 
@@ -4241,7 +4241,7 @@ let v = to_rotation_vector(&[1.0_f64, 0.0, 0.0, 1.0])?;
 assert!((v[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#to_rotation_vector.
 
 ### from_euler
 
@@ -4269,7 +4269,7 @@ let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#from_euler.
 
 ### to_euler
 
@@ -4297,7 +4297,7 @@ assert!(angles[0].abs() < 1e-12 && angles[1].abs() < 1e-12);
 assert!((angles[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#to_euler.
 
 ### angle_between
 
@@ -4323,7 +4323,7 @@ let angle = angle_between(&[1.0_f64, 0.0, 0.0, 0.0], &[1.0, 0.0, 0.0, 1.0])?;
 assert!((angle - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#angle_between.
 
 ### slerp
 
@@ -4351,7 +4351,7 @@ let half = core::f64::consts::FRAC_PI_8;
 assert!((q[0] - half.cos()).abs() < 1e-12 && (q[3] - half.sin()).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#slerp.
 
 ### mean_rotation
 
@@ -4377,7 +4377,7 @@ let q = mean_rotation(&[[1.0_f64, 0.0, 0.0, 0.0]], &[1.0])?;
 assert!((q[0].abs() - 1.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#mean_rotation.
 
 ### rotate_u
 
@@ -4407,7 +4407,7 @@ assert!((y[0] - 1.0).abs() < 1e-12);
 assert!((c[0] - 0.01).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#rotate_u.
 
 ### compose_u
 
@@ -4437,7 +4437,7 @@ assert!((q[0] - 1.0).abs() < 1e-12);
 assert!((c[4] - 0.01).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#compose_u.
 
 ### inverse_rotation_u
 
@@ -4465,7 +4465,7 @@ assert!(q[3] < 0.0);
 assert!((c[0] - 0.04).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/rotation.md#inverse_rotation_u.
 
 ## More functions of the algebras
 
@@ -4853,7 +4853,7 @@ use ricemath_algebras::split_complex::split_sqrt;
 assert_eq!(split_sqrt(&[4.0_f64, 0.0])?[0].to_bits(), 2.0_f64.to_bits());
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_complex.md#split_sqrt.
 
 ### split_sin
 
@@ -4877,7 +4877,7 @@ use ricemath_algebras::split_complex::split_sin;
 assert_eq!(split_sin(&[0.0_f64, 0.0])?[0].to_bits(), 0.0_f64.to_bits());
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_complex.md#split_sin.
 
 ### split_cos
 
@@ -4908,5 +4908,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/split_complex.md#split_cos.
 
