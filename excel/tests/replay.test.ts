@@ -161,7 +161,9 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
     seen.add(name);
   }
   for (const rows of sources.values()) assert.equal(rows.length, 0);
-  for (const name of Object.keys(functions)) assert.ok(seen.has(name), `${name}: no replay rows`);
+  // The large_* functions are replayed from tests/fixtures/large.tsv by large.test.ts.
+  for (const name of Object.keys(functions).filter((n): boolean => !n.startsWith("large_")))
+    assert.ok(seen.has(name), `${name}: no replay rows`);
   t.diagnostic(`${String(replayed)} R lines replayed; every wrapper member bound`);
 });
 
