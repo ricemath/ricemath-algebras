@@ -58,6 +58,10 @@ pub enum Side {
 /// ```
 /// assert_eq!(ricemath_algebras::zero_divisors::zero_divisor_work_len(5), 1024);
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#zero_divisor_work_len`
+///
 /// # See also
 /// [`is_zero_divisor_in`].
 #[must_use]
@@ -186,6 +190,10 @@ fn eliminate<S: ExactScalar>(
 /// assert!(is_zero_divisor_in(&sig, Side::Left, &v, &mut work)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#is_zero_divisor_in`
+///
 /// # See also
 /// [`annihilator_in`], [`is_zero_divisor_float_in`].
 pub fn is_zero_divisor_in<S: ExactScalar>(
@@ -223,6 +231,10 @@ pub fn is_zero_divisor_in<S: ExactScalar>(
 /// assert!(annihilator_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#annihilator_in`
+///
 /// # See also
 /// [`annihilator_float_in`].
 pub fn annihilator_in<S: ExactScalar>(
@@ -356,6 +368,10 @@ fn float_fill<T: Float>(
 /// assert_eq!(is_zero_divisor_float_in(&sig, Side::Left, &v, &mut work)?, ZeroDivisorTest::Yes);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#is_zero_divisor_float_in`
+///
 /// # See also
 /// [`is_zero_divisor_in`].
 pub fn is_zero_divisor_float_in<T: Float>(
@@ -407,6 +423,10 @@ pub fn is_zero_divisor_float_in<T: Float>(
 /// assert!(annihilator_float_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#annihilator_float_in`
+///
 /// # See also
 /// [`annihilator_in`].
 pub fn annihilator_float_in<T: Float>(
@@ -526,6 +546,10 @@ fn mark(sig: &Signature, flags: &mut [u8; 4096]) {
 /// assert_eq!(two_term_zero_divisor_count(4)?, (84, 42));
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#two_term_zero_divisor_count`
+///
 /// # See also
 /// [`two_term_zero_divisor_planes`].
 pub fn two_term_zero_divisor_count(levels: usize) -> Result<(usize, usize), Error> {
@@ -550,6 +574,10 @@ pub fn two_term_zero_divisor_count(levels: usize) -> Result<(usize, usize), Erro
 /// assert_eq!(two_term_zero_divisor_planes(4, &mut out)?, 42);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#two_term_zero_divisor_planes`
+///
 /// # See also
 /// [`two_term_zero_divisor_count`].
 pub fn two_term_zero_divisor_planes(levels: usize, out: &mut [[u8; 2]]) -> Result<usize, Error> {
@@ -652,6 +680,10 @@ fn cell_mut<X>(s: &mut [X], i: usize) -> Result<&mut X, Error> {
 /// assert!(out.iter().all(|a| *a < 1e-12));
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#annihilator_angles`
+///
 /// # See also
 /// [`annihilator_float`], [`zero_divisor_from_octonions`].
 pub fn annihilator_angles<T: Float>(v: &[T], u: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -735,6 +767,10 @@ pub fn annihilator_angles<T: Float>(v: &[T], u: &[T], out: &mut [T]) -> Result<(
 /// assert!(v[1] == 1.0 && v[10] == 1.0);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/zero_divisors.md#zero_divisor_from_octonions`
+///
 /// # See also
 /// [`annihilator_angles`].
 pub fn zero_divisor_from_octonions<T: Float>(a: &[T], b: &[T], out: &mut [T]) -> Result<(), Error> {

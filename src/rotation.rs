@@ -138,6 +138,10 @@ fn transform<T: Float>(matrix: &[T; 9], v: &[T; 3]) -> Result<[T; 3], Error> {
 /// use ricemath_algebras::rotation::*;
 /// assert!(rotate(&[1.0_f64, 0.0, 0.0, 0.0], &[1.0, 2.0, 3.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#rotate`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn rotate<T: Float>(q: &[T; 4], v: &[T; 3]) -> Result<[T; 3], Error> {
@@ -158,6 +162,10 @@ pub fn rotate<T: Float>(q: &[T; 4], v: &[T; 3]) -> Result<[T; 3], Error> {
 /// use ricemath_algebras::rotation::*;
 /// assert!(rotation_to_matrix(&[1.0_f64, 0.0, 0.0, 0.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#rotation_to_matrix`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn rotation_to_matrix<T: Float>(q: &[T; 4]) -> Result<[T; 9], Error> {
@@ -198,6 +206,10 @@ pub fn rotation_to_matrix<T: Float>(q: &[T; 4]) -> Result<[T; 9], Error> {
 /// use ricemath_algebras::rotation::*;
 /// assert!(rotation_from_matrix(&[1.0_f64, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#rotation_from_matrix`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn rotation_from_matrix<T: Float>(matrix: &[T; 9]) -> Result<[T; 4], Error> {
@@ -281,6 +293,10 @@ pub fn rotation_from_matrix<T: Float>(matrix: &[T; 9]) -> Result<[T; 4], Error> 
 /// use ricemath_algebras::rotation::*;
 /// assert!(from_axis_angle(&[0.0_f64, 0.0, 1.0], 0.5).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#from_axis_angle`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn from_axis_angle<T: Float>(axis: &[T; 3], angle: T) -> Result<[T; 4], Error> {
@@ -304,6 +320,10 @@ pub fn from_axis_angle<T: Float>(axis: &[T; 3], angle: T) -> Result<[T; 4], Erro
 /// use ricemath_algebras::rotation::*;
 /// assert!(to_axis_angle(&[1.0_f64, 0.0, 0.0, 0.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#to_axis_angle`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn to_axis_angle<T: Float>(q: &[T; 4]) -> Result<([T; 3], T), Error> {
@@ -336,6 +356,10 @@ pub fn to_axis_angle<T: Float>(q: &[T; 4]) -> Result<([T; 3], T), Error> {
 /// use ricemath_algebras::rotation::*;
 /// assert!(from_rotation_vector(&[0.1_f64, 0.2, 0.3]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#from_rotation_vector`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn from_rotation_vector<T: Float>(vector: &[T; 3]) -> Result<[T; 4], Error> {
@@ -363,6 +387,10 @@ pub fn from_rotation_vector<T: Float>(vector: &[T; 3]) -> Result<[T; 4], Error> 
 /// use ricemath_algebras::rotation::*;
 /// assert!(to_rotation_vector(&[1.0_f64, 0.0, 0.0, 0.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#to_rotation_vector`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn to_rotation_vector<T: Float>(q: &[T; 4]) -> Result<[T; 3], Error> {
@@ -401,6 +429,10 @@ fn axes(order: EulerOrder) -> (usize, usize, usize, bool, bool) {
 /// use ricemath_algebras::rotation::*;
 /// assert!(from_euler(&[0.1_f64, 0.2, 0.3], EulerOrder::Xyz).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#from_euler`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn from_euler<T: Float>(angles: &[T; 3], order: EulerOrder) -> Result<[T; 4], Error> {
@@ -431,6 +463,10 @@ pub fn from_euler<T: Float>(angles: &[T; 3], order: EulerOrder) -> Result<[T; 4]
 /// use ricemath_algebras::rotation::*;
 /// assert!(to_euler(&[1.0_f64, 0.0, 0.0, 0.0], EulerOrder::Xyz).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#to_euler`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn to_euler<T: Float>(q: &[T; 4], order: EulerOrder) -> Result<([T; 3], bool), Error> {
@@ -480,6 +516,10 @@ pub fn to_euler<T: Float>(q: &[T; 4], order: EulerOrder) -> Result<([T; 3], bool
 /// use ricemath_algebras::rotation::*;
 /// assert!(angle_between(&[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#angle_between`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn angle_between<T: Float>(a: &[T; 4], b: &[T; 4]) -> Result<T, Error> {
@@ -503,6 +543,10 @@ pub fn angle_between<T: Float>(a: &[T; 4], b: &[T; 4]) -> Result<T, Error> {
 /// use ricemath_algebras::rotation::*;
 /// assert!(slerp(&[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0], 0.5).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#slerp`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn slerp<T: Float>(a: &[T; 4], b: &[T; 4], t: T) -> Result<[T; 4], Error> {
@@ -568,6 +612,10 @@ fn jacobi<T: Float>(
 /// use ricemath_algebras::rotation::*;
 /// assert!(mean_rotation(&[[1.0_f64, 0.0, 0.0, 0.0]], &[1.0]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#mean_rotation`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn mean_rotation<T: Float>(quaternions: &[[T; 4]], weights: &[T]) -> Result<[T; 4], Error> {
@@ -732,6 +780,10 @@ fn sum_cov<T: Float>(a: [T; 9], b: [T; 9]) -> Result<[T; 9], Error> {
 /// use ricemath_algebras::rotation::*;
 /// assert!(rotate_u(&[1.0_f64, 0.0, 0.0, 0.0], &[0.0; 9], &[1.0, 0.0, 0.0], &[0.0; 9]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#rotate_u`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn rotate_u<T: Float>(
@@ -774,6 +826,10 @@ pub fn rotate_u<T: Float>(
 /// use ricemath_algebras::rotation::*;
 /// assert!(compose_u(&[1.0_f64, 0.0, 0.0, 0.0], &[0.0; 9], &[1.0, 0.0, 0.0, 0.0], &[0.0; 9]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#compose_u`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn compose_u<T: Float>(
@@ -804,6 +860,10 @@ pub fn compose_u<T: Float>(
 /// use ricemath_algebras::rotation::*;
 /// assert!(inverse_rotation_u(&[1.0_f64, 0.0, 0.0, 0.0], &[0.0; 9]).is_ok());
 /// ```
+/// # References
+///
+/// - method: `docs/methods/rotation.md#inverse_rotation_u`
+///
 /// # See also
 /// [`rotate`], [`rotation_to_matrix`], [`to_rotation_vector`].
 pub fn inverse_rotation_u<T: Float>(

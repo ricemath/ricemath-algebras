@@ -154,6 +154,10 @@ impl<T: Float> Interval<T> {
     /// assert!(Interval::new(2.0f64, 1.0).is_err());
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/interval.md#intervalnew`
+    ///
     /// # See also
     ///
     /// [`Interval::point`].
@@ -183,6 +187,10 @@ impl<T: Float> Interval<T> {
     /// assert_eq!(x.lo(), x.hi());
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/interval.md#intervalpoint`
+    ///
     /// # See also
     ///
     /// [`Interval::new`].
@@ -202,6 +210,10 @@ impl<T: Float> Interval<T> {
     /// use ricemath_algebras::interval::Interval;
     /// assert_eq!(Interval::new(1.0f64, 2.0).unwrap().lo(), 1.0);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/interval.md#intervallo`
     ///
     /// # See also
     ///
@@ -223,6 +235,10 @@ impl<T: Float> Interval<T> {
     /// assert_eq!(Interval::new(1.0f64, 2.0).unwrap().hi(), 2.0);
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/interval.md#intervalhi`
+    ///
     /// # See also
     ///
     /// [`Interval::lo`].
@@ -242,6 +258,10 @@ impl<T: Float> Interval<T> {
     /// use ricemath_algebras::interval::Interval;
     /// assert_eq!(Interval::new(1.0f64, 3.0).unwrap().width(), 2.0);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/interval.md#intervalwidth`
     ///
     /// # See also
     ///
@@ -264,6 +284,10 @@ impl<T: Float> Interval<T> {
     /// assert!(x.contains(1.5));
     /// assert!(!x.contains(2.5));
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/interval.md#intervalcontains`
     ///
     /// # See also
     ///
@@ -422,6 +446,10 @@ fn mul_core<T: Float>(
 /// assert!(out[0].contains(6.0));
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/interval.md#mul_interval`
+///
 /// # See also
 ///
 /// [`associator_interval`], [`product_all_orders_interval`].
@@ -464,6 +492,10 @@ fn conj_core<T: Float>(a: &[Interval<T>], out: &mut [Interval<T>]) -> Result<(),
 /// assert!(out[0].contains(2.0));
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/interval.md#conj_interval`
+///
 /// # See also
 ///
 /// [`norm_interval`], [`inverse_interval`].
@@ -505,6 +537,10 @@ fn norm_core<T: Float>(sig: &Signature, a: &[Interval<T>]) -> Result<Interval<T>
 /// let n = norm_interval(&Signature::REAL, &a).unwrap();
 /// assert!(n.contains(9.0));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/interval.md#norm_interval`
 ///
 /// # See also
 ///
@@ -555,6 +591,10 @@ fn inverse_core<T: Float>(
 /// assert!(inverse_interval(&Signature::REAL, &z, &mut out).is_err());
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/interval.md#inverse_interval`
+///
 /// # See also
 ///
 /// [`norm_interval`], [`conj_interval`].
@@ -586,6 +626,10 @@ pub fn inverse_interval<T: Float>(
 /// associator_interval(&Signature::REAL, &x, &x, &x, &mut out).unwrap();
 /// assert!(out[0].contains(0.0));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/interval.md#associator_interval`
 ///
 /// # See also
 ///
@@ -656,6 +700,10 @@ fn slot_mut<T>(stack: &mut [T], k: usize, dim: usize) -> Result<&mut [T], Error>
 /// evaluate_interval(&Signature::REAL, &steps, &[&a, &b], &mut stack, &mut out).unwrap();
 /// assert!(out[0].contains(6.0));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/interval.md#evaluate_interval`
 ///
 /// # See also
 ///
@@ -760,6 +808,10 @@ pub fn evaluate_interval<T: Float>(
 /// assert!(out[0].contains(8.0));
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/interval.md#product_all_orders_interval`
+///
 /// # See also
 ///
 /// [`evaluate_interval`], [`associator_interval`].
@@ -827,6 +879,10 @@ pub fn product_all_orders_interval<T: Float>(
 /// let p = [Interval::new(1.0f64, 2.0).unwrap()];
 /// assert_eq!(is_zero(&Signature::REAL, &p).unwrap(), Zeroness::NonZero);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/interval.md#is_zero`
 ///
 /// # See also
 ///
