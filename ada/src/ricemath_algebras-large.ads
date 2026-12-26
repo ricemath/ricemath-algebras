@@ -6,6 +6,7 @@ with Ricemath_Algebras.Errors;
 --  floats; a gamma list holds k values, each -1 or +1, level 1 first.
 --  Invalid_Input: gammas, a, b, out, work in the order of the checks.
 --  No_Value: an overflow or a nonfinite float result.
+
 generic
    type Real is digits <>;
 package Ricemath_Algebras.Large with

@@ -8,6 +8,7 @@ package body Ricemath_Algebras.Large is
 
    Direct_Max : constant := 4;
 
+   function Xor_Index (I, J : Natural) return Natural;
    function Xor_Index (I, J : Natural) return Natural
    is (Natural (Interfaces.Unsigned_32 (I) xor Interfaces.Unsigned_32 (J)));
 
@@ -37,6 +38,59 @@ package body Ricemath_Algebras.Large is
       Err   : Error := (Kind => No_Error);
       Mults : Count := 0;
    end record;
+
+   procedure Fail (C : in out Context);
+   function Add (C : in out Context; A, B : Real) return Real;
+   function Sub (C : in out Context; A, B : Real) return Real;
+   function Neg (A : Real) return Real;
+   function Mul_C (C : in out Context; A, B : Real) return Real;
+   function Ld (V : Element; J, K : Natural) return Pair;
+   procedure St (V : in out Element; J, K : Natural; E : Pair);
+   function P_Add (C : in out Context; X, Y : Pair) return Pair;
+   function P_Sub (C : in out Context; X, Y : Pair) return Pair;
+   function P_Half (X : Pair; Comp : Boolean) return Pair;
+   function P_Mul
+     (C : in out Context; Comp : Boolean; X, Y : Pair) return Pair;
+   function W_Sign (Gam : Gamma_List; J : Natural) return Integer;
+   function B_Sign (Gam : Gamma_List; I, J : Natural) return Integer;
+   procedure Lift
+     (C     : in out Context;
+      Src   : Element;
+      K, H  : Natural;
+      R_I   : Boolean;
+      Minus : Boolean;
+      Dst   : in out Element;
+      Kc    : Natural);
+   procedure Rec
+     (C    : in out Context;
+      Gam  : Gamma_List;
+      Comp : Boolean;
+      X, Y : Element;
+      Item : in out Element;
+      Work : in out Element);
+   procedure Fast_Core
+     (C    : in out Context;
+      Gam  : Gamma_List;
+      A, B : Element;
+      Res  : in out Element;
+      Work : in out Element);
+   procedure Direct_Core
+     (C    : in out Context;
+      Gam  : Gamma_List;
+      A, B : Element;
+      Res  : in out Element);
+   function Check_Gammas (Gammas : Gamma_List) return Error;
+   function Check_Elem (Name : Text; V : Element; N : Natural) return Error;
+   function Check_All
+     (Gammas : Gamma_List; A, B, Item : Element; Two : Boolean) return Error;
+   procedure Run
+     (Fast   : Boolean;
+      Gammas : Gamma_List;
+      A, B   : Element;
+      Item   : in out Element;
+      Work   : in out Element;
+      Err    : out Error);
+   function Count_C (Gam : Gamma_List; Comp : Boolean) return Count;
 
    procedure Fail (C : in out Context) is
    begin
@@ -198,17 +252,21 @@ package body Ricemath_Algebras.Large is
          U := Ld (Src, J, K);
          S := (if J = 0 then [0.0, 0.0] else Ld (Src, H + J, K));
          Rs := (if R_I then [Neg (S (1)), S (0)] else S);
-         St (Dst, J, Kc, (if Minus then P_Sub (C, U, Rs) else P_Add (C, U, Rs)));
+         St
+           (Dst,
+            J,
+            Kc,
+            (if Minus then P_Sub (C, U, Rs) else P_Add (C, U, Rs)));
       end loop;
    end Lift;
 
    procedure Rec
-     (C        : in out Context;
-      Gam      : Gamma_List;
-      Comp     : Boolean;
-      X, Y     : Element;
-      Item     : in out Element;
-      Work     : in out Element)
+     (C    : in out Context;
+      Gam  : Gamma_List;
+      Comp : Boolean;
+      X, Y : Element;
+      Item : in out Element;
+      Work : in out Element)
    is
       N     : constant Natural := Gam'Length;
       K     : constant Natural := (if Comp then 2 else 1);
@@ -218,7 +276,8 @@ package body Ricemath_Algebras.Large is
       M     : constant Integer := Gam (Gam'Last);
       Lower : Gamma_List renames Gam (Gam'First .. Gam'Last - 1);
       Fa    : Element renames Item (Item'First .. Item'First + Hk - 1);
-      Fb    : Element renames Item (Item'First + Hk .. Item'First + 2 * Hk - 1);
+      Fb    : Element renames
+        Item (Item'First + Hk .. Item'First + 2 * Hk - 1);
       Lam   : Pair := [0.0, 0.0];
       G, D  : Pair;
    begin
@@ -228,11 +287,11 @@ package body Ricemath_Algebras.Large is
       end if;
       if N >= 3 then
          declare
-            Kc  : constant Natural := (if Comp or else M = -1 then 2 else 1);
-            W0  : constant Natural := Work'First;
-            R_I : constant Boolean := M = -1;
-            P   : Element renames Work (W0 .. W0 + H * Kc - 1);
-            Q   : Element renames Work (W0 + H * Kc .. W0 + 2 * H * Kc - 1);
+            Kc   : constant Natural := (if Comp or else M = -1 then 2 else 1);
+            W0   : constant Natural := Work'First;
+            R_I  : constant Boolean := M = -1;
+            P    : Element renames Work (W0 .. W0 + H * Kc - 1);
+            Q    : Element renames Work (W0 + H * Kc .. W0 + 2 * H * Kc - 1);
             Rest : Element renames Work (W0 + 2 * H * Kc .. Work'Last);
          begin
             if Kc = K then
@@ -244,10 +303,10 @@ package body Ricemath_Algebras.Large is
                Rec (C, Lower, Comp, P, Q, Fb, Rest);
                for J in 0 .. H - 1 loop
                   declare
-                     A     : constant Pair := Ld (Fa, J, K);
-                     B     : constant Pair := Ld (Fb, J, K);
-                     Dsum  : constant Pair := P_Half (P_Add (C, A, B), Comp);
-                     Diff  : constant Pair := P_Half (P_Sub (C, A, B), Comp);
+                     A    : constant Pair := Ld (Fa, J, K);
+                     B    : constant Pair := Ld (Fb, J, K);
+                     Dsum : constant Pair := P_Half (P_Add (C, A, B), Comp);
+                     Diff : constant Pair := P_Half (P_Sub (C, A, B), Comp);
                   begin
                      St (Fa, J, K, Dsum);
                      St
@@ -259,9 +318,10 @@ package body Ricemath_Algebras.Large is
                end loop;
             else
                declare
-                  T : Element renames
+                  T     : Element renames
                     Rest (Rest'First .. Rest'First + 2 * H - 1);
-                  Rest2 : Element renames Rest (Rest'First + 2 * H .. Rest'Last);
+                  Rest2 : Element renames
+                    Rest (Rest'First + 2 * H .. Rest'Last);
                begin
                   Lift (C, X, K, H, R_I, False, P, Kc);
                   Lift (C, Y, K, H, R_I, False, Q, Kc);
@@ -295,7 +355,11 @@ package body Ricemath_Algebras.Large is
               (if W_Sign (Lower, J) > 0
                then P_Add (C, Lam, Term)
                else P_Sub (C, Lam, Term));
-            St (Fa, J, K, (if M > 0 then P_Add (C, A, Ds) else P_Sub (C, A, Ds)));
+            St
+              (Fa,
+               J,
+               K,
+               (if M > 0 then P_Add (C, A, Ds) else P_Sub (C, A, Ds)));
             St (Fb, J, K, P_Sub (C, Du, B));
          end;
       end loop;
@@ -330,7 +394,9 @@ package body Ricemath_Algebras.Large is
             Qx : constant Real := Mul_C (C, Q, Xw (W0 + J));
          begin
             Inner :=
-              (if W_Sign (Gam, J) > 0 then Add (C, Inner, T) else Sub (C, Inner, T));
+              (if W_Sign (Gam, J) > 0
+               then Add (C, Inner, T)
+               else Sub (C, Inner, T));
             Res (Res'First + J) :=
               Add (C, Res (Res'First + J), Add (C, Py, Qx));
          end;
@@ -348,7 +414,8 @@ package body Ricemath_Algebras.Large is
       for I in 0 .. A'Length - 1 loop
          for J in 0 .. B'Length - 1 loop
             declare
-               T : constant Real := Mul_C (C, A (A'First + I), B (B'First + J));
+               T : constant Real :=
+                 Mul_C (C, A (A'First + I), B (B'First + J));
                K : constant Natural := Xor_Index (I, J);
             begin
                Res (Res'First + K) :=
@@ -405,7 +472,8 @@ package body Ricemath_Algebras.Large is
       Work   : in out Element;
       Err    : out Error)
    is
-      N   : constant Natural := 2**(if Gammas'Length <= 12 then Gammas'Length else 0);
+      N   : constant Natural :=
+        2**(if Gammas'Length <= 12 then Gammas'Length else 0);
       C   : Context;
       Res : Element (0 .. N - 1) := [others => 0.0];
    begin
@@ -453,7 +521,8 @@ package body Ricemath_Algebras.Large is
       Item   : in out Element;
       Err    : out Error)
    is
-      N   : constant Natural := 2**(if Gammas'Length <= 12 then Gammas'Length else 0);
+      N   : constant Natural :=
+        2**(if Gammas'Length <= 12 then Gammas'Length else 0);
       C   : Context;
       Res : Element (0 .. N - 1) := [others => 0.0];
    begin
@@ -469,10 +538,8 @@ package body Ricemath_Algebras.Large is
    end Mul_Direct;
 
    procedure Conj
-     (Gammas : Gamma_List;
-      A      : Element;
-      Item   : in out Element;
-      Err    : out Error) is
+     (Gammas : Gamma_List; A : Element; Item : in out Element; Err : out Error)
+   is
    begin
       Err := Check_All (Gammas, A, A, Item, False);
       if Err.Kind /= No_Error then
