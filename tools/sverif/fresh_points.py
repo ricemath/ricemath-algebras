@@ -3,6 +3,7 @@
 import argparse
 import cmath
 import importlib.util
+import math
 import pathlib
 import platform
 import sys
@@ -442,6 +443,94 @@ def existing_keys(vf: ModuleType, candidates: list) -> set:
     return existing
 
 
+def _fmt(values: list) -> str:
+    return ";".join(repr(float(v)) for v in values)
+
+
+def _unit(mp, v):
+    n = mp.sqrt(sum(x * x for x in v))
+    return [x / n for x in v]
+
+
+def _qmul(a, b):
+    return [
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    ]
+
+
+def _axis_q(mp, axis, angle):
+    n = _unit(mp, [mp.mpf(x) for x in axis])
+    h = mp.mpf(angle) / 2
+    return [mp.cos(h)] + [mp.sin(h) * x for x in n]
+
+
+def _emit(rows, fn, case, cols, o):
+    row = {"type": "added", "function": fn, "case": case, "sig": "-", "error": "-"}
+    row.update(cols)
+    row["o"] = _fmt(o)
+    row["scale"] = ";".join(repr(float(max(1, abs(x)))) for x in o)
+    row["k"] = "256"
+    row["route_x"] = "-"
+    names = ["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "route_x"]
+    rows.append("\t".join(row.get(c, "-") for c in names))
+
+
+def _vec(rnd, n, lo=-3.0, hi=3.0):
+    return [rnd.uniform(lo, hi) for _ in range(n)]
+
+
+def _angle_rows(mp, rnd, rows, ang):
+    axis = _vec(rnd, 3)
+    q = _axis_q(mp, axis, ang)
+    _emit(rows, "from_axis_angle", "range", {"a": _fmt(axis), "b": repr(ang)}, q)
+    qn = [float(x) for x in q]
+    un = _unit(mp, [mp.mpf(x) for x in axis])
+    if ang < 3.14:
+        _emit(rows, "to_axis_angle", "range", {"a": _fmt(qn)}, [*un, ang])
+        _emit(rows, "to_rotation_vector", "range", {"a": _fmt(qn)}, [x * ang for x in un])
+    r = [float(x) for x in _vec(rnd, 3, -1, 1)]
+    v = _vec(rnd, 3)
+    qq = [mp.mpf(x) for x in qn]
+    w = _qmul(_qmul(qq, [mp.mpf(0)] + [mp.mpf(x) for x in v]), [qq[0], -qq[1], -qq[2], -qq[3]])
+    n2 = sum(x * x for x in qq)
+    _emit(rows, "rotate", "range", {"a": _fmt(qn), "b": _fmt(v)}, [x / n2 for x in w[1:]])
+    _emit(rows, "rotation_to_matrix", "range", {"a": _fmt(qn)}, _matrix(qq))
+    t = mp.sqrt(sum(mp.mpf(x) ** 2 for x in r))
+    _emit(rows, "from_rotation_vector", "range", {"a": _fmt(r)}, _axis_q(mp, r, t))
+
+
+def _pair_rows(mp, rnd, rows):
+    a = [float(x) for x in _unit(mp, [mp.mpf(x) for x in _vec(rnd, 4)])]
+    b = [float(x) for x in _unit(mp, [mp.mpf(x) for x in _vec(rnd, 4)])]
+    d = sum(mp.mpf(x) * mp.mpf(y) for x, y in zip(a, b))
+    if d < 0:
+        b = [-x for x in b]
+        d = -d
+    _emit(rows, "angle_between", "range", {"a": _fmt(a), "b": _fmt(b)}, [2 * mp.acos(min(d, 1))])
+    ww = mp.acos(d)
+    s = mp.sin(ww)
+    for t in (0.0, 0.25, 0.5, 1.0):
+        out = [
+            (mp.sin((1 - t) * ww) * mp.mpf(x) + mp.sin(t * ww) * mp.mpf(y)) / s
+            for x, y in zip(a, b)
+        ]
+        _emit(rows, "slerp", "range", {"a": _fmt(a), "b": _fmt(b), "c": repr(t)}, out)
+
+
+def _edge_rows(mp, rnd, rows):
+    for eps in (1e-5, 1e-3):
+        a = [1.0, 0.0, 0.0, 0.0]
+        b = [float(x) for x in _axis_q(mp, [1.0, 2.0, 2.0], eps)]
+        _emit(rows, "angle_between", "near_equal", {"a": _fmt(a), "b": _fmt(b)}, [eps])
+    for _ in range(10):
+        ang3 = _vec(rnd, 3, -1.4, 1.4)
+        qx, qy, qz = (_axis_q(mp, ax, g) for ax, g in zip(([1, 0, 0], [0, 1, 0], [0, 0, 1]), ang3))
+        _emit(rows, "from_euler", "xyz", {"a": _fmt(ang3)}, _qmul(qz, _qmul(qy, qx)))
+
+
 def added_points() -> list[str]:
     """Rows of type `added`: the rotation family, computed with mpmath at 50 digits.
 
@@ -451,92 +540,16 @@ def added_points() -> list[str]:
 
     import mpmath as mp
 
-    mp.mp.dps = 50
     rnd = random.Random(20261226)
     rows: list[str] = []
-
-    def fmt(values: list) -> str:
-        return ";".join(repr(float(v)) for v in values)
-
-    def unit(v):
-        n = mp.sqrt(sum(x * x for x in v))
-        return [x / n for x in v]
-
-    def qmul(a, b):
-        return [
-            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
-            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
-            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
-            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
-        ]
-
-    def axis_q(axis, angle):
-        n = unit([mp.mpf(x) for x in axis])
-        h = mp.mpf(angle) / 2
-        return [mp.cos(h)] + [mp.sin(h) * x for x in n]
-
-    def emit(fn, case, cols, o):
-        row = {"type": "added", "function": fn, "case": case, "sig": "-", "error": "-"}
-        row.update(cols)
-        row["o"] = fmt(o)
-        row["scale"] = ";".join(repr(float(max(1, abs(x)))) for x in o)
-        row["k"] = "256"
-        row["route_x"] = "-"
-        names = ["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "route_x"]
-        rows.append("\t".join(row.get(c, "-") for c in names))
-
-    def vec(n, lo=-3.0, hi=3.0):
-        return [rnd.uniform(lo, hi) for _ in range(n)]
-
-    angles = [0.3, 1.1, 2.7, 3.1, 1e-9, 3.141592653589793 - 1e-9, 1e-5]
-    for _ in range(12):
-        angles.append(rnd.uniform(0.01, 3.1))
-    for ang in angles:
-        axis = vec(3)
-        q = axis_q(axis, ang)
-        emit("from_axis_angle", "range", {"a": fmt(axis), "b": repr(ang)}, q)
-        qn = [float(x) for x in q]
-        if ang < 3.14:
-            emit("to_axis_angle", "range", {"a": fmt(qn)}, [*unit([mp.mpf(x) for x in axis]), ang])
-        r = [float(x) for x in vec(3, -1, 1)]
-        v = vec(3)
-        qq = [mp.mpf(x) for x in qn]
-        w = qmul(qmul(qq, [mp.mpf(0)] + [mp.mpf(x) for x in v]), [qq[0], -qq[1], -qq[2], -qq[3]])
-        n2 = sum(x * x for x in qq)
-        emit("rotate", "range", {"a": fmt(qn), "b": fmt(v)}, [x / n2 for x in w[1:]])
-        emit("rotation_to_matrix", "range", {"a": fmt(qn)}, _matrix(qq))
-        rv = [mp.mpf(x) for x in r]
-        t = mp.sqrt(sum(x * x for x in rv))
-        emit("from_rotation_vector", "range", {"a": fmt(r)}, axis_q(r, t))
-        if ang < 3.14:
-            un = unit([mp.mpf(x) for x in axis])
-            emit("to_rotation_vector", "range", {"a": fmt(qn)}, [x * ang for x in un])
-    for _ in range(14):
-        a = [float(x) for x in unit([mp.mpf(x) for x in vec(4)])]
-        b = [float(x) for x in unit([mp.mpf(x) for x in vec(4)])]
-        d = sum(mp.mpf(x) * mp.mpf(y) for x, y in zip(a, b))
-        if d < 0:
-            b = [-x for x in b]
-            d = -d
-        w = 2 * mp.acos(min(d, 1))
-        emit("angle_between", "range", {"a": fmt(a), "b": fmt(b)}, [w])
-        for t in (0.0, 0.25, 0.5, 1.0):
-            aa = [mp.mpf(x) for x in a]
-            bb = [mp.mpf(x) for x in b]
-            ww = mp.acos(d)
-            s = mp.sin(ww)
-            out = [(mp.sin((1 - t) * ww) * x + mp.sin(t * ww) * y) / s for x, y in zip(aa, bb)]
-            emit("slerp", "range", {"a": fmt(a), "b": fmt(b), "c": repr(t)}, out)
-    for eps in (1e-5, 1e-3):
-        a = [1.0, 0.0, 0.0, 0.0]
-        b = [float(x) for x in axis_q([1.0, 2.0, 2.0], eps)]
-        emit("angle_between", "near_equal", {"a": fmt(a), "b": fmt(b)}, [eps])
-    for _ in range(10):
-        ang3 = vec(3, -1.4, 1.4)
-        qx = axis_q([1, 0, 0], ang3[0])
-        qy = axis_q([0, 1, 0], ang3[1])
-        qz = axis_q([0, 0, 1], ang3[2])
-        emit("from_euler", "xyz", {"a": fmt(ang3)}, qmul(qz, qmul(qy, qx)))
+    with mp.workdps(50):
+        angles = [0.3, 1.1, 2.7, 3.1, 1e-9, math.pi - 1e-9, 1e-5]
+        angles += [rnd.uniform(0.01, 3.1) for _ in range(12)]
+        for ang in angles:
+            _angle_rows(mp, rnd, rows, ang)
+        for _ in range(14):
+            _pair_rows(mp, rnd, rows)
+        _edge_rows(mp, rnd, rows)
     return rows
 
 
