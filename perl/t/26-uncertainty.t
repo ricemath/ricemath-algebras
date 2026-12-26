@@ -107,22 +107,22 @@ is( $err->kind, 'NoValue', 'inverse of 0 has no value' );
 
 # Given two independent inputs, when evaluate_u runs x0 * x1, then it equals mul_u.
 {
-    my $s  = [ 0.1, 0.2, 0.3, 0.4 ];
+    my $s2 = [ 0.1, 0.2, 0.3, 0.4 ];
     my $t  = [ 0.05, 0.05, 0.1, 0.1 ];
     my @o  = (0) x 4;
     my @p  = (0) x 4;
     my $x  = evaluate_u( $q, [ 'x0', 'x1', 'mul' ], [ [ 1, 2, 3, 4 ], [ 1, 1, 0, 0 ] ],
-        [ { std_dev => $s }, { std_dev => $t } ], \@o );
-    my $y  = mul_u( $q, [ 1, 2, 3, 4 ], { std_dev => $s }, [ 1, 1, 0, 0 ], { std_dev => $t }, \@p );
+        [ { std_dev => $s2 }, { std_dev => $t } ], \@o );
+    my $y  = mul_u( $q, [ 1, 2, 3, 4 ], { std_dev => $s2 }, [ 1, 1, 0, 0 ], { std_dev => $t }, \@p );
     is( \@o, \@p, 'evaluate_u value equals mul_u' );
     for my $i ( 0 .. 15 ) {
         ok( abs( $x->[$i] - $y->[$i] ) <= 1e-12 * ( 1 + abs $y->[$i] ), "cov $i equals mul_u" );
     }
     my @r = (0) x 4;
     my $d = evaluate_u( $q, [ 'x0', 'x1', 'inv', 'mul' ], [ [ 1, 2, 3, 4 ], [ 1, 1, 0, 0 ] ],
-        [ { std_dev => $s }, { std_dev => $t } ], \@r );
+        [ { std_dev => $s2 }, { std_dev => $t } ], \@r );
     my @w = (0) x 4;
-    my $e = div_right_u( $q, [ 1, 2, 3, 4 ], { std_dev => $s }, [ 1, 1, 0, 0 ], { std_dev => $t }, \@w );
+    my $e = div_right_u( $q, [ 1, 2, 3, 4 ], { std_dev => $s2 }, [ 1, 1, 0, 0 ], { std_dev => $t }, \@w );
     ok( abs( $d->[$_] - $e->[$_] ) <= 1e-9 * ( 1 + abs $e->[$_] ), "div cov $_" ) for 0 .. 15;
 }
 
