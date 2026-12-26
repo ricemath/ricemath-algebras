@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 # Sourced by tools/gate.sh from the repository root with errexit enabled.
+# The AUnit project file is in /usr/share/gpr, which gprls does not search by default.
+for gpr_dir in /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+  case ":${GPR_PROJECT_PATH:-}:" in
+    *":$gpr_dir:"*) ;;
+    *) GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}$gpr_dir" ;;
+  esac
+done
+export GPR_PROJECT_PATH
 ADA_BUILD="$PWD/target/ada"
 ADA_X="-XRICEMATH_ADA_BUILD=$ADA_BUILD"
 step "Ada: build with warnings as errors (ada/)"
@@ -27,10 +35,22 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests (Float and Long_Float)"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X" >/dev/null 2>&1; then
-  gprbuild -j2 -p -q -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X"
-  "$ADA_BUILD/tests/run_tests"
-else
-  echo "SKIPPED: aunit"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "gate: ERROR: gprbuild is missing; the AUnit tests need it" >&2
+  false
 fi
-
+if ! gprls -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X" >/dev/null 2>&1; then
+  echo "gate: ERROR: AUnit (aunit.gpr) is missing; the AUnit tests need it" >&2
+  false
+fi
+# -f builds again even when only a switch changed; run from the repository root, where the fixtures are.
+gprbuild -f -j2 -p -q -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X"
+ada_log="$(mktemp)"
+ada_status=0
+"$ADA_BUILD/tests/run_tests" 2>&1 | tee "$ada_log" || true
+ada_status=${PIPESTATUS[0]}
+if [ "$ada_status" -ne 0 ]; then
+  echo "gate: ERROR: the Ada tests failed (exit $ada_status)" >&2
+  false
+fi
+grep -E "Total Tests Run: *[1-9]" "$ada_log"
