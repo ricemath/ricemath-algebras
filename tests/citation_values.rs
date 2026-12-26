@@ -40,13 +40,12 @@ fn given_doubling_halves_when_multiplied_then_the_supplied_convention_map_holds(
             assert_eq!(got, mapped);
         }
     }
-    for (sig, fast) in [
-        (
-            Signature::OCTONION,
-            octonion_mul::<i64> as fn(&[i64], &[i64], &mut [i64]) -> Result<(), Error>,
-        ),
+    type Product = fn(&[i64], &[i64], &mut [i64]) -> Result<(), Error>;
+    let products: [(Signature, Product); 2] = [
+        (Signature::OCTONION, octonion_mul::<i64>),
         (Signature::SPLIT_OCTONION, split_octonion_mul::<i64>),
-    ] {
+    ];
+    for (sig, fast) in products {
         for i in 0..8 {
             for j in 0..8 {
                 let mut a = [0_i64; 8];
@@ -143,7 +142,7 @@ fn given_an_axis_rotation_when_applied_then_the_sandwich_and_rodrigues_agree() {
 
 #[test]
 fn given_a_geodesic_and_euler_orders_when_evaluated_then_the_rotation_equations_hold() {
-    let identity = [1.0, 0.0, 0.0, 0.0];
+    let identity = [1.0_f64, 0.0, 0.0, 0.0];
     let end = from_axis_angle(&[0.0, 1.0, 0.0], 1.0).unwrap();
     let halfway = slerp(&identity, &end, 0.5).unwrap();
     assert!(common::within(
@@ -197,7 +196,7 @@ fn given_split_coordinates_when_functions_are_evaluated_then_idempotent_rules_ho
             );
         }
     }
-    let z = [2.0, 0.5];
+    let z = [2.0_f64, 0.5];
     let [rho, phi] = split_polar(&z).unwrap();
     close(
         &[rho * phi.cosh(), rho * phi.sinh()],
