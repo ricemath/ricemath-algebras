@@ -42,6 +42,8 @@ func TestSplitQuaternionReplays(t *testing.T) {
 }
 
 func addExtraPorts(ports map[string]any) {
+	ports["fraction"] = NewRatio
+	ports["fraction_inverse"] = FractionInverse
 	ports["mul_exact"] = MulExact[Ratio]
 	ports["conj_exact"] = ConjExact[Ratio]
 	ports["norm_exact"] = NormExact[Ratio]

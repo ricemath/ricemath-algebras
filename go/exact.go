@@ -337,3 +337,12 @@ func decimalInteger(s string, signed bool) bool {
 
 // ToRatio converts an arbitrary fraction to bounded coefficients, or returns NoValue.
 func (r BigRatio) ToRatio() (Ratio, error) { return bounded(rational(r.value)) }
+
+// FractionInverse returns 1/x, or an error for zero or a result that does not fit.
+func FractionInverse(x Ratio) (Ratio, error) {
+	one, err := NewRatio(big.NewInt(1), big.NewInt(1))
+	if err != nil {
+		return Ratio{}, err
+	}
+	return one.ExactDiv(x)
+}
