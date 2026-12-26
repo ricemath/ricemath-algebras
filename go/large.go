@@ -201,6 +201,53 @@ func largeLift[T fastNum](o *largeOps[T], src []T, k, h int, rI, minus bool, dst
 	}
 }
 
+func largeRecLower[T fastNum](o *largeOps[T], gam []int8, comp bool, x, y, out, work []T) {
+	k := 1
+	if comp {
+		k = 2
+	}
+	h := 1 << (len(gam) - 1) / 2
+	hk := h * k
+	m := gam[len(gam)-1]
+	lower := gam[:len(gam)-1]
+	kc := 1
+	if comp || m == -1 {
+		kc = 2
+	}
+	p, rest := work[:h*kc], work[h*kc:]
+	q, rest := rest[:h*kc], rest[h*kc:]
+	rI := m == -1
+	fa, fb := out[:hk], out[hk:]
+	if kc == k {
+		largeLift(o, x, k, h, rI, false, p, kc)
+		largeLift(o, y, k, h, rI, false, q, kc)
+		largeRec(o, lower, comp, p, q, fa, rest)
+		largeLift(o, x, k, h, rI, true, p, kc)
+		largeLift(o, y, k, h, rI, true, q, kc)
+		largeRec(o, lower, comp, p, q, fb, rest)
+		for j := 0; j < h; j++ {
+			a, b := o.ld(fa, j, k), o.ld(fb, j, k)
+			dsum := o.ehalf(o.eadd(a, b), comp)
+			diff := o.ehalf(o.esub(a, b), comp)
+			hh := diff
+			if rI {
+				hh = largeE[T]{diff[1], o.neg(diff[0])}
+			}
+			largeSt(fa, j, k, dsum)
+			largeSt(fb, j, k, hh)
+		}
+	} else {
+		t, rest2 := rest[:2*h], rest[2*h:]
+		largeLift(o, x, k, h, rI, false, p, kc)
+		largeLift(o, y, k, h, rI, false, q, kc)
+		largeRec(o, lower, true, p, q, t, rest2)
+		for j := 0; j < h; j++ {
+			fa[j], fb[j] = t[2*j], t[2*j+1]
+		}
+	}
+
+}
+
 func largeRec[T fastNum](o *largeOps[T], gam []int8, comp bool, x, y, out, work []T) {
 	n := len(gam)
 	k := 1
@@ -217,41 +264,7 @@ func largeRec[T fastNum](o *largeOps[T], gam []int8, comp bool, x, y, out, work 
 		return
 	}
 	if n >= 3 {
-		kc := 1
-		if comp || m == -1 {
-			kc = 2
-		}
-		p, rest := work[:h*kc], work[h*kc:]
-		q, rest := rest[:h*kc], rest[h*kc:]
-		rI := m == -1
-		fa, fb := out[:hk], out[hk:]
-		if kc == k {
-			largeLift(o, x, k, h, rI, false, p, kc)
-			largeLift(o, y, k, h, rI, false, q, kc)
-			largeRec(o, lower, comp, p, q, fa, rest)
-			largeLift(o, x, k, h, rI, true, p, kc)
-			largeLift(o, y, k, h, rI, true, q, kc)
-			largeRec(o, lower, comp, p, q, fb, rest)
-			for j := 0; j < h; j++ {
-				a, b := o.ld(fa, j, k), o.ld(fb, j, k)
-				dsum := o.ehalf(o.eadd(a, b), comp)
-				diff := o.ehalf(o.esub(a, b), comp)
-				hh := diff
-				if rI {
-					hh = largeE[T]{diff[1], o.neg(diff[0])}
-				}
-				largeSt(fa, j, k, dsum)
-				largeSt(fb, j, k, hh)
-			}
-		} else {
-			t, rest2 := rest[:2*h], rest[2*h:]
-			largeLift(o, x, k, h, rI, false, p, kc)
-			largeLift(o, y, k, h, rI, false, q, kc)
-			largeRec(o, lower, true, p, q, t, rest2)
-			for j := 0; j < h; j++ {
-				fa[j], fb[j] = t[2*j], t[2*j+1]
-			}
-		}
+		largeRecLower(o, gam, comp, x, y, out, work)
 	}
 	g, d := o.ld(x, h, k), o.ld(y, h, k)
 	var lam largeE[T]
@@ -432,7 +445,7 @@ func LargeFastMultiplicationCount(gammas []int8) (uint64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return 1 + 3*uint64(n-1) + largeCountC(gammas, false), nil
+	return 1 + 3*uint64(n-1) + largeCountC(gammas, false), nil //nolint:gosec // n >= 1 after largeCheckGammas
 }
 
 // LargeMultiplicationCount returns the number of coefficient multiplications of MulLarge.
@@ -442,7 +455,7 @@ func LargeMultiplicationCount(gammas []int8) (uint64, error) {
 		return 0, err
 	}
 	if n <= largeDirectMax {
-		return uint64(n) * uint64(n), nil
+		return uint64(n) * uint64(n), nil //nolint:gosec // n >= 1 after largeCheckGammas
 	}
 	return LargeFastMultiplicationCount(gammas)
 }

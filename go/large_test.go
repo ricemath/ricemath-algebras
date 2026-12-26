@@ -11,7 +11,7 @@ import (
 )
 
 func largeInts(s string) []int64 {
-	var r []int64
+	r := make([]int64, 0, len(strings.Fields(s)))
 	for _, f := range strings.Fields(s) {
 		v, err := strconv.ParseInt(f, 10, 64)
 		if err != nil {
@@ -23,11 +23,49 @@ func largeInts(s string) []int64 {
 }
 
 func largeGammas(s string) []int8 {
-	var r []int8
-	for _, v := range largeInts(s) {
-		r = append(r, int8(v))
+	v64 := largeInts(s)
+	r := make([]int8, 0, len(v64))
+	for _, v := range v64 {
+		r = append(r, int8(v)) //nolint:gosec // reference gammas are -1 or 1
 	}
 	return r
+}
+
+func largeEval(fn string, row []string) ([]int64, error) {
+	g := largeGammas(row[3])
+	var got []int64
+	var gerr error
+	switch fn {
+	case "large_fast_multiplication_count", "large_multiplication_count":
+		f := LargeFastMultiplicationCount
+		if fn == "large_multiplication_count" {
+			f = LargeMultiplicationCount
+		}
+		var c uint64
+		c, gerr = f(g)
+		got = []int64{int64(c)} //nolint:gosec // counts are small
+	case "norm_large":
+		var v int64
+		v, gerr = NormLarge(g, largeInts(row[4]))
+		got = []int64{v}
+	case "conj_large":
+		a := largeInts(row[4])
+		got = make([]int64, len(a))
+		gerr = ConjLarge(g, a, got)
+	default:
+		a, b := largeInts(row[4]), largeInts(row[5])
+		got = make([]int64, len(a))
+		work := make([]int64, LargeWorkLen(len(a)))
+		switch fn {
+		case "mul_large":
+			gerr = MulLarge(g, a, b, got, work)
+		case "mul_large_fast":
+			gerr = MulLargeFast(g, a, b, got, work)
+		default:
+			gerr = MulLargeDirect(g, a, b, got)
+		}
+	}
+	return got, gerr
 }
 
 func TestLargeReplaysTheReferenceFile(t *testing.T) {
@@ -45,39 +83,7 @@ func TestLargeReplaysTheReferenceFile(t *testing.T) {
 			}
 			continue
 		}
-		g := largeGammas(row[3])
-		var got []int64
-		var gerr error
-		switch fn {
-		case "large_fast_multiplication_count", "large_multiplication_count":
-			f := LargeFastMultiplicationCount
-			if fn == "large_multiplication_count" {
-				f = LargeMultiplicationCount
-			}
-			var c uint64
-			c, gerr = f(g)
-			got = []int64{int64(c)}
-		case "norm_large":
-			var v int64
-			v, gerr = NormLarge(g, largeInts(row[4]))
-			got = []int64{v}
-		case "conj_large":
-			a := largeInts(row[4])
-			got = make([]int64, len(a))
-			gerr = ConjLarge(g, a, got)
-		default:
-			a, b := largeInts(row[4]), largeInts(row[5])
-			got = make([]int64, len(a))
-			work := make([]int64, LargeWorkLen(len(a)))
-			switch fn {
-			case "mul_large":
-				gerr = MulLarge(g, a, b, got, work)
-			case "mul_large_fast":
-				gerr = MulLargeFast(g, a, b, got, work)
-			default:
-				gerr = MulLargeDirect(g, a, b, got)
-			}
-		}
+		got, gerr := largeEval(fn, row)
 		if gerr != nil {
 			t.Fatalf("%s %s: %v", fn, tag, gerr)
 		}
