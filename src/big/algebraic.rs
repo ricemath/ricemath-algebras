@@ -1,6 +1,6 @@
 //! Exact coefficients from a real number field `Q(t)`: [`NumberField`] and [`Algebraic`].
 //!
-//! Status: implemented. Row `ALGEBRAS-ALGEBRAIC-NUMBER-COEFFICIENTS-RS`; tests in
+//! Status: implemented. Tests in
 //! `tests/algebraic.rs`, specification in `spec/algebraic.yaml`. Available with the feature
 //! `exact` (it allocates, as `BigRatio` does). The code is written from the definitions of
 //! polynomial arithmetic over `Q`: the Euclid method, the extended Euclid method, the Sturm
