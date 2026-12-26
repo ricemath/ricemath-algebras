@@ -789,8 +789,8 @@ func zdEliminate(work []int64, n int, pivots *[64]int) (rank int, prev int64, er
 			for j := 0; j < n; j++ {
 				t1, e1 := ar.CheckedMul(piv, work[i*n+j])
 				t2, e2 := ar.CheckedMul(a, work[rank*n+j])
-				if err = firstErr(e1, e2); err != nil {
-					return 0, 0, err
+				if ferr := firstErr(e1, e2); ferr != nil {
+					return 0, 0, ferr
 				}
 				d, e := ar.CheckedSub(t1, t2)
 				if e != nil {

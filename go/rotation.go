@@ -197,8 +197,8 @@ func Slerp[T float32 | float64](a, b [4]T, t T) ([4]T, error) {
 	if e != nil {
 		return [4]T{}, e
 	}
-	if e = rotCheck("t", t); e != nil {
-		return [4]T{}, e
+	if te := rotCheck("t", t); te != nil {
+		return [4]T{}, te
 	}
 	if t < 0 || t > 1 {
 		return [4]T{}, &InvalidInputError{Name: "t", Reason: "must be in [0,1]"}
@@ -312,7 +312,7 @@ func rotPropagate[T float32 | float64](j, c [9]T) ([9]T, error) {
 // ComposeU composes the rotations a b (b acts first) with independent left rotation covariances ca and cb.
 // It returns the normalized product quaternion and Ca + Ra Cb Ra^T.
 // A zero or nonfinite quaternion, or a covariance that is not symmetric positive semidefinite, gives InvalidInputError.
-func ComposeU[T float32 | float64](a [4]T, ca [9]T, b [4]T, cb [9]T) ([4]T, [9]T, error) {
+func ComposeU[T float32 | float64](a [4]T, ca [9]T, b [4]T, cb [9]T) (rotOut [4]T, covOut [9]T, err error) {
 	ua, e := rotUnit(a[:], "a")
 	if e == nil {
 		e = rotCovariance("ca", ca)
@@ -353,7 +353,7 @@ func ComposeU[T float32 | float64](a [4]T, ca [9]T, b [4]T, cb [9]T) ([4]T, [9]T
 
 // InverseRotationU inverts the rotation q and returns the conjugate quaternion and R^T C R.
 // A zero or nonfinite q, or a covariance that is not symmetric positive semidefinite, gives InvalidInputError.
-func InverseRotationU[T float32 | float64](q [4]T, cq [9]T) ([4]T, [9]T, error) {
+func InverseRotationU[T float32 | float64](q [4]T, cq [9]T) (rotOut [4]T, covOut [9]T, err error) {
 	u, e := rotUnit(q[:], "q")
 	if e == nil {
 		e = rotCovariance("covariance_q", cq)
