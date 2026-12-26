@@ -1,4 +1,0 @@
-start: fix perl pod test (22-pod.t), perl fmt (perltidy), cobol coverage test, exact.c complexity. Check each.
-- 2026-12-26T03:13:00Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, README.md, ada/src/ricemath_algebras-rotation.adb, ada/src/ricemath_algebras-rotation.ads, ada/tests/rotation_tests.adb, ada/tests/rotation_tests.ads, docs/ada.md, docs/bibliography/functions.toml, docs/bibliography/works.bib, docs/bibliography/works.toml, docs/excel.md, docs/go.md.
-- 2026-12-26T03:14:00Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.md, README.md, ada/src/ricemath_algebras-rotation.adb, ada/src/ricemath_algebras-rotation.ads, ada/tests/rotation_tests.adb, ada/tests/rotation_tests.ads, docs/ada.md, docs/bibliography/functions.toml, docs/bibliography/works.bib, docs/bibliography/works.toml, docs/excel.md, docs/go.md.
-fixed perl POD+docs table, exact.c main complexity; perl 20/22/31 pass, cobol test pass
