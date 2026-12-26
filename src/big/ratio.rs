@@ -58,6 +58,10 @@ impl BigRatio {
     /// assert_eq!(BigRatio::from_i64(-3).numerator_decimal(), "-3");
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratiofrom_i64`
+    ///
     /// # See also
     /// [`BigRatio::from_ratio`], [`BigRatio::from_f64`].
     #[must_use]
@@ -79,6 +83,10 @@ impl BigRatio {
     /// assert_eq!(r.to_string(), "-1/3");
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratiofrom_ratio`
+    ///
     /// # See also
     /// [`BigRatio::to_ratio`].
     #[must_use]
@@ -102,6 +110,10 @@ impl BigRatio {
     /// assert_eq!(BigRatio::from_ratio(r).to_ratio(), Ok(r));
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratioto_ratio`
+    ///
     /// # See also
     /// [`BigRatio::from_ratio`].
     pub fn to_ratio(&self) -> Result<Ratio, Error> {
@@ -125,6 +137,10 @@ impl BigRatio {
     /// assert_eq!(BigRatio::from_f64(0.75).unwrap().to_string(), "3/4");
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratiofrom_f64`
+    ///
     /// # See also
     /// [`BigRatio::to_f64`].
     pub fn from_f64(x: f64) -> Result<Self, Error> {
@@ -174,6 +190,10 @@ impl BigRatio {
     /// assert_eq!(BigRatio::from_f64(0.1).unwrap().to_f64().to_bits(), 0.1_f64.to_bits());
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratioto_f64`
+    ///
     /// # See also
     /// [`BigRatio::from_f64`].
     #[must_use]
@@ -233,6 +253,10 @@ impl BigRatio {
     /// assert_eq!(r.to_string(), "-5/2");
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratiofrom_decimal`
+    ///
     /// # See also
     /// [`BigRatio::numerator_decimal`], [`BigRatio::denominator_decimal`].
     pub fn from_decimal(numerator: &str, denominator: &str) -> Result<Self, Error> {
@@ -256,6 +280,10 @@ impl BigRatio {
     /// assert_eq!(BigRatio::from_i64(42).numerator_decimal(), "42");
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigrationumerator_decimal`
+    ///
     /// # See also
     /// [`BigRatio::denominator_decimal`].
     #[must_use]
@@ -273,6 +301,10 @@ impl BigRatio {
     /// assert_eq!(BigRatio::from_i64(42).denominator_decimal(), "1");
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratiodenominator_decimal`
+    ///
     /// # See also
     /// [`BigRatio::numerator_decimal`].
     #[must_use]
@@ -293,6 +325,10 @@ impl BigRatio {
     /// assert_eq!(q.to_string(), "1/3");
     /// # }
     /// ```
+    /// # References
+    ///
+    /// - method: `docs/methods/ratio.md#bigratioquotient`
+    ///
     /// # See also
     /// [`BigRatio::from_decimal`].
     pub fn quotient(&self, o: &Self) -> Result<Self, Error> {

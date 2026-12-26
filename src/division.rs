@@ -66,6 +66,12 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 /// assert_eq!(out[0].to_bits(), 0.5_f64.to_bits());
 /// ```
 ///
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/division.md#inverse`
+///
 /// # See also
 ///
 /// [`div_right`] and [`div_left`] divide by an element; [`crate::norm`] gives `N(a)`.
@@ -129,6 +135,10 @@ pub fn inverse<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), 
 /// assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/division.md#div_right`
+///
 /// # See also
 ///
 /// [`div_left`] is the left quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
@@ -168,6 +178,10 @@ pub fn div_right<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> 
 /// assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/division.md#div_left`
+///
 /// # See also
 ///
 /// [`div_right`] is the right quotient; [`inverse`] gives the inverse of `b`; [`crate::mul`] multiplies.
@@ -206,6 +220,10 @@ pub fn div_left<T: Float>(sig: &Signature, a: &[T], b: &[T], out: &mut [T]) -> R
 /// commutator(&Signature::QUATERNION, &[0, 1, 0, 0], &[0, 0, 1, 0], &mut out).unwrap();
 /// assert_eq!(out, [0, 0, 0, 2]);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/division.md#commutator`
 ///
 /// # See also
 ///
@@ -254,6 +272,10 @@ pub fn commutator<S: Scalar>(
 /// associator(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
 /// assert_eq!(out, [0; 4]);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/division.md#associator`
 ///
 /// # See also
 ///
@@ -347,6 +369,10 @@ fn defect<S: Scalar>(
 /// assert_eq!(out, [0; 4]);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/division.md#moufang_left`
+///
 /// # See also
 ///
 /// [`moufang_right`] and [`moufang_middle`] are the other two identities; [`associator`] measures associativity.
@@ -388,6 +414,10 @@ pub fn moufang_left<S: Scalar>(
 /// moufang_right(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
 /// assert_eq!(out, [0; 4]);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/division.md#moufang_right`
 ///
 /// # See also
 ///
@@ -431,6 +461,10 @@ pub fn moufang_right<S: Scalar>(
 /// assert_eq!(out, [0; 4]);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/division.md#moufang_middle`
+///
 /// # See also
 ///
 /// [`moufang_left`] and [`moufang_right`] are the other two identities; [`associator`] measures associativity.
@@ -470,6 +504,12 @@ pub fn moufang_middle<S: Scalar>(
 /// assert_eq!(out[0], Ratio::new(3, 2)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - method: `docs/methods/division.md#inverse_exact`
+///
 /// # See also
 /// [`div_right_exact`], [`div_left_exact`], [`crate::Exact`].
 pub fn inverse_exact<S: crate::ExactScalar>(
@@ -513,6 +553,10 @@ pub fn inverse_exact<S: crate::ExactScalar>(
 /// assert_eq!(out[0], Ratio::new(3, 2)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - same as `div_right`; see the sources of that function
+///
 /// # See also
 /// [`div_left_exact`], [`inverse_exact`].
 pub fn div_right_exact<S: crate::Exact>(
@@ -548,6 +592,10 @@ pub fn div_right_exact<S: crate::Exact>(
 /// assert_eq!(out[0], Ratio::new(3, 2)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - same as `div_left`; see the sources of that function
+///
 /// # See also
 /// [`div_right_exact`], [`inverse_exact`].
 pub fn div_left_exact<S: crate::Exact>(

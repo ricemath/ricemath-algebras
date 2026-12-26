@@ -222,3 +222,7 @@ The gate step "WebAssembly: module builds; types check and fixture replay under 
 4. `wasm/tests/replay.mjs` rejects a module with imports, calls each `R` line through `call`, and compares status, bits (NaN by bits) and detail field. It prints at most 20 differences and exits 1. It also exits 1 when the count differs from `END` or a function number has no line. Then it checks three named members (`cdMul`, `dualSin`, `isCommutative`) against `call`. It prints `wasm replay: <n> fixture rows with equal bits`.
 
 If a result differs only in WebAssembly, no fixture changes: correct `wasm/src/lib.rs` or `wasm/js/algebras.js`.
+
+## Functions that this language does not have yet
+
+These nine Rust functions have no JavaScript port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the C library that the module wraps has no export for them yet, and the module has no exact-scalar or uncertainty module. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.
