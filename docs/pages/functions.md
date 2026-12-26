@@ -3990,8 +3990,9 @@ assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5])?, [1, 1, 1, 1]);
 **Method:** The same comparison as the float form, done in exact fractions.
 
 ```rust
-use ricemath_algebras::{Fraction, integral::hurwitz_nearest_exact};
-let half = Fraction::new(1, 2)?;
+use ricemath_algebras::exact::fraction;
+use ricemath_algebras::integral::hurwitz_nearest_exact;
+let half = fraction(1, 2)?;
 assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
 ```
 

@@ -255,8 +255,9 @@ fn page_hurwitz_nearest() -> Result<(), Error> {
 }
 #[test]
 fn page_hurwitz_nearest_exact() -> Result<(), Error> {
+    use ricemath_algebras::exact::fraction;
     use ricemath_algebras::integral::hurwitz_nearest_exact;
-    let half = ricemath_algebras::exact::fraction(1, 2)?;
+    let half = fraction(1, 2)?;
     assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
     Ok(())
 }
