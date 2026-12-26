@@ -235,7 +235,7 @@ pkg_log="$pkg_tmp/test.log"
 (
   cd "${pkg_dirs[0]}"
   env -u RICEMATH_REPO_TESTS PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" \
-    "$pkg_tmp/bin/cargo" test --offline $J --config "$core_patch"
+    "$pkg_tmp/bin/cargo" test --offline --no-fail-fast $J --config "$core_patch"
 ) 2>&1 | tee "$pkg_log"
 pkg_ran=$(sed -n 's/^test result: ok\. \([0-9][0-9]*\) passed.*/\1/p' "$pkg_log" | paste -sd+ - | sed 's/^$/0/')
 (( pkg_ran > 0 )) || fail "no test ran in the unpacked package"
