@@ -215,7 +215,7 @@ fn large_multiplication_count(
     large::large_multiplication_count(&g).map_err(|e| to_py_err(module, &e))
 }
 
-pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(large_work_len, m)?)?;
     m.add_function(wrap_pyfunction!(mul_large, m)?)?;
     m.add_function(wrap_pyfunction!(mul_large_f32, m)?)?;
