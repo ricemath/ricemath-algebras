@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N = 2..4096)."""
+"""Large-dimension Cayley-Dickson products, conjugate, norm and counts (N = 2..4096)."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 try:
-    import numpy as _np
+    import numpy as np
 except ImportError:  # optional dependency
-    _np = None
+    np = None
 
 _KINDS = {
     "S": ct.POINTER(ct.c_int8),
@@ -86,13 +86,13 @@ def _dim(gammas_len: int) -> int:
 
 
 def _as_out(values: list[float], *, f32: bool = False) -> object:
-    if _np is not None:
-        return _np.array(values, dtype=_np.float32 if f32 else _np.float64)
+    if np is not None:
+        return np.array(values, dtype=np.float32 if f32 else np.float64)
     return values
 
 
 def large_work_len(n: int) -> int:
-    """Required work-buffer length for `mul_large` / `mul_large_fast` at dimension `n` (0 if invalid)."""
+    """Return the work-buffer length for `mul_large` at dimension `n` (0 if invalid)."""
     if n < 0:
         return 0
     out = ct.c_size_t()
@@ -100,7 +100,9 @@ def large_work_len(n: int) -> int:
     return int(out.value)
 
 
-def _mul_f64(fn: str, with_work: bool, gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
+def _mul_f64(
+    fn: str, gammas: Sequence[int], a: Sequence[float], b: Sequence[float], *, with_work: bool
+) -> object:
     gb, gn = _g_buf(gammas)
     ab, an = _f64_buf(a)
     bb, bn = _f64_buf(b)
@@ -115,7 +117,9 @@ def _mul_f64(fn: str, with_work: bool, gammas: Sequence[int], a: Sequence[float]
     return _as_out(list(out), f32=False)
 
 
-def _mul_f32(fn: str, with_work: bool, gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
+def _mul_f32(
+    fn: str, gammas: Sequence[int], a: Sequence[float], b: Sequence[float], *, with_work: bool
+) -> object:
     gb, gn = _g_buf(gammas)
     ab, an = _f32_buf(a)
     bb, bn = _f32_buf(b)
@@ -132,32 +136,32 @@ def _mul_f32(fn: str, with_work: bool, gammas: Sequence[int], a: Sequence[float]
 
 def mul_large(gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
     """Multiply two large-dimension elements (`float64`), using the fast method above N = 4."""
-    return _mul_f64("mul_large", True, gammas, a, b)
+    return _mul_f64("mul_large", gammas, a, b, with_work=True)
 
 
 def mul_large_f32(gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
     """Multiply two large-dimension elements (`float32`), using the fast method above N = 4."""
-    return _mul_f32("mul_large_f32", True, gammas, a, b)
+    return _mul_f32("mul_large_f32", gammas, a, b, with_work=True)
 
 
 def mul_large_fast(gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
     """Multiply two large-dimension elements (`float64`) using the fast O(N log N) method."""
-    return _mul_f64("mul_large_fast", True, gammas, a, b)
+    return _mul_f64("mul_large_fast", gammas, a, b, with_work=True)
 
 
 def mul_large_fast_f32(gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
     """Multiply two large-dimension elements (`float32`) using the fast O(N log N) method."""
-    return _mul_f32("mul_large_fast_f32", True, gammas, a, b)
+    return _mul_f32("mul_large_fast_f32", gammas, a, b, with_work=True)
 
 
 def mul_large_direct(gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
     """Multiply two large-dimension elements (`float64`) using the direct O(N^2) method."""
-    return _mul_f64("mul_large_direct", False, gammas, a, b)
+    return _mul_f64("mul_large_direct", gammas, a, b, with_work=False)
 
 
 def mul_large_direct_f32(gammas: Sequence[int], a: Sequence[float], b: Sequence[float]) -> object:
     """Multiply two large-dimension elements (`float32`) using the direct O(N^2) method."""
-    return _mul_f32("mul_large_direct_f32", False, gammas, a, b)
+    return _mul_f32("mul_large_direct_f32", gammas, a, b, with_work=False)
 
 
 def conj_large(gammas: Sequence[int], a: Sequence[float]) -> object:
