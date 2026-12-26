@@ -48,15 +48,12 @@ export class AlgebrasError extends Error {
  *   rm_algebras_wasm_octonion_call: (index: number) => number,
  *   rm_algebras_wasm_octonion_count: () => number,
  *   rm_algebras_wasm_octonion_name: (index: number) => number,
-<<<<<<< HEAD
  *   rm_algebras_wasm_division_call: (index: number) => number,
  *   rm_algebras_wasm_division_count: () => number,
  *   rm_algebras_wasm_division_name: (index: number) => number,
-=======
  *   rm_algebras_wasm_bracket_call: (index: number) => number,
  *   rm_algebras_wasm_bracket_count: () => number,
  *   rm_algebras_wasm_bracket_name: (index: number) => number,
->>>>>>> origin/dev-002
  *   rm_algebras_wasm_version: () => number
  * }} ModuleExports
  */
@@ -368,11 +365,7 @@ class Precision {
    * @param {ModuleExports} ex
    * @param {string[]} names
    * @param {string[][]} [table]
-<<<<<<< HEAD
-   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_division_call' | 'rm_algebras_wasm_large_call'} [caller]
-=======
-   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_bracket_call' | 'rm_algebras_wasm_large_call'} [caller]
->>>>>>> origin/dev-002
+   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_division_call' | 'rm_algebras_wasm_bracket_call' | 'rm_algebras_wasm_large_call'} [caller]
    */
   constructor(ex, names, table = TABLE, caller = 'rm_algebras_wasm_call') {
     this.#ex = ex;
@@ -464,11 +457,7 @@ async function packagedBytes(url) {
 /**
  * Loads the module. With no argument, loads algebras.wasm packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
-<<<<<<< HEAD
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], division: Precision, divisionNames: string[], large: Precision, largeNames: string[]}>}
-=======
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], bracket: Precision, bracketNames: string[], large: Precision, largeNames: string[]}>}
->>>>>>> origin/dev-002
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], division: Precision, divisionNames: string[], bracket: Precision, bracketNames: string[], large: Precision, largeNames: string[]}>}
  */
 export async function load(source) {
   const bytes = source ?? await packagedBytes(new URL(PACKAGED_WASM, import.meta.url));
@@ -488,18 +477,15 @@ export async function load(source) {
   for (let n = 0; n < ex.rm_algebras_wasm_octonion_count(); n += 1) {
     octonionNames.push(cString(ex, ex.rm_algebras_wasm_octonion_name(n)));
   }
-<<<<<<< HEAD
   const divisionNames = [];
   for (let n = 0; n < ex.rm_algebras_wasm_division_count(); n += 1) {
     divisionNames.push(cString(ex, ex.rm_algebras_wasm_division_name(n)));
   }
   const division = new Precision(ex, divisionNames, DIVISION_TABLE, 'rm_algebras_wasm_division_call');
-=======
   const bracketNames = [];
   for (let n = 0; n < ex.rm_algebras_wasm_bracket_count(); n += 1) {
     bracketNames.push(cString(ex, ex.rm_algebras_wasm_bracket_name(n)));
   }
->>>>>>> origin/dev-002
   const largeNames = [];
   for (let n = 0; n < ex.rm_algebras_wasm_large_count(); n += 1) {
     largeNames.push(cString(ex, ex.rm_algebras_wasm_large_name(n)));
@@ -508,9 +494,5 @@ export async function load(source) {
   const octonion = new Precision(ex, octonionNames, OCTONION_TABLE, 'rm_algebras_wasm_octonion_call');
   const bracket = new Precision(ex, bracketNames, BRACKET_TABLE, 'rm_algebras_wasm_bracket_call');
   const large = new Precision(ex, largeNames, LARGE_TABLE, 'rm_algebras_wasm_large_call');
-<<<<<<< HEAD
-  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, division, divisionNames, large, largeNames };
-=======
-  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, bracket, bracketNames, large, largeNames };
->>>>>>> origin/dev-002
+  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, division, divisionNames, bracket, bracketNames, large, largeNames };
 }
