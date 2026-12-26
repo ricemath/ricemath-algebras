@@ -445,7 +445,7 @@ func LargeFastMultiplicationCount(gammas []int8) (uint64, error) {
 		return 0, err
 	}
 	if n < 1 {
-		return 0, ErrLargeInvalid
+		return 0, &InvalidInputError{Name: "gammas", Reason: "must not be empty"}
 	}
 	return 1 + 3*uint64(n-1) + largeCountC(gammas, false), nil
 }
@@ -458,7 +458,7 @@ func LargeMultiplicationCount(gammas []int8) (uint64, error) {
 	}
 	if n <= largeDirectMax {
 		if n < 1 {
-			return 0, ErrLargeInvalid
+			return 0, &InvalidInputError{Name: "gammas", Reason: "must not be empty"}
 		}
 		return uint64(n) * uint64(n), nil
 	}
