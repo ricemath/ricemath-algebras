@@ -56,7 +56,7 @@ sub _wsign {
 
 sub _bsign {
     my ( $gam, $i, $j ) = @_;
-    my ( $x, $y, $s ) = ( $i, $j, 1 );
+    my ( $x,   $y, $s ) = ( $i, $j, 1 );
     for ( my $k = scalar @{$gam}; $k >= 1; $k-- ) {
         my $h  = 1 << ( $k - 1 );
         my $xh = ( $x & $h ) != 0;
@@ -95,7 +95,7 @@ sub _lift {
     for my $j ( 0 .. $h - 1 ) {
         my $u  = $src->[$j];
         my $s  = $j == 0 ? [ 0, 0 ] : $src->[ $h + $j ];
-        my $rs = $r_i ? [ -$s->[1], $s->[0] ] : $s;
+        my $rs = $r_i    ? [ -$s->[1], $s->[0] ] : $s;
         $dst[$j]
             = $minus
             ? [ $u->[0] - $rs->[0], $u->[1] - $rs->[1] ]
@@ -106,13 +106,14 @@ sub _lift {
 
 sub _crec {
     my ( $gam, $comp, $x, $y ) = @_;
-    my $n = scalar @{$gam};
-    my $l = 1 << $n;
-    my $h = $l >> 1;
+    my $n   = scalar @{$gam};
+    my $l   = 1 << $n;
+    my $h   = $l >> 1;
     my @out = map { [ 0, 0 ] } 0 .. $l - 1;
     return \@out if $n < 2;
     my $m     = $gam->[-1];
     my @lower = @{$gam}[ 0 .. $n - 2 ];
+
     if ( $n >= 3 ) {
         my $r_i = $m == -1;
         if ( $comp || $m > 0 ) {
@@ -135,7 +136,7 @@ sub _crec {
             my $q = _lift( $y, $h, 1, 0 );
             my $t = _crec( \@lower, 1, $p, $q );
             for my $j ( 0 .. $h - 1 ) {
-                $out[$j]        = [ $t->[$j][0], 0 ];
+                $out[$j] = [ $t->[$j][0], 0 ];
                 $out[ $h + $j ] = [ $t->[$j][1], 0 ];
             }
         }
@@ -145,8 +146,8 @@ sub _crec {
     for my $j ( 1 .. $h - 1 ) {
         my ( $u, $v ) = ( $x->[$j], $y->[$j] );
         my ( $s, $t ) = ( $x->[ $h + $j ], $y->[ $h + $j ] );
-        my $sv = _emul( $comp, $s, $v );
-        my $tu = _emul( $comp, $t, $u );
+        my $sv   = _emul( $comp, $s, $v );
+        my $tu   = _emul( $comp, $t, $u );
         my @term = ( $sv->[0] - $tu->[0], $sv->[1] - $tu->[1] );
         if ( _wsign( \@lower, $j ) > 0 ) {
             $lam[0] += $term[0];
@@ -216,14 +217,15 @@ sub mul_large_fast {
     _check_elem( 'a', $a, $n );
     _check_elem( 'b', $b, $n );
     my ( $p, $q ) = ( $a->[0], $b->[0] );
-    my @xw = map { [ $_ == 0 ? 0 : $a->[$_], 0 ] } 0 .. $n - 1;
-    my @yw = map { [ $_ == 0 ? 0 : $b->[$_], 0 ] } 0 .. $n - 1;
-    my $c  = _crec( $gammas, 0, \@xw, \@yw );
+    my @xw    = map { [ $_ == 0 ? 0 : $a->[$_], 0 ] } 0 .. $n - 1;
+    my @yw    = map { [ $_ == 0 ? 0 : $b->[$_], 0 ] } 0 .. $n - 1;
+    my $c     = _crec( $gammas, 0, \@xw, \@yw );
     my @out   = map { $_->[0] } @{$c};
     my $inner = 0;
+
     for my $j ( 1 .. $n - 1 ) {
         my $t = $a->[$j] * $b->[$j];
-        $inner += _wsign( $gammas, $j ) > 0 ? $t : -$t;
+        $inner   += _wsign( $gammas, $j ) > 0 ? $t : -$t;
         $out[$j] += $p * $b->[$j] + $q * $a->[$j];
     }
     $out[0] = $p * $q - $inner;
