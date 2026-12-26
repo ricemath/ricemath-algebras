@@ -6,10 +6,10 @@ use ricemath_algebras::Error;
 fn page_example_ratio() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
     use ricemath_algebras::Fraction;
-    let half = Fraction::new(2, 4)?;
+    let half = ricemath_algebras::fraction(2, 4)?;
     assert_eq!(half.numerator(), 1);
     assert_eq!(half.denominator(), 2);
-    assert_eq!(half.inverse()?, Fraction::new(2, 1)?);
+    assert_eq!(half.inverse()?, ricemath_algebras::fraction(2, 1)?);
     Ok(())
 }
 
@@ -31,9 +31,9 @@ fn page_example_surd() -> Result<(), Error> {
 fn page_example_exact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
     use ricemath_algebras::{Exact, Fraction};
-    let six = Fraction::new(6, 1)?;
-    assert_eq!(six.checked_div(Fraction::new(4, 1)?), Some(Fraction::new(3, 2)?));
-    assert_eq!(six.checked_div(Fraction::new(0, 1)?), None);
+    let six = ricemath_algebras::fraction(6, 1)?;
+    assert_eq!(six.checked_div(ricemath_algebras::fraction(4, 1)?), Some(ricemath_algebras::fraction(3, 2)?));
+    assert_eq!(six.checked_div(ricemath_algebras::fraction(0, 1)?), None);
     Ok(())
 }
 
@@ -47,7 +47,7 @@ fn page_example_bigratio() -> Result<(), Error> {
     assert_eq!(BigRatio::from_f64(0.75)?.to_string(), "3/4");
     let third = BigRatio::from_i64(1).quotient(&BigRatio::from_i64(3))?;
     assert_eq!(third.to_string(), "1/3");
-    let five_sevenths = Fraction::new(5, 7)?;
+    let five_sevenths = ricemath_algebras::fraction(5, 7)?;
     assert_eq!(
         BigRatio::from_ratio(five_sevenths).to_ratio(),
         Ok(five_sevenths)
@@ -62,10 +62,10 @@ fn page_example_mulexact() -> Result<(), Error> {
         Fraction, Signature,
         exact_scalar::{ExactScalar, mul_exact},
     };
-    let h = Fraction::new(1, 2)?;
+    let h = ricemath_algebras::fraction(1, 2)?;
     let mut out = [Fraction::exact_zero(), Fraction::exact_zero()];
     mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
-    assert_eq!(out, [Fraction::new(0, 1)?, Fraction::new(1, 2)?]);
+    assert_eq!(out, [ricemath_algebras::fraction(0, 1)?, ricemath_algebras::fraction(1, 2)?]);
     Ok(())
 }
 
@@ -102,8 +102,8 @@ fn page_example_inverseexact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
     use ricemath_algebras::{Fraction, Scalar, Signature, division::inverse_exact};
     let mut out = [Fraction::ZERO];
-    inverse_exact(&Signature::REAL, &[Fraction::new(2, 3)?], &mut out)?;
-    assert_eq!(out[0], Fraction::new(3, 2)?);
+    inverse_exact(&Signature::REAL, &[ricemath_algebras::fraction(2, 3)?], &mut out)?;
+    assert_eq!(out[0], ricemath_algebras::fraction(3, 2)?);
     Ok(())
 }
 
@@ -114,11 +114,11 @@ fn page_example_divrightexact() -> Result<(), Error> {
     let mut out = [Fraction::ZERO];
     div_right_exact(
         &Signature::REAL,
-        &[Fraction::new(3, 1)?],
-        &[Fraction::new(2, 1)?],
+        &[ricemath_algebras::fraction(3, 1)?],
+        &[ricemath_algebras::fraction(2, 1)?],
         &mut out,
     )?;
-    assert_eq!(out[0], Fraction::new(3, 2)?);
+    assert_eq!(out[0], ricemath_algebras::fraction(3, 2)?);
     Ok(())
 }
 
@@ -129,11 +129,11 @@ fn page_example_divleftexact() -> Result<(), Error> {
     let mut out = [Fraction::ZERO];
     div_left_exact(
         &Signature::REAL,
-        &[Fraction::new(3, 1)?],
-        &[Fraction::new(2, 1)?],
+        &[ricemath_algebras::fraction(3, 1)?],
+        &[ricemath_algebras::fraction(2, 1)?],
         &mut out,
     )?;
-    assert_eq!(out[0], Fraction::new(3, 2)?);
+    assert_eq!(out[0], ricemath_algebras::fraction(3, 2)?);
     Ok(())
 }
 

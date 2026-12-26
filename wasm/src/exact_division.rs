@@ -62,17 +62,17 @@ fn ratios(c: &mut Cursor<'_>, dim: usize, name: &'static str) -> Result<Vec<Frac
         .collect::<Result<_, _>>()?;
     num.iter()
         .zip(&den)
-        .map(|(n, d)| Fraction::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
+        .map(|(n, d)| ricemath_algebras::fraction(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
         .collect()
 }
 
 fn wire(v: &[Fraction]) -> Result<Vec<f64>, Fault> {
     let mut out = Vec::with_capacity(v.len() * 2);
     for r in v {
-        out.push(int_out(r.numerator())?);
+        out.push(int_out(r.numer())?);
     }
     for r in v {
-        out.push(int_out(r.denominator())?);
+        out.push(int_out(r.denom())?);
     }
     Ok(out)
 }
