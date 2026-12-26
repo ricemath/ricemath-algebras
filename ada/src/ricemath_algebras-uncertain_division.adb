@@ -353,8 +353,7 @@ package body Ricemath_Algebras.Uncertain_Division is
 
    function Conjugate_Jacobian
      (X : Element; N, Width : Natural) return Element;
-   function Conjugate_Jacobian
-     (X : Element; N, Width : Natural) return Element
+   function Conjugate_Jacobian (X : Element; N, Width : Natural) return Element
    is
       R : Element := X;
    begin
@@ -404,7 +403,8 @@ package body Ricemath_Algebras.Uncertain_Division is
    end Output_Covariance;
 
    procedure Copy_Out (Dest : in out Element; Src : Element; Count : Natural);
-   procedure Copy_Out (Dest : in out Element; Src : Element; Count : Natural) is
+   procedure Copy_Out (Dest : in out Element; Src : Element; Count : Natural)
+   is
    begin
       for I in 0 .. Count - 1 loop
          Dest (Dest'First + I) := Src (Src'First + I);

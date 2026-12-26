@@ -409,7 +409,9 @@ is
    --  Every vector with the given sum of squares, in a fixed order, to Visit.
    pragma
      Annotate
-       (gnatcheck, Exempt_On, "Recursive_Subprograms",
+       (gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
         "depth is the vector length, a fixed small limit");
    procedure Walk (X : in out Int_Array; I : Natural; Rest : Int) is
       V : Wide := 0;
