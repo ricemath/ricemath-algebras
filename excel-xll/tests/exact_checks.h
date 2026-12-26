@@ -155,6 +155,39 @@ static void exact_uncertain(HMODULE dll) {
     check(rm_algebras_mul_u(sig, 1, a2, c2a, b2, c2b, out, cov, NULL) == 0); check(unc_row_equals(mul(&rg, &ra, &rsd, &rb, &rsd), out, cov, 2, 2));
     check(is_error(mul(&rg, &ra, &rs, &rb, &rsd)));
 }
+typedef XLOPER12 * (WINAPI *UdfD)(double);
+static void exact_large(HMODULE dll) {
+    const double g[3] = {-1, -1, -1}; const double badg[1] = {0}; const int8_t sig[3] = {-1, -1, -1};
+    const double a[8] = {1, 2, -1, 0, 3, -2, 1, 4}; const double b[8] = {2, -1, 3, 1, -2, 0, 4, -1};
+    double out[8] = {0}; double work[64] = {0}; double nrm = 0.0; size_t wlen = 0; uint64_t cnt = 0;
+    XLOPER12 tg[3]; XLOPER12 tbg[1]; XLOPER12 ta[8]; XLOPER12 tb[8];
+    XLOPER12 rg = range(g, 3, tg); XLOPER12 rbg = range(badg, 1, tbg); XLOPER12 ra = range(a, 8, ta); XLOPER12 rb = range(b, 8, tb);
+    UdfD wl = (UdfD)(void (*)(void))udf_address(dll, "xll_large_work_len");
+    Udf3 mul = (Udf3)(void (*)(void))udf_address(dll, "xll_mul_large");
+    Udf3 mulf = (Udf3)(void (*)(void))udf_address(dll, "xll_mul_large_fast");
+    Udf3 muld = (Udf3)(void (*)(void))udf_address(dll, "xll_mul_large_direct");
+    Udf2 conj = (Udf2)(void (*)(void))udf_address(dll, "xll_conj_large");
+    Udf2 norm = (Udf2)(void (*)(void))udf_address(dll, "xll_norm_large");
+    Udf1 cfast = (Udf1)(void (*)(void))udf_address(dll, "xll_large_fast_multiplication_count");
+    Udf1 cmul = (Udf1)(void (*)(void))udf_address(dll, "xll_large_multiplication_count");
+    if (wl == NULL || mul == NULL || mulf == NULL || muld == NULL || conj == NULL || norm == NULL || cfast == NULL || cmul == NULL) { return; }
+    check(rm_algebras_large_work_len(8, &wlen, NULL) == 0);
+    const double wld = (double)wlen; check(same_result(wl(8.0), &wld, 1, 1));
+    check(rm_algebras_mul_large(sig, 3, a, 8, b, 8, out, 8, work, wlen, NULL) == 0);
+    check(same_result(mul(&rg, &ra, &rb), out, 8, 0));
+    check(same_result(mulf(&rg, &ra, &rb), out, 8, 0));
+    check(same_result(muld(&rg, &ra, &rb), out, 8, 0));
+    check(is_error(mul(&rbg, &ra, &rb)));
+    check(rm_algebras_conj_large(sig, 3, a, 8, out, 8, NULL) == 0);
+    check(same_result(conj(&rg, &ra), out, 8, 0));
+    check(rm_algebras_norm_large(sig, 3, a, 8, &nrm, NULL) == 0);
+    check(same_result(norm(&rg, &ra), &nrm, 1, 1));
+    check(rm_algebras_large_fast_multiplication_count(sig, 3, &cnt, NULL) == 0);
+    const double cd = (double)cnt;
+    check(same_result(cfast(&rg), &cd, 1, 1));
+    check(same_result(cmul(&rg), &cd, 1, 1));
+    check(is_error(cmul(&rbg)));
+}
 int xll_exact(HMODULE dll) {
-    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); exact_uncertain(dll); return failures == 0;
+    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); exact_uncertain(dll); exact_large(dll); return failures == 0;
 }
