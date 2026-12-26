@@ -329,10 +329,20 @@ package body Ricemath_Algebras.Uncertain_Division is
          Jacs : Element (0 .. Depth * N * Width - 1) := [others => 0.0];
          Top  : Integer := -1;
 
-         function V (S : Natural) return Element
-         is (Vals (S * N .. S * N + N - 1));
-         function J (S : Natural) return Element
-         is (Jacs (S * N * Width .. (S + 1) * N * Width - 1));
+         function V (S : Natural) return Element;
+         function V (S : Natural) return Element is
+            R : constant Element (0 .. N - 1) :=
+              Vals (S * N .. S * N + N - 1);
+         begin
+            return R;
+         end V;
+         function J (S : Natural) return Element;
+         function J (S : Natural) return Element is
+            R : constant Element (0 .. N * Width - 1) :=
+              Jacs (S * N * Width .. (S + 1) * N * Width - 1);
+         begin
+            return R;
+         end J;
          procedure Put_J (S : Natural; X : Element);
          procedure Put_J (S : Natural; X : Element) is
          begin
