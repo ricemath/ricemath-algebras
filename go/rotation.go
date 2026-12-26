@@ -489,7 +489,7 @@ func cvFromVector(v []float64) ([]float64, error) {
 	return rotFromAxisAngle(v, angle)
 }
 
-func rotToAxisAngle(qin []float64) ([]float64, float64, error) {
+func rotToAxisAngle(qin []float64) (unitAxis []float64, angle float64, err error) {
 	q, err := cvUnit("q", qin)
 	if err != nil {
 		return nil, 0, err
@@ -569,7 +569,7 @@ func RotationFromMatrix[T float32 | float64](matrix [9]T) ([4]T, error) {
 
 // ToAxisAngle returns the unit axis and the angle in [0, 2*pi] of a quaternion; the
 // angle is 2*atan2(|v|, w) with w made nonnegative. The identity gives axis (1, 0, 0) and angle 0.
-func ToAxisAngle[T float32 | float64](q [4]T) ([3]T, T, error) {
+func ToAxisAngle[T float32 | float64](q [4]T) (unit [3]T, radians T, err error) {
 	axis, angle, err := rotToAxisAngle(rotFloats(q[:]))
 	if err != nil {
 		return [3]T{}, 0, err
@@ -669,7 +669,7 @@ func FromEuler[T float32 | float64](angles [3]T, order EulerOrder) ([4]T, error)
 }
 
 // ToEuler extracts fixed-axis Euler angles and a gimbal-lock flag. At lock the third angle is zero.
-func ToEuler[T float32 | float64](q [4]T, order EulerOrder) ([3]T, bool, error) {
+func ToEuler[T float32 | float64](q [4]T, order EulerOrder) (angles [3]T, locked bool, err error) {
 	if err := eulerValid(order); err != nil {
 		return [3]T{}, false, err
 	}

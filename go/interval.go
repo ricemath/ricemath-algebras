@@ -169,7 +169,7 @@ func mulFlag(a, b float64) (float64, bool) {
 	return p, math.FMA(a, b, -p) == 0
 }
 
-func (d *ivEval) divPair(a, b float64) (float64, float64) {
+func (d *ivEval) divPair(a, b float64) (lo, hi float64) {
 	q := d.finite(float64(a / b))
 	if a == 0 {
 		return q, q
