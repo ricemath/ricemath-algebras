@@ -30,15 +30,10 @@ fn page_example_surd() -> Result<(), Error> {
 #[test]
 fn page_example_exact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
-    let six = ricemath_algebras::exact::fraction(6, 1)?;
-    assert_eq!(
-        six.checked_div(ricemath_algebras::exact::fraction(4, 1)?),
-        Some(ricemath_algebras::exact::fraction(3, 2)?)
-    );
-    assert_eq!(
-        six.checked_div(ricemath_algebras::exact::fraction(0, 1)?),
-        None
-    );
+    use ricemath_algebras::exact::fraction;
+    let six = fraction(6, 1)?;
+    assert_eq!(six.checked_div(fraction(4, 1)?), Some(fraction(3, 2)?));
+    assert_eq!(six.checked_div(fraction(0, 1)?), None);
     Ok(())
 }
 
@@ -47,12 +42,13 @@ fn page_example_exact() -> Result<(), Error> {
 fn page_example_bigratio() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
     use ricemath_algebras::BigRatio;
+    use ricemath_algebras::exact::fraction;
     let r = BigRatio::from_decimal("-10", "4")?;
     assert_eq!(r.to_string(), "-5/2");
     assert_eq!(BigRatio::from_f64(0.75)?.to_string(), "3/4");
     let third = BigRatio::from_i64(1).quotient(&BigRatio::from_i64(3))?;
     assert_eq!(third.to_string(), "1/3");
-    let five_sevenths = ricemath_algebras::exact::fraction(5, 7)?;
+    let five_sevenths = fraction(5, 7)?;
     assert_eq!(
         BigRatio::from_ratio(five_sevenths).to_ratio(),
         Ok(five_sevenths)
@@ -63,20 +59,15 @@ fn page_example_bigratio() -> Result<(), Error> {
 #[test]
 fn page_example_mulexact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
+    use ricemath_algebras::exact::fraction;
     use ricemath_algebras::{
         Fraction, Signature,
         exact_scalar::{ExactScalar, mul_exact},
     };
-    let h = ricemath_algebras::exact::fraction(1, 2)?;
+    let h = fraction(1, 2)?;
     let mut out = [Fraction::exact_zero(), Fraction::exact_zero()];
     mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
-    assert_eq!(
-        out,
-        [
-            ricemath_algebras::exact::fraction(0, 1)?,
-            ricemath_algebras::exact::fraction(1, 2)?
-        ]
-    );
+    assert_eq!(out, [fraction(0, 1)?, fraction(1, 2)?]);
     Ok(())
 }
 
@@ -111,44 +102,43 @@ fn page_example_associatorexact() -> Result<(), Error> {
 #[test]
 fn page_example_inverseexact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
+    use ricemath_algebras::exact::fraction;
     use ricemath_algebras::{Fraction, Signature, division::inverse_exact};
     let mut out = [Fraction::ZERO];
-    inverse_exact(
-        &Signature::REAL,
-        &[ricemath_algebras::exact::fraction(2, 3)?],
-        &mut out,
-    )?;
-    assert_eq!(out[0], ricemath_algebras::exact::fraction(3, 2)?);
+    inverse_exact(&Signature::REAL, &[fraction(2, 3)?], &mut out)?;
+    assert_eq!(out[0], fraction(3, 2)?);
     Ok(())
 }
 
 #[test]
 fn page_example_divrightexact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
+    use ricemath_algebras::exact::fraction;
     use ricemath_algebras::{Fraction, Signature, division::div_right_exact};
     let mut out = [Fraction::ZERO];
     div_right_exact(
         &Signature::REAL,
-        &[ricemath_algebras::exact::fraction(3, 1)?],
-        &[ricemath_algebras::exact::fraction(2, 1)?],
+        &[fraction(3, 1)?],
+        &[fraction(2, 1)?],
         &mut out,
     )?;
-    assert_eq!(out[0], ricemath_algebras::exact::fraction(3, 2)?);
+    assert_eq!(out[0], fraction(3, 2)?);
     Ok(())
 }
 
 #[test]
 fn page_example_divleftexact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
+    use ricemath_algebras::exact::fraction;
     use ricemath_algebras::{Fraction, Signature, division::div_left_exact};
     let mut out = [Fraction::ZERO];
     div_left_exact(
         &Signature::REAL,
-        &[ricemath_algebras::exact::fraction(3, 1)?],
-        &[ricemath_algebras::exact::fraction(2, 1)?],
+        &[fraction(3, 1)?],
+        &[fraction(2, 1)?],
         &mut out,
     )?;
-    assert_eq!(out[0], ricemath_algebras::exact::fraction(3, 2)?);
+    assert_eq!(out[0], fraction(3, 2)?);
     Ok(())
 }
 

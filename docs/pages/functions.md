@@ -1761,10 +1761,10 @@ assert_eq!(
 **Example:**
 
 ```rust
-use ricemath_algebras::{Exact, Fraction};
-let six = Fraction::new(6, 1)?;
-assert_eq!(six.checked_div(Fraction::new(4, 1)?), Some(Fraction::new(3, 2)?));
-assert_eq!(six.checked_div(Fraction::new(0, 1)?), None);
+use ricemath_algebras::exact::fraction;
+let six = fraction(6, 1)?;
+assert_eq!(six.checked_div(fraction(4, 1)?), Some(fraction(3, 2)?));
+assert_eq!(six.checked_div(fraction(0, 1)?), None);
 ```
 
 ### BigRatio
@@ -1798,13 +1798,14 @@ assert_eq!(six.checked_div(Fraction::new(0, 1)?), None);
 **Example:**
 
 ```rust
-use ricemath_algebras::{BigRatio, Fraction};
+use ricemath_algebras::BigRatio;
+use ricemath_algebras::exact::fraction;
 let r = BigRatio::from_decimal("-10", "4")?;
 assert_eq!(r.to_string(), "-5/2");
 assert_eq!(BigRatio::from_f64(0.75)?.to_string(), "3/4");
 let third = BigRatio::from_i64(1).quotient(&BigRatio::from_i64(3))?;
 assert_eq!(third.to_string(), "1/3");
-let five_sevenths = Fraction::new(5, 7)?;
+let five_sevenths = fraction(5, 7)?;
 assert_eq!(
     BigRatio::from_ratio(five_sevenths).to_ratio(),
     Ok(five_sevenths)
