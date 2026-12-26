@@ -5,6 +5,8 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the owner's computers before merge, so they no longer start a GitHub run.
+
 - Rust (feature `exact`): `NumberField` and `Algebraic` give exact coefficients from a real number field, such as the cube root of 2, `sqrt(2) + sqrt(3)` or `2 cos(2 pi / 7)`; they work with `mul_exact`, `norm_exact`, `associator_exact` and `evaluate`.
 - C and Python: the conversions between quaternions, matrices, axis and angle, rotation vectors and Euler angles (`rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`). Go, Ada (`Ricemath_Algebras.Rotation`), JavaScript (wasm) and Excel have them too (Excel: a result of several values spills into cells).
 - Go: `DivRightU` and `DivLeftU` (the quotient with a covariance). `AssociatorExact`, `InverseExact`, `DivRightExact`, `DivLeftExact`, `ZeroDivisorQuartic` and `LeftDeterminant` were already in Go. `evaluate_u` is not in Go: it needs the expression module. Ada, JavaScript and Excel do not have these functions yet.
