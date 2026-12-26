@@ -19,8 +19,36 @@ fn close(got: &[f64], want: &[f64], bound: f64) {
     }
 }
 
+fn derivations(module: &str, names: &[&str]) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    // Published crate packages omit the bibliography; mathematical checks still run.
+    if !root.join("docs/bibliography/functions.toml").is_file() {
+        return;
+    }
+    let text = std::fs::read_to_string(root.join(format!("docs/methods/{module}.md"))).unwrap();
+    for name in names {
+        let heading = format!("## {name}\n");
+        let section = text
+            .split_once(&heading)
+            .unwrap()
+            .1
+            .split("\n## ")
+            .next()
+            .unwrap();
+        assert!(
+            section.contains("**Derivation:**"),
+            "missing derivation for {name}"
+        );
+    }
+}
+
 #[test]
 fn given_doubling_halves_when_multiplied_then_the_supplied_convention_map_holds() {
+    derivations("cd", &["basis_product", "basis_sign", "mul"]);
+    derivations(
+        "fast",
+        &["quaternion_mul", "octonion_mul", "split_octonion_mul"],
+    );
     // Evaluate the supplied alternative doubling directly over complex halves.
     let cm = |[a, b]: [i64; 2], [c, d]: [i64; 2]| [a * c - b * d, a * d + b * c];
     let conj = |[a, b]: [i64; 2]| [a, -b];
@@ -67,6 +95,7 @@ fn given_doubling_halves_when_multiplied_then_the_supplied_convention_map_holds(
 
 #[test]
 fn given_a_higher_doubling_when_inverted_then_both_starting_products_are_one() {
+    derivations("division", &["inverse", "inverse_exact"]);
     let sig = Signature::SEDENION;
     let mut a = [0.0_f64; 16];
     for (i, slot) in (1_i32..).zip(&mut a) {
@@ -85,6 +114,10 @@ fn given_a_higher_doubling_when_inverted_then_both_starting_products_are_one() {
 
 #[test]
 fn given_each_vector_square_sign_when_exponentiated_then_the_series_ode_holds() {
+    derivations(
+        "exp_log",
+        &["exp", "ln", "sin", "cos", "sinh", "cosh", "powf"],
+    );
     let step = 1.0 / 65_536.0;
     for sig in [
         Signature::COMPLEX,
@@ -116,6 +149,18 @@ fn given_each_vector_square_sign_when_exponentiated_then_the_series_ode_holds() 
 
 #[test]
 fn given_an_axis_rotation_when_applied_then_the_sandwich_and_rodrigues_agree() {
+    derivations(
+        "rotation",
+        &[
+            "rotate",
+            "rotation_to_matrix",
+            "rotation_from_matrix",
+            "to_axis_angle",
+            "from_rotation_vector",
+            "to_rotation_vector",
+            "angle_between",
+        ],
+    );
     let angle = 0.75_f64;
     let q = from_axis_angle(&[0.0, 0.0, 1.0], angle).unwrap();
     let vector = [1.0, 2.0, 3.0];
@@ -143,6 +188,10 @@ fn given_an_axis_rotation_when_applied_then_the_sandwich_and_rodrigues_agree() {
 
 #[test]
 fn given_a_geodesic_and_euler_orders_when_evaluated_then_the_rotation_equations_hold() {
+    derivations(
+        "rotation",
+        &["slerp", "from_euler", "to_euler", "mean_rotation"],
+    );
     let identity = [1.0_f64, 0.0, 0.0, 0.0];
     let end = from_axis_angle(&[0.0, 1.0, 0.0], 1.0).unwrap();
     let halfway = slerp(&identity, &end, 0.5).unwrap();
@@ -176,6 +225,14 @@ fn given_a_geodesic_and_euler_orders_when_evaluated_then_the_rotation_equations_
 
 #[test]
 fn given_split_coordinates_when_functions_are_evaluated_then_idempotent_rules_hold() {
+    derivations(
+        "split_complex",
+        &["split_cos", "split_sin", "split_sqrt", "split_polar"],
+    );
+    derivations(
+        "split_quaternion",
+        &["split_quaternion_to_matrix", "split_quaternion_from_matrix"],
+    );
     for z in [[2.0_f64, 0.5], [1.0, 1.0], [0.0, 0.0]] {
         let root = split_sqrt(&z).unwrap();
         close(
@@ -208,6 +265,7 @@ fn given_split_coordinates_when_functions_are_evaluated_then_idempotent_rules_ho
 
 #[test]
 fn given_a_quadratic_number_when_inverted_then_the_conjugate_identity_holds() {
+    derivations("exact", &["Surd::inverse"]);
     let number = Surd::<2>::new(Fraction::ONE, Fraction::ONE).unwrap();
     let inverse = number.inverse().unwrap();
     assert_eq!(number.checked_mul(inverse), Some(Surd::<2>::ONE));
@@ -218,6 +276,8 @@ fn given_a_quadratic_number_when_inverted_then_the_conjugate_identity_holds() {
 #[test]
 fn given_binary_fractions_when_rounded_then_subnormal_and_even_tie_rules_hold() {
     use ricemath_algebras::BigRatio;
+
+    derivations("ratio", &["BigRatio::from_f64", "BigRatio::to_f64"]);
     for bits in [
         1,
         (1_u64 << 52) - 1,
