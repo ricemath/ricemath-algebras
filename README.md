@@ -113,7 +113,7 @@ error: no value: the element is 0
 
 ## Exact coefficient fields
 
-`Fraction` stores a reduced fraction of two `i128` values with a positive denominator.
+`Fraction` is the exact fraction type that this crate shares with the other exact libraries (the crate `ricemath-core`, alias `num_core`): a reduced fraction of two `i128` values with a positive denominator. `Fraction::new` gives `Option`; `exact::fraction` gives the `Error` of this crate. The name `Ratio` is a deprecated alias.
 `Surd<const D: i32>` stores `a + b sqrt(D)` with `Fraction` components; `D` must be
 square-free and neither zero nor one. Negative radicands are supported. Both types
 implement `Scalar`, so products, conjugation, norms, commutators, associators,
@@ -124,10 +124,10 @@ fraction factors before taking products. `Surd::sign` computes the exact real si
 for positive `D`, even when coefficient squares would exceed `i128`.
 
 ```rust
-use ricemath_algebras::{Fraction, Scalar, Signature, division::inverse_exact};
+use ricemath_algebras::{Fraction, Signature, division::inverse_exact, exact::fraction};
 let mut out = [Fraction::ZERO; 2];
 inverse_exact(&Signature::COMPLEX, &[Fraction::ONE, Fraction::ONE], &mut out)?;
-assert_eq!(out, [Fraction::new(1, 2)?, Fraction::new(-1, 2)?]);
+assert_eq!(out, [fraction(1, 2)?, fraction(-1, 2)?]);
 # Ok::<(), ricemath_algebras::Error>(())
 ```
 

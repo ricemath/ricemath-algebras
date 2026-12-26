@@ -4,3 +4,4 @@ t2: exact.rs rewritten, lib builds. next: fix tests/capi/wasm compile, checker s
 t3: whole workspace builds; running tests (cargo test --all-features), then checker script, tests/core_fraction.rs, docs, AGENTS
 t4: fixing page example sync tests (function_page_examples_modules)
 t5: all cargo tests + doctests pass. next: checker script, gate hook, core_fraction test, AGENTS/README/CHANGELOG
+t6: core_fraction test, checker, gate step, docs done; running clippy and default-feature build
