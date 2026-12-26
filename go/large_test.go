@@ -87,7 +87,7 @@ func TestLargeReplaysTheReferenceFile(t *testing.T) {
 		fn, tag := row[0], strings.Join(row[:3], " ")
 		want := largeInts(row[6])
 		if fn == "large_work_len" {
-			lv, _ := strconv.Atoi(row[1])
+			lv := must(strconv.Atoi(row[1]))
 			if got := LargeWorkLen(1 << lv); int64(got) != want[0] {
 				t.Errorf("%s: %d want %d", tag, got, want[0])
 			}
