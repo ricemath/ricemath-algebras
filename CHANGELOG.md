@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Excel XLL: `ALGEBRAS.DIV_RIGHT_U` and `ALGEBRAS.DIV_LEFT_U`. COBOL and Excel XLL pages: the exact-fraction functions and `evaluate_u` are named with the reason they have no call. Perl, MATLAB, R and Fortran have all nine exact-division functions.
 - R: the nine functions `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`.
 - Perl: `evaluate_u` (the covariance of a stack expression). The other eight exact-division functions were already in Perl.
 - C, C#, Java and Python: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u` (C names `rm_algebras_<name>`; Python names `div_right_std_dev`, `div_left_std_dev` and `evaluate_std_dev` for the three uncertain functions). The C and Python function is for fractions and `double`; Java and C# give a `Ratio` of 128-bit parts.

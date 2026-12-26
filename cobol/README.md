@@ -677,6 +677,8 @@ The inputs, units and results are the same as in the other languages.
 
 ## Exact values, bounds, uncertainty and rotations
 
+Not in this language: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic` and `left_determinant` take and give fractions of 128 bits (`RmAlgebrasRatio`), which COBOL storage cannot align; there is no text form of them in the C library. `evaluate_u` takes an array of `int32` steps and a variable number of inputs; a COBOL call can pass them, but the program does not fit fixed storage, so it is not offered. Plain words: for the uncertain quotient, `CALL "rm_algebras_div_right_u"` gives a times the inverse of b and its covariance, and `CALL "rm_algebras_div_left_u"` gives the inverse of b times a; both take the same arguments as `rm_algebras_mul_u`.
+
 COBOL calls the C library directly; the header is `ricemath_algebras_exact.h`. A fraction of 128 bits cannot be aligned in COBOL storage, so call the big fraction functions, which take text that ends with a 0 byte; the exact product, conjugate and norm of fractions, `ratio_new` and `ratio_inverse` have no COBOL call for that reason. For the inverse of a fraction, call `rm_algebras_big_ratio_quotient` with the text `1` as x and the fraction as y. Bounds are pairs of `COMP-2` (lo, hi). The `_u` functions are `rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`. The program `test/hyper.cob` shows calls.
 
 ### big_ratio_normalize
