@@ -268,6 +268,8 @@ mul_large(&g, &a, &b, &mut out, &mut work[..large_work_len(8)]).unwrap();
 assert_eq!(out[3], 1);
 ```
 
+**In other languages:** Go has `MulLarge`. Ada has `Ricemath_Algebras.Large.Mul`. JavaScript has `large.mulLarge` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MUL` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** not yet listed.
 
 ### mul_large_fast
@@ -299,6 +301,8 @@ mul_large_fast(&[-1], &[1, 2], &[3, 4], &mut out, &mut work).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
+**In other languages:** Go has `MulLargeFast`. Ada has `Ricemath_Algebras.Large.Mul_Fast`. JavaScript has `large.mulLargeFast` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MUL_FAST` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** not yet listed.
 
 ### mul_large_direct
@@ -328,6 +332,8 @@ mul_large_direct(&[-1], &[1, 2], &[3, 4], &mut out).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
+**In other languages:** Go has `MulLargeDirect`. Ada has `Ricemath_Algebras.Large.Mul_Direct`. JavaScript has `large.mulLargeDirect` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MUL_DIRECT` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** not yet listed.
 
 ### large_work_len
@@ -353,6 +359,8 @@ use ricemath_algebras::large::large_work_len;
 assert_eq!(large_work_len(2), 4);
 assert_eq!(large_work_len(3), 0);
 ```
+
+**In other languages:** Go has `LargeWorkLen`. Ada has `Ricemath_Algebras.Large.Work_Len`. JavaScript has `large.largeWorkLen` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_WORK_LEN` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
 
 **Sources:** not yet listed.
 
@@ -383,6 +391,8 @@ conj_large(&[-1], &[1, 2], &mut out).unwrap();
 assert_eq!(out, [1, -2]);
 ```
 
+**In other languages:** Go has `ConjLarge`. Ada has `Ricemath_Algebras.Large.Conj`. JavaScript has `large.conjLarge` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_CONJ` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** not yet listed.
 
 ### norm_large
@@ -409,6 +419,8 @@ use ricemath_algebras::large::norm_large;
 assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
 ```
 
+**In other languages:** Go has `NormLarge`. Ada has `Ricemath_Algebras.Large.Norm`. JavaScript has `large.normLarge` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_NORM` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** not yet listed.
 
 ### large_fast_multiplication_count
@@ -434,6 +446,8 @@ use ricemath_algebras::large::large_fast_multiplication_count;
 assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 ```
 
+**In other languages:** Go has `LargeFastMultiplicationCount`. Ada has `Ricemath_Algebras.Large.Fast_Multiplication_Count`. JavaScript has `large.largeFastMultiplicationCount` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_FAST_MULT_COUNT` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** not yet listed.
 
 ### large_multiplication_count
@@ -458,6 +472,8 @@ assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 use ricemath_algebras::large::large_multiplication_count;
 assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
 ```
+
+**In other languages:** Go has `LargeMultiplicationCount`. Ada has `Ricemath_Algebras.Large.Multiplication_Count`. JavaScript has `large.largeMultiplicationCount` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MULT_COUNT` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
 
 **Sources:** not yet listed.
 
