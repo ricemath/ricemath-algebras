@@ -8,7 +8,7 @@ program division_exact
   implicit none
   character(len=:), allocatable :: dir
   integer :: dlen, counted
-  integer(c_int64_t) :: an(128), ad(128), bn(128), bd(128), cn(128), cd(128), on(128), od(128)
+  integer(c_int64_t) :: an(128), ad(128), bn(128), bd(128), on(128), od(128)
   integer(c_int64_t) :: wn(128), wd(128), qn, qd
   real(c_double) :: z4(4, 4), cov4(4, 4), o4(4), ins(1, 1), covs(1, 1, 1), ov1(1), cv1(1, 1)
   type(rm_error) :: err
