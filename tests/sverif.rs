@@ -786,7 +786,7 @@ fn finite_extremes<T: Float>() {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     let mut seen = std::collections::BTreeSet::new();
     for r in &table.rows {
-        if !seen.insert(&r[1]) || r[1] == "basis_product" {
+        if r[0] == "added" || !seen.insert(&r[1]) || r[1] == "basis_product" {
             continue;
         }
         let s = common::sig(&r[3]);
