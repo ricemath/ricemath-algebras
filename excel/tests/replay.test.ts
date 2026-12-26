@@ -16,6 +16,15 @@ const bracketed = new Set(
   ),
 );
 const rotationNames = new Set([
+  "associator_exact",
+  "inverse_exact",
+  "div_right_exact",
+  "div_left_exact",
+  "zero_divisor_quartic",
+  "left_determinant",
+  "div_right_u",
+  "div_left_u",
+  "evaluate_u",
   "rotation_from_matrix",
   "to_axis_angle",
   "from_rotation_vector",
@@ -177,7 +186,7 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
   }
   for (const rows of sources.values()) assert.equal(rows.length, 0);
   const skipped = new Set([...bracketed, ...rotationNames]);
-  // The rotation conversions have no native result rows; excel/tests/rotation.test.ts replays them.
+  // The rotation conversions and the nine division calls have no native result rows; excel/tests/rotation.test.ts and division.test.ts check them.
   // The large_* functions are replayed from tests/fixtures/large.tsv by large.test.ts.
   for (const name of Object.keys(functions).filter(
     (n): boolean => !skipped.has(n) && !n.startsWith("large_"),
