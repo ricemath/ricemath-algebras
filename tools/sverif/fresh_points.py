@@ -488,7 +488,7 @@ def _angle_rows(mp, rnd, rows, ang):
     _emit(rows, "from_axis_angle", "range", {"a": _fmt(axis), "b": repr(ang)}, q)
     qn = [float(x) for x in q]
     un = _unit(mp, [mp.mpf(x) for x in axis])
-    if ang < 3.14:
+    if ang < math.pi:
         _emit(rows, "to_axis_angle", "range", {"a": _fmt(qn)}, [*un, ang])
         _emit(rows, "to_rotation_vector", "range", {"a": _fmt(qn)}, [x * ang for x in un])
     r = [float(x) for x in _vec(rnd, 3, -1, 1)]
