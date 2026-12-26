@@ -155,14 +155,14 @@ static void exact_uncertain(HMODULE dll) {
     check(rm_algebras_mul_u(sig, 1, a2, c2a, b2, c2b, out, cov, NULL) == 0); check(unc_row_equals(mul(&rg, &ra, &rsd, &rb, &rsd), out, cov, 2, 2));
     check(is_error(mul(&rg, &ra, &rs, &rb, &rsd)));
 }
-typedef XLOPER12 * (WINAPI *UdfD)(double);
+typedef XLOPER12 * (WINAPI *UdfD1)(double);
 static void exact_large(HMODULE dll) {
     const double g[3] = {-1, -1, -1}; const double badg[1] = {0}; const int8_t sig[3] = {-1, -1, -1};
     const double a[8] = {1, 2, -1, 0, 3, -2, 1, 4}; const double b[8] = {2, -1, 3, 1, -2, 0, 4, -1};
     double out[8] = {0}; double work[64] = {0}; double nrm = 0.0; size_t wlen = 0; uint64_t cnt = 0;
     XLOPER12 tg[3]; XLOPER12 tbg[1]; XLOPER12 ta[8]; XLOPER12 tb[8];
     XLOPER12 rg = range(g, 3, tg); XLOPER12 rbg = range(badg, 1, tbg); XLOPER12 ra = range(a, 8, ta); XLOPER12 rb = range(b, 8, tb);
-    UdfD wl = (UdfD)(void (*)(void))udf_address(dll, "xll_large_work_len");
+    UdfD1 wl = (UdfD1)(void (*)(void))udf_address(dll, "xll_large_work_len");
     Udf3 mul = (Udf3)(void (*)(void))udf_address(dll, "xll_mul_large");
     Udf3 mulf = (Udf3)(void (*)(void))udf_address(dll, "xll_mul_large_fast");
     Udf3 muld = (Udf3)(void (*)(void))udf_address(dll, "xll_mul_large_direct");
