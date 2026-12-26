@@ -16,6 +16,10 @@ const unit = (n: number, k: number): number[] =>
   Array.from({ length: n }, (_, i): number => (i === k ? 1 : 0));
 const q = [1, 2, 3, 4];
 const d = [0.5, 1];
+// Point intervals: each coefficient has the same lower and upper end.
+const pa = [1, 1, 2, 2, -1, -1, 0.5, 0.5];
+const pb = [0, 0, 1, 1, 2, 2, -1, -1];
+const pc = [2, 2, -1, -1, 1, 1, 1, 1];
 
 /** One example call of each function: the Excel name and its arguments. */
 const examples: readonly [string, Arg[]][] = [
@@ -107,6 +111,14 @@ const examples: readonly [string, Arg[]][] = [
       [3, 3, 5, 7],
     ],
   ],
+  ["LARGE_MUL", [quat, q, [5, 6, 7, 8]]],
+  ["LARGE_MUL_FAST", [quat, q, [5, 6, 7, 8]]],
+  ["LARGE_MUL_DIRECT", [quat, q, [5, 6, 7, 8]]],
+  ["LARGE_CONJ", [quat, q]],
+  ["LARGE_NORM", [quat, q]],
+  ["LARGE_WORK_LEN", [8]],
+  ["LARGE_FAST_MULT_COUNT", [octo]],
+  ["LARGE_MULT_COUNT", [octo]],
   ["OCTONION_NEAREST", [1, [0.3, 0.4, 0.9, 1.2, 0.1, 0.2, 0.7, 0.8]]],
   ["OCTONION_NEAREST_EXACT", [1, [1, 1, 1, 1, 1, 1, 1, 1], [3, 3, 3, 3, 3, 3, 3, 3]]],
   [
@@ -265,6 +277,16 @@ const examples: readonly [string, Arg[]][] = [
       ],
     ],
   ],
+  ["CHECK_EXPRESSION", [2, [0, 1, -1]]],
+  ["LEFT_BRACKETING", [4]],
+  ["RIGHT_BRACKETING", [4]],
+  ["BALANCED_BRACKETING", [4]],
+  ["BRACKETING_COUNT", [5]],
+  ["NEXT_BRACKETING", [[0, 1, -1, 2, -1]]],
+  ["CONJ_INTERVAL", [quat, pa]],
+  ["ASSOCIATOR_INTERVAL", [quat, pa, pb, pc]],
+  ["EVALUATE_INTERVAL", [quat, [0, 1, -1, 2, -1], 3, [...pa, ...pb, ...pc]]],
+  ["PRODUCT_ALL_ORDERS_INTERVAL", [quat, 3, [...pa, ...pb, ...pc]]],
   ["ROTATION_FROM_MATRIX", [[1, 0, 0, 0, 1, 0, 0, 0, 1]]],
   ["TO_AXIS_ANGLE", [[0.5, 0.5, 0.5, 0.5]]],
   ["FROM_ROTATION_VECTOR", [[0, 0, 1]]],

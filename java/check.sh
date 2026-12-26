@@ -30,7 +30,7 @@ javac -Xlint:all -Werror --release 22 -cp "$out/classes" -d "$out/test" $test_fi
 # shellcheck disable=SC2086
 javadoc -Xdoclint:all -Werror -quiet --release 22 -d "$out/doc" $main_files
 
-for t in CoverageTest ReplayTest RotationTest OctTest ErrorsTest ThreadsTest PageExampleTest; do
+for t in CoverageTest ReplayTest RotationTest OctTest ErrorsTest ThreadsTest PageExampleTest DivisionExactTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.algebras.lib="$lib" \
     -cp "$out/classes:$out/test" "$t"
 done

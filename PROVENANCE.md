@@ -47,3 +47,5 @@ retain `none` for text that was not read when their formulas were written.
 | Further reading: arXiv 1107.1301 (another form of the doubling rule) | missing | none | Named on `docs/guide/multiplication-tables.md` as further reading only; no source text was read. |
 | mpmath, numpy, scipy and sympy | Generator routes in tools/oracle/formulas.py | none | Package values and versions only; no source text was read for the formulas. |
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+| https://arxiv.org/pdf/1503.01058 | 2026-12-25 | 4a5857b459b25fc1ff5fb00cbb3466e2531b6dd8c3faef77c8131feef0304e35 | docs/sources/cariow-split-octonions-1503.01058.pdf |
+| https://arxiv.org/pdf/1502.06250 | 2026-12-25 | 5b3b50478e3273be21d3310084450a6bc6fcce1b94c62edabf31c1be1e27e929 | docs/sources/cariow-hyperbolic-octonions-1502.06250.pdf |

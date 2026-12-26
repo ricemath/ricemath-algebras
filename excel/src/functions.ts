@@ -955,6 +955,222 @@ export function automorphism_from_triple_float(u: number[][], tol: number): numb
 export function exp_derivation(d: number[][]): number[][] {
   return call(() => column(engine().f64.expDerivation(d.flat())));
 }
+/** Check an expression and give the stack size that it needs.
+ * @customfunction CHECK_EXPRESSION
+ * @param inputCount Dimensionless whole number of inputs of the expression.
+ * @param steps Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse.
+ * @returns Scalar whole number of elements of stack that evaluation needs.
+ */
+export function check_expression(inputCount: number, steps: number[][]): number {
+  return call(() => engine().bracket.checkExpression(inputCount, steps.flat()));
+}
+/** Write the steps of the product of n factors, bracketed from the left.
+ * @customfunction LEFT_BRACKETING
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+ */
+export function left_bracketing(n: number): number[][] {
+  return call(() => column(engine().bracket.leftBracketing(n)));
+}
+/** Write the steps of the product of n factors, bracketed from the right.
+ * @customfunction RIGHT_BRACKETING
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+ */
+export function right_bracketing(n: number): number[][] {
+  return call(() => column(engine().bracket.rightBracketing(n)));
+}
+/** Write the steps of the product of n factors, bracketed in halves.
+ * @customfunction BALANCED_BRACKETING
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Column of 2n-1 step numbers (see CHECK_EXPRESSION).
+ */
+export function balanced_bracketing(n: number): number[][] {
+  return call(() => column(engine().bracket.balancedBracketing(n)));
+}
+/** Count the ways to put brackets on n factors.
+ * @customfunction BRACKETING_COUNT
+ * @param n Dimensionless whole number of factors, 1 or more.
+ * @returns Scalar whole number, the Catalan number C(n-1), at most 2^53.
+ */
+export function bracketing_count(n: number): number {
+  return call(() => engine().bracket.bracketingCount(n));
+}
+/** Give the bracketing that follows a bracketing in the documented order.
+ * @customfunction NEXT_BRACKETING
+ * @param word Whole numbers of a bracketing, one per step, read row by row: k from 0 is input k, -1 is multiply.
+ * @returns Column: 1 and then the next word, or 0 and then the same word for the last bracketing.
+ */
+export function next_bracketing(word: number[][]): number[][] {
+  return call(() => {
+    const next = engine().bracket.nextBracketing(word.flat());
+    return column([next.changed ? 1 : 0, ...next.word]);
+  });
+}
+/** Conjugate an element with interval coefficients.
+ * @customfunction CONJ_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param a Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @returns Column of lower and upper ends, in input units.
+ */
+export function conj_interval(sig: number[][], a: number[][]): number[][] {
+  return call(() => column(engine().bracket.conjInterval(sig.flat(), a.flat())));
+}
+/** Bound the associator of three elements with interval coefficients.
+ * @customfunction ASSOCIATOR_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param a Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @param b Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @param c Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.
+ * @returns Column of lower and upper ends, in the product of the input units.
+ */
+export function associator_interval(
+  sig: number[][],
+  a: number[][],
+  b: number[][],
+  c: number[][],
+): number[][] {
+  return call(() =>
+    column(engine().bracket.associatorInterval(sig.flat(), a.flat(), b.flat(), c.flat())),
+  );
+}
+/** Evaluate an expression on elements with interval coefficients.
+ * @customfunction EVALUATE_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param steps Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse.
+ * @param inputCount Dimensionless whole number of inputs of the expression.
+ * @param inputs Lower and upper end of each coefficient of each input, one input after the other, read row by row, in input units.
+ * @returns Column of lower and upper ends, in the units of the expression.
+ */
+export function evaluate_interval(
+  sig: number[][],
+  steps: number[][],
+  inputCount: number,
+  inputs: number[][],
+): number[][] {
+  return call(() =>
+    column(engine().bracket.evaluateInterval(sig.flat(), steps.flat(), inputCount, inputs.flat())),
+  );
+}
+/** Bound the product of factors in every bracketing.
+ * @customfunction PRODUCT_ALL_ORDERS_INTERVAL
+ * @param sig Dimensionless gammas, -1, 0 or 1, at most six, read row by row.
+ * @param count Dimensionless whole number of factors, 1 or more.
+ * @param factors Lower and upper end of each coefficient of each factor, one factor after the other, read row by row, in input units.
+ * @returns Column of lower and upper ends, in the product of the factor units.
+ */
+export function product_all_orders_interval(
+  sig: number[][],
+  count: number,
+  factors: number[][],
+): number[][] {
+  return call(() =>
+    column(engine().bracket.productAllOrdersInterval(sig.flat(), count, factors.flat())),
+  );
+}
+
+// Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell.
+function largeGammas(sig: Range, parts: number): number[] {
+  const cells: unknown[] = sig.flat();
+  const text = cells[0];
+  if (typeof text !== "string") return sig.flat();
+  if (cells.length !== 1 || text.trim().toLowerCase() !== "standard") {
+    throw new AlgebrasError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "sig",
+      "must be standard or a list of -1 and 1",
+    );
+  }
+  const levels = Math.log2(parts);
+  if (!Number.isInteger(levels) || levels < 1 || levels > 12) {
+    throw new AlgebrasError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "a",
+      "length must be a power of 2 from 2 to 4096",
+    );
+  }
+  return Array.from({ length: levels }, (): number => -1);
+}
+/** Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).
+ * @customfunction LARGE_MUL
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @param b Finite coordinates, same length as a, read row by row.
+ * @returns Column of coefficients, in the product of the input units.
+ */
+export function large_mul(sig: Range, a: Range, b: Range): number[][] {
+  return call(() =>
+    column(engine().large.mulLarge(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
+  );
+}
+/** Compute the product of two elements with 2 to 4096 parts, always by the fast method.
+ * @customfunction LARGE_MUL_FAST
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @param b Finite coordinates, same length as a, read row by row.
+ * @returns Column of coefficients, in the product of the input units.
+ */
+export function large_mul_fast(sig: Range, a: Range, b: Range): number[][] {
+  return call(() =>
+    column(engine().large.mulLargeFast(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
+  );
+}
+/** Compute the product of two elements with 2 to 4096 parts by the direct sum.
+ * @customfunction LARGE_MUL_DIRECT
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @param b Finite coordinates, same length as a, read row by row.
+ * @returns Column of coefficients, in the product of the input units.
+ */
+export function large_mul_direct(sig: Range, a: Range, b: Range): number[][] {
+  return call(() =>
+    column(engine().large.mulLargeDirect(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
+  );
+}
+/** Conjugate an element with 2 to 4096 parts.
+ * @customfunction LARGE_CONJ
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @returns Column of coefficients, in the input units.
+ */
+export function large_conj(sig: Range, a: Range): number[][] {
+  return call(() => column(engine().large.conjLarge(largeGammas(sig, a.flat().length), a.flat())));
+}
+/** Compute the quadratic norm of an element with 2 to 4096 parts.
+ * @customfunction LARGE_NORM
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @returns Scalar norm, in squared input units; may be negative or zero.
+ */
+export function large_norm(sig: Range, a: Range): number {
+  return call(() => engine().large.normLarge(largeGammas(sig, a.flat().length), a.flat()));
+}
+/** Give the length of the work space of a large product.
+ * @customfunction LARGE_WORK_LEN
+ * @param n Dimensionless number of parts, a power of 2 from 2 to 4096.
+ * @returns Scalar count of values; 0 when n is not valid.
+ */
+export function large_work_len(n: number): number {
+  return call(() => engine().large.largeWorkLen(n));
+}
+/** Count the real multiplications of the fast large product.
+ * @customfunction LARGE_FAST_MULT_COUNT
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row.
+ * @returns Scalar count of multiplications.
+ */
+export function large_fast_mult_count(sig: Range): number {
+  return call(() => engine().large.largeFastMultiplicationCount(sig.flat()));
+}
+/** Count the real multiplications of the large product that mul_large uses.
+ * @customfunction LARGE_MULT_COUNT
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row.
+ * @returns Scalar count of multiplications.
+ */
+export function large_mult_count(sig: Range): number {
+  return call(() => engine().large.largeMultiplicationCount(sig.flat()));
+}
 /** Convert a 3 by 3 rotation matrix to a unit quaternion.
  * @customfunction ROTATION_FROM_MATRIX
  * @param matrix Nine finite entries of a proper rotation matrix, read row by row; dimensionless.

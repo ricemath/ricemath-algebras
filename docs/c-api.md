@@ -3091,3 +3091,8 @@ The test `capi/tests/page_examples.rs` compiles each program and each example bl
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+## Exact division, determinant and uncertain quotient
+
+The functions `rm_algebras_associator_exact`, `rm_algebras_inverse_exact`, `rm_algebras_div_right_exact`, `rm_algebras_div_left_exact`, `rm_algebras_zero_divisor_quartic`, `rm_algebras_left_determinant`, `rm_algebras_div_right_u`, `rm_algebras_div_left_u` and `rm_algebras_evaluate_u` are in `ricemath_algebras_exact.h`. They are described in [c-api-exact.md](c-api-exact.md). The library has only the `double` form of the uncertain functions, as for `rm_algebras_mul_u`.

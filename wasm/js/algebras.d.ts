@@ -199,7 +199,50 @@ export interface OctonionFunctions {
   expDerivation(d: Numbers): DerivationExp;
 }
 
+export type NextBracketing = Readonly<{ changed: boolean; word: Element }>;
+
+/**
+ * The bracketed products and the guaranteed bounds. A step is one number: k >= 0 is Input(k), and
+ * -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv. An interval element is lo and hi of each
+ * coefficient (2 * dim numbers); a list of elements is one flat list.
+ */
+export interface BracketFunctions {
+  checkExpression(inputCount: number, steps: Numbers): number;
+  leftBracketing(n: number): Element;
+  rightBracketing(n: number): Element;
+  balancedBracketing(n: number): Element;
+  bracketingCount(n: number): number;
+  nextBracketing(word: Numbers): NextBracketing;
+  conjInterval(sig: Numbers, a: Numbers): Element;
+  associatorInterval(sig: Numbers, a: Numbers, b: Numbers, c: Numbers): Element;
+  evaluateInterval(sig: Numbers, steps: Numbers, inputCount: number, inputs: Numbers): Element;
+  productAllOrdersInterval(sig: Numbers, count: number, factors: Numbers): Element;
+}
+
+export interface BracketCalls extends BracketFunctions {
+  call(name: string, args: Numbers): number[];
+}
+
 export interface OctonionCalls extends OctonionFunctions {
+  call(name: string, args: Numbers): number[];
+}
+
+/**
+ * Products of elements with N = 2^k parts, k from 1 to 12 (`gammas` has k values, each -1 or +1,
+ * level 1 first). All numbers are f64. Counts are exact up to 2^53.
+ */
+export interface LargeFunctions {
+  largeWorkLen(n: number): number;
+  mulLarge(gammas: Numbers, a: Numbers, b: Numbers): Element;
+  mulLargeFast(gammas: Numbers, a: Numbers, b: Numbers): Element;
+  mulLargeDirect(gammas: Numbers, a: Numbers, b: Numbers): Element;
+  conjLarge(gammas: Numbers, a: Numbers): Element;
+  normLarge(gammas: Numbers, a: Numbers): number;
+  largeFastMultiplicationCount(gammas: Numbers): number;
+  largeMultiplicationCount(gammas: Numbers): number;
+}
+
+export interface LargeCalls extends LargeFunctions {
   call(name: string, args: Numbers): number[];
 }
 
@@ -210,6 +253,10 @@ export interface Algebras {
   readonly f64: Precision;
   readonly octonion: OctonionCalls;
   readonly octonionNames: string[];
+  readonly bracket: BracketCalls;
+  readonly bracketNames: string[];
+  readonly large: LargeCalls;
+  readonly largeNames: string[];
 }
 
 /** With no argument, loads algebras.wasm packaged next to algebras.js. */

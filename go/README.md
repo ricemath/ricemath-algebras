@@ -2517,6 +2517,312 @@ fmt.Println(v)
 {25 25}
 ```
 
+### InputStep
+
+**In plain words:** Makes the step that pushes input number `k`.
+
+**Call:** `func InputStep(k int) Step`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `int` | 1 | Input number | 0 or more |
+
+**Result:** `Step`; a step of kind `StepInput`.
+
+**Errors:** None. `CheckExpression` finds a bad number.
+
+**Method:** Sets `Kind` to `StepInput` and `Input` to `k`.
+
+**Example:**
+```go
+s := algebras.InputStep(2)
+fmt.Println(s.Input)
+```
+```text
+2
+```
+
+### CheckExpression
+
+**In plain words:** Checks a postfix expression and gives the stack size that it needs.
+
+**Call:** `func CheckExpression(steps []Step, inputCount int) (int, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `steps` | `[]Step` | 1 | The expression in postfix order | Any length |
+| `inputCount` | `int` | 1 | Number of inputs | 0 or more |
+
+**Result:** `(int, error)`; the largest number of elements on the stack.
+
+**Errors:** Too few elements on the stack, an input number out of range, or a final stack that does not hold exactly one element (`ErrInvalidInput`, name `steps`, with the position). Correct the expression.
+
+**Method:** Counts the stack depth step by step. Same as Rust `check_expression`.
+
+**Example:**
+```go
+steps := []algebras.Step{algebras.InputStep(0), algebras.InputStep(1), {Kind: algebras.StepMul}}
+n, _ := algebras.CheckExpression(steps, 2)
+fmt.Println(n)
+```
+```text
+2
+```
+
+### LeftBracketing
+
+**In plain words:** Makes the word `((x0*x1)*x2)*...` of `n` factors.
+
+**Call:** `func LeftBracketing(n int) ([]Step, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `([]Step, error)`; `2n - 1` steps.
+
+**Errors:** `n` below 1 (`ErrInvalidInput`, name `n`). Use at least one factor.
+
+**Method:** Same as Rust `left_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.LeftBracketing(3)
+fmt.Println(len(w), w[3].Input)
+```
+```text
+5 2
+```
+
+### RightBracketing
+
+**In plain words:** Makes the word `x0*(x1*(x2*...))` of `n` factors. It is the first word of the walk of `NextBracketing`.
+
+**Call:** `func RightBracketing(n int) ([]Step, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `([]Step, error)`; `2n - 1` steps.
+
+**Errors:** `n` below 1 (`ErrInvalidInput`, name `n`). Use at least one factor.
+
+**Method:** Same as Rust `right_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.RightBracketing(3)
+fmt.Println(len(w), w[2].Input, w[3].Kind == algebras.StepMul)
+```
+```text
+5 2 true
+```
+
+### BalancedBracketing
+
+**In plain words:** Makes the word that splits the factors in two halves at each level (the left half gets `n / 2`).
+
+**Call:** `func BalancedBracketing(n int) ([]Step, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `([]Step, error)`; `2n - 1` steps.
+
+**Errors:** `n` below 1 (`ErrInvalidInput`, name `n`). Use at least one factor.
+
+**Method:** Same as Rust `balanced_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.BalancedBracketing(4)
+d, _ := algebras.CheckExpression(w, 4)
+fmt.Println(len(w), d)
+```
+```text
+7 3
+```
+
+### BracketingCount
+
+**In plain words:** Counts the bracketings of `n` factors (the Catalan number `C(n-1)`).
+
+**Call:** `func BracketingCount(n int) (count uint64, ok bool)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | 1 or more |
+
+**Result:** `(uint64, bool)`; the count, and false for `n` below 1 or a count that does not fit `uint64`.
+
+**Errors:** None. The second result is false instead of an error.
+
+**Method:** Multiplies and divides exactly with 128-bit steps. Same as Rust `bracketing_count`.
+
+**Example:**
+```go
+c, ok := algebras.BracketingCount(4)
+fmt.Println(c, ok)
+```
+```text
+5 true
+```
+
+### NextBracketing
+
+**In plain words:** Changes a bracketing word to the next one in the walk from `RightBracketing` to `LeftBracketing`.
+
+**Call:** `func NextBracketing(word []Step) (bool, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | `[]Step` | 1 | A bracketing word; changed in place | Only `StepInput` and `StepMul`; a valid shape |
+
+**Result:** `(bool, error)`; false when `word` is the last word (it stays as it is).
+
+**Errors:** A step that is not `StepInput` or `StepMul`, or a bad shape (`ErrInvalidInput`, name `steps`). Pass a word from the bracketing functions.
+
+**Method:** Finds the last place where an input can become a product, and renumbers the inputs. Same as Rust `next_bracketing`.
+
+**Example:**
+```go
+w, _ := algebras.RightBracketing(3)
+more, _ := algebras.NextBracketing(w)
+again, _ := algebras.NextBracketing(w)
+fmt.Println(more, again)
+```
+```text
+true false
+```
+
+### IntervalConj
+
+**In plain words:** Gives the conjugate of an element with interval coefficients.
+
+**Call:** `func IntervalConj(sig *Signature, a []Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `a` | `[]Interval` | unit of a | The element | Length is the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the conjugate, unit of `a`.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Reduce values that overflow.
+
+**Method:** Keeps component 0 and negates the others. Same as Rust `conj_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+a := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 2, Hi: 3}}
+v, _ := algebras.IntervalConj(sig, a)
+fmt.Println(v)
+```
+```text
+[{1 1} {-3 -2}]
+```
+
+### IntervalAssociator
+
+**In plain words:** Gives intervals that hold `(a b) c - a (b c)` for every choice of elements in `a`, `b` and `c`.
+
+**Call:** `func IntervalAssociator(sig *Signature, a, b, c []Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `a, b, c` | `[]Interval` | unit of a, b, c | The elements | Length is the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the associator, product of the three units.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Reduce values that overflow.
+
+**Method:** Forms both products with outward rounding and subtracts. Same as Rust `associator_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+p := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 2, Hi: 2}}
+v, _ := algebras.IntervalAssociator(sig, p, p, p)
+fmt.Println(v)
+```
+```text
+[{0 0} {0 0}]
+```
+
+### IntervalEvaluate
+
+**In plain words:** Evaluates a postfix expression on elements with interval coefficients.
+
+**Call:** `func IntervalEvaluate(sig *Signature, steps []Step, inputs [][]Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `steps` | `[]Step` | 1 | The expression | Passes `CheckExpression` |
+| `inputs` | `[][]Interval` | unit of input | The input elements | Each has the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the value of the expression.
+
+**Errors:** A bad expression, a missing input, a wrong length or an invalid interval (`ErrInvalidInput`); an overflow or an inverse whose norm interval holds 0 (`ErrNoValue`). Correct the inputs.
+
+**Method:** Runs the steps with outward rounding. Same as Rust `evaluate_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+steps := []algebras.Step{algebras.InputStep(0), algebras.InputStep(1), {Kind: algebras.StepMul}}
+x := []algebras.Interval{{Lo: 2, Hi: 2}, {Lo: 0, Hi: 0}}
+y := []algebras.Interval{{Lo: 3, Hi: 3}, {Lo: 0, Hi: 0}}
+v, _ := algebras.IntervalEvaluate(sig, steps, [][]algebras.Interval{x, y})
+fmt.Println(v)
+```
+```text
+[{6 6} {0 0}]
+```
+
+### IntervalProductAllOrders
+
+**In plain words:** Gives intervals that hold the product of the factors in every bracketing.
+
+**Call:** `func IntervalProductAllOrders(sig *Signature, factors [][]Interval) ([]Interval, error)`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Signature of the algebra | Valid signature |
+| `factors` | `[][]Interval` | unit of factor | The factors, in order | At least one; each has the dimension of `sig` |
+
+**Result:** `([]Interval, error)`; the hull of all bracketings.
+
+**Errors:** A wrong length or an invalid interval (`ErrInvalidInput`); a result that is not finite (`ErrNoValue`). Correct invalid inputs. Reduce values that overflow. No factor is also `ErrInvalidInput`.
+
+**Method:** Dynamic programming over the sub-ranges; joins the interval products of each split. Same as Rust `product_all_orders_interval`.
+
+**Example:**
+```go
+sig, _ := algebras.NewSignature([]int8{-1})
+p := []algebras.Interval{{Lo: 1, Hi: 1}, {Lo: 1, Hi: 1}}
+v, _ := algebras.IntervalProductAllOrders(sig, [][]algebras.Interval{p, p, p})
+fmt.Println(v)
+```
+```text
+[{-2 -2} {2 2}]
+```
+
 ### OctonionTableProduct
 
 **In plain words:** Gives the product of two octonion basis units in one of two named tables.
@@ -4811,6 +5117,283 @@ true <nil>
 ```
 
 **Method:** Singular values of A B^T by one-sided Jacobi, with sines from the residual. Derived; read: none.
+
+### LargeWorkLen
+
+**In plain words:** Gives the number of scratch values that `MulLarge` and `MulLargeFast` need for N coefficients. It gives 0 when N is not a power of 2 from 2 to 4096.
+
+**Call:** `func LargeWorkLen(n int) int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of coefficients | Power of 2, 2 to 4096 |
+
+**Result:** `int`, a count of values; 0 for an invalid N (no error).
+
+**Errors:** none; an invalid N gives 0.
+
+**Example:** `LargeWorkLen(16)` is 96 and `LargeWorkLen(4096)` is 28656.
+
+```go
+fmt.Println(algebras.LargeWorkLen(16), algebras.LargeWorkLen(4096), algebras.LargeWorkLen(3))
+```
+
+```text
+96 28656 0
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### MulLarge
+
+**In plain words:** Multiplies two elements of N coefficients, N from 2 to 4096, with the fast method (about N log N operations). For N of 4 or less it uses the direct sum. The exact result equals `MulLargeDirect`.
+
+**Call:** `func MulLarge[T int64 | float32 | float64](gammas []int8, a, b, out, work []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | Left factor | Exactly N entries; finite |
+| `b` | `[]T` | 1 | Right factor | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+| `work` | `[]T` | 1 | Scratch values; the content is not defined after the call | At least `LargeWorkLen(N)` entries |
+
+**Result:** `error`; the product `a*b` is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value, `work` or `out` too short (`ErrInvalidInput`); an overflow, a nonfinite float result or an odd integer to halve (`ErrNoValue`). Correct the inputs.
+
+**Example:** `MulLarge([]int8{-1, -1}, a, b, out, work)` with `a = 3 9 -7 4` and `b = -8 -7 2 -2` gives `61 -87 52 -69` (TestLargeReplaysTheReferenceFile).
+
+```go
+gammas := []int8{-1, -1}
+a := []int64{3, 9, -7, 4}
+b := []int64{-8, -7, 2, -2}
+out := make([]int64, 4)
+work := make([]int64, algebras.LargeWorkLen(4))
+if err := algebras.MulLarge(gammas, a, b, out, work); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[61 -87 52 -69]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### MulLargeFast
+
+**In plain words:** Multiplies like `MulLarge` but always uses the fast method, also for N of 4 or less.
+
+**Call:** `func MulLargeFast[T int64 | float32 | float64](gammas []int8, a, b, out, work []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | Left factor | Exactly N entries; finite |
+| `b` | `[]T` | 1 | Right factor | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+| `work` | `[]T` | 1 | Scratch values; the content is not defined after the call | At least `LargeWorkLen(N)` entries |
+
+**Result:** `error`; the product `a*b` is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value, `work` or `out` too short (`ErrInvalidInput`); an overflow, a nonfinite float result or an odd integer to halve (`ErrNoValue`). Correct the inputs.
+
+**Example:** The same inputs as `MulLarge` give the same numbers (TestLargeReplaysTheReferenceFile).
+
+```go
+gammas := []int8{-1, -1}
+a := []int64{3, 9, -7, 4}
+b := []int64{-8, -7, 2, -2}
+out := make([]int64, 4)
+work := make([]int64, algebras.LargeWorkLen(4))
+if err := algebras.MulLargeFast(gammas, a, b, out, work); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[61 -87 52 -69]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### MulLargeDirect
+
+**In plain words:** Multiplies two elements of N coefficients with the direct sum over all N*N pairs. It needs no scratch values and is slow for a large N.
+
+**Call:** `func MulLargeDirect[T int64 | float32 | float64](gammas []int8, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | Left factor | Exactly N entries; finite |
+| `b` | `[]T` | 1 | Right factor | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+
+**Result:** `error`; the product `a*b` is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value or `out` too short (`ErrInvalidInput`); an overflow or a nonfinite float result (`ErrNoValue`).
+
+**Example:** The same inputs as `MulLarge` give the same numbers (TestLargeReplaysTheReferenceFile).
+
+```go
+gammas := []int8{-1, -1}
+a := []int64{3, 9, -7, 4}
+b := []int64{-8, -7, 2, -2}
+out := make([]int64, 4)
+if err := algebras.MulLargeDirect(gammas, a, b, out); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[61 -87 52 -69]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### ConjLarge
+
+**In plain words:** Gives the conjugate of an element: the first coefficient stays and the others change sign.
+
+**Call:** `func ConjLarge[T int64 | float32 | float64](gammas []int8, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | The element | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+
+**Result:** `error`; the conjugate is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value or `out` too short (`ErrInvalidInput`); the negation of the smallest `int64` (`ErrNoValue`).
+
+**Example:** `ConjLarge([]int8{-1}, []int64{-2, -8}, out)` gives `-2 8`.
+
+```go
+out := make([]int64, 2)
+if err := algebras.ConjLarge([]int8{-1}, []int64{-2, -8}, out); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[-2 8]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### NormLarge
+
+**In plain words:** Gives the norm of an element, the number a a*. Each coefficient square is added with the sign of its basis element.
+
+**Call:** `func NormLarge[T int64 | float32 | float64](gammas []int8, a []T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | The element | Exactly N entries; finite |
+
+**Result:** `T, error`; the norm, a scalar.
+
+**Errors:** bad `gammas`, a wrong length or a nonfinite value (`ErrInvalidInput`); an overflow or a nonfinite float result (`ErrNoValue`).
+
+**Example:** `NormLarge([]int8{-1}, []int64{-2, -8})` is 68.
+
+```go
+n, err := algebras.NormLarge([]int8{-1}, []int64{-2, -8})
+if err != nil {
+	panic(err)
+}
+fmt.Println(n)
+```
+
+```text
+68
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### LargeFastMultiplicationCount
+
+**In plain words:** Counts the coefficient multiplications that `MulLargeFast` does.
+
+**Call:** `func LargeFastMultiplicationCount(gammas []int8) (uint64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+
+**Result:** `uint64, error`; the count.
+
+**Errors:** bad `gammas` (`ErrInvalidInput`).
+
+**Example:** For 4 levels of -1 the count is 178; the direct sum needs 256 (TestLargeReplaysTheReferenceFile).
+
+```go
+c, err := algebras.LargeFastMultiplicationCount([]int8{-1, -1, -1, -1})
+if err != nil {
+	panic(err)
+}
+fmt.Println(c)
+```
+
+```text
+178
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### LargeMultiplicationCount
+
+**In plain words:** Counts the coefficient multiplications that `MulLarge` does: N*N for N of 4 or less, else the fast count.
+
+**Call:** `func LargeMultiplicationCount(gammas []int8) (uint64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+
+**Result:** `uint64, error`; the count.
+
+**Errors:** bad `gammas` (`ErrInvalidInput`).
+
+**Example:** For 2 levels the count is 16; for 4 levels of -1 it is 178 (TestLargeReplaysTheReferenceFile).
+
+```go
+c, err := algebras.LargeMultiplicationCount([]int8{-1, -1})
+if err != nil {
+	panic(err)
+}
+fmt.Println(c)
+```
+
+```text
+16
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
 
 ## Errors
 

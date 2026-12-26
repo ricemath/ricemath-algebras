@@ -112,7 +112,9 @@ test('each public function has its own section with all the parts, in order', as
     assert.ok(section, `section for ${name}`);
     for (const part of PARTS) assert.ok(section.includes(part), `${name}: ${part}`);
   }
-  assert.equal(sections.length, names.length + 2);
+  const largeSections = sections.filter((s) => s.includes('- **Call:** `m.large.'));
+  assert.equal(largeSections.length, 8); // the large-product calls have their own sections
+  assert.equal(sections.length, names.length + 2 + largeSections.length);
 });
 
 test('README links are absolute or inside the page, and no line names the old repository', () => {

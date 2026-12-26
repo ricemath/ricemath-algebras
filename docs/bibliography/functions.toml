@@ -303,6 +303,15 @@ method = "docs/methods/fast.md#octonion_mul"
 kind = "algorithm"
 method = "docs/methods/fast.md#split_octonion_mul"
 
+["split_octonion_mul_28"]
+kind = "published"
+method = "docs/methods/fast.md#split_octonion_mul_28"
+refs = [{work = "cariow2015", locator = "section 3, equations (3) to (7)", read = "direct", role = "algorithm"}]
+
+["split_octonion_mul_28_counted"]
+kind = "same-as"
+of = "split_octonion_mul_28"
+
 ["is_hurwitz"]
 kind = "definition"
 method = "docs/methods/integral.md#is_hurwitz"
