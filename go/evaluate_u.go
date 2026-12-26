@@ -99,12 +99,12 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 			fa, fb := fv[top-1], fv[top]
 			ja, jb := jacs[top-1], jacs[top]
 			r, fr := make([]T, n), make([]float64, n)
-			_ = fr
 			var nj []float64
 			if s == StepMul {
 				if e := Mul(sig, va, vb, r); e != nil {
 					return e
 				}
+				fr = widen(r)
 				mr, ml := make([]float64, n*n), make([]float64, n*n)
 				if e := RightMulMatrix(sig, fb, mr); e != nil {
 					return e
@@ -133,7 +133,7 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 					nj[i] = ja[i] + sign*jb[i]
 				}
 			}
-			vals, fv, jacs = append(vals[:top-1], r), append(fv[:top-1], widen(r)), append(jacs[:top-1], nj)
+			vals, fv, jacs = append(vals[:top-1], r), append(fv[:top-1], fr), append(jacs[:top-1], nj)
 		default:
 			top := len(vals) - 1
 			v, f, j := vals[top], fv[top], jacs[top]
