@@ -18,3 +18,11 @@ authors = ["Schafer, R. D."]
 title = "An Introduction to Nonassociative Algebras"
 year = 1966
 checked = "no"
+
+[lemley2026]
+kind = "paper"
+authors = ["Lemley, H."]
+title = "Quasilinear multiplication in the Cayley-Dickson tower"
+year = 2026
+container = "arXiv 2609.11588v5"
+checked = "no"

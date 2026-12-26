@@ -87,6 +87,13 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `split_cos` | `SplitCos` | input angles rad; output 1 |
 | `split_from_polar` | `SplitFromPolar` | 1 |
 | `split_polar` | `SplitPolar` | 1 |
+| `from_euler` | `FromEuler` | input angles rad; output 1 |
+| `from_rotation_vector` | `FromRotationVector` | input rad; output 1 |
+| `mean_rotation` | `MeanRotation` | 1 |
+| `rotation_from_matrix` | `RotationFromMatrix` | 1 |
+| `to_axis_angle` | `ToAxisAngle` | output angle rad; axis 1 |
+| `to_euler` | `ToEuler` | output angles rad |
+| `to_rotation_vector` | `ToRotationVector` | output rad |
 | `angle_between` | `AngleBetween` | rad |
 | `from_axis_angle` | `FromAxisAngle` | input angle rad; output 1 |
 | `rotation_to_matrix` | `RotationToMatrix` | 1 |
@@ -269,7 +276,7 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 
 `uncertainty` (`div_right_u` and `div_left_u` are ported as `DivRightU` and `DivLeftU`; the `Uncertainty` type has `StdDev` or `Covariance`): `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`rotation` (`rotate`, `rotation_to_matrix`, `from_axis_angle`, `angle_between`, `slerp`, `compose_u` and `inverse_rotation_u` are ported as `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween`, `Slerp`, `ComposeU` and `InverseRotationU`): `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`, `rotate_u`. Deferred as a whole module to keep this change within the packet limits.
+`rotation`: `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`, `rotate`, `rotation_to_matrix`, `from_axis_angle`, `angle_between`, `slerp`, `compose_u` and `inverse_rotation_u` are in Go (`RotationFromMatrix`, `ToAxisAngle`, `FromRotationVector`, `ToRotationVector`, `FromEuler`, `ToEuler`, `MeanRotation`, `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween`, `Slerp`, `ComposeU`, `InverseRotationU`). Not yet in Go: `rotate_u`. It is deferred to keep this change within the packet limits.
 
 `octonion_table`: `OctonionTableProduct(table, i, j)` ports the product of the two named tables (0 doubling, 1 cycling). The OctonionTable type and its validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
 
