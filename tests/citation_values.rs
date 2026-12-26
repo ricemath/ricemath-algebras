@@ -10,6 +10,8 @@ use ricemath_algebras::rotation::{
 use ricemath_algebras::split_complex::{split_cos, split_polar, split_sin, split_sqrt};
 use ricemath_algebras::{Error, Fraction, Scalar, Signature, Surd, cd, exp_log};
 
+type Product = fn(&[i64], &[i64], &mut [i64]) -> Result<(), Error>;
+
 fn close(got: &[f64], want: &[f64], bound: f64) {
     assert_eq!(got.len(), want.len());
     for (&g, &w) in got.iter().zip(want) {
@@ -40,7 +42,6 @@ fn given_doubling_halves_when_multiplied_then_the_supplied_convention_map_holds(
             assert_eq!(got, mapped);
         }
     }
-    type Product = fn(&[i64], &[i64], &mut [i64]) -> Result<(), Error>;
     let products: [(Signature, Product); 2] = [
         (Signature::OCTONION, octonion_mul::<i64>),
         (Signature::SPLIT_OCTONION, split_octonion_mul::<i64>),
