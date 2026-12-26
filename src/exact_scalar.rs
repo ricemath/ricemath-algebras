@@ -182,10 +182,10 @@ fn product_into<S: ExactScalar>(
 /// # Examples
 /// ```
 /// use ricemath_algebras::{Fraction, Signature, exact_scalar::{ExactScalar, mul_exact}};
-/// let h = Fraction::new(1, 2)?;
+/// let h = ricemath_algebras::exact::fraction(1, 2)?;
 /// let mut out = [Fraction::exact_zero(), Fraction::exact_zero()];
 /// mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
-/// assert_eq!(out, [Fraction::new(0, 1)?, Fraction::new(1, 2)?]);
+/// assert_eq!(out, [ricemath_algebras::exact::fraction(0, 1)?, ricemath_algebras::exact::fraction(1, 2)?]);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also

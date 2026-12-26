@@ -500,8 +500,8 @@ pub fn moufang_middle<S: Scalar>(
 /// ```
 /// use ricemath_algebras::{Fraction, Scalar, Signature, division::inverse_exact};
 /// let mut out = [Fraction::ZERO];
-/// inverse_exact(&Signature::REAL, &[Fraction::new(2, 3)?], &mut out)?;
-/// assert_eq!(out[0], Fraction::new(3, 2)?);
+/// inverse_exact(&Signature::REAL, &[ricemath_algebras::exact::fraction(2, 3)?], &mut out)?;
+/// assert_eq!(out[0], ricemath_algebras::exact::fraction(3, 2)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # References
@@ -549,8 +549,8 @@ pub fn inverse_exact<S: crate::ExactScalar>(
 /// ```
 /// use ricemath_algebras::{Fraction, Scalar, Signature, division::div_right_exact};
 /// let mut out = [Fraction::ZERO];
-/// div_right_exact(&Signature::REAL, &[Fraction::new(3, 1)?], &[Fraction::new(2, 1)?], &mut out)?;
-/// assert_eq!(out[0], Fraction::new(3, 2)?);
+/// div_right_exact(&Signature::REAL, &[ricemath_algebras::exact::fraction(3, 1)?], &[ricemath_algebras::exact::fraction(2, 1)?], &mut out)?;
+/// assert_eq!(out[0], ricemath_algebras::exact::fraction(3, 2)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # References
@@ -588,8 +588,8 @@ pub fn div_right_exact<S: crate::Exact>(
 /// ```
 /// use ricemath_algebras::{Fraction, Scalar, Signature, division::div_left_exact};
 /// let mut out = [Fraction::ZERO];
-/// div_left_exact(&Signature::REAL, &[Fraction::new(3, 1)?], &[Fraction::new(2, 1)?], &mut out)?;
-/// assert_eq!(out[0], Fraction::new(3, 2)?);
+/// div_left_exact(&Signature::REAL, &[ricemath_algebras::exact::fraction(3, 1)?], &[ricemath_algebras::exact::fraction(2, 1)?], &mut out)?;
+/// assert_eq!(out[0], ricemath_algebras::exact::fraction(3, 2)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # References

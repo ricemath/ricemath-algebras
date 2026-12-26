@@ -610,7 +610,7 @@ pub fn hurwitz_nearest(p: &[f64; 4]) -> Result<[i64; 4], Error> {
 /// # Examples
 /// ```
 /// use ricemath_algebras::{Fraction, integral::hurwitz_nearest_exact};
-/// let half = Fraction::new(1, 2)?;
+/// let half = ricemath_algebras::exact::fraction(1, 2)?;
 /// assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
