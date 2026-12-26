@@ -10,7 +10,7 @@ use super::ratio::BigRatio;
 use crate::Error;
 use crate::error::{invalid, no_value};
 use crate::exact_scalar::ExactScalar;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
