@@ -110,6 +110,8 @@ test_that("every new public function of the C library has an R function", {
   c_only <- c("associator_exact", "inverse_exact", "div_right_exact", "div_left_exact",
               "zero_divisor_quartic", "left_determinant", "div_right_u", "div_left_u", "evaluate_u")
   for (n in setdiff(names_c, c_only)) {
+    # R numbers are double; the f32 forms of the large functions share the double R function.
+    n <- sub("_f32$", "", n)
     r <- if (n %in% names(renamed)) renamed[[n]] else n
     expect_true(exists(paste0("rm_", r), envir = asNamespace("ricemathalgebras")), info = n)
   }

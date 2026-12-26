@@ -2364,4 +2364,244 @@ public final class Algebras {
             return new int[] {sign.get(ValueLayout.JAVA_BYTE, 0), (int) index.get(ValueLayout.JAVA_LONG, 0)};
         }
     }
+
+    private static MemorySegment vecF32(Arena arena, float[] v) {
+        MemorySegment s = arena.allocate(Math.max(1L, v.length) * 4L, 4);
+        MemorySegment.copy(v, 0, s, ValueLayout.JAVA_FLOAT, 0, v.length);
+        return s;
+    }
+
+    private static MemorySegment outBufF32(Arena arena, long n) {
+        return arena.allocate(Math.max(1L, n) * 4L, 4);
+    }
+
+    private static float[] readF32(MemorySegment s, int n) {
+        return s.asSlice(0, n * 4L).toArray(ValueLayout.JAVA_FLOAT);
+    }
+
+    private static int largeDim(byte[] g) {
+        return (g.length >= 1 && g.length <= 12) ? (1 << g.length) : 1;
+    }
+
+    /**
+     * Gives the work-buffer length required by {@link #mulLarge(byte[], double[], double[])} for dimension n (0 if invalid).
+     *
+     * @param n the algebra dimension (a power of 2 from 2 to 4096)
+     * @return the required work-buffer length, or 0 if n is not valid
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long largeWorkLen(long n) {
+        if (n < 0) {
+            return 0;
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("large_work_len", arena, n, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    private static double[] mulLargeOp(String fn, boolean withWork, byte[] g, double[] a, double[] b) {
+        int n = largeDim(g);
+        long wlen = withWork ? Math.max(1L, largeWorkLen(n)) : 0L;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, n);
+            if (withWork) {
+                MemorySegment work = outBuf(arena, wlen);
+                call(fn, arena, gammas(arena, g), (long) g.length, vec(arena, a), (long) a.length, vec(arena, b), (long) b.length, out, (long) n, work, wlen);
+            } else {
+                call(fn, arena, gammas(arena, g), (long) g.length, vec(arena, a), (long) a.length, vec(arena, b), (long) b.length, out, (long) n);
+            }
+            return read(out, n);
+        }
+    }
+
+    private static float[] mulLargeOpF32(String fn, boolean withWork, byte[] g, float[] a, float[] b) {
+        int n = largeDim(g);
+        long wlen = withWork ? Math.max(1L, largeWorkLen(n)) : 0L;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBufF32(arena, n);
+            if (withWork) {
+                MemorySegment work = outBufF32(arena, wlen);
+                call(fn, arena, gammas(arena, g), (long) g.length, vecF32(arena, a), (long) a.length, vecF32(arena, b), (long) b.length, out, (long) n, work, wlen);
+            } else {
+                call(fn, arena, gammas(arena, g), (long) g.length, vecF32(arena, a), (long) a.length, vecF32(arena, b), (long) b.length, out, (long) n);
+            }
+            return readF32(out, n);
+        }
+    }
+
+    /**
+     * Multiplies two large-dimension elements ({@code double}), using the fast method above dimension 4.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the first element (2^n numbers)
+     * @param b the second element (2^n numbers)
+     * @return the product element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] mulLarge(byte[] gammas, double[] a, double[] b) {
+        return mulLargeOp("mul_large", true, gammas, a, b);
+    }
+
+    /**
+     * Multiplies two large-dimension elements ({@code float}), using the fast method above dimension 4.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the first element (2^n numbers)
+     * @param b the second element (2^n numbers)
+     * @return the product element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static float[] mulLarge(byte[] gammas, float[] a, float[] b) {
+        return mulLargeOpF32("mul_large_f32", true, gammas, a, b);
+    }
+
+    /**
+     * Multiplies two large-dimension elements ({@code double}) using the fast O(N log N) method.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the first element (2^n numbers)
+     * @param b the second element (2^n numbers)
+     * @return the product element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] mulLargeFast(byte[] gammas, double[] a, double[] b) {
+        return mulLargeOp("mul_large_fast", true, gammas, a, b);
+    }
+
+    /**
+     * Multiplies two large-dimension elements ({@code float}) using the fast O(N log N) method.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the first element (2^n numbers)
+     * @param b the second element (2^n numbers)
+     * @return the product element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static float[] mulLargeFast(byte[] gammas, float[] a, float[] b) {
+        return mulLargeOpF32("mul_large_fast_f32", true, gammas, a, b);
+    }
+
+    /**
+     * Multiplies two large-dimension elements ({@code double}) using the direct O(N^2) method.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the first element (2^n numbers)
+     * @param b the second element (2^n numbers)
+     * @return the product element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] mulLargeDirect(byte[] gammas, double[] a, double[] b) {
+        return mulLargeOp("mul_large_direct", false, gammas, a, b);
+    }
+
+    /**
+     * Multiplies two large-dimension elements ({@code float}) using the direct O(N^2) method.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the first element (2^n numbers)
+     * @param b the second element (2^n numbers)
+     * @return the product element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static float[] mulLargeDirect(byte[] gammas, float[] a, float[] b) {
+        return mulLargeOpF32("mul_large_direct_f32", false, gammas, a, b);
+    }
+
+    /**
+     * Gives the conjugate of a large-dimension element ({@code double}).
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the element (2^n numbers)
+     * @return the conjugate element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] conjLarge(byte[] gammas, double[] a) {
+        int n = largeDim(gammas);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, n);
+            call("conj_large", arena, gammas(arena, gammas), (long) gammas.length, vec(arena, a), (long) a.length, out, (long) n);
+            return read(out, n);
+        }
+    }
+
+    /**
+     * Gives the conjugate of a large-dimension element ({@code float}).
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the element (2^n numbers)
+     * @return the conjugate element
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static float[] conjLarge(byte[] gammas, float[] a) {
+        int n = largeDim(gammas);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBufF32(arena, n);
+            call("conj_large_f32", arena, gammas(arena, gammas), (long) gammas.length, vecF32(arena, a), (long) a.length, out, (long) n);
+            return readF32(out, n);
+        }
+    }
+
+    /**
+     * Gives the norm of a large-dimension element ({@code double}).
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the element (2^n numbers)
+     * @return the norm
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double normLarge(byte[] gammas, double[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("norm_large", arena, gammas(arena, gammas), (long) gammas.length, vec(arena, a), (long) a.length, out);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Gives the norm of a large-dimension element ({@code float}).
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @param a the element (2^n numbers)
+     * @return the norm
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static float normLarge(byte[] gammas, float[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            call("norm_large_f32", arena, gammas(arena, gammas), (long) gammas.length, vecF32(arena, a), (long) a.length, out);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Gives the scalar multiplication count of {@link #mulLargeFast(byte[], double[], double[])}.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @return the multiplication count
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long largeFastMultiplicationCount(byte[] gammas) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("large_fast_multiplication_count", arena, gammas(arena, gammas), (long) gammas.length, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Gives the scalar multiplication count of {@link #mulLarge(byte[], double[], double[])}.
+     *
+     * @param gammas 1 to 12 gamma values, each -1 or +1
+     * @return the multiplication count
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static long largeMultiplicationCount(byte[] gammas) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("large_multiplication_count", arena, gammas(arena, gammas), (long) gammas.length, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
 }

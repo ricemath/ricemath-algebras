@@ -7,6 +7,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 mod functions;
 mod keep;
+mod large;
 mod oct;
 
 use ricemath_algebras::{Error, Signature, inverse};
@@ -176,5 +177,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
     functions::register(m)?;
     oct::register(m)?;
+    large::register(m)?;
     Ok(())
 }
