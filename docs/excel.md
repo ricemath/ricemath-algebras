@@ -180,6 +180,14 @@ The table is the index of the functions. Each link goes to the section of that f
 | `ALGEBRAS.AUTOMORPHISM_DEFECT(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [AUTOMORPHISM_DEFECT](#automorphism_defect) |
 | `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT(u, tol)` | `u`: Twenty-four finite coefficients: three octonions of eight, read row by row.; `tol`: Finite non-negative tolerance of the checks, in input units. | [AUTOMORPHISM_FROM_TRIPLE_FLOAT](#automorphism_from_triple_float) |
 | `ALGEBRAS.EXP_DERIVATION(d)` | `d`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [EXP_DERIVATION](#exp_derivation) |
+| `ALGEBRAS.LARGE_MUL(sig, a, b)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.; `b`: Finite coordinates, same length as a, read row by row. | [LARGE_MUL](#large_mul) |
+| `ALGEBRAS.LARGE_MUL_FAST(sig, a, b)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.; `b`: Finite coordinates, same length as a, read row by row. | [LARGE_MUL_FAST](#large_mul_fast) |
+| `ALGEBRAS.LARGE_MUL_DIRECT(sig, a, b)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.; `b`: Finite coordinates, same length as a, read row by row. | [LARGE_MUL_DIRECT](#large_mul_direct) |
+| `ALGEBRAS.LARGE_CONJ(sig, a)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row. | [LARGE_CONJ](#large_conj) |
+| `ALGEBRAS.LARGE_NORM(sig, a)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.; `a`: Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row. | [LARGE_NORM](#large_norm) |
+| `ALGEBRAS.LARGE_WORK_LEN(n)` | `n`: Dimensionless, a power of 2 from 2 to 4096. | [LARGE_WORK_LEN](#large_work_len) |
+| `ALGEBRAS.LARGE_FAST_MULT_COUNT(sig)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row. | [LARGE_FAST_MULT_COUNT](#large_fast_mult_count) |
+| `ALGEBRAS.LARGE_MULT_COUNT(sig)` | `sig`: Dimensionless gammas, -1 or 1, level 1 first, read row by row. | [LARGE_MULT_COUNT](#large_mult_count) |
 
 Rules for the domain of the functions:
 
@@ -2617,6 +2625,198 @@ This function has no inputs.
 ```
 
 - **Method:** Calls the library function `exp_derivation` through the wasm module; the Excel layer does no arithmetic.
+
+### `LARGE_MUL`
+
+**In plain words:** Multiplies two elements with 2 to 4096 parts. It uses the direct sum for 4 parts or fewer and the fast method for more.
+
+- **Call:** `=ALGEBRAS.LARGE_MUL(sig, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | 1 (no unit) | the algebra: its gammas | Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell. |
+| `a` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row. |
+| `b` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, same length as a, read row by row. |
+
+- **Result:** A column of N cells (it spills down), one for each part. Unit: product of the two input units. The product, one number for each part.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_MUL({-1,-1},{1,2,3,4},{5,6,7,8}) | -60.0000000000; 12.0000000000; 30.0000000000; 24.0000000000
+```
+
+- **Method:** Uses the fast method of the Rust function `mul_large`.
+
+### `LARGE_MUL_FAST`
+
+**In plain words:** Multiplies two elements with 2 to 4096 parts. It always uses the fast method, with about N log N multiplications.
+
+- **Call:** `=ALGEBRAS.LARGE_MUL_FAST(sig, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | 1 (no unit) | the algebra: its gammas | Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell. |
+| `a` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row. |
+| `b` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, same length as a, read row by row. |
+
+- **Result:** A column of N cells (it spills down), one for each part. Unit: product of the two input units. The product, one number for each part.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_MUL_FAST({-1,-1},{1,2,3,4},{5,6,7,8}) | -60.0000000000; 12.0000000000; 30.0000000000; 24.0000000000
+```
+
+- **Method:** Uses the Rust function `mul_large_fast`.
+
+### `LARGE_MUL_DIRECT`
+
+**In plain words:** Multiplies two elements with 2 to 4096 parts with the direct sum of N times N terms.
+
+- **Call:** `=ALGEBRAS.LARGE_MUL_DIRECT(sig, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | 1 (no unit) | the algebra: its gammas | Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell. |
+| `a` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row. |
+| `b` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, same length as a, read row by row. |
+
+- **Result:** A column of N cells (it spills down), one for each part. Unit: product of the two input units. The product, one number for each part.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_MUL_DIRECT({-1,-1},{1,2,3,4},{5,6,7,8}) | -60.0000000000; 12.0000000000; 30.0000000000; 24.0000000000
+```
+
+- **Method:** Uses the Rust function `mul_large_direct`.
+
+### `LARGE_CONJ`
+
+**In plain words:** Gives the conjugate of an element with 2 to 4096 parts.
+
+- **Call:** `=ALGEBRAS.LARGE_CONJ(sig, a)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | 1 (no unit) | the algebra: its gammas | Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell. |
+| `a` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row. |
+
+- **Result:** A column of N cells (it spills down), one for each part. Unit: same as the input. The conjugate, one number for each part.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_CONJ({-1,-1},{1,2,3,4}) | 1.00000000000; -2.00000000000; -3.00000000000; -4.00000000000
+```
+
+- **Method:** Uses the Rust function `conj_large`.
+
+### `LARGE_NORM`
+
+**In plain words:** Gives the quadratic norm of an element with 2 to 4096 parts. It can be negative or zero.
+
+- **Call:** `=ALGEBRAS.LARGE_NORM(sig, a)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | 1 (no unit) | the algebra: its gammas | Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell. |
+| `a` | range of numbers | your choice; the result uses the same unit | an element (list of parts) | Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row. |
+
+- **Result:** One cell. Unit: squared input unit. One number.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_NORM({-1,-1},{1,2,3,4}) | 30.0000000000
+```
+
+- **Method:** Uses the Rust function `norm_large`.
+
+### `LARGE_WORK_LEN`
+
+**In plain words:** Gives the number of values of the work space for a product of n parts. It gives 0 when n is not a power of 2 from 2 to 4096.
+
+- **Call:** `=ALGEBRAS.LARGE_WORK_LEN(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | 1 (no unit) | the number of parts | Dimensionless, a power of 2 from 2 to 4096. |
+
+- **Result:** One cell. Unit: 1 (no unit). One number.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_WORK_LEN(8) | 40.0000000000
+```
+
+- **Method:** Uses the Rust function `large_work_len`.
+
+### `LARGE_FAST_MULT_COUNT`
+
+**In plain words:** Counts the real multiplications of the fast product for the given gammas.
+
+- **Call:** `=ALGEBRAS.LARGE_FAST_MULT_COUNT(sig)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | 1 (no unit) | the algebra: its gammas | Dimensionless gammas, -1 or 1, level 1 first, read row by row. |
+
+- **Result:** One cell. Unit: 1 (no unit). One number.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_FAST_MULT_COUNT({-1,-1,-1}) | 58.0000000000
+```
+
+- **Method:** Uses the Rust function `large_fast_multiplication_count`.
+
+### `LARGE_MULT_COUNT`
+
+**In plain words:** Counts the real multiplications of the product that LARGE_MUL does.
+
+- **Call:** `=ALGEBRAS.LARGE_MULT_COUNT(sig)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | range of numbers | 1 (no unit) | the algebra: its gammas | Dimensionless gammas, -1 or 1, level 1 first, read row by row. |
+
+- **Result:** One cell. Unit: 1 (no unit). One number.
+- **Errors:**
+  - `#NUM!`: an input is NaN or infinity, a gamma is not -1 or 1, a length is not a power of 2 from 2 to 4096, or a step gives no finite number. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: the two elements have different lengths. Give each element the same number of cells.
+- **Example:**
+
+```text
+=ALGEBRAS.LARGE_MULT_COUNT({-1,-1,-1}) | 58.0000000000
+```
+
+- **Method:** Uses the Rust function `large_multiplication_count`.
 
 ## Worked examples
 

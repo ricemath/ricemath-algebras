@@ -26,12 +26,12 @@ function change(dir: string, file: string, from: string, to: string): void {
   assert.ok(source.includes(from));
   writeFileSync(path, source.replace(from, to));
 }
-await test("Given source metadata, when checked, then all 102 functions match", (): void => {
+await test("Given source metadata, when checked, then all 110 functions match", (): void => {
   run("functions-json --check");
   const data = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };
-  assert.equal(data.functions.length, 102);
+  assert.equal(data.functions.length, 110);
 });
 await test("Given changed param text, when checked, then the function and first line are named", (): void => {
   assert.match(
