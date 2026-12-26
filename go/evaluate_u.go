@@ -16,7 +16,7 @@ func invalidSteps(reason string) error { return &InvalidInputError{Name: "steps"
 
 // checkSteps returns the stack depth that steps need, or InvalidInput.
 func checkSteps(steps []int32, inputs int) (int, error) {
-	depth, max := 0, 0
+	depth, peak := 0, 0
 	for _, s := range steps {
 		arity := 0
 		switch {
@@ -35,14 +35,14 @@ func checkSteps(steps []int32, inputs int) (int, error) {
 			return 0, invalidSteps("too few elements on the stack")
 		}
 		depth = depth - arity + 1
-		if depth > max {
-			max = depth
+		if depth > peak {
+			peak = depth
 		}
 	}
 	if depth != 1 {
 		return 0, invalidSteps("the expression must leave exactly one element")
 	}
-	return max, nil
+	return peak, nil
 }
 
 // EvaluateU evaluates the postfix expression steps on inputs and writes the value to out (n values)
@@ -53,7 +53,7 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 	n := sig.Dim()
 	k := len(inputs)
 	width := k * n
-	depth, e := checkSteps(steps, k)
+	_, e := checkSteps(steps, k)
 	if e != nil {
 		return e
 	}
@@ -75,98 +75,29 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 			return e
 		}
 	}
-	// vals holds the values in T (the result), fv the same in float64 for the Jacobians.
-	vals := make([][]T, 0, depth)
-	fv := make([][]float64, 0, depth)
-	jacs := make([][]float64, 0, depth)
+	st := &evalStack[T]{sig: sig, n: n, width: width}
 	for _, s := range steps {
+		var err error
 		switch {
 		case s >= 0:
-			x := inputs[s]
-			v := append([]T(nil), x...)
-			f := make([]float64, n)
-			for i := range x {
-				f[i] = float64(x[i])
-			}
-			j := make([]float64, n*width)
-			for r := 0; r < n; r++ {
-				j[r*width+int(s)*n+r] = 1
-			}
-			vals, fv, jacs = append(vals, v), append(fv, f), append(jacs, j)
-		case s == StepMul || s == StepAdd || s == StepSub:
-			top := len(vals) - 1
-			va, vb := vals[top-1], vals[top]
-			fa, fb := fv[top-1], fv[top]
-			ja, jb := jacs[top-1], jacs[top]
-			r, fr := make([]T, n), make([]float64, n)
-			var nj []float64
-			if s == StepMul {
-				if e := Mul(sig, va, vb, r); e != nil {
-					return e
-				}
-				fr = widen(r)
-				mr, ml := make([]float64, n*n), make([]float64, n*n)
-				if e := RightMulMatrix(sig, fb, mr); e != nil {
-					return e
-				}
-				if e := LeftMulMatrix(sig, fa, ml); e != nil {
-					return e
-				}
-				nj = uncGemm(mr, n, n, ja, width, 1)
-				for i, v := range uncGemm(ml, n, n, jb, width, 1) {
-					nj[i] += v
-				}
-			} else {
-				sign := 1.0
-				if s == StepSub {
-					sign = -1
-				}
-				for i := range r {
-					fr[i] = fa[i] + sign*fb[i]
-					r[i] = T(fr[i])
-					if math.IsInf(float64(r[i]), 0) || math.IsNaN(float64(r[i])) {
-						return &NoValueError{Reason: "overflow in a sum"}
-					}
-				}
-				nj = make([]float64, len(ja))
-				for i := range nj {
-					nj[i] = ja[i] + sign*jb[i]
-				}
-			}
-			vals, fv, jacs = append(vals[:top-1], r), append(fv[:top-1], fr), append(jacs[:top-1], nj)
+			st.push(inputs[s], int(s))
+		case s == StepMul:
+			err = evalMul(st)
+		case s == StepAdd || s == StepSub:
+			err = evalSum(st, s == StepSub)
+		case s == StepNeg:
+			st.negate()
+		case s == StepConj:
+			st.conjugate()
 		default:
-			top := len(vals) - 1
-			v, f, j := vals[top], fv[top], jacs[top]
-			switch s {
-			case StepNeg:
-				for i := range v {
-					v[i], f[i] = -v[i], -f[i]
-				}
-				for i := range j {
-					j[i] = -j[i]
-				}
-			case StepConj:
-				for i := 1; i < n; i++ {
-					v[i], f[i] = -v[i], -f[i]
-					for c := 0; c < width; c++ {
-						j[i*width+c] = -j[i*width+c]
-					}
-				}
-			default:
-				jm, e := uncInverseJacobian(sig, f)
-				if e != nil {
-					return e
-				}
-				r := make([]T, n)
-				if e := Inverse(sig, v, r); e != nil {
-					return e
-				}
-				vals[top], fv[top], jacs[top] = r, widen(r), uncGemm(jm, n, n, j, width, 1)
-			}
+			err = evalInv(st)
+		}
+		if err != nil {
+			return err
 		}
 	}
-	copy(out, vals[0])
-	jr := jacs[0]
+	copy(out, st.vals[0])
+	jr := st.jacs[0]
 	c := make([]float64, n*n)
 	for i := 0; i < k; i++ {
 		jm := make([]float64, n*n)
@@ -180,6 +111,116 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 	for i, v := range c {
 		cov[i] = T(v)
 	}
+	return nil
+}
+
+// evalStack holds the values in T (the result), the same in float64 and the Jacobians.
+type evalStack[T float32 | float64] struct {
+	sig      *Signature
+	n, width int
+	vals     [][]T
+	fv, jacs [][]float64
+}
+
+func (st *evalStack[T]) push(x []T, k int) {
+	f := make([]float64, st.n)
+	for i := range x {
+		f[i] = float64(x[i])
+	}
+	j := make([]float64, st.n*st.width)
+	for r := 0; r < st.n; r++ {
+		j[r*st.width+k*st.n+r] = 1
+	}
+	st.vals = append(st.vals, append([]T(nil), x...))
+	st.fv = append(st.fv, f)
+	st.jacs = append(st.jacs, j)
+}
+
+// replace removes the two top elements and pushes r.
+func (st *evalStack[T]) replace(r []T, fr, nj []float64) {
+	top := len(st.vals) - 1
+	st.vals = append(st.vals[:top-1], r)
+	st.fv = append(st.fv[:top-1], fr)
+	st.jacs = append(st.jacs[:top-1], nj)
+}
+
+func (st *evalStack[T]) negate() {
+	top := len(st.vals) - 1
+	v, f, j := st.vals[top], st.fv[top], st.jacs[top]
+	for i := range v {
+		v[i], f[i] = -v[i], -f[i]
+	}
+	for i := range j {
+		j[i] = -j[i]
+	}
+}
+
+func (st *evalStack[T]) conjugate() {
+	top := len(st.vals) - 1
+	v, f, j := st.vals[top], st.fv[top], st.jacs[top]
+	for i := 1; i < st.n; i++ {
+		v[i], f[i] = -v[i], -f[i]
+		for c := 0; c < st.width; c++ {
+			j[i*st.width+c] = -j[i*st.width+c]
+		}
+	}
+}
+
+func evalMul[T float32 | float64](st *evalStack[T]) error {
+	n, width, top := st.n, st.width, len(st.vals)-1
+	r := make([]T, n)
+	if e := Mul(st.sig, st.vals[top-1], st.vals[top], r); e != nil {
+		return e
+	}
+	mr, ml := make([]float64, n*n), make([]float64, n*n)
+	if e := RightMulMatrix(st.sig, st.fv[top], mr); e != nil {
+		return e
+	}
+	if e := LeftMulMatrix(st.sig, st.fv[top-1], ml); e != nil {
+		return e
+	}
+	nj := uncGemm(mr, n, n, st.jacs[top-1], width, 1)
+	for i, v := range uncGemm(ml, n, n, st.jacs[top], width, 1) {
+		nj[i] += v
+	}
+	st.replace(r, widen(r), nj)
+	return nil
+}
+
+func evalSum[T float32 | float64](st *evalStack[T], subtract bool) error {
+	top := len(st.vals) - 1
+	fa, fb, ja, jb := st.fv[top-1], st.fv[top], st.jacs[top-1], st.jacs[top]
+	sign := 1.0
+	if subtract {
+		sign = -1
+	}
+	r, fr := make([]T, st.n), make([]float64, st.n)
+	for i := range r {
+		fr[i] = fa[i] + sign*fb[i]
+		r[i] = T(fr[i])
+		if math.IsInf(float64(r[i]), 0) || math.IsNaN(float64(r[i])) {
+			return &NoValueError{Reason: "overflow in a sum"}
+		}
+	}
+	nj := make([]float64, len(ja))
+	for i := range nj {
+		nj[i] = ja[i] + sign*jb[i]
+	}
+	st.replace(r, fr, nj)
+	return nil
+}
+
+func evalInv[T float32 | float64](st *evalStack[T]) error {
+	top := len(st.vals) - 1
+	jm, e := uncInverseJacobian(st.sig, st.fv[top])
+	if e != nil {
+		return e
+	}
+	r := make([]T, st.n)
+	if e := Inverse(st.sig, st.vals[top], r); e != nil {
+		return e
+	}
+	st.vals[top], st.fv[top], st.jacs[top] = r, widen(r), uncGemm(jm, st.n, st.n, st.jacs[top], st.width, 1)
 	return nil
 }
 
