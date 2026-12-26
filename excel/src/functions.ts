@@ -956,8 +956,7 @@ export function exp_derivation(d: number[][]): number[][] {
   return call(() => column(engine().f64.expDerivation(d.flat())));
 }
 
-
-/** Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell. */
+// Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell.
 function largeGammas(sig: Range, parts: number): number[] {
   const cells: unknown[] = sig.flat();
   const text = cells[0];
@@ -990,13 +989,7 @@ function largeGammas(sig: Range, parts: number): number[] {
  */
 export function large_mul(sig: Range, a: Range, b: Range): number[][] {
   return call(() =>
-    column(
-      engine().large.mulLarge(
-        largeGammas(sig, a.flat().length),
-        a.flat(),
-        b.flat(),
-      ),
-    ),
+    column(engine().large.mulLarge(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
   );
 }
 /** Compute the product of two elements with 2 to 4096 parts, always by the fast method.
@@ -1008,13 +1001,7 @@ export function large_mul(sig: Range, a: Range, b: Range): number[][] {
  */
 export function large_mul_fast(sig: Range, a: Range, b: Range): number[][] {
   return call(() =>
-    column(
-      engine().large.mulLargeFast(
-        largeGammas(sig, a.flat().length),
-        a.flat(),
-        b.flat(),
-      ),
-    ),
+    column(engine().large.mulLargeFast(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
   );
 }
 /** Compute the product of two elements with 2 to 4096 parts by the direct sum.
@@ -1026,13 +1013,7 @@ export function large_mul_fast(sig: Range, a: Range, b: Range): number[][] {
  */
 export function large_mul_direct(sig: Range, a: Range, b: Range): number[][] {
   return call(() =>
-    column(
-      engine().large.mulLargeDirect(
-        largeGammas(sig, a.flat().length),
-        a.flat(),
-        b.flat(),
-      ),
-    ),
+    column(engine().large.mulLargeDirect(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
   );
 }
 /** Conjugate an element with 2 to 4096 parts.

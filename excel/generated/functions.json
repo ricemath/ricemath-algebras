@@ -2173,7 +2173,7 @@
     {
       "id": "LARGE_MUL",
       "name": "LARGE_MUL",
-      "description": "Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell. */\nfunction largeGammas(sig: Range, parts: number): number[] {\nconst cells: unknown[] = sig.flat();\nconst text = cells[0];\nif (typeof text !== \"string\") return sig.flat();\nif (cells.length !== 1 || text.trim().toLowerCase() !== \"standard\") {\nthrow new AlgebrasError(STATUS.INVALID_INPUT, \"invalid_input\", \"sig\", \"must be standard or a list of -1 and 1\");\n}\nconst levels = Math.log2(parts);\nif (!Number.isInteger(levels) || levels < 1 || levels > 12) {\nthrow new AlgebrasError(STATUS.INVALID_INPUT, \"invalid_input\", \"a\", \"length must be a power of 2 from 2 to 4096\");\n}\nreturn Array.from({ length: levels }, (): number => -1);\n}\n/** Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).",
+      "description": "Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).",
       "parameters": [
         {
           "name": "sig",
