@@ -384,14 +384,15 @@ package body Ricemath_Algebras.Large is
    begin
       Xw := A;
       Yw := B;
-      Xw (W0) := 0.0;
-      Yw (W0) := 0.0;
+      Xw (Xw'First) := 0.0;
+      Yw (Yw'First) := 0.0;
       Rec (C, Gam, False, Xw, Yw, Res, Rest);
       for J in 1 .. L - 1 loop
          declare
-            T  : constant Real := Mul_C (C, Xw (W0 + J), Yw (W0 + J));
-            Py : constant Real := Mul_C (C, P, Yw (W0 + J));
-            Qx : constant Real := Mul_C (C, Q, Xw (W0 + J));
+            T  : constant Real :=
+              Mul_C (C, Xw (Xw'First + J), Yw (Yw'First + J));
+            Py : constant Real := Mul_C (C, P, Yw (Yw'First + J));
+            Qx : constant Real := Mul_C (C, Q, Xw (Xw'First + J));
          begin
             Inner :=
               (if W_Sign (Gam, J) > 0
