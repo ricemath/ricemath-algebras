@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 from pathlib import Path
 
 import pyrmathalgebras as alg
@@ -60,14 +61,20 @@ def test_replay_large_fixture() -> None:
     assert rows == 162
 
 
+def _numpy_or_none() -> object:
+    try:
+        return importlib.import_module("numpy")
+    except ImportError:
+        return None
+
+
 def test_numpy_or_list_output() -> None:
     """Accept NumPy arrays and return NumPy arrays when NumPy is installed, else list."""
     g = [-1, -1, -1]
     a = [1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     b = [1.0, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-    try:
-        import numpy as np  # noqa: PLC0415
-    except ImportError:
+    np = _numpy_or_none()
+    if np is None:
         out = alg.mul_large(g, a, b)
         assert isinstance(out, list)
     else:
