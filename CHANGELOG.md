@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Package: the tests of the crate package run in an empty folder with no python3, node or git (gate and release-ci); tests that read repository files stay in the repository and are not in the package.
 - Rust API change (for release 0.2.0; the package version is not changed): the small exact fraction `Ratio` is now `Fraction`, the shared type of the number crate `ricemath-core` (alias `num_core`, checked copy in `vendor/generated/num-core/`, `[patch.crates-io]` until version 0.1.3 is published). A value of this library goes into the other exact libraries with no conversion. `Ratio` stays as a deprecated type alias. `Fraction::new` gives `Option` (use `exact::fraction` for the `Error` of this crate), `numerator()` and `denominator()` are `numer()` and `denom()`, and `inverse()` is `recip()` (or `exact::fraction_inverse`). `BigRatio` and `Surd` stay; every result and every error of the library, and of the C, wasm and Python packages, is unchanged.
 - New tool `tools/check_core_snapshot.py`: checks the copy of the number crate against its `SNAPSHOT` list; the gate runs it.
 - Ada: the gate now builds and runs the AUnit tests (53 pass) and fails, not skips, when `gprbuild` or AUnit is missing; no Ada library result changed.
