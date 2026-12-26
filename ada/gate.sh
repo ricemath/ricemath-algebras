@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 # Sourced by tools/gate.sh from the repository root with errexit enabled.
+# The AUnit project file is in /usr/share/gpr, which gprls does not search by default.
+for gpr_dir in /usr/share/gpr /usr/local/share/gpr "${HOME:-/nonexistent}/.local/share/gpr"; do
+  case ":${GPR_PROJECT_PATH:-}:" in
+    *":$gpr_dir:"*) ;;
+    *) GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}$gpr_dir" ;;
+  esac
+done
+export GPR_PROJECT_PATH
 ADA_BUILD="$PWD/target/ada"
 ADA_X="-XRICEMATH_ADA_BUILD=$ADA_BUILD"
 step "Ada: build with warnings as errors (ada/)"
@@ -27,10 +35,33 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests (Float and Long_Float)"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X" >/dev/null 2>&1; then
-  gprbuild -j2 -p -q -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X"
-  "$ADA_BUILD/tests/run_tests"
-else
-  echo "SKIPPED: aunit"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "gate: ERROR: gprbuild is missing; the AUnit tests need it" >&2
+  false
 fi
-
+# Probe the AUnit project itself: the test project fails in gprls when its build folders do not exist yet.
+if ! gprls -P aunit >/dev/null 2>&1; then
+  echo "gate: ERROR: AUnit (aunit.gpr) is missing; the AUnit tests need it" >&2
+  false
+fi
+# -f builds again even when only a switch changed; run from the repository root, where the fixtures are.
+gprbuild -f -j2 -p -q -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X"
+ada_log="$ADA_BUILD/tests/run_tests.log"
+set +e
+"$ADA_BUILD/tests/run_tests" > "$ada_log" 2>&1
+ada_status=$?
+while IFS= read -r ada_line || [ -n "$ada_line" ]; do printf '%s\n' "$ada_line"; done < "$ada_log"
+set -e
+if [ "$ada_status" -ne 0 ]; then
+  echo "gate: ERROR: the Ada tests failed (exit $ada_status)" >&2
+  false
+fi
+ada_count=""
+while IFS= read -r ada_line || [ -n "$ada_line" ]; do
+  if [[ "$ada_line" =~ Total\ Tests\ Run:\ *([0-9]+) ]]; then ada_count="${BASH_REMATCH[1]}"; fi
+done < "$ada_log"
+if [ -z "$ada_count" ] || [ "$ada_count" -eq 0 ]; then
+  echo "gate: ERROR: the Ada test output has no count of tests that ran" >&2
+  false
+fi
+echo "Ada tests run: $ada_count"
