@@ -264,6 +264,10 @@ For an exact complex inverse, construct h = NewRatio(1, 2), then call InverseExa
 
 `QuaternionMul`, `OctonionMul` and `SplitOctonionMul` port Rust `quaternion_mul`, `octonion_mul` and `split_octonion_mul`. Inputs are two dimensionless coefficient slices of 4 or 8 entries and a caller output slice; the result is the product, in the unit of the product of the input units. They return `ErrInvalidInput` for a wrong length or nonfinite value and `ErrNoValue` on overflow of a partial sum. TestFastProductsEqualMul checks them against `Mul`.
 
+## Large-dimension products
+
+`MulLarge`, `MulLargeFast`, `MulLargeDirect`, `ConjLarge`, `NormLarge`, `LargeWorkLen`, `LargeFastMultiplicationCount` and `LargeMultiplicationCount` port the Rust module `large`. They work on elements of N = 2^k coefficients, N from 2 to 4096, with `k` signs of -1 or +1 (`gammas`). Inputs are dimensionless slices; a result is written into a caller slice. They return `ErrInvalidInput` for bad `gammas`, a wrong length or a nonfinite value and `ErrNoValue` for an overflow. TestLargeReplaysTheReferenceFile reads `tests/fixtures/large.tsv` in place.
+
 ## Deferred whole modules
 
 The packet permits stopping at a whole-module boundary within its 3000-line and 50-new-public-function limits. Expressions, general interval bounds, uncertainty propagation, rotations and table conventions need a continuation. A bound over all bracketings and a rotation with uncertainty therefore have no Go example yet. The coverage test scans these modules and requires every missing name below to retain its documented reason.

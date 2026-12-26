@@ -203,6 +203,25 @@ export interface OctonionCalls extends OctonionFunctions {
   call(name: string, args: Numbers): number[];
 }
 
+/**
+ * Products of elements with N = 2^k parts, k from 1 to 12 (`gammas` has k values, each -1 or +1,
+ * level 1 first). All numbers are f64. Counts are exact up to 2^53.
+ */
+export interface LargeFunctions {
+  largeWorkLen(n: number): number;
+  mulLarge(gammas: Numbers, a: Numbers, b: Numbers): Element;
+  mulLargeFast(gammas: Numbers, a: Numbers, b: Numbers): Element;
+  mulLargeDirect(gammas: Numbers, a: Numbers, b: Numbers): Element;
+  conjLarge(gammas: Numbers, a: Numbers): Element;
+  normLarge(gammas: Numbers, a: Numbers): number;
+  largeFastMultiplicationCount(gammas: Numbers): number;
+  largeMultiplicationCount(gammas: Numbers): number;
+}
+
+export interface LargeCalls extends LargeFunctions {
+  call(name: string, args: Numbers): number[];
+}
+
 export interface Algebras {
   readonly version: string;
   readonly exports: WebAssembly.Exports;
@@ -210,6 +229,8 @@ export interface Algebras {
   readonly f64: Precision;
   readonly octonion: OctonionCalls;
   readonly octonionNames: string[];
+  readonly large: LargeCalls;
+  readonly largeNames: string[];
 }
 
 /** With no argument, loads algebras.wasm packaged next to algebras.js. */
