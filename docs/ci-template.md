@@ -32,6 +32,7 @@ Change its package name and URL by hand.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
+- `release-ci.yml` tests the crate package as a user gets it: the jobs native, Alpine and emulated pack the crate with `cargo package`, unpack it and run the tests there. `.github/cross.toml` holds the `cross` settings. The core crate is patched by `LIB_CORE_PATCH` until version 0.1.3 is published.
 
 ## crates.io
 
