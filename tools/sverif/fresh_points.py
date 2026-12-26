@@ -555,7 +555,25 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     parser.add_argument("--upstream-src", type=pathlib.Path)
+    parser.add_argument(
+        "--added-only",
+        action="store_true",
+        help="keep the rows of the earlier check and replace only the rows of type added",
+    )
     args = parser.parse_args()
+    if args.added_only:
+        import mpmath
+
+        destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        old = destination.read_text().splitlines()
+        kept = [line for line in old[1:] if not line.startswith("added\t")]
+        head = (
+            f"# generator: tools/sverif/fresh_points.py 3.0 {args.date} "
+            f"Python {platform.python_version()} mpmath {mpmath.__version__} "
+            "(rows of type added: mpmath 50 digits; other rows: generator 2.0 of 2026-12-06)"
+        )
+        destination.write_text("\n".join([head, *kept, *added_points()]) + "\n")
+        return
     if args.upstream_src is not None:
         parser.error("PROVENANCE.md permits upstream documentation and values, not source code")
     gf = load("gen_fixtures")
@@ -630,7 +648,6 @@ def main() -> None:
             if identity not in existing:
                 existing.add(identity)
                 lines.append(separate("\t".join([dtype, *row])))
-    lines.extend(added_points())
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     destination.write_text("\n".join(lines) + "\n")
 
