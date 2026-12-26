@@ -8,3 +8,4 @@ edited Cargo.toml include + gate step; running step
 - 2026-12-26T15:56:45Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d9cba63dad864555b60ecde6dcc24d0a.md, tests/doc_examples.rs, tests/repository_links.rs, tools/gate.sh.
 - 2026-12-26T15:57:45Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d9cba63dad864555b60ecde6dcc24d0a.md, tests/doc_examples.rs, tests/repository_links.rs, tools/gate.sh.
 - 2026-12-26T15:58:46Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d9cba63dad864555b60ecde6dcc24d0a.md, tests/doc_examples.rs, tests/repository_links.rs, tools/gate.sh.
+package tests pass (46 result lines); fixed sum; next CI, cross.toml, gate-prereq test, c char, docs, changelog
