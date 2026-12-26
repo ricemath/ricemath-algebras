@@ -1119,6 +1119,7 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
 
+**Sources:** not yet listed.
 
 ## Number fields (feature `exact`)
 
@@ -1145,6 +1146,8 @@ let f = NumberField::new(&[r(-2), r(0), r(0), r(1)], r(1), r(2)).unwrap(); // cu
 assert_eq!(f.degree(), 3);
 ```
 
+**Sources:** not yet listed.
+
 ### NumberField::degree
 
 **In plain words:** Gives the degree of the polynomial of the field.
@@ -1165,6 +1168,8 @@ let r = BigRatio::from_i64;
 let f = NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap();
 assert_eq!(f.degree(), 2);
 ```
+
+**Sources:** not yet listed.
 
 ### NumberField::polynomial
 
@@ -1187,6 +1192,8 @@ let f = NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap();
 assert_eq!(f.polynomial().len(), 3);
 ```
 
+**Sources:** not yet listed.
+
 ### NumberField::interval
 
 **In plain words:** Gives the interval that picks the root `t`.
@@ -1207,6 +1214,8 @@ let r = BigRatio::from_i64;
 let f = NumberField::new(&[r(-2), r(0), r(1)], r(1), r(2)).unwrap();
 assert_eq!(f.interval().1.to_string(), "2");
 ```
+
+**Sources:** not yet listed.
 
 ### NumberField::generator
 
@@ -1230,6 +1239,8 @@ let t = NumberField::generator(&f).unwrap();
 assert!((t.to_f64() - 2f64.sqrt()).abs() < 1e-15);
 ```
 
+**Sources:** not yet listed.
+
 ### NumberField::square_roots
 
 **In plain words:** Builds the field of `sqrt(a) + sqrt(b)` and gives `sqrt(a)` and `sqrt(b)` as exact values of it.
@@ -1250,6 +1261,8 @@ let (_, sa, sb) = NumberField::square_roots(2, 3).unwrap();
 assert!((sa.to_f64() - 2f64.sqrt()).abs() < 1e-15);
 assert!((sb.to_f64() - 3f64.sqrt()).abs() < 1e-15);
 ```
+
+**Sources:** not yet listed.
 
 ### Algebraic::new
 
@@ -1273,6 +1286,8 @@ let v = Algebraic::new(&f, &[r(1), r(1)]).unwrap(); // 1 + t
 assert!((v.to_f64() - 2.414213562373095).abs() < 1e-15);
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::from_ratio
 
 **In plain words:** Makes a plain fraction that belongs to no field yet.
@@ -1291,6 +1306,8 @@ use std::sync::Arc;
 use ricemath_algebras::{Algebraic, BigRatio, NumberField};
 assert_eq!(Algebraic::from_ratio(&BigRatio::from_i64(3)).sign(), 1);
 ```
+
+**Sources:** not yet listed.
 
 ### Algebraic::from_i64
 
@@ -1311,6 +1328,8 @@ use ricemath_algebras::{Algebraic, BigRatio, NumberField};
 assert_eq!(Algebraic::from_i64(-3).sign(), -1);
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::field
 
 **In plain words:** Gives the field of a value, or nothing for a plain fraction.
@@ -1330,6 +1349,8 @@ use ricemath_algebras::{Algebraic, BigRatio, NumberField};
 assert!(Algebraic::from_i64(1).field().is_none());
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::coefficients
 
 **In plain words:** Gives the list `c0, c1, ...` of a value.
@@ -1348,6 +1369,8 @@ use std::sync::Arc;
 use ricemath_algebras::{Algebraic, BigRatio, NumberField};
 assert_eq!(Algebraic::from_i64(5).coefficients().len(), 1);
 ```
+
+**Sources:** not yet listed.
 
 ### Algebraic::try_add
 
@@ -1369,6 +1392,8 @@ let s = Algebraic::from_i64(1).try_add(&Algebraic::from_i64(2)).unwrap();
 assert_eq!(s, Algebraic::from_i64(3));
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::try_sub
 
 **In plain words:** Subtracts two values.
@@ -1389,6 +1414,8 @@ let s = Algebraic::from_i64(1).try_sub(&Algebraic::from_i64(2)).unwrap();
 assert_eq!(s, Algebraic::from_i64(-1));
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::negated
 
 **In plain words:** Gives the negative of a value.
@@ -1407,6 +1434,8 @@ use std::sync::Arc;
 use ricemath_algebras::{Algebraic, BigRatio, NumberField};
 assert_eq!(Algebraic::from_i64(1).negated(), Algebraic::from_i64(-1));
 ```
+
+**Sources:** not yet listed.
 
 ### Algebraic::try_mul
 
@@ -1430,6 +1459,8 @@ let t = NumberField::generator(&f).unwrap();
 assert_eq!(t.try_mul(&t).unwrap(), Algebraic::from_i64(2));
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::inverse
 
 **In plain words:** Gives `1 / x` exactly.
@@ -1451,6 +1482,8 @@ assert_eq!(h.coefficients()[0].to_string(), "1/2");
 assert!(Algebraic::from_i64(0).inverse().is_err());
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::try_div
 
 **In plain words:** Divides one value by another.
@@ -1470,6 +1503,8 @@ use ricemath_algebras::{Algebraic, BigRatio, NumberField};
 let q = Algebraic::from_i64(1).try_div(&Algebraic::from_i64(4)).unwrap();
 assert_eq!(q.coefficients()[0].to_string(), "1/4");
 ```
+
+**Sources:** not yet listed.
 
 ### Algebraic::sign
 
@@ -1493,6 +1528,8 @@ let t = NumberField::generator(&f).unwrap();
 assert_eq!(t.try_sub(&Algebraic::from_i64(1)).unwrap().sign(), 1);
 ```
 
+**Sources:** not yet listed.
+
 ### Algebraic::compare
 
 **In plain words:** Compares two values exactly.
@@ -1513,6 +1550,8 @@ use core::cmp::Ordering;
 let c = Algebraic::from_i64(1).compare(&Algebraic::from_i64(2)).unwrap();
 assert_eq!(c, Ordering::Less);
 ```
+
+**Sources:** not yet listed.
 
 ### Algebraic::to_f64
 

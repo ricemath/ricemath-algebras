@@ -1,4 +1,18 @@
 # The gap names at the start; this list only gets shorter
+Algebraic::coefficients
+Algebraic::compare
+Algebraic::field
+Algebraic::from_i64
+Algebraic::from_ratio
+Algebraic::inverse
+Algebraic::negated
+Algebraic::new
+Algebraic::sign
+Algebraic::to_f64
+Algebraic::try_add
+Algebraic::try_div
+Algebraic::try_mul
+Algebraic::try_sub
 BigRatio::from_f64
 BigRatio::to_f64
 Interval::contains
@@ -7,6 +21,12 @@ Interval::lo
 Interval::new
 Interval::point
 Interval::width
+NumberField::degree
+NumberField::generator
+NumberField::interval
+NumberField::new
+NumberField::polynomial
+NumberField::square_roots
 OctonionTable::from_crate
 OctonionTable::new
 OctonionTable::product

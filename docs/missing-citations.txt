@@ -1,4 +1,18 @@
 # name<TAB>reason; one line for each public function that is not complete
+Algebraic::coefficients	derived from the task text; no source read
+Algebraic::compare	derived from the task text; no source read
+Algebraic::field	derived from the task text; no source read
+Algebraic::from_i64	derived from the task text; no source read
+Algebraic::from_ratio	derived from the task text; no source read
+Algebraic::inverse	derived from the task text; no source read
+Algebraic::negated	derived from the task text; no source read
+Algebraic::new	derived from the task text; no source read
+Algebraic::sign	derived from the task text; no source read
+Algebraic::to_f64	derived from the task text; no source read
+Algebraic::try_add	derived from the task text; no source read
+Algebraic::try_div	derived from the task text; no source read
+Algebraic::try_mul	derived from the task text; no source read
+Algebraic::try_sub	derived from the task text; no source read
 BigRatio::from_f64	no source was read; no full derivation yet
 BigRatio::to_f64	no source was read; no full derivation yet
 Interval::contains	next part
@@ -7,6 +21,12 @@ Interval::lo	next part
 Interval::new	next part
 Interval::point	next part
 Interval::width	next part
+NumberField::degree	derived from the task text; no source read
+NumberField::generator	derived from the task text; no source read
+NumberField::interval	derived from the task text; no source read
+NumberField::new	derived from the task text; no source read
+NumberField::polynomial	derived from the task text; no source read
+NumberField::square_roots	derived from the task text; no source read
 OctonionTable::from_crate	next part
 OctonionTable::new	next part
 OctonionTable::product	next part
