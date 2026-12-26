@@ -9,6 +9,12 @@ const required =
   "inverse div_right div_left commutator associator moufang_left moufang_right moufang_middle dual_sin dual_cos dual_tan dual_sinh dual_cosh dual_tanh dual_atan dual_sqrt dual_powf dual_asin dual_acos dual_asinh dual_acosh dual_atanh dual_exp_m1 dual_ln_1p exp ln".split(
     " ",
   );
+// Bracket and interval functions have no native fixture rows; excel/tests/bracket.test.ts replays them.
+const bracketed = new Set(
+  "check_expression left_bracketing right_bracketing balanced_bracketing bracketing_count next_bracketing conj_interval associator_interval evaluate_interval product_all_orders_interval".split(
+    " ",
+  ),
+);
 const rotationNames = new Set([
   "rotation_from_matrix",
   "to_axis_angle",
@@ -170,10 +176,11 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
     seen.add(name);
   }
   for (const rows of sources.values()) assert.equal(rows.length, 0);
+  const skipped = new Set([...bracketed, ...rotationNames]);
   // The rotation conversions have no native result rows; excel/tests/rotation.test.ts replays them.
   // The large_* functions are replayed from tests/fixtures/large.tsv by large.test.ts.
   for (const name of Object.keys(functions).filter(
-    (n): boolean => !rotationNames.has(n) && !n.startsWith("large_"),
+    (n): boolean => !skipped.has(n) && !n.startsWith("large_"),
   )) {
     assert.ok(seen.has(name), `${name}: no replay rows`);
   }
