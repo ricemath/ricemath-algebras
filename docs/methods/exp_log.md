@@ -14,7 +14,15 @@ exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair wh
 
 **Range and errors:** overflow is NoValue.
 
-**Source:** Schafer and Baez are named by the spec; neither was read. The formula is not derived here.
+**Derivation:** From (r+v)(r-v)=r^2+N(v) obtain v^2=-q with q=N(v). Products in
+span(1,v) are products of polynomials modulo t^2+q, so associativity needed for
+power series holds there for every signature. The even powers are (-q)^k and
+the odd powers are (-q)^k v. Splitting sum v^n/n! yields cos(t)+sin(t)v/t
+when q>0, t=sqrt(q), and cosh(t)+sinh(t)v/t when q<0, t=sqrt(-q).
+When q=0 all terms from v^2 on vanish and the result is 1+v, including nonzero
+null v. Since r commutes with v, the binomial expansion gives exp(r+v)=exp(r)exp(v).
+The norm helper computes q on a power-of-two scaled vector and rescales t,
+which preserves the formula. Nonfinite intermediate factors return NoValue.
 
 ## ln
 
@@ -26,7 +34,17 @@ exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair wh
 
 **Range and errors:** zero, an element outside the cone and a null vector with `r <= 0` give NoValue.
 
-**Source:** as for exp; not derived here.
+**Derivation:** Use v^2=-q and the exponential derived in [exp](#exp). If q>0, set
+u=v/sqrt(q), so u^2=-1. Writing r+v=rho(cos(theta)+u sin(theta)) gives
+rho=sqrt(r^2+q), theta=atan2(sqrt(q),r), hence log(rho)+theta v/sqrt(q).
+If q<0, u=v/sqrt(-q) has u^2=1. On r>sqrt(-q), the idempotent coordinates
+r+sqrt(-q) and r-sqrt(-q) are positive. Their logarithms have half-sum
+log(rho) and half-difference atanh(sqrt(-q)/r), giving the hyperbolic factor.
+If q=0 and r>0, exp(v/r)=1+v/r, giving log(r)+v/r. The code excludes zero,
+negative real inputs without a chosen imaginary direction, and other cones.
+For a=2^e a_scaled, add e log(2) to the real part and multiply the scaled vector
+by its factor. This proves the scaling and all three branches; the hyperbolic
+positive-norm check guards the computed cone near cancellation.
 
 ## powf
 
@@ -38,7 +56,12 @@ exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair wh
 
 **Range and errors:** `p` must be finite; the errors of ln and exp.
 
-**Source:** as for exp; not derived here.
+**Derivation:** Define the real power on the domain of the chosen logarithm by
+exp(p log(a)). The `ln` derivation specifies that branch; scalar multiplication
+by finite p remains in span(1,v), and `exp` evaluates the resulting exponential.
+Thus the two calls and coefficientwise checked multiplication implement the
+chosen power. There is no claim of a logarithm outside that domain, even for
+p=0, because the code evaluates the logarithm first.
 
 ## sin
 
@@ -50,7 +73,11 @@ exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair wh
 
 **Range and errors:** overflow is NoValue.
 
-**Source:** as for exp; not derived here.
+**Derivation:** In span(1,v), v^2=-q as proved in [exp](#exp). Splitting the sine
+series gives sin(v)=S v with S=sinh(t)/t for q>0 and sin(t)/t for q<0;
+splitting cosine gives C=cosh(t) and cos(t), respectively. The binomial expansion
+of sin(r+v) then gives sin(r)C+cos(r)S v. For q=0, C=S=1 because v^2=0.
+This proves the reversed circular/hyperbolic choice in `vector_factors`.
 
 ## cos
 
@@ -62,7 +89,10 @@ exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair wh
 
 **Range and errors:** overflow is NoValue.
 
-**Source:** as for exp; not derived here.
+**Derivation:** The even cosine series and odd sine series in [sin](#sin) give
+cos(v)=C and sin(v)=S v. Expanding the addition formula in the same commutative
+plane gives cos(r+v)=cos(r)C-sin(r)S v. Thus the imaginary coefficients have the
+negative sign used by the code. At q=0 the formula is cos(r)-sin(r)v.
 
 ## sinh
 
@@ -74,7 +104,10 @@ exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair wh
 
 **Range and errors:** overflow is NoValue.
 
-**Source:** as for exp; not derived here.
+**Derivation:** The even series for cosh(v) is sum (-q)^k/(2k)!, and the odd
+series for sinh(v) is v sum (-q)^k/(2k+1)!. These are the C,S factors of
+[exp](#exp). Addition in span(1,v) gives sinh(r+v)=sinh(r)C+cosh(r)S v.
+At q=0 the factors are one. This proves both sign branches and the null case.
 
 ## cosh
 
@@ -86,4 +119,6 @@ exp, sinh and cosh use the circular pair when `q > 0` and the hyperbolic pair wh
 
 **Range and errors:** overflow is NoValue.
 
-**Source:** as for exp; not derived here.
+**Derivation:** With cosh(v)=C and sinh(v)=S v from [sinh](#sinh), the addition
+series gives cosh(r+v)=cosh(r)C+sinh(r)S v. In particular the imaginary sign is
+positive. The q=0 limit is cosh(r)+sinh(r)v, matching the shared helper.

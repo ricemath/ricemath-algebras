@@ -49,7 +49,15 @@
 
 **Range and errors:** zero is NoValue; the result must fit.
 
-**Source:** none. The conjugate form `(a - b sqrt(D)) / (a^2 - D b^2)` is not the code path here and the division code was not derived in this part.
+**Derivation:** For x=a+b sqrt(D), multiplication by its conjugate gives
+(a+b sqrt(D))(a-b sqrt(D))=a^2-D b^2: the two cross terms cancel.
+For nonzero x and valid nonsquare D this denominator cannot vanish. If b=0,
+vanishing forces a=0; otherwise it would imply (a/b)^2=D, impossible for a
+nonsquare rational integer (and impossible over real rationals for negative D).
+Dividing the conjugate by this denominator therefore proves the reciprocal.
+In `Exact::checked_div(ONE,x)`, the numerator formulas reduce to a and -b
+and the denominator to that norm. Zero x or bounded rational overflow returns
+NoValue; invalid radicands do not define the supported quadratic field.
 
 ## Surd::sign
 

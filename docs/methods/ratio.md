@@ -30,7 +30,16 @@
 
 **Range and errors:** finite input only.
 
-**Source:** none read. The code uses the binary64 bit layout; no source for it was read in this part.
+**Derivation:** State the binary representation used by this code explicitly: sign s,
+11-bit exponent field F and 52-bit fraction f encode (-1)^s (2^52+f)2^(F-1075)
+for 1<=F<=2046, and (-1)^s f 2^-1074 for F=0. The field F=2047 denotes
+nonfinite values and is rejected. Thus the decoded finite value is an integer
+mantissa m times 2^e. Removing t trailing zero bits replaces (m,e) by
+(m/2^t,e+t) without changing the value. If e>=0 place the shift in the numerator
+and use denominator one; otherwise use denominator 2^-e. The remaining odd
+mantissa makes this fraction reduced. A zero mantissa maps either signed zero
+to the single rational zero. The layout is stated as the representation premise
+of this derivation, not attributed to an unread standard.
 
 ## BigRatio::to_f64
 
@@ -40,7 +49,24 @@
 
 **Range and errors:** no error; a huge value gives infinity through `ldexp`, a tiny one gives 0.
 
-**Source:** none read; the rounding rule is not cited.
+**Derivation:** For positive magnitude n/d, choose k=55-(bit_len(n)-bit_len(d)).
+The scaled quotient n 2^k/d has 55 or 56 integer bits; for negative k scale the
+denominator instead. Euclidean division yields q+r/d2 with 0<=r<d2. If b is
+the bit length of q, the leading exponent is top=b-1-k. Normal values keep
+53 bits. Subnormal spacing is 2^-1074, so keep=top+1075 bits instead when
+top<-1022; dropping b-keep bits then leaves precisely that spacing.
+Writing q=kept 2^drop+discard, compare discard+r/d2 with 2^(drop-1).
+The highest discarded bit is the half bit; any lower bit or nonzero r is the
+sticky bit. Round up iff half is set and either sticky is set or kept is odd.
+This proves nearest rounding with even ties, including carry into the next exponent.
+If keep=0 the same rule rounds to zero or the least subnormal; if keep<0 the
+magnitude is strictly below half the least subnormal and rounds to zero.
+The exact reconstruction kept times 2^(drop-k), via `ldexp`, covers subnormals
+and normals. The greatest finite value is (2^53-1)2^971; its half-ulp overflow
+threshold is (2^54-1)2^970, which rounds to infinity. A negative input applies
+its sign after rounding, retaining negative zero on underflow. Rational zero
+returns positive zero. These bounds follow from the representation premise of
+[from_f64](#bigratiofrom_f64), with no claim of reading a binary-format standard.
 
 ## BigRatio::from_decimal
 

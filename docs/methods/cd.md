@@ -16,7 +16,24 @@ is not 0; (high, high) multiplies by `g_k`, flips the sign when the lower part o
 
 **Range and errors:** i, j below the dimension; no overflow is possible.
 
-**Source:** Schafer and Baez are named by the spec; neither was read. The sign rule is not derived here.
+**Derivation:** Start with the defining product P_g((a,b),(c,d)) = (ac + g d* b, da + bc*)
+and involution (a,b)* = (a*,-b), over real scalars. Substitution of the four possible
+half-basis pairs gives (e_i e_j,0), (0,e_j e_i), (0,e_i e_j*), and
+(g e_j* e_i,0), respectively. A lower basis element conjugates to itself for
+index zero and to its negative otherwise. These four substitutions therefore give
+exactly the sign flips, gamma factor and swaps in `sign`. Induction from e_0 e_0 = 1
+proves the recursion; the high output bit is the xor of the input high bits, so
+induction also proves the index i xor j. A zero gamma annihilates the last case.
+
+The alternative product B((a,b),(c,d)) = (ac-db*,a*d+cb) supplied in the packet
+is related at a division doubling by T(a,b)=(a,b*). Indeed
+T(B(x,y))=(ac-db*,d*a+b*c*)=P_-1(T(x),T(y)), since (xy)*=y*x*.
+Also T(T(x))=x and T commutes with the involutions. On basis units T fixes
+(e_i,0) and (0,1), and negates (0,e_i) for i>0. Substitution into the four
+half-basis cases above checks the map on every pair; bilinearity extends it to
+elements. The split extension changes the minus sign to gamma +1; it is the
+specified algebra definition, not a claim that the quoted division formula has
+gamma +1. No source text or locator is claimed as read here.
 
 ## basis_sign
 
@@ -28,7 +45,14 @@ is not 0; (high, high) multiplies by `g_k`, flips the sign when the lower part o
 
 **Range and errors:** more than 6 doublings give 0. No error type.
 
-**Source:** none read; see basis_product.
+**Derivation:** Apply the four substitutions proved in [basis_product](#basis_product).
+The sign is represented as (-1)^neg. The high bit of i and a nonzero low j
+contribute the conjugation parity; two high bits contribute gamma, represented by
+a parity flip for -1 and immediate zero for 0. A high bit of j reverses the two
+low operands in both cases that require a swap. Clearing each high bit and
+repeating therefore preserves the sign invariant until dimension one. More than
+six gammas returns zero; indices and gammas outside the documented preconditions
+have no algebraic interpretation.
 
 ## mul
 
@@ -40,7 +64,12 @@ is not 0; (high, high) multiplies by `g_k`, flips the sign when the lower part o
 
 **Range and errors:** every overflow of an `i64` or a non-finite float is NoValue; a wrong length is Invalid.
 
-**Source:** Schafer and Baez are named by the spec; neither was read.
+**Derivation:** Expand a=sum_i a_i e_i and b=sum_j b_j e_j using bilinearity over the
+real scalar coefficients. Substituting e_i e_j=s(i,j)e_(i xor j), proved in
+[basis_product](#basis_product), and collecting each output index k gives
+(ab)_k=sum_(i xor j=k) s(i,j)a_i b_j. This is precisely the nested loop, including
+skipping s=0. Checked operations retain this algebraic expression when they
+succeed; intermediate overflow is an error, not a change to the expression.
 
 ## conj
 

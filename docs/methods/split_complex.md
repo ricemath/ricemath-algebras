@@ -12,7 +12,12 @@ The algebra is `Signature::SPLIT_COMPLEX`: `z = z_0 + z_1 j`, `j^2 = 1`, norm `N
 
 **Range and errors:** right sector `z_0 > |z_1|` only. Overflow is NoValue.
 
-**Source:** no source was read. The identity `1 + 2 z_1/d = s/d` that makes `phi = 0.5 ln(s/d)` is not derived here.
+**Derivation:** Let p=z_0+z_1 and m=z_0-z_1. In the right sector both are positive.
+The equations z_0=rho cosh(phi), z_1=rho sinh(phi) imply p=rho exp(phi)
+and m=rho exp(-phi). Multiplying yields rho=sqrt(p)sqrt(m); dividing and taking
+logs yields phi=log(p/m)/2=atanh(z_1/z_0). Since p=m+2z_1, this is
+log1p(2z_1/m)/2, the implemented expression. The strict sector check ensures
+positive square roots and logarithm arguments; intermediate overflow is NoValue.
 
 ## split_from_polar
 
@@ -54,7 +59,14 @@ The algebra is `Signature::SPLIT_COMPLEX`: `z = z_0 + z_1 j`, `j^2 = 1`, norm `N
 
 **Range and errors:** `z_0 >= |z_1|`.
 
-**Source:** no source was read. The check that the result squares to `z` is not derived here.
+**Derivation:** The idempotents E+=(1+j)/2 and E-=(1-j)/2 satisfy E+E-=0,
+E+^2=E+, E-^2=E-. Thus z=p E+ + m E- and a principal real root exists for
+p,m>=0. Squaring sqrt(p)E+ + sqrt(m)E- gives z. Converting back gives real
+part r/2 and vector part (sqrt(p)-sqrt(m))/2, where r=sqrt(p)+sqrt(m).
+For r>0 rationalizing gives (p-m)/(2r)=z_1/r, the code's stable vector part.
+On either null boundary one root vanishes and this identity still holds; at the
+origin r=0 the code returns zero instead of dividing. Outside the closed right
+sector at least one real idempotent root is unavailable and NoValue is returned.
 
 ## split_sin
 
@@ -66,7 +78,12 @@ The algebra is `Signature::SPLIT_COMPLEX`: `z = z_0 + z_1 j`, `j^2 = 1`, norm `N
 
 **Range and errors:** all finite `z`; a non-finite result is NoValue.
 
-**Source:** no source was read. The formula is the one of the code; it is not derived here and was not compared with the power series.
+**Derivation:** Using the orthogonal idempotents derived in [split_sqrt](#split_sqrt),
+each power satisfies z^n=p^n E+ + m^n E-. Hence the sine series gives
+sin(z)=sin(p)E+ + sin(m)E-. Its two coefficients are the half-sum and
+half-difference of sin(z_0+z_1), sin(z_0-z_1). The real addition formulas reduce
+these to sin(z_0)cos(z_1) and cos(z_0)sin(z_1). These are circular, not
+hyperbolic, scalar factors because j^2=+1. Every finite input is in the domain.
 
 ## split_cos
 
@@ -78,4 +95,7 @@ The algebra is `Signature::SPLIT_COMPLEX`: `z = z_0 + z_1 j`, `j^2 = 1`, norm `N
 
 **Range and errors:** all finite `z`; a non-finite result is NoValue.
 
-**Source:** no source was read; not derived here.
+**Derivation:** By the idempotent power rule in [split_sin](#split_sin), cosine has
+coefficients (cos(p)+cos(m))/2 and (cos(p)-cos(m))/2. Expanding the two scalar
+cosine addition formulas gives cos(z_0)cos(z_1) and -sin(z_0)sin(z_1).
+This proves the negative vector sign and the all-finite-input domain.
