@@ -48,3 +48,10 @@ Publication data checked: no.
 - `mul_large`: not read by us; locator missing
 - `mul_large_fast`: not read by us; locator missing
 - `large_fast_multiplication_count`: not read by us; locator missing
+
+## Cariow 2015
+
+Cariow, A., Cariowa, G., Kubsik, B.. An algorithm for multiplication of split-octonions (2015).
+Publication data checked: no.
+
+- `split_octonion_mul_28`: read directly; locator section 3, equations (3) to (7)

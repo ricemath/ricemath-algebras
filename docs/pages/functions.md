@@ -235,6 +235,65 @@ These functions multiply elements, flip them and measure their size.
 
 **Sources:** method: docs/methods/cd.md#norm.
 
+## Fast split octonion product (28 multiplications)
+
+These functions are in the module `fast`, not at the crate root.
+
+### split_octonion_mul_28
+
+**In plain words:** Multiplies two split octonions with 28 multiplications instead of 48 (the product `fast::split_octonion_mul`) or 64 (the direct product).
+
+**More detail:** The method is from a published paper (see `docs/expansion/published-fast-octonion-products-rs.md`). It is faster than `fast::split_octonion_mul` for `f64` (about 17 to 25 percent in the measurement of the note). For `i64` and `Ratio` it is slower (13 to 40 percent), because one addition costs about as much as one multiplication there; use `fast::split_octonion_mul` for them. In `f32` and `f64` the rounding error is larger than that of `cd::mul` and of `fast::split_octonion_mul`.
+
+**How it fits:** `cd::mul` with `Signature::SPLIT_OCTONION` gives the same result in exact arithmetic.
+
+**Inputs:**
+- `a`, `b`: split octonions of 8 finite numbers (type `i64`, `Ratio`, `f32` or `f64`)
+- `out`: room for 8 numbers
+
+**Result:** The product `a b`, written into `out`.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or an integer partial sum is odd where the method halves it (`NoValue`).
+
+**Method:** Splits the second operand into sums, makes 8 products with those sums, 8 products for the first row corrections and 12 products for a sparse part (paper: A. Cariow, G. Cariowa, B. Kubsik, arXiv:1503.01058).
+
+**Example:**
+```rust
+use ricemath_algebras::fast::split_octonion_mul_28;
+let mut out = [0_i64; 8];
+split_octonion_mul_28(&[0, 1, 0, 0, 0, 0, 0, 0], &[0, 0, 1, 0, 0, 0, 0, 0], &mut out).unwrap();
+assert_eq!(out, [0, 0, 0, 1, 0, 0, 0, 0]);
+```
+
+**Sources:** Cariow 2015, An algorithm for multiplication of split-octonions; locator section 3, equations (3) to (7); read directly; for the algorithm; method: docs/methods/fast.md#split_octonion_mul_28.
+
+### split_octonion_mul_28_counted
+
+**In plain words:** The same product as [split_octonion_mul_28](#split_octonion_mul_28); it also returns how many multiplications it did.
+
+**More detail:** The number is 28 for every input.
+
+**How it fits:** It lets a test check the count of the method.
+
+**Inputs:**
+- `a`, `b`: split octonions of 8 finite numbers
+- `out`: room for 8 numbers
+
+**Result:** The product in `out`; the count of multiplications as the return value.
+
+**It fails when:** as [split_octonion_mul_28](#split_octonion_mul_28).
+
+**Method:** As [split_octonion_mul_28](#split_octonion_mul_28), with a counter.
+
+**Example:**
+```rust
+use ricemath_algebras::fast::split_octonion_mul_28_counted;
+let mut out = [0_i64; 8];
+assert_eq!(split_octonion_mul_28_counted(&[1; 8], &[2; 8], &mut out).unwrap(), 28);
+```
+
+**Sources:** same as `split_octonion_mul_28`; see the sources of that function.
+
 ## Large products
 
 These functions work with elements of 2 to 4096 parts (a power of 2). They live in the module `large`, not at the crate root.
@@ -272,6 +331,8 @@ mul_large(&g, &a, &b, &mut out, &mut work[..large_work_len(8)]).unwrap();
 assert_eq!(out[3], 1);
 ```
 
+**In other languages:** Go has `MulLarge`. Ada has `Ricemath_Algebras.Large.Mul`. JavaScript has `large.mulLarge` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MUL` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large.
 
 ### mul_large_fast
@@ -303,6 +364,8 @@ mul_large_fast(&[-1], &[1, 2], &[3, 4], &mut out, &mut work).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
+**In other languages:** Go has `MulLargeFast`. Ada has `Ricemath_Algebras.Large.Mul_Fast`. JavaScript has `large.mulLargeFast` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MUL_FAST` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large_fast.
 
 ### mul_large_direct
@@ -332,6 +395,8 @@ mul_large_direct(&[-1], &[1, 2], &[3, 4], &mut out).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
+**In other languages:** Go has `MulLargeDirect`. Ada has `Ricemath_Algebras.Large.Mul_Direct`. JavaScript has `large.mulLargeDirect` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MUL_DIRECT` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** method: docs/methods/large.md#mul_large_direct.
 
 ### large_work_len
@@ -357,6 +422,8 @@ use ricemath_algebras::large::large_work_len;
 assert_eq!(large_work_len(2), 4);
 assert_eq!(large_work_len(3), 0);
 ```
+
+**In other languages:** Go has `LargeWorkLen`. Ada has `Ricemath_Algebras.Large.Work_Len`. JavaScript has `large.largeWorkLen` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_WORK_LEN` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
 
 **Sources:** method: docs/methods/large.md#large_work_len.
 
@@ -387,6 +454,8 @@ conj_large(&[-1], &[1, 2], &mut out).unwrap();
 assert_eq!(out, [1, -2]);
 ```
 
+**In other languages:** Go has `ConjLarge`. Ada has `Ricemath_Algebras.Large.Conj`. JavaScript has `large.conjLarge` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_CONJ` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** method: docs/methods/large.md#conj_large.
 
 ### norm_large
@@ -413,6 +482,8 @@ use ricemath_algebras::large::norm_large;
 assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
 ```
 
+**In other languages:** Go has `NormLarge`. Ada has `Ricemath_Algebras.Large.Norm`. JavaScript has `large.normLarge` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_NORM` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** method: docs/methods/large.md#norm_large.
 
 ### large_fast_multiplication_count
@@ -438,6 +509,8 @@ use ricemath_algebras::large::large_fast_multiplication_count;
 assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 ```
 
+**In other languages:** Go has `LargeFastMultiplicationCount`. Ada has `Ricemath_Algebras.Large.Fast_Multiplication_Count`. JavaScript has `large.largeFastMultiplicationCount` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_FAST_MULT_COUNT` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
+
 **Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#large_fast_multiplication_count.
 
 ### large_multiplication_count
@@ -462,6 +535,8 @@ assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 use ricemath_algebras::large::large_multiplication_count;
 assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
 ```
+
+**In other languages:** Go has `LargeMultiplicationCount`. Ada has `Ricemath_Algebras.Large.Multiplication_Count`. JavaScript has `large.largeMultiplicationCount` (f64 only; no `out` or `work` argument). Excel has `ALGEBRAS.LARGE_MULT_COUNT` (gammas as a list of -1 and 1; the functions that take an element also accept the text `standard` for all -1).
 
 **Sources:** method: docs/methods/large.md#large_multiplication_count.
 
@@ -4422,6 +4497,229 @@ table.to_crate(&x, &mut converted).unwrap();
 table.from_crate(&converted, &mut back).unwrap();
 assert_eq!(back, x);
 ```
+
+### large_work_len
+
+**In plain words:** Gives the scratch room that the fast products of large elements need. You need it before you call [mul_large](#mul_large).
+
+**More detail:** It gives 0 when N is not a power of 2 from 2 to 4096. It is 28656 for N = 4096.
+
+**How it fits:** [mul_large](#mul_large) and [mul_large_fast](#mul_large_fast) take a scratch slice of this length.
+
+**Inputs:**
+- `n`: the number of parts of an element
+
+**Result:** The count of numbers, in a `usize`.
+
+**It fails when:** it never fails; an invalid N gives 0.
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::large_work_len;
+assert_eq!(large_work_len(16), 96);
+assert_eq!(large_work_len(3), 0);
+```
+
+**Sources:** method: docs/methods/large.md#large_work_len.
+
+### mul_large
+
+**In plain words:** Multiplies two elements with 2 to 4096 parts in about N log N steps. You need it when the general product is too slow for your dimension.
+
+**More detail:** For N of 4 or less it sums all pairs; above that it uses the fast method. The result equals [mul_large_direct](#mul_large_direct). Integers are exact; floats have a small rounding error.
+
+**How it fits:** [mul_large_fast](#mul_large_fast) always uses the fast method. [mul](#mul) is the general product for up to 64 parts.
+
+**Inputs:**
+- `gammas`: the signs of the levels, -1 or +1, level 1 first; 1 to 12 values (N = 2 to the power of the count, N from 2 to 4096)
+- `a`: an element, N numbers
+- `b`: an element, N numbers
+- `out`: room for N numbers
+- `work`: scratch room of `large_work_len(N)` numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** `gammas` is empty, has more than 12 values or holds a value that is not -1 or +1, or a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`). An odd integer to halve is `NoValue`.
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::{large_work_len, mul_large};
+let g = [-1_i8, -1];
+let (a, b) = ([3_i64, 9, -7, 4], [-8_i64, -7, 2, -2]);
+let (mut out, mut work) = ([0_i64; 4], [0_i64; 8]);
+assert_eq!(work.len(), large_work_len(4));
+mul_large(&g, &a, &b, &mut out, &mut work).unwrap();
+assert_eq!(out, [61, -87, 52, -69]);
+```
+
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large.
+
+### mul_large_fast
+
+**In plain words:** Multiplies like [mul_large](#mul_large), but always with the fast method. You need it to compare the two methods.
+
+**More detail:** It uses fewer multiplications from N = 8.
+
+**How it fits:** [mul_large](#mul_large) picks the method for you.
+
+**Inputs:**
+- `gammas`: the signs of the levels, -1 or +1, level 1 first; 1 to 12 values (N = 2 to the power of the count, N from 2 to 4096)
+- `a`: an element, N numbers
+- `b`: an element, N numbers
+- `out`: room for N numbers
+- `work`: scratch room of `large_work_len(N)` numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** `gammas` is empty, has more than 12 values or holds a value that is not -1 or +1, or a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::{large_work_len, mul_large_fast};
+let g = [-1_i8, -1];
+let (a, b) = ([3_i64, 9, -7, 4], [-8_i64, -7, 2, -2]);
+let (mut out, mut work) = ([0_i64; 4], [0_i64; 8]);
+assert_eq!(work.len(), large_work_len(4));
+mul_large_fast(&g, &a, &b, &mut out, &mut work).unwrap();
+assert_eq!(out, [61, -87, 52, -69]);
+```
+
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large_fast.
+
+### mul_large_direct
+
+**In plain words:** Multiplies two elements with the sum over all pairs of parts. You need it as the plain reference for the fast products.
+
+**More detail:** It does N times N multiplications and needs no scratch room.
+
+**How it fits:** [mul_large](#mul_large) is the fast form.
+
+**Inputs:**
+- `gammas`: the signs of the levels, -1 or +1, level 1 first; 1 to 12 values (N = 2 to the power of the count, N from 2 to 4096)
+- `a`: an element, N numbers
+- `b`: an element, N numbers
+- `out`: room for N numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** `gammas` is empty, has more than 12 values or holds a value that is not -1 or +1, or a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::mul_large_direct;
+let g = [-1_i8, -1];
+let (a, b) = ([3_i64, 9, -7, 4], [-8_i64, -7, 2, -2]);
+let mut out = [0_i64; 4];
+mul_large_direct(&g, &a, &b, &mut out).unwrap();
+assert_eq!(out, [61, -87, 52, -69]);
+```
+
+**Sources:** method: docs/methods/large.md#mul_large_direct.
+
+### conj_large
+
+**In plain words:** Gives the conjugate of an element with 2 to 4096 parts. The first part stays and the others change sign.
+
+**More detail:** It is the form of [conj](#conj) for large elements.
+
+**How it fits:** [norm_large](#norm_large) gives the norm.
+
+**Inputs:**
+- `gammas`: the signs of the levels, -1 or +1, level 1 first; 1 to 12 values (N = 2 to the power of the count, N from 2 to 4096)
+- `a`: an element, N numbers
+- `out`: room for N numbers
+
+**Result:** The conjugate, written into `out`.
+
+**It fails when:** `gammas` is empty, has more than 12 values or holds a value that is not -1 or +1, or a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::conj_large;
+let mut out = [0_i64; 2];
+conj_large(&[-1], &[-2, -8], &mut out).unwrap();
+assert_eq!(out, [-2, 8]);
+```
+
+**Sources:** method: docs/methods/large.md#conj_large.
+
+### norm_large
+
+**In plain words:** Gives the norm of an element with 2 to 4096 parts, one number.
+
+**More detail:** It is the sum of the squares of the parts, each with the sign of its basis element.
+
+**How it fits:** [norm](#norm) is the form for up to 64 parts.
+
+**Inputs:**
+- `gammas`: the signs of the levels, -1 or +1, level 1 first; 1 to 12 values (N = 2 to the power of the count, N from 2 to 4096)
+- `a`: an element, N numbers
+
+**Result:** The norm, one number of the type of the parts.
+
+**It fails when:** `gammas` is empty, has more than 12 values or holds a value that is not -1 or +1, or a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::norm_large;
+assert_eq!(norm_large(&[-1], &[-2_i64, -8]).unwrap(), 68);
+```
+
+**Sources:** method: docs/methods/large.md#norm_large.
+
+### large_fast_multiplication_count
+
+**In plain words:** Counts the multiplications of the parts that [mul_large_fast](#mul_large_fast) does. You need it to plan the work.
+
+**More detail:** For 4 levels of -1 it is 178; the plain sum needs 256.
+
+**How it fits:** [large_multiplication_count](#large_multiplication_count) counts for [mul_large](#mul_large).
+
+**Inputs:**
+- `gammas`: the signs of the levels, -1 or +1, level 1 first; 1 to 12 values (N = 2 to the power of the count, N from 2 to 4096)
+
+**Result:** The count, a `u64`.
+
+**It fails when:** `gammas` is empty, has more than 12 values or holds a value that is not -1 or +1 (`InvalidInput`).
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::large_fast_multiplication_count;
+assert_eq!(large_fast_multiplication_count(&[-1; 4]).unwrap(), 178);
+```
+
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#large_fast_multiplication_count.
+
+### large_multiplication_count
+
+**In plain words:** Counts the multiplications of the parts that [mul_large](#mul_large) does.
+
+**More detail:** It is N times N for N of 4 or less, and the fast count above.
+
+**How it fits:** [large_fast_multiplication_count](#large_fast_multiplication_count) counts for the fast method alone.
+
+**Inputs:**
+- `gammas`: the signs of the levels, -1 or +1, level 1 first; 1 to 12 values (N = 2 to the power of the count, N from 2 to 4096)
+
+**Result:** The count, a `u64`.
+
+**It fails when:** `gammas` is empty, has more than 12 values or holds a value that is not -1 or +1 (`InvalidInput`).
+
+**Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic; see the method page of the module `large`.
+
+```rust
+use ricemath_algebras::large::large_multiplication_count;
+assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
+```
+
+**Sources:** method: docs/methods/large.md#large_multiplication_count.
 
 ### quaternion_mul
 

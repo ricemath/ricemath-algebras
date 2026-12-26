@@ -37,3 +37,15 @@ Written from the code and the module doc. No source text was read; a function wi
 **Range and errors:** Range and errors as `quaternion_mul`, with 8 coefficients.
 
 **Source:** none read; written here and tested against `cd::mul`.
+
+## split_octonion_mul_28
+
+**What it calculates:** the split octonion product `a b` with 28 multiplications, 92 additions or subtractions and 24 halvings.
+
+**Equation:** the same product as `split_octonion_mul`: `(a, b)(c, d) = (a c + g d* b, d a + b c*)` with gamma +1.
+
+**Steps the code does:** forms sums and differences of the halves of both operands, does 28 products in blocks, adds corrections, then halves the sums. The table is in `docs/expansion/published-fast-octonion-products-rs.md`.
+
+**Range and errors:** Range and errors as `split_octonion_mul`. A partial sum can overflow where `cd::mul` does not. An odd integer partial sum that the method halves is an error.
+
+**Source:** Cariow, Cariowa, Kubsik, arXiv:1503.01058, section 3, equations (3) to (7) (abstract: 28 multiplications and 92 additions); the table mapping to `Signature::SPLIT_OCTONION` is in `docs/expansion/published-fast-octonion-products-rs.md`; tested against `cd::mul`.

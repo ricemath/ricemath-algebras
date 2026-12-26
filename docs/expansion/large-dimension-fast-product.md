@@ -77,7 +77,8 @@ data with a large common part (as for `fast::quaternion_mul`).
   partial derivatives; no `N log N` rule is known for them, so a version would use `N^2` memory
   and time and defeat the purpose.
 - Separate `_f32` functions: the functions are generic over `f32` and `f64`.
-- `capi/` and the language folders: the next tasks do that. The language pages need no change
-  (`Not in this language` lines exist for crate-root functions only; these functions are not at the root).
+- `capi/`: not done. Go, Ada, JavaScript (`large` in `wasm/js`) and Excel (`ALGEBRAS.LARGE_*`) have the seven
+  functions and `large_work_len` now (task ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-NATIVE-PORTS). The language pages need no
+  `Not in this language` change (those lines exist for crate-root functions only; these functions are not at the root).
 - Gammas of 0 (degenerate algebras): the method divides by `r * r = m`; a gamma of 0 is an error.
 - Integer inputs that are very large: a partial sum can overflow `i64` although the result fits.

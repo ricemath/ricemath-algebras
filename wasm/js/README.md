@@ -1993,6 +1993,262 @@ Prints:
 
 - **Method:** Copies slots into module memory and calls the selected export. Use the named functions above for ordinary calls. See the [slot layout](https://github.com/ricemath/ricemath-algebras/blob/main/docs/wasm.md#module-abi) for direct calls.
 
+### `largeWorkLen`
+
+**In plain words:** Tells you how much scratch room the fast products need for N parts. You need it only to size a buffer; the JavaScript calls do it for you.
+
+- **Call:** `m.large.largeWorkLen(n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | none | The number of parts. | A power of 2 from 2 to 4096 |
+
+- **Result:** `number`: the count of numbers; 0 when `n` is not valid.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.largeWorkLen(16), m.large.largeWorkLen(3));
+```
+
+Prints:
+
+```text
+96 0
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
+### `mulLarge`
+
+**In plain words:** Multiplies two elements with 2 to 4096 parts in about N log N steps. For N of 4 or less it sums all pairs.
+
+- **Call:** `m.large.mulLarge(gammas, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `Numbers` | none | The signs of the levels, level 1 first. | 1 to 12 values, each -1 or 1; N is 2 to the power of the count |
+| `a` | `Numbers` | none | The left element. | Exactly N finite numbers |
+| `b` | `Numbers` | none | The right element. | Exactly N finite numbers |
+
+- **Result:** `Numbers`: the product, N numbers.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.mulLarge([-1, -1], [3, 9, -7, 4], [-8, -7, 2, -2]));
+```
+
+Prints:
+
+```text
+[ 61, -87, 52, -69 ]
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
+### `mulLargeFast`
+
+**In plain words:** Multiplies like `mulLarge`, but always with the fast method.
+
+- **Call:** `m.large.mulLargeFast(gammas, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `Numbers` | none | The signs of the levels, level 1 first. | 1 to 12 values, each -1 or 1; N is 2 to the power of the count |
+| `a` | `Numbers` | none | The left element. | Exactly N finite numbers |
+| `b` | `Numbers` | none | The right element. | Exactly N finite numbers |
+
+- **Result:** `Numbers`: the product, N numbers.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.mulLargeFast([-1, -1], [3, 9, -7, 4], [-8, -7, 2, -2]));
+```
+
+Prints:
+
+```text
+[ 61, -87, 52, -69 ]
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
+### `mulLargeDirect`
+
+**In plain words:** Multiplies with the sum over all N times N pairs. It is the plain reference for the fast products.
+
+- **Call:** `m.large.mulLargeDirect(gammas, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `Numbers` | none | The signs of the levels, level 1 first. | 1 to 12 values, each -1 or 1; N is 2 to the power of the count |
+| `a` | `Numbers` | none | The left element. | Exactly N finite numbers |
+| `b` | `Numbers` | none | The right element. | Exactly N finite numbers |
+
+- **Result:** `Numbers`: the product, N numbers.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.mulLargeDirect([-1, -1], [3, 9, -7, 4], [-8, -7, 2, -2]));
+```
+
+Prints:
+
+```text
+[ 61, -87, 52, -69 ]
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
+### `conjLarge`
+
+**In plain words:** Gives the conjugate of an element: the first part stays and the others change sign.
+
+- **Call:** `m.large.conjLarge(gammas, a)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `Numbers` | none | The signs of the levels, level 1 first. | 1 to 12 values, each -1 or 1; N is 2 to the power of the count |
+| `a` | `Numbers` | none | The element. | Exactly N finite numbers |
+
+- **Result:** `Numbers`: the conjugate, N numbers.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.conjLarge([-1], [-2, -8]));
+```
+
+Prints:
+
+```text
+[ -2, 8 ]
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
+### `normLarge`
+
+**In plain words:** Gives the norm of an element, one number.
+
+- **Call:** `m.large.normLarge(gammas, a)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `Numbers` | none | The signs of the levels, level 1 first. | 1 to 12 values, each -1 or 1; N is 2 to the power of the count |
+| `a` | `Numbers` | none | The element. | Exactly N finite numbers |
+
+- **Result:** `number`: the norm. The unit is the square of the unit of `a`.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.normLarge([-1], [-2, -8]));
+```
+
+Prints:
+
+```text
+68
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
+### `largeFastMultiplicationCount`
+
+**In plain words:** Counts the multiplications of the parts that `mulLargeFast` does.
+
+- **Call:** `m.large.largeFastMultiplicationCount(gammas)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `Numbers` | none | The signs of the levels, level 1 first. | 1 to 12 values, each -1 or 1; N is 2 to the power of the count |
+
+- **Result:** `number`: the count.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.largeFastMultiplicationCount([-1, -1, -1, -1]));
+```
+
+Prints:
+
+```text
+178
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
+### `largeMultiplicationCount`
+
+**In plain words:** Counts the multiplications of the parts that `mulLarge` does.
+
+- **Call:** `m.large.largeMultiplicationCount(gammas)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `Numbers` | none | The signs of the levels, level 1 first. | 1 to 12 values, each -1 or 1; N is 2 to the power of the count |
+
+- **Result:** `number`: the count.
+- **Errors:**
+  - `invalid_input`: `gammas` is empty, has more than 12 values or holds a value that is not -1 or 1; a list has the wrong length; or a number is NaN or infinity. Correct the input.
+  - `no_value`: a result is too big or has no finite value. Use smaller numbers or another input.
+  - `bad_call`: a length, index or count does not fit the call format. Check the limits in the input table.
+  - `TypeError`: a list or scalar has the wrong JavaScript type. Pass the types in the input table.
+- **Example:**
+
+```js
+console.log(m.large.largeMultiplicationCount([-1, -1]));
+```
+
+Prints:
+
+```text
+16
+```
+
+- **Method:** The doubling rule of the Cayley-Dickson algebras on whole vectors, with checked arithmetic.
+
 ## Errors
 
 A numeric call that fails in WebAssembly throws `AlgebrasError`. A wrong JavaScript argument type throws `TypeError`. It extends `Error` and has these fields:
@@ -2071,6 +2327,22 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
+
+**Large-dimension products.**
+
+The object `m.large` has calls for elements with 2 to 4096 parts: `largeWorkLen`, `mulLarge`, `mulLargeFast`, `mulLargeDirect`, `conjLarge`, `normLarge`, `largeFastMultiplicationCount` and `largeMultiplicationCount`. The first argument of a product is `gammas`, a list of 1 to 12 signs (-1 or 1); an element has 2 to the power of that count in numbers. `mulLarge` multiplies in about N log N steps. All numbers are `number` values; the exact `i64` form of the Rust functions is not offered here, because a wire slot is a double. A bad `gammas`, a wrong length or a value that is not finite throws `AlgebrasError` with the kind `invalid_input`; a result that is too big gives `no_value`.
+
+```js
+console.log(m.large.mulLarge([-1, -1], [3, 9, -7, 4], [-8, -7, 2, -2]));
+console.log(m.large.normLarge([-1], [-2, -8]), m.large.largeFastMultiplicationCount([-1, -1, -1, -1]));
+```
+
+Prints:
+
+```text
+[ 61, -87, 52, -69 ]
+68 178
+```
 - The module ABI and the full function list are in https://github.com/ricemath/ricemath-algebras/blob/main/docs/wasm.md
 - The wrapper computes no numeric result. It reads the packaged module with a dynamic Node import or a browser fetch. It gets function numbers from the module and copies results before the next call.
 - Views of the WebAssembly memory are made again after each export call, because memory can grow.
