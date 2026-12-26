@@ -185,7 +185,8 @@ static void exact_large(HMODULE dll) {
     check(rm_algebras_large_fast_multiplication_count(sig, 3, &cnt, NULL) == 0);
     const double cd = (double)cnt;
     check(same_result(cfast(&rg), &cd, 1, 1));
-    check(same_result(cmul(&rg), &cd, 1, 1));
+    uint64_t cnt2 = 0; check(rm_algebras_large_multiplication_count(sig, 3, &cnt2, NULL) == 0);
+    const double cd2 = (double)cnt2; check(same_result(cmul(&rg), &cd2, 1, 1));
     check(is_error(cmul(&rbg)));
 }
 int xll_exact(HMODULE dll) {
