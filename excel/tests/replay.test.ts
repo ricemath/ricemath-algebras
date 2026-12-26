@@ -15,6 +15,15 @@ const bracketed = new Set(
     " ",
   ),
 );
+const rotationNames = new Set([
+  "rotation_from_matrix",
+  "to_axis_angle",
+  "from_rotation_vector",
+  "to_rotation_vector",
+  "from_euler",
+  "to_euler",
+  "mean_rotation",
+]);
 type Argument = number | number[][];
 const bound = functions as Record<string, (...args: Argument[]) => number | boolean | number[][]>;
 // Part three wire shapes: N is one number, S a length slot and that many gammas, a digit a list of
@@ -167,8 +176,10 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
     seen.add(name);
   }
   for (const rows of sources.values()) assert.equal(rows.length, 0);
-  for (const name of Object.keys(functions)) {
-    if (!bracketed.has(name)) assert.ok(seen.has(name), `${name}: no replay rows`);
+  const skipped = new Set([...bracketed, ...rotationNames]);
+  // The rotation conversions have no native result rows; excel/tests/rotation.test.ts replays them.
+  for (const name of Object.keys(functions).filter((n): boolean => !skipped.has(n))) {
+    assert.ok(seen.has(name), `${name}: no replay rows`);
   }
   t.diagnostic(`${String(replayed)} R lines replayed; every wrapper member bound`);
 });

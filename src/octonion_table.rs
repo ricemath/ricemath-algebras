@@ -112,6 +112,10 @@ impl OctonionTable {
     /// assert!(table.validate().is_ok());
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/octonion_table.md#octoniontablenew`
+    ///
     /// # See also
     ///
     /// [`Self::triples`], [`Self::validate`].
@@ -133,6 +137,10 @@ impl OctonionTable {
     /// let triples = OctonionTable::CYCLING.triples();
     /// assert_eq!(triples.first(), Some(&[1, 2, 4]));
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/octonion_table.md#octoniontabletriples`
     ///
     /// # See also
     ///
@@ -206,6 +214,10 @@ impl OctonionTable {
     /// assert_eq!(OctonionTable::CYCLING.product(2, 1), Ok((-1, 4)));
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/octonion_table.md#octoniontableproduct`
+    ///
     /// # See also
     ///
     /// [`Self::validate`], [`crate::cd::basis_product`].
@@ -239,6 +251,10 @@ impl OctonionTable {
     /// assert!(OctonionTable::CYCLING.validate().is_ok());
     /// assert!(OctonionTable::new([[1, 2, 3]; 7]).validate().is_err());
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/octonion_table.md#octoniontablevalidate`
     ///
     /// # See also
     ///
@@ -327,6 +343,10 @@ impl OctonionTable {
     /// assert_eq!(back, x);
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/octonion_table.md#octoniontableto_crate`
+    ///
     /// # See also
     ///
     /// [`Self::from_crate`], [`Self::validate`], [`crate::cd::mul`].
@@ -357,6 +377,10 @@ impl OctonionTable {
     /// table.to_crate(&converted, &mut back).unwrap();
     /// assert_eq!(back, x);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/octonion_table.md#octoniontablefrom_crate`
     ///
     /// # See also
     ///

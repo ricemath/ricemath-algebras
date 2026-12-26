@@ -128,6 +128,13 @@ export interface Functions {
   automorphismDefect(m: Numbers): number;
   automorphismFromTripleFloat(u: Numbers, tol: number): Element;
   expDerivation(d: Numbers): Element;
+  rotationFromMatrix(matrix: Numbers): Element;
+  toAxisAngle(q: Numbers): Element;
+  fromRotationVector(vector: Numbers): Element;
+  toRotationVector(q: Numbers): Element;
+  fromEuler(angles: Numbers, order: number): Element;
+  toEuler(q: Numbers, order: number): Element;
+  meanRotation(quaternions: Numbers, weights: Numbers): Element;
 }
 
 export interface Precision extends Functions {

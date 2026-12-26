@@ -180,6 +180,10 @@ fn store_cov<T: Float>(c: &[f64], r: usize, cov: &mut [T]) -> Result<(), Error> 
 /// assert_eq!(out[0], 2.0);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#std_devs`
+///
 /// # See also
 ///
 /// [`std_devs`] gives the standard uncertainties of a covariance matrix.
@@ -246,6 +250,10 @@ fn inverse_jacobian(sig: &Signature, a: &[f64], j: &mut [f64]) -> Result<(), Err
 /// assert_eq!(cov[0], 0.0);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#mul_u`
+///
 /// # See also
 ///
 /// [`std_devs`] gives the standard uncertainties of a covariance matrix.
@@ -294,6 +302,10 @@ pub fn mul_u<T: Float>(
 /// assert_eq!(cov[0], 0.0);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#norm_u`
+///
 /// # See also
 ///
 /// [`std_devs`] gives the standard uncertainties of a covariance matrix.
@@ -336,6 +348,10 @@ pub fn norm_u<T: Float>(
 /// inverse_u(&sig, &[2.0], &z, &mut out, &mut cov).unwrap();
 /// assert_eq!(cov[0], 0.0);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#inverse_u`
 ///
 /// # See also
 ///
@@ -424,6 +440,10 @@ fn quotient_u<T: Float>(
 /// assert_eq!(cov[0], 0.0);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#div_right_u`
+///
 /// # See also
 ///
 /// [`std_devs`] gives the standard uncertainties of a covariance matrix.
@@ -458,6 +478,10 @@ pub fn div_right_u<T: Float>(
 /// div_left_u(&sig, &[6.0], &z, &[2.0], &z, &mut out, &mut cov).unwrap();
 /// assert_eq!(cov[0], 0.0);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#div_left_u`
 ///
 /// # See also
 ///
@@ -554,6 +578,10 @@ fn elementary_u<T: Float>(
 /// assert_eq!(cov[0], 0.0);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#exp_u`
+///
 /// # See also
 ///
 /// [`std_devs`] gives the standard uncertainties of a covariance matrix.
@@ -587,6 +615,10 @@ pub fn exp_u<T: Float>(
 /// assert_eq!(cov[0], 0.0);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#ln_u`
+///
 /// # See also
 ///
 /// [`std_devs`] gives the standard uncertainties of a covariance matrix.
@@ -616,6 +648,10 @@ pub fn ln_u<T: Float>(
 /// let steps = [Step::Input(0), Step::Input(0), Step::Mul];
 /// assert!(evaluate_u_work_len(&Signature::REAL, &steps, 1).unwrap() > 0);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#evaluate_u_work_len`
 ///
 /// # See also
 ///
@@ -668,6 +704,10 @@ fn apply_in_place(m: &[f64], n: usize, j: &mut [f64], width: usize) -> Result<()
 /// assert_eq!(out[0], 4.0);
 /// assert_eq!(cov[0], 0.0);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/uncertainty.md#evaluate_u`
 ///
 /// # See also
 ///

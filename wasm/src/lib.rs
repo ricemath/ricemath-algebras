@@ -2,7 +2,8 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_algebras::{
-    Signature, cd, division, dual, exp_log, matrix, properties, split_complex, split_quaternion,
+    Signature, cd, division, dual, exp_log, matrix, properties, rotation, split_complex,
+    split_quaternion,
 };
 use ricemath_algebras_capi as capi;
 mod bracket;
@@ -14,12 +15,13 @@ const MAX_VALUES: usize = 16_777_216;
 pub const RM_ALGEBRAS_WASM_BAD_CALL: i32 = 100;
 /// C export names in stable function-number order, for all implemented calls.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 102] = [
+pub const FUNCTION_NAMES: [&CStr; 109] = [
     c"rm_algebras_basis_product", c"rm_algebras_cd_mul", c"rm_algebras_cd_conj", c"rm_algebras_division_inverse", c"rm_algebras_division_div_right", c"rm_algebras_division_div_left", c"rm_algebras_division_commutator", c"rm_algebras_division_associator", c"rm_algebras_division_moufang_left", c"rm_algebras_division_moufang_right", c"rm_algebras_division_moufang_middle", c"rm_algebras_cd_norm", c"rm_algebras_dual_sin", c"rm_algebras_dual_cos",
     c"rm_algebras_dual_tan", c"rm_algebras_dual_sinh", c"rm_algebras_dual_cosh", c"rm_algebras_dual_tanh", c"rm_algebras_dual_atan", c"rm_algebras_dual_sqrt", c"rm_algebras_dual_powf", c"rm_algebras_dual_asin", c"rm_algebras_dual_acos", c"rm_algebras_dual_asinh", c"rm_algebras_dual_acosh", c"rm_algebras_dual_atanh", c"rm_algebras_dual_exp_m1", c"rm_algebras_dual_ln_1p",
     c"rm_algebras_exp", c"rm_algebras_ln", c"rm_algebras_powf", c"rm_algebras_sin", c"rm_algebras_cos", c"rm_algebras_sinh", c"rm_algebras_cosh", c"rm_algebras_left_mul_matrix", c"rm_algebras_right_mul_matrix", c"rm_algebras_cross7", c"rm_algebras_two_term_zero_divisors", c"rm_algebras_is_zero_divisor_pair", c"rm_algebras_is_commutative", c"rm_algebras_is_associative",
     c"rm_algebras_is_alternative", c"rm_algebras_is_flexible", c"rm_algebras_is_composition", c"rm_algebras_split_polar", c"rm_algebras_to_null_basis", c"rm_algebras_from_null_basis", c"rm_algebras_split_sqrt", c"rm_algebras_split_sin", c"rm_algebras_split_cos", c"rm_algebras_split_quaternion_to_matrix", c"rm_algebras_split_quaternion_from_matrix", c"rm_algebras_split_from_polar", c"rm_algebras_split_quaternion_kind",
     c"rm_algebras_is_hurwitz", c"rm_algebras_is_integral_octonion", c"rm_algebras_hurwitz_mul", c"rm_algebras_hurwitz_norm", c"rm_algebras_integral_octonion_mul", c"rm_algebras_octonion_norm", c"rm_algebras_hurwitz_count", c"rm_algebras_octonion_count", c"rm_algebras_hurwitz_for_each", c"rm_algebras_octonion_for_each", c"rm_algebras_hurwitz_unit", c"rm_algebras_octonion_unit", c"rm_algebras_hurwitz_nearest", c"rm_algebras_hurwitz_nearest_exact", c"rm_algebras_octonion_nearest", c"rm_algebras_octonion_nearest_exact", c"rm_algebras_hurwitz_div_rem_right", c"rm_algebras_hurwitz_div_rem_left", c"rm_algebras_octonion_div_rem_right", c"rm_algebras_octonion_div_rem_left", c"rm_algebras_zero_divisor_work_len", c"rm_algebras_is_zero_divisor_in", c"rm_algebras_is_zero_divisor_float_in", c"rm_algebras_annihilator_in", c"rm_algebras_annihilator_float_in", c"rm_algebras_two_term_zero_divisor_count", c"rm_algebras_two_term_zero_divisor_planes", c"rm_algebras_annihilator_angles", c"rm_algebras_zero_divisor_from_octonions", c"rm_algebras_derivation_matrix", c"rm_algebras_is_derivation", c"rm_algebras_is_automorphism", c"rm_algebras_derivation_basis", c"rm_algebras_automorphism_from_triple", c"rm_algebras_triality_matrices", c"rm_algebras_triality_identity_holds", c"rm_algebras_derivation_matrix_i64", c"rm_algebras_is_derivation_i64", c"rm_algebras_is_automorphism_i64", c"rm_algebras_derivation_basis_i64", c"rm_algebras_automorphism_from_triple_i64", c"rm_algebras_triality_matrices_i64", c"rm_algebras_triality_identity_holds_i64", c"rm_algebras_derivation_defect", c"rm_algebras_automorphism_defect", c"rm_algebras_automorphism_from_triple_float", c"rm_algebras_exp_derivation",
+    c"rm_algebras_rotation_from_matrix", c"rm_algebras_to_axis_angle", c"rm_algebras_from_rotation_vector", c"rm_algebras_to_rotation_vector", c"rm_algebras_from_euler", c"rm_algebras_to_euler", c"rm_algebras_mean_rotation",
 ];
 /// A malformed call or an unchanged C-library fault.
 #[derive(Clone, Copy, Debug)]
@@ -103,7 +105,8 @@ pub fn call_bracket(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(
 }
 #[rustfmt::skip]
 fn dispatch(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
-    if function >= 102 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 109 { return Err(Fault::BadCall("unknown function")); }
+    if function >= 102 { return dispatch_rotation(function,input); }
     if function >= 55 { return dispatch_part_three(function,input); }
     if function >= 28 { return dispatch_part_two(function,input); }
     if function >= 12 {
@@ -338,6 +341,40 @@ fn triple<T: Copy + Default>(u: &[T; 24]) -> [[T; 8]; 3] {
     for (row,chunk) in t.iter_mut().zip(u.chunks_exact(8)) { row.copy_from_slice(chunk); }
     t
 }
+// Rotation conversions (numbers 102 to 108). Quaternions are w, x, y, z; a matrix has 9 values by row;
+// the Euler order is the index 0 to 11 of the enum (xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz).
+#[rustfmt::skip]
+fn euler_order(index: usize) -> Result<rotation::EulerOrder, ricemath_algebras::Error> {
+    use rotation::EulerOrder as E;
+    [E::Xyz,E::Xzy,E::Yxz,E::Yzx,E::Zxy,E::Zyx,E::Xyx,E::Xzx,E::Yxy,E::Yzy,E::Zxz,E::Zyz].get(index).copied()
+        .ok_or(ricemath_algebras::Error::InvalidInput { name: "order", reason: "must be 0 to 11" })
+}
+#[rustfmt::skip]
+fn dispatch_rotation(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    let fail = |e: ricemath_algebras::Error, params: &[&[&str]]| Fault::Core(capi::fault_of(&e,params));
+    match function {
+        102 => { let m = input.array::<9>()?; input.end()?; rotation::rotation_from_matrix(m).map(|v| v.to_vec()).map_err(|e| fail(e,&[&["matrix"]])) }
+        103 => { let q = input.array::<4>()?; input.end()?; rotation::to_axis_angle(q).map(|(a,t)| vec![a[0],a[1],a[2],t]).map_err(|e| fail(e,&[&["q"]])) }
+        104 => { let v = input.array::<3>()?; input.end()?; rotation::from_rotation_vector(v).map(|v| v.to_vec()).map_err(|e| fail(e,&[&["vector"]])) }
+        105 => { let q = input.array::<4>()?; input.end()?; rotation::to_rotation_vector(q).map(|v| v.to_vec()).map_err(|e| fail(e,&[&["q"]])) }
+        106 => {
+            let a = input.array::<3>()?; let n = input.number()?; input.end()?;
+            let p: &[&[&str]] = &[&["angles"],&["order"]];
+            euler_order(n).and_then(|o| rotation::from_euler(a,o)).map(|v| v.to_vec()).map_err(|e| fail(e,p))
+        }
+        107 => {
+            let q = input.array::<4>()?; let n = input.number()?; input.end()?;
+            let p: &[&[&str]] = &[&["q"],&["order"]];
+            euler_order(n).and_then(|o| rotation::to_euler(q,o)).map(|(a,g)| vec![a[0],a[1],a[2],f64::from(g)]).map_err(|e| fail(e,p))
+        }
+        _ => {
+            let q = input.slice()?; let w = input.rest();
+            if q.len() % 4 != 0 { return Err(Fault::BadCall("quaternion list is not a multiple of 4")); }
+            let list: Vec<[f64; 4]> = q.chunks_exact(4).filter_map(|c| <[f64; 4]>::try_from(c).ok()).collect();
+            rotation::mean_rotation(&list,w).map(|v| v.to_vec()).map_err(|e| fail(e,&[&["quaternions"],&["weights"]]))
+        }
+    }
+}
 #[rustfmt::skip]
 fn dispatch_part_three(function: u32, input: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     use ricemath_algebras::{integral as g, zero_divisors as z};
@@ -528,7 +565,7 @@ access!(rm_algebras_wasm_result_len,"Number of result slots.",|s: &State| u32::t
 #[rustfmt::skip]
 access!(rm_algebras_wasm_error_ptr,"Address of the C-layout error detail.",|s: &State| address(core::ptr::from_ref(&s.detail)));
 #[rustfmt::skip]
-access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 102);
+access!(rm_algebras_wasm_function_count,"Number of names, for all implemented calls.",|_: &State| 109);
 /// Address of the NUL-terminated C export name, or zero for an unknown number.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -665,8 +702,33 @@ mod tests {
         assert!(matches!(call(61,&[0.5],&mut out),Err(Fault::BadCall(_)))); assert!(matches!(call(55,&[9_007_199_254_740_994.0,0.0,0.0,0.0],&mut out),Err(Fault::BadCall(_))));
     }
     #[test]
+    fn given_rotation_calls_when_dispatched_then_core_bits() {
+        use ricemath_algebras::rotation as r;
+        let q = [0.5,0.5,0.5,0.5]; let m = r::rotation_to_matrix(&q).unwrap();
+        check(102,&m,&r::rotation_from_matrix(&m).unwrap());
+        let (a,t) = r::to_axis_angle(&q).unwrap(); check(103,&q,&[a[0],a[1],a[2],t]);
+        check(104,&[0.1,0.2,0.3],&r::from_rotation_vector(&[0.1,0.2,0.3]).unwrap());
+        check(105,&q,&r::to_rotation_vector(&q).unwrap());
+        check(106,&[0.3,0.7,-1.2,4.0],&r::from_euler(&[0.3,0.7,-1.2],r::EulerOrder::Zxy).unwrap());
+        let (e,g) = r::to_euler(&q,r::EulerOrder::Yzx).unwrap(); check(107,&[0.5,0.5,0.5,0.5,3.0],&[e[0],e[1],e[2],f64::from(g)]);
+        let p = [1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0];
+        check(108,&[&[8.0],p.as_slice(),&[1.0,3.0]].concat(),&r::mean_rotation(&[[1.0,0.0,0.0,0.0],[0.0,0.0,0.0,1.0]],&[1.0,3.0]).unwrap());
+    }
+    #[test]
+    fn given_rotation_errors_when_run_then_c_code_and_field() {
+        for (id,args,field) in [(102,vec![2.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0],"matrix"),(103,vec![0.0;4],"q"),(104,vec![f64::NAN,0.0,0.0],"vector"),
+            (105,vec![0.0;4],"q"),(106,vec![0.0,0.0,0.0,12.0],"order"),(107,vec![1.0,0.0,0.0,0.0,12.0],"order"),(108,vec![4.0,1.0,0.0,0.0,0.0,-1.0],"weights")] {
+            let mut state = State { args, ..State::default() }; state.out.push(1.0);
+            assert_eq!(state.run(id) & 255,1,"function {id}"); assert_eq!(state.detail.field.iter().take_while(|&&c| c != 0).map(|&c| char::from(c.cast_unsigned())).collect::<String>(),field,"function {id}"); assert_eq!(state.out.len(),0);
+        }
+        for id in 102..109 {
+            let mut state = State { args: vec![0.5; 2], ..State::default() }; state.out.push(1.0);
+            assert_eq!(state.run(id),100,"function {id}"); assert_eq!(state.out.len(),0);
+        }
+    }
+    #[test]
     fn given_bad_calls_when_run_then_empty_results() {
-        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(102,vec![]),(u32::MAX,vec![])] {
+        for (id,args) in [(0,vec![]),(2,vec![1.0,-1.0]),(12,vec![1.0,2.0,3.0]),(0,vec![1.0,-1.0,0.5,0.0]),(1,vec![1.0,-1.0]),(12,vec![1.0]),(20,vec![1.0,2.0]),(28,vec![]),(109,vec![]),(u32::MAX,vec![])] {
             let mut state = State { args, ..State::default() }; state.out.push(1.0);
             assert_eq!(state.run(id),100); assert_eq!(state.out.len(),0);
         }

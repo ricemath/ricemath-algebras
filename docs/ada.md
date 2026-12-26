@@ -354,6 +354,23 @@ The packages `Ricemath_Algebras.Integral`, `Ricemath_Algebras.Zero_Divisors` and
 
 0.1.1: The Ada port covers all 55 algebra operations. This page and the checked example are included. No Ada package has been published.
 
+`RT` means an instance of `Ricemath_Algebras.Rotation`. Quaternions are (w, x, y, z); matrices are row-major. The arithmetic runs in `Long_Float` and the result is rounded to `Real`.
+
+### rotation_from_matrix
+**In plain words:** Converts a proper row-major 3 by 3 rotation matrix to a unit quaternion (w, x, y, z). **Call:** `RT.Rotation_From_Matrix (Matrix : Mat9) return Quad_Result`. **Units:** Input 1; output 1. **Limits:** Mat9 has nine finite values. The residuals of M*M^T-I and det(M)-1 must be at most 128 epsilon, where epsilon is `Real'Model_Epsilon`. **Errors:** Invalid_Input matrix for a value that is not finite or a matrix that is not a proper rotation. **Example:** `R := RT.Rotation_From_Matrix ([0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0]);` gives (0.5, 0.5, 0.5, 0.5).
+### to_axis_angle
+**In plain words:** Gives the unit axis and the angle of a quaternion. The identity gives axis (1, 0, 0) and angle 0. **Call:** `RT.To_Axis_Angle (Q : Quad) return Axis_Angle_Result`. **Units:** Input 1; angle rad, in 0 .. 2*pi. **Limits:** Q has four finite values and is not zero. Q need not have length one. **Errors:** Invalid_Input q for a zero or nonfinite quaternion. **Example:** `R := RT.To_Axis_Angle ([0.5, 0.5, 0.5, 0.5]);` gives angle 2.0943951 rad.
+### from_rotation_vector
+**In plain words:** Gives the unit quaternion of a rotation vector. The direction is the axis and the length is the angle. **Call:** `RT.From_Rotation_Vector (Vector : Vec3) return Quad_Result`. **Units:** Input rad; output 1. **Limits:** Vector has three finite values. **Errors:** Invalid_Input vector for a nonfinite value; No_Value when the length does not fit. **Example:** `R := RT.From_Rotation_Vector ([0.6, 0.0, 0.0]);`
+### to_rotation_vector
+**In plain words:** Gives the principal rotation vector of a quaternion. Its length is at most pi. **Call:** `RT.To_Rotation_Vector (Q : Quad) return Vec3_Result`. **Units:** Input 1; output rad. **Limits:** Q has four finite values and is not zero. **Errors:** Invalid_Input q for a zero or nonfinite quaternion. **Example:** `R := RT.To_Rotation_Vector ([0.5, 0.5, 0.5, 0.5]);`
+### from_euler
+**In plain words:** Gives the unit quaternion of three fixed-axis Euler angles. The angles apply in the order of the letters of the order. **Call:** `RT.From_Euler (Angles : Vec3; Order : Euler_Order) return Quad_Result`. **Units:** Input rad; output 1. **Limits:** Angles has three finite values. Order is one of the twelve values XYZ, XZY, YXZ, YZX, ZXY, ZYX, XYX, XZX, YXY, YZY, ZXZ, ZYZ. **Errors:** Invalid_Input angles for a nonfinite angle. **Example:** `R := RT.From_Euler ([0.3, 0.7, -1.2], RT.XYZ);`
+### to_euler
+**In plain words:** Gives the Euler angles of a quaternion and a flag for gimbal lock. At lock the third angle is zero. **Call:** `RT.To_Euler (Q : Quad; Order : Euler_Order) return Euler_Result`. **Units:** Input 1; output rad. **Limits:** Q has four finite values and is not zero. **Errors:** Invalid_Input q for a zero or nonfinite quaternion. **Example:** `R := RT.To_Euler ([0.5, 0.5, 0.5, 0.5], RT.ZYX);`
+### mean_rotation
+**In plain words:** Gives the weighted mean rotation: the largest eigenvector of the sum of w*q*q^T. The sign of a quaternion has no effect. **Call:** `RT.Mean_Rotation (Quaternions : Quad_Array; Weights : Real_Array) return Quad_Result`. **Units:** Input 1; output 1. **Limits:** One nonnegative weight for each quaternion; the weights have a positive sum; no quaternion is zero. **Errors:** Invalid_Input weights for a bad weight list; Invalid_Input quaternions for a bad quaternion. **Example:** `R := RT.Mean_Rotation ([[1.0, 0.0, 0.0, 0.0]], [1.0]);`
+
 ## Functions that Ada does not have yet
 
 Every C function of the algebras header and the exact header has an Ada function in this release, by its own name or by another name that is listed below. The coverage test in `ada/tests/gate.mjs` reads the C header and fails when a name is missing.

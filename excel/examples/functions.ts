@@ -279,6 +279,13 @@ const examples: readonly [string, Arg[]][] = [
   ["ASSOCIATOR_INTERVAL", [quat, pa, pb, pc]],
   ["EVALUATE_INTERVAL", [quat, [0, 1, -1, 2, -1], 3, [...pa, ...pb, ...pc]]],
   ["PRODUCT_ALL_ORDERS_INTERVAL", [quat, 3, [...pa, ...pb, ...pc]]],
+  ["ROTATION_FROM_MATRIX", [[1, 0, 0, 0, 1, 0, 0, 0, 1]]],
+  ["TO_AXIS_ANGLE", [[0.5, 0.5, 0.5, 0.5]]],
+  ["FROM_ROTATION_VECTOR", [[0, 0, 1]]],
+  ["TO_ROTATION_VECTOR", [[0.5, 0.5, 0.5, 0.5]]],
+  ["FROM_EULER", [[0.3, 0.7, -1.2], 0]],
+  ["TO_EULER", [[0.5, 0.5, 0.5, 0.5], 3]],
+  ["MEAN_ROTATION", [[1, 0, 0, 0], [1]]],
 ];
 
 /** Write an argument the way a person types it in a cell. */

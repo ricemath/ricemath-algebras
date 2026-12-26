@@ -96,6 +96,10 @@ const fn bad(position: usize, reason: &'static str) -> ExpressionError {
 /// assert_eq!(check_expression(&steps, 2), Ok(2));
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/expression.md#check_expression`
+///
 /// # See also
 ///
 /// [`evaluate`], [`parse_expression`].
@@ -285,6 +289,10 @@ fn slot_mut<S>(stack: &mut [S], index: usize, dim: usize) -> Result<&mut [S], Er
 /// assert_eq!(out, [6]);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/expression.md#evaluate`
+///
 /// # See also
 ///
 /// [`check_expression`], [`Step`].
@@ -382,6 +390,10 @@ fn bracket_len(n: usize, out: &[Step]) -> Result<usize, ExpressionError> {
 /// assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/expression.md#left_bracketing`
+///
 /// # See also
 ///
 /// [`right_bracketing`], [`balanced_bracketing`], [`next_bracketing`].
@@ -415,6 +427,10 @@ pub fn left_bracketing(n: usize, out: &mut [Step]) -> Result<usize, ExpressionEr
 /// assert_eq!(right_bracketing(3, &mut steps), Ok(5));
 /// assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Input(2), Step::Mul, Step::Mul]);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/expression.md#right_bracketing`
 ///
 /// # See also
 ///
@@ -458,6 +474,10 @@ fn fill_balanced(first: usize, n: usize, out: &mut [Step], pos: usize) -> Option
 /// assert_eq!(check_expression(&steps, 4), Ok(3));
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/expression.md#balanced_bracketing`
+///
 /// # See also
 ///
 /// [`left_bracketing`], [`right_bracketing`].
@@ -481,6 +501,10 @@ pub fn balanced_bracketing(n: usize, out: &mut [Step]) -> Result<usize, Expressi
 /// assert_eq!(bracketing_count(4), Some(5));
 /// assert_eq!(bracketing_count(0), None);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/expression.md#bracketing_count`
 ///
 /// # See also
 ///
@@ -516,6 +540,10 @@ pub fn bracketing_count(n: usize) -> Option<u64> {
 /// assert_eq!(next_bracketing(&mut steps), Ok(true));
 /// assert_eq!(next_bracketing(&mut steps), Ok(false));
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/expression.md#next_bracketing`
 ///
 /// # See also
 ///
@@ -653,6 +681,10 @@ fn write_node<W: fmt::Write>(steps: &[Step], end: usize, f: &mut W) -> Result<()
 /// write_expression(&steps, &mut text).unwrap();
 /// assert_eq!(text, "x0*x1");
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/expression.md#write_expression`
 ///
 /// # See also
 ///
@@ -800,6 +832,10 @@ impl Parser<'_> {
 /// assert_eq!(parse_expression("(x0*x1)*x2", &mut steps), Ok(5));
 /// assert_eq!(steps, [Step::Input(0), Step::Input(1), Step::Mul, Step::Input(2), Step::Mul]);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/expression.md#parse_expression`
 ///
 /// # See also
 ///
