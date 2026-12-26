@@ -486,6 +486,7 @@ node wasm/tests/replay.mjs target/wasm/ricemath_algebras_wasm.wasm target/wasm/f
 RICEMATH_ALGEBRAS_WASM="$PWD/target/wasm/ricemath_algebras_wasm.wasm" node --test wasm/tests/readme.mjs
 node wasm/tests/octonion.mjs target/wasm/ricemath_algebras_wasm.wasm
 node wasm/tests/division.mjs target/wasm/ricemath_algebras_wasm.wasm
+node wasm/tests/large.mjs target/wasm/ricemath_algebras_wasm.wasm
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'

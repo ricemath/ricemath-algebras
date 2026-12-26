@@ -42,6 +42,9 @@ export class AlgebrasError extends Error {
  *   rm_algebras_wasm_result_ptr: () => number,
  *   rm_algebras_wasm_function_count: () => number,
  *   rm_algebras_wasm_function_name: (index: number) => number,
+ *   rm_algebras_wasm_large_call: (index: number) => number,
+ *   rm_algebras_wasm_large_count: () => number,
+ *   rm_algebras_wasm_large_name: (index: number) => number,
  *   rm_algebras_wasm_octonion_call: (index: number) => number,
  *   rm_algebras_wasm_octonion_count: () => number,
  *   rm_algebras_wasm_octonion_name: (index: number) => number,
@@ -244,6 +247,19 @@ const OCTONION_TABLE = [
   ['expDerivation', 'exp_derivation', 'd:R', 'x'],
 ];
 
+// Products of elements with 2 to 4096 parts (module `large`). Lists have a length slot; gammas
+// are -1 or +1, level 1 first. Only f64 numbers are offered.
+const LARGE_TABLE = [
+  ['largeWorkLen', 'large_work_len', 'n:N', 's'],
+  ['mulLarge', 'mul_large', 'gammas:L,a:L,b:L', 'e'],
+  ['mulLargeFast', 'mul_large_fast', 'gammas:L,a:L,b:L', 'e'],
+  ['mulLargeDirect', 'mul_large_direct', 'gammas:L,a:L,b:L', 'e'],
+  ['conjLarge', 'conj_large', 'gammas:L,a:L', 'e'],
+  ['normLarge', 'norm_large', 'gammas:L,a:L', 's'],
+  ['largeFastMultiplicationCount', 'large_fast_multiplication_count', 'gammas:L', 's'],
+  ['largeMultiplicationCount', 'large_multiplication_count', 'gammas:L', 's'],
+];
+
 /** @param {Uint8Array} bytes */
 const text = (bytes) => {
   const end = bytes.indexOf(0);
@@ -328,7 +344,7 @@ class Precision {
    * @param {ModuleExports} ex
    * @param {string[]} names
    * @param {string[][]} [table]
-   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_division_call'} [caller]
+   * @param {'rm_algebras_wasm_call' | 'rm_algebras_wasm_octonion_call' | 'rm_algebras_wasm_division_call' | 'rm_algebras_wasm_large_call'} [caller]
    */
   constructor(ex, names, table = TABLE, caller = 'rm_algebras_wasm_call') {
     this.#ex = ex;
@@ -336,7 +352,7 @@ class Precision {
     this.#caller = caller;
     for (const [member, name, args, result] of table) {
       const spec = args === '' ? [] : args.split(',').map((a) => a.split(':'));
-      const full = PREFIX + name;
+      const full = table === LARGE_TABLE ? name : PREFIX + name;
       Object.defineProperty(this, member, {
         enumerable: true,
         /** @param {...unknown} values */
@@ -420,7 +436,7 @@ async function packagedBytes(url) {
 /**
  * Loads the module. With no argument, loads algebras.wasm packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], division: Precision, divisionNames: string[]}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: Precision, octonion: Precision, octonionNames: string[], division: Precision, divisionNames: string[], large: Precision, largeNames: string[]}>}
  */
 export async function load(source) {
   const bytes = source ?? await packagedBytes(new URL(PACKAGED_WASM, import.meta.url));
@@ -445,7 +461,12 @@ export async function load(source) {
     divisionNames.push(cString(ex, ex.rm_algebras_wasm_division_name(n)));
   }
   const division = new Precision(ex, divisionNames, DIVISION_TABLE, 'rm_algebras_wasm_division_call');
+  const largeNames = [];
+  for (let n = 0; n < ex.rm_algebras_wasm_large_count(); n += 1) {
+    largeNames.push(cString(ex, ex.rm_algebras_wasm_large_name(n)));
+  }
   const version = cString(ex, ex.rm_algebras_wasm_version());
   const octonion = new Precision(ex, octonionNames, OCTONION_TABLE, 'rm_algebras_wasm_octonion_call');
-  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, division, divisionNames };
+  const large = new Precision(ex, largeNames, LARGE_TABLE, 'rm_algebras_wasm_large_call');
+  return { version, exports: ex, functionNames, f64: new Precision(ex, functionNames), octonion, octonionNames, division, divisionNames, large, largeNames };
 }

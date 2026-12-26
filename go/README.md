@@ -4836,6 +4836,283 @@ true <nil>
 
 **Method:** Singular values of A B^T by one-sided Jacobi, with sines from the residual. Derived; read: none.
 
+### LargeWorkLen
+
+**In plain words:** Gives the number of scratch values that `MulLarge` and `MulLargeFast` need for N coefficients. It gives 0 when N is not a power of 2 from 2 to 4096.
+
+**Call:** `func LargeWorkLen(n int) int`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of coefficients | Power of 2, 2 to 4096 |
+
+**Result:** `int`, a count of values; 0 for an invalid N (no error).
+
+**Errors:** none; an invalid N gives 0.
+
+**Example:** `LargeWorkLen(16)` is 96 and `LargeWorkLen(4096)` is 28656.
+
+```go
+fmt.Println(algebras.LargeWorkLen(16), algebras.LargeWorkLen(4096), algebras.LargeWorkLen(3))
+```
+
+```text
+96 28656 0
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### MulLarge
+
+**In plain words:** Multiplies two elements of N coefficients, N from 2 to 4096, with the fast method (about N log N operations). For N of 4 or less it uses the direct sum. The exact result equals `MulLargeDirect`.
+
+**Call:** `func MulLarge[T int64 | float32 | float64](gammas []int8, a, b, out, work []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | Left factor | Exactly N entries; finite |
+| `b` | `[]T` | 1 | Right factor | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+| `work` | `[]T` | 1 | Scratch values; the content is not defined after the call | At least `LargeWorkLen(N)` entries |
+
+**Result:** `error`; the product `a*b` is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value, `work` or `out` too short (`ErrInvalidInput`); an overflow, a nonfinite float result or an odd integer to halve (`ErrNoValue`). Correct the inputs.
+
+**Example:** `MulLarge([]int8{-1, -1}, a, b, out, work)` with `a = 3 9 -7 4` and `b = -8 -7 2 -2` gives `61 -87 52 -69` (TestLargeReplaysTheReferenceFile).
+
+```go
+gammas := []int8{-1, -1}
+a := []int64{3, 9, -7, 4}
+b := []int64{-8, -7, 2, -2}
+out := make([]int64, 4)
+work := make([]int64, algebras.LargeWorkLen(4))
+if err := algebras.MulLarge(gammas, a, b, out, work); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[61 -87 52 -69]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### MulLargeFast
+
+**In plain words:** Multiplies like `MulLarge` but always uses the fast method, also for N of 4 or less.
+
+**Call:** `func MulLargeFast[T int64 | float32 | float64](gammas []int8, a, b, out, work []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | Left factor | Exactly N entries; finite |
+| `b` | `[]T` | 1 | Right factor | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+| `work` | `[]T` | 1 | Scratch values; the content is not defined after the call | At least `LargeWorkLen(N)` entries |
+
+**Result:** `error`; the product `a*b` is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value, `work` or `out` too short (`ErrInvalidInput`); an overflow, a nonfinite float result or an odd integer to halve (`ErrNoValue`). Correct the inputs.
+
+**Example:** The same inputs as `MulLarge` give the same numbers (TestLargeReplaysTheReferenceFile).
+
+```go
+gammas := []int8{-1, -1}
+a := []int64{3, 9, -7, 4}
+b := []int64{-8, -7, 2, -2}
+out := make([]int64, 4)
+work := make([]int64, algebras.LargeWorkLen(4))
+if err := algebras.MulLargeFast(gammas, a, b, out, work); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[61 -87 52 -69]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### MulLargeDirect
+
+**In plain words:** Multiplies two elements of N coefficients with the direct sum over all N*N pairs. It needs no scratch values and is slow for a large N.
+
+**Call:** `func MulLargeDirect[T int64 | float32 | float64](gammas []int8, a, b, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | Left factor | Exactly N entries; finite |
+| `b` | `[]T` | 1 | Right factor | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+
+**Result:** `error`; the product `a*b` is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value or `out` too short (`ErrInvalidInput`); an overflow or a nonfinite float result (`ErrNoValue`).
+
+**Example:** The same inputs as `MulLarge` give the same numbers (TestLargeReplaysTheReferenceFile).
+
+```go
+gammas := []int8{-1, -1}
+a := []int64{3, 9, -7, 4}
+b := []int64{-8, -7, 2, -2}
+out := make([]int64, 4)
+if err := algebras.MulLargeDirect(gammas, a, b, out); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[61 -87 52 -69]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### ConjLarge
+
+**In plain words:** Gives the conjugate of an element: the first coefficient stays and the others change sign.
+
+**Call:** `func ConjLarge[T int64 | float32 | float64](gammas []int8, a, out []T) error`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | The element | Exactly N entries; finite |
+| `out` | `[]T` | 1 | Caller storage for the result | At least N entries |
+
+**Result:** `error`; the conjugate is written into `out`.
+
+**Errors:** bad `gammas`, a wrong length, a nonfinite value or `out` too short (`ErrInvalidInput`); the negation of the smallest `int64` (`ErrNoValue`).
+
+**Example:** `ConjLarge([]int8{-1}, []int64{-2, -8}, out)` gives `-2 8`.
+
+```go
+out := make([]int64, 2)
+if err := algebras.ConjLarge([]int8{-1}, []int64{-2, -8}, out); err != nil {
+	panic(err)
+}
+fmt.Println(out)
+```
+
+```text
+[-2 8]
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### NormLarge
+
+**In plain words:** Gives the norm of an element, the number a a*. Each coefficient square is added with the sign of its basis element.
+
+**Call:** `func NormLarge[T int64 | float32 | float64](gammas []int8, a []T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+| `a` | `[]T` | 1 | The element | Exactly N entries; finite |
+
+**Result:** `T, error`; the norm, a scalar.
+
+**Errors:** bad `gammas`, a wrong length or a nonfinite value (`ErrInvalidInput`); an overflow or a nonfinite float result (`ErrNoValue`).
+
+**Example:** `NormLarge([]int8{-1}, []int64{-2, -8})` is 68.
+
+```go
+n, err := algebras.NormLarge([]int8{-1}, []int64{-2, -8})
+if err != nil {
+	panic(err)
+}
+fmt.Println(n)
+```
+
+```text
+68
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### LargeFastMultiplicationCount
+
+**In plain words:** Counts the coefficient multiplications that `MulLargeFast` does.
+
+**Call:** `func LargeFastMultiplicationCount(gammas []int8) (uint64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+
+**Result:** `uint64, error`; the count.
+
+**Errors:** bad `gammas` (`ErrInvalidInput`).
+
+**Example:** For 4 levels of -1 the count is 178; the direct sum needs 256 (TestLargeReplaysTheReferenceFile).
+
+```go
+c, err := algebras.LargeFastMultiplicationCount([]int8{-1, -1, -1, -1})
+if err != nil {
+	panic(err)
+}
+fmt.Println(c)
+```
+
+```text
+178
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
+### LargeMultiplicationCount
+
+**In plain words:** Counts the coefficient multiplications that `MulLarge` does: N*N for N of 4 or less, else the fast count.
+
+**Call:** `func LargeMultiplicationCount(gammas []int8) (uint64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gammas` | `[]int8` | 1 | Signs of the levels, level 1 first | 1 to 12 values, each -1 or +1; N = 2^len(gammas) |
+
+**Result:** `uint64, error`; the count.
+
+**Errors:** bad `gammas` (`ErrInvalidInput`).
+
+**Example:** For 2 levels the count is 16; for 4 levels of -1 it is 178 (TestLargeReplaysTheReferenceFile).
+
+```go
+c, err := algebras.LargeMultiplicationCount([]int8{-1, -1})
+if err != nil {
+	panic(err)
+}
+fmt.Println(c)
+```
+
+```text
+16
+```
+
+**Method:** Method of the Rust module `large`: see docs/methods/large.md. Citation: none, read: none, locator: missing.
+
 ## Errors
 
 A function that can fail returns an `error` as its last result.

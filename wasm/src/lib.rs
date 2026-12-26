@@ -7,8 +7,10 @@ use ricemath_algebras::{
 };
 use ricemath_algebras_capi as capi;
 mod exact_division;
+mod large;
 mod octonion;
 pub use exact_division::NAMES as DIVISION_NAMES;
+pub use large::NAMES as LARGE_NAMES;
 pub use octonion::NAMES as OCTONION_NAMES;
 const MAX_VALUES: usize = 16_777_216;
 /// Malformed or unavailable numbered call.
@@ -71,6 +73,18 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > MAX_VALUES { return Err(Fault::BadCall("argument list too long")); }
     let value = dispatch(function, &mut Cursor(args))?;
     *out = value;
+    Ok(())
+}
+/// Dispatches one numbered call of the large-product group (`large::NAMES`).
+///
+/// # Errors
+/// As [`call`].
+pub fn call_large(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("argument list too long"));
+    }
+    *out = large::dispatch(function, &mut Cursor(args))?;
     Ok(())
 }
 /// Dispatches one numbered call of the integral, zero-divisor and symmetry group (`octonion::NAMES`).
@@ -482,6 +496,10 @@ impl State {
         let result = call(function, &self.args, &mut self.out);
         self.settle(result)
     }
+    fn run_large(&mut self, function: u32) -> i32 {
+        let result = call_large(function, &self.args, &mut self.out);
+        self.settle(result)
+    }
     fn run_octonion(&mut self, function: u32) -> i32 {
         let result = call_octonion(function, &self.args, &mut self.out);
         self.settle(result)
@@ -522,6 +540,19 @@ pub extern "C" fn rm_algebras_wasm_args(count: u32) -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_algebras_wasm_call(function: u32) -> i32 {
     STATE.with(|s| s.borrow_mut().run(function))
+}
+/// Runs the prepared call of the large-product group; returns zero, a C error code, or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_large_call(function: u32) -> i32 {
+    STATE.with(|s| s.borrow_mut().run_large(function))
+}
+/// Address of the NUL-terminated name of a call of the large-product group, or zero for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_large_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|n| large::NAMES.get(n))
+        .map_or(0, |s| address(s.as_ptr()))
 }
 /// Runs the prepared call of the integral, zero-divisor and symmetry group; returns zero, a C error code, or 100.
 #[unsafe(no_mangle)]
@@ -574,6 +605,8 @@ pub extern "C" fn rm_algebras_wasm_function_name(function: u32) -> u32 { usize::
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub extern "C" fn rm_algebras_wasm_status_name(status: i32) -> u32 { if status == RM_ALGEBRAS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_algebras_error_kind_name(status)) } }
+#[rustfmt::skip]
+access!(rm_algebras_wasm_large_count,"Number of calls of the large-product group.",|_: &State| 8);
 #[rustfmt::skip]
 access!(rm_algebras_wasm_octonion_count,"Number of calls of the integral, zero-divisor and symmetry group.",|_: &State| 47);
 #[rustfmt::skip]
@@ -783,5 +816,14 @@ mod tests {
         }).collect();
         assert_eq!(names.len(),55);
         for (name,actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(),actual.to_bytes()); }
+    }
+    #[test]
+    fn large_calls_give_the_product_and_reject_bad_input() {
+        let mut out = vec![];
+        let wire = [2.0, -1.0, -1.0, 4.0, 3.0, 9.0, -7.0, 4.0, 4.0, -8.0, -7.0, 2.0, -2.0];
+        for id in 1..=3 { call_large(id, &wire, &mut out).unwrap(); assert_eq!(out, [61.0, -87.0, 52.0, -69.0]); }
+        assert!(call_large(1, &[2.0, -1.0, 0.0, 4.0, 1.0, 1.0, 1.0, 1.0, 4.0, 1.0, 1.0, 1.0, 1.0], &mut out).is_err());
+        assert_eq!(out.len(), 0);
+        assert!(matches!(call_large(8, &[], &mut out), Err(Fault::BadCall(_))));
     }
 }

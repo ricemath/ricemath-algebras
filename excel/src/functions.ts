@@ -1078,6 +1078,108 @@ export function evaluate_u(sig: Range, steps: Range, count: number, inputs: Rang
   });
 }
 
+// Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell.
+function largeGammas(sig: Range, parts: number): number[] {
+  const cells: unknown[] = sig.flat();
+  const text = cells[0];
+  if (typeof text !== "string") return sig.flat();
+  if (cells.length !== 1 || text.trim().toLowerCase() !== "standard") {
+    throw new AlgebrasError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "sig",
+      "must be standard or a list of -1 and 1",
+    );
+  }
+  const levels = Math.log2(parts);
+  if (!Number.isInteger(levels) || levels < 1 || levels > 12) {
+    throw new AlgebrasError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "a",
+      "length must be a power of 2 from 2 to 4096",
+    );
+  }
+  return Array.from({ length: levels }, (): number => -1);
+}
+/** Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).
+ * @customfunction LARGE_MUL
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @param b Finite coordinates, same length as a, read row by row.
+ * @returns Column of coefficients, in the product of the input units.
+ */
+export function large_mul(sig: Range, a: Range, b: Range): number[][] {
+  return call(() =>
+    column(engine().large.mulLarge(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
+  );
+}
+/** Compute the product of two elements with 2 to 4096 parts, always by the fast method.
+ * @customfunction LARGE_MUL_FAST
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @param b Finite coordinates, same length as a, read row by row.
+ * @returns Column of coefficients, in the product of the input units.
+ */
+export function large_mul_fast(sig: Range, a: Range, b: Range): number[][] {
+  return call(() =>
+    column(engine().large.mulLargeFast(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
+  );
+}
+/** Compute the product of two elements with 2 to 4096 parts by the direct sum.
+ * @customfunction LARGE_MUL_DIRECT
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @param b Finite coordinates, same length as a, read row by row.
+ * @returns Column of coefficients, in the product of the input units.
+ */
+export function large_mul_direct(sig: Range, a: Range, b: Range): number[][] {
+  return call(() =>
+    column(engine().large.mulLargeDirect(largeGammas(sig, a.flat().length), a.flat(), b.flat())),
+  );
+}
+/** Conjugate an element with 2 to 4096 parts.
+ * @customfunction LARGE_CONJ
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @returns Column of coefficients, in the input units.
+ */
+export function large_conj(sig: Range, a: Range): number[][] {
+  return call(() => column(engine().large.conjLarge(largeGammas(sig, a.flat().length), a.flat())));
+}
+/** Compute the quadratic norm of an element with 2 to 4096 parts.
+ * @customfunction LARGE_NORM
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.
+ * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
+ * @returns Scalar norm, in squared input units; may be negative or zero.
+ */
+export function large_norm(sig: Range, a: Range): number {
+  return call(() => engine().large.normLarge(largeGammas(sig, a.flat().length), a.flat()));
+}
+/** Give the length of the work space of a large product.
+ * @customfunction LARGE_WORK_LEN
+ * @param n Dimensionless number of parts, a power of 2 from 2 to 4096.
+ * @returns Scalar count of values; 0 when n is not valid.
+ */
+export function large_work_len(n: number): number {
+  return call(() => engine().large.largeWorkLen(n));
+}
+/** Count the real multiplications of the fast large product.
+ * @customfunction LARGE_FAST_MULT_COUNT
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row.
+ * @returns Scalar count of multiplications.
+ */
+export function large_fast_mult_count(sig: Range): number {
+  return call(() => engine().large.largeFastMultiplicationCount(sig.flat()));
+}
+/** Count the real multiplications of the large product that mul_large uses.
+ * @customfunction LARGE_MULT_COUNT
+ * @param sig Dimensionless gammas, -1 or 1, level 1 first, read row by row.
+ * @returns Scalar count of multiplications.
+ */
+export function large_mult_count(sig: Range): number {
+  return call(() => engine().large.largeMultiplicationCount(sig.flat()));
+}
 /** Convert a 3 by 3 rotation matrix to a unit quaternion.
  * @customfunction ROTATION_FROM_MATRIX
  * @param matrix Nine finite entries of a proper rotation matrix, read row by row; dimensionless.

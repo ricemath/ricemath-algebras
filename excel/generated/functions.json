@@ -2171,49 +2171,25 @@
       }
     },
     {
-      "id": "ASSOCIATOR_EXACT",
-      "name": "ASSOCIATOR_EXACT",
-      "description": "Compute (a b) c minus a (b c) exactly, for fractions.",
+      "id": "LARGE_MUL",
+      "name": "LARGE_MUL",
+      "description": "Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).",
       "parameters": [
         {
           "name": "sig",
-          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
-          "name": "a_num",
-          "description": "Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.",
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
-          "name": "a_den",
-          "description": "Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b_num",
-          "description": "Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b_den",
-          "description": "Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "c_num",
-          "description": "Numerators of the c fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "c_den",
-          "description": "Denominators (not zero) of the c fractions. Whole numbers, exactly dimension entries, read row by row.",
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2224,25 +2200,25 @@
       }
     },
     {
-      "id": "INVERSE_EXACT",
-      "name": "INVERSE_EXACT",
-      "description": "Compute the exact inverse of a fraction element.",
+      "id": "LARGE_MUL_FAST",
+      "name": "LARGE_MUL_FAST",
+      "description": "Compute the product of two elements with 2 to 4096 parts, always by the fast method.",
       "parameters": [
         {
           "name": "sig",
-          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
-          "name": "a_num",
-          "description": "Numerators of the fractions. Whole numbers, exactly dimension entries, read row by row.",
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
-          "name": "a_den",
-          "description": "Denominators (not zero) of the fractions. Whole numbers, exactly dimension entries, read row by row.",
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2253,37 +2229,25 @@
       }
     },
     {
-      "id": "DIV_RIGHT_EXACT",
-      "name": "DIV_RIGHT_EXACT",
-      "description": "Compute the exact right quotient a times the inverse of b.",
+      "id": "LARGE_MUL_DIRECT",
+      "name": "LARGE_MUL_DIRECT",
+      "description": "Compute the product of two elements with 2 to 4096 parts by the direct sum.",
       "parameters": [
         {
           "name": "sig",
-          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
-          "name": "a_num",
-          "description": "Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.",
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
-          "name": "a_den",
-          "description": "Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b_num",
-          "description": "Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b_den",
-          "description": "Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.",
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2294,37 +2258,19 @@
       }
     },
     {
-      "id": "DIV_LEFT_EXACT",
-      "name": "DIV_LEFT_EXACT",
-      "description": "Compute the exact left quotient of the inverse of b times a.",
+      "id": "LARGE_CONJ",
+      "name": "LARGE_CONJ",
+      "description": "Conjugate an element with 2 to 4096 parts.",
       "parameters": [
         {
           "name": "sig",
-          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
-          "name": "a_num",
-          "description": "Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "a_den",
-          "description": "Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b_num",
-          "description": "Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b_den",
-          "description": "Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.",
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2335,13 +2281,19 @@
       }
     },
     {
-      "id": "ZERO_DIVISOR_QUARTIC",
-      "name": "ZERO_DIVISOR_QUARTIC",
-      "description": "Compute the quartic of a sedenion with whole coordinates.",
+      "id": "LARGE_NORM",
+      "name": "LARGE_NORM",
+      "description": "Compute the quadratic norm of an element with 2 to 4096 parts.",
       "parameters": [
         {
-          "name": "v",
-          "description": "Sixteen whole numbers, read row by row.",
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2352,143 +2304,54 @@
       }
     },
     {
-      "id": "LEFT_DETERMINANT",
-      "name": "LEFT_DETERMINANT",
-      "description": "Compute the determinant of the left multiplication matrix of a sedenion with whole coordinates.",
+      "id": "LARGE_WORK_LEN",
+      "name": "LARGE_WORK_LEN",
+      "description": "Give the length of the work space of a large product.",
       "parameters": [
         {
-          "name": "v",
-          "description": "Sixteen whole numbers, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        }
-      ],
-      "result": {
-        "type": "number",
-        "dimensionality": "scalar"
-      }
-    },
-    {
-      "id": "DIV_RIGHT_U",
-      "name": "DIV_RIGHT_U",
-      "description": "Compute the right quotient with its covariance.",
-      "parameters": [
-        {
-          "name": "sig",
-          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "a",
-          "description": "Finite coordinates, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b",
-          "description": "Finite coordinates, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "cov_a",
-          "description": "Finite covariance of a, dimension squared entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "cov_b",
-          "description": "Finite covariance of b, dimension squared entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        }
-      ],
-      "result": {
-        "type": "number",
-        "dimensionality": "matrix"
-      }
-    },
-    {
-      "id": "DIV_LEFT_U",
-      "name": "DIV_LEFT_U",
-      "description": "Compute the left quotient with its covariance.",
-      "parameters": [
-        {
-          "name": "sig",
-          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "a",
-          "description": "Finite coordinates, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "b",
-          "description": "Finite coordinates, exactly dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "cov_a",
-          "description": "Finite covariance of a, dimension squared entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "cov_b",
-          "description": "Finite covariance of b, dimension squared entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        }
-      ],
-      "result": {
-        "type": "number",
-        "dimensionality": "matrix"
-      }
-    },
-    {
-      "id": "EVALUATE_U",
-      "name": "EVALUATE_U",
-      "description": "Evaluate an expression with the covariance of its inputs.",
-      "parameters": [
-        {
-          "name": "sig",
-          "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "steps",
-          "description": "Step codes, read row by row: an input number from 0, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 invert.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "count",
-          "description": "Dimensionless whole number of inputs.",
+          "name": "n",
+          "description": "Dimensionless number of parts, a power of 2 from 2 to 4096.",
           "type": "number",
           "dimensionality": "scalar"
-        },
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_FAST_MULT_COUNT",
+      "name": "LARGE_FAST_MULT_COUNT",
+      "description": "Count the real multiplications of the fast large product.",
+      "parameters": [
         {
-          "name": "inputs",
-          "description": "Finite coordinates, count times dimension entries, read row by row.",
-          "type": "number",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "covs",
-          "description": "Finite covariances, count times dimension squared entries, read row by row.",
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
         "type": "number",
-        "dimensionality": "matrix"
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_MULT_COUNT",
+      "name": "LARGE_MULT_COUNT",
+      "description": "Count the real multiplications of the large product that mul_large uses.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
       }
     },
     {
