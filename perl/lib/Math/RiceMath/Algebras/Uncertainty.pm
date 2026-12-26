@@ -5,13 +5,13 @@ use 5.020;
 ## no critic (Subroutines::ProhibitManyArgs) -- Retains the Rust argument order.
 use strict;
 use warnings;
-use Exporter                           qw(import);
-use Math::RiceMath::Algebras::Error    qw(invalid);
-use Math::RiceMath::Algebras::Scalar   qw(scalar_type);
-use Math::RiceMath::Algebras::Cd       ();
-use Math::RiceMath::Algebras::Division ();
-use Math::RiceMath::Algebras::ExpLog   ();
-use Math::RiceMath::Algebras::Matrix   qw(left_mul_matrix right_mul_matrix);
+use Exporter                             qw(import);
+use Math::RiceMath::Algebras::Error      qw(invalid);
+use Math::RiceMath::Algebras::Scalar     qw(scalar_type);
+use Math::RiceMath::Algebras::Cd         ();
+use Math::RiceMath::Algebras::Division   ();
+use Math::RiceMath::Algebras::ExpLog     ();
+use Math::RiceMath::Algebras::Matrix     qw(left_mul_matrix right_mul_matrix);
 use Math::RiceMath::Algebras::Expression ();
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs evaluate_u);
@@ -217,7 +217,7 @@ sub _step_u {
         elsif ( $op eq 'conj' ) {
             push @{$st},
                 {
-                v => [ map { $_ ? -$v->[$_] : $v->[$_] } 0 .. $n - 1 ],
+                v => [ map { $_             ? -$v->[$_] : $v->[$_] } 0 .. $n - 1 ],
                 j => [ map { int( $_ / $w ) ? -$j->[$_] : $j->[$_] } 0 .. $#{$j} ],
                 };
         }
@@ -260,6 +260,7 @@ sub evaluate_u {
     _out( $sig, $out );
     Math::RiceMath::Algebras::Expression::expression_evaluate( $sig, $steps, $inputs, $out, $type );
     my @st;
+
     for my $s ( @{$steps} ) {
         if ( $s =~ /\Ax([0-9]+)\z/xms ) {
             my $i = $1;
@@ -273,7 +274,8 @@ sub evaluate_u {
     my $jr = $st[0]{j};
     my $c;
     for my $i ( 0 .. $k - 1 ) {
-        my @jm = map { my $r = $_; @{$jr}[ $r * $w + $i * $n .. $r * $w + $i * $n + $n - 1 ] } 0 .. $n - 1;
+        my @jm = map { my $r = $_; @{$jr}[ $r * $w + $i * $n .. $r * $w + $i * $n + $n - 1 ] }
+            0 .. $n - 1;
         $c = _sandwich( \@jm, $n, $n, $ci[$i], $c );
     }
     return $c;
