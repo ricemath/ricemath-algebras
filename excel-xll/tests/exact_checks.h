@@ -76,6 +76,85 @@ static void exact_text(HMODULE dll) {
     text_cell(&y, "0", b2); check(is_error(quotient(&x, &y)));
     text_cell(&x, "abc", b1); check(is_error(normalize(&x)));
 }
+typedef XLOPER12 * (WINAPI *Udf4)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 * (WINAPI *UdfD)(double, double, double);
+/* Each new function is compared with the C library bit for bit, and has an error case. */
+static void exact_new_functions(HMODULE dll) {
+    const double g[1] = {-1}; const double a2[2] = {0.5, -1.5}; const double b2[2] = {2, 0.25}; const double c2[2] = {-3, 1};
+    const double qa[4] = {1, 2, 3, 4}; const double qb[4] = {0.5, -1, 0.25, 2}; const double bad[3] = {1, 2, 3};
+    const double oa[8] = {1, 2, 3, 4, 5, 6, 7, 8}; const double ob[8] = {-1, 0.5, 2, 0.25, 3, -2, 1, 4};
+    const int8_t sig[1] = {-1}; double out[8] = {0};
+    XLOPER12 s0[1]; XLOPER12 s1[2]; XLOPER12 s2[2]; XLOPER12 s3[2]; XLOPER12 s4[4]; XLOPER12 s5[4]; XLOPER12 s6[3]; XLOPER12 s7[8]; XLOPER12 s8[8];
+    XLOPER12 rg = range(g, 1, s0); XLOPER12 ra = range(a2, 2, s1); XLOPER12 rb = range(b2, 2, s2); XLOPER12 rc = range(c2, 2, s3);
+    XLOPER12 rqa = range(qa, 4, s4); XLOPER12 rqb = range(qb, 4, s5); XLOPER12 rbad = range(bad, 3, s6);
+    XLOPER12 roa = range(oa, 8, s7); XLOPER12 rob = range(ob, 8, s8);
+    Udf2 conj = (Udf2)(void (*)(void))udf_address(dll, "xll_cd_conj");
+    Udf2 qmul = (Udf2)(void (*)(void))udf_address(dll, "xll_quaternion_mul");
+    Udf2 smul = (Udf2)(void (*)(void))udf_address(dll, "xll_split_octonion_mul");
+    Udf3 comm = (Udf3)(void (*)(void))udf_address(dll, "xll_division_commutator");
+    Udf4 assoc = (Udf4)(void (*)(void))udf_address(dll, "xll_division_associator");
+    Udf4 mleft = (Udf4)(void (*)(void))udf_address(dll, "xll_division_moufang_left");
+    Udf4 mmid = (Udf4)(void (*)(void))udf_address(dll, "xll_division_moufang_middle");
+    Udf4 mright = (Udf4)(void (*)(void))udf_address(dll, "xll_division_moufang_right");
+    UdfD table = (UdfD)(void (*)(void))udf_address(dll, "xll_octonion_table_product");
+    if (conj == NULL || qmul == NULL || smul == NULL || comm == NULL || assoc == NULL || mleft == NULL || mmid == NULL || mright == NULL || table == NULL) { return; }
+    check(rm_algebras_cd_conj(sig, 1, a2, 2, out, 2, NULL) == 0); check(same_result(conj(&rg, &ra), out, 2, 0));
+    check(is_error(conj(&rg, &rbad)));
+    check(rm_algebras_quaternion_mul(qa, 4, qb, 4, out, 4, NULL) == 0); check(same_result(qmul(&rqa, &rqb), out, 4, 0));
+    check(is_error(qmul(&rqa, &rbad)));
+    check(rm_algebras_split_octonion_mul(oa, 8, ob, 8, out, 8, NULL) == 0); check(same_result(smul(&roa, &rob), out, 8, 0));
+    check(is_error(smul(&roa, &rbad)));
+    check(rm_algebras_division_commutator(sig, 1, a2, 2, b2, 2, out, 2, NULL) == 0); check(same_result(comm(&rg, &ra, &rb), out, 2, 0));
+    check(is_error(comm(&rg, &ra, &rbad)));
+    check(rm_algebras_division_associator(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(assoc(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(assoc(&rg, &ra, &rb, &rbad)));
+    check(rm_algebras_division_moufang_left(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(mleft(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(mleft(&rg, &ra, &rb, &rbad)));
+    check(rm_algebras_division_moufang_middle(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(mmid(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(mmid(&rg, &ra, &rb, &rbad)));
+    check(rm_algebras_division_moufang_right(sig, 1, a2, 2, b2, 2, c2, 2, out, 2, NULL) == 0); check(same_result(mright(&rg, &ra, &rb, &rc), out, 2, 0));
+    check(is_error(mright(&rg, &ra, &rb, &rbad)));
+    int8_t sign = 0; size_t index = 0;
+    check(rm_algebras_octonion_table_product(1, 3, 5, &sign, &index, NULL) == 0);
+    out[0] = (double)sign; out[1] = (double)index; check(same_result(table(1, 3, 5), out, 2, 0));
+    check(is_error(table(0, 8, 0)));
+}
+/* Forms with an uncertainty: the row is the value cells, the standard deviation cells (square roots of the C diagonal), then the note. */
+static int unc_row_equals(const XLOPER12 *out, const double *value, const double *cov, size_t count, size_t side) {
+    if (out == NULL || out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)(count + side + 1)) { return 0; }
+    const XLOPER12 *cells = out->val.array.lparray;
+    for (size_t i = 0; i < count; ++i) { if (cells[i].xltype != xltypeNum || !equal_bits(cells[i].val.num, value[i])) { return 0; } }
+    for (size_t i = 0; i < side; ++i) {
+        const double variance = cov[i * side + i]; const double sd = variance > 0.0 ? sqrt(variance) : 0.0;
+        if (cells[count + i].xltype != xltypeNum || !equal_bits(cells[count + i].val.num, sd)) { return 0; }
+    }
+    return text_equals(&cells[count + side], "first order");
+}
+typedef XLOPER12 * (WINAPI *Udf5)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+static void exact_uncertain(HMODULE dll) {
+    const double q[4] = {0.5, 0.5, 0.5, 0.5}; const double r[4] = {1, 0, 0, 0}; const double v[3] = {1, 2, 3};
+    const double s3[3] = {0.01, 0.02, 0.03}; const double neg[3] = {-0.01, 0.02, 0.03}; const double s2[2] = {0.1, 0.2};
+    const double g[1] = {-1}; const double a2[2] = {0.5, -1.5}; const double b2[2] = {2, 0.25}; const int8_t sig[1] = {-1};
+    double c3[9] = {0}; double c3v[9] = {0}; double c2a[4] = {0}; double c2b[4] = {0}; double out[4] = {0}; double cov[9] = {0};
+    for (size_t i = 0; i < 3; ++i) { c3[i * 3 + i] = s3[i] * s3[i]; c3v[i * 3 + i] = s3[i] * s3[i]; }
+    for (size_t i = 0; i < 2; ++i) { c2a[i * 2 + i] = s2[i] * s2[i]; c2b[i * 2 + i] = s2[i] * s2[i]; }
+    XLOPER12 t0[4]; XLOPER12 t1[3]; XLOPER12 t2[4]; XLOPER12 t3[3]; XLOPER12 t4[3]; XLOPER12 t5[1]; XLOPER12 t6[2]; XLOPER12 t7[2]; XLOPER12 t8[2];
+    XLOPER12 rq = range(q, 4, t0); XLOPER12 rs = range(s3, 3, t1); XLOPER12 rr = range(r, 4, t2); XLOPER12 rv = range(v, 3, t3);
+    XLOPER12 rneg = range(neg, 3, t4); XLOPER12 rg = range(g, 1, t5); XLOPER12 ra = range(a2, 2, t6); XLOPER12 rb = range(b2, 2, t7); XLOPER12 rsd = range(s2, 2, t8);
+    Udf4 rotate = (Udf4)(void (*)(void))udf_address(dll, "xll_rotate_u");
+    Udf4 compose = (Udf4)(void (*)(void))udf_address(dll, "xll_compose_u");
+    Udf2 inverse = (Udf2)(void (*)(void))udf_address(dll, "xll_inverse_rotation_u");
+    Udf5 mul = (Udf5)(void (*)(void))udf_address(dll, "xll_mul_u");
+    if (rotate == NULL || compose == NULL || inverse == NULL || mul == NULL) { return; }
+    check(rm_algebras_rotate_u(q, c3, v, c3v, out, cov, NULL) == 0); check(unc_row_equals(rotate(&rq, &rs, &rv, &rs), out, cov, 3, 3));
+    check(is_error(rotate(&rq, &rneg, &rv, &rs)));
+    check(rm_algebras_compose_u(q, c3, r, c3v, out, cov, NULL) == 0); check(unc_row_equals(compose(&rq, &rs, &rr, &rs), out, cov, 4, 3));
+    check(is_error(compose(&rq, &rneg, &rr, &rs)));
+    check(rm_algebras_inverse_rotation_u(q, c3, out, cov, NULL) == 0); check(unc_row_equals(inverse(&rq, &rs), out, cov, 4, 3));
+    check(is_error(inverse(&rq, &rneg)));
+    check(rm_algebras_mul_u(sig, 1, a2, c2a, b2, c2b, out, cov, NULL) == 0); check(unc_row_equals(mul(&rg, &ra, &rsd, &rb, &rsd), out, cov, 2, 2));
+    check(is_error(mul(&rg, &ra, &rs, &rb, &rsd)));
+}
 int xll_exact(HMODULE dll) {
-    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); return failures == 0;
+    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); exact_uncertain(dll); return failures == 0;
 }

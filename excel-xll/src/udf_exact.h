@@ -10,3 +10,13 @@ UDF(interval_inverse, INTERVAL_INVERSE, ivinv, "Signature gammas and an interval
 UDF(interval_norm, INTERVAL_NORM, ivnorm, "Signature gammas and an interval row [lo,hi,...]; one pair [lo,hi] (square of the unit).")
 UDF(big_ratio_normalize, BIG_RATIO_NORMALIZE, bigone, "Text 'p/q' or 'p' of any length; text in lowest terms. Unit of the input.")
 UDF(big_ratio_quotient, BIG_RATIO_QUOTIENT, bigtwo, "Two texts 'p/q' or 'p'; the exact quotient x/y as text. #NUM! if y is 0. Unit x over unit y.")
+/* Conjugate, fast products, division-algebra identities and the octonion tables. */
+UDF(cd_conj, CD_CONJ, element, "Signature gammas and element coefficients; conjugate as a coefficient row. Same unit as the input.")
+UDF(quaternion_mul, QUATERNION_MUL, fast4, "Two quaternion rows (w,x,y,z); fast product row of four, in the product of the input units.")
+UDF(split_octonion_mul, SPLIT_OCTONION_MUL, fast8, "Two split-octonion rows of eight coefficients; fast product row of eight, in the product of the input units.")
+UDF(division_commutator, DIVISION_COMMUTATOR, div2, "Signature gammas and two element rows a and b; the commutator a b - b a as a row. Dimensionless.")
+UDF(division_associator, DIVISION_ASSOCIATOR, div3, "Signature gammas and element rows a, b and c; the associator (a b) c - a (b c) as a row. Dimensionless.")
+UDF(division_moufang_left, DIVISION_MOUFANG_LEFT, div3, "Signature gammas and element rows x, y and z; the left Moufang difference as a row. Dimensionless.")
+UDF(division_moufang_middle, DIVISION_MOUFANG_MIDDLE, div3, "Signature gammas and element rows x, y and z; the middle Moufang difference as a row. Dimensionless.")
+UDF(division_moufang_right, DIVISION_MOUFANG_RIGHT, div3, "Signature gammas and element rows x, y and z; the right Moufang difference as a row. Dimensionless.")
+UDF(octonion_table_product, OCTONION_TABLE_PRODUCT, tprod, "Table 0 (doubling) or 1 (cycling) and basis indices i, j from 0 to 7; row [sign, index]. Dimensionless.")

@@ -10,6 +10,11 @@ public final class CoverageTest {
     /** Functions with no Java method. The README names each one with its reason. */
     private static final Set<String> EXCEPTIONS = Set.of("error_kind", "error_kind_name");
 
+    /** Functions of ricemath_algebras_exact.h that the Java package must have: the test fails and names one that is missing. */
+    private static final Set<String> EXACT_REQUIRED = Set.of("ratio_inverse", "big_ratio_quotient", "interval_mul",
+            "interval_norm", "rotate", "rotation_to_matrix", "from_axis_angle", "angle_between", "slerp",
+            "split_octonion_mul", "octonion_table_product", "rotate_u", "compose_u", "inverse_rotation_u", "mul_u");
+
     private CoverageTest() {}
 
     static String camel(String c) {
@@ -48,6 +53,10 @@ public final class CoverageTest {
             } else {
                 Check.that(methods.contains(name), c + " has no Java method " + name);
             }
+        }
+        for (String c : EXACT_REQUIRED) {
+            String name = camel(c.replaceFirst("^octonion_", ""));
+            Check.that(methods.contains(name), c + " has no Java method " + name);
         }
         Check.that(found >= 50, "the header lists the functions (found " + found + ")");
         Check.finish("CoverageTest");
