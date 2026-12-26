@@ -26,7 +26,14 @@ func largeGammas(s string) []int8 {
 	v64 := largeInts(s)
 	r := make([]int8, 0, len(v64))
 	for _, v := range v64 {
-		r = append(r, int8(v)) //nolint:gosec // reference gammas are -1 or 1
+		switch v {
+		case -1:
+			r = append(r, -1)
+		case 1:
+			r = append(r, 1)
+		default:
+			panic("bad gamma")
+		}
 	}
 	return r
 }
@@ -43,7 +50,10 @@ func largeEval(fn string, row []string) ([]int64, error) {
 		}
 		var c uint64
 		c, gerr = f(g)
-		got = []int64{int64(c)} //nolint:gosec // counts are small
+		if c > math.MaxInt64 {
+			panic("count too large")
+		}
+		got = []int64{int64(c)}
 	case "norm_large":
 		var v int64
 		v, gerr = NormLarge(g, largeInts(row[4]))

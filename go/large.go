@@ -444,7 +444,10 @@ func LargeFastMultiplicationCount(gammas []int8) (uint64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return 1 + 3*uint64(n-1) + largeCountC(gammas, false), nil //nolint:gosec // n >= 1 after largeCheckGammas
+	if n < 1 {
+		return 0, ErrLargeInvalid
+	}
+	return 1 + 3*uint64(n-1) + largeCountC(gammas, false), nil
 }
 
 // LargeMultiplicationCount returns the number of coefficient multiplications of MulLarge.
@@ -454,7 +457,10 @@ func LargeMultiplicationCount(gammas []int8) (uint64, error) {
 		return 0, err
 	}
 	if n <= largeDirectMax {
-		return uint64(n) * uint64(n), nil //nolint:gosec // n >= 1 after largeCheckGammas
+		if n < 1 {
+			return 0, ErrLargeInvalid
+		}
+		return uint64(n) * uint64(n), nil
 	}
 	return LargeFastMultiplicationCount(gammas)
 }
