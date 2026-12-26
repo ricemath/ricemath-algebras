@@ -4042,7 +4042,7 @@ assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
 **Method:** The same search as the float form, done in exact fractions.
 
 ```rust
-use ricemath_algebras::{Fraction, Scalar, integral::octonion_nearest_exact};
+use ricemath_algebras::{Fraction, integral::octonion_nearest_exact};
 assert_eq!(octonion_nearest_exact(1, &[Fraction::ZERO; 8])?, [0; 8]);
 ```
 
