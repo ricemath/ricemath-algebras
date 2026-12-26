@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import importlib
 from pathlib import Path
+from typing import Any
 
-import pyrmathalgebras as alg
 import pytest
+
+alg = importlib.import_module("pyrmathalgebras")
 
 FIXTURE = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "large.tsv"
 
@@ -61,7 +63,7 @@ def test_replay_large_fixture() -> None:
     assert rows == 162
 
 
-def _numpy_or_none() -> object:
+def _numpy_or_none() -> Any:
     try:
         return importlib.import_module("numpy")
     except ImportError:
