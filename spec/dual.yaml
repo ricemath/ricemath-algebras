@@ -20,9 +20,11 @@ formula: "the derivatives cos, -sin, 1 + tan^2, cosh, sinh, sech^2, 1 / (1 + a^2
 range_note: "dual_sqrt and dual_powf need a > 0; NoValue when a result is not finite"
 citations:
   - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    work: schafer1966
     locator: "missing"
     read: none
   - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    work: baez2002
     locator: "missing"
     read: none
   - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"

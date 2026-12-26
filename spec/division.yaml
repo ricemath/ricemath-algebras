@@ -16,9 +16,11 @@ formula: "inverse(a) = a* / N(a), computed on a scaled by a power of two; div_ri
 range_note: "NoValue when a (or b) is 0 or has norm 0, or a result is not finite; the commutator and the associator also for i64 (exact.tsv)"
 citations:
   - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    work: schafer1966
     locator: "missing"
     read: none
   - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    work: baez2002
     locator: "missing"
     read: none
   - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"

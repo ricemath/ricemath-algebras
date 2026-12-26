@@ -14,9 +14,11 @@ formula: "a = r + v, q = N(v): exp(a) = e^r (C + S v) with C = cos t, S = sin t 
 range_note: "ln: NoValue for 0, for a negative real, for q < 0 outside the cone r > t and for q = 0 with r <= 0; NoValue when a result is not finite"
 citations:
   - source: "Schafer, R. D., An Introduction to Nonassociative Algebras (book; not read in the seed session)"
+    work: schafer1966
     locator: "missing"
     read: none
   - source: "Baez, J. C., The Octonions, Bulletin of the AMS (2002) (paper; not read in the seed session)"
+    work: baez2002
     locator: "missing"
     read: none
   - source: "mpmath, numpy and sympy (BSD-3-Clause), value sources of the generator"

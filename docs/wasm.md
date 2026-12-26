@@ -238,3 +238,7 @@ A quaternion is [w, x, y, z]. A matrix has 9 slots, row by row. Angles are in ra
 | 108 | `rm_algebras_mean_rotation` | count of values (4 per quaternion), the quaternions, then one weight per quaternion | quaternion (4 slots) |
 
 An invalid input gives the status `INVALID_INPUT` with the name of the argument (`matrix`, `q`, `vector`, `angles`, `order`, `quaternions` or `weights`). The test `wasm/tests/replay.mjs` replays `tests/fixtures/rotation.tsv` through these calls.
+
+## Functions that this language does not have yet
+
+These nine Rust functions have no JavaScript port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the C library that the module wraps has no export for them yet, and the module has no exact-scalar or uncertainty module. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.

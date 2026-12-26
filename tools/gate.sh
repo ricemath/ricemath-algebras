@@ -210,6 +210,10 @@ PY_PACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "bibliography register: sources and methods of the public functions (standard-library check)"
+python3 -I tests/bibliography/test_check.py
+python3 -I tools/bibliography.py --check
+
 step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
 python3 -I tools/check_pages.py
 python3 -I tools/check_pages.py --self-test

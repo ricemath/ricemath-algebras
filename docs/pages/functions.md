@@ -166,6 +166,8 @@ These functions multiply elements, flip them and measure their size.
 
 **Method:** Follows the doubling rule block by block.
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/cd.md#basis_product.
+
 ### mul
 
 **In plain words:** Multiplies two elements of the same algebra. You need it to combine two rotations, two split numbers or any two elements.
@@ -186,6 +188,8 @@ These functions multiply elements, flip them and measure their size.
 
 **Method:** Applies the Cayley-Dickson doubling rule level by level.
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/cd.md#mul.
+
 ### conj
 
 **In plain words:** Flips the sign of every part of an element except its real part. You need it to find the partner that gives the squared size of an element.
@@ -205,6 +209,8 @@ These functions multiply elements, flip them and measure their size.
 
 **Method:** Negates every part except the first.
 
+**Sources:** method: docs/methods/cd.md#conj.
+
 ### norm
 
 **In plain words:** Tells you the squared size of an element. It is the number that you divide by when you invert an element.
@@ -222,6 +228,8 @@ These functions multiply elements, flip them and measure their size.
 **It fails when:** `a` has the wrong length or holds NaN or infinity (`InvalidInput`); a square or a sum gets too big (`NoValue`).
 
 **Method:** Adds each part squared, weighted by the signature.
+
+**Sources:** method: docs/methods/cd.md#norm.
 
 ## Large products
 
@@ -260,6 +268,8 @@ mul_large(&g, &a, &b, &mut out, &mut work[..large_work_len(8)]).unwrap();
 assert_eq!(out[3], 1);
 ```
 
+**Sources:** not yet listed.
+
 ### mul_large_fast
 
 **In plain words:** Like [mul_large](#mul_large), but it always uses the fast method, also for small elements.
@@ -289,6 +299,8 @@ mul_large_fast(&[-1], &[1, 2], &[3, 4], &mut out, &mut work).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
+**Sources:** not yet listed.
+
 ### mul_large_direct
 
 **In plain words:** Multiplies two big elements with the plain double sum (N * N multiplications).
@@ -316,6 +328,8 @@ mul_large_direct(&[-1], &[1, 2], &[3, 4], &mut out).unwrap();
 assert_eq!(out, [-5, 10]);
 ```
 
+**Sources:** not yet listed.
+
 ### large_work_len
 
 **In plain words:** Tells how much scratch room [mul_large](#mul_large) needs.
@@ -339,6 +353,8 @@ use ricemath_algebras::large::large_work_len;
 assert_eq!(large_work_len(2), 4);
 assert_eq!(large_work_len(3), 0);
 ```
+
+**Sources:** not yet listed.
 
 ### conj_large
 
@@ -367,6 +383,8 @@ conj_large(&[-1], &[1, 2], &mut out).unwrap();
 assert_eq!(out, [1, -2]);
 ```
 
+**Sources:** not yet listed.
+
 ### norm_large
 
 **In plain words:** Gives the size (the norm) of a big element as one number.
@@ -391,6 +409,8 @@ use ricemath_algebras::large::norm_large;
 assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
 ```
 
+**Sources:** not yet listed.
+
 ### large_fast_multiplication_count
 
 **In plain words:** Counts the multiplications of the fast method for an algebra.
@@ -413,6 +433,8 @@ assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
 use ricemath_algebras::large::large_fast_multiplication_count;
 assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 ```
+
+**Sources:** not yet listed.
 
 ### large_multiplication_count
 
@@ -437,6 +459,8 @@ use ricemath_algebras::large::large_multiplication_count;
 assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
 ```
 
+**Sources:** not yet listed.
+
 ## Division and algebra tests
 
 These functions undo products and show how far an algebra is from the rules of school arithmetic.
@@ -460,6 +484,8 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Divides the conjugate by the norm.
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/division.md#inverse.
+
 ### div_right
 
 **In plain words:** Divides `a` by `b` when `b` stands on the right. You need it to solve `x * b = a`.
@@ -479,6 +505,8 @@ These functions undo products and show how far an algebra is from the rules of s
 **It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`).
 
 **Method:** Multiplies `a` by the inverse of `b`.
+
+**Sources:** method: docs/methods/division.md#div_right.
 
 ### div_left
 
@@ -500,6 +528,8 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Multiplies the inverse of `b` by `a`.
 
+**Sources:** method: docs/methods/division.md#div_left.
+
 ### commutator
 
 **In plain words:** Tells you how much the order of two elements changes their product. The answer is zero when order does not matter.
@@ -519,6 +549,8 @@ These functions undo products and show how far an algebra is from the rules of s
 **It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
 
 **Method:** Computes both products and subtracts.
+
+**Sources:** method: docs/methods/division.md#commutator.
 
 ### associator
 
@@ -541,6 +573,8 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Computes both groupings and subtracts.
 
+**Sources:** method: docs/methods/division.md#associator.
+
 ### is_commutative
 
 **In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
@@ -557,6 +591,8 @@ These functions undo products and show how far an algebra is from the rules of s
 **It fails when:** it never fails.
 
 **Method:** Checks every pair of basic blocks.
+
+**Sources:** not yet listed.
 
 ### is_associative
 
@@ -575,6 +611,8 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Checks every triple of basic blocks.
 
+**Sources:** not yet listed.
+
 ### is_alternative
 
 **In plain words:** Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not.
@@ -591,6 +629,8 @@ These functions undo products and show how far an algebra is from the rules of s
 **It fails when:** it never fails.
 
 **Method:** Checks the alternative law on the basic blocks.
+
+**Sources:** not yet listed.
 
 ### is_flexible
 
@@ -609,6 +649,8 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Checks the flexible law on the basic blocks.
 
+**Sources:** not yet listed.
+
 ### is_composition
 
 **In plain words:** Tells you if the size of a product always equals the product of the sizes in this algebra. You need it to know if the algebra keeps sizes under products.
@@ -625,6 +667,8 @@ These functions undo products and show how far an algebra is from the rules of s
 **It fails when:** it never fails.
 
 **Method:** Checks the composition law on the basic blocks.
+
+**Sources:** not yet listed.
 
 ## Exponentials, logarithms and powers
 
@@ -649,6 +693,8 @@ These functions take the exponential, logarithm and power of an element of an al
 
 **Method:** Splits the element into its real and other parts and uses the series of each part.
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#exp.
+
 ### ln
 
 **In plain words:** Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
@@ -667,6 +713,8 @@ These functions take the exponential, logarithm and power of an element of an al
 **It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`NoValue`).
 
 **Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
+
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#ln.
 
 ### powf
 
@@ -687,6 +735,8 @@ These functions take the exponential, logarithm and power of an element of an al
 **It fails when:** `a` or `p` is invalid, or `out` is too short (`InvalidInput`); `ln` fails for `a`, or a step gives no finite number (`NoValue`).
 
 **Method:** Computes `exp(p * ln(a))`.
+
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#powf.
 
 ## Split-complex numbers
 
@@ -709,6 +759,8 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
 
+**Sources:** not yet listed.
+
 ### split_from_polar
 
 **In plain words:** Builds a split-complex number from a radius and a rapidity. It is the reverse of `split_polar`.
@@ -727,6 +779,8 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
 
+**Sources:** not yet listed.
+
 ### to_null_basis
 
 **In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
@@ -744,6 +798,8 @@ A split-complex number has two parts. The square of its second part is +1. It de
 
 **Method:** Adds and subtracts the two parts.
 
+**Sources:** not yet listed.
+
 ### from_null_basis
 
 **In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
@@ -760,6 +816,8 @@ A split-complex number has two parts. The square of its second part is +1. It de
 **It fails when:** `p` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
 
 **Method:** Adds and subtracts the two parts, then halves them.
+
+**Sources:** not yet listed.
 
 ## Split quaternions
 
@@ -782,6 +840,8 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 
 **Method:** Puts sums and differences of the four parts in the matrix cells.
 
+**Sources:** not yet listed.
+
 ### split_quaternion_from_matrix
 
 **In plain words:** Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of `split_quaternion_to_matrix`.
@@ -799,6 +859,8 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 
 **Method:** Adds and subtracts matrix cells and halves them.
 
+**Sources:** not yet listed.
+
 ### split_quaternion_kind
 
 **In plain words:** Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic.
@@ -815,6 +877,8 @@ A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
 **It fails when:** `q` holds NaN or infinity (`InvalidInput`); a square or a subtraction gets too big for the type (`NoValue`).
 
 **Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
+
+**Sources:** not yet listed.
 
 ## Dual numbers and derivatives
 
@@ -837,6 +901,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Method:** Uses the rule that the slope of sine is cosine.
 
+**Sources:** method: docs/methods/dual.md#dual_sin.
+
 ### dual_cos
 
 **In plain words:** Gives the cosine of a number and its slope.
@@ -853,6 +919,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 **It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
 
 **Method:** Uses the rule that the slope of cosine is minus sine.
+
+**Sources:** method: docs/methods/dual.md#dual_cos.
 
 ### dual_tan
 
@@ -871,6 +939,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Method:** Uses the rule that the slope of tangent is one plus tangent squared.
 
+**Sources:** method: docs/methods/dual.md#dual_tan.
+
 ### dual_sinh
 
 **In plain words:** Gives the hyperbolic sine of a number and its slope.
@@ -887,6 +957,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 **It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
 
 **Method:** Uses the rule that the slope of sinh is cosh.
+
+**Sources:** method: docs/methods/dual.md#dual_sinh.
 
 ### dual_cosh
 
@@ -905,6 +977,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Method:** Uses the rule that the slope of cosh is sinh.
 
+**Sources:** method: docs/methods/dual.md#dual_cosh.
+
 ### dual_tanh
 
 **In plain words:** Gives the hyperbolic tangent of a number and its slope.
@@ -921,6 +995,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 **It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
 
 **Method:** Uses the rule that the slope of tanh is one minus tanh squared.
+
+**Sources:** method: docs/methods/dual.md#dual_tanh.
 
 ### dual_atan
 
@@ -939,6 +1015,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 
 **Method:** Uses the rule that the slope of arctangent is one over one plus the square.
 
+**Sources:** method: docs/methods/dual.md#dual_atan.
+
 ### dual_sqrt
 
 **In plain words:** Gives the square root of a number and its slope. Use it for a positive value only.
@@ -955,6 +1033,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 **It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
 
 **Method:** Uses the rule that the slope of the square root is one over twice the root.
+
+**Sources:** method: docs/methods/dual.md#dual_sqrt.
 
 ### dual_powf
 
@@ -973,6 +1053,8 @@ A dual number `[value, slope]` carries a number and its rate of change. When you
 **It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
 
 **Method:** Uses the power rule for the slope.
+
+**Sources:** method: docs/methods/dual.md#dual_powf.
 
 ## Matrices and the seven-dimensional cross product
 
@@ -997,6 +1079,8 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Fills each column with the product of `a` and one basic block.
 
+**Sources:** not yet listed.
+
 ### right_mul_matrix
 
 **In plain words:** Gives the matrix that multiplies by `a` on the right.
@@ -1016,6 +1100,8 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Fills each column with the product of one basic block and `a`.
 
+**Sources:** not yet listed.
+
 ### cross7
 
 **In plain words:** Gives a vector at a right angle to two vectors in seven dimensions. You need it for the 7D cross product of the octonions.
@@ -1033,9 +1119,11 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
 
+**Sources:** not yet listed.
+
 ## Rotations in Go and Ada
 
-The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between` and `slerp` work with a quaternion `[w, x, y, z]`. The function scales a quaternion to length 1 first. A zero or nonfinite quaternion is an invalid input. Go has them as `RotationToMatrix`, `Rotate`, `FromAxisAngle`, `AngleBetween` and `Slerp`. Ada has them in the unit `Rotation` as `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`. The names `cd_conj` and `cd_norm` are `Conj` and `Norm` in Go and `Cd.Conj` and `Cd.Norm` in Ada.
+The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between` and `slerp` work with a quaternion `[w, x, y, z]`. The function scales a quaternion to length 1 first. A zero or nonfinite quaternion is an invalid input. Go has them as `RotationToMatrix`, `Rotate`, `FromAxisAngle`, `AngleBetween` and `Slerp`. Ada has them in the unit `Rotation` as `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`. The names `cd_conj` and `cd_norm` are `Conj` and `Norm` in Go and `Cd.Conj` and `Cd.Norm` in Ada. Java has `rotate`, `rotationToMatrix`, `fromAxisAngle`, `angleBetween`, `slerp`, `splitOctonionMul`, `intervalMul`, `intervalNorm`, `bigRatioQuotient`, `ratioInverse`, `tableProduct` and the `U` forms `rotateU`, `composeU`, `inverseRotationU` and `mulU`; C# has the same with capital first letters. The Excel add-in has `ALGEBRAS.CD_CONJ`, `ALGEBRAS.QUATERNION_MUL`, `ALGEBRAS.SPLIT_OCTONION_MUL`, `ALGEBRAS.DIVISION_COMMUTATOR`, `ALGEBRAS.DIVISION_ASSOCIATOR`, the three `ALGEBRAS.DIVISION_MOUFANG_*` functions and `ALGEBRAS.OCTONION_TABLE_PRODUCT`; it has no `ratio_inverse` (an Excel number has 53 bits) and it has the `U` forms `ALGEBRAS.ROTATE_U`, `ALGEBRAS.COMPOSE_U`, `ALGEBRAS.INVERSE_ROTATION_U` and `ALGEBRAS.MUL_U`. Each input has a row of standard deviations (one for each coefficient; 3 for a quaternion, in radians). The result is one row: the value cells, the standard deviation cells and a text note. The plain `compose`, `inverse_rotation` and `mul` have no cell function: use `ALGEBRAS.QUATERNION_MUL` for a product. COBOL has no `ratio_inverse` (a fraction of 128 bits cannot be aligned in COBOL storage); call `rm_algebras_big_ratio_quotient` with the text `1`.
 
 The conversions `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler` and `mean_rotation` are in Go, Ada, JavaScript and Excel too. Go has `RotationFromMatrix`, `ToAxisAngle`, `FromRotationVector`, `ToRotationVector`, `FromEuler`, `ToEuler` and `MeanRotation`. Ada has them in the unit `Rotation` as `Rotation_From_Matrix`, `To_Axis_Angle`, `From_Rotation_Vector`, `To_Rotation_Vector`, `From_Euler`, `To_Euler` and `Mean_Rotation`. JavaScript has them as `rotationFromMatrix`, `toAxisAngle`, `fromRotationVector`, `toRotationVector`, `fromEuler`, `toEuler` and `meanRotation`; Excel calls the JavaScript package.
 
@@ -1225,6 +1313,8 @@ mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
 assert_eq!(out, [Ratio::new(0, 1)?, Ratio::new(1, 2)?]);
 ```
 
+**Sources:** same as `mul`; see the sources of that function.
+
 ### conj_exact
 
 **In plain words:** Flips the sign of every part of an element except its real part, with exact parts. You need it to build exact inverses.
@@ -1253,6 +1343,8 @@ conj_exact(&Signature::COMPLEX, &[3_i64, 4], &mut out)?;
 assert_eq!(out, [3, -4]);
 ```
 
+**Sources:** same as `conj`; see the sources of that function.
+
 ### norm_exact
 
 **In plain words:** Gives the squared size of an element that has exact parts. You need it to know if an exact element has an inverse.
@@ -1278,7 +1370,11 @@ use ricemath_algebras::{Signature, exact_scalar::norm_exact};
 assert_eq!(norm_exact(&Signature::QUATERNION, &[1_i64, 2, 3, 4])?, 30);
 ```
 
+**Sources:** same as `norm`; see the sources of that function.
+
 ### associator_exact
+
+Go has this function as `AssociatorExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Measures, with exact parts, how much the grouping of a product matters for three elements. You need it to prove that a grouping gives the same result.
 
@@ -1306,7 +1402,11 @@ associator_exact(&Signature::COMPLEX, &[1_i64, 2], &[3, 4], &[5, 6], &mut out)?;
 assert_eq!(out, [0, 0]);
 ```
 
+**Sources:** same as `associator`; see the sources of that function.
+
 ### inverse_exact
+
+Go has this function as `InverseExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Gives the exact inverse of an element. You need it to undo a product with no rounding.
 
@@ -1334,7 +1434,11 @@ inverse_exact(&Signature::REAL, &[Ratio::new(2, 3)?], &mut out)?;
 assert_eq!(out[0], Ratio::new(3, 2)?);
 ```
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/division.md#inverse_exact.
+
 ### div_right_exact
+
+Go has this function as `DivRightExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Divides one exact element by another from the right: `a` times the inverse of `b`. You need it for an exact quotient.
 
@@ -1367,7 +1471,11 @@ div_right_exact(
 assert_eq!(out[0], Ratio::new(3, 2)?);
 ```
 
+**Sources:** same as `div_right`; see the sources of that function.
+
 ### div_left_exact
+
+Go has this function as `DivLeftExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Divides one exact element by another from the left: the inverse of `b` times `a`. You need it for an exact quotient when the order matters.
 
@@ -1399,6 +1507,8 @@ div_left_exact(
 )?;
 assert_eq!(out[0], Ratio::new(3, 2)?);
 ```
+
+**Sources:** same as `div_left`; see the sources of that function.
 
 ## Guaranteed bounds with intervals
 
@@ -1474,6 +1584,8 @@ mul_interval(&Signature::REAL, &a, &b, &mut out)?;
 assert!(out[0].contains(6.0));
 ```
 
+**Sources:** not yet listed.
+
 ### conj_interval
 
 **In plain words:** Gives the conjugate of an element that is given as intervals. You need it to build an inverse with a sure bound.
@@ -1506,6 +1618,8 @@ conj_interval(&Signature::REAL, &a, &mut out)?;
 assert!(out[0].contains(2.0));
 ```
 
+**Sources:** not yet listed.
+
 ### norm_interval
 
 **In plain words:** Gives a sure bound for the squared size of an element that is given as intervals.
@@ -1535,6 +1649,8 @@ let a = [Interval::point(3.0f64)];
 let n = norm_interval(&Signature::REAL, &a)?;
 assert!(n.contains(9.0));
 ```
+
+**Sources:** not yet listed.
 
 ### inverse_interval
 
@@ -1570,6 +1686,8 @@ let z = [Interval::new(-1.0f64, 1.0)?];
 assert!(inverse_interval(&Signature::REAL, &z, &mut out).is_err());
 ```
 
+**Sources:** not yet listed.
+
 ### associator_interval
 
 **In plain words:** Gives a sure bound for `(a b) c - a (b c)` of three elements that are given as intervals. You need it to see how far the grouping of a product matters.
@@ -1601,6 +1719,8 @@ let mut out = [Interval::point(1.0f64)];
 associator_interval(&Signature::REAL, &x, &x, &x, &mut out)?;
 assert!(out[0].contains(0.0));
 ```
+
+**Sources:** not yet listed.
 
 ### evaluate_interval
 
@@ -1641,6 +1761,8 @@ evaluate_interval(&Signature::REAL, &steps, &[&a, &b], &mut stack, &mut out)?;
 assert!(out[0].contains(6.0));
 ```
 
+**Sources:** not yet listed.
+
 ### product_all_orders_interval
 
 **In plain words:** Gives one sure bound that holds for every bracketing of a product of `n` factors. You need it when you do not know how the product will be grouped.
@@ -1675,6 +1797,8 @@ product_all_orders_interval(&Signature::REAL, &[&f, &f, &f], &mut work, &mut out
 assert!(out[0].contains(8.0));
 ```
 
+**Sources:** not yet listed.
+
 ### is_zero
 
 **In plain words:** Tells whether an element that is given as intervals is surely zero, surely not zero, or not decided.
@@ -1707,6 +1831,8 @@ assert_eq!(is_zero(&Signature::REAL, &p)?, Zeroness::NonZero);
 let w = [Interval::new(-1.0f64, 1.0)?];
 assert_eq!(is_zero(&Signature::REAL, &w)?, Zeroness::Unknown);
 ```
+
+**Sources:** not yet listed.
 
 ## Expressions that keep their brackets
 
@@ -1773,6 +1899,8 @@ assert_eq!(check_expression(&steps, 2), Ok(2));
 assert!(check_expression(&steps, 1).is_err());
 ```
 
+**Sources:** not yet listed.
+
 ### evaluate
 
 **In plain words:** Works out an expression with the brackets that you gave. You need it from the octonions on, where `(ab)c` and `a(bc)` can differ.
@@ -1814,6 +1942,8 @@ evaluate(
 assert_eq!(out, [6]);
 ```
 
+**Sources:** not yet listed.
+
 ### left_bracketing
 
 **In plain words:** Writes the steps of `((x0 x1) x2) ...` for `n` factors. You need it for the grouping that multiplies the running product by the next factor.
@@ -1849,6 +1979,8 @@ assert_eq!(
     ]
 );
 ```
+
+**Sources:** not yet listed.
 
 ### right_bracketing
 
@@ -1886,6 +2018,8 @@ assert_eq!(
 );
 ```
 
+**Sources:** not yet listed.
+
 ### balanced_bracketing
 
 **In plain words:** Writes a grouping that splits the factors in halves at every level. You need it for a product tree that is as flat as possible.
@@ -1913,6 +2047,8 @@ assert_eq!(balanced_bracketing(4, &mut steps), Ok(7));
 assert_eq!(check_expression(&steps, 4), Ok(3));
 ```
 
+**Sources:** not yet listed.
+
 ### bracketing_count
 
 **In plain words:** Tells how many groupings a product of `n` factors has. You need it to know how long a walk over all groupings is.
@@ -1937,6 +2073,8 @@ use ricemath_algebras::expression::bracketing_count;
 assert_eq!(bracketing_count(4), Some(5));
 assert_eq!(bracketing_count(0), None);
 ```
+
+**Sources:** not yet listed.
 
 ### next_bracketing
 
@@ -1965,6 +2103,8 @@ assert_eq!(next_bracketing(&mut steps), Ok(true));
 assert_eq!(next_bracketing(&mut steps), Ok(false));
 ```
 
+**Sources:** not yet listed.
+
 ### write_expression
 
 **In plain words:** Writes an expression as text. You need it to show or store a formula.
@@ -1992,6 +2132,8 @@ let mut text = String::new();
 write_expression(&steps, &mut text).unwrap();
 assert_eq!(text, "x0*x1");
 ```
+
+**Sources:** not yet listed.
 
 ### parse_expression
 
@@ -2028,6 +2170,8 @@ assert_eq!(
     ]
 );
 ```
+
+**Sources:** not yet listed.
 
 ## Standard uncertainty of a result
 
@@ -2097,6 +2241,8 @@ std_devs(&[4.0_f64], 1, &mut out)?;
 assert!((out[0] - 2.0).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### mul_u
 
 **In plain words:** Multiplies two elements and tells how uncertain the product is. You need it for the error of a product.
@@ -2133,6 +2279,8 @@ assert!((out[0] - 6.0).abs() < 1e-12);
 assert!((cov[0] - 2.5).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### norm_u
 
 **In plain words:** Gives the squared size of an element and tells how uncertain it is.
@@ -2164,6 +2312,8 @@ let n = norm_u(&sig, &[3.0], &ua, &mut cov)?;
 assert!((n - 9.0).abs() < 1e-12);
 assert!((cov[0] - 9.0).abs() < 1e-12);
 ```
+
+**Sources:** not yet listed.
 
 ### inverse_u
 
@@ -2199,7 +2349,11 @@ assert!((out[0] - 0.5).abs() < 1e-12);
 assert!((cov[0] - 1.0 / 64.0).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### div_right_u
+
+Go has this function as `DivRightU`. Ada, JavaScript and Excel do not have it yet: they have no uncertainty module.
 
 **In plain words:** Divides one element by another from the right and tells how uncertain the quotient is.
 
@@ -2235,7 +2389,11 @@ assert!((out[0] - 3.0).abs() < 1e-12);
 assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### div_left_u
+
+Go has this function as `DivLeftU`. Ada, JavaScript and Excel do not have it yet: they have no uncertainty module.
 
 **In plain words:** Divides one element by another from the left and tells how uncertain the quotient is.
 
@@ -2271,6 +2429,8 @@ assert!((out[0] - 3.0).abs() < 1e-12);
 assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### exp_u
 
 **In plain words:** Gives the exponential of an element and tells how uncertain it is.
@@ -2304,6 +2464,8 @@ exp_u(&sig, &[0.0], &ua, &mut out, &mut cov)?;
 assert!((out[0] - 1.0).abs() < 1e-12);
 assert!((cov[0] - 0.25).abs() < 1e-6);
 ```
+
+**Sources:** not yet listed.
 
 ### ln_u
 
@@ -2339,6 +2501,8 @@ assert!(out[0].abs() < 1e-12);
 assert!((cov[0] - 0.25).abs() < 1e-6);
 ```
 
+**Sources:** not yet listed.
+
 ### evaluate_u_work_len
 
 **In plain words:** Tells how much working room [evaluate_u](#evaluate_u) needs. You need it to size the `work` array.
@@ -2366,7 +2530,11 @@ let steps = [Step::Input(0), Step::Input(0), Step::Mul];
 assert!(evaluate_u_work_len(&Signature::REAL, &steps, 1)? > 0);
 ```
 
+**Sources:** not yet listed.
+
 ### evaluate_u
+
+Go, Ada, JavaScript and Excel do not have this function yet: they have no expression module, and the function needs a list of steps.
 
 **In plain words:** Works out a whole expression and tells how uncertain the result is. You need it for a formula where one input occurs more than once.
 
@@ -2414,6 +2582,8 @@ assert!((out[0] - 4.0).abs() < 1e-12);
 assert!((cov[0] - 4.0).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ## Zero divisors
 
 A <abbr title="a number that is not zero but gives zero when you multiply it by another number that is not zero">zero divisor</abbr> is an element `v` that is not zero, with another element `w` that is not zero, where `v * w = 0`. The sedenions and the larger algebras have them. The set of all `w` for one `v` is its <abbr title="all elements w with v * w = 0 (or w * v = 0)">annihilator</abbr>. `Side` is `Left` or `Right`. It tells whether you test `v * w` or `w * v`. `ZeroDivisorTest` is `Yes`, `No` or `Unknown`, the answer of a float test that cannot be sure.
@@ -2439,6 +2609,8 @@ A <abbr title="a number that is not zero but gives zero when you multiply it by 
 use ricemath_algebras::zero_divisors::zero_divisor_work_len;
 assert_eq!(zero_divisor_work_len(5), 1024);
 ```
+
+**Sources:** not yet listed.
 
 ### is_zero_divisor_in
 
@@ -2470,6 +2642,8 @@ v[10] = 1;
 let mut work = [0_i64; 1024];
 assert!(is_zero_divisor_in(&sig, Side::Left, &v, &mut work)?);
 ```
+
+**Sources:** not yet listed.
 
 ### annihilator_in
 
@@ -2503,6 +2677,8 @@ let (mut work, mut out) = ([0_i64; 1024], [0_i64; 1024]);
 assert!(annihilator_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
 ```
 
+**Sources:** not yet listed.
+
 ### is_zero_divisor_float_in
 
 **In plain words:** Tells you if a float element is a zero divisor, with three answers: yes, no or unknown. You need it when the numbers are not exact.
@@ -2533,6 +2709,8 @@ v[10] = 1.0;
 let mut work = [0.0_f64; 1024];
 assert_eq!(is_zero_divisor_float_in(&sig, Side::Left, &v, &mut work)?, ZeroDivisorTest::Yes);
 ```
+
+**Sources:** not yet listed.
 
 ### annihilator_float_in
 
@@ -2566,6 +2744,8 @@ let (mut work, mut out) = ([0.0_f64; 1024], [0.0_f64; 1024]);
 assert!(annihilator_float_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
 ```
 
+**Sources:** not yet listed.
+
 ### two_term_zero_divisor_count
 
 **In plain words:** Counts the zero divisors of the form `e_i + e_j` or `e_i - e_j` that kill another such element. You need it to learn how many there are.
@@ -2587,6 +2767,8 @@ assert!(annihilator_float_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
 use ricemath_algebras::zero_divisors::two_term_zero_divisor_count;
 assert_eq!(two_term_zero_divisor_count(4)?, (84, 42));
 ```
+
+**Sources:** not yet listed.
 
 ### two_term_zero_divisor_planes
 
@@ -2611,6 +2793,8 @@ use ricemath_algebras::zero_divisors::two_term_zero_divisor_planes;
 let mut out = [[0_u8; 2]; 42];
 assert_eq!(two_term_zero_divisor_planes(4, &mut out)?, 42);
 ```
+
+**Sources:** not yet listed.
 
 ### annihilator_angles
 
@@ -2641,6 +2825,8 @@ annihilator_angles(&v, &v, &mut out)?;
 assert!(out.iter().all(|a| *a < 1e-12));
 ```
 
+**Sources:** not yet listed.
+
 ### zero_divisor_from_octonions
 
 **In plain words:** Builds a sedenion zero divisor from two octonions at right angles. You need it to make zero divisors on purpose.
@@ -2670,6 +2856,8 @@ zero_divisor_from_octonions(&a, &b, &mut v)?;
 assert!((v[1] - 1.0).abs() < 1e-12 && (v[10] - 1.0).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### two_term_zero_divisors
 
 **In plain words:** Lists the pairs of two-term elements that multiply to zero. You need it to find zero divisors in any small algebra, for example the split-complex numbers.
@@ -2693,6 +2881,8 @@ use ricemath_algebras::{Signature, matrix::two_term_zero_divisors};
 let mut pairs = [[0; 6]; 4];
 assert!(two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut pairs) > 0);
 ```
+
+**Sources:** not yet listed.
 
 ### is_zero_divisor_pair
 
@@ -2718,7 +2908,11 @@ use ricemath_algebras::{Signature, matrix::is_zero_divisor_pair};
 assert!(is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &[1_i64, 1], &[1, -1])?);
 ```
 
+**Sources:** not yet listed.
+
 ### zero_divisor_quartic
+
+Go has this function as `ZeroDivisorQuartic`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Computes one number `D2` for a sedenion. It is 0 exactly when the element is a zero divisor.
 
@@ -2743,7 +2937,11 @@ v[10] = 1;
 assert_eq!(zero_divisor_quartic(&v)?, 0);
 ```
 
+**Sources:** not yet listed.
+
 ### left_determinant
+
+Go has this function as `LeftDeterminant`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Computes the determinant of the matrix of left multiplication by a sedenion. It is 0 exactly when the element is a zero divisor or zero.
 
@@ -2766,6 +2964,8 @@ let mut v = [0_i64; 16];
 v[0] = 1;
 assert_eq!(left_determinant(&v)?, 1);
 ```
+
+**Sources:** not yet listed.
 
 ### is_zero_divisor
 
@@ -2792,6 +2992,8 @@ v[10] = 1;
 assert!(is_zero_divisor(&v)?);
 ```
 
+**Sources:** not yet listed.
+
 ### is_zero_divisor_float
 
 **In plain words:** Tells you if a float sedenion is a zero divisor: yes, no or unknown.
@@ -2816,6 +3018,8 @@ v[1] = 1.0;
 v[10] = 1.0;
 assert_eq!(is_zero_divisor_float(&v)?, ZeroDivisorTest::Yes);
 ```
+
+**Sources:** not yet listed.
 
 ### annihilator
 
@@ -2844,6 +3048,8 @@ let mut out = [[0_i64; 16]; 4];
 assert_eq!(annihilator(&v, &mut out)?, 4);
 ```
 
+**Sources:** not yet listed.
+
 ### annihilator_float
 
 **In plain words:** Finds float sedenions of length 1, at right angles, that give zero with `v`.
@@ -2871,6 +3077,8 @@ let mut out = [[0.0_f64; 16]; 4];
 assert_eq!(annihilator_float(&v, &mut out)?, 4);
 ```
 
+**Sources:** not yet listed.
+
 ### zero_divisor_planes
 
 **In plain words:** Lists the 42 planes `(i, j)` of the sedenions that hold a two-term zero divisor.
@@ -2891,6 +3099,8 @@ assert_eq!(annihilator_float(&v, &mut out)?, 4);
 use ricemath_algebras::zero_divisors::zero_divisor_planes;
 assert_eq!(zero_divisor_planes().len(), 42);
 ```
+
+**Sources:** not yet listed.
 
 ## Integral numbers and lattices
 
@@ -2919,6 +3129,8 @@ assert!(is_hurwitz(&[1, 1, 1, 1]));
 assert!(!is_hurwitz(&[1, 0, 0, 0]));
 ```
 
+**Sources:** not yet listed.
+
 ### is_integral_octonion
 
 **In plain words:** Tells you if eight numbers are an integral octonion of a given order.
@@ -2941,6 +3153,8 @@ assert!(!is_hurwitz(&[1, 0, 0, 0]));
 use ricemath_algebras::integral::is_integral_octonion;
 assert!(is_integral_octonion(1, &[2, 0, 0, 0, 0, 0, 0, 0])?);
 ```
+
+**Sources:** not yet listed.
 
 ### hurwitz_mul
 
@@ -2965,6 +3179,8 @@ use ricemath_algebras::integral::hurwitz_mul;
 assert_eq!(hurwitz_mul(&[0, 2, 0, 0], &[0, 0, 2, 0])?, [0, 0, 0, 2]);
 ```
 
+**Sources:** not yet listed.
+
 ### hurwitz_norm
 
 **In plain words:** Gives the norm of a Hurwitz quaternion as a whole number.
@@ -2986,6 +3202,8 @@ assert_eq!(hurwitz_mul(&[0, 2, 0, 0], &[0, 0, 2, 0])?, [0, 0, 0, 2]);
 use ricemath_algebras::integral::hurwitz_norm;
 assert_eq!(hurwitz_norm(&[1, 1, 1, 1])?, 1);
 ```
+
+**Sources:** not yet listed.
 
 ### integral_octonion_mul
 
@@ -3012,6 +3230,8 @@ let one = [2, 0, 0, 0, 0, 0, 0, 0];
 assert_eq!(integral_octonion_mul(1, &one, &one)?, one);
 ```
 
+**Sources:** not yet listed.
+
 ### octonion_norm
 
 **In plain words:** Gives the norm of an integral octonion as a whole number.
@@ -3035,6 +3255,8 @@ use ricemath_algebras::integral::octonion_norm;
 assert_eq!(octonion_norm(1, &[2, 0, 0, 0, 0, 0, 0, 0])?, 1);
 ```
 
+**Sources:** not yet listed.
+
 ### hurwitz_count
 
 **In plain words:** Counts the Hurwitz quaternions of one norm.
@@ -3057,6 +3279,8 @@ use ricemath_algebras::integral::hurwitz_count;
 assert_eq!(hurwitz_count(3)?, 96);
 ```
 
+**Sources:** not yet listed.
+
 ### octonion_count
 
 **In plain words:** Counts the integral octonions of one norm.
@@ -3078,6 +3302,8 @@ assert_eq!(hurwitz_count(3)?, 96);
 use ricemath_algebras::integral::octonion_count;
 assert_eq!(octonion_count(1)?, 240);
 ```
+
+**Sources:** not yet listed.
 
 ### hurwitz_for_each
 
@@ -3103,6 +3329,8 @@ let mut n = 0;
 hurwitz_for_each(1, &mut |_| n += 1)?;
 assert_eq!(n, 24);
 ```
+
+**Sources:** not yet listed.
 
 ### octonion_for_each
 
@@ -3130,6 +3358,8 @@ octonion_for_each(1, 1, &mut |_| n += 1)?;
 assert_eq!(n, 240);
 ```
 
+**Sources:** not yet listed.
+
 ### hurwitz_unit
 
 **In plain words:** Gives one of the 24 Hurwitz units by its number.
@@ -3151,6 +3381,8 @@ assert_eq!(n, 240);
 use ricemath_algebras::integral::{hurwitz_norm, hurwitz_unit};
 assert_eq!(hurwitz_norm(&hurwitz_unit(5)?)?, 1);
 ```
+
+**Sources:** not yet listed.
 
 ### octonion_unit
 
@@ -3175,6 +3407,8 @@ use ricemath_algebras::integral::{octonion_norm, octonion_unit};
 assert_eq!(octonion_norm(2, &octonion_unit(2, 100)?)?, 1);
 ```
 
+**Sources:** not yet listed.
+
 ### hurwitz_nearest
 
 **In plain words:** Finds the Hurwitz quaternion that is nearest to a float point.
@@ -3196,6 +3430,8 @@ assert_eq!(octonion_norm(2, &octonion_unit(2, 100)?)?, 1);
 use ricemath_algebras::integral::hurwitz_nearest;
 assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5])?, [1, 1, 1, 1]);
 ```
+
+**Sources:** not yet listed.
 
 ### hurwitz_nearest_exact
 
@@ -3220,6 +3456,8 @@ let half = Ratio::new(1, 2)?;
 assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
 ```
 
+**Sources:** not yet listed.
+
 ### octonion_nearest
 
 **In plain words:** Finds the integral octonion of one order that is nearest to a float point.
@@ -3243,6 +3481,8 @@ use ricemath_algebras::integral::octonion_nearest;
 assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
 ```
 
+**Sources:** not yet listed.
+
 ### octonion_nearest_exact
 
 **In plain words:** Finds the integral octonion of one order that is nearest to an exact point.
@@ -3265,6 +3505,8 @@ assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
 use ricemath_algebras::{Ratio, Scalar, integral::octonion_nearest_exact};
 assert_eq!(octonion_nearest_exact(1, &[Ratio::ZERO; 8])?, [0; 8]);
 ```
+
+**Sources:** not yet listed.
 
 ### hurwitz_div_rem_right
 
@@ -3290,6 +3532,8 @@ let (q, r) = hurwitz_div_rem_right(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
 assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
 ```
 
+**Sources:** not yet listed.
+
 ### hurwitz_div_rem_left
 
 **In plain words:** Divides one Hurwitz quaternion by another from the left and gives a quotient and a remainder.
@@ -3313,6 +3557,8 @@ use ricemath_algebras::integral::hurwitz_div_rem_left;
 let (q, r) = hurwitz_div_rem_left(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
 assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
 ```
+
+**Sources:** not yet listed.
 
 ### octonion_div_rem_right
 
@@ -3340,6 +3586,8 @@ let (q, r) = octonion_div_rem_right(1, &one, &one)?;
 assert_eq!((q, r), (one, [0; 8]));
 ```
 
+**Sources:** not yet listed.
+
 ### octonion_div_rem_left
 
 **In plain words:** Divides one integral octonion by another from the left and gives a quotient and a remainder.
@@ -3365,6 +3613,8 @@ let one = [2, 0, 0, 0, 0, 0, 0, 0];
 let (q, r) = octonion_div_rem_left(1, &one, &one)?;
 assert_eq!((q, r), (one, [0; 8]));
 ```
+
+**Sources:** not yet listed.
 
 ## Octonion symmetries and triality
 
@@ -3396,6 +3646,8 @@ let d = derivation_matrix(&a, &b)?;
 assert_eq!(d[0], [0; 8]);
 ```
 
+**Sources:** not yet listed.
+
 ### is_derivation
 
 **In plain words:** Tells you, exactly, if a matrix is a derivation of the octonions.
@@ -3423,6 +3675,8 @@ assert!(!is_derivation(&identity)?);
 assert!(is_derivation(&[[0_i64; 8]; 8])?);
 ```
 
+**Sources:** not yet listed.
+
 ### derivation_defect
 
 **In plain words:** Measures how far a float matrix is from a derivation.
@@ -3444,6 +3698,8 @@ assert!(is_derivation(&[[0_i64; 8]; 8])?);
 use ricemath_algebras::octonion_symmetry::derivation_defect;
 assert_eq!(derivation_defect(&[[0.0_f64; 8]; 8])?, 0.0);
 ```
+
+**Sources:** not yet listed.
 
 ### is_automorphism
 
@@ -3471,6 +3727,8 @@ for (i, row) in identity.iter_mut().enumerate() {
 assert!(is_automorphism(&identity)?);
 ```
 
+**Sources:** not yet listed.
+
 ### automorphism_defect
 
 **In plain words:** Measures how far a float matrix is from an automorphism.
@@ -3497,6 +3755,8 @@ for (i, row) in identity.iter_mut().enumerate() {
 assert_eq!(automorphism_defect(&identity)?, 0.0);
 ```
 
+**Sources:** not yet listed.
+
 ### derivation_basis
 
 **In plain words:** Gives 14 derivations that span all derivations of the octonions.
@@ -3519,6 +3779,8 @@ let basis = derivation_basis::<i64>()?;
 assert_eq!(basis.len(), 14);
 assert!(is_derivation(&basis[0])?);
 ```
+
+**Sources:** not yet listed.
 
 ### automorphism_from_triple
 
@@ -3543,6 +3805,8 @@ let e = |k: usize| core::array::from_fn(|i| i64::from(i == k));
 let m = automorphism_from_triple(&[e(2), e(4), e(1)])?;
 assert!(is_automorphism(&m)?);
 ```
+
+**Sources:** not yet listed.
 
 ### automorphism_from_triple_float
 
@@ -3570,6 +3834,8 @@ let m = automorphism_from_triple_float(&[e(1), e(2), e(4)], 1e-12)?;
 assert!(automorphism_defect(&m)? < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### exp_derivation
 
 **In plain words:** Turns a derivation into an automorphism with the matrix exponential, and gives the error of the result.
@@ -3596,6 +3862,8 @@ assert!(defect < 1e-12);
 assert!((m[0][0] - 1.0).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### triality_matrices
 
 **In plain words:** Gives three matrices of a unit octonion `u`: left product `L`, right product `R` and `B`.
@@ -3620,6 +3888,8 @@ let [l, r, b] = triality_matrices(&u)?;
 assert_eq!(l[2][3], -r[2][3]);
 assert_eq!(b[1][1], -1);
 ```
+
+**Sources:** not yet listed.
 
 ### triality_identity_holds
 
@@ -3647,6 +3917,8 @@ let x = [0_i64, 0, 1, 0, 0, 0, 0, 0];
 let y = [0_i64, 0, 0, 0, 1, 0, 0, 0];
 assert!(triality_identity_holds(&u, &x, &y)?);
 ```
+
+**Sources:** not yet listed.
 
 ## Octonion tables and fast products
 
@@ -3723,6 +3995,8 @@ cd::mul(&Signature::QUATERNION, &a, &b, &mut reference).unwrap();
 assert_eq!(out, reference);
 ```
 
+**Sources:** not yet listed.
+
 ### octonion_mul
 
 **In plain words:** Multiplies two octonions with 48 multiplications. You need it when you want a short fixed formula for the octonion product.
@@ -3751,6 +4025,8 @@ fast::octonion_mul(&a, &b, &mut out).unwrap();
 cd::mul(&Signature::OCTONION, &a, &b, &mut reference).unwrap();
 assert_eq!(out, reference);
 ```
+
+**Sources:** not yet listed.
 
 ### split_octonion_mul
 
@@ -3781,6 +4057,8 @@ cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut reference).unwrap();
 assert_eq!(out, reference);
 ```
 
+**Sources:** not yet listed.
+
 ## Rotations
 
 These functions turn a 3D space with unit quaternions. A quaternion is written in the order `w, x, y, z`. It acts on a vector `v` as `q (0, v) q*`. Each quaternion input is scaled to length 1 first, and the zero quaternion is an error. A matrix is a list of 9 numbers, row by row. Angles are in radians. An <abbr title="three turns about the fixed axes x, y and z, in the order of the letters of the name">Euler order</abbr> such as `EulerOrder::Xyz` means `Rz(c) Ry(b) Rx(a)`. A <abbr title="the loss of one turn direction when the middle angle puts two axes on one line">gimbal lock</abbr> sets the last angle to zero. A rotation vector points along the axis, and its length is the angle. The functions work with `f32` and `f64`, and all use the checked arithmetic of the caller's type. The uncertainty functions at the end use small, independent turns on the left of the rotation. Their 3 by 3 covariance matrix is stored row by row. The propagation is first order.
@@ -3809,6 +4087,8 @@ let v = rotate(&[1.0_f64, 0.0, 0.0, 1.0], &[1.0, 0.0, 0.0])?;
 assert!(v[0].abs() < 1e-12 && (v[1] - 1.0).abs() < 1e-12 && v[2].abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### rotation_to_matrix
 
 **In plain words:** Turns a quaternion into a 3 by 3 rotation matrix.
@@ -3833,6 +4113,8 @@ let want = [0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 assert!(m.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-12));
 ```
 
+**Sources:** not yet listed.
+
 ### rotation_from_matrix
 
 **In plain words:** Turns a rotation matrix into a quaternion.
@@ -3856,6 +4138,8 @@ let q = rotation_from_matrix(&[0.0_f64, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
+
+**Sources:** not yet listed.
 
 ### from_axis_angle
 
@@ -3882,6 +4166,8 @@ let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### to_axis_angle
 
 **In plain words:** Reads the axis and the angle of a rotation.
@@ -3905,6 +4191,8 @@ let (axis, angle) = to_axis_angle(&[1.0_f64, 0.0, 0.0, 1.0])?;
 assert!((axis[2] - 1.0).abs() < 1e-12);
 assert!((angle - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
+
+**Sources:** not yet listed.
 
 ### from_rotation_vector
 
@@ -3930,6 +4218,8 @@ let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### to_rotation_vector
 
 **In plain words:** Reads the rotation vector of a rotation.
@@ -3952,6 +4242,8 @@ use ricemath_algebras::rotation::to_rotation_vector;
 let v = to_rotation_vector(&[1.0_f64, 0.0, 0.0, 1.0])?;
 assert!((v[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
+
+**Sources:** not yet listed.
 
 ### from_euler
 
@@ -3979,6 +4271,8 @@ let c = 0.5_f64.sqrt();
 assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### to_euler
 
 **In plain words:** Reads three Euler angles of a rotation, and tells you if it is at a gimbal lock.
@@ -4005,6 +4299,8 @@ assert!(angles[0].abs() < 1e-12 && angles[1].abs() < 1e-12);
 assert!((angles[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### angle_between
 
 **In plain words:** Gives the smallest angle between two rotations.
@@ -4028,6 +4324,8 @@ use ricemath_algebras::rotation::angle_between;
 let angle = angle_between(&[1.0_f64, 0.0, 0.0, 0.0], &[1.0, 0.0, 0.0, 1.0])?;
 assert!((angle - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 ```
+
+**Sources:** not yet listed.
 
 ### slerp
 
@@ -4055,6 +4353,8 @@ let half = core::f64::consts::FRAC_PI_8;
 assert!((q[0] - half.cos()).abs() < 1e-12 && (q[3] - half.sin()).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### mean_rotation
 
 **In plain words:** Gives the weighted mean of some rotations.
@@ -4078,6 +4378,8 @@ use ricemath_algebras::rotation::mean_rotation;
 let q = mean_rotation(&[[1.0_f64, 0.0, 0.0, 0.0]], &[1.0])?;
 assert!((q[0].abs() - 1.0).abs() < 1e-12);
 ```
+
+**Sources:** not yet listed.
 
 ### rotate_u
 
@@ -4107,6 +4409,8 @@ assert!((y[0] - 1.0).abs() < 1e-12);
 assert!((c[0] - 0.01).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### compose_u
 
 **In plain words:** Multiplies two rotations and gives the uncertainty of the product.
@@ -4135,6 +4439,8 @@ assert!((q[0] - 1.0).abs() < 1e-12);
 assert!((c[4] - 0.01).abs() < 1e-12);
 ```
 
+**Sources:** not yet listed.
+
 ### inverse_rotation_u
 
 **In plain words:** Inverts a rotation and gives the uncertainty of the inverse.
@@ -4160,6 +4466,8 @@ let (q, c) = inverse_rotation_u(&[1.0, 0.0, 0.0, 1.0], &c4)?;
 assert!(q[3] < 0.0);
 assert!((c[0] - 0.04).abs() < 1e-12);
 ```
+
+**Sources:** not yet listed.
 
 ## More functions of the algebras
 
@@ -4191,6 +4499,8 @@ assert_eq!(S, 1); // i j = k
 assert_eq!(basis_sign(&[-1, -1], 2, 1), -1);
 ```
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/cd.md#basis_sign.
+
 ### moufang_left
 
 **In plain words:** Measures how far three elements are from the left Moufang identity.
@@ -4219,6 +4529,8 @@ let a = [1, 2, 3, 4];
 moufang_left(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
 assert_eq!(out, [0; 4]);
 ```
+
+**Sources:** method: docs/methods/division.md#moufang_left.
 
 ### moufang_right
 
@@ -4249,6 +4561,8 @@ moufang_right(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
 assert_eq!(out, [0; 4]);
 ```
 
+**Sources:** method: docs/methods/division.md#moufang_right.
+
 ### moufang_middle
 
 **In plain words:** Measures how far three elements are from the middle Moufang identity.
@@ -4278,6 +4592,8 @@ moufang_middle(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
 assert_eq!(out, [0; 4]);
 ```
 
+**Sources:** method: docs/methods/division.md#moufang_middle.
+
 ### sin
 
 **In plain words:** Gives the sine of an element of any algebra with a quadratic relation.
@@ -4303,6 +4619,8 @@ let mut out = [0.0_f64; 2];
 sin(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 ```
+
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#sin.
 
 ### cos
 
@@ -4330,6 +4648,8 @@ cos(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [1.0_f64, -0.0].map(f64::to_bits));
 ```
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#cos.
+
 ### sinh
 
 **In plain words:** Gives the hyperbolic sine of an element.
@@ -4355,6 +4675,8 @@ let mut out = [0.0_f64; 2];
 sinh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 ```
+
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#sinh.
 
 ### cosh
 
@@ -4382,6 +4704,8 @@ cosh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [1.0_f64, 0.0].map(f64::to_bits));
 ```
 
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#cosh.
+
 ### dual_asin
 
 **In plain words:** Gives the inverse sine of a dual number, with its exact slope.
@@ -4404,6 +4728,8 @@ use ricemath_algebras::dual::dual_asin;
 let y = dual_asin(&[0.0_f64, 1.0])?;
 assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
 ```
+
+**Sources:** method: docs/methods/dual.md#dual_asin.
 
 ### dual_acos
 
@@ -4429,6 +4755,8 @@ assert!((y[0] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 assert!((y[1] + 1.0).abs() < 1e-12);
 ```
 
+**Sources:** method: docs/methods/dual.md#dual_acos.
+
 ### dual_asinh
 
 **In plain words:** Gives the inverse hyperbolic sine of a dual number, with its exact slope.
@@ -4451,6 +4779,8 @@ use ricemath_algebras::dual::dual_asinh;
 let y = dual_asinh(&[0.0_f64, 1.0])?;
 assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
 ```
+
+**Sources:** method: docs/methods/dual.md#dual_asinh.
 
 ### dual_acosh
 
@@ -4476,6 +4806,8 @@ assert!((y[0] - (2.0_f64 + 3.0_f64.sqrt()).ln()).abs() < 1e-12);
 assert!((y[1] - 1.0 / 3.0_f64.sqrt()).abs() < 1e-12);
 ```
 
+**Sources:** method: docs/methods/dual.md#dual_acosh.
+
 ### dual_atanh
 
 **In plain words:** Gives the inverse hyperbolic tangent of a dual number, with its exact slope.
@@ -4499,6 +4831,8 @@ let y = dual_atanh(&[0.0_f64, 1.0])?;
 assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
 ```
 
+**Sources:** method: docs/methods/dual.md#dual_atanh.
+
 ### split_sqrt
 
 **In plain words:** Gives the square root of a split-complex number, also on the null lines.
@@ -4521,6 +4855,8 @@ use ricemath_algebras::split_complex::split_sqrt;
 assert_eq!(split_sqrt(&[4.0_f64, 0.0])?[0].to_bits(), 2.0_f64.to_bits());
 ```
 
+**Sources:** not yet listed.
+
 ### split_sin
 
 **In plain words:** Gives the sine of a split-complex number.
@@ -4542,6 +4878,8 @@ assert_eq!(split_sqrt(&[4.0_f64, 0.0])?[0].to_bits(), 2.0_f64.to_bits());
 use ricemath_algebras::split_complex::split_sin;
 assert_eq!(split_sin(&[0.0_f64, 0.0])?[0].to_bits(), 0.0_f64.to_bits());
 ```
+
+**Sources:** not yet listed.
 
 ### split_cos
 
@@ -4571,3 +4909,6 @@ assert_eq!(split_cos(&[0.0_f64, 0.0])?[0].to_bits(), 1.0_f64.to_bits());
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** not yet listed.
+
