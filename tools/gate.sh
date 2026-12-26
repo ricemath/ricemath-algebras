@@ -211,6 +211,37 @@ require(size <= LIMIT, "archive is %d bytes, larger than %d" % (size, LIMIT))
 print("crates.io package: %d files, archive %d bytes" % (len(paths), size))
 PY_PACKAGE
 
+step "crates.io package: unpacked in an empty folder, tests run with only cargo, rustc and a linker on PATH"
+# The crate needs ricemath-core 0.1.3 (not published yet) and cargo ignores [patch.crates-io] of a packaged
+# manifest, so the patch goes in by --config and the copy of vendor/generated/num-core in the unpacked folder
+# is for this test only.
+core_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+pkg_root="$PWD"
+rm -f target/package/ricemath-algebras-*.crate
+cargo package --no-verify --allow-dirty --offline --config "$core_patch"
+pkg_files=(target/package/ricemath-algebras-*.crate)
+(( ${#pkg_files[@]} == 1 )) || fail "expected exactly one ricemath-algebras .crate file"
+pkg_tmp=$(mktemp -d)
+mkdir -p "$pkg_tmp/bin" "$pkg_tmp/unpacked"
+tar -xzf "${pkg_files[0]}" -C "$pkg_tmp/unpacked"
+pkg_dirs=("$pkg_tmp"/unpacked/*/)
+(( ${#pkg_dirs[@]} == 1 )) || fail "the package must unpack to one folder"
+mkdir -p "${pkg_dirs[0]}vendor/generated"
+cp -R vendor/generated/num-core "${pkg_dirs[0]}vendor/generated/num-core"
+for prog in cargo rustc cc gcc ld as ar; do
+  ln -s "$(command -v "$prog")" "$pkg_tmp/bin/$prog"
+done
+pkg_log="$pkg_tmp/test.log"
+(
+  cd "${pkg_dirs[0]}"
+  env -u RICEMATH_REPO_TESTS PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" \
+    "$pkg_tmp/bin/cargo" test --offline $J --config "$core_patch"
+) 2>&1 | tee "$pkg_log"
+pkg_ran=$(sed -n 's/^test result: ok\. \([0-9][0-9]*\) passed.*/\1/p' "$pkg_log" | paste -sd+ - | sed 's/^$/0/')
+(( pkg_ran > 0 )) || fail "no test ran in the unpacked package"
+printf 'package tests passed: %d\n' "$pkg_ran"
+rm -rf "$pkg_tmp"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
