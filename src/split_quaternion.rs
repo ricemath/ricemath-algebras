@@ -61,6 +61,10 @@ use crate::{Float, Scalar, Signature};
 /// }
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/split_quaternion.md#split_quaternion_to_matrix`
+///
 /// # See also
 /// - [`split_quaternion_from_matrix`] converts a matrix back to coefficients.
 /// - [`split_quaternion_kind`] classifies the vector part.
@@ -111,6 +115,10 @@ pub fn split_quaternion_to_matrix<S: Scalar>(q: &[S; 4]) -> Result<[S; 4], Error
 /// }
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/split_quaternion.md#split_quaternion_from_matrix`
+///
 /// # See also
 /// - [`split_quaternion_to_matrix`] converts coefficients to a row-major matrix.
 /// - [`split_quaternion_kind`] classifies the recovered vector part.
@@ -159,6 +167,10 @@ pub fn split_quaternion_from_matrix<T: Float>(m: &[T; 4]) -> Result<[T; 4], Erro
 ///     Ok(())
 /// }
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/split_quaternion.md#split_quaternion_kind`
 ///
 /// # See also
 /// - [`split_quaternion_to_matrix`] gives the matrix whose determinant is the full norm.

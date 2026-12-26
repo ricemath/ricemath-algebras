@@ -274,6 +274,13 @@ const examples: readonly [string, Arg[]][] = [
       ],
     ],
   ],
+  ["ROTATION_FROM_MATRIX", [[1, 0, 0, 0, 1, 0, 0, 0, 1]]],
+  ["TO_AXIS_ANGLE", [[0.5, 0.5, 0.5, 0.5]]],
+  ["FROM_ROTATION_VECTOR", [[0, 0, 1]]],
+  ["TO_ROTATION_VECTOR", [[0.5, 0.5, 0.5, 0.5]]],
+  ["FROM_EULER", [[0.3, 0.7, -1.2], 0]],
+  ["TO_EULER", [[0.5, 0.5, 0.5, 0.5], 3]],
+  ["MEAN_ROTATION", [[1, 0, 0, 0], [1]]],
 ];
 
 /** Write an argument the way a person types it in a cell. */

@@ -180,6 +180,7 @@ The table is the index of the functions. Each link goes to the section of that f
 | `ALGEBRAS.AUTOMORPHISM_DEFECT(m)` | `m`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [AUTOMORPHISM_DEFECT](#automorphism_defect) |
 | `ALGEBRAS.AUTOMORPHISM_FROM_TRIPLE_FLOAT(u, tol)` | `u`: Twenty-four finite coefficients: three octonions of eight, read row by row.; `tol`: Finite non-negative tolerance of the checks, in input units. | [AUTOMORPHISM_FROM_TRIPLE_FLOAT](#automorphism_from_triple_float) |
 | `ALGEBRAS.EXP_DERIVATION(d)` | `d`: Sixty-four finite entries of an 8 by 8 matrix, read row by row. | [EXP_DERIVATION](#exp_derivation) |
+<<<<<<< HEAD
 | `ALGEBRAS.ASSOCIATOR_EXACT(sig, a_num, a_den, b_num, b_den, c_num, c_den)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a_num`: Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `a_den`: Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `b_num`: Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.; `b_den`: Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.; `c_num`: Numerators of the c fractions. Whole numbers, exactly dimension entries, read row by row.; `c_den`: Denominators (not zero) of the c fractions. Whole numbers, exactly dimension entries, read row by row. | [ASSOCIATOR_EXACT](#associator_exact) |
 | `ALGEBRAS.INVERSE_EXACT(sig, a_num, a_den)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a_num`: Numerators of the fractions. Whole numbers, exactly dimension entries, read row by row.; `a_den`: Denominators (not zero) of the fractions. Whole numbers, exactly dimension entries, read row by row. | [INVERSE_EXACT](#inverse_exact) |
 | `ALGEBRAS.DIV_RIGHT_EXACT(sig, a_num, a_den, b_num, b_den)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a_num`: Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `a_den`: Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.; `b_num`: Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.; `b_den`: Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row. | [DIV_RIGHT_EXACT](#div_right_exact) |
@@ -189,6 +190,15 @@ The table is the index of the functions. Each link goes to the section of that f
 | `ALGEBRAS.DIV_RIGHT_U(sig, a, b, cov_a, cov_b)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a`: Finite coordinates, exactly dimension entries, read row by row.; `b`: Finite coordinates, exactly dimension entries, read row by row.; `cov_a`: Finite covariance of a, dimension squared entries, read row by row.; `cov_b`: Finite covariance of b, dimension squared entries, read row by row. | [DIV_RIGHT_U](#div_right_u) |
 | `ALGEBRAS.DIV_LEFT_U(sig, a, b, cov_a, cov_b)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `a`: Finite coordinates, exactly dimension entries, read row by row.; `b`: Finite coordinates, exactly dimension entries, read row by row.; `cov_a`: Finite covariance of a, dimension squared entries, read row by row.; `cov_b`: Finite covariance of b, dimension squared entries, read row by row. | [DIV_LEFT_U](#div_left_u) |
 | `ALGEBRAS.EVALUATE_U(sig, steps, count, inputs, covs)` | `sig`: Dimensionless gammas in {-1,0,1}, at most six, read row by row.; `steps`: Step codes, read row by row: an input number from 0, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 invert.; `count`: Dimensionless whole number of inputs.; `inputs`: Finite coordinates, count times dimension entries, read row by row.; `covs`: Finite covariances, count times dimension squared entries, read row by row. | [EVALUATE_U](#evaluate_u) |
+=======
+| `ALGEBRAS.ROTATION_FROM_MATRIX(matrix)` | `matrix`: Nine finite entries of a proper rotation matrix, read row by row; dimensionless. | [ROTATION_FROM_MATRIX](#rotation_from_matrix) |
+| `ALGEBRAS.TO_AXIS_ANGLE(q)` | `q`: Four finite coefficients [w,x,y,z], not all zero; dimensionless. | [TO_AXIS_ANGLE](#to_axis_angle) |
+| `ALGEBRAS.FROM_ROTATION_VECTOR(vector)` | `vector`: Three finite entries: the direction is the axis, the length is the angle in radians. | [FROM_ROTATION_VECTOR](#from_rotation_vector) |
+| `ALGEBRAS.TO_ROTATION_VECTOR(q)` | `q`: Four finite coefficients [w,x,y,z], not all zero; dimensionless. | [TO_ROTATION_VECTOR](#to_rotation_vector) |
+| `ALGEBRAS.FROM_EULER(angles, order)` | `angles`: Three finite angles in radians, applied in the order of the letters.; `order`: Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. | [FROM_EULER](#from_euler) |
+| `ALGEBRAS.TO_EULER(q, order)` | `q`: Four finite coefficients [w,x,y,z], not all zero; dimensionless.; `order`: Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. | [TO_EULER](#to_euler) |
+| `ALGEBRAS.MEAN_ROTATION(quaternions, weights)` | `quaternions`: Finite quaternions [w,x,y,z], one per row, not all zero; dimensionless.; `weights`: Finite non-negative weights, one per quaternion, with a positive sum. | [MEAN_ROTATION](#mean_rotation) |
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 
 Rules for the domain of the functions:
 
@@ -2627,15 +2637,24 @@ This function has no inputs.
 
 - **Method:** Calls the library function `exp_derivation` through the wasm module; the Excel layer does no arithmetic.
 
+<<<<<<< HEAD
 ### `ASSOCIATOR_EXACT`
 
 **In plain words:** Compute (a b) c minus a (b c) exactly, for fractions.
 
 - **Call:** `=ALGEBRAS.ASSOCIATOR_EXACT(sig, a_num, a_den, b_num, b_den, c_num, c_den)`
+=======
+### `ROTATION_FROM_MATRIX`
+
+**In plain words:** Reads a 3 by 3 rotation matrix back as a unit quaternion. The matrix must be a proper rotation.
+
+- **Call:** `=ALGEBRAS.ROTATION_FROM_MATRIX(matrix)`
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
 | `a_num` | range of numbers | see the limits | input | Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
 | `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
@@ -2647,10 +2666,18 @@ This function has no inputs.
 - **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Product of the input units.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+=======
+| `matrix` | range of numbers | see the limits | input | Nine finite entries of a proper rotation matrix, read row by row; dimensionless. |
+
+- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
 - **Example:**
 
 ```text
+<<<<<<< HEAD
 =ALGEBRAS.ASSOCIATOR_EXACT({-1},{1,2},{1,1},{3,4},{1,1},{5,6},{1,1}) | 0.00000000000; 0.00000000000; 1.00000000000; 1.00000000000
 ```
 
@@ -2661,10 +2688,23 @@ This function has no inputs.
 **In plain words:** Compute the exact inverse of a fraction element.
 
 - **Call:** `=ALGEBRAS.INVERSE_EXACT(sig, a_num, a_den)`
+=======
+=ALGEBRAS.ROTATION_FROM_MATRIX({1,0,0,0,1,0,0,0,1}) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Takes the largest of four squared quaternion parts and finds the other parts from the matrix cells. It does not correct a bad matrix. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `TO_AXIS_ANGLE`
+
+**In plain words:** Gives the axis and the angle of a rotation quaternion.
+
+- **Call:** `=ALGEBRAS.TO_AXIS_ANGLE(q)`
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
 | `a_num` | range of numbers | see the limits | input | Numerators of the fractions. Whole numbers, exactly dimension entries, read row by row. |
 | `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the fractions. Whole numbers, exactly dimension entries, read row by row. |
@@ -2672,10 +2712,18 @@ This function has no inputs.
 - **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Reciprocal of the input units.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+=======
+| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
+
+- **Result:** A column of 4 cells (it spills down). The unit axis [x,y,z], then the angle in radians.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
 - **Example:**
 
 ```text
+<<<<<<< HEAD
 =ALGEBRAS.INVERSE_EXACT({-1},{1,2},{2,3}) | 18.0000000000; -24.0000000000; 25.0000000000; 25.0000000000
 ```
 
@@ -2686,10 +2734,23 @@ This function has no inputs.
 **In plain words:** Compute the exact right quotient a times the inverse of b.
 
 - **Call:** `=ALGEBRAS.DIV_RIGHT_EXACT(sig, a_num, a_den, b_num, b_den)`
+=======
+=ALGEBRAS.TO_AXIS_ANGLE({0.5,0.5,0.5,0.5}) | 0.577350269190; 0.577350269190; 0.577350269190; 2.09439510239
+```
+
+- **Method:** The angle is 2 atan2(|v|, w), with v the vector part and w not negative. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `FROM_ROTATION_VECTOR`
+
+**In plain words:** Turns a rotation vector into a unit quaternion. The direction of the vector is the axis. Its length is the angle in radians.
+
+- **Call:** `=ALGEBRAS.FROM_ROTATION_VECTOR(vector)`
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
 | `a_num` | range of numbers | see the limits | input | Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
 | `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
@@ -2699,10 +2760,18 @@ This function has no inputs.
 - **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+=======
+| `vector` | range of numbers | see the limits | input | Three finite entries: the direction is the axis, the length is the angle in radians. |
+
+- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
 - **Example:**
 
 ```text
+<<<<<<< HEAD
 =ALGEBRAS.DIV_RIGHT_EXACT({-1,-1},{1,2,3,4},{1,1,1,1},{1,0,0,0},{2,1,1,1}) | 2.00000000000; 4.00000000000; 6.00000000000; 8.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000
 ```
 
@@ -2713,10 +2782,23 @@ This function has no inputs.
 **In plain words:** Compute the exact left quotient of the inverse of b times a.
 
 - **Call:** `=ALGEBRAS.DIV_LEFT_EXACT(sig, a_num, a_den, b_num, b_den)`
+=======
+=ALGEBRAS.FROM_ROTATION_VECTOR({0,0,1}) | 0.877582561890; 0.00000000000; 0.00000000000; 0.479425538604
+```
+
+- **Method:** For a very small length it uses a first-order form. Other lengths use the axis and the angle. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `TO_ROTATION_VECTOR`
+
+**In plain words:** Gives the rotation vector of a quaternion: the axis times the angle in radians. The length is at most pi.
+
+- **Call:** `=ALGEBRAS.TO_ROTATION_VECTOR(q)`
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
 | `a_num` | range of numbers | see the limits | input | Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
 | `a_den` | range of numbers | see the limits | input | Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row. |
@@ -2726,10 +2808,18 @@ This function has no inputs.
 - **Result:** A column of cells (it spills down). Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+=======
+| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
+
+- **Result:** A column of 3 cells (it spills down). The vector in radians.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
 - **Example:**
 
 ```text
+<<<<<<< HEAD
 =ALGEBRAS.DIV_LEFT_EXACT({-1,-1},{1,2,3,4},{1,1,1,1},{1,0,0,0},{2,1,1,1}) | 2.00000000000; 4.00000000000; 6.00000000000; 8.00000000000; 1.00000000000; 1.00000000000; 1.00000000000; 1.00000000000
 ```
 
@@ -2740,19 +2830,41 @@ This function has no inputs.
 **In plain words:** Compute the quartic of a sedenion with whole coordinates.
 
 - **Call:** `=ALGEBRAS.ZERO_DIVISOR_QUARTIC(v)`
+=======
+=ALGEBRAS.TO_ROTATION_VECTOR({0.5,0.5,0.5,0.5}) | 1.20919957616; 1.20919957616; 1.20919957616
+```
+
+- **Method:** Uses the axis and the angle of TO_AXIS_ANGLE and multiplies them. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `FROM_EULER`
+
+**In plain words:** Builds a unit quaternion from three Euler angles about fixed axes. The angles turn in the order of the letters of the order.
+
+- **Call:** `=ALGEBRAS.FROM_EULER(angles, order)`
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `v` | range of numbers | see the limits | input | Sixteen whole numbers, read row by row. |
 
 - **Result:** One cell with a number. Scalar whole number, at most 2^53 in size.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+=======
+| `angles` | range of numbers | see the limits | input | Three finite angles in radians, applied in the order of the letters. |
+| `order` | number | see the limits | input | Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. |
+
+- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
 - **Example:**
 
 ```text
+<<<<<<< HEAD
 =ALGEBRAS.ZERO_DIVISOR_QUARTIC({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | 0.00000000000
 ```
 
@@ -2763,19 +2875,41 @@ This function has no inputs.
 **In plain words:** Compute the determinant of the left multiplication matrix of a sedenion with whole coordinates.
 
 - **Call:** `=ALGEBRAS.LEFT_DETERMINANT(v)`
+=======
+=ALGEBRAS.FROM_EULER({0.3,0.7,-1.2},0) | 0.737658583388; 0.307299630833; 0.200564483202; -0.566745656641
+```
+
+- **Method:** Makes one axis rotation for each angle and multiplies them in order. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `TO_EULER`
+
+**In plain words:** Gives three Euler angles for a rotation quaternion and a gimbal-lock flag.
+
+- **Call:** `=ALGEBRAS.TO_EULER(q, order)`
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `v` | range of numbers | see the limits | input | Sixteen whole numbers, read row by row. |
 
 - **Result:** One cell with a number. Scalar whole number, at most 2^53 in size.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+=======
+| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
+| `order` | number | see the limits | input | Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. |
+
+- **Result:** A column of 4 cells (it spills down). The three angles in radians, then 1 at gimbal lock or else 0.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
 - **Example:**
 
 ```text
+<<<<<<< HEAD
 =ALGEBRAS.LEFT_DETERMINANT({0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0}) | 0.00000000000
 ```
 
@@ -2786,10 +2920,23 @@ This function has no inputs.
 **In plain words:** Compute the right quotient with its covariance.
 
 - **Call:** `=ALGEBRAS.DIV_RIGHT_U(sig, a, b, cov_a, cov_b)`
+=======
+=ALGEBRAS.TO_EULER({0.5,0.5,0.5,0.5},3) | 1.57079632679; 0.00000000000; 1.57079632679; 0.00000000000
+```
+
+- **Method:** Makes the rotation matrix and reads the angles from its cells with atan2. At lock the third angle is 0 and the fourth cell is 1. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `MEAN_ROTATION`
+
+**In plain words:** Finds the weighted mean of some rotations. The sign of a quaternion has no effect.
+
+- **Call:** `=ALGEBRAS.MEAN_ROTATION(quaternions, weights)`
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `sig` | range of numbers | see the limits | input | Dimensionless gammas in {-1,0,1}, at most six, read row by row. |
 | `a` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
 | `b` | range of numbers | see the limits | input | Finite coordinates, exactly dimension entries, read row by row. |
@@ -2799,10 +2946,19 @@ This function has no inputs.
 - **Result:** A column of cells (it spills down). Column of dimension coefficients, then dimension squared covariance entries.
 - **Errors:**
   - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result (a zero norm or a zero denominator gives this error). Correct the value in the cell, then enter the formula again.
+=======
+| `quaternions` | range of numbers | see the limits | input | Finite quaternions [w,x,y,z], one per row, not all zero; dimensionless. |
+| `weights` | range of numbers | see the limits | input | Finite non-negative weights, one per quaternion, with a positive sum. |
+
+- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z] of the mean.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
   - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
 - **Example:**
 
 ```text
+<<<<<<< HEAD
 =ALGEBRAS.DIV_RIGHT_U({-1},{1,2},{2,1},{0.01,0,0,0.01},{0.01,0,0,0.01}) | 0.800000000000; 0.600000000000; 0.00400000000000; 0.00000000000; 0.00000000000; 0.00400000000000
 ```
 
@@ -2861,6 +3017,12 @@ This function has no inputs.
 ```
 
 - **Method:** Calls the library function `evaluate_u` through the wasm module (`division` call group); the Excel layer does no arithmetic.
+=======
+=ALGEBRAS.MEAN_ROTATION({1,0,0,0},{1}) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Adds the weighted matrices w q q^T and takes the eigenvector of the largest eigenvalue. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
 
 ## Worked examples
 

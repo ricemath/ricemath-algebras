@@ -173,6 +173,10 @@ fn cobol_names_each_function_it_calls_or_gives_a_reason() {
         "to_axis_angle",
         "to_euler",
         "to_rotation_vector",
+<<<<<<< HEAD
+=======
+        // Exact division and interval division: offered by C, C#, Java and Python; no COBOL call yet.
+>>>>>>> 0bf7ab31cce38c730431c000903377a23b2681d6
         "associator_exact",
         "div_left_exact",
         "div_left_u",
