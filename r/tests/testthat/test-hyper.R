@@ -105,6 +105,8 @@ test_that("every new public function of the C library has an R function", {
   renamed <- c(mul_u = "mul_std_dev", rotate_u = "rotate", compose_u = "compose",
                inverse_rotation_u = "inverse_rotation")
   for (n in names_c) {
+    # R numbers are double; the f32 forms of the large functions share the double R function.
+    n <- sub("_f32$", "", n)
     r <- if (n %in% names(renamed)) renamed[[n]] else n
     expect_true(exists(paste0("rm_", r), envir = asNamespace("ricemathalgebras")), info = n)
   }
