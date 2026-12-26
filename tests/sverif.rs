@@ -1163,3 +1163,148 @@ fn citation_locators_match_read_field() {
     }
     assert!(count > 0);
 }
+
+// Scope added since 2026-12-07 (D2.25 to D2.28, D3.18, D3.19, D4.24, D4.25, D7.10).
+mod added {
+    use super::common;
+    use ricemath_algebras::rotation::{self as rot, EulerOrder};
+    use ricemath_algebras::Error;
+
+    fn q4(v: &[f64]) -> [f64; 4] {
+        common::arr(v)
+    }
+    fn v3(v: &[f64]) -> [f64; 3] {
+        common::arr(v)
+    }
+    fn close(got: &[f64], r: &[String], t: &common::Table, what: &str) {
+        let expected = common::nums(&r[t.col("o")]);
+        let scale = common::nums(&r[t.col("scale")]);
+        assert_eq!(got.len(), expected.len(), "{what}");
+        let k = common::num(&r[t.col("k")]);
+        for ((g, e), s) in got.iter().zip(&expected).zip(&scale) {
+            assert!(
+                common::within((g - e).abs(), k * f64::EPSILON * s),
+                "{what}: {r:?}: got {g} expected {e}"
+            );
+        }
+    }
+    fn input(r: &[String], t: &common::Table, name: &str) -> Vec<f64> {
+        common::nums(&r[t.col(name)])
+    }
+
+    // Given the added rows, when the rotation functions run, then they match mpmath within 256 eps (D2.25 to D2.28).
+    #[test]
+    fn fresh_added_points_match() {
+        let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+        let mut names = std::collections::BTreeSet::new();
+        for r in t.rows.iter().filter(|r| r[0] == "added") {
+            names.insert(r[1].clone());
+            let a = input(r, &t, "a");
+            let b = input(r, &t, "b");
+            let c = input(r, &t, "c");
+            let got: Vec<f64> = match r[1].as_str() {
+                "from_axis_angle" => rot::from_axis_angle(&v3(&a), b[0]).unwrap().to_vec(),
+                "to_axis_angle" => {
+                    let (axis, angle) = rot::to_axis_angle(&q4(&a)).unwrap();
+                    vec![axis[0], axis[1], axis[2], angle]
+                }
+                "from_rotation_vector" => rot::from_rotation_vector(&v3(&a)).unwrap().to_vec(),
+                "to_rotation_vector" => rot::to_rotation_vector(&q4(&a)).unwrap().to_vec(),
+                "rotate" => rot::rotate(&q4(&a), &v3(&b)).unwrap().to_vec(),
+                "rotation_to_matrix" => rot::rotation_to_matrix(&q4(&a)).unwrap().to_vec(),
+                "angle_between" => vec![rot::angle_between(&q4(&a), &q4(&b)).unwrap()],
+                "slerp" => rot::slerp(&q4(&a), &q4(&b), c[0]).unwrap().to_vec(),
+                "from_euler" => rot::from_euler(&v3(&a), EulerOrder::Xyz).unwrap().to_vec(),
+                other => panic!("unknown added function {other}"),
+            };
+            close(&got, r, &t, &r[1]);
+        }
+        assert_eq!(names.len(), 9);
+        assert!(t.rows.iter().filter(|r| r[0] == "added").count() <= 400);
+    }
+
+    // Given the added rows, when compared with the fixture files, then no function of them is in a fixture (D7.10).
+    #[test]
+    fn fresh_added_points_are_novel() {
+        let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+        for file in ["exact.tsv", "values.tsv", "values_f32.tsv"] {
+            let f = common::Table::read_file(file);
+            for r in t.rows.iter().filter(|r| r[0] == "added") {
+                assert!(f.rows.iter().all(|x| x[2] != r[1]), "{file}: {}", r[1]);
+            }
+        }
+    }
+
+    fn is_invalid<T: core::fmt::Debug>(r: Result<T, Error>) {
+        assert!(matches!(r, Err(Error::InvalidInput { .. })), "{r:?}");
+    }
+
+    // Given bad inputs, when rotation functions run, then InvalidInput is returned (D3.18).
+    #[test]
+    fn rotation_invalid_inputs() {
+        let id: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+        is_invalid(rot::rotate(&[0.0; 4], &[1.0, 0.0, 0.0]));
+        is_invalid(rot::rotate(&[f64::NAN, 0.0, 0.0, 0.0], &[1.0, 0.0, 0.0]));
+        is_invalid(rot::rotate(&id, &[f64::INFINITY, 0.0, 0.0]));
+        is_invalid(rot::from_axis_angle(&[0.0; 3], 1.0));
+        is_invalid(rot::from_axis_angle(&[1.0, 0.0, 0.0], f64::NAN));
+        is_invalid(rot::rotation_from_matrix(&[2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]));
+        is_invalid(rot::angle_between(&id, &[0.0; 4]));
+        is_invalid(rot::slerp(&id, &id, 1.5));
+        is_invalid(rot::slerp(&id, &id, f64::NAN));
+        is_invalid(rot::to_rotation_vector(&[0.0; 4]));
+    }
+
+    // Given edge inputs, when rotation functions run, then the stated values result (D3.19).
+    #[test]
+    fn rotation_edges() {
+        let id: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+        let (axis, angle) = rot::to_axis_angle(&id).unwrap();
+        assert_eq!((axis, angle), ([1.0, 0.0, 0.0], 0.0));
+        let half = rot::from_axis_angle(&[0.0, 0.0, 1.0], core::f64::consts::PI).unwrap();
+        let (_, a) = rot::to_axis_angle(&half).unwrap();
+        assert!((a - core::f64::consts::PI).abs() < 4.0 * f64::EPSILON);
+        let anti = rot::angle_between(&id, &[-1.0, 0.0, 0.0, 0.0]).unwrap();
+        assert!(anti.abs() < 1e-15, "antipodal signs are the same rotation: {anti}");
+        let big = f64::MAX / 2.0;
+        let r = rot::rotate(&[big, 0.0, 0.0, 0.0], &[1.0, 2.0, 3.0]).unwrap();
+        assert_eq!(r, [1.0, 2.0, 3.0]);
+        let (_, lock) = rot::to_euler(
+            &rot::from_euler(&[0.3, core::f64::consts::FRAC_PI_2, 0.2], EulerOrder::Xyz).unwrap(),
+            EulerOrder::Xyz,
+        )
+        .unwrap();
+        assert!(lock);
+        let near: [f64; 4] = [1.0, 1e-9, 0.0, 0.0];
+        let s = rot::slerp(&id, &near, 0.5).unwrap();
+        assert!((s[1] - 5e-10).abs() < 1e-15 && s.iter().all(|x| x.is_finite()));
+    }
+
+    // Given quaternions, when round-tripped, then they agree up to sign and slerp is unit (D4.24, D4.25).
+    #[test]
+    fn rotation_properties() {
+        let q = rot::from_axis_angle(&[0.3, -0.5, 0.8], 1.2).unwrap();
+        let m = rot::rotation_to_matrix(&q).unwrap();
+        let back = rot::rotation_from_matrix(&m).unwrap();
+        let sign: f64 = if back[0] * q[0] < 0.0 { -1.0 } else { 1.0 };
+        for i in 0..4 {
+            assert!((sign * back[i] - q[i]).abs() < 256.0 * f64::EPSILON);
+        }
+        let e = rot::from_euler(&[0.4, -0.7, 1.1], EulerOrder::Zyx).unwrap();
+        let (ang, lock) = rot::to_euler(&e, EulerOrder::Zyx).unwrap();
+        assert!(!lock);
+        for (g, w) in ang.iter().zip([0.4_f64, -0.7, 1.1]) {
+            assert!((g - w).abs() < 1e-12, "{ang:?}");
+        }
+        let a = rot::from_axis_angle(&[1.0, 0.0, 0.0], 0.2).unwrap();
+        let b = rot::from_axis_angle(&[0.0, 1.0, 0.0], 1.9).unwrap();
+        let total = rot::angle_between(&a, &b).unwrap();
+        for t in [0.0, 0.1, 0.5, 0.9, 1.0] {
+            let s = rot::slerp(&a, &b, t).unwrap();
+            let n: f64 = s.iter().map(|x| x * x).sum();
+            assert!((n - 1.0).abs() < 8.0 * f64::EPSILON);
+            let part = rot::angle_between(&s, &a).unwrap();
+            assert!((part - t * total).abs() < 1e-7, "t {t}: {part} vs {}", t * total);
+        }
+    }
+}
