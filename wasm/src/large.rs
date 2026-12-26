@@ -44,7 +44,9 @@ pub(crate) fn dispatch(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fa
     let result = match function {
         0 => {
             let n = c.number()?;
-            vec![count_slot(u64::try_from(large::large_work_len(n)).unwrap_or(0))?]
+            vec![count_slot(
+                u64::try_from(large::large_work_len(n)).unwrap_or(0),
+            )?]
         }
         1..=3 => {
             let g = gammas(c)?;
