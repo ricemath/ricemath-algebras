@@ -38,6 +38,10 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "the checked copy of the shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "no scratch, build or binary file is tracked"
 # A tracked file fails the gate when it matches a scratch or build pattern or has a binary suffix.
 # GATE_TRACKED_LIST, when set, names a file that holds the list to check (used to show the step fails and passes).
