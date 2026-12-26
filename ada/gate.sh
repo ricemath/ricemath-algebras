@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sourced by tools/gate.sh from the repository root with errexit enabled.
 # The AUnit project file is in /usr/share/gpr, which gprls does not search by default.
-for gpr_dir in /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+for gpr_dir in /usr/share/gpr /usr/local/share/gpr "${HOME:-/nonexistent}/.local/share/gpr"; do
   case ":${GPR_PROJECT_PATH:-}:" in
     *":$gpr_dir:"*) ;;
     *) GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}$gpr_dir" ;;
@@ -45,12 +45,22 @@ if ! gprls -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X" >/dev/null 2>&1; th
 fi
 # -f builds again even when only a switch changed; run from the repository root, where the fixtures are.
 gprbuild -f -j2 -p -q -P ada/tests/ricemath_algebras_tests.gpr "$ADA_X"
-ada_log="$(mktemp)"
-ada_status=0
-"$ADA_BUILD/tests/run_tests" 2>&1 | tee "$ada_log" || true
-ada_status=${PIPESTATUS[0]}
+ada_log="$ADA_BUILD/tests/run_tests.log"
+set +e
+"$ADA_BUILD/tests/run_tests" > "$ada_log" 2>&1
+ada_status=$?
+while IFS= read -r ada_line || [ -n "$ada_line" ]; do printf '%s\n' "$ada_line"; done < "$ada_log"
+set -e
 if [ "$ada_status" -ne 0 ]; then
   echo "gate: ERROR: the Ada tests failed (exit $ada_status)" >&2
   false
 fi
-grep -E "Total Tests Run: *[1-9]" "$ada_log"
+ada_count=""
+while IFS= read -r ada_line || [ -n "$ada_line" ]; do
+  if [[ "$ada_line" =~ Total\ Tests\ Run:\ *([0-9]+) ]]; then ada_count="${BASH_REMATCH[1]}"; fi
+done < "$ada_log"
+if [ -z "$ada_count" ] || [ "$ada_count" -eq 0 ]; then
+  echo "gate: ERROR: the Ada test output has no count of tests that ran" >&2
+  false
+fi
+echo "Ada tests run: $ada_count"

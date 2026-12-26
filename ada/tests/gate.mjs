@@ -11,33 +11,54 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const helper = join(root, 'ada/gate.sh');
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'gprls'];
 
-function run(available = [], failing = '') {
+function run(available = [], failing = '', noAunit = false, extra = '', testStatus = 0) {
   const temp = mkdtempSync(join(tmpdir(), 'algebras-ada-gate-'));
   try {
     const bin = join(temp, 'bin');
     mkdirSync(bin);
     mkdirSync(join(temp, 'target/ada/tests'), { recursive: true });
     for (const tool of available) {
-      writeFileSync(join(bin, tool), `#!/bin/bash\nprintf '%s\\n' '${tool}' "$@"\nexit ${tool === failing ? 9 : 0}\n`, { mode: 0o755 });
+      const code = tool === failing ? 9 : (tool === 'gprls' && noAunit ? 4 : 0);
+      writeFileSync(join(bin, tool), `#!/bin/bash\nprintf '%s\\n' '${tool}' "$@"\nexit ${code}\n`, { mode: 0o755 });
     }
-    writeFileSync(join(temp, 'target/ada/tests/run_tests'), '#!/bin/bash\necho "AUnit ran"\n', { mode: 0o755 });
-    return spawnSync('/bin/bash', ['-c', `set -euo pipefail; step() { echo "$*"; }; source "$1"; echo "GATE GREEN"`, 'ada-gate-test', helper], {
-      cwd: temp, env: { PATH: bin }, encoding: 'utf8', timeout: 2000,
+    writeFileSync(join(temp, 'target/ada/tests/run_tests'), `#!/bin/bash\necho "AUnit ran"\necho "Total Tests Run: 5"\nexit ${testStatus}\n`, { mode: 0o755 });
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail; step() { echo "$*"; }; export GPR_PROJECT_PATH=/old; source "$1"; eval "$2"; echo "GATE GREEN"`, 'ada-gate-test', helper, extra], {
+      cwd: temp, env: { PATH: bin, HOME: temp }, encoding: 'utf8', timeout: 2000,
     });
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
 }
 
-test('Given no Ada tools, when the Ada gate runs, then every step skips and ends green', () => {
+test('Given no Ada tools, when the Ada gate runs, then the build and checks skip and the AUnit step fails naming gprbuild', () => {
   const result = run();
   assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
+  assert.notEqual(result.status, 0);
   assert.deepEqual(result.stdout.match(/^SKIPPED: .*$/gm), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: aunit',
+    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck', 'SKIPPED: gnatprove',
   ]);
-  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.match(result.stderr, /gate: ERROR: gprbuild is missing/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: aunit|GATE GREEN/);
+});
+
+test('Given gprbuild but no AUnit project, when the Ada gate runs, then the AUnit step fails naming AUnit', () => {
+  const result = run(['gprbuild'].concat([]), '', true);
+  assert.ifError(result.error);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /gate: ERROR: AUnit \(aunit\.gpr\) is missing/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: aunit|GATE GREEN/);
+});
+
+test('Given the Ada gate, when it starts, then GPR_PROJECT_PATH has the three folders and the old value', () => {
+  const result = run(tools, '', false, 'printf "%s\\n" "$GPR_PROJECT_PATH"');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^\/old:\/usr\/share\/gpr:\/usr\/local\/share\/gpr:.*\/\.local\/share\/gpr$/m);
+});
+
+test('Given a failing Ada test program, when the Ada gate runs, then its status is kept', () => {
+  const result = run(tools, '', false, '', 3);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /the Ada tests failed \(exit 3\)/);
 });
 
 test('Given all Ada tools, when the Ada gate runs, then checks and AUnit use target/ada', () => {
@@ -49,7 +70,7 @@ test('Given all Ada tools, when the Ada gate runs, then checks and AUnit use tar
   assert.match(result.stdout, /-XRICEMATH_ADA_BUILD=.*\/target\/ada/);
   assert.match(result.stdout, /--level=2/);
   assert.match(result.stdout, /--mode=silver/);
-  assert.match(result.stdout, /AUnit ran\nGATE GREEN\n$/);
+  assert.match(result.stdout, /AUnit ran\nTotal Tests Run: 5\n.*GATE GREEN\n$/s);
 });
 
 for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove']) {
