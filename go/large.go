@@ -148,11 +148,11 @@ func largeCheckAll[T fastNum](gammas []int8, a, b, out []T) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = largeCheckElem("a", a, n); err != nil {
+	if err := largeCheckElem("a", a, n); err != nil {
 		return 0, err
 	}
 	if b != nil {
-		if err = largeCheckElem("b", b, n); err != nil {
+		if err := largeCheckElem("b", b, n); err != nil {
 			return 0, err
 		}
 	}
