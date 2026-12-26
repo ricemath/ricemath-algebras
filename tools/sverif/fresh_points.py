@@ -6,9 +6,13 @@ import importlib.util
 import math
 import pathlib
 import platform
+import random
 import sys
 from collections import Counter
 from types import ModuleType
+from typing import Any
+
+import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -443,16 +447,20 @@ def existing_keys(vf: ModuleType, candidates: list) -> set:
     return existing
 
 
+class _Seeded(random.Random):
+    """Seeded generator for reproducible audit points; not used for security."""
+
+
 def _fmt(values: list) -> str:
     return ";".join(repr(float(v)) for v in values)
 
 
-def _unit(mp, v):
+def _unit(v: list[Any]) -> list[Any]:
     n = mp.sqrt(sum(x * x for x in v))
     return [x / n for x in v]
 
 
-def _qmul(a, b):
+def _qmul(a: list[Any], b: list[Any]) -> list[Any]:
     return [
         a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
         a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
@@ -461,13 +469,15 @@ def _qmul(a, b):
     ]
 
 
-def _axis_q(mp, axis, angle):
-    n = _unit(mp, [mp.mpf(x) for x in axis])
+def _axis_q(axis: list[Any], angle: float) -> list[Any]:
+    n = _unit([mp.mpf(x) for x in axis])
     h = mp.mpf(angle) / 2
     return [mp.cos(h)] + [mp.sin(h) * x for x in n]
 
 
-def _emit(rows, fn, case, cols, o):
+def _emit(
+    rows: list[str], fn: str, case: str, cols: dict[str, str], o: list[Any]
+) -> None:
     row = {"type": "added", "function": fn, "case": case, "sig": "-", "error": "-"}
     row.update(cols)
     row["o"] = _fmt(o)
@@ -478,16 +488,16 @@ def _emit(rows, fn, case, cols, o):
     rows.append("\t".join(row.get(c, "-") for c in names))
 
 
-def _vec(rnd, n, lo=-3.0, hi=3.0):
+def _vec(rnd: random.Random, n: int, lo: float = -3.0, hi: float = 3.0) -> list[float]:
     return [rnd.uniform(lo, hi) for _ in range(n)]
 
 
-def _angle_rows(mp, rnd, rows, ang):
+def _angle_rows(rnd: random.Random, rows: list[str], ang: float) -> None:
     axis = _vec(rnd, 3)
-    q = _axis_q(mp, axis, ang)
+    q = _axis_q(axis, ang)
     _emit(rows, "from_axis_angle", "range", {"a": _fmt(axis), "b": repr(ang)}, q)
     qn = [float(x) for x in q]
-    un = _unit(mp, [mp.mpf(x) for x in axis])
+    un = _unit([mp.mpf(x) for x in axis])
     if ang < math.pi:
         _emit(rows, "to_axis_angle", "range", {"a": _fmt(qn)}, [*un, ang])
         _emit(rows, "to_rotation_vector", "range", {"a": _fmt(qn)}, [x * ang for x in un])
@@ -499,13 +509,13 @@ def _angle_rows(mp, rnd, rows, ang):
     _emit(rows, "rotate", "range", {"a": _fmt(qn), "b": _fmt(v)}, [x / n2 for x in w[1:]])
     _emit(rows, "rotation_to_matrix", "range", {"a": _fmt(qn)}, _matrix(qq))
     t = mp.sqrt(sum(mp.mpf(x) ** 2 for x in r))
-    _emit(rows, "from_rotation_vector", "range", {"a": _fmt(r)}, _axis_q(mp, r, t))
+    _emit(rows, "from_rotation_vector", "range", {"a": _fmt(r)}, _axis_q(r, t))
 
 
-def _pair_rows(mp, rnd, rows):
-    a = [float(x) for x in _unit(mp, [mp.mpf(x) for x in _vec(rnd, 4)])]
-    b = [float(x) for x in _unit(mp, [mp.mpf(x) for x in _vec(rnd, 4)])]
-    d = sum(mp.mpf(x) * mp.mpf(y) for x, y in zip(a, b))
+def _pair_rows(rnd: random.Random, rows: list[str]) -> None:
+    a = [float(x) for x in _unit([mp.mpf(x) for x in _vec(rnd, 4)])]
+    b = [float(x) for x in _unit([mp.mpf(x) for x in _vec(rnd, 4)])]
+    d = sum(mp.mpf(x) * mp.mpf(y) for x, y in zip(a, b, strict=True))
     if d < 0:
         b = [-x for x in b]
         d = -d
@@ -515,19 +525,20 @@ def _pair_rows(mp, rnd, rows):
     for t in (0.0, 0.25, 0.5, 1.0):
         out = [
             (mp.sin((1 - t) * ww) * mp.mpf(x) + mp.sin(t * ww) * mp.mpf(y)) / s
-            for x, y in zip(a, b)
+            for x, y in zip(a, b, strict=True)
         ]
         _emit(rows, "slerp", "range", {"a": _fmt(a), "b": _fmt(b), "c": repr(t)}, out)
 
 
-def _edge_rows(mp, rnd, rows):
+def _edge_rows(rnd: random.Random, rows: list[str]) -> None:
     for eps in (1e-5, 1e-3):
         a = [1.0, 0.0, 0.0, 0.0]
-        b = [float(x) for x in _axis_q(mp, [1.0, 2.0, 2.0], eps)]
+        b = [float(x) for x in _axis_q([1.0, 2.0, 2.0], eps)]
         _emit(rows, "angle_between", "near_equal", {"a": _fmt(a), "b": _fmt(b)}, [eps])
     for _ in range(10):
         ang3 = _vec(rnd, 3, -1.4, 1.4)
-        qx, qy, qz = (_axis_q(mp, ax, g) for ax, g in zip(([1, 0, 0], [0, 1, 0], [0, 0, 1]), ang3))
+        axes = ([1, 0, 0], [0, 1, 0], [0, 0, 1])
+        qx, qy, qz = (_axis_q(ax, g) for ax, g in zip(axes, ang3, strict=True))
         _emit(rows, "from_euler", "xyz", {"a": _fmt(ang3)}, _qmul(qz, _qmul(qy, qx)))
 
 
@@ -536,24 +547,20 @@ def added_points() -> list[str]:
 
     The bound of docs/rotation.md is 256 eps max(1, |reference|) per component.
     """
-    import random
-
-    import mpmath as mp
-
-    rnd = random.Random(20261226)
+    rnd = _Seeded(20261226)
     rows: list[str] = []
     with mp.workdps(50):
         angles = [0.3, 1.1, 2.7, 3.1, 1e-9, math.pi - 1e-9, 1e-5]
         angles += [rnd.uniform(0.01, 3.1) for _ in range(12)]
         for ang in angles:
-            _angle_rows(mp, rnd, rows, ang)
+            _angle_rows(rnd, rows, ang)
         for _ in range(14):
-            _pair_rows(mp, rnd, rows)
-        _edge_rows(mp, rnd, rows)
+            _pair_rows(rnd, rows)
+        _edge_rows(rnd, rows)
     return rows
 
 
-def _matrix(q):
+def _matrix(q: list[Any]) -> list[Any]:
     n = sum(x * x for x in q)
     w, x, y, z = (a for a in q)
     return [
@@ -575,14 +582,12 @@ def main() -> None:
     )
     args = parser.parse_args()
     if args.added_only:
-        import mpmath
-
         destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
         old = destination.read_text().splitlines()
         kept = [line for line in old[1:] if not line.startswith("added\t")]
         head = (
             f"# generator: tools/sverif/fresh_points.py 3.0 {args.date} "
-            f"Python {platform.python_version()} mpmath {mpmath.__version__} "
+            f"Python {platform.python_version()} mpmath {mp.__version__} "
             "(rows of type added: mpmath 50 digits; other rows: generator 2.0 of 2026-12-06)"
         )
         destination.write_text("\n".join([head, *kept, *added_points()]) + "\n")

@@ -1167,8 +1167,8 @@ fn citation_locators_match_read_field() {
 // Scope added since 2026-12-07 (D2.25 to D2.28, D3.18, D3.19, D4.24, D4.25, D7.10).
 mod added {
     use super::common;
-    use ricemath_algebras::rotation::{self as rot, EulerOrder};
     use ricemath_algebras::Error;
+    use ricemath_algebras::rotation::{self as rot, EulerOrder};
 
     fn q4(v: &[f64]) -> [f64; 4] {
         common::arr(v)
@@ -1235,7 +1235,7 @@ mod added {
         }
     }
 
-    fn is_invalid<T: core::fmt::Debug>(r: Result<T, Error>) {
+    fn is_invalid<T: core::fmt::Debug>(r: &Result<T, Error>) {
         assert!(matches!(r, Err(Error::InvalidInput { .. })), "{r:?}");
     }
 
@@ -1243,16 +1243,18 @@ mod added {
     #[test]
     fn rotation_invalid_inputs() {
         let id: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
-        is_invalid(rot::rotate(&[0.0; 4], &[1.0, 0.0, 0.0]));
-        is_invalid(rot::rotate(&[f64::NAN, 0.0, 0.0, 0.0], &[1.0, 0.0, 0.0]));
-        is_invalid(rot::rotate(&id, &[f64::INFINITY, 0.0, 0.0]));
-        is_invalid(rot::from_axis_angle(&[0.0; 3], 1.0));
-        is_invalid(rot::from_axis_angle(&[1.0, 0.0, 0.0], f64::NAN));
-        is_invalid(rot::rotation_from_matrix(&[2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]));
-        is_invalid(rot::angle_between(&id, &[0.0; 4]));
-        is_invalid(rot::slerp(&id, &id, 1.5));
-        is_invalid(rot::slerp(&id, &id, f64::NAN));
-        is_invalid(rot::to_rotation_vector(&[0.0; 4]));
+        is_invalid(&rot::rotate(&[0.0; 4], &[1.0, 0.0, 0.0]));
+        is_invalid(&rot::rotate(&[f64::NAN, 0.0, 0.0, 0.0], &[1.0, 0.0, 0.0]));
+        is_invalid(&rot::rotate(&id, &[f64::INFINITY, 0.0, 0.0]));
+        is_invalid(&rot::from_axis_angle(&[0.0; 3], 1.0));
+        is_invalid(&rot::from_axis_angle(&[1.0, 0.0, 0.0], f64::NAN));
+        is_invalid(&rot::rotation_from_matrix(&[
+            2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0,
+        ]));
+        is_invalid(&rot::angle_between(&id, &[0.0; 4]));
+        is_invalid(&rot::slerp(&id, &id, 1.5));
+        is_invalid(&rot::slerp(&id, &id, f64::NAN));
+        is_invalid(&rot::to_rotation_vector(&[0.0; 4]));
     }
 
     // Given edge inputs, when rotation functions run, then the stated values result (D3.19).
@@ -1265,7 +1267,10 @@ mod added {
         let (_, a) = rot::to_axis_angle(&half).unwrap();
         assert!((a - core::f64::consts::PI).abs() < 4.0 * f64::EPSILON);
         let anti = rot::angle_between(&id, &[-1.0, 0.0, 0.0, 0.0]).unwrap();
-        assert!(anti.abs() < 1e-15, "antipodal signs are the same rotation: {anti}");
+        assert!(
+            anti.abs() < 1e-15,
+            "antipodal signs are the same rotation: {anti}"
+        );
         let big = f64::MAX / 2.0;
         let r = rot::rotate(&[big, 0.0, 0.0, 0.0], &[1.0, 2.0, 3.0]).unwrap();
         assert_eq!(r, [1.0, 2.0, 3.0]);
@@ -1304,7 +1309,11 @@ mod added {
             let n: f64 = s.iter().map(|x| x * x).sum();
             assert!((n - 1.0).abs() < 8.0 * f64::EPSILON);
             let part = rot::angle_between(&s, &a).unwrap();
-            assert!((part - t * total).abs() < 1e-7, "t {t}: {part} vs {}", t * total);
+            assert!(
+                (part - t * total).abs() < 1e-7,
+                "t {t}: {part} vs {}",
+                t * total
+            );
         }
     }
 }
