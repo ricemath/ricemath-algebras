@@ -37,6 +37,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
 #include "udf_list.h"
 #include "udf_exact.h"
 #include "udf_oct.h"
+#include "udf_unc.h"
 #undef UDF
     };
     for (size_t row = 0; row < sizeof(expected) / sizeof(expected[0]); ++row) {
@@ -85,8 +86,8 @@ int main(int argc, char **argv) {
     Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     check(open != NULL && close != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 101);
-    for (size_t i = 0; i < 101; ++i) { check(seen[i] == 1); }
+    check(registrations == 114);
+    for (size_t i = 0; i < 114; ++i) { check(seen[i] == 1); }
     check(xll_samples(dll));
     check(xll_replay(dll, argv[2]));
     check(xll_exact(dll));
