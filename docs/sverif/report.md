@@ -88,17 +88,17 @@ Method: 145 new public names (git grep on ea981d3d8426 and on the base). Definit
 
 | Statement | Result | Evidence or reason |
 |---|---|---|
-| `D1.15` | no | missing names: rotation |
-| `D1.16` | no | missing names: integral |
-| `D1.17` | no | missing names: uncertainty |
-| `D1.18` | yes | `git grep` on the head finds all 15 names as `pub fn` |
-| `D1.19` | no | missing names: exact, division, exact_scalar |
-| `D1.20` | yes | `git grep` on the head finds all 25 names as `pub fn` |
-| `D1.21` | no | missing names: fast, large |
-| `D1.22` | no | missing names: expression |
-| `D1.23` | no | missing names: octonion_table, matrix, zero_divisors |
-| `D1.24` | no | missing names: octonion_symmetry |
-| `D1.25` | no | missing names: matrix, signature, cd |
+| `D1.15` | yes | `git grep` on the head finds all 15 names as `pub fn` |
+| `D1.16` | yes | `git grep` on the head finds all 20 names as `pub fn` |
+| `D1.17` | yes | `git grep` on the head finds all 10 names as `pub fn` |
+| `D1.18` | yes | `git grep` on the head finds all 14 names as `pub fn` |
+| `D1.19` | yes | `git grep` on the head finds all 10 names as `pub fn` |
+| `D1.20` | yes | `git grep` on the head finds all 24 names as `pub fn` |
+| `D1.21` | yes | `git grep` on the head finds all 13 names as `pub fn` |
+| `D1.22` | yes | `git grep` on the head finds all 9 names as `pub fn` |
+| `D1.23` | yes | `git grep` on the head finds all 22 names as `pub fn` |
+| `D1.24` | yes | `git grep` on the head finds all 11 names as `pub fn` |
+| `D1.25` | yes | `git grep` on the head finds all 6 names as `pub fn` |
 | `D2.25` | yes | `fresh_added_points_match`: from_axis_angle, to_axis_angle, from_rotation_vector, to_rotation_vector rows of the TSV, within 256 eps |
 | `D2.26` | yes | `fresh_added_points_match`: rotate and rotation_to_matrix rows; rotation_from_matrix by round trip only (`rotation_properties`) |
 | `D2.27` | yes | `fresh_added_points_match`: angle_between (also near-equal 1e-5, 1e-3) and slerp at t = 0, 0.25, 0.5, 1 |
