@@ -86,8 +86,8 @@ int main(int argc, char **argv) {
     Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     check(open != NULL && close != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 116);
-    for (size_t i = 0; i < 114; ++i) { check(seen[i] == 1); }
+    check(registrations == 124);
+    for (size_t i = 0; i < 124; ++i) { check(seen[i] == 1); }
     check(xll_samples(dll));
     check(xll_replay(dll, argv[2]));
     check(xll_exact(dll));

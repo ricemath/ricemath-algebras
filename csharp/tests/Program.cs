@@ -399,6 +399,79 @@ threads.ForEach(t => t.Join());
     Fails(() => Algebras.BigRatioQuotient("1", "0"), ErrorKind.NoValue, "big_ratio_quotient");
     Fails(() => Algebras.RatioInverse(0, 1), ErrorKind.NoValue, "ratio_inverse");
     Fails(() => Algebras.TableProduct(0, 8, 0), ErrorKind.InvalidInput, "table_product");
+
+    // Large-dimension fixture replay (f64 and f32) and invalid input check.
+    var largeRows = 0;
+    foreach (var raw in File.ReadLines(Path.Combine(repo, "tests", "fixtures", "large.tsv")))
+    {
+        if (raw.Length == 0 || raw[0] == '#' || raw.StartsWith("function\t", StringComparison.Ordinal))
+        {
+            continue;
+        }
+
+        var f = raw.Split('\t');
+        var fn = f[0];
+        if (fn == "large_work_len")
+        {
+            var n = 1 << int.Parse(f[1], CultureInfo.InvariantCulture);
+            var want = int.Parse(f[6], CultureInfo.InvariantCulture);
+            Check(Algebras.LargeWorkLen(n) == want, "large_work_len " + f[1]);
+        }
+        else
+        {
+            var g = f[3].Split(' ').Select(x => sbyte.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            if (fn == "large_fast_multiplication_count")
+            {
+                Check(Algebras.LargeFastMultiplicationCount(g) == ulong.Parse(f[6], CultureInfo.InvariantCulture), fn);
+            }
+            else if (fn == "large_multiplication_count")
+            {
+                Check(Algebras.LargeMultiplicationCount(g) == ulong.Parse(f[6], CultureInfo.InvariantCulture), fn);
+            }
+            else if (fn == "norm_large")
+            {
+                var a = f[4].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+                var a32 = a.Select(x => (float)x).ToArray();
+                var want = double.Parse(f[6], CultureInfo.InvariantCulture);
+                Check(Math.Abs(Algebras.NormLarge(g, a) - want) <= 1e-9, "norm_large");
+                Check(Math.Abs(Algebras.NormLarge(g, a32) - want) <= 1e-3, "norm_large f32");
+            }
+            else if (fn == "conj_large")
+            {
+                var a = f[4].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+                var a32 = a.Select(x => (float)x).ToArray();
+                var want = f[6].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+                var got = Algebras.ConjLarge(g, a);
+                var got32 = Algebras.ConjLarge(g, a32);
+                for (var i = 0; i < want.Length; i++)
+                {
+                    Check(Math.Abs(got[i] - want[i]) <= 1e-9, "conj_large");
+                    Check(Math.Abs(got32[i] - want[i]) <= 1e-3, "conj_large f32");
+                }
+            }
+            else
+            {
+                var a = f[4].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+                var b = f[5].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+                var a32 = a.Select(x => (float)x).ToArray();
+                var b32 = b.Select(x => (float)x).ToArray();
+                var want = f[6].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+                double[] got = fn == "mul_large" ? Algebras.MulLarge(g, a, b) : fn == "mul_large_fast" ? Algebras.MulLargeFast(g, a, b) : Algebras.MulLargeDirect(g, a, b);
+                float[] got32 = fn == "mul_large" ? Algebras.MulLarge(g, a32, b32) : fn == "mul_large_fast" ? Algebras.MulLargeFast(g, a32, b32) : Algebras.MulLargeDirect(g, a32, b32);
+                for (var i = 0; i < want.Length; i++)
+                {
+                    Check(Math.Abs(got[i] - want[i]) <= 1e-9, fn);
+                    Check(Math.Abs(got32[i] - want[i]) <= 1e-3, fn + " f32");
+                }
+            }
+        }
+
+        largeRows++;
+    }
+
+    Check(largeRows == 162, "large replay rows");
+    Fails(() => Algebras.MulLarge([0], [1, 2], [3, 4]), ErrorKind.InvalidInput, "mul_large bad gamma");
+    Fails(() => Algebras.LargeMultiplicationCount([]), ErrorKind.InvalidInput, "large_multiplication_count empty");
 }
 
 // Replay of the exact division and determinant rows, and the uncertain quotient.

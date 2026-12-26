@@ -17,6 +17,7 @@ lib/Math/RiceMath/Algebras/ExpLog.pm
 lib/Math/RiceMath/Algebras/Expression.pm
 lib/Math/RiceMath/Algebras/Fast.pm
 lib/Math/RiceMath/Algebras/Interval.pm
+lib/Math/RiceMath/Algebras/Large.pm
 lib/Math/RiceMath/Algebras/Matrix.pm
 lib/Math/RiceMath/Algebras/OctonionTable.pm
 lib/Math/RiceMath/Algebras/Properties.pm
@@ -42,6 +43,7 @@ t/24-sedenion.t
 t/25-rotation.t
 t/26-uncertainty.t
 t/27-bounds.t
+t/31-large.t
 t/fixtures/big.tsv
 t/fixtures/coefficients.tsv
 t/fixtures/dual_inverse.tsv
@@ -49,6 +51,7 @@ t/fixtures/dual_inverse_f32.tsv
 t/fixtures/element_trig.tsv
 t/fixtures/element_trig_f32.tsv
 t/fixtures/exact.tsv
+t/fixtures/large.tsv
 t/fixtures/moufang.tsv
 t/fixtures/rotation.tsv
 t/fixtures/sedenion.tsv

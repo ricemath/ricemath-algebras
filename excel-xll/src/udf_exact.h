@@ -20,3 +20,12 @@ UDF(division_moufang_left, DIVISION_MOUFANG_LEFT, div3, "Signature gammas and el
 UDF(division_moufang_middle, DIVISION_MOUFANG_MIDDLE, div3, "Signature gammas and element rows x, y and z; the middle Moufang difference as a row. Dimensionless.")
 UDF(division_moufang_right, DIVISION_MOUFANG_RIGHT, div3, "Signature gammas and element rows x, y and z; the right Moufang difference as a row. Dimensionless.")
 UDF(octonion_table_product, OCTONION_TABLE_PRODUCT, tprod, "Table 0 (doubling) or 1 (cycling) and basis indices i, j from 0 to 7; row [sign, index]. Dimensionless.")
+/* Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N = 2..4096). */
+UDF(large_work_len, LARGE_WORK_LEN, lwork, "Dimension n (power of 2 from 2 to 4096); required work-buffer length (0 if invalid). Dimensionless.")
+UDF(mul_large, MUL_LARGE, lmul, "Gammas (1 to 12 values, -1 or 1) and two elements of 2^n numbers; product row. Product of input units.")
+UDF(mul_large_fast, MUL_LARGE_FAST, lmul, "Gammas (1 to 12 values, -1 or 1) and two elements of 2^n numbers; fast O(N log N) product row. Product of input units.")
+UDF(mul_large_direct, MUL_LARGE_DIRECT, lmuld, "Gammas (1 to 12 values, -1 or 1) and two elements of 2^n numbers; direct O(N^2) product row. Product of input units.")
+UDF(conj_large, CONJ_LARGE, lconj, "Gammas (1 to 12 values, -1 or 1) and an element of 2^n numbers; conjugate row. Same unit as input.")
+UDF(norm_large, NORM_LARGE, lnorm, "Gammas (1 to 12 values, -1 or 1) and an element of 2^n numbers; scalar norm. Square of input unit.")
+UDF(large_fast_multiplication_count, LARGE_FAST_MULTIPLICATION_COUNT, lcnt, "Gammas (1 to 12 values, -1 or 1); scalar multiplication count of mul_large_fast. Dimensionless.")
+UDF(large_multiplication_count, LARGE_MULTIPLICATION_COUNT, lcnt, "Gammas (1 to 12 values, -1 or 1); scalar multiplication count of mul_large. Dimensionless.")

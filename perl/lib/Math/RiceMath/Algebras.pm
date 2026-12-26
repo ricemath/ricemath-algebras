@@ -45,6 +45,9 @@ use Math::RiceMath::Algebras::ZeroDivisors qw(is_zero_divisor_in annihilator_in
     zero_divisor_work_len);
 use Math::RiceMath::Algebras::Integral
     qw(is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+use Math::RiceMath::Algebras::Large
+    qw(large_work_len mul_large mul_large_fast mul_large_direct conj_large norm_large
+    large_fast_multiplication_count large_multiplication_count);
 sub Signature { return 'Math::RiceMath::Algebras::Signature' }
 
 our $VERSION   = 'v0.1.2';
@@ -65,7 +68,9 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in
     is_zero_divisor_float_in annihilator_float_in two_term_zero_divisor_count
     two_term_zero_divisor_planes annihilator_angles zero_divisor_from_octonions
-    zero_divisor_work_len is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left);
+    zero_divisor_work_len is_hurwitz is_integral_octonion hurwitz_mul hurwitz_norm integral_octonion_mul octonion_norm hurwitz_count octonion_count hurwitz_for_each octonion_for_each hurwitz_unit octonion_unit hurwitz_nearest hurwitz_nearest_exact octonion_nearest octonion_nearest_exact hurwitz_div_rem_right hurwitz_div_rem_left octonion_div_rem_right octonion_div_rem_left
+    large_work_len mul_large mul_large_fast mul_large_direct conj_large norm_large
+    large_fast_multiplication_count large_multiplication_count);
 
 1;
 
@@ -568,6 +573,38 @@ Builds a sedenion zero divisor from two orthonormal imaginary octonions. B<Call:
 =head2 zero_divisor_work_len
 
 Gives 4 to the power levels, the work length of the other languages. B<Call:> C<zero_divisor_work_len(levels)> B<Returns:> An integer. B<Errors:> None.
+
+=head2 large_work_len
+
+Gives the work length of the fast product for N parts. B<Call:> C<large_work_len(n)> B<Returns:> An integer; 0 when N is not a power of 2 from 2 to 4096. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 mul_large
+
+Multiplies two Cayley-Dickson elements of N = 2 to 4096 parts; picks the direct or the fast way. B<Call:> C<mul_large(gammas, a, b)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 mul_large_fast
+
+Multiplies with the fast product (about N log N work). B<Call:> C<mul_large_fast(gammas, a, b)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 mul_large_direct
+
+Multiplies with the direct N squared sum. B<Call:> C<mul_large_direct(gammas, a, b)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 conj_large
+
+Gives the conjugate of an element. B<Call:> C<conj_large(gammas, a)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 norm_large
+
+Gives the squared norm of an element. B<Call:> C<norm_large(gammas, a)> B<Returns:> A number. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 large_fast_multiplication_count
+
+Counts the real multiplications of the fast product. B<Call:> C<large_fast_multiplication_count(gammas)> B<Returns:> An integer. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 large_multiplication_count
+
+Counts the real multiplications that mul_large uses. B<Call:> C<large_multiplication_count(gammas)> B<Returns:> An integer. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
 
 =head1 ERRORS
 

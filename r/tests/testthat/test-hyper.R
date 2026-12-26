@@ -104,7 +104,14 @@ test_that("every new public function of the C library has an R function", {
   # The exact product of fractions in the C header is named exact_*; the _u functions take std_dev.
   renamed <- c(mul_u = "mul_std_dev", rotate_u = "rotate", compose_u = "compose",
                inverse_rotation_u = "inverse_rotation")
-  for (n in names_c) {
+  # These nine C exports are offered by the C library, C#, Java and Python only. The R package
+  # has no wrapper for them (r/README.md, section "Functions the R package does not offer").
+  # The list is exact: any other new export without an R function still fails this test.
+  c_only <- c("associator_exact", "inverse_exact", "div_right_exact", "div_left_exact",
+              "zero_divisor_quartic", "left_determinant", "div_right_u", "div_left_u", "evaluate_u")
+  for (n in setdiff(names_c, c_only)) {
+    # R numbers are double; the f32 forms of the large functions share the double R function.
+    n <- sub("_f32$", "", n)
     r <- if (n %in% names(renamed)) renamed[[n]] else n
     expect_true(exists(paste0("rm_", r), envir = asNamespace("ricemathalgebras")), info = n)
   }

@@ -145,6 +145,73 @@ static XLOPER12 *tprod_udf(double table, double i, double j) {
     XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y, XLOPER12 *z) { return div3_udf(rm_algebras_##c, s, x, y, z); }
 #define MAKE_tprod(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double t, double i, double j); \
     XLOPER12 *WINAPI xll_##c(double t, double i, double j) { return tprod_udf(t, i, j); }
+static _Thread_local double lg_a[4096];
+static _Thread_local double lg_b[4096];
+static _Thread_local double lg_out[4096];
+static _Thread_local double lg_work[28656];
+static int large_sig(XLOPER12 *input, int8_t sig[12], size_t *n) {
+    double values[12];
+    if (!slice(input, values, 12, n) || *n == 0) { return 0; }
+    for (size_t i = 0; i < *n; ++i) {
+        if (values[i] != -1.0 && values[i] != 1.0) { return 0; }
+        sig[i] = (int8_t)values[i];
+    }
+    return 1;
+}
+static XLOPER12 *lwork_udf(double n) {
+    if (!finite(n) || n < 0.0 || n > 4096.0 || floor(n) != n) { return number(0, 0.0); }
+    size_t out = 0;
+    const int32_t code = rm_algebras_large_work_len((size_t)n, &out, NULL);
+    return number(code, (double)out);
+}
+typedef int32_t (*LargeCntCore)(const int8_t *, size_t, uint64_t *, RmAlgebrasErrorDetail *);
+static XLOPER12 *lcnt_udf(LargeCntCore core, XLOPER12 *s) {
+    int8_t sig[12]; size_t levels = 0; uint64_t out = 0;
+    if (!large_sig(s, sig, &levels)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const int32_t code = core(sig, levels, &out, NULL);
+    return number(code, (double)out);
+}
+typedef int32_t (*LargeMulCore)(const int8_t *, size_t, const double *, size_t, const double *, size_t, double *, size_t, double *, size_t, RmAlgebrasErrorDetail *);
+static XLOPER12 *lmul_udf(LargeMulCore core, XLOPER12 *s, XLOPER12 *x, XLOPER12 *y) {
+    int8_t sig[12]; size_t levels = 0; size_t na = 0; size_t nb = 0; size_t wlen = 0;
+    if (!large_sig(s, sig, &levels) || !slice(x, lg_a, 4096, &na) || !slice(y, lg_b, 4096, &nb)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const size_t dim = (size_t)1 << levels;
+    (void)rm_algebras_large_work_len(dim, &wlen, NULL);
+    const int32_t code = core(sig, levels, lg_a, na, lg_b, nb, lg_out, dim, lg_work, wlen, NULL);
+    return row(code, lg_out, dim);
+}
+static XLOPER12 *lmuld_udf(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y) {
+    int8_t sig[12]; size_t levels = 0; size_t na = 0; size_t nb = 0;
+    if (!large_sig(s, sig, &levels) || !slice(x, lg_a, 4096, &na) || !slice(y, lg_b, 4096, &nb)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const size_t dim = (size_t)1 << levels;
+    const int32_t code = rm_algebras_mul_large_direct(sig, levels, lg_a, na, lg_b, nb, lg_out, dim, NULL);
+    return row(code, lg_out, dim);
+}
+static XLOPER12 *lconj_udf(XLOPER12 *s, XLOPER12 *x) {
+    int8_t sig[12]; size_t levels = 0; size_t na = 0;
+    if (!large_sig(s, sig, &levels) || !slice(x, lg_a, 4096, &na)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const size_t dim = (size_t)1 << levels;
+    const int32_t code = rm_algebras_conj_large(sig, levels, lg_a, na, lg_out, dim, NULL);
+    return row(code, lg_out, dim);
+}
+static XLOPER12 *lnorm_udf(XLOPER12 *s, XLOPER12 *x) {
+    int8_t sig[12]; size_t levels = 0; size_t na = 0; double out = 0.0;
+    if (!large_sig(s, sig, &levels) || !slice(x, lg_a, 4096, &na)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const int32_t code = rm_algebras_norm_large(sig, levels, lg_a, na, &out, NULL);
+    return number(code, out);
+}
+#define MAKE_lwork(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double n); \
+    XLOPER12 *WINAPI xll_##c(double n) { return lwork_udf(n); }
+#define MAKE_lcnt(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *s); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *s) { return lcnt_udf(rm_algebras_##c, s); }
+#define MAKE_lmul(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y) { return lmul_udf(rm_algebras_##c, s, x, y); }
+#define MAKE_lmuld(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y) { return lmuld_udf(s, x, y); }
+#define MAKE_lconj(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x) { return lconj_udf(s, x); }
+#define MAKE_lnorm(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *s, XLOPER12 *x) { return lnorm_udf(s, x); }
 #define UDF(c, id, shape, help) MAKE_##shape(c)
 #include "udf_exact.h"
 #undef UDF

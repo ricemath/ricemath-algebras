@@ -113,6 +113,20 @@ int32_t rm_algebras_div_left_u(const int8_t *sig, size_t sig_len, const double *
 int32_t rm_algebras_evaluate_u(const int8_t *sig, size_t sig_len, const int32_t *steps, size_t steps_len, const double *inputs, const double *covs, size_t input_count, double *out, double *cov_out, RmAlgebrasErrorDetail *detail);
 /* Octonion table product; table 0 doubling, 1 cycling; i, j in 0..7. */
 int32_t rm_algebras_octonion_table_product(int32_t table, size_t i, size_t j, int8_t *sign, size_t *index, RmAlgebrasErrorDetail *detail);
+/* Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N = 2..4096, gammas in {-1, +1}). */
+int32_t rm_algebras_large_work_len(size_t n, size_t *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_mul_large(const int8_t *gammas, size_t gammas_len, const double *a, size_t a_len, const double *b, size_t b_len, double *out, size_t out_len, double *work, size_t work_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_mul_large_f32(const int8_t *gammas, size_t gammas_len, const float *a, size_t a_len, const float *b, size_t b_len, float *out, size_t out_len, float *work, size_t work_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_mul_large_fast(const int8_t *gammas, size_t gammas_len, const double *a, size_t a_len, const double *b, size_t b_len, double *out, size_t out_len, double *work, size_t work_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_mul_large_fast_f32(const int8_t *gammas, size_t gammas_len, const float *a, size_t a_len, const float *b, size_t b_len, float *out, size_t out_len, float *work, size_t work_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_mul_large_direct(const int8_t *gammas, size_t gammas_len, const double *a, size_t a_len, const double *b, size_t b_len, double *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_mul_large_direct_f32(const int8_t *gammas, size_t gammas_len, const float *a, size_t a_len, const float *b, size_t b_len, float *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_conj_large(const int8_t *gammas, size_t gammas_len, const double *a, size_t a_len, double *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_conj_large_f32(const int8_t *gammas, size_t gammas_len, const float *a, size_t a_len, float *out, size_t out_len, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_norm_large(const int8_t *gammas, size_t gammas_len, const double *a, size_t a_len, double *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_norm_large_f32(const int8_t *gammas, size_t gammas_len, const float *a, size_t a_len, float *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_large_fast_multiplication_count(const int8_t *gammas, size_t gammas_len, uint64_t *out, RmAlgebrasErrorDetail *detail);
+int32_t rm_algebras_large_multiplication_count(const int8_t *gammas, size_t gammas_len, uint64_t *out, RmAlgebrasErrorDetail *detail);
 #ifdef __cplusplus
 }
 #endif

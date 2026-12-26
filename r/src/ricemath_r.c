@@ -309,6 +309,7 @@ SEXP rm_r_div_u(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP rm_r_evaluate_u(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP rm_r_octonion_table(SEXP, SEXP);
 SEXP rm_r_oct(SEXP, SEXP, SEXP);
+SEXP rm_r_large(SEXP, SEXP);
 
 static const R_CallMethodDef CALLS[] = {
     { "rm_r_ratio", (DL_FUNC)&rm_r_ratio, 2 },
@@ -326,6 +327,7 @@ static const R_CallMethodDef CALLS[] = {
     { "rm_r_evaluate_u", (DL_FUNC)&rm_r_evaluate_u, 5 },
     { "rm_r_octonion_table", (DL_FUNC)&rm_r_octonion_table, 2 },
     { "rm_r_oct", (DL_FUNC)&rm_r_oct, 3 },
+    { "rm_r_large", (DL_FUNC)&rm_r_large, 2 },
     { "rm_r_call", (DL_FUNC)&rm_r_call, 5 },
     { "rm_r_basis_product", (DL_FUNC)&rm_r_basis_product, 2 },
     { "rm_r_zero_divisors", (DL_FUNC)&rm_r_zero_divisors, 1 },

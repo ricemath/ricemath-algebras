@@ -1297,6 +1297,127 @@ static int32_t h_exp_derivation(const mxArray *const a[], mxArray *r[], RmAlgebr
     return code;
 }
 
+static size_t read_large_gammas(const mxArray *arr, int8_t g[16])
+{
+    size_t len = 0U;
+    const double *data = real_data(arr, &len);
+    const size_t cap = len <= 16U ? len : 16U;
+    for (size_t i = 0U; i < cap; ++i) {
+        const double v = data[i];
+        if (!isfinite(v) || v < -128.0 || v > 127.0 || v != trunc(v)) {
+            g[i] = 2;
+        } else {
+            g[i] = (int8_t)v;
+        }
+    }
+    return len <= 16U ? len : 13U;
+}
+
+static int32_t h_large_work_len(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    const double nv = real_scalar(a[0]);
+    if (!isfinite(nv) || nv < 0.0 || nv > RM_WHOLE_LIMIT || nv != trunc(nv)) {
+        r[0] = mxCreateDoubleScalar(0.0);
+        return 0;
+    }
+    size_t out = 0U;
+    const int32_t code = rm_algebras_large_work_len((size_t)nv, &out, d);
+    r[0] = mxCreateDoubleScalar((double)out);
+    return code;
+}
+
+static int32_t h_large_count(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d, int fast)
+{
+    int8_t g[16] = {0};
+    const size_t glen = read_large_gammas(a[0], g);
+    uint64_t out = 0U;
+    const int32_t code = fast != 0 ? rm_algebras_large_fast_multiplication_count(g, glen, &out, d)
+                                   : rm_algebras_large_multiplication_count(g, glen, &out, d);
+    r[0] = mxCreateDoubleScalar((double)out);
+    return code;
+}
+
+static int32_t h_large_fast_multiplication_count(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return h_large_count(a, r, d, 1);
+}
+
+static int32_t h_large_multiplication_count(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return h_large_count(a, r, d, 0);
+}
+
+static int32_t h_norm_large(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    int8_t g[16] = {0};
+    const size_t glen = read_large_gammas(a[0], g);
+    size_t alen = 0U;
+    const double *av = real_data(a[1], &alen);
+    double out = 0.0;
+    const int32_t code = rm_algebras_norm_large(g, glen, av, alen, &out, d);
+    r[0] = mxCreateDoubleScalar(out);
+    return code;
+}
+
+static int32_t h_conj_large(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    int8_t g[16] = {0};
+    const size_t glen = read_large_gammas(a[0], g);
+    size_t alen = 0U;
+    const double *av = real_data(a[1], &alen);
+    const size_t dim = (glen >= 1U && glen <= 12U) ? ((size_t)1U << glen) : 1U;
+    mxArray *arr = mxCreateDoubleMatrix((mwSize)dim, 1, mxREAL);
+    double *out = mxGetPr(arr);
+    const int32_t code = rm_algebras_conj_large(g, glen, av, alen, out, dim, d);
+    r[0] = arr;
+    return code;
+}
+
+static int32_t h_mul_large_op(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d, int mode)
+{
+    int8_t g[16] = {0};
+    const size_t glen = read_large_gammas(a[0], g);
+    size_t alen = 0U;
+    size_t blen = 0U;
+    const double *av = real_data(a[1], &alen);
+    const double *bv = real_data(a[2], &blen);
+    const size_t dim = (glen >= 1U && glen <= 12U) ? ((size_t)1U << glen) : 1U;
+    mxArray *arr = mxCreateDoubleMatrix((mwSize)dim, 1, mxREAL);
+    double *out = mxGetPr(arr);
+    int32_t code = 0;
+    if (mode == 2) {
+        code = rm_algebras_mul_large_direct(g, glen, av, alen, bv, blen, out, dim, d);
+    } else {
+        size_t wlen = 0U;
+        (void)rm_algebras_large_work_len(dim, &wlen, d);
+        if (wlen == 0U) {
+            wlen = 1U;
+        }
+        double *work = (double *)mxCalloc(wlen, sizeof(double));
+        code = mode == 1
+                   ? rm_algebras_mul_large_fast(g, glen, av, alen, bv, blen, out, dim, work, wlen, d)
+                   : rm_algebras_mul_large(g, glen, av, alen, bv, blen, out, dim, work, wlen, d);
+        mxFree(work);
+    }
+    r[0] = arr;
+    return code;
+}
+
+static int32_t h_mul_large(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return h_mul_large_op(a, r, d, 0);
+}
+
+static int32_t h_mul_large_fast(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return h_mul_large_op(a, r, d, 1);
+}
+
+static int32_t h_mul_large_direct(const mxArray *const a[], mxArray *r[], RmAlgebrasErrorDetail *d)
+{
+    return h_mul_large_op(a, r, d, 2);
+}
+
 static const RmExactEntry exact_table[] = {
     {"ratio_new", 2U, 1, h_ratio_new},
     {"ratio_inverse", 2U, 1, h_ratio_inverse},
@@ -1377,6 +1498,14 @@ static const RmExactEntry exact_table[] = {
     {"automorphism_defect", 1U, 1, h_automorphism_defect},
     {"automorphism_from_triple_float", 2U, 1, h_automorphism_from_triple_float},
     {"exp_derivation", 1U, 2, h_exp_derivation},
+    {"large_work_len", 1U, 1, h_large_work_len},
+    {"mul_large", 3U, 1, h_mul_large},
+    {"mul_large_fast", 3U, 1, h_mul_large_fast},
+    {"mul_large_direct", 3U, 1, h_mul_large_direct},
+    {"conj_large", 2U, 1, h_conj_large},
+    {"norm_large", 2U, 1, h_norm_large},
+    {"large_fast_multiplication_count", 1U, 1, h_large_fast_multiplication_count},
+    {"large_multiplication_count", 1U, 1, h_large_multiplication_count},
 };
 
 #define RM_EXACT_LEN (sizeof exact_table / sizeof exact_table[0])

@@ -681,6 +681,8 @@ Not in this language: `associator_exact`, `inverse_exact`, `div_right_exact`, `d
 
 COBOL calls the C library directly; the header is `ricemath_algebras_exact.h`. A fraction of 128 bits cannot be aligned in COBOL storage, so call the big fraction functions, which take text that ends with a 0 byte; the exact product, conjugate and norm of fractions, `ratio_new` and `ratio_inverse` have no COBOL call for that reason. For the inverse of a fraction, call `rm_algebras_big_ratio_quotient` with the text `1` as x and the fraction as y. Bounds are pairs of `COMP-2` (lo, hi). The `_u` functions are `rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`. The program `test/hyper.cob` shows calls.
 
+The large-dimension product functions (`rm_algebras_large_work_len`, `rm_algebras_large_multiplication_count`, `rm_algebras_large_fast_multiplication_count`, `rm_algebras_mul_large`, `rm_algebras_mul_large_fast`, `rm_algebras_mul_large_direct`, `rm_algebras_conj_large`, `rm_algebras_norm_large`, `rm_algebras_mul_large_f32`, `rm_algebras_mul_large_fast_f32`, `rm_algebras_mul_large_direct_f32`, `rm_algebras_conj_large_f32` and `rm_algebras_norm_large_f32`) have no COBOL example or test yet. They need a work buffer whose size comes from `large_work_len`, and no COBOL program in this folder checks them. Call them from the C library directly, as for the other functions.
+
 ### big_ratio_normalize
 
 **In plain words:** Puts a fraction of any size, written as text, in lowest terms. You need it when 64 or 128 bits are too small.

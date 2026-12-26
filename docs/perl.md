@@ -176,6 +176,14 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`two_term_zero_divisor_count`](#two_term_zero_divisor_count) | levels | The list (elements, planes), as counts: 16 dimensions give 84 and 42, 32 give 588 and 294, 64 give 3036 and 1518. |
 | [`two_term_zero_divisor_planes`](#two_term_zero_divisor_planes) | levels, out | The number of planes |
 | [`zero_divisor_work_len`](#zero_divisor_work_len) | levels | The integer dim times dim. |
+| [`large_work_len`](#large_work_len) | n | The integer work length; 0 when `n` is not a power of 2 from 2 to 4096. |
+| [`mul_large`](#mul_large) | gammas, a, b | An array ref of N numbers. |
+| [`mul_large_fast`](#mul_large_fast) | gammas, a, b | An array ref of N numbers. |
+| [`mul_large_direct`](#mul_large_direct) | gammas, a, b | An array ref of N numbers. |
+| [`conj_large`](#conj_large) | gammas, a | An array ref of N numbers. |
+| [`norm_large`](#norm_large) | gammas, a | A number. |
+| [`large_fast_multiplication_count`](#large_fast_multiplication_count) | gammas | An integer. |
+| [`large_multiplication_count`](#large_multiplication_count) | gammas | An integer. |
 | [`is_zero_divisor_in`](#is_zero_divisor_in) | sig, side, v | 1 when the matrix of one-sided multiplication by v is singular, else 0 |
 | [`annihilator_in`](#annihilator_in) | sig, side, v, out | The dimension of the kernel; the vectors w with v w = 0 are written into `out`. |
 | [`is_zero_divisor_float_in`](#is_zero_divisor_float_in) | sig, side, v | The text `yes`, `no` or `unknown`; the first two are never wrong. |
@@ -4238,6 +4246,222 @@ Not in Perl yet: `rotate_u`, `compose_u` and `inverse_rotation_u` (the uncertain
   ```
 
 - **Method:** Singular values of A B^T by one-sided Jacobi, with sines from the residual. Derived; read: none.
+
+### `large_work_len`
+
+- **In plain words:** Gives the work length of the fast product for `n` parts.
+- **Call:** `large_work_len($n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | integer | none | Number of parts. | 2 to 4096 |
+
+- **Result:** The integer work length; 0 when `n` is not a power of 2 from 2 to 4096.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(large_work_len);
+
+  print large_work_len(16), "\n";
+  ```
+
+  ```text
+  96
+  ```
+
+### `mul_large`
+
+- **In plain words:** Multiplies two elements of a Cayley-Dickson algebra with 2 to 4096 parts.
+- **Call:** `mul_large($gammas, $a, $b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref | none | The signs -1 or 1 of each doubling. | 1 to 12 values |
+  | `a` | array ref | none | First element, N numbers. | N = 2 to the number of gammas |
+  | `b` | array ref | none | Second element, N numbers. | same N |
+
+- **Result:** An array ref of N numbers.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(mul_large);
+
+  print "@{  mul_large([-1, -1], [1, 2, 3, 4], [5, 6, 7, 8]) }\n";
+  ```
+
+  ```text
+  -60 12 30 24
+  ```
+
+### `mul_large_fast`
+
+- **In plain words:** Multiplies with the fast product (about N log N work).
+- **Call:** `mul_large_fast($gammas, $a, $b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref | none | The signs -1 or 1 of each doubling. | 1 to 12 values |
+  | `a` | array ref | none | First element, N numbers. | N = 2 to the number of gammas |
+  | `b` | array ref | none | Second element, N numbers. | same N |
+
+- **Result:** An array ref of N numbers.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(mul_large_fast);
+
+  print "@{  mul_large_fast([-1, -1], [1, 2, 3, 4], [5, 6, 7, 8]) }\n";
+  ```
+
+  ```text
+  -60 12 30 24
+  ```
+
+### `mul_large_direct`
+
+- **In plain words:** Multiplies with the direct sum over N squared terms.
+- **Call:** `mul_large_direct($gammas, $a, $b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref | none | The signs -1 or 1 of each doubling. | 1 to 12 values |
+  | `a` | array ref | none | First element, N numbers. | N = 2 to the number of gammas |
+  | `b` | array ref | none | Second element, N numbers. | same N |
+
+- **Result:** An array ref of N numbers.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(mul_large_direct);
+
+  print "@{  mul_large_direct([-1, -1], [1, 2, 3, 4], [5, 6, 7, 8]) }\n";
+  ```
+
+  ```text
+  -60 12 30 24
+  ```
+
+### `conj_large`
+
+- **In plain words:** Gives the conjugate: the real part stays, the other parts change sign.
+- **Call:** `conj_large($gammas, $a)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref | none | The signs -1 or 1 of each doubling. | 1 to 12 values |
+  | `a` | array ref | none | First element, N numbers. | N = 2 to the number of gammas |
+
+- **Result:** An array ref of N numbers.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(conj_large);
+
+  print "@{  conj_large([-1, -1], [1, 2, 3, 4]) }\n";
+  ```
+
+  ```text
+  1 -2 -3 -4
+  ```
+
+### `norm_large`
+
+- **In plain words:** Gives the squared norm: the sum of the squares of the parts.
+- **Call:** `norm_large($gammas, $a)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref | none | The signs -1 or 1 of each doubling. | 1 to 12 values |
+  | `a` | array ref | none | First element, N numbers. | N = 2 to the number of gammas |
+
+- **Result:** A number.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(norm_large);
+
+  print norm_large([-1, -1], [1, 2, 3, 4]), "\n";
+  ```
+
+  ```text
+  30
+  ```
+
+### `large_fast_multiplication_count`
+
+- **In plain words:** Counts the real multiplications of the fast product.
+- **Call:** `large_fast_multiplication_count($gammas)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref | none | The signs -1 or 1 of each doubling. | 1 to 12 values |
+
+- **Result:** An integer.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(large_fast_multiplication_count);
+
+  print large_fast_multiplication_count([-1, -1, -1]), "\n";
+  ```
+
+  ```text
+  58
+  ```
+
+### `large_multiplication_count`
+
+- **In plain words:** Counts the real multiplications that `mul_large` uses.
+- **Call:** `large_multiplication_count($gammas)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gammas` | array ref | none | The signs -1 or 1 of each doubling. | 1 to 12 values |
+
+- **Result:** An integer.
+- **Errors:** Bad gammas or a wrong length (`InvalidInput`); a nonfinite input (`InvalidInput`); overflow (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(large_multiplication_count);
+
+  print large_multiplication_count([-1, -1]), "\n";
+  ```
+
+  ```text
+  16
+  ```
 
 ## Errors
 

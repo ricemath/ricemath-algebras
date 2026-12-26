@@ -3,7 +3,7 @@
 
 from types import ModuleType as _ModuleType
 
-from . import _errors, _exact, _functions, _hyper, _native, _oct
+from . import _errors, _exact, _functions, _hyper, _large, _native, _oct
 
 _compiled: _ModuleType | None
 try:
@@ -32,3 +32,5 @@ for _name in _hyper.NAMES:
     globals()[_name] = getattr(_hyper, _name)
 for _name in _oct.NAMES:
     globals()[_name] = getattr(_oct if _compiled is None else _compiled, _name)
+for _name in _large.NAMES:
+    globals()[_name] = getattr(_large if _compiled is None else _compiled, _name)

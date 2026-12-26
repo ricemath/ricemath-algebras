@@ -46,5 +46,11 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64, xltypeInt
 #define TYPE_div2 "QQQQ$"
 #define TYPE_div3 "QQQQQ$"
 #define TYPE_tprod "QBBB$"
+#define TYPE_lwork "QB$"
+#define TYPE_lcnt "QQ$"
+#define TYPE_lmul "QQQQ$"
+#define TYPE_lmuld "QQQQ$"
+#define TYPE_lconj "QQQ$"
+#define TYPE_lnorm "QQQ$"
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 #endif
