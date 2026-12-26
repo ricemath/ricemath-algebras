@@ -600,6 +600,7 @@ RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" RICEMATH_ALG
 # fpm can print its usage and exit 0 without running anything: ask for the lines of both tests.
 grep -q '^errors: ok' target/fortran/test.txt
 grep -q '^hyper: ok' target/fortran/test.txt
+grep -q '^division_exact: ok' target/fortran/test.txt
 grep -q '^oct: ok' target/fortran/test.txt
 grep -qE '^oct replay: [1-9][0-9]* rows' target/fortran/test.txt
 grep -qE '^replay: [1-9][0-9]* rows, 0 differ' target/fortran/test.txt
@@ -617,6 +618,7 @@ bash cobol/build.sh "$PWD/target/release" "$PWD/target/cobol/fixture_results.tsv
 grep -qE '^replay: \+0*[1-9][0-9]* rows, \+0+ differ' target/cobol/replay.txt
 grep -q '^errors: ok' target/cobol/errors.txt
 grep -q '^hyper: ok' target/cobol/hyper.txt
+grep -q '^divu: ok' target/cobol/divu.txt
 grep -q '^oct: ok' target/cobol/oct.txt
 grep -qE '^oct replay: \+0*[1-9][0-9]* rows' target/cobol/oct.txt
 step "COBOL: the example of cobol/README.md prints the output shown there"

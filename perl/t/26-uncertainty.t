@@ -5,7 +5,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use Math::RiceMath::Algebras
-    qw(Signature mul inverse div_right div_left exp ln mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs);
+    qw(Signature mul inverse div_right div_left exp ln mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs evaluate_u);
 
 my $q = Signature()->QUATERNION;
 my $r = Signature()->REAL;
@@ -104,6 +104,59 @@ for my $bad (
 }
 my $err = dies { inverse_u( $q, [ 0, 0, 0, 0 ], $z, [ 0, 0, 0, 0 ] ) };
 is( $err->kind, 'NoValue', 'inverse of 0 has no value' );
+
+# Given two independent inputs, when evaluate_u runs x0 * x1, then it equals mul_u.
+{
+    my $s2 = [ 0.1,  0.2,  0.3, 0.4 ];
+    my $t  = [ 0.05, 0.05, 0.1, 0.1 ];
+    my @o  = (0) x 4;
+    my @p  = (0) x 4;
+    my $x  = evaluate_u(
+        $q,
+        [ 'x0',               'x1', 'mul' ],
+        [ [ 1, 2, 3, 4 ],     [ 1, 1, 0, 0 ] ],
+        [ { std_dev => $s2 }, { std_dev => $t } ], \@o
+    );
+    my $y = mul_u( $q, [ 1, 2, 3, 4 ], { std_dev => $s2 }, [ 1, 1, 0, 0 ], { std_dev => $t }, \@p );
+    is( \@o, \@p, 'evaluate_u value equals mul_u' );
+    for my $i ( 0 .. 15 ) {
+        ok( abs( $x->[$i] - $y->[$i] ) <= 1e-12 * ( 1 + abs $y->[$i] ), "cov $i equals mul_u" );
+    }
+    my @r = (0) x 4;
+    my $d = evaluate_u(
+        $q,
+        [ 'x0',               'x1', 'inv', 'mul' ],
+        [ [ 1, 2, 3, 4 ],     [ 1, 1, 0, 0 ] ],
+        [ { std_dev => $s2 }, { std_dev => $t } ], \@r
+    );
+    my @w = (0) x 4;
+    my $e = div_right_u(
+        $q,
+        [ 1, 2, 3, 4 ],
+        { std_dev => $s2 },
+        [ 1, 1, 0, 0 ],
+        { std_dev => $t }, \@w
+    );
+    ok( abs( $d->[$_] - $e->[$_] ) <= 1e-9 * ( 1 + abs $e->[$_] ), "div cov $_" ) for 0 .. 15;
+}
+
+# Given an input used twice on the real line, when x * x runs, then var = (2 x s)^2.
+{
+    my @o = (0);
+    my $c = evaluate_u( Signature()->REAL, [ 'x0', 'x0', 'mul' ],
+        [ [3] ], [ { std_dev => [0.5] } ], \@o );
+    is( $o[0], 9, 'value' );
+    ok( abs( $c->[0] - 9 ) < 1e-12, 'variance (2*3*0.5)^2' );
+}
+
+# Given a bad expression or a missing uncertainty, when evaluate_u runs, then it throws InvalidInput.
+{
+    my @o  = (0) x 4;
+    my $e1 = dies { evaluate_u( $q, ['mul'], [ [ 1, 0, 0, 0 ] ], [$z], \@o ) };
+    is( $e1->name, 'steps', 'bad expression names steps' );
+    my $e2 = dies { evaluate_u( $q, ['x0'], [ [ 1, 0, 0, 0 ] ], [], \@o ) };
+    is( $e2->name, 'std_dev', 'missing uncertainty names std_dev' );
+}
 
 done_testing;
 

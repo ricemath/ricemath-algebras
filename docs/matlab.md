@@ -1682,6 +1682,12 @@ the exact result for every point of the input intervals, and for every bracketin
 | `ricemath.algebras.exact_mul(sig, a, b)` | `sig`, fractions `a` (u), `b` (v) | 2 by 2^n fractions (u v) |
 | `ricemath.algebras.exact_conj(sig, a)` | `sig`, fractions `a` (u) | 2 by 2^n fractions (u) |
 | `ricemath.algebras.exact_norm(sig, a)` | `sig`, fractions `a` (u) | 2 by 1 fraction (u^2) |
+| `ricemath.algebras.associator_exact(sig, a, b, c)` | `sig`, fractions `a` (u), `b` (v), `c` (w) | 2 by 2^n fractions (u v w) |
+| `ricemath.algebras.inverse_exact(sig, a)` | `sig`, fractions `a` (u) | 2 by 2^n fractions (1/u); a zero norm is `no_value` |
+| `ricemath.algebras.div_right_exact(sig, a, b)` | `sig`, fractions `a` (u), `b` (v) | 2 by 2^n fractions (u/v), the quotient a inverse(b); a zero norm of `b` is `no_value` |
+| `ricemath.algebras.div_left_exact(sig, a, b)` | `sig`, fractions `a` (u), `b` (v) | 2 by 2^n fractions (u/v), the quotient inverse(b) a |
+| `ricemath.algebras.zero_divisor_quartic(v)` | 2 by 16 fractions (u) | 2 by 1 fraction (u^4) |
+| `ricemath.algebras.left_determinant(v)` | 2 by 16 fractions (u) | 2 by 1 fraction (u^16) |
 | `ricemath.algebras.big_ratio_normalize(x)` | text (any unit) | text in lowest terms |
 | `ricemath.algebras.big_ratio_quotient(x, y)` | text `x` (u), text `y` (v) | text `x/y` (u/v); `y = 0` is `no_value` |
 | `ricemath.algebras.interval_mul(sig, a, b)` | `sig`, intervals `a` (u), `b` (v) | 2 by 2^n intervals (u v) |
@@ -1699,6 +1705,9 @@ the exact result for every point of the input intervals, and for every bracketin
 | `ricemath.algebras.inverse_rotation_u(q, cq)` | quaternion and covariance | `[value, covariance]` |
 | `ricemath.algebras.mul_std_dev(sig, a, b, std_dev)` | `sig`, `a` (u), `b` (v), optional `{ca, cb}` (u^2, v^2) | 2^n by 1 (u v); with `std_dev` a struct |
 | `ricemath.algebras.mul_u(sig, a, ca, b, cb)` | as `mul_std_dev`, covariances required | `[value, covariance]` ((u v)^2) |
+| `ricemath.algebras.div_right_u(sig, a, ca, b, cb)` | as `mul_u` | `[value, covariance]` of a inverse(b) ((u/v)^2) |
+| `ricemath.algebras.div_left_u(sig, a, ca, b, cb)` | as `mul_u` | `[value, covariance]` of inverse(b) a ((u/v)^2) |
+| `ricemath.algebras.evaluate_u(sig, steps, inputs, covs)` | `steps` whole numbers (k >= 0 pushes input k; -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv), `inputs` 2^n by k, `covs` 2^n by 2^n by k | `[value, covariance]`; an input used twice is one variable |
 | `ricemath.algebras.rotation_to_matrix(q)` | quaternion (w, x, y, z) | 3 by 3 matrix |
 | `ricemath.algebras.from_axis_angle(axis, angle)` | axis (3 numbers), angle (radian) | 4 by 1 unit quaternion |
 | `ricemath.algebras.angle_between(a, b)` | quaternions | angle (radian) |

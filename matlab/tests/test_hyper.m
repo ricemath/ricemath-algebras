@@ -42,7 +42,7 @@ end
 %! % Given every new function of the exact gateway, when the coverage test runs, then each one has
 %! % a wrapper in ricemath.algebras and the document names it.
 %! names = ricemath_algebras_exact_mex('functions');
-%! assert(numel(names), 78);
+%! assert(numel(names), 87);
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
 %! for k = 1:numel(names)
 %!   assert(~isempty(which(['ricemath.algebras.', names{k}])), names{k});

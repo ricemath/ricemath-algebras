@@ -5,15 +5,16 @@ use 5.020;
 ## no critic (Subroutines::ProhibitManyArgs) -- Retains the Rust argument order.
 use strict;
 use warnings;
-use Exporter                           qw(import);
-use Math::RiceMath::Algebras::Error    qw(invalid);
-use Math::RiceMath::Algebras::Scalar   qw(scalar_type);
-use Math::RiceMath::Algebras::Cd       ();
-use Math::RiceMath::Algebras::Division ();
-use Math::RiceMath::Algebras::ExpLog   ();
-use Math::RiceMath::Algebras::Matrix   qw(left_mul_matrix right_mul_matrix);
+use Exporter                             qw(import);
+use Math::RiceMath::Algebras::Error      qw(invalid);
+use Math::RiceMath::Algebras::Scalar     qw(scalar_type);
+use Math::RiceMath::Algebras::Cd         ();
+use Math::RiceMath::Algebras::Division   ();
+use Math::RiceMath::Algebras::ExpLog     ();
+use Math::RiceMath::Algebras::Matrix     qw(left_mul_matrix right_mul_matrix);
+use Math::RiceMath::Algebras::Expression ();
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs);
+our @EXPORT_OK = qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs evaluate_u);
 
 # The method is first-order propagation of uncertainty, C_out = J C J^T (same as the Rust module).
 # An uncertainty is { std_dev => [n numbers] } or { covariance => [n * n numbers] }.
@@ -202,6 +203,83 @@ sub _elementary {
 
 sub exp_u { my (@args) = @_; return _elementary( \&Math::RiceMath::Algebras::ExpLog::exp, @args ) }
 sub ln_u  { my (@args) = @_; return _elementary( \&Math::RiceMath::Algebras::ExpLog::ln,  @args ) }
+
+# One stack entry of evaluate_u: the value and its Jacobian (n x width, row-major) with respect to
+# all components of all inputs, so an input used twice is one variable.
+sub _step_u {
+    my ( $sig, $op, $st, $n, $w ) = @_;
+    if ( $op eq 'neg' || $op eq 'conj' || $op eq 'inv' ) {
+        my $e = pop @{$st};
+        my ( $v, $j ) = ( $e->{v}, $e->{j} );
+        if ( $op eq 'neg' ) {
+            push @{$st}, { v => [ map { -$_ } @{$v} ], j => [ map { -$_ } @{$j} ] };
+        }
+        elsif ( $op eq 'conj' ) {
+            push @{$st},
+                {
+                v => [ map { $_             ? -$v->[$_] : $v->[$_] } 0 .. $n - 1 ],
+                j => [ map { int( $_ / $w ) ? -$j->[$_] : $j->[$_] } 0 .. $#{$j} ],
+                };
+        }
+        else {
+            my ( $ji, $inv ) = _inverse_jacobian( $sig, $v );
+            push @{$st}, { v => $inv, j => _gemm( $ji, $n, $n, $j, $w ) };
+        }
+        return;
+    }
+    my $b = pop @{$st};
+    my $a = pop @{$st};
+    if ( $op eq 'add' || $op eq 'sub' ) {
+        my $s = $op eq 'add' ? 1 : -1;
+        push @{$st},
+            {
+            v => [ map { $a->{v}[$_] + $s * $b->{v}[$_] } 0 .. $n - 1 ],
+            j => [ map { $a->{j}[$_] + $s * $b->{j}[$_] } 0 .. $#{ $a->{j} } ],
+            };
+        return;
+    }
+    my @v = (0) x $n;
+    Math::RiceMath::Algebras::Cd::mul( $sig, $a->{v}, $b->{v}, \@v, scalar_type('f64') );
+    my $ja = _gemm( _mat( 0, $sig, $b->{v} ), $n, $n, $a->{j}, $w );
+    my $jb = _gemm( _mat( 1, $sig, $a->{v} ), $n, $n, $b->{j}, $w );
+    push @{$st}, { v => \@v, j => [ map { $ja->[$_] + $jb->[$_] } 0 .. $#{$ja} ] };
+    return;
+}
+
+sub evaluate_u {
+    my ( $sig, $steps, $inputs, $uncs, $out ) = @_;
+    my $type = scalar_type('f64');
+    my $n    = $sig->dim;
+    invalid( 'inputs', 'must be an array of elements' )->throw if ref $inputs ne 'ARRAY';
+    Math::RiceMath::Algebras::Expression::expression_check( $steps, scalar @{$inputs} );
+    invalid( 'std_dev', 'one uncertainty for each input' )->throw
+        if ref $uncs ne 'ARRAY' || @{$uncs} != @{$inputs};
+    my $k  = @{$inputs};
+    my $w  = $k * $n;
+    my @ci = map { _load( $sig, 'inputs', $inputs->[$_], $uncs->[$_], $type ) } 0 .. $k - 1;
+    _out( $sig, $out );
+    Math::RiceMath::Algebras::Expression::expression_evaluate( $sig, $steps, $inputs, $out, $type );
+    my @st;
+
+    for my $s ( @{$steps} ) {
+        if ( $s =~ /\Ax([0-9]+)\z/xms ) {
+            my $i = $1;
+            my @j = (0) x ( $n * $w );
+            $j[ $_ * $w + $i * $n + $_ ] = 1 for 0 .. $n - 1;
+            push @st, { v => [ @{ $inputs->[$i] } ], j => \@j };
+            next;
+        }
+        _step_u( $sig, $s, \@st, $n, $w );
+    }
+    my $jr = $st[0]{j};
+    my $c;
+    for my $i ( 0 .. $k - 1 ) {
+        my @jm = map { my $r = $_; @{$jr}[ $r * $w + $i * $n .. $r * $w + $i * $n + $n - 1 ] }
+            0 .. $n - 1;
+        $c = _sandwich( \@jm, $n, $n, $ci[$i], $c );
+    }
+    return $c;
+}
 
 sub std_devs {
     my ( $cov, $n ) = @_;

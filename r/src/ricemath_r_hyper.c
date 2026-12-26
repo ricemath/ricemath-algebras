@@ -171,6 +171,48 @@ SEXP rm_r_exact(SEXP op, SEXP sig, SEXP a, SEXP b)
     return ratio_vec(o, n);
 }
 
+/* op: 0 associator_exact(a,b,c), 1 inverse_exact(a), 2 div_right_exact(a,b), 3 div_left_exact(a,b),
+ * 4 zero_divisor_quartic(a), 5 left_determinant(a). The fractions are text. */
+SEXP rm_r_exact_more(SEXP op, SEXP sig, SEXP a, SEXP b, SEXP c)
+{
+    size_t sl = 0, al = 0, bl = 0, cl = 0;
+    const int8_t *s = gam(sig, &sl);
+    RmAlgebrasRatio *x = ratios(a, &al);
+    int k = INTEGER(op)[0];
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = 0;
+    const char *nm = "exact";
+    size_t n = sl < 20 ? ((size_t)1 << sl) : 0;
+    if (k >= 4)
+        n = 1;
+    RmAlgebrasRatio *o = alloc_ratios(n + 1);
+    memset(o, 0, (n + 1) * sizeof *o);
+    if (k == 0) {
+        RmAlgebrasRatio *y = ratios(b, &bl);
+        RmAlgebrasRatio *z = ratios(c, &cl);
+        code = rm_algebras_associator_exact(s, sl, x, al, y, bl, z, cl, o, n, &d);
+        nm = "associator_exact";
+    } else if (k == 1) {
+        code = rm_algebras_inverse_exact(s, sl, x, al, o, n, &d);
+        nm = "inverse_exact";
+    } else if (k == 2 || k == 3) {
+        RmAlgebrasRatio *y = ratios(b, &bl);
+        code = k == 2 ? rm_algebras_div_right_exact(s, sl, x, al, y, bl, o, n, &d)
+                      : rm_algebras_div_left_exact(s, sl, x, al, y, bl, o, n, &d);
+        nm = k == 2 ? "div_right_exact" : "div_left_exact";
+    } else if (k == 4) {
+        code = rm_algebras_zero_divisor_quartic(x, al, o, &d);
+        nm = "zero_divisor_quartic";
+    } else {
+        code = rm_algebras_left_determinant(x, al, o, &d);
+        nm = "left_determinant";
+    }
+    if (code != 0)
+        fail(nm, code, &d);
+    return ratio_vec(o, n);
+}
+
 /* op: 0 normalize, 1 quotient. The text of a big fraction has any length. */
 SEXP rm_r_big(SEXP op, SEXP x, SEXP y)
 {
@@ -475,6 +517,69 @@ SEXP rm_r_mul_u(SEXP sig, SEXP a, SEXP ca, SEXP b, SEXP cb)
                                      REAL(co), &d);
     if (code != 0)
         fail("mul_u", code, &d);
+    SET_VECTOR_ELT(out, 0, vo);
+    SET_VECTOR_ELT(out, 1, co);
+    UNPROTECT(3);
+    return out;
+}
+
+/* op: 0 div_right_u, 1 div_left_u. Answers a list of the value and the covariance. */
+SEXP rm_r_div_u(SEXP op, SEXP sig, SEXP a, SEXP ca, SEXP b, SEXP cb)
+{
+    size_t sl = 0, al = 0;
+    const int8_t *s = gam(sig, &sl);
+    dv(a, &al);
+    if (sl >= 8 || al != ((size_t)1 << sl))
+        Rf_error("ricemathalgebras: invalid_input: the argument must have 2^n values");
+    want(b, al);
+    want(ca, al * al);
+    want(cb, al * al);
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP vo = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)al));
+    SEXP co = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(al * al)));
+    memset(REAL(vo), 0, al * sizeof(double));
+    memset(REAL(co), 0, al * al * sizeof(double));
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int k = INTEGER(op)[0];
+    int32_t code = k == 0 ? rm_algebras_div_right_u(s, sl, REAL(a), REAL(ca), REAL(b), REAL(cb),
+                                                    REAL(vo), REAL(co), &d)
+                          : rm_algebras_div_left_u(s, sl, REAL(a), REAL(ca), REAL(b), REAL(cb),
+                                                   REAL(vo), REAL(co), &d);
+    if (code != 0)
+        fail(k == 0 ? "div_right_u" : "div_left_u", code, &d);
+    SET_VECTOR_ELT(out, 0, vo);
+    SET_VECTOR_ELT(out, 1, co);
+    UNPROTECT(3);
+    return out;
+}
+
+/* evaluate_u: steps are integer codes, inputs and covs are the inputs one after the other. */
+SEXP rm_r_evaluate_u(SEXP sig, SEXP steps, SEXP inputs, SEXP covs, SEXP count)
+{
+    size_t sl = 0, il = 0;
+    const int8_t *s = gam(sig, &sl);
+    if (TYPEOF(steps) != INTSXP)
+        Rf_error("ricemathalgebras: invalid_input: steps must be whole numbers");
+    dv(inputs, &il);
+    if (sl >= 8)
+        Rf_error("ricemathalgebras: invalid_input: the argument must have 2^n values");
+    size_t n = (size_t)1 << sl;
+    size_t k = (size_t)INTEGER(count)[0];
+    if (il != k * n)
+        Rf_error("ricemathalgebras: invalid_input: each input needs 2^n values");
+    want(covs, k * n * n);
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP vo = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    SEXP co = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n * n)));
+    memset(REAL(vo), 0, n * sizeof(double));
+    memset(REAL(co), 0, n * n * sizeof(double));
+    RmAlgebrasErrorDetail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = rm_algebras_evaluate_u(s, sl, INTEGER(steps), (size_t)XLENGTH(steps),
+                                          REAL(inputs), REAL(covs), k, REAL(vo), REAL(co), &d);
+    if (code != 0)
+        fail("evaluate_u", code, &d);
     SET_VECTOR_ELT(out, 0, vo);
     SET_VECTOR_ELT(out, 1, co);
     UNPROTECT(3);

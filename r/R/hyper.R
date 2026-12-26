@@ -57,6 +57,19 @@ rm_exact_mul <- function(sig, a, b) .Call(rm_r_exact, 0L, .sig(sig), .text(a), .
 rm_exact_conj <- function(sig, a) .Call(rm_r_exact, 1L, .sig(sig), .text(a), NULL)
 rm_exact_norm <- function(sig, a) .Call(rm_r_exact, 2L, .sig(sig), .text(a), NULL)
 
+rm_associator_exact <- function(sig, a, b, c) {
+  .Call(rm_r_exact_more, 0L, .sig(sig), .text(a), .text(b), .text(c))
+}
+rm_inverse_exact <- function(sig, a) .Call(rm_r_exact_more, 1L, .sig(sig), .text(a), NULL, NULL)
+rm_div_right_exact <- function(sig, a, b) {
+  .Call(rm_r_exact_more, 2L, .sig(sig), .text(a), .text(b), NULL)
+}
+rm_div_left_exact <- function(sig, a, b) {
+  .Call(rm_r_exact_more, 3L, .sig(sig), .text(a), .text(b), NULL)
+}
+rm_zero_divisor_quartic <- function(v) .Call(rm_r_exact_more, 4L, .sig(NULL), .text(v), NULL, NULL)
+rm_left_determinant <- function(v) .Call(rm_r_exact_more, 5L, .sig(NULL), .text(v), NULL, NULL)
+
 rm_big_ratio_normalize <- function(x) .Call(rm_r_big, 0L, .text(x), NULL)
 rm_big_ratio_quotient <- function(x, y) .Call(rm_r_big, 1L, .text(x), .text(y))
 
@@ -175,4 +188,24 @@ rm_mul_std_dev <- function(sig, a, b, std_dev = NULL) {
   }
   s <- .std_pair(std_dev)
   .named(.Call(rm_r_mul_u, .sig(sig), a, .cov(s[[1]], n), .num(b), .cov(s[[2]], n)))
+}
+
+.div_u <- function(op, sig, a, b, std_dev) {
+  a <- .num(a)
+  n <- length(a)
+  s <- .std_pair(std_dev)
+  .named(.Call(rm_r_div_u, op, .sig(sig), a, .cov(s[[1]], n), .num(b), .cov(s[[2]], n)))
+}
+rm_div_right_u <- function(sig, a, b, std_dev) .div_u(0L, sig, a, b, std_dev)
+rm_div_left_u <- function(sig, a, b, std_dev) .div_u(1L, sig, a, b, std_dev)
+
+# steps: k >= 0 pushes input k; -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv.
+rm_evaluate_u <- function(sig, steps, inputs, std_dev) {
+  if (!is.list(inputs) || !is.list(std_dev) || length(std_dev) != length(inputs)) {
+    stop("ricemathalgebras: invalid_input: std_dev: one covariance for each input is needed")
+  }
+  n <- length(.num(inputs[[1]]))
+  covs <- unlist(lapply(std_dev, .cov, n = n), use.names = FALSE)
+  .named(.Call(rm_r_evaluate_u, .sig(sig), .steps(steps), .num(unlist(inputs)), covs,
+               length(inputs)))
 }

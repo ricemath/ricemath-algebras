@@ -51,6 +51,22 @@ static XLOPER12 *mul_u_udf(XLOPER12 *s, XLOPER12 *x, XLOPER12 *sx, XLOPER12 *y, 
     if (!unc_input(x, sx, dim, dim, a, ca) || !unc_input(y, sy, dim, dim, b, cb)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const int32_t code = rm_algebras_mul_u(sig, levels, a, ca, b, cb, out, cov, NULL); return unc_row(code, out, cov, dim, dim);
 }
+static XLOPER12 *div_right_u_udf(XLOPER12 *s, XLOPER12 *x, XLOPER12 *sx, XLOPER12 *y, XLOPER12 *sy) {
+    int8_t sig[6]; size_t levels = 0; double a[64]; double ca[4096]; double b[64]; double cb[4096];
+    double out[64] = {0}; static _Thread_local double cov[4096];
+    if (!signature(s, sig, &levels)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const size_t dim = (size_t)1 << levels;
+    if (!unc_input(x, sx, dim, dim, a, ca) || !unc_input(y, sy, dim, dim, b, cb)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const int32_t code = rm_algebras_div_right_u(sig, levels, a, ca, b, cb, out, cov, NULL); return unc_row(code, out, cov, dim, dim);
+}
+static XLOPER12 *div_left_u_udf(XLOPER12 *s, XLOPER12 *x, XLOPER12 *sx, XLOPER12 *y, XLOPER12 *sy) {
+    int8_t sig[6]; size_t levels = 0; double a[64]; double ca[4096]; double b[64]; double cb[4096];
+    double out[64] = {0}; static _Thread_local double cov[4096];
+    if (!signature(s, sig, &levels)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const size_t dim = (size_t)1 << levels;
+    if (!unc_input(x, sx, dim, dim, a, ca) || !unc_input(y, sy, dim, dim, b, cb)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const int32_t code = rm_algebras_div_left_u(sig, levels, a, ca, b, cb, out, cov, NULL); return unc_row(code, out, cov, dim, dim);
+}
 #define MAKE_unc4(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *x, XLOPER12 *sx, XLOPER12 *y, XLOPER12 *sy); \
     XLOPER12 *WINAPI xll_##c(XLOPER12 *x, XLOPER12 *sx, XLOPER12 *y, XLOPER12 *sy) { return c##_udf(x, sx, y, sy); }
 #define MAKE_unc2(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *x, XLOPER12 *sx); \
