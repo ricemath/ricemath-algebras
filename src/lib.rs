@@ -80,7 +80,7 @@ pub use big::{Algebraic, BigRatio, NumberField};
 pub use error::Error;
 #[expect(deprecated, reason = "the deprecated alias stays exported")]
 pub use exact::Ratio;
-pub use exact::{Exact, Fraction, Surd, fraction, fraction_inverse};
+pub use exact::{Exact, Fraction, Surd};
 pub use exact_scalar::ExactScalar;
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};

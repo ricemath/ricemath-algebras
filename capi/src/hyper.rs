@@ -32,7 +32,7 @@ pub struct RmAlgebrasInterval {
 }
 
 fn ratio_in(r: &RmAlgebrasRatio) -> Result<Fraction, Error> {
-    ricemath_algebras::fraction(r.num, r.den)
+    ricemath_algebras::exact::fraction(r.num, r.den)
 }
 
 pub(super) fn ratio_out(r: Fraction) -> RmAlgebrasRatio {
@@ -121,7 +121,7 @@ pub unsafe extern "C" fn rm_algebras_ratio_inverse(
 ) -> i32 {
     entry!(detail, [(x, x.is_null()), (out, out.is_null())], {
         // SAFETY: `x` is not null and valid for one read.
-        let r = ricemath_algebras::fraction_inverse(ratio_in(unsafe { &*x })?)?;
+        let r = ricemath_algebras::exact::fraction_inverse(ratio_in(unsafe { &*x })?)?;
         // SAFETY: `out` is not null and valid for one write.
         unsafe { put(out, ratio_out(r)) };
         Ok(())

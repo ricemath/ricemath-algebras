@@ -128,7 +128,7 @@ fn ratios(num: *const i64, den: *const i64, n: usize) -> Result<Vec<Fraction>, E
     sl(num, n)
         .iter()
         .zip(sl(den, n))
-        .map(|(x, y)| ricemath_algebras::fraction(i128::from(*x), i128::from(*y)))
+        .map(|(x, y)| ricemath_algebras::exact::fraction(i128::from(*x), i128::from(*y)))
         .collect()
 }
 

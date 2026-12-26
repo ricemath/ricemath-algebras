@@ -302,7 +302,7 @@ fn coefficient_args(text: &str) -> Result<Vec<ricemath_algebras::Fraction>, Erro
             };
             let (a, _) = value.split_once(',').ok_or_else(error)?;
             let (n, d) = a.split_once('/').ok_or_else(error)?;
-            ricemath_algebras::fraction(
+            ricemath_algebras::exact::fraction(
                 n.parse().map_err(|_| error())?,
                 d.parse().map_err(|_| error())?,
             )

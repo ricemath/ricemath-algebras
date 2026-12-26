@@ -17,7 +17,7 @@ fn given_fractions_when_normalized_then_canonical_and_checked() {
         large.checked_mul(Fraction::new(2, i128::MAX).unwrap()),
         Some(Fraction::ONE)
     );
-    assert!(matches!(ricemath_algebras::fraction(1, 0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(ricemath_algebras::exact::fraction(1, 0), Err(Error::InvalidInput { .. })));
     assert_eq!(Fraction::new(i128::MIN, 1).unwrap().checked_neg(), None);
 }
 
@@ -144,7 +144,7 @@ fn given_unrepresentable_results_when_computed_then_no_value() {
     assert_eq!(min.checked_sub(min), Some(Fraction::ZERO));
     assert_eq!(Fraction::ONE.checked_div(Fraction::ZERO), None);
     assert!(matches!(
-        ricemath_algebras::fraction(1, i128::MIN),
+        ricemath_algebras::exact::fraction(1, i128::MIN),
         Err(Error::NoValue { .. })
     ));
     let mut out = [Fraction::ZERO];

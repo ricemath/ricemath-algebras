@@ -62,7 +62,7 @@ fn ratios(c: &mut Cursor<'_>, dim: usize, name: &'static str) -> Result<Vec<Frac
         .collect::<Result<_, _>>()?;
     num.iter()
         .zip(&den)
-        .map(|(n, d)| ricemath_algebras::fraction(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
+        .map(|(n, d)| ricemath_algebras::exact::fraction(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
         .collect()
 }
 
