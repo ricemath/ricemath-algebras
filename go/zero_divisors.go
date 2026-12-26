@@ -19,7 +19,7 @@ const (
 
 func sedenionSignature() *Signature { return &Signature{gammas: []int8{-1, -1, -1, -1}} }
 
-func sedenionQuarticNorm[T ExactScalar[T]](v []T) (T, error) {
+func sedenionQuarticNorm[T ExactScalar[T]](v []T) (norm T, err error) {
 	n := v[0].exactZero()
 	for i := 0; i < 8; i++ {
 		x, err := v[i].ExactMul(v[i])
@@ -42,7 +42,7 @@ func sedenionQuarticNorm[T ExactScalar[T]](v []T) (T, error) {
 	return n, nil
 }
 
-func quarticExact[T ExactScalar[T]](v []T) (T, error) {
+func quarticExact[T ExactScalar[T]](v []T) (quartic T, err error) {
 	n, err := sedenionQuarticNorm(v)
 	if err != nil {
 		return n, err

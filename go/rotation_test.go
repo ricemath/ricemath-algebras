@@ -278,10 +278,10 @@ func TestRotationRoundTrips(t *testing.T) {
 	}
 	for n := 0; n < 200; n++ {
 		q0 := [4]float64{random(), random(), random(), random()}
-		un, _ := cvUnit("q", q0[:])
+		un := must(cvUnit("q", q0[:]))
 		q := [4]float64(un)
-		u, _ := cvUnit("q", q[:])
-		m, err := RotationFromMatrix(([9]float64)(rotToMatrix(u)))
+		u := must(cvUnit("q", q[:]))
+		m, err := RotationFromMatrix([9]float64(rotToMatrix(u)))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -290,7 +290,7 @@ func TestRotationRoundTrips(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		fromAxis, _ := rotFromAxisAngle(axis[:], angle)
+		fromAxis := must(rotFromAxisAngle(axis[:], angle))
 		rotationSame(t, q, [4]float64(fromAxis), 3e-14)
 		v, err := ToRotationVector(q)
 		if err != nil {
@@ -324,7 +324,7 @@ func TestRotationGimbalLockAndMean(t *testing.T) {
 	if err != nil || !locked || angles[2] != 0 {
 		t.Fatalf("%v %v %v", angles, locked, err)
 	}
-	r, _ := FromRotationVector([3]float64{0.3, 0.2, 0.1})
+	r := must(FromRotationVector([3]float64{0.3, 0.2, 0.1}))
 	neg := [4]float64{-r[0], -r[1], -r[2], -r[3]}
 	m, err := MeanRotation([][4]float64{r, neg}, []float64{1, 2})
 	if err != nil {

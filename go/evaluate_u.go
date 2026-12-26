@@ -60,15 +60,15 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 	if len(uncertainties) != k {
 		return &InvalidInputError{Name: "std_dev", Reason: "one uncertainty for each input"}
 	}
-	if e := checkOut(out, n); e != nil {
+	if e = checkOut(out, n); e != nil {
 		return e
 	}
-	if e := checkOut(cov, n*n); e != nil {
+	if e = checkOut(cov, n*n); e != nil {
 		return &InvalidInputError{Name: "cov", Reason: "must hold at least n * n values"}
 	}
 	covs := make([][]float64, k)
 	for i, x := range inputs {
-		if e := checkElement(sig, "inputs", x); e != nil {
+		if e = checkElement(sig, "inputs", x); e != nil {
 			return e
 		}
 		if covs[i], e = uncertainties[i].toCov(n); e != nil {
@@ -101,6 +101,14 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 	return nil
 }
 
+// evalStack holds the values in T (the result), the same in float64 and the Jacobians.
+type evalStack[T float32 | float64] struct {
+	sig      *Signature
+	n, width int
+	vals     [][]T
+	fv, jacs [][]float64
+}
+
 // covariance writes J C J^T summed over the k inputs to cov.
 func (st *evalStack[T]) covariance(k int, covs [][]float64, cov []T) {
 	n, width, jr := st.n, st.width, st.jacs[0]
@@ -117,14 +125,6 @@ func (st *evalStack[T]) covariance(k int, covs [][]float64, cov []T) {
 	for i, v := range c {
 		cov[i] = T(v)
 	}
-}
-
-// evalStack holds the values in T (the result), the same in float64 and the Jacobians.
-type evalStack[T float32 | float64] struct {
-	sig      *Signature
-	n, width int
-	vals     [][]T
-	fv, jacs [][]float64
 }
 
 func (st *evalStack[T]) push(x []T, k int) {

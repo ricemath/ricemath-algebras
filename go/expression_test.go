@@ -69,7 +69,10 @@ func (e *exprParser) atom() {
 		for e.peek() >= '0' && e.peek() <= '9' {
 			e.p++
 		}
-		k, _ := strconv.Atoi(e.s[q:e.p])
+		k, err := strconv.Atoi(e.s[q:e.p])
+		if err != nil {
+			k = 0
+		}
 		e.steps = append(e.steps, InputStep(k))
 	}
 }
@@ -99,7 +102,7 @@ func TestIntervalEvaluateReplaysHandCheckTable(t *testing.T) {
 	// Given the rows of docs/expressions-for-hand-check.tsv, when each expression is evaluated on point intervals,
 	// then every exact value lies inside the result.
 	raw := repoFile(t, "docs/expressions-for-hand-check.tsv")
-	sig, _ := SignatureStandard(3)
+	sig := must(SignatureStandard(3))
 	rows := 0
 	for _, line := range strings.Split(string(raw), "\n") {
 		if line == "" || line[0] == '#' || strings.HasPrefix(line, "id\t") {
@@ -189,7 +192,7 @@ func TestBracketingsWalkCatalan(t *testing.T) {
 			}
 			seen[stepsText(word)] = true
 		}
-		left, _ := LeftBracketing(n)
+		left := must(LeftBracketing(n))
 		if stepsText(word) != stepsText(left) {
 			t.Errorf("n=%d last word %s", n, stepsText(word))
 		}
@@ -213,13 +216,13 @@ func TestBracketingEdges(t *testing.T) {
 	if _, ok := BracketingCount(1000); ok {
 		t.Error("count 1000")
 	}
-	l, _ := LeftBracketing(4)
-	r, _ := RightBracketing(4)
-	b, _ := BalancedBracketing(4)
+	l := must(LeftBracketing(4))
+	r := must(RightBracketing(4))
+	b := must(BalancedBracketing(4))
 	if stepsText(l) != "(((x0*x1)*x2)*x3)" || stepsText(r) != "(x0*(x1*(x2*x3)))" || stepsText(b) != "((x0*x1)*(x2*x3))" {
 		t.Errorf("%s %s %s", stepsText(l), stepsText(r), stepsText(b))
 	}
-	b5, _ := BalancedBracketing(5)
+	b5 := must(BalancedBracketing(5))
 	if d, e := CheckExpression(b5, 5); e != nil || d != 4 {
 		t.Errorf("%d %v", d, e)
 	}
@@ -243,7 +246,7 @@ func TestBracketingInvalidInput(t *testing.T) {
 func TestIntervalConjAssociatorAllOrders(t *testing.T) {
 	// Given octonion intervals, when the associator and all-orders product are taken,
 	// then they contain the point values from Mul, and the conjugate flips the signs.
-	sig, _ := SignatureStandard(3)
+	sig := must(SignatureStandard(3))
 	pa := []float64{1, 2, -1, 0, 3, 1, -2, 1}
 	pb := []float64{0, 1, 2, -1, 1, 1, 0, 2}
 	pc := []float64{2, -1, 1, 1, 0, -2, 1, 1}
@@ -254,10 +257,18 @@ func TestIntervalConjAssociatorAllOrders(t *testing.T) {
 	}
 	ab, bc := make([]float64, 8), make([]float64, 8)
 	l, r := make([]float64, 8), make([]float64, 8)
-	_ = Mul(sig, pa, pb, ab)
-	_ = Mul(sig, ab, pc, l)
-	_ = Mul(sig, pb, pc, bc)
-	_ = Mul(sig, pa, bc, r)
+	if err := Mul(sig, pa, pb, ab); err != nil {
+		t.Fatal(err)
+	}
+	if err := Mul(sig, ab, pc, l); err != nil {
+		t.Fatal(err)
+	}
+	if err := Mul(sig, pb, pc, bc); err != nil {
+		t.Fatal(err)
+	}
+	if err := Mul(sig, pa, bc, r); err != nil {
+		t.Fatal(err)
+	}
 	as, e := IntervalAssociator(sig, ia, ib, ic)
 	if e != nil {
 		t.Fatal(e)
@@ -284,7 +295,7 @@ func TestIntervalConjAssociatorAllOrders(t *testing.T) {
 
 func TestIntervalBracketedInvalidInput(t *testing.T) {
 	// Given a wrong length, no factor or a bad expression, then InvalidInputError; an inverse across 0 gives ErrNoValue.
-	sig, _ := SignatureStandard(1)
+	sig := must(SignatureStandard(1))
 	good := []Interval{{1, 1}, {0, 0}}
 	short := []Interval{{1, 1}}
 	if _, e := IntervalConj(sig, short); !errors.Is(e, ErrInvalidInput) {

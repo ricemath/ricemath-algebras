@@ -104,14 +104,14 @@ func quotientU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b 
 	if e != nil {
 		return e
 	}
-	if e := checkElement(sig, "b", b); e != nil {
+	if e = checkElement(sig, "b", b); e != nil {
 		return e
 	}
 	cb, e := ub.toCov(n)
 	if e != nil {
 		return e
 	}
-	if e := checkOut(cov, n*n); e != nil {
+	if e = checkOut(cov, n*n); e != nil {
 		return &InvalidInputError{Name: "cov", Reason: "must hold at least n * n values"}
 	}
 	if right {
