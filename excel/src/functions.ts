@@ -967,9 +967,25 @@ export function exp_derivation(d: number[][]): number[][] {
  * @param c_den Denominators (not zero) of the c fractions. Whole numbers, exactly dimension entries, read row by row.
  * @returns Column of 2 times dimension whole numbers: the numerators, then the denominators. Product of the input units.
  */
-export function associator_exact(sig: Range, a_num: Range, a_den: Range, b_num: Range, b_den: Range, c_num: Range, c_den: Range): number[][] {
+export function associator_exact(
+  sig: Range,
+  a_num: Range,
+  a_den: Range,
+  b_num: Range,
+  b_den: Range,
+  c_num: Range,
+  c_den: Range,
+): number[][] {
   return call(() => {
-    const r = engine().division.associatorExact(sig.flat(), a_num.flat(), a_den.flat(), b_num.flat(), b_den.flat(), c_num.flat(), c_den.flat());
+    const r = engine().division.associatorExact(
+      sig.flat(),
+      a_num.flat(),
+      a_den.flat(),
+      b_num.flat(),
+      b_den.flat(),
+      c_num.flat(),
+      c_den.flat(),
+    );
     return column([...r.num, ...r.den]);
   });
 }
@@ -995,9 +1011,21 @@ export function inverse_exact(sig: Range, a_num: Range, a_den: Range): number[][
  * @param b_den Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.
  * @returns Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
  */
-export function div_right_exact(sig: Range, a_num: Range, a_den: Range, b_num: Range, b_den: Range): number[][] {
+export function div_right_exact(
+  sig: Range,
+  a_num: Range,
+  a_den: Range,
+  b_num: Range,
+  b_den: Range,
+): number[][] {
   return call(() => {
-    const r = engine().division.divRightExact(sig.flat(), a_num.flat(), a_den.flat(), b_num.flat(), b_den.flat());
+    const r = engine().division.divRightExact(
+      sig.flat(),
+      a_num.flat(),
+      a_den.flat(),
+      b_num.flat(),
+      b_den.flat(),
+    );
     return column([...r.num, ...r.den]);
   });
 }
@@ -1010,9 +1038,21 @@ export function div_right_exact(sig: Range, a_num: Range, a_den: Range, b_num: R
  * @param b_den Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.
  * @returns Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
  */
-export function div_left_exact(sig: Range, a_num: Range, a_den: Range, b_num: Range, b_den: Range): number[][] {
+export function div_left_exact(
+  sig: Range,
+  a_num: Range,
+  a_den: Range,
+  b_num: Range,
+  b_den: Range,
+): number[][] {
   return call(() => {
-    const r = engine().division.divLeftExact(sig.flat(), a_num.flat(), a_den.flat(), b_num.flat(), b_den.flat());
+    const r = engine().division.divLeftExact(
+      sig.flat(),
+      a_num.flat(),
+      a_den.flat(),
+      b_num.flat(),
+      b_den.flat(),
+    );
     return column([...r.num, ...r.den]);
   });
 }
@@ -1041,9 +1081,21 @@ export function left_determinant(v: Range): number {
  * @param cov_b Finite covariance of b, dimension squared entries, read row by row.
  * @returns Column of dimension coefficients, then dimension squared covariance entries.
  */
-export function div_right_u(sig: Range, a: Range, b: Range, cov_a: Range, cov_b: Range): number[][] {
+export function div_right_u(
+  sig: Range,
+  a: Range,
+  b: Range,
+  cov_a: Range,
+  cov_b: Range,
+): number[][] {
   return call(() => {
-    const r = engine().division.divRightU(sig.flat(), a.flat(), b.flat(), cov_a.flat(), cov_b.flat());
+    const r = engine().division.divRightU(
+      sig.flat(),
+      a.flat(),
+      b.flat(),
+      cov_a.flat(),
+      cov_b.flat(),
+    );
     return column([...r.value, ...r.cov]);
   });
 }
@@ -1058,7 +1110,13 @@ export function div_right_u(sig: Range, a: Range, b: Range, cov_a: Range, cov_b:
  */
 export function div_left_u(sig: Range, a: Range, b: Range, cov_a: Range, cov_b: Range): number[][] {
   return call(() => {
-    const r = engine().division.divLeftU(sig.flat(), a.flat(), b.flat(), cov_a.flat(), cov_b.flat());
+    const r = engine().division.divLeftU(
+      sig.flat(),
+      a.flat(),
+      b.flat(),
+      cov_a.flat(),
+      cov_b.flat(),
+    );
     return column([...r.value, ...r.cov]);
   });
 }
@@ -1071,9 +1129,21 @@ export function div_left_u(sig: Range, a: Range, b: Range, cov_a: Range, cov_b: 
  * @param covs Finite covariances, count times dimension squared entries, read row by row.
  * @returns Column of dimension coefficients, then dimension squared covariance entries.
  */
-export function evaluate_u(sig: Range, steps: Range, count: number, inputs: Range, covs: Range): number[][] {
+export function evaluate_u(
+  sig: Range,
+  steps: Range,
+  count: number,
+  inputs: Range,
+  covs: Range,
+): number[][] {
   return call(() => {
-    const r = engine().division.evaluateU(sig.flat(), steps.flat(), count, inputs.flat(), covs.flat());
+    const r = engine().division.evaluateU(
+      sig.flat(),
+      steps.flat(),
+      count,
+      inputs.flat(),
+      covs.flat(),
+    );
     return column([...r.value, ...r.cov]);
   });
 }
