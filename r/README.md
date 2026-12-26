@@ -1053,6 +1053,134 @@ A fraction is text `"n/d"`. A list of bounds is a matrix with two columns, lo an
 
 **It fails when:** an input has the wrong length (invalid input).
 
+### associator_exact
+
+**In plain words:** Gives the exact associator (a b) c - a (b c).
+
+**R call:** `rm_associator_exact(sig, a, b, c)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`, `c`: elements of 2^n fractions, each as text "n/d"
+
+**Result:** A character vector of 2^n fractions.
+
+**It fails when:** an input has the wrong length or a bad fraction (invalid input), or a step overflows (no value).
+
+### inverse_exact
+
+**In plain words:** Gives the exact inverse of an element.
+
+**R call:** `rm_inverse_exact(sig, a)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: elements of 2^n fractions, each as text "n/d"
+
+**Result:** A character vector of 2^n fractions.
+
+**It fails when:** the length is wrong (invalid input) or the norm is 0 (no value).
+
+### div_right_exact
+
+**In plain words:** Divides a by b exactly, with b on the right: a inverse(b).
+
+**R call:** `rm_div_right_exact(sig, a, b)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n fractions, each as text "n/d"
+
+**Result:** A character vector of 2^n fractions.
+
+**It fails when:** the length is wrong (invalid input) or b has no inverse (no value).
+
+### div_left_exact
+
+**In plain words:** Divides a by b exactly, with b on the left: inverse(b) a.
+
+**R call:** `rm_div_left_exact(sig, a, b)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n fractions, each as text "n/d"
+
+**Result:** A character vector of 2^n fractions.
+
+**It fails when:** the length is wrong (invalid input) or b has no inverse (no value).
+
+### zero_divisor_quartic
+
+**In plain words:** Gives the exact quartic of a sedenion; it is 0 only for a zero divisor or zero.
+
+**R call:** `rm_zero_divisor_quartic(v)`
+
+**Inputs:**
+- `v`: 16 fractions as text
+
+**Result:** One fraction as text.
+
+**It fails when:** v does not have 16 fractions (invalid input) or a step overflows (no value).
+
+### left_determinant
+
+**In plain words:** Gives the exact determinant of the left multiplication matrix of a sedenion.
+
+**R call:** `rm_left_determinant(v)`
+
+**Inputs:**
+- `v`: 16 fractions as text
+
+**Result:** One fraction as text.
+
+**It fails when:** v does not have 16 fractions (invalid input) or a step overflows (no value).
+
+### div_right_u
+
+**In plain words:** Gives the right quotient a inverse(b) and its covariance.
+
+**R call:** `rm_div_right_u(sig, a, b, std_dev)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n numbers
+- `std_dev`: a list of the two n by n covariances
+
+**Result:** A list with `value` and `covariance`.
+
+**It fails when:** an input has the wrong length or b has no inverse (invalid input or no value).
+
+### div_left_u
+
+**In plain words:** Gives the left quotient inverse(b) a and its covariance.
+
+**R call:** `rm_div_left_u(sig, a, b, std_dev)`
+
+**Inputs:**
+- `sig`: the algebra
+- `a`, `b`: elements of 2^n numbers
+- `std_dev`: a list of the two n by n covariances
+
+**Result:** A list with `value` and `covariance`.
+
+**It fails when:** an input has the wrong length or b has no inverse (invalid input or no value).
+
+### evaluate_u
+
+**In plain words:** Runs a postfix expression and gives the covariance of the result. An input used twice is one variable.
+
+**R call:** `rm_evaluate_u(sig, steps, inputs, std_dev)`
+
+**Inputs:**
+- `sig`: the algebra
+- `steps`: whole numbers; k >= 0 pushes input k, -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv
+- `inputs`: a list of elements
+- `std_dev`: a list with one covariance for each input
+
+**Result:** A list with `value` and `covariance`.
+
+**It fails when:** the expression is bad or a covariance has the wrong size (invalid input).
+
 ### Three examples
 
 An exact inverse:
