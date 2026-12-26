@@ -3,3 +3,4 @@ Plan: read AGENTS.md, Cargo.toml include, gate.sh, release-ci.yml; edit include,
 edited Cargo.toml include + gate step; running step
 - 2026-12-26T15:52:12Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d9cba63dad864555b60ecde6dcc24d0a.md, tools/gate.sh.
 - 2026-12-26T15:53:43Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d9cba63dad864555b60ecde6dcc24d0a.md, tests/doc_examples.rs, tests/repository_links.rs, tools/gate.sh.
+- 2026-12-26T15:54:44Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d9cba63dad864555b60ecde6dcc24d0a.md, tests/doc_examples.rs, tests/repository_links.rs, tools/gate.sh.
