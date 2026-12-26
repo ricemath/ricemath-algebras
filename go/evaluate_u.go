@@ -97,7 +97,13 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 		}
 	}
 	copy(out, st.vals[0])
-	jr := st.jacs[0]
+	st.covariance(k, covs, cov)
+	return nil
+}
+
+// covariance writes J C J^T summed over the k inputs to cov.
+func (st *evalStack[T]) covariance(k int, covs [][]float64, cov []T) {
+	n, width, jr := st.n, st.width, st.jacs[0]
 	c := make([]float64, n*n)
 	for i := 0; i < k; i++ {
 		jm := make([]float64, n*n)
@@ -111,7 +117,6 @@ func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T,
 	for i, v := range c {
 		cov[i] = T(v)
 	}
-	return nil
 }
 
 // evalStack holds the values in T (the result), the same in float64 and the Jacobians.
