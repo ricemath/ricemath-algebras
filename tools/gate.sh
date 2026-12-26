@@ -589,6 +589,7 @@ RICEMATH_ALGEBRAS_RESULTS="$PWD/target/fortran/fixture_results.tsv" RICEMATH_ALG
 # fpm can print its usage and exit 0 without running anything: ask for the lines of both tests.
 grep -q '^errors: ok' target/fortran/test.txt
 grep -q '^hyper: ok' target/fortran/test.txt
+grep -q '^division_exact: ok' target/fortran/test.txt
 grep -q '^oct: ok' target/fortran/test.txt
 grep -qE '^oct replay: [1-9][0-9]* rows' target/fortran/test.txt
 grep -qE '^replay: [1-9][0-9]* rows, 0 differ' target/fortran/test.txt
