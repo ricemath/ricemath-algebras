@@ -1693,6 +1693,16 @@ These methods call the functions of `ricemath_algebras_exact.h`. A length that i
 - `TableProduct(table, i, j)` gives the sign and the index of the product of two basis elements of the octonions (`rm_algebras_octonion_table_product`).
 
 
+### Exact division, determinant and uncertain quotient
+
+These methods give the nine functions `AssociatorExact`, `InverseExact`, `DivRightExact`, `DivLeftExact`, `ZeroDivisorQuartic`, `LeftDeterminant`, `DivRightU`, `DivLeftU` and `EvaluateU`.
+
+- An exact element is a `Ratio[]` (a `readonly record struct` of two `Int128`) of 2^n fractions. A `Ratio` holds a numerator and a denominator of 128 bits.
+- `InverseExact`, `DivRightExact` and `DivLeftExact` throw `AlgebrasException` with the kind `NoValue` when the norm of the divisor is 0.
+- `ZeroDivisorQuartic` and `LeftDeterminant` take a sedenion of 16 fractions. Another length throws `InvalidInput`.
+- `DivRightU`, `DivLeftU` and `EvaluateU` take covariances of 4^n numbers, row by row, and return the value and its covariance as a `ValueWithCovariance`.
+- `EvaluateU` has no callback, so an error in a callback cannot cross the C call.
+
 ## Release notes
 
 ### Unreleased

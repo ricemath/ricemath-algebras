@@ -1,413 +1,254 @@
-using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Algebras;
 
-/// <summary>A closed interval of finite numbers with <c>Lo</c> not above <c>Hi</c>.</summary>
-/// <param name="Lo">The lower bound.</param>
-/// <param name="Hi">The upper bound.</param>
-[StructLayout(LayoutKind.Sequential)]
-public readonly record struct Interval(double Lo, double Hi);
-
-/// <summary>A value and its covariance, row by row.</summary>
-/// <param name="Value">The value.</param>
-/// <param name="Covariance">The covariance matrix, row by row.</param>
-public sealed record UncertainResult(double[] Value, double[] Covariance);
+/// <summary>An exact fraction with 128-bit signed parts, as the C library holds it.</summary>
+/// <param name="Num">The numerator.</param>
+/// <param name="Den">The denominator (not 0).</param>
+public readonly record struct Ratio(Int128 Num, Int128 Den);
 
 internal static partial class Native
 {
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_ratio_inverse")]
-    internal static unsafe partial int RatioInverse(Int128* x, Int128* output, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_associator_exact")]
+    internal static unsafe partial int AssociatorExact(sbyte* sig, nuint sig_len, void* a, nuint a_len, void* b, nuint b_len, void* c, nuint c_len, void* output, nuint out_len, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_big_ratio_quotient", StringMarshalling = StringMarshalling.Utf8)]
-    internal static unsafe partial int BigRatioQuotient(string x, string y, byte* output, nuint cap, nuint* needed, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_inverse_exact")]
+    internal static unsafe partial int InverseExact(sbyte* sig, nuint sig_len, void* a, nuint a_len, void* output, nuint out_len, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_interval_mul")]
-    internal static unsafe partial int IntervalMul(sbyte* sig, nuint sigLen, Interval* a, nuint aLen, Interval* b, nuint bLen, Interval* output, nuint outLen, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_div_right_exact")]
+    internal static unsafe partial int DivRightExact(sbyte* sig, nuint sig_len, void* a, nuint a_len, void* b, nuint b_len, void* output, nuint out_len, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_interval_norm")]
-    internal static unsafe partial int IntervalNorm(sbyte* sig, nuint sigLen, Interval* a, nuint aLen, Interval* output, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_div_left_exact")]
+    internal static unsafe partial int DivLeftExact(sbyte* sig, nuint sig_len, void* a, nuint a_len, void* b, nuint b_len, void* output, nuint out_len, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_split_octonion_mul")]
-    internal static unsafe partial int SplitOctonionMul(double* a, nuint aLen, double* b, nuint bLen, double* output, nuint outLen, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_zero_divisor_quartic")]
+    internal static unsafe partial int ZeroDivisorQuartic(void* v, nuint v_len, void* output, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_rotate")]
-    internal static unsafe partial int Rotate(double* q, double* v, double* output, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_left_determinant")]
+    internal static unsafe partial int LeftDeterminant(void* v, nuint v_len, void* output, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_rotation_to_matrix")]
-    internal static unsafe partial int RotationToMatrix(double* q, double* output, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_div_right_u")]
+    internal static unsafe partial int DivRightU(sbyte* sig, nuint sig_len, double* a, double* cov_a, double* b, double* cov_b, double* output, double* cov_out, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_from_axis_angle")]
-    internal static unsafe partial int FromAxisAngle(double* axis, double angle, double* output, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_div_left_u")]
+    internal static unsafe partial int DivLeftU(sbyte* sig, nuint sig_len, double* a, double* cov_a, double* b, double* cov_b, double* output, double* cov_out, Detail* detail);
 
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_angle_between")]
-    internal static unsafe partial int AngleBetween(double* a, double* b, double* output, Detail* detail);
-
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_slerp")]
-    internal static unsafe partial int Slerp(double* a, double* b, double t, double* output, Detail* detail);
-
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_rotate_u")]
-    internal static unsafe partial int RotateU(double* q, double* cq, double* v, double* cv, double* output, double* cov, Detail* detail);
-
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_compose_u")]
-    internal static unsafe partial int ComposeU(double* a, double* ca, double* b, double* cb, double* output, double* cov, Detail* detail);
-
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_inverse_rotation_u")]
-    internal static unsafe partial int InverseRotationU(double* q, double* cq, double* output, double* cov, Detail* detail);
-
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_mul_u")]
-    internal static unsafe partial int MulU(sbyte* sig, nuint sigLen, double* a, double* ca, double* b, double* cb, double* output, double* cov, Detail* detail);
-
-    [LibraryImport(Lib, EntryPoint = "rm_algebras_octonion_table_product")]
-    internal static unsafe partial int OctonionTableProduct(int table, nuint i, nuint j, sbyte* sign, nuint* index, Detail* detail);
+    [LibraryImport(Lib, EntryPoint = "rm_algebras_evaluate_u")]
+    internal static unsafe partial int EvaluateU(sbyte* sig, nuint sig_len, int* steps, nuint steps_len, double* inputs, double* covs, nuint input_count, double* output, double* cov_out, Detail* detail);
 }
 
-/// <summary>Rotations, uncertain forms, intervals, big fractions and the octonion tables.</summary>
+/// <summary>A value and its covariance.</summary>
+/// <param name="Value">The value: 2^n numbers.</param>
+/// <param name="Covariance">The covariance: 4^n numbers, row by row.</param>
+public sealed record ValueWithCovariance(double[] Value, double[] Covariance);
+
+/// <summary>Exact division, the sedenion determinant and the uncertain quotient.</summary>
 public static unsafe partial class Algebras
 {
-    /// <summary>Rotates a vector by a unit quaternion.</summary>
-    /// <param name="q">The quaternion (w, x, y, z): 4 numbers.</param>
-    /// <param name="v">The vector: 3 numbers.</param>
-    /// <returns>The rotated vector, 3 numbers.</returns>
-    public static double[] Rotate(ReadOnlySpan<double> q, ReadOnlySpan<double> v)
+    // A buffer of fractions aligned to 16 bytes, as the C library needs for 128-bit parts.
+    private static void* RatioBuffer(int count)
     {
-        CheckLength("q", 0, q.Length, 4);
-        CheckLength("v", 1, v.Length, 3);
-        var output = new double[3];
-        var d = default(Detail);
-        int code;
-        fixed (double* qP = q)
-        fixed (double* vP = v)
-        fixed (double* oP = output)
-        {
-            code = Native.Rotate(qP, vP, oP, &d);
-        }
-
-        Check(code, in d);
-        return output;
+        return NativeMemory.AlignedAlloc((nuint)Math.Max(1, count) * 32, 16);
     }
 
-    /// <summary>Gives the rotation matrix of a quaternion.</summary>
-    /// <param name="q">The quaternion (w, x, y, z): 4 numbers.</param>
-    /// <returns>The matrix of 3 by 3, 9 numbers row by row.</returns>
-    public static double[] RotationToMatrix(ReadOnlySpan<double> q)
+    private static void* PackRatios(ReadOnlySpan<Ratio> v)
     {
-        CheckLength("q", 0, q.Length, 4);
-        var output = new double[9];
-        var d = default(Detail);
-        int code;
-        fixed (double* qP = q)
-        fixed (double* oP = output)
+        var p = (Int128*)RatioBuffer(v.Length);
+        for (var i = 0; i < v.Length; i++)
         {
-            code = Native.RotationToMatrix(qP, oP, &d);
+            p[2 * i] = v[i].Num;
+            p[(2 * i) + 1] = v[i].Den;
         }
 
-        Check(code, in d);
-        return output;
+        return p;
     }
 
-    /// <summary>Gives the unit quaternion of a rotation about an axis.</summary>
-    /// <param name="axis">The axis: 3 numbers.</param>
-    /// <param name="angle">The angle in radians.</param>
-    /// <returns>The quaternion (w, x, y, z), 4 numbers.</returns>
-    public static double[] FromAxisAngle(ReadOnlySpan<double> axis, double angle)
+    private static Ratio[] UnpackRatios(void* buffer, int count)
     {
-        CheckLength("axis", 0, axis.Length, 3);
-        var output = new double[4];
-        var d = default(Detail);
-        int code;
-        fixed (double* aP = axis)
-        fixed (double* oP = output)
+        var p = (Int128*)buffer;
+        var r = new Ratio[count];
+        for (var i = 0; i < count; i++)
         {
-            code = Native.FromAxisAngle(aP, angle, oP, &d);
+            r[i] = new Ratio(p[2 * i], p[(2 * i) + 1]);
         }
 
-        Check(code, in d);
-        return output;
+        return r;
     }
 
-    /// <summary>Gives the angle between two rotations.</summary>
-    /// <param name="a">A quaternion (w, x, y, z): 4 numbers.</param>
-    /// <param name="b">A quaternion (w, x, y, z): 4 numbers.</param>
-    /// <returns>The angle in radians.</returns>
-    public static double AngleBetween(ReadOnlySpan<double> a, ReadOnlySpan<double> b)
+    private static Ratio[] ExactCall(ReadOnlySpan<sbyte> sig, int arity, ReadOnlySpan<Ratio> a, ReadOnlySpan<Ratio> b, ReadOnlySpan<Ratio> c, int function)
     {
-        CheckLength("a", 0, a.Length, 4);
-        CheckLength("b", 1, b.Length, 4);
-        double output;
-        var d = default(Detail);
-        int code;
-        fixed (double* aP = a)
-        fixed (double* bP = b)
+        var n = Dim(sig);
+        var pa = PackRatios(a);
+        var pb = arity > 1 ? PackRatios(b) : null;
+        var pc = arity > 2 ? PackRatios(c) : null;
+        var output = RatioBuffer(n);
+        try
         {
-            code = Native.AngleBetween(aP, bP, &output, &d);
-        }
+            var d = default(Detail);
+            int code;
+            fixed (sbyte* sp = sig)
+            {
+                code = function switch
+                {
+                    0 => Native.AssociatorExact(Nz(sp), (nuint)sig.Length, pa, (nuint)a.Length, pb, (nuint)b.Length, pc, (nuint)c.Length, output, (nuint)n, &d),
+                    1 => Native.InverseExact(Nz(sp), (nuint)sig.Length, pa, (nuint)a.Length, output, (nuint)n, &d),
+                    2 => Native.DivRightExact(Nz(sp), (nuint)sig.Length, pa, (nuint)a.Length, pb, (nuint)b.Length, output, (nuint)n, &d),
+                    _ => Native.DivLeftExact(Nz(sp), (nuint)sig.Length, pa, (nuint)a.Length, pb, (nuint)b.Length, output, (nuint)n, &d),
+                };
+            }
 
-        Check(code, in d);
-        return output;
+            Check(code, in d);
+            return UnpackRatios(output, n);
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(pa);
+            NativeMemory.AlignedFree(pb);
+            NativeMemory.AlignedFree(pc);
+            NativeMemory.AlignedFree(output);
+        }
     }
 
-    /// <summary>Gives the spherical interpolation between two rotations.</summary>
-    /// <param name="a">A quaternion (w, x, y, z): 4 numbers.</param>
-    /// <param name="b">A quaternion (w, x, y, z): 4 numbers.</param>
-    /// <param name="t">The parameter: 0 gives a and 1 gives b.</param>
-    /// <returns>The quaternion (w, x, y, z), 4 numbers.</returns>
-    public static double[] Slerp(ReadOnlySpan<double> a, ReadOnlySpan<double> b, double t)
+    /// <summary>Gives the exact associator (a b) c - a (b c).</summary>
+    /// <param name="sig">The gamma values of the algebra: at most 6 values, each -1, 0 or 1.</param>
+    /// <param name="a">An element: 2^n fractions.</param>
+    /// <param name="b">An element: 2^n fractions.</param>
+    /// <param name="c">An element: 2^n fractions.</param>
+    /// <returns>2^n fractions (unit: product of the three units).</returns>
+    public static Ratio[] AssociatorExact(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Ratio> a, ReadOnlySpan<Ratio> b, ReadOnlySpan<Ratio> c)
+        => ExactCall(sig, 3, a, b, c, 0);
+
+    /// <summary>Gives the exact inverse of a; a zero norm gives the error NoValue.</summary>
+    /// <param name="sig">The gamma values of the algebra: at most 6 values, each -1, 0 or 1.</param>
+    /// <param name="a">An element: 2^n fractions.</param>
+    /// <returns>2^n fractions (unit: inverse of the unit of a).</returns>
+    public static Ratio[] InverseExact(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Ratio> a)
+        => ExactCall(sig, 1, a, default, default, 1);
+
+    /// <summary>Gives the exact right quotient a inverse(b).</summary>
+    /// <param name="sig">The gamma values of the algebra: at most 6 values, each -1, 0 or 1.</param>
+    /// <param name="a">The dividend: 2^n fractions.</param>
+    /// <param name="b">The divisor: 2^n fractions with a norm that is not 0.</param>
+    /// <returns>2^n fractions (unit: unit of a over unit of b).</returns>
+    public static Ratio[] DivRightExact(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Ratio> a, ReadOnlySpan<Ratio> b)
+        => ExactCall(sig, 2, a, b, default, 2);
+
+    /// <summary>Gives the exact left quotient inverse(b) a.</summary>
+    /// <param name="sig">The gamma values of the algebra: at most 6 values, each -1, 0 or 1.</param>
+    /// <param name="a">The dividend: 2^n fractions.</param>
+    /// <param name="b">The divisor: 2^n fractions with a norm that is not 0.</param>
+    /// <returns>2^n fractions (unit: unit of a over unit of b).</returns>
+    public static Ratio[] DivLeftExact(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Ratio> a, ReadOnlySpan<Ratio> b)
+        => ExactCall(sig, 2, a, b, default, 3);
+
+    private static Ratio SedenionCall(ReadOnlySpan<Ratio> v, bool determinant)
     {
-        CheckLength("a", 0, a.Length, 4);
-        CheckLength("b", 1, b.Length, 4);
-        var output = new double[4];
-        var d = default(Detail);
-        int code;
-        fixed (double* aP = a)
-        fixed (double* bP = b)
-        fixed (double* oP = output)
+        var pv = PackRatios(v);
+        var output = RatioBuffer(1);
+        try
         {
-            code = Native.Slerp(aP, bP, t, oP, &d);
+            var d = default(Detail);
+            var code = determinant
+                ? Native.LeftDeterminant(pv, (nuint)v.Length, output, &d)
+                : Native.ZeroDivisorQuartic(pv, (nuint)v.Length, output, &d);
+            Check(code, in d);
+            return UnpackRatios(output, 1)[0];
         }
-
-        Check(code, in d);
-        return output;
+        finally
+        {
+            NativeMemory.AlignedFree(pv);
+            NativeMemory.AlignedFree(output);
+        }
     }
 
-    /// <summary>The product of two elements of the split octonions (fast form).</summary>
-    /// <param name="a">An element: 8 numbers.</param>
-    /// <param name="b">An element: 8 numbers.</param>
-    /// <returns>The product, 8 numbers.</returns>
-    public static double[] SplitOctonionMul(ReadOnlySpan<double> a, ReadOnlySpan<double> b)
-    {
-        var output = new double[8];
-        var d = default(Detail);
-        int code;
-        fixed (double* aP = a)
-        fixed (double* bP = b)
-        fixed (double* oP = output)
-        {
-            code = Native.SplitOctonionMul(Nz(aP), (nuint)a.Length, Nz(bP), (nuint)b.Length, oP, 8, &d);
-        }
+    /// <summary>Gives the exact quartic of a sedenion; it is 0 for a zero divisor.</summary>
+    /// <param name="v">The sedenion: 16 fractions.</param>
+    /// <returns>The quartic.</returns>
+    public static Ratio ZeroDivisorQuartic(ReadOnlySpan<Ratio> v) => SedenionCall(v, false);
 
-        Check(code, in d);
-        return output;
-    }
+    /// <summary>Gives the exact determinant of the left multiplication matrix of a sedenion.</summary>
+    /// <param name="v">The sedenion: 16 fractions.</param>
+    /// <returns>The determinant.</returns>
+    public static Ratio LeftDeterminant(ReadOnlySpan<Ratio> v) => SedenionCall(v, true);
 
-    /// <summary>Rotates a vector by a quaternion with uncertainty.</summary>
-    /// <param name="q">The quaternion: 4 numbers.</param>
-    /// <param name="cq">The covariance of the quaternion: 9 numbers.</param>
-    /// <param name="v">The vector: 3 numbers.</param>
-    /// <param name="cv">The covariance of the vector: 9 numbers.</param>
-    /// <returns>The vector and its covariance.</returns>
-    public static UncertainResult RotateU(ReadOnlySpan<double> q, ReadOnlySpan<double> cq, ReadOnlySpan<double> v, ReadOnlySpan<double> cv)
-    {
-        CheckLength("q", 0, q.Length, 4);
-        CheckLength("cq", 1, cq.Length, 9);
-        CheckLength("v", 2, v.Length, 3);
-        CheckLength("cv", 3, cv.Length, 9);
-        var output = new double[3];
-        var cov = new double[9];
-        var d = default(Detail);
-        int code;
-        fixed (double* qP = q)
-        fixed (double* cqP = cq)
-        fixed (double* vP = v)
-        fixed (double* cvP = cv)
-        fixed (double* oP = output)
-        fixed (double* cP = cov)
-        {
-            code = Native.RotateU(qP, cqP, vP, cvP, oP, cP, &d);
-        }
-
-        Check(code, in d);
-        return new UncertainResult(output, cov);
-    }
-
-    /// <summary>Composes two rotations with uncertainty.</summary>
-    /// <param name="a">A quaternion: 4 numbers.</param>
-    /// <param name="ca">The covariance of a: 9 numbers.</param>
-    /// <param name="b">A quaternion: 4 numbers.</param>
-    /// <param name="cb">The covariance of b: 9 numbers.</param>
-    /// <returns>The quaternion and its covariance.</returns>
-    public static UncertainResult ComposeU(ReadOnlySpan<double> a, ReadOnlySpan<double> ca, ReadOnlySpan<double> b, ReadOnlySpan<double> cb)
-    {
-        CheckLength("a", 0, a.Length, 4);
-        CheckLength("ca", 1, ca.Length, 9);
-        CheckLength("b", 2, b.Length, 4);
-        CheckLength("cb", 3, cb.Length, 9);
-        var output = new double[4];
-        var cov = new double[9];
-        var d = default(Detail);
-        int code;
-        fixed (double* aP = a)
-        fixed (double* caP = ca)
-        fixed (double* bP = b)
-        fixed (double* cbP = cb)
-        fixed (double* oP = output)
-        fixed (double* cP = cov)
-        {
-            code = Native.ComposeU(aP, caP, bP, cbP, oP, cP, &d);
-        }
-
-        Check(code, in d);
-        return new UncertainResult(output, cov);
-    }
-
-    /// <summary>Inverts a rotation with uncertainty.</summary>
-    /// <param name="q">The quaternion: 4 numbers.</param>
-    /// <param name="cq">The covariance of the quaternion: 9 numbers.</param>
-    /// <returns>The quaternion and its covariance.</returns>
-    public static UncertainResult InverseRotationU(ReadOnlySpan<double> q, ReadOnlySpan<double> cq)
-    {
-        CheckLength("q", 0, q.Length, 4);
-        CheckLength("cq", 1, cq.Length, 9);
-        var output = new double[4];
-        var cov = new double[9];
-        var d = default(Detail);
-        int code;
-        fixed (double* qP = q)
-        fixed (double* cqP = cq)
-        fixed (double* oP = output)
-        fixed (double* cP = cov)
-        {
-            code = Native.InverseRotationU(qP, cqP, oP, cP, &d);
-        }
-
-        Check(code, in d);
-        return new UncertainResult(output, cov);
-    }
-
-    /// <summary>The product <c>a b</c> with uncertainty.</summary>
-    /// <param name="sig">The gamma values of the algebra: at most 6 values.</param>
-    /// <param name="a">An element: 2^n numbers.</param>
-    /// <param name="covA">The covariance of a: (2^n)^2 numbers.</param>
-    /// <param name="b">An element: 2^n numbers.</param>
-    /// <param name="covB">The covariance of b: (2^n)^2 numbers.</param>
-    /// <returns>The product and its covariance.</returns>
-    public static UncertainResult MulU(ReadOnlySpan<sbyte> sig, ReadOnlySpan<double> a, ReadOnlySpan<double> covA, ReadOnlySpan<double> b, ReadOnlySpan<double> covB)
+    private static ValueWithCovariance QuotientU(ReadOnlySpan<sbyte> sig, ReadOnlySpan<double> a, ReadOnlySpan<double> covA, ReadOnlySpan<double> b, ReadOnlySpan<double> covB, bool left)
     {
         var n = Dim(sig);
         CheckLength("a", 0, a.Length, n);
         CheckLength("cov_a", 1, covA.Length, n * n);
         CheckLength("b", 2, b.Length, n);
         CheckLength("cov_b", 3, covB.Length, n * n);
-        var output = new double[n];
+        var value = new double[n];
         var cov = new double[n * n];
         var d = default(Detail);
         int code;
-        fixed (sbyte* sP = sig)
-        fixed (double* aP = a)
-        fixed (double* caP = covA)
-        fixed (double* bP = b)
-        fixed (double* cbP = covB)
-        fixed (double* oP = output)
-        fixed (double* cP = cov)
+        fixed (sbyte* sp = sig)
+        fixed (double* ap = a, cap = covA, bp = b, cbp = covB, vp = value, cp = cov)
         {
-            code = Native.MulU(Nz(sP), (nuint)sig.Length, aP, caP, bP, cbP, oP, cP, &d);
+            code = left
+                ? Native.DivLeftU(Nz(sp), (nuint)sig.Length, ap, cap, bp, cbp, vp, cp, &d)
+                : Native.DivRightU(Nz(sp), (nuint)sig.Length, ap, cap, bp, cbp, vp, cp, &d);
         }
 
         Check(code, in d);
-        return new UncertainResult(output, cov);
+        return new ValueWithCovariance(value, cov);
     }
 
-    /// <summary>The product of two elements with interval coefficients.</summary>
-    /// <param name="sig">The gamma values of the algebra: at most 6 values.</param>
-    /// <param name="a">An element: 2^n intervals.</param>
-    /// <param name="b">An element: 2^n intervals.</param>
-    /// <returns>The intervals of the product.</returns>
-    public static Interval[] IntervalMul(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Interval> a, ReadOnlySpan<Interval> b)
+    /// <summary>Gives the right quotient a inverse(b) and its covariance.</summary>
+    /// <param name="sig">The gamma values of the algebra: at most 6 values, each -1, 0 or 1.</param>
+    /// <param name="a">The dividend: 2^n numbers.</param>
+    /// <param name="covA">The covariance of a: 4^n numbers, row by row.</param>
+    /// <param name="b">The divisor: 2^n numbers.</param>
+    /// <param name="covB">The covariance of b: 4^n numbers, row by row.</param>
+    /// <returns>The quotient and its covariance.</returns>
+    public static ValueWithCovariance DivRightU(ReadOnlySpan<sbyte> sig, ReadOnlySpan<double> a, ReadOnlySpan<double> covA, ReadOnlySpan<double> b, ReadOnlySpan<double> covB)
+        => QuotientU(sig, a, covA, b, covB, false);
+
+    /// <summary>Gives the left quotient inverse(b) a and its covariance.</summary>
+    /// <param name="sig">The gamma values of the algebra: at most 6 values, each -1, 0 or 1.</param>
+    /// <param name="a">The dividend: 2^n numbers.</param>
+    /// <param name="covA">The covariance of a: 4^n numbers, row by row.</param>
+    /// <param name="b">The divisor: 2^n numbers.</param>
+    /// <param name="covB">The covariance of b: 4^n numbers, row by row.</param>
+    /// <returns>The quotient and its covariance.</returns>
+    public static ValueWithCovariance DivLeftU(ReadOnlySpan<sbyte> sig, ReadOnlySpan<double> a, ReadOnlySpan<double> covA, ReadOnlySpan<double> b, ReadOnlySpan<double> covB)
+        => QuotientU(sig, a, covA, b, covB, true);
+
+    /// <summary>
+    /// Evaluates a postfix expression and gives the covariance of the result. A step is one number:
+    /// k at least 0 is input k; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv.
+    /// </summary>
+    /// <param name="sig">The gamma values of the algebra: at most 6 values, each -1, 0 or 1.</param>
+    /// <param name="steps">The steps.</param>
+    /// <param name="inputs">The inputs, each 2^n numbers.</param>
+    /// <param name="covs">The covariance of each input, each 4^n numbers, row by row.</param>
+    /// <returns>The value and its covariance.</returns>
+    public static ValueWithCovariance EvaluateU(ReadOnlySpan<sbyte> sig, ReadOnlySpan<int> steps, double[][] inputs, double[][] covs)
     {
         var n = Dim(sig);
-        var output = new Interval[n];
+        CheckLength("covs", 3, covs.Length, inputs.Length);
+        var flat = new double[inputs.Length * n];
+        var flatCov = new double[inputs.Length * n * n];
+        for (var i = 0; i < inputs.Length; i++)
+        {
+            CheckLength("inputs", 2, inputs[i].Length, n);
+            CheckLength("covs", 3, covs[i].Length, n * n);
+            inputs[i].CopyTo(flat, i * n);
+            covs[i].CopyTo(flatCov, i * n * n);
+        }
+
+        var value = new double[n];
+        var cov = new double[n * n];
         var d = default(Detail);
         int code;
-        fixed (sbyte* sP = sig)
-        fixed (Interval* aP = a)
-        fixed (Interval* bP = b)
-        fixed (Interval* oP = output)
+        fixed (sbyte* sp = sig)
+        fixed (int* stp = steps)
+        fixed (double* fp = flat, fcp = flatCov, vp = value, cp = cov)
         {
-            code = Native.IntervalMul(Nz(sP), (nuint)sig.Length, Nz(aP), (nuint)a.Length, Nz(bP), (nuint)b.Length, oP, (nuint)n, &d);
+            code = Native.EvaluateU(Nz(sp), (nuint)sig.Length, Nz(stp), (nuint)steps.Length, Nz(fp), Nz(fcp), (nuint)inputs.Length, vp, cp, &d);
         }
 
         Check(code, in d);
-        return output;
-    }
-
-    /// <summary>The norm of an element with interval coefficients.</summary>
-    /// <param name="sig">The gamma values of the algebra: at most 6 values.</param>
-    /// <param name="a">An element: 2^n intervals.</param>
-    /// <returns>The interval of the norm.</returns>
-    public static Interval IntervalNorm(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Interval> a)
-    {
-        Interval output;
-        var d = default(Detail);
-        int code;
-        fixed (sbyte* sP = sig)
-        fixed (Interval* aP = a)
-        {
-            code = Native.IntervalNorm(Nz(sP), (nuint)sig.Length, Nz(aP), (nuint)a.Length, &output, &d);
-        }
-
-        Check(code, in d);
-        return output;
-    }
-
-    /// <summary>Divides two big fractions given as decimal text.</summary>
-    /// <param name="x">The dividend, text "p/q" or "p".</param>
-    /// <param name="y">The divisor, text "p/q" or "p".</param>
-    /// <returns>The quotient in lowest terms, text "p/q" or "p".</returns>
-    public static string BigRatioQuotient(string x, string y)
-    {
-        var d = default(Detail);
-        nuint needed;
-        var code = Native.BigRatioQuotient(x, y, null, 0, &needed, &d);
-        Check(code, in d);
-        var buffer = new byte[(int)needed];
-        fixed (byte* bP = buffer)
-        {
-            code = Native.BigRatioQuotient(x, y, bP, needed, &needed, &d);
-        }
-
-        Check(code, in d);
-        return System.Text.Encoding.UTF8.GetString(buffer, 0, buffer.Length - 1);
-    }
-
-    /// <summary>Gives the exact inverse of a fraction.</summary>
-    /// <param name="num">The numerator.</param>
-    /// <param name="den">The denominator.</param>
-    /// <returns>The numerator and the denominator of the inverse, in lowest terms.</returns>
-    public static (BigInteger Num, BigInteger Den) RatioInverse(BigInteger num, BigInteger den)
-    {
-        if (BigInteger.Abs(num) > (BigInteger)Int128.MaxValue || BigInteger.Abs(den) > (BigInteger)Int128.MaxValue)
-        {
-            throw new AlgebrasException(ErrorKind.InvalidInput, 0, "ratio", "the number does not fit in 128 bits");
-        }
-
-        var block = (Int128*)NativeMemory.AlignedAlloc(64, 16);
-        try
-        {
-            block[0] = (Int128)num;
-            block[1] = (Int128)den;
-            var d = default(Detail);
-            var code = Native.RatioInverse(block, block + 2, &d);
-            Check(code, in d);
-            return ((BigInteger)block[2], (BigInteger)block[3]);
-        }
-        finally
-        {
-            NativeMemory.AlignedFree(block);
-        }
-    }
-
-    /// <summary>Gives the sign and the index of the product of two basis elements of the octonions.</summary>
-    /// <param name="table">0 for the doubling table, 1 for the cycling table.</param>
-    /// <param name="i">The first index, 0 to 7.</param>
-    /// <param name="j">The second index, 0 to 7.</param>
-    /// <returns>The sign and the index of the product.</returns>
-    public static BasisProduct TableProduct(int table, nuint i, nuint j)
-    {
-        sbyte sign;
-        nuint index;
-        var d = default(Detail);
-        var code = Native.OctonionTableProduct(table, i, j, &sign, &index, &d);
-        Check(code, in d);
-        return new BasisProduct(sign, index);
+        return new ValueWithCovariance(value, cov);
     }
 }

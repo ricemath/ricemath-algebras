@@ -59,7 +59,7 @@ fn code_of(s: &Step) -> i32 {
     }
 }
 
-fn steps_in(p: *const i32, n: usize) -> Result<Vec<Step>, Error> {
+pub(super) fn steps_in(p: *const i32, n: usize) -> Result<Vec<Step>, Error> {
     // SAFETY: `p` is not null and valid for `n` reads (the caller's promise).
     let s = unsafe { core::slice::from_raw_parts(p, n) };
     s.iter().map(|c| step_of(*c)).collect()
