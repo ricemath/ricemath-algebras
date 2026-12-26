@@ -1701,6 +1701,17 @@ These methods give the nine functions `associatorExact`, `inverseExact`, `divRig
 - `divRightU`, `divLeftU` and `evaluateU` take covariances of 4^n numbers, row by row, and return the value and its covariance as a `double[][]`.
 - `evaluateU` has no callback, so an error in a callback cannot cross the C call.
 
+## Rotations, intervals, exact values and tables
+
+These methods call the functions of `ricemath_algebras_exact.h`. A length that is not right gives an `AlgebrasException` of the kind `INVALID_INPUT` with the name of the argument.
+
+- `rotate(q, v)`, `rotationToMatrix(q)`, `fromAxisAngle(axis, angle)`, `angleBetween(a, b)` and `slerp(a, b, t)` work with a quaternion `[w, x, y, z]`.
+- `rotateU`, `composeU`, `inverseRotationU` and `mulU` are the forms with an uncertainty (`rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`). Each gives the value and the covariance as `double[][]`.
+- `splitOctonionMul(a, b)` is the fast product of two split octonions.
+- `intervalMul(sig, a, b)` and `intervalNorm(sig, a)` take an element as an array of intervals `[lo, hi]` and give the bounds.
+- `bigRatioQuotient(x, y)` divides two big fractions that are written as text; a zero divisor gives `NO_VALUE`. `ratioInverse(num, den)` gives the exact inverse of a fraction (`BigInteger`, 127 bits at most); zero gives `NO_VALUE`.
+- `tableProduct(table, i, j)` gives the sign and the index of the product of two basis elements of the octonions (`rm_algebras_octonion_table_product`).
+
 ## Release notes
 
 ### Unreleased

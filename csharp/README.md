@@ -1681,6 +1681,17 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+## Rotations, intervals, exact values and tables
+
+These methods call the functions of `ricemath_algebras_exact.h`. A length that is not right gives an `AlgebrasException` of the kind `INVALID_INPUT` with the name of the argument.
+
+- `Rotate(q, v)`, `RotationToMatrix(q)`, `FromAxisAngle(axis, angle)`, `AngleBetween(a, b)` and `Slerp(a, b, t)` work with a quaternion `[w, x, y, z]`.
+- `RotateU`, `ComposeU`, `InverseRotationU` and `MulU` are the forms with an uncertainty (`rm_algebras_rotate_u`, `rm_algebras_compose_u`, `rm_algebras_inverse_rotation_u` and `rm_algebras_mul_u`). Each gives the value and the covariance as an `UncertainResult`.
+- `SplitOctonionMul(a, b)` is the fast product of two split octonions.
+- `IntervalMul(sig, a, b)` and `IntervalNorm(sig, a)` take an element as an array of `Interval` values and give the bounds.
+- `BigRatioQuotient(x, y)` divides two big fractions that are written as text; a zero divisor gives `NO_VALUE`. `RatioInverse(num, den)` gives the exact inverse of a fraction (`BigInteger`, 127 bits at most); zero gives `NO_VALUE`.
+- `TableProduct(table, i, j)` gives the sign and the index of the product of two basis elements of the octonions (`rm_algebras_octonion_table_product`).
+
 
 ### Exact division, determinant and uncertain quotient
 

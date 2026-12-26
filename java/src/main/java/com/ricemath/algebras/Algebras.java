@@ -1887,6 +1887,215 @@ public final class Algebras {
         }
     }
 
+    // ---- rotations, uncertain forms, intervals, big fractions and tables ----
+
+    private static final String[] Q = {"q"};
+    private static final String[] QV = {"q", "v"};
+    private static final String[] AB = {"a", "b"};
+
+    /**
+     * Rotates a vector by a unit quaternion.
+     *
+     * @param q the quaternion (w, x, y, z): 4 numbers
+     * @param v the vector: 3 numbers
+     * @return the rotated vector, 3 numbers
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] rotate(double[] q, double[] v) {
+        return fixed("rotate", 3, QV, new int[] {4, 3}, q, v);
+    }
+
+    /**
+     * Gives the rotation matrix of a quaternion.
+     *
+     * @param q the quaternion (w, x, y, z): 4 numbers
+     * @return the matrix of 3 by 3, 9 numbers row by row
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] rotationToMatrix(double[] q) {
+        return fixed("rotation_to_matrix", 9, Q, new int[] {4}, q);
+    }
+
+    /**
+     * Gives the unit quaternion of a rotation about an axis.
+     *
+     * @param axis the axis: 3 numbers
+     * @param angle the angle in radians
+     * @return the quaternion (w, x, y, z), 4 numbers
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] fromAxisAngle(double[] axis, double angle) {
+        try (Arena arena = Arena.ofConfined()) {
+            length("axis", 0, axis, 3);
+            MemorySegment out = outBuf(arena, 4);
+            call("from_axis_angle", arena, vec(arena, axis), angle, out);
+            return read(out, 4);
+        }
+    }
+
+    /**
+     * Gives the angle between two rotations.
+     *
+     * @param a a quaternion (w, x, y, z): 4 numbers
+     * @param b a quaternion (w, x, y, z): 4 numbers
+     * @return the angle in radians
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double angleBetween(double[] a, double[] b) {
+        return fixed("angle_between", 1, AB, new int[] {4, 4}, a, b)[0];
+    }
+
+    /**
+     * Gives the spherical interpolation between two rotations.
+     *
+     * @param a a quaternion (w, x, y, z): 4 numbers
+     * @param b a quaternion (w, x, y, z): 4 numbers
+     * @param t the parameter, 0 gives a and 1 gives b
+     * @return the quaternion (w, x, y, z), 4 numbers
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] slerp(double[] a, double[] b, double t) {
+        try (Arena arena = Arena.ofConfined()) {
+            length("a", 0, a, 4);
+            length("b", 1, b, 4);
+            MemorySegment out = outBuf(arena, 4);
+            call("slerp", arena, vec(arena, a), vec(arena, b), t, out);
+            return read(out, 4);
+        }
+    }
+
+    private static double[][] withCov(String fn, int outLen, int covLen, String[] names, int[] lens, double[]... vs) {
+        try (Arena arena = Arena.ofConfined()) {
+            Object[] args = new Object[vs.length + 2];
+            for (int i = 0; i < vs.length; i++) {
+                length(names[i], i, vs[i], lens[i]);
+                args[i] = vec(arena, vs[i]);
+            }
+            MemorySegment out = outBuf(arena, outLen);
+            MemorySegment cov = outBuf(arena, covLen);
+            args[vs.length] = out;
+            args[vs.length + 1] = cov;
+            call(fn, arena, args);
+            return new double[][] {read(out, outLen), read(cov, covLen)};
+        }
+    }
+
+    private static final String[] QCQVCV = {"q", "cq", "v", "cv"};
+    private static final String[] ACABCB = {"a", "ca", "b", "cb"};
+    private static final String[] QCQ = {"q", "cq"};
+
+    /**
+     * Rotates a vector by a quaternion with uncertainty.
+     *
+     * @param q the quaternion (w, x, y, z): 4 numbers
+     * @param cq the covariance of the quaternion, 9 numbers row by row
+     * @param v the vector: 3 numbers
+     * @param cv the covariance of the vector, 9 numbers row by row
+     * @return the vector (3 numbers) and its covariance (9 numbers)
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[][] rotateU(double[] q, double[] cq, double[] v, double[] cv) {
+        return withCov("rotate_u", 3, 9, QCQVCV, new int[] {4, 9, 3, 9}, q, cq, v, cv);
+    }
+
+    /**
+     * Composes two rotations with uncertainty.
+     *
+     * @param a a quaternion (w, x, y, z): 4 numbers
+     * @param ca the covariance of a, 9 numbers row by row
+     * @param b a quaternion (w, x, y, z): 4 numbers
+     * @param cb the covariance of b, 9 numbers row by row
+     * @return the quaternion (4 numbers) and its covariance (9 numbers)
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[][] composeU(double[] a, double[] ca, double[] b, double[] cb) {
+        return withCov("compose_u", 4, 9, ACABCB, new int[] {4, 9, 4, 9}, a, ca, b, cb);
+    }
+
+    /**
+     * Inverts a rotation with uncertainty.
+     *
+     * @param q the quaternion (w, x, y, z): 4 numbers
+     * @param cq the covariance of the quaternion, 9 numbers row by row
+     * @return the quaternion (4 numbers) and its covariance (9 numbers)
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[][] inverseRotationU(double[] q, double[] cq) {
+        return withCov("inverse_rotation_u", 4, 9, QCQ, new int[] {4, 9}, q, cq);
+    }
+
+    /**
+     * The product {@code a b} with uncertainty.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a an element, 2^n numbers
+     * @param covA the covariance of a, (2^n)^2 numbers
+     * @param b an element, 2^n numbers
+     * @param covB the covariance of b, (2^n)^2 numbers
+     * @return the product (2^n numbers) and its covariance ((2^n)^2 numbers)
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[][] mulU(byte[] sig, double[] a, double[] covA, double[] b, double[] covB) {
+        int d = dim(sig);
+        length("a", 0, a, d);
+        length("cov_a", 1, covA, d * d);
+        length("b", 2, b, d);
+        length("cov_b", 3, covB, d * d);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, d);
+            MemorySegment cov = outBuf(arena, (long) d * d);
+            call("mul_u", arena, gammas(arena, sig), (long) sig.length, vec(arena, a), vec(arena, covA),
+                    vec(arena, b), vec(arena, covB), out, cov);
+            return new double[][] {read(out, d), read(cov, d * d)};
+        }
+    }
+
+    /**
+     * The product of two elements of the split octonions (fast form).
+     *
+     * @param a an element: 8 numbers
+     * @param b an element: 8 numbers
+     * @return the product, 8 numbers
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] splitOctonionMul(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, 8);
+            call("split_octonion_mul", arena, vec(arena, a), (long) a.length, vec(arena, b), (long) b.length, out, 8L);
+            return read(out, 8);
+        }
+    }
+
+    private static double[] intervalCall(String fn, byte[] sig, int outLen, double[][]... xs) {
+        try (Arena arena = Arena.ofConfined()) {
+            Object[] args = new Object[2 + 2 * xs.length + 2];
+            int k = 0;
+            args[k++] = gammas(arena, sig);
+            args[k++] = (long) sig.length;
+            for (double[][] x : xs) {
+                MemorySegment s = arena.allocate(Math.max(1L, x.length) * 16L, 8);
+                for (int i = 0; i < x.length; i++) {
+                    if (x[i].length != 2) {
+                        throw invalid("interval", i, "an interval has 2 numbers", 2, x[i].length);
+                    }
+                    s.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i, x[i][0]);
+                    s.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i + 1, x[i][1]);
+                }
+                args[k++] = s;
+                args[k++] = (long) x.length;
+            }
+            MemorySegment out = arena.allocate(Math.max(1L, outLen) * 16L, 8);
+            args[k++] = out;
+            if (fn.equals("interval_mul")) {
+                args[k] = (long) outLen;
+            } else {
+                args = Arrays.copyOf(args, k);
+            }
+            call(fn, arena, args);
+            return read(out, outLen * 2);
+        }
+    }
+
     /**
      * Gives the exact associator {@code (a b) c - a (b c)}.
      *
@@ -2058,6 +2267,101 @@ public final class Algebras {
             call("evaluate_u", arena, gammas(arena, sig), (long) sig.length, st, (long) steps.length, vec(arena, flat),
                     vec(arena, flatCov), (long) inputs.length, out, cov);
             return new double[][] {read(out, n), read(cov, n * n)};
+        }
+    }
+
+    /**
+     * The product of two elements with interval coefficients.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a an element: 2^n intervals, each (lo, hi)
+     * @param b an element: 2^n intervals, each (lo, hi)
+     * @return the intervals of the product as 2 * 2^n numbers (lo, hi, lo, hi, ...)
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] intervalMul(byte[] sig, double[][] a, double[][] b) {
+        return intervalCall("interval_mul", sig, dim(sig), a, b);
+    }
+
+    /**
+     * The norm of an element with interval coefficients.
+     *
+     * @param sig the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers)
+     * @param a an element: 2^n intervals, each (lo, hi)
+     * @return the interval (lo, hi) of the norm
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static double[] intervalNorm(byte[] sig, double[][] a) {
+        return intervalCall("interval_norm", sig, 1, a);
+    }
+
+    /**
+     * Divides two big fractions given as decimal text.
+     *
+     * @param x the dividend, text "p/q" or "p"
+     * @param y the divisor, text "p/q" or "p"
+     * @return the quotient in lowest terms, text "p/q" or "p"
+     * @throws AlgebrasException when the library rejects an input (a zero divisor gives NO_VALUE)
+     */
+    public static String bigRatioQuotient(String x, String y) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment needed = arena.allocate(8, 8);
+            call("big_ratio_quotient", arena, arena.allocateFrom(x), arena.allocateFrom(y), MemorySegment.NULL, 0L, needed);
+            long n = needed.get(ValueLayout.JAVA_LONG, 0);
+            MemorySegment out = arena.allocate(n, 1);
+            call("big_ratio_quotient", arena, arena.allocateFrom(x), arena.allocateFrom(y), out, n, needed);
+            return out.getString(0);
+        }
+    }
+
+    /**
+     * Gives the exact inverse of a fraction.
+     *
+     * @param num the numerator
+     * @param den the denominator
+     * @return the numerator and the denominator of the inverse, in lowest terms
+     * @throws AlgebrasException when the library rejects an input (zero gives NO_VALUE)
+     */
+    public static java.math.BigInteger[] ratioInverse(java.math.BigInteger num, java.math.BigInteger den) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocate(32, 16);
+            MemorySegment out = arena.allocate(32, 16);
+            putI128(in, 0, num);
+            putI128(in, 16, den);
+            call("ratio_inverse", arena, in, out);
+            return new java.math.BigInteger[] {getI128(out, 0), getI128(out, 16)};
+        }
+    }
+
+    private static void putI128(MemorySegment s, long off, java.math.BigInteger v) {
+        if (v.bitLength() > 127) {
+            throw invalid("ratio", 0, "the number does not fit in 128 bits", 127, v.bitLength());
+        }
+        java.math.BigInteger lo = v.and(java.math.BigInteger.ONE.shiftLeft(64).subtract(java.math.BigInteger.ONE));
+        s.set(ValueLayout.JAVA_LONG, off, lo.longValue());
+        s.set(ValueLayout.JAVA_LONG, off + 8, v.shiftRight(64).longValue());
+    }
+
+    private static java.math.BigInteger getI128(MemorySegment s, long off) {
+        java.math.BigInteger lo = new java.math.BigInteger(Long.toUnsignedString(s.get(ValueLayout.JAVA_LONG, off)));
+        return java.math.BigInteger.valueOf(s.get(ValueLayout.JAVA_LONG, off + 8)).shiftLeft(64).add(lo);
+    }
+
+    /**
+     * Gives the sign and index of a product of two basis elements of the octonions.
+     *
+     * @param table 0 for the doubling table, 1 for the cycling table
+     * @param i the first index, 0 to 7
+     * @param j the second index, 0 to 7
+     * @return the sign (-1 or 1) and the index of the product
+     * @throws AlgebrasException when the library rejects an input
+     */
+    public static int[] tableProduct(int table, long i, long j) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment sign = arena.allocate(1, 1);
+            MemorySegment index = arena.allocate(8, 8);
+            call("octonion_table_product", arena, table, i, j, sign, index);
+            return new int[] {sign.get(ValueLayout.JAVA_BYTE, 0), (int) index.get(ValueLayout.JAVA_LONG, 0)};
         }
     }
 }
