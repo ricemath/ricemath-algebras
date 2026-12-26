@@ -68,6 +68,10 @@ use crate::{Float, Scalar, Signature};
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/split_complex.md#split_polar`
+///
 /// # See also
 ///
 /// - [`split_from_polar`]: reconstruct Cartesian coefficients.
@@ -124,6 +128,10 @@ pub fn split_polar<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/split_complex.md#split_from_polar`
+///
 /// # See also
 ///
 /// - [`split_polar`]: recover radius and rapidity in the right sector.
@@ -171,6 +179,10 @@ pub fn split_from_polar<T: Float>(rho: T, phi: T) -> Result<[T; 2], Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/split_complex.md#to_null_basis`
+///
 /// # See also
 ///
 /// - [`from_null_basis`]: convert back using floating-point arithmetic.
@@ -217,6 +229,10 @@ pub fn to_null_basis<S: Scalar>(z: &[S; 2]) -> Result<[S; 2], Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/split_complex.md#from_null_basis`
+///
 /// # See also
 ///
 /// - [`to_null_basis`]: compute the idempotent coefficients.
@@ -250,6 +266,10 @@ pub fn from_null_basis<T: Float>(p: &[T; 2]) -> Result<[T; 2], Error> {
 /// assert_eq!(split_sqrt(&[4.0_f64, 0.0])?[0].to_bits(), 2.0_f64.to_bits());
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/split_complex.md#split_sqrt`
+///
 /// # See also
 /// [`to_null_basis`], [`split_sin`], [`split_cos`].
 pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
@@ -283,6 +303,10 @@ pub fn split_sqrt<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 /// assert_eq!(split_sin(&[0.0_f64, 0.0])?[0].to_bits(), 0.0_f64.to_bits());
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/split_complex.md#split_sin`
+///
 /// # See also
 /// [`split_cos`], [`to_null_basis`].
 pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
@@ -306,6 +330,10 @@ pub fn split_sin<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
 /// assert_eq!(split_cos(&[0.0_f64, 0.0])?[0].to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+/// # References
+///
+/// - method: `docs/methods/split_complex.md#split_cos`
+///
 /// # See also
 /// [`split_sin`], [`to_null_basis`].
 pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {

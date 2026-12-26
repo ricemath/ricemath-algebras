@@ -75,6 +75,10 @@ impl Signature {
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/signature.md#signaturenew`
+    ///
     /// # See also
     ///
     /// - [`Self::standard`]: construct a signature with every gamma -1.
@@ -117,6 +121,10 @@ impl Signature {
     /// # Ok::<(), ricemath_algebras::Error>(())
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/signature.md#signaturestandard`
+    ///
     /// # See also
     ///
     /// - [`Self::new`]: choose each gamma explicitly.
@@ -149,6 +157,10 @@ impl Signature {
     /// assert_eq!(Signature::SPLIT_QUATERNION.gammas(), &[-1, 1]);
     /// ```
     ///
+    /// # References
+    ///
+    /// - method: `docs/methods/signature.md#signaturegammas`
+    ///
     /// # See also
     ///
     /// - [`Self::new`]: construct a signature from these parameters.
@@ -174,6 +186,10 @@ impl Signature {
     /// assert_eq!(Signature::OCTONION.levels(), 3);
     /// assert_eq!(Signature::REAL.levels(), 0);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/signature.md#signaturelevels`
     ///
     /// # See also
     ///
@@ -201,6 +217,10 @@ impl Signature {
     /// assert_eq!(Signature::OCTONION.dim(), 8);
     /// assert_eq!(Signature::REAL.dim(), 1);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - method: `docs/methods/signature.md#signaturedim`
     ///
     /// # See also
     ///
