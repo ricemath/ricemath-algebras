@@ -2638,11 +2638,6 @@ This function has no inputs.
 **In plain words:** Multiplies two elements with 2 to 4096 parts. It uses the direct sum for 4 parts or fewer and the fast method for more.
 
 - **Call:** `=ALGEBRAS.LARGE_MUL(sig, a, b)`
-### `ROTATION_FROM_MATRIX`
-
-**In plain words:** Reads a 3 by 3 rotation matrix back as a unit quaternion. The matrix must be a proper rotation.
-
-- **Call:** `=ALGEBRAS.ROTATION_FROM_MATRIX(matrix)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2668,25 +2663,6 @@ This function has no inputs.
 **In plain words:** Multiplies two elements with 2 to 4096 parts. It always uses the fast method, with about N log N multiplications.
 
 - **Call:** `=ALGEBRAS.LARGE_MUL_FAST(sig, a, b)`
-| `matrix` | range of numbers | see the limits | input | Nine finite entries of a proper rotation matrix, read row by row; dimensionless. |
-
-- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
-- **Errors:**
-  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
-  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
-- **Example:**
-
-```text
-=ALGEBRAS.ROTATION_FROM_MATRIX({1,0,0,0,1,0,0,0,1}) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
-```
-
-- **Method:** Takes the largest of four squared quaternion parts and finds the other parts from the matrix cells. It does not correct a bad matrix. The Excel layer does no arithmetic; it calls the library function through the wasm module.
-
-### `TO_AXIS_ANGLE`
-
-**In plain words:** Gives the axis and the angle of a rotation quaternion.
-
-- **Call:** `=ALGEBRAS.TO_AXIS_ANGLE(q)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2712,25 +2688,6 @@ This function has no inputs.
 **In plain words:** Multiplies two elements with 2 to 4096 parts with the direct sum of N times N terms.
 
 - **Call:** `=ALGEBRAS.LARGE_MUL_DIRECT(sig, a, b)`
-| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
-
-- **Result:** A column of 4 cells (it spills down). The unit axis [x,y,z], then the angle in radians.
-- **Errors:**
-  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
-  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
-- **Example:**
-
-```text
-=ALGEBRAS.TO_AXIS_ANGLE({0.5,0.5,0.5,0.5}) | 0.577350269190; 0.577350269190; 0.577350269190; 2.09439510239
-```
-
-- **Method:** The angle is 2 atan2(|v|, w), with v the vector part and w not negative. The Excel layer does no arithmetic; it calls the library function through the wasm module.
-
-### `FROM_ROTATION_VECTOR`
-
-**In plain words:** Turns a rotation vector into a unit quaternion. The direction of the vector is the axis. Its length is the angle in radians.
-
-- **Call:** `=ALGEBRAS.FROM_ROTATION_VECTOR(vector)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2756,25 +2713,6 @@ This function has no inputs.
 **In plain words:** Gives the conjugate of an element with 2 to 4096 parts.
 
 - **Call:** `=ALGEBRAS.LARGE_CONJ(sig, a)`
-| `vector` | range of numbers | see the limits | input | Three finite entries: the direction is the axis, the length is the angle in radians. |
-
-- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
-- **Errors:**
-  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
-  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
-- **Example:**
-
-```text
-=ALGEBRAS.FROM_ROTATION_VECTOR({0,0,1}) | 0.877582561890; 0.00000000000; 0.00000000000; 0.479425538604
-```
-
-- **Method:** For a very small length it uses a first-order form. Other lengths use the axis and the angle. The Excel layer does no arithmetic; it calls the library function through the wasm module.
-
-### `TO_ROTATION_VECTOR`
-
-**In plain words:** Gives the rotation vector of a quaternion: the axis times the angle in radians. The length is at most pi.
-
-- **Call:** `=ALGEBRAS.TO_ROTATION_VECTOR(q)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2799,25 +2737,6 @@ This function has no inputs.
 **In plain words:** Gives the quadratic norm of an element with 2 to 4096 parts. It can be negative or zero.
 
 - **Call:** `=ALGEBRAS.LARGE_NORM(sig, a)`
-| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
-
-- **Result:** A column of 3 cells (it spills down). The vector in radians.
-- **Errors:**
-  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
-  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
-- **Example:**
-
-```text
-=ALGEBRAS.TO_ROTATION_VECTOR({0.5,0.5,0.5,0.5}) | 1.20919957616; 1.20919957616; 1.20919957616
-```
-
-- **Method:** Uses the axis and the angle of TO_AXIS_ANGLE and multiplies them. The Excel layer does no arithmetic; it calls the library function through the wasm module.
-
-### `FROM_EULER`
-
-**In plain words:** Builds a unit quaternion from three Euler angles about fixed axes. The angles turn in the order of the letters of the order.
-
-- **Call:** `=ALGEBRAS.FROM_EULER(angles, order)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2842,26 +2761,6 @@ This function has no inputs.
 **In plain words:** Gives the number of values of the work space for a product of n parts. It gives 0 when n is not a power of 2 from 2 to 4096.
 
 - **Call:** `=ALGEBRAS.LARGE_WORK_LEN(n)`
-| `angles` | range of numbers | see the limits | input | Three finite angles in radians, applied in the order of the letters. |
-| `order` | number | see the limits | input | Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. |
-
-- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
-- **Errors:**
-  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
-  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
-- **Example:**
-
-```text
-=ALGEBRAS.FROM_EULER({0.3,0.7,-1.2},0) | 0.737658583388; 0.307299630833; 0.200564483202; -0.566745656641
-```
-
-- **Method:** Makes one axis rotation for each angle and multiplies them in order. The Excel layer does no arithmetic; it calls the library function through the wasm module.
-
-### `TO_EULER`
-
-**In plain words:** Gives three Euler angles for a rotation quaternion and a gimbal-lock flag.
-
-- **Call:** `=ALGEBRAS.TO_EULER(q, order)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2885,26 +2784,6 @@ This function has no inputs.
 **In plain words:** Counts the real multiplications of the fast product for the given gammas.
 
 - **Call:** `=ALGEBRAS.LARGE_FAST_MULT_COUNT(sig)`
-| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
-| `order` | number | see the limits | input | Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. |
-
-- **Result:** A column of 4 cells (it spills down). The three angles in radians, then 1 at gimbal lock or else 0.
-- **Errors:**
-  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
-  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
-- **Example:**
-
-```text
-=ALGEBRAS.TO_EULER({0.5,0.5,0.5,0.5},3) | 1.57079632679; 0.00000000000; 1.57079632679; 0.00000000000
-```
-
-- **Method:** Makes the rotation matrix and reads the angles from its cells with atan2. At lock the third angle is 0 and the fourth cell is 1. The Excel layer does no arithmetic; it calls the library function through the wasm module.
-
-### `MEAN_ROTATION`
-
-**In plain words:** Finds the weighted mean of some rotations. The sign of a quaternion has no effect.
-
-- **Call:** `=ALGEBRAS.MEAN_ROTATION(quaternions, weights)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2945,6 +2824,156 @@ This function has no inputs.
 ```
 
 - **Method:** Uses the Rust function `large_multiplication_count`.
+
+### `ROTATION_FROM_MATRIX`
+
+**In plain words:** Reads a 3 by 3 rotation matrix back as a unit quaternion. The matrix must be a proper rotation.
+
+- **Call:** `=ALGEBRAS.ROTATION_FROM_MATRIX(matrix)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `matrix` | range of numbers | see the limits | input | Nine finite entries of a proper rotation matrix, read row by row; dimensionless. |
+
+- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.ROTATION_FROM_MATRIX({1,0,0,0,1,0,0,0,1}) | 1.00000000000; 0.00000000000; 0.00000000000; 0.00000000000
+```
+
+- **Method:** Takes the largest of four squared quaternion parts and finds the other parts from the matrix cells. It does not correct a bad matrix. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `TO_AXIS_ANGLE`
+
+**In plain words:** Gives the axis and the angle of a rotation quaternion.
+
+- **Call:** `=ALGEBRAS.TO_AXIS_ANGLE(q)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
+
+- **Result:** A column of 4 cells (it spills down). The unit axis [x,y,z], then the angle in radians.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TO_AXIS_ANGLE({0.5,0.5,0.5,0.5}) | 0.577350269190; 0.577350269190; 0.577350269190; 2.09439510239
+```
+
+- **Method:** The angle is 2 atan2(|v|, w), with v the vector part and w not negative. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `FROM_ROTATION_VECTOR`
+
+**In plain words:** Turns a rotation vector into a unit quaternion. The direction of the vector is the axis. Its length is the angle in radians.
+
+- **Call:** `=ALGEBRAS.FROM_ROTATION_VECTOR(vector)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `vector` | range of numbers | see the limits | input | Three finite entries: the direction is the axis, the length is the angle in radians. |
+
+- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.FROM_ROTATION_VECTOR({0,0,1}) | 0.877582561890; 0.00000000000; 0.00000000000; 0.479425538604
+```
+
+- **Method:** For a very small length it uses a first-order form. Other lengths use the axis and the angle. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `TO_ROTATION_VECTOR`
+
+**In plain words:** Gives the rotation vector of a quaternion: the axis times the angle in radians. The length is at most pi.
+
+- **Call:** `=ALGEBRAS.TO_ROTATION_VECTOR(q)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
+
+- **Result:** A column of 3 cells (it spills down). The vector in radians.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TO_ROTATION_VECTOR({0.5,0.5,0.5,0.5}) | 1.20919957616; 1.20919957616; 1.20919957616
+```
+
+- **Method:** Uses the axis and the angle of TO_AXIS_ANGLE and multiplies them. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `FROM_EULER`
+
+**In plain words:** Builds a unit quaternion from three Euler angles about fixed axes. The angles turn in the order of the letters of the order.
+
+- **Call:** `=ALGEBRAS.FROM_EULER(angles, order)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angles` | range of numbers | see the limits | input | Three finite angles in radians, applied in the order of the letters. |
+| `order` | number | see the limits | input | Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. |
+
+- **Result:** A column of 4 cells (it spills down). The unit quaternion [w,x,y,z].
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.FROM_EULER({0.3,0.7,-1.2},0) | 0.737658583388; 0.307299630833; 0.200564483202; -0.566745656641
+```
+
+- **Method:** Makes one axis rotation for each angle and multiplies them in order. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `TO_EULER`
+
+**In plain words:** Gives three Euler angles for a rotation quaternion and a gimbal-lock flag.
+
+- **Call:** `=ALGEBRAS.TO_EULER(q, order)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | range of numbers | see the limits | input | Four finite coefficients [w,x,y,z], not all zero; dimensionless. |
+| `order` | number | see the limits | input | Whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. |
+
+- **Result:** A column of 4 cells (it spills down). The three angles in radians, then 1 at gimbal lock or else 0.
+- **Errors:**
+  - `#NUM!`: an input is invalid, not a whole number where one is needed, out of its range, or a step has no finite result. Correct the value in the cell, then enter the formula again.
+  - `#VALUE!`: a range has the wrong number of cells. Give each range exactly as many cells as the limits above say.
+- **Example:**
+
+```text
+=ALGEBRAS.TO_EULER({0.5,0.5,0.5,0.5},3) | 1.57079632679; 0.00000000000; 1.57079632679; 0.00000000000
+```
+
+- **Method:** Makes the rotation matrix and reads the angles from its cells with atan2. At lock the third angle is 0 and the fourth cell is 1. The Excel layer does no arithmetic; it calls the library function through the wasm module.
+
+### `MEAN_ROTATION`
+
+**In plain words:** Finds the weighted mean of some rotations. The sign of a quaternion has no effect.
+
+- **Call:** `=ALGEBRAS.MEAN_ROTATION(quaternions, weights)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `quaternions` | range of numbers | see the limits | input | Finite quaternions [w,x,y,z], one per row, not all zero; dimensionless. |
 | `weights` | range of numbers | see the limits | input | Finite non-negative weights, one per quaternion, with a positive sum. |
 
