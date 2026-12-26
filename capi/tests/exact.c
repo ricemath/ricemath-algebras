@@ -26,8 +26,8 @@ static int check_large(RmAlgebrasErrorDetail *dp)
     bad += rm_algebras_large_work_len(8, &wlen, dp) != 0 || wlen == 0 || wlen > 128 ? fail("large_work_len") : 0;
     bad += wlen > 128 || rm_algebras_mul_large(g, 3, a, 8, b, 8, o, 8, work, wlen, dp) != 0 || o[0] != 5.0 || o[1] != 0.0 ? fail("mul_large") : 0;
     bad += rm_algebras_large_multiplication_count(g, 3, &cnt, dp) != 0 || cnt != 58 ? fail("large_count") : 0;
-return bad;
-    }
+    return bad;
+}
 
 int main(void)
 {
