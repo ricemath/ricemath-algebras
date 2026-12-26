@@ -12,7 +12,15 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** nonzero `q`, finite `v`.
 
-**Source:** no source was read; the equivalence with `q (0, v) q*` is not derived here.
+**Derivation:** For a unit imaginary axis u, let q=cos(h)+u sin(h). Split a vector
+v=v_parallel+w. The parallel component commutes with q and q q*=1, so it stays
+fixed. For w perpendicular to u, the quaternion basis table gives uw=u cross w
+and wu=-uw. Thus wq*=qw and q w q*=q^2 w=cos(2h)w+sin(2h)(u cross w).
+This proves an active rotation by 2h. Equivalently, for q=(w,x) with vector x,
+expansion gives R(q)v=(w^2-|x|^2)v+2x(x dot v)+2w(x cross v).
+Substitution of each coordinate axis yields the matrix derived below, so matrix
+multiplication in `rotate` implements the sandwich action. Normalizing a nonzero
+input first makes the action independent of its positive scale and its sign.
 
 ## rotation_to_matrix
 
@@ -24,7 +32,12 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** nonzero `q`.
 
-**Source:** no source was read; not derived here.
+**Derivation:** Use R(q)v=(w^2-x^2-y^2-z^2)v+2(x,y,z)((x,y,z) dot v)
++2w((x,y,z) cross v), derived in [rotate](#rotate). For v=e_x, the coefficients
+are (w^2+x^2-y^2-z^2, 2xy+2wz, 2xz-2wy). Since q is unit the first becomes
+1-2(y^2+z^2). The e_y column is (2xy-2wz,1-2(x^2+z^2),2yz+2wx);
+the e_z column is (2xz+2wy,2yz-2wx,1-2(x^2+y^2)). Placing these columns in
+row-major order proves every code entry and the signs of the cross terms.
 
 ## rotation_from_matrix
 
@@ -34,7 +47,16 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** proper rotation matrices only.
 
-**Source:** no source was read; the branch formulas are not derived here.
+**Derivation:** Let the matrix entries be [a,b,c;d,e,f;g,h,i]. The forward map gives
+1+a+e+i=4w^2, 1+a-e-i=4x^2, 1-a+e-i=4y^2, 1-a-e+i=4z^2.
+It also gives h-f=4wx, c-g=4wy, d-b=4wz, b+d=4xy, c+g=4xz, f+h=4yz.
+Choose the largest square: for a unit quaternion at least one is at least 1/4,
+so its square root is a safe nonzero divisor. If that component is t>=0, the
+code's s=2sqrt(4t^2)=4t and main=s/4=t; dividing the corresponding cross sums
+by s reconstructs the other three components. This proves all four branches.
+Orthogonality and positive determinant are the domain requirements for a proper
+rotation, checked to 128 eps before extraction; normalization removes rounding
+in the reconstructed quaternion. The output sign is chosen by the largest branch.
 
 ## from_axis_angle
 
@@ -58,7 +80,11 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** nonzero `q`. The angle is in `[0, pi]`.
 
-**Source:** no source was read; not derived here.
+**Derivation:** Normalize q and use R(q)=R(-q) to choose w>=0. The representation
+q=(cos(h),u sin(h)) from [rotate](#rotate) then has h=atan2(|v|,w) in [0,pi/2].
+For |v|>0 the unit axis is v/|v| and the rotation angle is 2h in [0,pi].
+For |v|=0 it is the identity, whose axis is undetermined; the code chooses e_x
+and angle zero. At w=0 either quaternion sign describes a valid half-turn axis.
 
 ## from_rotation_vector
 
@@ -68,7 +94,16 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** finite vectors.
 
-**Source:** no source was read. The small-angle branch is a first-order form and is not derived here.
+**Derivation:** For vector V with theta=|V|>0, take u=V/theta and substitute
+h=theta/2 into the axis rotation: q=(cos(theta/2), sin(theta/2)V/theta).
+At theta=0 its limit is (1,0). The code uses this formula above sqrt(eps).
+Below that threshold it normalizes (1,V/2). Its real factor is
+(1+theta^2/4)^(-1/2)=1-theta^2/8+O(theta^4), and its vector factor is
+1/2-theta^2/16+O(theta^4). The exact factors are 1-theta^2/8+O(theta^4)
+and 1/2-theta^2/48+O(theta^4). Hence the approximation has vector error
+O(theta^3) and real error O(theta^4), while keeping unit norm and avoiding
+small-angle division. This derives the implemented approximation explicitly;
+it is not an assertion that the shortcut is the exact exponential.
 
 ## to_rotation_vector
 
@@ -78,7 +113,11 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** as `to_axis_angle`.
 
-**Source:** no source was read; not derived here.
+**Derivation:** The principal axis and angle from [to_axis_angle](#to_axis_angle)
+identify a rotation by theta about u, with theta in [0,pi]. Multiplying u by
+theta returns the defining rotation vector. At the identity the arbitrary unit
+axis is multiplied by zero, so the vector is zero. At a half-turn either axis
+sign is a valid branch, inherited from the input quaternion.
 
 ## from_euler
 
@@ -90,7 +129,14 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** finite angles.
 
-**Source:** no source was read; the order table is the code's choice and is not checked against a published table.
+**Derivation:** A rotation about axis i has quaternion q_i(theta) from the sandwich
+proof in [rotate](#rotate). Associativity of quaternions gives
+q_j(q_i v q_i*)q_j*=(q_j q_i)v(q_j q_i)*, so applying fixed-axis rotations
+in the specified letter order requires left multiplication by each new axis
+quaternion. Starting at 1, the loop therefore returns q_k(c)q_j(b)q_i(a)
+(or q_i(c)q_j(b)q_i(a) for repeated axes). The twelve orders are defined by
+the code's axis tuples; no intrinsic-axis convention or published order table
+is assumed. Angles are dimensionless radians.
 
 ## to_euler
 
@@ -100,7 +146,30 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** nonzero `q`.
 
-**Source:** no source was read; the entry choices are not derived here.
+**Derivation:** Derive the inverse by multiplying the fixed-axis matrices from
+[from_euler](#from_euler). For an even distinct tuple (i,j,k), write
+ca=cos(a), sa=sin(a), and likewise for b,c. In tuple coordinates the product is
+[cc cb, cc sb sa-sc ca, cc sb ca+sc sa;
+ sc cb, sc sb sa+cc ca, sc sb ca-cc sa;
+ -sb, cb sa, cb ca]. Hence measure=hypot(m_ii,m_ji)=|cb|,
+b=atan2(-m_ki,measure), a=atan2(m_kj,m_kk), c=atan2(m_ji,m_ii)
+when measure is nonzero, with b chosen in [-pi/2,pi/2].
+At cb=0 only a minus or plus c remains; choosing c=0 gives
+atan2(-m_jk,m_jj) for that combined angle and preserves the matrix.
+
+For an even repeated tuple the product R_i(c)R_j(b)R_i(a) is
+[cb, sb sa, sb ca;
+ sc sb, cc ca-sc cb sa, -cc sa-sc cb ca;
+ -cc sb, sc ca+cc cb sa, -sc sa+cc cb ca]. Now measure=hypot(m_ij,m_ik)=|sb|,
+b=atan2(measure,m_ii) in [0,pi], a=atan2(m_ij,m_ik), and
+c=atan2(m_ji,-m_ki). At b=0 or pi, the only determined outer combination is
+a+c or a-c; setting c=0 again leaves atan2(-m_jk,m_jj). Thus the packet's
+middle-angle +/-pi/2 lock description applies to distinct axes only; repeated
+orders lock at 0 or pi. An odd permutation reverses cross-product orientation,
+so substitution in the axis matrices negates all three angles; this proves
+the parity corrections and the negative middle range for odd repeated orders.
+The implemented lock condition replaces zero measure by <=16 eps, making a
+numerical choice near these singularities. These steps derive every branch.
 
 ## angle_between
 
@@ -112,7 +181,12 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** result in `[0, pi]`; nonzero inputs.
 
-**Source:** no source was read; not derived here.
+**Derivation:** Applying the inverse of a and then b in quaternion coordinates gives
+the relative quaternion a* b. The sandwich representation respects products,
+so its principal angle measures relative rotation. If a* b=(w,v), replacing
+its sign to make w>=0 leaves |v| unchanged, and [to_axis_angle](#to_axis_angle)
+gives 2 atan2(|v|,|w|). The code takes the absolute real part instead of
+negating every component, yielding exactly that value in [0,pi].
 
 ## slerp
 
@@ -124,7 +198,17 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** `t` in `[0, 1]`.
 
-**Source:** no source was read; not derived here.
+**Derivation:** Normalize a,b and write the shortest relative quaternion a* b, up to
+sign, as cos(h)+u sin(h), 0<=h<=pi/2. Then c(t)=a(cos(th)+u sin(th)) has
+c(0)=a and c(1)=b up to sign. Differentiating gives c'(t)=c(t)uh, whose
+Euclidean norm is h because unit quaternion multiplication preserves norm.
+Thus it traces the short great circle at constant speed. The relative rotation
+vector is 2h u; scaling it by t and calling `from_rotation_vector` implements
+this exponential construction. That function's normalized-linear shortcut
+has the explicitly derived cubic small-angle error, so the implemented path is
+an approximation to the exact geodesic at that threshold. Opposite quaternion
+signs represent the same rotation and yield a zero relative angle; at a
+half-turn either shortest path is valid. The code restricts t to [0,1].
 
 ## mean_rotation
 
@@ -136,7 +220,23 @@ Quaternions are `[w, x, y, z]`; a rotation acts as `q (0, v) q*`. Matrices are r
 
 **Range and errors:** InvalidInput `weights` for a length mismatch, a negative weight or no positive weight.
 
-**Source:** no source was read; not derived here. The sign of the result is not fixed.
+**Derivation:** For unit quaternions q,p the scalar part of q* p is q dot p.
+The forward matrix has trace 4w^2-1, so
+tr(R(q)^T R(p))=4(q dot p)^2-1. Expand the squared Frobenius distance:
+||R(q)-R(p)||_F^2=3+3-2tr(R(q)^T R(p))=8-8(q dot p)^2.
+Thus minimizing its nonnegative weighted sum is equivalent to maximizing
+q^T A q on |q|=1, with A=sum_i w_i p_i p_i^T. A is real symmetric.
+Writing q in an orthonormal eigenbasis gives q^T A q=sum lambda_i c_i^2
+with sum c_i^2=1, whose maximum is the greatest eigenvalue. Any unit vector
+in its eigenspace is a minimizer; its sign has no effect.
+Scaling weights by their positive maximum and their sum multiplies the
+objective by a positive constant, leaving this eigenspace unchanged.
+The Jacobi helper uses an orthogonal two-coordinate rotation: the off-diagonal
+entry of J^T A J is off cos(2theta)-(A_qq-A_pp)sin(2theta)/2, so
+2theta=atan2(2 off,A_qq-A_pp) cancels it. The code accumulates J in the
+vectors matrix and repeats 32 sweeps, then selects the largest diagonal entry
+and normalizes its eigenvector. This is a finite-precision eigensolver, not an
+exact diagonalization claim; repeated largest eigenvalues permit multiple means.
 
 ## rotate_u
 

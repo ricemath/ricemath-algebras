@@ -13,8 +13,6 @@ Algebraic::try_add	derived from the task text; no source read
 Algebraic::try_div	derived from the task text; no source read
 Algebraic::try_mul	derived from the task text; no source read
 Algebraic::try_sub	derived from the task text; no source read
-BigRatio::from_f64	no source was read; no full derivation yet
-BigRatio::to_f64	no source was read; no full derivation yet
 NumberField::degree	derived from the task text; no source read
 NumberField::generator	derived from the task text; no source read
 NumberField::interval	derived from the task text; no source read
@@ -24,8 +22,6 @@ NumberField::square_roots	derived from the task text; no source read
 OctonionTable::from_crate	no source was read; no full derivation yet
 OctonionTable::to_crate	no source was read; no full derivation yet
 OctonionTable::validate	no source was read; no full derivation yet
-Surd::inverse	no source was read; no full derivation yet
-angle_between	no source was read; no full derivation yet
 annihilator	no source was read; no full derivation yet
 annihilator_angles	no source was read; no full derivation yet
 annihilator_float	no source was read; no full derivation yet
@@ -35,13 +31,9 @@ associator_interval	no source was read; no full derivation yet
 automorphism_from_triple	no source was read; no full derivation yet
 automorphism_from_triple_float	no source was read; no full derivation yet
 balanced_bracketing	no source was read; no full derivation yet
-basis_product	no work that was read; no full derivation yet
-basis_sign	no work that was read; no full derivation yet
 bracketing_count	no source was read; no full derivation yet
 check_expression	no source was read; no full derivation yet
 compose_u	no source was read; no full derivation yet
-cos	no work that was read; no full derivation yet
-cosh	no work that was read; no full derivation yet
 derivation_basis	no source was read; no full derivation yet
 derivation_matrix	no source was read; no full derivation yet
 div_left_u	no source was read; no full derivation yet
@@ -49,11 +41,8 @@ div_right_u	no source was read; no full derivation yet
 evaluate	no source was read; no full derivation yet
 evaluate_interval	no source was read; no full derivation yet
 evaluate_u	no source was read; no full derivation yet
-exp	no work that was read; no full derivation yet
 exp_derivation	no source was read; no full derivation yet
 exp_u	no source was read; no full derivation yet
-from_euler	no source was read; no full derivation yet
-from_rotation_vector	no source was read; no full derivation yet
 hurwitz_count	no source was read; no full derivation yet
 hurwitz_div_rem_left	no source was read; no full derivation yet
 hurwitz_div_rem_right	no source was read; no full derivation yet
@@ -64,8 +53,6 @@ hurwitz_nearest_exact	no source was read; no full derivation yet
 hurwitz_norm	no source was read; no full derivation yet
 hurwitz_unit	no source was read; no full derivation yet
 integral_octonion_mul	no source was read; no full derivation yet
-inverse	no work that was read; no full derivation yet
-inverse_exact	no work that was read; no full derivation yet
 inverse_interval	no source was read; no full derivation yet
 inverse_rotation_u	no source was read; no full derivation yet
 inverse_u	no source was read; no full derivation yet
@@ -84,11 +71,7 @@ is_zero_divisor_pair	no source was read; no full derivation yet
 large_fast_multiplication_count	no work that was read; no full derivation yet
 left_bracketing	no source was read; no full derivation yet
 left_determinant	no source was read; no full derivation yet
-ln	no work that was read; no full derivation yet
 ln_u	no source was read; no full derivation yet
-mean_rotation	no source was read; no full derivation yet
-mul	no work that was read; no full derivation yet
-mul_exact	same as a function that is not complete
 mul_interval	no source was read; no full derivation yet
 mul_large	no work that was read; no full derivation yet
 mul_large_fast	no work that was read; no full derivation yet
@@ -100,33 +83,14 @@ octonion_count	no source was read; no full derivation yet
 octonion_div_rem_left	no source was read; no full derivation yet
 octonion_div_rem_right	no source was read; no full derivation yet
 octonion_for_each	no source was read; no full derivation yet
-octonion_mul	no source was read; no full derivation yet
 octonion_nearest	no source was read; no full derivation yet
 octonion_nearest_exact	no source was read; no full derivation yet
 octonion_norm	no source was read; no full derivation yet
 octonion_unit	no source was read; no full derivation yet
 parse_expression	no source was read; no full derivation yet
-powf	no work that was read; no full derivation yet
 product_all_orders_interval	no source was read; no full derivation yet
-quaternion_mul	no source was read; no full derivation yet
 right_bracketing	no source was read; no full derivation yet
-rotate	no source was read; no full derivation yet
 rotate_u	no source was read; no full derivation yet
-rotation_from_matrix	no source was read; no full derivation yet
-rotation_to_matrix	no source was read; no full derivation yet
-sin	no work that was read; no full derivation yet
-sinh	no work that was read; no full derivation yet
-slerp	no source was read; no full derivation yet
-split_cos	no source was read; no full derivation yet
-split_octonion_mul	no source was read; no full derivation yet
-split_polar	no source was read; no full derivation yet
-split_quaternion_from_matrix	no source was read; no full derivation yet
-split_quaternion_to_matrix	no source was read; no full derivation yet
-split_sin	no source was read; no full derivation yet
-split_sqrt	no source was read; no full derivation yet
-to_axis_angle	no source was read; no full derivation yet
-to_euler	no source was read; no full derivation yet
-to_rotation_vector	no source was read; no full derivation yet
 two_term_zero_divisor_count	no source was read; no full derivation yet
 two_term_zero_divisor_planes	no source was read; no full derivation yet
 two_term_zero_divisors	no source was read; the search is exact but not derived in full

@@ -68,8 +68,8 @@ use crate::{Error, Float, MAX_DIM, Scalar, Signature};
 ///
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/division.md#inverse`
 ///
 /// # See also
@@ -506,8 +506,8 @@ pub fn moufang_middle<S: Scalar>(
 /// ```
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/division.md#inverse_exact`
 ///
 /// # See also

@@ -151,8 +151,8 @@ fn vector_factors<T: Float>(sig: &Signature, a: &[T], hyper: bool) -> Result<(T,
 ///
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/exp_log.md#exp`
 ///
 /// # See also
@@ -214,8 +214,8 @@ pub fn exp<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 ///
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/exp_log.md#ln`
 ///
 /// # See also
@@ -306,8 +306,8 @@ pub fn ln<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error
 ///
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/exp_log.md#powf`
 ///
 /// # See also
@@ -380,8 +380,8 @@ fn element_trig<T: Float>(
 /// ```
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/exp_log.md#sin`
 ///
 /// # See also
@@ -406,8 +406,8 @@ pub fn sin<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// ```
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/exp_log.md#cos`
 ///
 /// # See also
@@ -432,8 +432,8 @@ pub fn cos<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Erro
 /// ```
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/exp_log.md#sinh`
 ///
 /// # See also
@@ -458,8 +458,8 @@ pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 /// ```
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/exp_log.md#cosh`
 ///
 /// # See also

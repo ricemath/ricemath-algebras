@@ -170,7 +170,7 @@ These functions multiply elements, flip them and measure their size.
 
 **Method:** Follows the doubling rule block by block.
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/cd.md#basis_product.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/cd.md#basis_product.
 
 ### mul
 
@@ -192,7 +192,7 @@ These functions multiply elements, flip them and measure their size.
 
 **Method:** Applies the Cayley-Dickson doubling rule level by level.
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/cd.md#mul.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/cd.md#mul.
 
 ### conj
 
@@ -563,7 +563,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Divides the conjugate by the norm.
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/division.md#inverse.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/division.md#inverse.
 
 ### div_right
 
@@ -772,7 +772,7 @@ These functions take the exponential, logarithm and power of an element of an al
 
 **Method:** Splits the element into its real and other parts and uses the series of each part.
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#exp.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/exp_log.md#exp.
 
 ### ln
 
@@ -793,7 +793,7 @@ These functions take the exponential, logarithm and power of an element of an al
 
 **Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#ln.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/exp_log.md#ln.
 
 ### powf
 
@@ -815,7 +815,7 @@ These functions take the exponential, logarithm and power of an element of an al
 
 **Method:** Computes `exp(p * ln(a))`.
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#powf.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/exp_log.md#powf.
 
 ## Split-complex numbers
 
@@ -1994,7 +1994,7 @@ inverse_exact(&Signature::REAL, &[fraction(2, 3)?], &mut out)?;
 assert_eq!(out[0], fraction(3, 2)?);
 ```
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/division.md#inverse_exact.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/division.md#inverse_exact.
 
 ### div_right_exact
 
@@ -5285,7 +5285,7 @@ assert_eq!(S, 1); // i j = k
 assert_eq!(basis_sign(&[-1, -1], 2, 1), -1);
 ```
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/cd.md#basis_sign.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/cd.md#basis_sign.
 
 ### moufang_left
 
@@ -5406,7 +5406,7 @@ sin(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 ```
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#sin.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/exp_log.md#sin.
 
 ### cos
 
@@ -5434,7 +5434,7 @@ cos(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [1.0_f64, -0.0].map(f64::to_bits));
 ```
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#cos.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/exp_log.md#cos.
 
 ### sinh
 
@@ -5462,7 +5462,7 @@ sinh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
 ```
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#sinh.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/exp_log.md#sinh.
 
 ### cosh
 
@@ -5490,7 +5490,7 @@ cosh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
 assert_eq!(out.map(f64::to_bits), [1.0_f64, 0.0].map(f64::to_bits));
 ```
 
-**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/exp_log.md#cosh.
+**Sources:** Baez 2001, The octonions; locator missing; not read by us; for the see-also; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also; method: docs/methods/exp_log.md#cosh.
 
 ### dual_asin
 
