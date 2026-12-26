@@ -127,6 +127,10 @@ fn halves<S: Scalar>(v: &[S]) -> (Q<S>, Q<S>) {
 /// assert_eq!(out, reference);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/fast.md#quaternion_mul`
+///
 /// # See also
 ///
 /// [`crate::cd::mul`], [`Signature::QUATERNION`].
@@ -190,6 +194,10 @@ fn double_mul<S: Scalar>(
 /// assert_eq!(out, reference);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/fast.md#octonion_mul`
+///
 /// # See also
 ///
 /// [`crate::cd::mul`], [`Signature::OCTONION`].
@@ -225,6 +233,10 @@ pub fn octonion_mul<S: Scalar>(a: &[S], b: &[S], out: &mut [S]) -> Result<(), Er
 /// cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut reference).unwrap();
 /// assert_eq!(out, reference);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/fast.md#split_octonion_mul`
 ///
 /// # See also
 ///

@@ -223,6 +223,22 @@ The gate step "WebAssembly: module builds; types check and fixture replay under 
 
 If a result differs only in WebAssembly, no fixture changes: correct `wasm/src/lib.rs` or `wasm/js/algebras.js`.
 
+## Rotation conversions (numbers 102 to 108)
+
+A quaternion is [w, x, y, z]. A matrix has 9 slots, row by row. Angles are in radians. The Euler order is a whole number 0 to 11: xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz. In JavaScript the members are `rotationFromMatrix`, `toAxisAngle`, `fromRotationVector`, `toRotationVector`, `fromEuler`, `toEuler` and `meanRotation`; each returns a list of numbers.
+
+| Number | Name | Argument slots | Result slots |
+|---|---|---|---|
+| 102 | `rm_algebras_rotation_from_matrix` | matrix (9 slots) | quaternion (4 slots) |
+| 103 | `rm_algebras_to_axis_angle` | q (4 slots) | axis (3 slots), angle |
+| 104 | `rm_algebras_from_rotation_vector` | vector (3 slots) | quaternion (4 slots) |
+| 105 | `rm_algebras_to_rotation_vector` | q (4 slots) | vector (3 slots) |
+| 106 | `rm_algebras_from_euler` | angles (3 slots), order | quaternion (4 slots) |
+| 107 | `rm_algebras_to_euler` | q (4 slots), order | angles (3 slots), lock (1 at gimbal lock, else 0) |
+| 108 | `rm_algebras_mean_rotation` | count of values (4 per quaternion), the quaternions, then one weight per quaternion | quaternion (4 slots) |
+
+An invalid input gives the status `INVALID_INPUT` with the name of the argument (`matrix`, `q`, `vector`, `angles`, `order`, `quaternions` or `weights`). The test `wasm/tests/replay.mjs` replays `tests/fixtures/rotation.tsv` through these calls.
+
 ## Functions that this language does not have yet
 
 These nine Rust functions have no JavaScript port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the C library that the module wraps has no export for them yet, and the module has no exact-scalar or uncertainty module. Go has eight of them (`evaluate_u` is not in Go). Use the Rust crate or Go for these functions.

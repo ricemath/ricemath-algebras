@@ -441,6 +441,10 @@ pub(crate) fn run<S: LargeScalar>(
 /// assert_eq!(large_work_len(2), 4);
 /// assert_eq!(large_work_len(3), 0);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/large.md#large_work_len`
 #[must_use]
 ///
 /// # See also
@@ -489,6 +493,11 @@ pub fn large_work_len(n: usize) -> usize {
 /// assert_eq!(out[3], 1); // e1 e2 = e3
 /// ```
 ///
+/// # References
+///
+/// - Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm
+/// - method: `docs/methods/large.md#mul_large`
+///
 /// # See also
 ///
 /// [`mul_large_fast`], [`mul_large_direct`], [`crate::cd::mul`], [`large_multiplication_count`].
@@ -526,6 +535,11 @@ pub fn mul_large<S: LargeScalar>(
 /// assert_eq!(out, [-5, 10]);
 /// ```
 ///
+/// # References
+///
+/// - Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm
+/// - method: `docs/methods/large.md#mul_large_fast`
+///
 /// # See also
 ///
 /// [`mul_large`], [`mul_large_direct`], [`large_fast_multiplication_count`].
@@ -558,6 +572,10 @@ pub fn mul_large_fast<S: LargeScalar>(
 /// mul_large_direct(&[-1], &[1_i64, 2], &[3, 4], &mut out).unwrap();
 /// assert_eq!(out, [-5, 10]);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/large.md#mul_large_direct`
 ///
 /// # See also
 ///
@@ -596,6 +614,10 @@ pub fn mul_large_direct<S: Scalar>(
 /// assert_eq!(out, [1, -2]);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/large.md#conj_large`
+///
 /// # See also
 ///
 /// [`crate::cd::conj`], [`norm_large`].
@@ -626,6 +648,10 @@ pub fn conj_large<S: Scalar>(gammas: &[i8], a: &[S], out: &mut [S]) -> Result<()
 /// assert_eq!(norm_large(&[-1], &[3_i64, 4]).unwrap(), 25);
 /// assert_eq!(norm_large(&[1], &[3_i64, 4]).unwrap(), -7);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/large.md#norm_large`
 ///
 /// # See also
 ///
@@ -684,6 +710,11 @@ fn count_c(gam: &[i8], comp: bool) -> u64 {
 /// assert!(large_fast_multiplication_count(&[-1; 9]).unwrap() < 20000);
 /// ```
 ///
+/// # References
+///
+/// - Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm
+/// - method: `docs/methods/large.md#large_fast_multiplication_count`
+///
 /// # See also
 ///
 /// [`large_multiplication_count`], [`mul_large_fast`].
@@ -711,6 +742,10 @@ pub fn large_fast_multiplication_count(gammas: &[i8]) -> Result<u64, Error> {
 /// assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
 /// assert!(large_multiplication_count(&[-1; 9]).unwrap() < 20000);
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/large.md#large_multiplication_count`
 ///
 /// # See also
 ///

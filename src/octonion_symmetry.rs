@@ -147,6 +147,10 @@ fn matmul<S: Scalar>(a: &Matrix8<S>, b: &Matrix8<S>) -> Result<Matrix8<S>, Error
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#derivation_matrix`
+///
 /// # See also
 ///
 /// - [`is_derivation`]: test a matrix for the derivation rule.
@@ -261,6 +265,10 @@ fn largest_gap<T: Float>(m: &Matrix8<T>, auto: bool) -> Result<T, Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#is_derivation`
+///
 /// # See also
 ///
 /// - [`derivation_defect`]: the largest gap for floats.
@@ -295,6 +303,10 @@ pub fn is_derivation<S: Scalar>(m: &Matrix8<S>) -> Result<bool, Error> {
 /// assert_eq!(derivation_defect(&[[0.0_f64; 8]; 8])?, 0.0);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#derivation_defect`
 ///
 /// # See also
 ///
@@ -337,6 +349,10 @@ pub fn derivation_defect<T: Float>(m: &Matrix8<T>) -> Result<T, Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#is_automorphism`
+///
 /// # See also
 ///
 /// - [`automorphism_defect`]: the largest gap for floats.
@@ -374,6 +390,10 @@ pub fn is_automorphism<S: Scalar>(m: &Matrix8<S>) -> Result<bool, Error> {
 /// assert_eq!(automorphism_defect(&identity)?, 0.0);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#automorphism_defect`
 ///
 /// # See also
 ///
@@ -414,6 +434,10 @@ pub fn automorphism_defect<T: Float>(m: &Matrix8<T>) -> Result<T, Error> {
 /// assert!(is_derivation(&basis[0])?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#derivation_basis`
 ///
 /// # See also
 ///
@@ -531,6 +555,10 @@ fn check_triple_values<S: Scalar>(u: &[[S; 8]; 3]) -> Result<(), Error> {
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#automorphism_from_triple`
+///
 /// # See also
 ///
 /// - [`automorphism_from_triple_float`]: the same with a tolerance.
@@ -577,6 +605,10 @@ pub fn automorphism_from_triple<S: Scalar>(u: &[[S; 8]; 3]) -> Result<Matrix8<S>
 /// assert!(automorphism_defect(&m)? < 1e-12);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#automorphism_from_triple_float`
 ///
 /// # See also
 ///
@@ -649,6 +681,10 @@ fn inf_norm<T: Float>(m: &Matrix8<T>) -> Result<T, Error> {
 /// assert!((m[0][0] - 1.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#exp_derivation`
 ///
 /// # See also
 ///
@@ -725,6 +761,10 @@ pub fn exp_derivation<T: Float>(d: &Matrix8<T>) -> Result<(Matrix8<T>, T), Error
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#triality_matrices`
+///
 /// # See also
 ///
 /// - [`triality_identity_holds`]: the identity as a test function.
@@ -777,6 +817,10 @@ pub fn triality_matrices<S: Scalar>(u: &[S; 8]) -> Result<[Matrix8<S>; 3], Error
 /// assert!(triality_identity_holds(&u, &x, &y)?);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method: `docs/methods/octonion_symmetry.md#triality_identity_holds`
 ///
 /// # See also
 ///
