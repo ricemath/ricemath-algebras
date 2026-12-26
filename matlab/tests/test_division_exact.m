@@ -63,7 +63,7 @@ end
 %!       continue
 %!     end
 %!     got = fns.(r{1})(sig, a, b);
-%!     assert(got(1, :) .* want(2, :), want(1, :) .* got(2, :), r{4});
+%!     assert(got(1, :) .* want(2, :), want(1, :) .* got(2, :));
 %!   end
 %!   checked = checked + 1;
 %! end
@@ -84,7 +84,7 @@ end
 %!     continue
 %!   end
 %!   got = ricemath.algebras.(r{1})([v; ones(1, 16)]);
-%!   assert(got(1) / got(2), want, r{1});
+%!   assert(got(1) / got(2), want);
 %!   checked = checked + 1;
 %! end
 %! assert(checked > 5);
@@ -114,11 +114,5 @@ end
 %! [v, c] = ricemath.algebras.evaluate_u([], [0 0 -1], 2, 0.25);
 %! assert(v, 4);
 %! assert(c, 4, 1e-12);
-%! assert_error = @() ricemath.algebras.evaluate_u([], -1, 2, 0.25);
-%! failed = false;
-%! try
-%!   assert_error();
-%! catch
-%!   failed = true;
-%! end
-%! assert(failed);
+%! [~, err] = ricemath.algebras.evaluate_u([], -1, 2, 0.25);
+%! assert(err.kind_name, 'invalid_input');
