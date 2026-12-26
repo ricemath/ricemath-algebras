@@ -2401,6 +2401,190 @@
       }
     },
     {
+      "id": "LARGE_MUL",
+      "name": "LARGE_MUL",
+      "description": "Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_MUL_FAST",
+      "name": "LARGE_MUL_FAST",
+      "description": "Compute the product of two elements with 2 to 4096 parts, always by the fast method.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_MUL_DIRECT",
+      "name": "LARGE_MUL_DIRECT",
+      "description": "Compute the product of two elements with 2 to 4096 parts by the direct sum.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_CONJ",
+      "name": "LARGE_CONJ",
+      "description": "Conjugate an element with 2 to 4096 parts.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_NORM",
+      "name": "LARGE_NORM",
+      "description": "Compute the quadratic norm of an element with 2 to 4096 parts.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_WORK_LEN",
+      "name": "LARGE_WORK_LEN",
+      "description": "Give the length of the work space of a large product.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless number of parts, a power of 2 from 2 to 4096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_FAST_MULT_COUNT",
+      "name": "LARGE_FAST_MULT_COUNT",
+      "description": "Count the real multiplications of the fast large product.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_MULT_COUNT",
+      "name": "LARGE_MULT_COUNT",
+      "description": "Count the real multiplications of the large product that mul_large uses.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ROTATION_FROM_MATRIX",
       "name": "ROTATION_FROM_MATRIX",
       "description": "Convert a 3 by 3 rotation matrix to a unit quaternion.",
