@@ -223,6 +223,34 @@ The gate step "WebAssembly: module builds; types check and fixture replay under 
 
 If a result differs only in WebAssembly, no fixture changes: correct `wasm/src/lib.rs` or `wasm/js/algebras.js`.
 
+## Exact division, determinants and uncertain quotients
+
+A third group of nine numbered calls is in `m.division` (`rm_algebras_wasm_division_call`, `rm_algebras_wasm_division_count`, `rm_algebras_wasm_division_name`). The call numbers 0 to 8 are separate from the two other groups and follow the order of `capi/include/ricemath_algebras_exact.h`. A signature is a list with its length first (as everywhere). A list of fractions is a list of numerators followed by a list of denominators; each is an integer of at most 2^53, and a result that is larger gives `bad_call`. A covariance is `dim * dim` numbers, row by row. Every call has a member of the same name in camel case and the member `call(name, args)`.
+
+| No. | C name | Member | Result |
+|---|---|---|---|
+| 0 | `rm_algebras_associator_exact` | `division.associatorExact(sig, aNum, aDen, bNum, bDen, cNum, cDen)` | `{num, den}` of `dim` fractions: `(a b) c - a (b c)` |
+| 1 | `rm_algebras_inverse_exact` | `division.inverseExact(sig, aNum, aDen)` | `{num, den}`; `no_value` when the norm is zero |
+| 2 | `rm_algebras_div_right_exact` | `division.divRightExact(sig, aNum, aDen, bNum, bDen)` | `{num, den}`: `a b^-1` |
+| 3 | `rm_algebras_div_left_exact` | `division.divLeftExact(sig, aNum, aDen, bNum, bDen)` | `{num, den}`: `b^-1 a` |
+| 4 | `rm_algebras_zero_divisor_quartic` | `division.zeroDivisorQuartic(v)` | integer; `v` has 16 integers (sedenion) |
+| 5 | `rm_algebras_left_determinant` | `division.leftDeterminant(v)` | integer `N^4 D2^2`; `no_value` above 2^53 |
+| 6 | `rm_algebras_div_right_u` | `division.divRightU(sig, a, b, covA, covB)` | `{value, cov}` |
+| 7 | `rm_algebras_div_left_u` | `division.divLeftU(sig, a, b, covA, covB)` | `{value, cov}` |
+| 8 | `rm_algebras_evaluate_u` | `division.evaluateU(sig, steps, count, inputs, covs)` | `{value, cov}` of a postfix expression |
+
+**Limits and errors.** `dim` is `2^sig.length`. `steps` is a list of codes with its length first: an input number `k >= 0`, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 invert. `inputs` holds `count * dim` numbers and `covs` holds `count * dim * dim`. A wrong length, an unknown step code, a zero denominator or a list that is not of the exact size gives `invalid_input` or `bad_call`; a zero norm gives `no_value`.
+
+```js
+const m = await load();
+const q = m.division.divRightExact([-1, -1], [1, 2, 3, 4], [1, 1, 1, 1], [1, 0, 0, 0], [1, 1, 1, 1]);
+console.log(q.num, q.den);
+const e = m.division.evaluateU([], [0, 0, -1], 1, [2], [0.25]); // x * x, x = 2, variance 0.25
+console.log(e.value[0], e.cov[0]); // 4 4
+```
+
+**Tests.** `wasm/tests/division.mjs` (a gate step after `octonion.mjs`) reads the rows of `tests/fixtures/coefficients.tsv` and `tests/fixtures/sedenion.tsv` in place, the same rows as `python/tests/test_division_exact.py`, and compares each result exactly (fractions as text `n/d`; a row with a number above 2^53 is skipped, or must give an error for the integer calls). It also checks the zero-covariance quotients, the variance of `x * x` and one invalid input for each kind (a list of three numbers for the determinant, an unknown step code, a zero inverse). These calls are not in `fixture_results`, so they have no row in the replay of the three other groups; the group has its own test.
+
 ## Functions that this language does not have yet
 
-These nine Rust functions have no JavaScript port yet: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`. Reason: the C library now exports all nine (`capi/include/ricemath_algebras_exact.h`), but the module has no call group for them yet: a call group needs the replay rows of the generators in `tools/oracle`, which this change must not edit. Go has all nine (`EvaluateU` is the last one, added with its test). Use the Rust crate or Go for these functions.
+None of the nine functions of `ricemath_algebras_exact.h` is missing in JavaScript.
