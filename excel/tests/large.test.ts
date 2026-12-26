@@ -58,7 +58,10 @@ await test("Given the text standard, when called, then it equals all -1", (): vo
 });
 
 await test("Given invalid input, when called, then Excel errors name the cause", (): void => {
-  assert.throws((): unknown => f.large_mul([[-1, 0]], col([1, 2, 3, 4]), col([1, 2, 3, 4])), /#NUM!/);
+  assert.throws(
+    (): unknown => f.large_mul([[-1, 0]], col([1, 2, 3, 4]), col([1, 2, 3, 4])),
+    /#NUM!/,
+  );
   assert.throws(
     (): unknown => f.large_mul([["other"]] as unknown as number[][], col([1, 2]), col([1, 2])),
     /#NUM!.*sig/,
