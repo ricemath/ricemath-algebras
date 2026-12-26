@@ -4,7 +4,7 @@
 use core::ptr::{null, null_mut};
 use ricemath_algebras_capi::*;
 
-type Res<T = ()> = Result<T, Box<dyn std::error::Error>>;
+type Res<T = ()> = Result<T, Box<dyn core::error::Error>>;
 
 macro_rules! call {
     ($f:ident $(, $a:expr)* $(,)?) => {{
