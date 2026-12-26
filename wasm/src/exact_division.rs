@@ -30,7 +30,10 @@ fn int(v: f64) -> Result<i64, Fault> {
     if !v.is_finite() || v.fract() != 0.0 || v.abs() > EXACT {
         return Err(Fault::BadCall("integer slot"));
     }
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "value range-checked before the cast"
+    )]
     Ok(v as i64)
 }
 
@@ -38,7 +41,10 @@ fn int_out(n: i128) -> Result<f64, Fault> {
     if n.unsigned_abs() > 1_u128 << 53 {
         return Err(Fault::BadCall("integer result larger than 2^53"));
     }
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "integer checked to fit f64 exactly"
+    )]
     Ok(n as f64)
 }
 
@@ -79,7 +85,10 @@ fn step_of(code: f64) -> Result<Step, Error> {
     if !code.is_finite() || code.fract() != 0.0 || code.abs() > 1e9 {
         return Err(bad);
     }
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "value range-checked before the cast"
+    )]
     Ok(match code as i64 {
         -1 => Step::Mul,
         -2 => Step::Add,
