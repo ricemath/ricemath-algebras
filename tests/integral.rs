@@ -7,7 +7,7 @@ use ricemath_algebras::integral::{
     octonion_div_rem_right, octonion_for_each, octonion_nearest, octonion_nearest_exact,
     octonion_norm, octonion_unit,
 };
-use ricemath_algebras::{Error, Fraction, Scalar};
+use ricemath_algebras::{Error, Fraction};
 
 struct Rng(u64);
 impl Rng {

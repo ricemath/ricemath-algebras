@@ -7,7 +7,7 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 use ricemath_algebras::{
-    Error, Float, Scalar, Signature, associator, basis_product, commutator, conj, cross7, div_left,
+    Error, Float, Signature, associator, basis_product, commutator, conj, cross7, div_left,
     div_right, dual_atan, dual_cos, dual_cosh, dual_powf, dual_sin, dual_sinh, dual_sqrt, dual_tan,
     dual_tanh, exp, from_null_basis, inverse, is_alternative, is_associative, is_commutative,
     is_composition, is_flexible, left_mul_matrix, ln, mul, norm, powf, right_mul_matrix,
