@@ -5,7 +5,7 @@ function test_large()
 end
 
 %!test
-%! here = fileparts(mfilename('fullpath'));
+%! here = fileparts(which('test_large'));
 %! path = fullfile(here, '..', '..', 'tests', 'fixtures', 'large.tsv');
 %! fid = fopen(path, 'r');
 %! assert(fid > 0);

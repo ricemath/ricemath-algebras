@@ -31,15 +31,15 @@
        01  WANT-U               USAGE BINARY-DOUBLE UNSIGNED.
        01  GOT-U                USAGE BINARY-DOUBLE UNSIGNED.
        01  GAM                  USAGE BINARY-CHAR SIGNED OCCURS 12.
-       01  VA                   USAGE COMP-2 OCCURS 512.
-       01  VB                   USAGE COMP-2 OCCURS 512.
-       01  VO                   USAGE COMP-2 OCCURS 512.
-       01  VW                   USAGE COMP-2 OCCURS 4096.
-       01  V-WANT               USAGE COMP-2 OCCURS 512.
-       01  VA32                 USAGE COMP-1 OCCURS 512.
-       01  VB32                 USAGE COMP-1 OCCURS 512.
-       01  VO32                 USAGE COMP-1 OCCURS 512.
-       01  VW32                 USAGE COMP-1 OCCURS 4096.
+       01  VA                   USAGE COMP-2 OCCURS 1024.
+       01  VB                   USAGE COMP-2 OCCURS 1024.
+       01  VO                   USAGE COMP-2 OCCURS 1024.
+       01  VW                   USAGE COMP-2 OCCURS 8192.
+       01  V-WANT               USAGE COMP-2 OCCURS 1024.
+       01  VA32                 USAGE COMP-1 OCCURS 1024.
+       01  VB32                 USAGE COMP-1 OCCURS 1024.
+       01  VO32                 USAGE COMP-1 OCCURS 1024.
+       01  VW32                 USAGE COMP-1 OCCURS 8192.
        01  NRM                  USAGE COMP-2.
        01  NRM32                USAGE COMP-1.
        01  DIFF                 USAGE COMP-2.
