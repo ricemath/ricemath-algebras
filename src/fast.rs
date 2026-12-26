@@ -521,6 +521,10 @@ fn split_octonion_fast_core<S: Halve>(
 /// assert_eq!(out, reference);
 /// ```
 ///
+/// # References
+///
+/// - method: `docs/methods/fast.md#split_octonion_mul_28`
+///
 /// # See also
 ///
 /// [`split_octonion_mul`], [`split_octonion_mul_28_counted`].
@@ -548,6 +552,10 @@ pub fn split_octonion_mul_28<S: Halve>(a: &[S], b: &[S], out: &mut [S]) -> Resul
 /// let n = fast::split_octonion_mul_28_counted(&[1; 8], &[2; 8], &mut out).unwrap();
 /// assert_eq!(n, 28);
 /// ```
+///
+/// # References
+///
+/// - same as `split_octonion_mul_28`; see the sources of that function
 ///
 /// # See also
 ///

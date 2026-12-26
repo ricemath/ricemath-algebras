@@ -261,6 +261,8 @@ split_octonion_mul_28(&[0, 1, 0, 0, 0, 0, 0, 0], &[0, 0, 1, 0, 0, 0, 0, 0], &mut
 assert_eq!(out, [0, 0, 0, 1, 0, 0, 0, 0]);
 ```
 
+**Sources:** method: docs/methods/fast.md#split_octonion_mul_28.
+
 ### split_octonion_mul_28_counted
 
 **In plain words:** The same product as [split_octonion_mul_28](#split_octonion_mul_28); it also returns how many multiplications it did.
@@ -285,6 +287,8 @@ use ricemath_algebras::fast::split_octonion_mul_28_counted;
 let mut out = [0_i64; 8];
 assert_eq!(split_octonion_mul_28_counted(&[1; 8], &[2; 8], &mut out).unwrap(), 28);
 ```
+
+**Sources:** same as `split_octonion_mul_28`; see the sources of that function.
 
 ## Large products
 
