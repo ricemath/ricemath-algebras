@@ -16,7 +16,7 @@ open my $fh, '<', $fixture or die "cannot open $fixture: $!";
 my $rows = 0;
 while ( my $line = <$fh> ) {
     chomp $line;
-    next if $line eq q{} || $line =~ /\A(?:#|function\t)/xms;
+    next if $line eq q{} || $line =~ /\A(?:\#|function\t)/xms;
     my @f  = split /\t/xms, $line;
     my $fn = $f[0];
     if ( $fn eq 'large_work_len' ) {

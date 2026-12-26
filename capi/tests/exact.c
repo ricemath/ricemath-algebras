@@ -29,6 +29,27 @@ static int check_large(RmAlgebrasErrorDetail *dp)
     return bad;
 }
 
+static int check_bounds(RmAlgebrasErrorDetail *dp)
+{
+    int bad = 0;
+    /* An interval bound over all bracketings of a quaternion norm. */
+    {
+        const int8_t sig[2] = {-1, -1};
+        const RmAlgebrasInterval a[4] = {{1.0, 2.0}, {1.0, 2.0}, {1.0, 2.0}, {1.0, 2.0}};
+        RmAlgebrasInterval n = {0.0, 0.0};
+        bad += rm_algebras_interval_norm(sig, 2, a, 4, &n, dp) != 0 || n.lo > 4.0 || n.hi < 16.0 ? fail("interval_norm") : 0;
+    }
+
+    /* A fast product agrees with the exact one. */
+    {
+        const double p[4] = {1.0, 1.0, 0.0, 0.0};
+        const double q[4] = {1.0, -1.0, 0.0, 0.0};
+        double o[4];
+        bad += rm_algebras_quaternion_mul(p, 4, q, 4, o, 4, dp) != 0 || o[0] != 2.0 || o[1] != 0.0 ? fail("fast") : 0;
+    }
+    return bad;
+}
+
 int main(void)
 {
     int bad = 0;
@@ -60,22 +81,7 @@ int main(void)
         bad += rm_algebras_big_ratio_normalize("100000000000000000000/300000000000000000000", tiny, sizeof tiny, &needed, &d) != 0 || needed != 4 || tiny[0] != 0 ? fail("size") : 0;
     }
 
-    /* An interval bound over all bracketings of a quaternion norm. */
-    {
-        const int8_t sig[2] = {-1, -1};
-        const RmAlgebrasInterval a[4] = {{1.0, 2.0}, {1.0, 2.0}, {1.0, 2.0}, {1.0, 2.0}};
-        RmAlgebrasInterval n = {0.0, 0.0};
-        bad += rm_algebras_interval_norm(sig, 2, a, 4, &n, &d) != 0 || n.lo > 4.0 || n.hi < 16.0 ? fail("interval_norm") : 0;
-    }
-
-    /* A fast product agrees with the exact one. */
-    {
-        const double p[4] = {1.0, 1.0, 0.0, 0.0};
-        const double q[4] = {1.0, -1.0, 0.0, 0.0};
-        double o[4];
-        bad += rm_algebras_quaternion_mul(p, 4, q, 4, o, 4, &d) != 0 || o[0] != 2.0 || o[1] != 0.0 ? fail("fast") : 0;
-    }
-
+    bad += check_bounds(&d);
     bad += check_large(&d);
     if (bad == 0) {
         printf("exact.c: ok\n");
