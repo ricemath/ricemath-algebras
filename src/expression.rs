@@ -132,7 +132,7 @@ pub fn check_expression(steps: &[Step], input_count: usize) -> Result<usize, Exp
     }
 }
 
-/// A coefficient type that [`evaluate`] runs on: `i64`, `f32`, `f64`, [`crate::Ratio`],
+/// A coefficient type that [`evaluate`] runs on: `i64`, `f32`, `f64`, [`crate::Fraction`],
 /// [`crate::Surd`] and (feature `exact`) `BigRatio`. Not meant to be implemented elsewhere.
 pub trait Evaluate: Clone {
     /// The value 0.

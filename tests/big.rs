@@ -4,7 +4,7 @@
 use ricemath_algebras::exact_scalar::{
     ExactScalar, associator_exact, conj_exact, inverse_exact, mul_exact, norm_exact,
 };
-use ricemath_algebras::{BigRatio, Error, Ratio, Signature, Surd};
+use ricemath_algebras::{BigRatio, Error, Fraction, Signature, Surd};
 
 const FIXTURE: &str = include_str!("fixtures/big.tsv");
 
@@ -96,7 +96,7 @@ fn given_fractions_when_converted_to_f64_then_nearest_ties_to_even() {
 
 #[test]
 fn given_ratio_when_converted_then_it_comes_back_and_big_values_do_not_fit() {
-    let r = Ratio::new(-12, 18).unwrap();
+    let r = Fraction::new(-12, 18).unwrap();
     assert_eq!(BigRatio::from_ratio(r).to_ratio(), Ok(r));
     let big = BigRatio::from_decimal(&"9".repeat(60), "7").unwrap();
     assert!(big.to_ratio().is_err());
@@ -142,26 +142,26 @@ fn given_the_scalar_types_when_used_then_results_agree_with_ratio() {
     let ci = [-1_i64, 4, 2, 1, 1, 0, 3, -3];
     let mut oi = [0_i64; 8];
     associator_exact(&sig, &ai, &bi, &ci, &mut oi).unwrap();
-    let to_r = |v: &[i64]| -> Vec<Ratio> {
+    let to_r = |v: &[i64]| -> Vec<Fraction> {
         v.iter()
-            .map(|&x| Ratio::new(i128::from(x), 1).unwrap())
+            .map(|&x| Fraction::new(i128::from(x), 1).unwrap())
             .collect()
     };
     let to_b = |v: &[i64]| -> Vec<BigRatio> { v.iter().map(|&x| BigRatio::from_i64(x)).collect() };
-    let mut or = vec![Ratio::exact_zero(); 8];
+    let mut or = vec![Fraction::exact_zero(); 8];
     associator_exact(&sig, &to_r(&ai), &to_r(&bi), &to_r(&ci), &mut or).unwrap();
     let mut ob = vec![BigRatio::exact_zero(); 8];
     associator_exact(&sig, &to_b(&ai), &to_b(&bi), &to_b(&ci), &mut ob).unwrap();
     assert!(oi.iter().any(|&x| x != 0), "octonions are not associative");
     for k in 0..8 {
-        assert_eq!(or[k], Ratio::new(i128::from(oi[k]), 1).unwrap());
+        assert_eq!(or[k], Fraction::new(i128::from(oi[k]), 1).unwrap());
         assert_eq!(ob[k], BigRatio::from_i64(oi[k]));
     }
     let mut cj = [0_i64; 8];
     conj_exact(&sig, &ai, &mut cj).unwrap();
     assert_eq!(cj, [1, 2, -3, 0, -5, 1, -2, -4]);
     assert_eq!(norm_exact(&sig, &ai).unwrap(), 60);
-    let one = Ratio::new(1, 1).unwrap();
+    let one = Fraction::new(1, 1).unwrap();
     let s = Surd::<2>::new(one, one).unwrap();
     let zero = Surd::<2>::exact_zero();
     let mut out = [zero, zero];

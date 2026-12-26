@@ -1,5 +1,5 @@
 //! Times `cd::mul`, `fast::split_octonion_mul` (48 multiplications) and
-//! `fast::split_octonion_mul_28` (28 multiplications) for `f64`, `i64` and `Ratio`
+//! `fast::split_octonion_mul_28` (28 multiplications) for `f64`, `i64` and `Fraction`
 //! (run: `cargo run --release --example bench_split28`).
 
 use core::hint::black_box;
@@ -48,19 +48,19 @@ fn main() -> ExitCode {
     let g: [f64; 8] = [2.0, 1.79, 1.58, 1.37, 1.16, 0.95, 0.74, 0.53];
     let i: [i64; 8] = [1000, 1037, 1074, 1111, 1148, 1185, 1222, 1259];
     let j: [i64; 8] = [2000, 1979, 1958, 1937, 1916, 1895, 1874, 1853];
-    let ratio = |n: i128, d: i128, s: i128| -> Option<[ricemath_algebras::Ratio; 8]> {
-        let mut r = [ricemath_algebras::Ratio::default(); 8];
+    let ratio = |n: i128, d: i128, s: i128| -> Option<[ricemath_algebras::Fraction; 8]> {
+        let mut r = [ricemath_algebras::Fraction::default(); 8];
         for (k, slot) in (0_i128..).zip(r.iter_mut()) {
-            *slot = ricemath_algebras::Ratio::new(n + k * s, d + k).ok()?;
+            *slot = ricemath_algebras::Fraction::new(n + k * s, d + k)?;
         }
         Some(r)
     };
     let ok = (|| {
         run("f64", &f, &g, 50_000)?;
         run("i64", &i, &j, 50_000)?;
-        run("Ratio 3/7", &ratio(3, 7, 11)?, &ratio(6, 7, 5)?, 1_000)?;
+        run("Fraction 3/7", &ratio(3, 7, 11)?, &ratio(6, 7, 5)?, 1_000)?;
         run(
-            "Ratio 101/103",
+            "Fraction 101/103",
             &ratio(101, 103, 11)?,
             &ratio(202, 103, 5)?,
             5_000,

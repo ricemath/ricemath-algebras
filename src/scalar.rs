@@ -18,7 +18,7 @@ pub(crate) mod private {
     impl Sealed for f64 {}
 }
 
-/// A checked coefficient type: `i64`, [`crate::Ratio`], [`crate::Surd`], `f32` or `f64`.
+/// A checked coefficient type: `i64`, [`crate::Fraction`], [`crate::Surd`], `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
 pub trait Scalar: Copy + Debug + Default + PartialEq + private::Sealed {

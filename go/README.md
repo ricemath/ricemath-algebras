@@ -3577,6 +3577,36 @@ fmt.Println(out, err)
 
 **Method:** Use the signature basis signs, retaining checked exact arithmetic. Derived from the defining equations; read: none.
 
+### FractionInverse
+
+**In plain words:** Finds the reciprocal of one exact fraction.
+
+**Call:** `func FractionInverse(x Ratio) (Ratio, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `Ratio` | 1 | exact fraction | not zero; the result must fit the bounded parts |
+
+**Result:** The reduced fraction 1/x and an error. The unit of the result is the reciprocal of the unit of x.
+
+**Errors:** `ErrNoValue` for zero or when the result does not fit.
+
+**Example:**
+
+```go
+two, _ := algebras.NewRatio(big.NewInt(2), big.NewInt(3))
+out, err := algebras.FractionInverse(two)
+fmt.Println(out, err)
+```
+
+```text
+3/2 <nil>
+```
+
+**Method:** Divide one by the fraction with checked exact arithmetic. Port of Rust `fraction_inverse`; read: none.
+
 ### DivRightExact
 
 **In plain words:** Divides on the right with exact parts.

@@ -6,13 +6,13 @@
 //! (it needs `Copy`); `BigRatio` (feature `exact`) implements this trait.
 
 use crate::error::{check_out, fit, invalid, no_value, overflow};
-use crate::{Error, MAX_DIM, Ratio, Scalar, Signature, Surd};
+use crate::{Error, Fraction, MAX_DIM, Scalar, Signature, Surd};
 use core::fmt::Debug;
 
 pub use crate::division::inverse_exact;
 
 /// An exact coefficient field with checked operations and `Clone` (not `Copy`).
-/// Implemented by `i64`, [`Ratio`], [`Surd`] and `BigRatio`. For `i64` a quotient exists only
+/// Implemented by `i64`, [`Fraction`], [`Surd`] and `BigRatio`. For `i64` a quotient exists only
 /// when the division is exact.
 pub trait ExactScalar: Clone + Debug + PartialEq {
     /// The value 0.
@@ -62,7 +62,7 @@ impl ExactScalar for i64 {
     }
 }
 
-impl ExactScalar for Ratio {
+impl ExactScalar for Fraction {
     fn exact_zero() -> Self {
         Self::ZERO
     }
@@ -181,11 +181,11 @@ fn product_into<S: ExactScalar>(
 /// `NoValue` when a checked step fails.
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Ratio, Signature, exact_scalar::{ExactScalar, mul_exact}};
-/// let h = Ratio::new(1, 2)?;
-/// let mut out = [Ratio::exact_zero(), Ratio::exact_zero()];
+/// use ricemath_algebras::{Fraction, Signature, exact_scalar::{ExactScalar, mul_exact}};
+/// let h = ricemath_algebras::exact::fraction(1, 2)?;
+/// let mut out = [Fraction::exact_zero(), Fraction::exact_zero()];
 /// mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
-/// assert_eq!(out, [Ratio::new(0, 1)?, Ratio::new(1, 2)?]);
+/// assert_eq!(out, [ricemath_algebras::exact::fraction(0, 1)?, ricemath_algebras::exact::fraction(1, 2)?]);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # See also

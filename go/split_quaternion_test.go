@@ -42,6 +42,8 @@ func TestSplitQuaternionReplays(t *testing.T) {
 }
 
 func addExtraPorts(ports map[string]any) {
+	ports["fraction"] = NewRatio
+	ports["fraction_inverse"] = FractionInverse
 	ports["mul_exact"] = MulExact[Ratio]
 	ports["conj_exact"] = ConjExact[Ratio]
 	ports["norm_exact"] = NormExact[Ratio]
@@ -64,14 +66,7 @@ func addExtraPorts(ports map[string]any) {
 	ports["is_automorphism"], ports["automorphism_defect"], ports["derivation_basis"] = IsAutomorphism[int64], AutomorphismDefect[float64], DerivationBasis[int64]
 	ports["automorphism_from_triple"], ports["automorphism_from_triple_float"] = AutomorphismFromTriple[int64], AutomorphismFromTripleFloat[float64]
 	ports["exp_derivation"], ports["triality_matrices"], ports["triality_identity_holds"] = ExpDerivation[float64], TrialityMatrices[int64], TrialityIdentityHolds[int64]
-	ports["quaternion_mul"] = QuaternionMul[float64]
-	ports["octonion_mul"] = OctonionMul[float64]
-	ports["split_octonion_mul"] = SplitOctonionMul[float64]
-	ports["rotate"] = Rotate[float64]
-	ports["rotation_to_matrix"] = RotationToMatrix[float64]
-	ports["from_axis_angle"] = FromAxisAngle[float64]
-	ports["angle_between"] = AngleBetween[float64]
-	ports["slerp"] = Slerp[float64]
+	addRotationPorts(ports)
 	ports["mul_interval"], ports["norm_interval"] = IntervalMul, IntervalNorm
 	ports["compose_u"], ports["inverse_rotation_u"] = ComposeU[float64], InverseRotationU[float64]
 	ports["div_right_u"], ports["div_left_u"] = DivRightU[float64], DivLeftU[float64]
@@ -81,6 +76,18 @@ func addExtraPorts(ports map[string]any) {
 	ports["hurwitz_for_each"], ports["octonion_for_each"], ports["hurwitz_unit"], ports["octonion_unit"] = HurwitzForEach, OctonionForEach, HurwitzUnit, OctonionUnit
 	ports["hurwitz_nearest"], ports["hurwitz_nearest_exact"], ports["octonion_nearest"], ports["octonion_nearest_exact"] = HurwitzNearest, HurwitzNearestExact, OctonionNearest, OctonionNearestExact
 	ports["hurwitz_div_rem_right"], ports["hurwitz_div_rem_left"], ports["octonion_div_rem_right"], ports["octonion_div_rem_left"] = HurwitzDivRemRight, HurwitzDivRemLeft, OctonionDivRemRight, OctonionDivRemLeft
+}
+
+// addRotationPorts adds the rotation and product ports to the map.
+func addRotationPorts(ports map[string]any) {
+	ports["quaternion_mul"] = QuaternionMul[float64]
+	ports["octonion_mul"] = OctonionMul[float64]
+	ports["split_octonion_mul"] = SplitOctonionMul[float64]
+	ports["rotate"] = Rotate[float64]
+	ports["rotation_to_matrix"] = RotationToMatrix[float64]
+	ports["from_axis_angle"] = FromAxisAngle[float64]
+	ports["angle_between"] = AngleBetween[float64]
+	ports["slerp"] = Slerp[float64]
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {

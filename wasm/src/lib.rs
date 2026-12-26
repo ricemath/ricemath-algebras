@@ -328,10 +328,10 @@ fn vals<T: Wire, const N: usize>(input: &mut Cursor<'_>) -> Result<[T; N], Fault
     Ok(out)
 }
 #[rustfmt::skip]
-fn ratios<const N: usize>(input: &mut Cursor<'_>) -> Result<[ricemath_algebras::Ratio; N], Fault> {
+fn ratios<const N: usize>(input: &mut Cursor<'_>) -> Result<[ricemath_algebras::Fraction; N], Fault> {
     let num = ints::<N>(input)?; let den = ints::<N>(input)?;
-    let mut out = [ricemath_algebras::Ratio::new(0,1).map_err(core_fault)?; N];
-    for ((slot,n),d) in out.iter_mut().zip(num).zip(den) { *slot = ricemath_algebras::Ratio::new(i128::from(n),i128::from(d)).map_err(core_fault)?; }
+    let mut out = [ricemath_algebras::exact::fraction(0,1).map_err(core_fault)?; N];
+    for ((slot,n),d) in out.iter_mut().zip(num).zip(den) { *slot = ricemath_algebras::exact::fraction(i128::from(n),i128::from(d)).map_err(core_fault)?; }
     Ok(out)
 }
 #[rustfmt::skip]

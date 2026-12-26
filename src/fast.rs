@@ -252,7 +252,7 @@ pub fn split_octonion_mul<S: Scalar>(a: &[S], b: &[S], out: &mut [S]) -> Result<
 
 // ------------------------------------------------------------ split octonions, 28 multiplications
 
-/// A coefficient type with an exact halving: `i64`, [`crate::Ratio`], `f32` and `f64`. Sealed
+/// A coefficient type with an exact halving: `i64`, [`crate::Fraction`], `f32` and `f64`. Sealed
 /// through [`Scalar`].
 pub trait Halve: Scalar {
     /// Half of `self`; `None` when an integer is odd or a fraction does not fit.
@@ -274,9 +274,9 @@ impl Halve for f64 {
         Some(self * 0.5)
     }
 }
-impl Halve for crate::exact::Ratio {
+impl Halve for crate::exact::Fraction {
     fn half(self) -> Option<Self> {
-        Self::new(self.numerator(), self.denominator().checked_mul(2)?).ok()
+        Self::new(self.numer(), self.denom().checked_mul(2)?)
     }
 }
 
@@ -503,7 +503,7 @@ fn split_octonion_fast_core<S: Halve>(
 /// [`crate::cd::mul`], and than [`split_octonion_mul`], in `f32` and `f64`. **Range:** a partial
 /// sum may overflow where `mul` does not; an integer partial sum that is odd where the method
 /// halves it is an error. **Speed:** faster than [`split_octonion_mul`] for `f64` (measured, about 17 to 25 percent), slower
-/// for `i64` and `Ratio`; see the note.
+/// for `i64` and `Fraction`; see the note.
 ///
 /// # Usage
 ///

@@ -160,21 +160,13 @@ method = "docs/methods/dual.md#dual_exp_m1"
 kind = "derived"
 method = "docs/methods/dual.md#dual_ln_1p"
 
-["Ratio::new"]
+["fraction"]
 kind = "definition"
-method = "docs/methods/exact.md#rationew"
+method = "docs/methods/exact.md#fraction"
 
-["Ratio::numerator"]
+["fraction_inverse"]
 kind = "definition"
-method = "docs/methods/exact.md#rationumerator"
-
-["Ratio::denominator"]
-kind = "definition"
-method = "docs/methods/exact.md#ratiodenominator"
-
-["Ratio::inverse"]
-kind = "definition"
-method = "docs/methods/exact.md#ratioinverse"
+method = "docs/methods/exact.md#fraction_inverse"
 
 ["Surd::new"]
 kind = "definition"

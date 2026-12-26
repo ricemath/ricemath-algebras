@@ -5,7 +5,7 @@ use ricemath_algebras::octonion_symmetry::{
     derivation_basis, derivation_defect, derivation_matrix, exp_derivation, is_automorphism,
     is_derivation, triality_identity_holds, triality_matrices,
 };
-use ricemath_algebras::{Error, ExactScalar, Ratio, Scalar, Signature, mul};
+use ricemath_algebras::{Error, ExactScalar, Fraction, Scalar, Signature, mul};
 
 fn e<S: Scalar>(k: usize) -> [S; 8] {
     core::array::from_fn(|i| if i == k { S::ONE } else { S::ZERO })
@@ -17,22 +17,22 @@ fn prod(a: &[i64; 8], b: &[i64; 8]) -> [i64; 8] {
     o
 }
 
-fn r(n: i128) -> Ratio {
-    Ratio::new(n, 1).unwrap()
+fn r(n: i128) -> Fraction {
+    Fraction::new(n, 1).unwrap()
 }
 
-/// Exact rank of the rows (Gauss elimination over `Ratio`).
-fn rank(mut rows: Vec<Vec<Ratio>>) -> usize {
+/// Exact rank of the rows (Gauss elimination over `Fraction`).
+fn rank(mut rows: Vec<Vec<Fraction>>) -> usize {
     let cols = rows.first().map_or(0, Vec::len);
     let mut rk = 0;
     for c in 0..cols {
-        let Some(p) = (rk..rows.len()).find(|&i| rows[i][c] != Ratio::ZERO) else {
+        let Some(p) = (rk..rows.len()).find(|&i| rows[i][c] != Fraction::ZERO) else {
             continue;
         };
         rows.swap(rk, p);
         let piv = rows[rk].clone();
         for (i, row) in rows.iter_mut().enumerate() {
-            if i != rk && row[c] != Ratio::ZERO {
+            if i != rk && row[c] != Fraction::ZERO {
                 let f = row[c].exact_div(&piv[c]).unwrap();
                 for (cell, pv) in row.iter_mut().zip(&piv) {
                     let t = f.exact_mul(pv).unwrap();
@@ -45,7 +45,7 @@ fn rank(mut rows: Vec<Vec<Ratio>>) -> usize {
     rk
 }
 
-fn flat(m: &Matrix8<i64>) -> Vec<Ratio> {
+fn flat(m: &Matrix8<i64>) -> Vec<Fraction> {
     m.iter().flatten().map(|&v| r(i128::from(v))).collect()
 }
 
@@ -93,12 +93,12 @@ fn derivations_have_rank_14() {
     }
     assert_eq!(rank(basis.iter().map(flat).collect()), 14);
     // all derivations: the linear conditions on the 64 entries leave 14 free numbers
-    let mut rows: Vec<Vec<Ratio>> = Vec::new();
+    let mut rows: Vec<Vec<Fraction>> = Vec::new();
     for i in 0..8 {
         for j in 0..8 {
             for k in 0..8 {
                 // component k of M(e_i e_j) - M(e_i) e_j - e_i M(e_j), as a row in M[a][b]
-                let mut row = vec![Ratio::ZERO; 64];
+                let mut row = vec![Fraction::ZERO; 64];
                 let p = prod(&e(i), &e(j));
                 for (idx, &s) in p.iter().enumerate().filter(|(_, s)| **s != 0) {
                     row[k * 8 + idx] = row[k * 8 + idx].exact_add(&r(i128::from(s))).unwrap();
@@ -144,12 +144,12 @@ fn automorphism_from_triples() {
         }
     }
     // exact, with rational non-unit-vector entries
-    let u1: [Ratio; 8] = core::array::from_fn(|i| match i {
-        1 => Ratio::new(3, 5).unwrap(),
-        2 => Ratio::new(4, 5).unwrap(),
-        _ => Ratio::ZERO,
+    let u1: [Fraction; 8] = core::array::from_fn(|i| match i {
+        1 => Fraction::new(3, 5).unwrap(),
+        2 => Fraction::new(4, 5).unwrap(),
+        _ => Fraction::ZERO,
     });
-    let mr = automorphism_from_triple(&[u1, e::<Ratio>(4), e::<Ratio>(7)]).unwrap();
+    let mr = automorphism_from_triple(&[u1, e::<Fraction>(4), e::<Fraction>(7)]).unwrap();
     assert!(is_automorphism(&mr).unwrap());
     // u3 = u1 u2 is not a basic triple; neither a real part, nor a bad norm
     let (u1, u2) = (e::<i64>(1), e::<i64>(2));
@@ -216,8 +216,8 @@ fn exp_and_float_triples() {
 #[test]
 fn triality_maps_and_identity() {
     // u of norm 1 with whole entries: units, and a rational unit (1/2)(1,1,1,1,0,0,0,0)
-    let half = Ratio::new(1, 2).unwrap();
-    let uq: [Ratio; 8] = core::array::from_fn(|i| if i < 4 { half } else { Ratio::ZERO });
+    let half = Fraction::new(1, 2).unwrap();
+    let uq: [Fraction; 8] = core::array::from_fn(|i| if i < 4 { half } else { Fraction::ZERO });
     let ue = e::<i64>(5);
     for k in 0..8 {
         for l in 0..8 {
@@ -227,21 +227,21 @@ fn triality_maps_and_identity() {
     }
     // B(x y) = L(x) R(y) on the basis, for the matrices
     let [l, rm, b] = triality_matrices(&uq).unwrap();
-    let ap = |m: &Matrix8<Ratio>, v: &[Ratio; 8]| -> [Ratio; 8] {
+    let ap = |m: &Matrix8<Fraction>, v: &[Fraction; 8]| -> [Fraction; 8] {
         core::array::from_fn(|i| {
-            (0..8).fold(Ratio::ZERO, |s, j| {
+            (0..8).fold(Fraction::ZERO, |s, j| {
                 s.exact_add(&m[i][j].exact_mul(&v[j]).unwrap()).unwrap()
             })
         })
     };
-    let rmul = |a: &[Ratio; 8], b: &[Ratio; 8]| -> [Ratio; 8] {
-        let mut o = [Ratio::ZERO; 8];
+    let rmul = |a: &[Fraction; 8], b: &[Fraction; 8]| -> [Fraction; 8] {
+        let mut o = [Fraction::ZERO; 8];
         mul(&Signature::OCTONION, a, b, &mut o).unwrap();
         o
     };
     for k in 0..8 {
         for j in 0..8 {
-            let (x, y) = (e::<Ratio>(k), e::<Ratio>(j));
+            let (x, y) = (e::<Fraction>(k), e::<Fraction>(j));
             assert_eq!(ap(&b, &rmul(&x, &y)), rmul(&ap(&l, &x), &ap(&rm, &y)));
         }
     }
@@ -249,10 +249,17 @@ fn triality_maps_and_identity() {
     for a in 0..8 {
         for c in 0..8 {
             for m in [&l, &rm, &b] {
-                let s = (0..8).fold(Ratio::ZERO, |s, k| {
+                let s = (0..8).fold(Fraction::ZERO, |s, k| {
                     s.exact_add(&m[k][a].exact_mul(&m[k][c]).unwrap()).unwrap()
                 });
-                assert_eq!(s, if a == c { Ratio::ONE } else { Ratio::ZERO });
+                assert_eq!(
+                    s,
+                    if a == c {
+                        Fraction::ONE
+                    } else {
+                        Fraction::ZERO
+                    }
+                );
             }
         }
     }

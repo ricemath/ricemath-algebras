@@ -7,7 +7,7 @@
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
-use ricemath_algebras::exact::Ratio;
+use ricemath_algebras::exact::Fraction;
 use ricemath_algebras::integral as ig;
 use ricemath_algebras::octonion_symmetry as sym;
 use ricemath_algebras::zero_divisors as zd;
@@ -183,14 +183,14 @@ fn ratios<const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<(Vec<i64>, Vec<i
 }
 
 /// The exact fractions of numerators and denominators.
-fn to_ratios<const N: usize>(parts: &(Vec<i64>, Vec<i64>)) -> Result<[Ratio; N], Error> {
+fn to_ratios<const N: usize>(parts: &(Vec<i64>, Vec<i64>)) -> Result<[Fraction; N], Error> {
     let v = parts
         .0
         .iter()
         .zip(&parts.1)
-        .map(|(x, y)| Ratio::new(i128::from(*x), i128::from(*y)))
+        .map(|(x, y)| ricemath_algebras::exact::fraction(i128::from(*x), i128::from(*y)))
         .collect::<Result<Vec<_>, Error>>()?;
-    <[Ratio; N]>::try_from(v).map_err(|_| Error::InvalidInput {
+    <[Fraction; N]>::try_from(v).map_err(|_| Error::InvalidInput {
         name: "num",
         reason: "wrong length",
     })

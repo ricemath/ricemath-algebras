@@ -9,7 +9,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use core::ffi::{CStr, c_char};
 use ricemath_algebras::interval::{self, Interval};
-use ricemath_algebras::{BigRatio, Ratio, exact_scalar, fast};
+use ricemath_algebras::{BigRatio, Fraction, exact_scalar, fast};
 
 /// An exact fraction `num / den`; `den` is positive and the parts have no common factor on output.
 #[repr(C)]
@@ -31,18 +31,18 @@ pub struct RmAlgebrasInterval {
     pub hi: f64,
 }
 
-fn ratio_in(r: &RmAlgebrasRatio) -> Result<Ratio, Error> {
-    Ratio::new(r.num, r.den)
+fn ratio_in(r: &RmAlgebrasRatio) -> Result<Fraction, Error> {
+    ricemath_algebras::exact::fraction(r.num, r.den)
 }
 
-pub(super) fn ratio_out(r: Ratio) -> RmAlgebrasRatio {
+pub(super) fn ratio_out(r: Fraction) -> RmAlgebrasRatio {
     RmAlgebrasRatio {
-        num: r.numerator(),
-        den: r.denominator(),
+        num: r.numer(),
+        den: r.denom(),
     }
 }
 
-pub(super) fn ratios_in(p: *const RmAlgebrasRatio, n: usize) -> Result<Vec<Ratio>, Error> {
+pub(super) fn ratios_in(p: *const RmAlgebrasRatio, n: usize) -> Result<Vec<Fraction>, Error> {
     // SAFETY: `p` is not null and valid for `n` reads (the caller's promise).
     let s = unsafe { core::slice::from_raw_parts(p, n) };
     s.iter().map(ratio_in).collect()
@@ -59,7 +59,7 @@ pub(super) fn sig_in(sig: *const i8, n: usize) -> Result<Signature, Error> {
     Signature::new(unsafe { core::slice::from_raw_parts(sig, n) })
 }
 
-pub(super) fn out_ratios(out: *mut RmAlgebrasRatio, n: usize, v: &[Ratio]) {
+pub(super) fn out_ratios(out: *mut RmAlgebrasRatio, n: usize, v: &[Fraction]) {
     // SAFETY: `out` is not null and valid for `n` writes (the caller's promise).
     let o = unsafe { core::slice::from_raw_parts_mut(out, n) };
     for (slot, x) in o.iter_mut().zip(v) {
@@ -121,7 +121,7 @@ pub unsafe extern "C" fn rm_algebras_ratio_inverse(
 ) -> i32 {
     entry!(detail, [(x, x.is_null()), (out, out.is_null())], {
         // SAFETY: `x` is not null and valid for one read.
-        let r = ratio_in(unsafe { &*x })?.inverse()?;
+        let r = ricemath_algebras::exact::fraction_inverse(ratio_in(unsafe { &*x })?)?;
         // SAFETY: `out` is not null and valid for one write.
         unsafe { put(out, ratio_out(r)) };
         Ok(())
@@ -155,7 +155,7 @@ pub unsafe extern "C" fn rm_algebras_exact_mul(
         {
             let s = sig_in(sig, sig_len)?;
             let (av, bv) = (ratios_in(a, a_len)?, ratios_in(b, b_len)?);
-            let mut o = alloc::vec![Ratio::default(); out_len];
+            let mut o = alloc::vec![Fraction::default(); out_len];
             exact_scalar::mul_exact(&s, &av, &bv, &mut o)?;
             out_ratios(out, out_len, &o);
             Ok(())
@@ -183,7 +183,7 @@ pub unsafe extern "C" fn rm_algebras_exact_conj(
         {
             let s = sig_in(sig, sig_len)?;
             let av = ratios_in(a, a_len)?;
-            let mut o = alloc::vec![Ratio::default(); out_len];
+            let mut o = alloc::vec![Fraction::default(); out_len];
             exact_scalar::conj_exact(&s, &av, &mut o)?;
             out_ratios(out, out_len, &o);
             Ok(())

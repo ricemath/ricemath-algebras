@@ -5,7 +5,7 @@ use ricemath_algebras::zero_divisors::{
     ZeroDivisorTest, annihilator, annihilator_float, is_zero_divisor, is_zero_divisor_float,
     left_determinant, zero_divisor_planes, zero_divisor_quartic,
 };
-use ricemath_algebras::{Ratio, Signature, cd, left_mul_matrix};
+use ricemath_algebras::{Fraction, Signature, cd, left_mul_matrix};
 
 #[cfg(test)]
 mod common;
@@ -235,8 +235,8 @@ fn float_three_way_answers() {
 
 #[test]
 fn ratio_exact_test() {
-    let h = Ratio::new(1, 2).unwrap();
-    let z = Ratio::new(0, 1).unwrap();
+    let h = Fraction::new(1, 2).unwrap();
+    let z = Fraction::new(0, 1).unwrap();
     let mut v = [z; 16];
     v[1] = h;
     v[10] = h;
@@ -247,7 +247,7 @@ fn ratio_exact_test() {
     assert!(!is_zero_divisor(&v).unwrap());
     assert_eq!(
         zero_divisor_quartic(&v).unwrap(),
-        Ratio::new(5, 16).unwrap()
+        Fraction::new(5, 16).unwrap()
     );
 }
 

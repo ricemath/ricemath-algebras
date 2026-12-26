@@ -7,7 +7,7 @@
 
 use super::{Error, RmAlgebrasErrorDetail, Signature, finish, put, run};
 use core::ffi::c_void;
-use ricemath_algebras::exact::Ratio;
+use ricemath_algebras::exact::Fraction;
 use ricemath_algebras::integral as ig;
 use ricemath_algebras::octonion_symmetry as sym;
 use ricemath_algebras::zero_divisors as zd;
@@ -124,11 +124,11 @@ fn sig_of(gammas: *const i8, len: usize) -> Result<Signature, Error> {
     Signature::new(sl(gammas, len))
 }
 
-fn ratios(num: *const i64, den: *const i64, n: usize) -> Result<Vec<Ratio>, Error> {
+fn ratios(num: *const i64, den: *const i64, n: usize) -> Result<Vec<Fraction>, Error> {
     sl(num, n)
         .iter()
         .zip(sl(den, n))
-        .map(|(x, y)| Ratio::new(i128::from(*x), i128::from(*y)))
+        .map(|(x, y)| ricemath_algebras::exact::fraction(i128::from(*x), i128::from(*y)))
         .collect()
 }
 
@@ -238,7 +238,7 @@ cfn!(
 cfn!(
     /// The nearest Hurwitz quaternion to the point `num / den` (4 `int64_t` each; exact).
     rm_algebras_hurwitz_nearest_exact(num: *const i64, den: *const i64, out: *mut i64) {
-        let r: [Ratio; 4] = ratios(num, den, 4)?.try_into().map_err(|_| Error::NoValue { reason: "length" })?;
+        let r: [Fraction; 4] = ratios(num, den, 4)?.try_into().map_err(|_| Error::NoValue { reason: "length" })?;
         wr(out, &ig::hurwitz_nearest_exact(&r)?);
         Ok(())
     }
@@ -253,7 +253,7 @@ cfn!(
 cfn!(
     /// The nearest integral octonion of `order` to the point `num / den` (8 `int64_t` each; exact).
     rm_algebras_octonion_nearest_exact(order: usize, num: *const i64, den: *const i64, out: *mut i64) {
-        let r: [Ratio; 8] = ratios(num, den, 8)?.try_into().map_err(|_| Error::NoValue { reason: "length" })?;
+        let r: [Fraction; 8] = ratios(num, den, 8)?.try_into().map_err(|_| Error::NoValue { reason: "length" })?;
         wr(out, &ig::octonion_nearest_exact(order, &r)?);
         Ok(())
     }

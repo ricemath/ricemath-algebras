@@ -4,7 +4,7 @@ use ricemath_algebras::expression::{
     Step, balanced_bracketing, bracketing_count, check_expression, evaluate, left_bracketing,
     next_bracketing, parse_expression, right_bracketing, write_expression,
 };
-use ricemath_algebras::{Error, Ratio, Signature};
+use ricemath_algebras::{Error, Fraction, Signature};
 
 const TABLE: &str = include_str!("../docs/expressions-for-hand-check.tsv");
 
@@ -132,21 +132,21 @@ fn three_factors_without_brackets_is_an_error() {
     assert!(parse_expression(&deep, &mut buf).is_err());
 }
 
-fn ratio_vec(text: &str) -> Vec<Ratio> {
+fn ratio_vec(text: &str) -> Vec<Fraction> {
     text.split(',')
         .map(|t| {
             let (n, d) = t.split_once('/').unwrap_or((t, "1"));
-            Ratio::new(n.parse().unwrap(), d.parse().unwrap()).unwrap()
+            Fraction::new(n.parse().unwrap(), d.parse().unwrap()).unwrap()
         })
         .collect()
 }
 
-fn run_ratio(steps: &[Step], xs: &[Vec<Ratio>]) -> Result<Vec<Ratio>, Error> {
+fn run_ratio(steps: &[Step], xs: &[Vec<Fraction>]) -> Result<Vec<Fraction>, Error> {
     let sig = Signature::standard(3).unwrap();
     let depth = check_expression(steps, xs.len()).unwrap();
-    let mut stack = vec![Ratio::default(); depth * 8];
-    let mut out = vec![Ratio::default(); 8];
-    let refs: Vec<&[Ratio]> = xs.iter().map(Vec::as_slice).collect();
+    let mut stack = vec![Fraction::default(); depth * 8];
+    let mut out = vec![Fraction::default(); 8];
+    let refs: Vec<&[Fraction]> = xs.iter().map(Vec::as_slice).collect();
     evaluate(&sig, steps, &refs, &mut stack, &mut out)?;
     Ok(out)
 }
@@ -158,7 +158,7 @@ fn hand_check_table_matches_ratio_and_i64() {
     for line in TABLE.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         let steps = parse(f[1]);
-        let xs: Vec<Vec<Ratio>> = f[2..5].iter().map(|t| ratio_vec(t)).collect();
+        let xs: Vec<Vec<Fraction>> = f[2..5].iter().map(|t| ratio_vec(t)).collect();
         let want = ratio_vec(f[5]);
         assert_eq!(run_ratio(&steps, &xs).unwrap(), want, "{}", f[0]);
         if !f[1].contains("inv") {
@@ -171,9 +171,9 @@ fn hand_check_table_matches_ratio_and_i64() {
             let mut stack = vec![0i64; depth * 8];
             let mut out = [0i64; 8];
             evaluate(&sig, &steps, &refs, &mut stack, &mut out).unwrap();
-            let got: Vec<Ratio> = out
+            let got: Vec<Fraction> = out
                 .iter()
-                .map(|&v| Ratio::new(v.into(), 1).unwrap())
+                .map(|&v| Fraction::new(v.into(), 1).unwrap())
                 .collect();
             assert_eq!(got, want, "{}", f[0]);
         }
@@ -234,7 +234,7 @@ fn big_ratio_agrees_with_ratio() {
     use ricemath_algebras::BigRatio;
     let sig = Signature::standard(3).unwrap();
     let steps = parse("inv(x0)*(x1*x2)");
-    let xs: Vec<Vec<Ratio>> = ["1,2,0,1,0,0,3,1", "2,1,1,0,0,-1,0,1", "0,1,1,1,1,0,2,0"]
+    let xs: Vec<Vec<Fraction>> = ["1,2,0,1,0,0,3,1", "2,1,1,0,0,-1,0,1", "0,1,1,1,1,0,2,0"]
         .iter()
         .map(|t| ratio_vec(t))
         .collect();
@@ -247,6 +247,6 @@ fn big_ratio_agrees_with_ratio() {
     let mut stack = vec![BigRatio::default(); 8 * 4];
     let mut out = vec![BigRatio::default(); 8];
     evaluate(&sig, &steps, &refs, &mut stack, &mut out).unwrap();
-    let got: Vec<Ratio> = out.iter().map(|b| b.to_ratio().unwrap()).collect();
+    let got: Vec<Fraction> = out.iter().map(|b| b.to_ratio().unwrap()).collect();
     assert_eq!(got, want);
 }

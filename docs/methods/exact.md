@@ -3,7 +3,7 @@
 `Ratio` is a fraction `num/den` of two `i128` values in lowest terms with `den > 0`.
 `Surd<D>` is `a + b sqrt(D)` with `a` and `b` of type `Ratio` and `D` square-free, not 0 and not 1.
 
-## Ratio::new
+## fraction
 
 **What it calculates:** the fraction `numerator/denominator` in lowest terms.
 
@@ -13,19 +13,7 @@
 
 **Definition:** a fraction `n/d` equals `(n/g)/(d/g)` for the common divisor g, with the sign kept in the numerator.
 
-## Ratio::numerator
-
-**What it calculates:** the numerator of the reduced fraction.
-
-**Definition:** the stored numerator `num`; `den > 0` always.
-
-## Ratio::denominator
-
-**What it calculates:** the denominator of the reduced fraction.
-
-**Definition:** the stored denominator `den`, which is above 0.
-
-## Ratio::inverse
+## fraction_inverse
 
 **What it calculates:** `1/x`.
 

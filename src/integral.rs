@@ -32,7 +32,7 @@
 
 use crate::cd::mul;
 use crate::error::{Error, fit, invalid, no_value};
-use crate::exact::Ratio;
+use crate::exact::Fraction;
 use crate::scalar::Scalar;
 use crate::signature::Signature;
 
@@ -480,7 +480,7 @@ pub fn octonion_unit(order: usize, index: usize) -> Result<[i64; 8], Error> {
     out.ok_or_else(|| invalid("index", "must be below 240"))
 }
 
-/// A coordinate type for the nearest-point search: `f64` or `Ratio`.
+/// A coordinate type for the nearest-point search: `f64` or `Fraction`.
 trait Point: Scalar {
     /// The nearest whole number, halves going up.
     fn round_up(self) -> Result<i64, Error>;
@@ -514,22 +514,22 @@ impl Point for f64 {
     }
 }
 
-impl Point for Ratio {
+impl Point for Fraction {
     fn round_up(self) -> Result<i64, Error> {
         // floor(x + 1/2) = floor((2 num + den) / (2 den))
-        let n = fit(self.numerator().checked_mul(2))?;
-        let n = fit(n.checked_add(self.denominator()))?;
-        let d = fit(self.denominator().checked_mul(2))?;
+        let n = fit(self.numer().checked_mul(2))?;
+        let n = fit(n.checked_add(self.denom()))?;
+        let d = fit(self.denom().checked_mul(2))?;
         i64::try_from(n.div_euclid(d)).map_err(|_| no_value("coordinate too large"))
     }
     fn less(self, o: Self) -> bool {
-        self.checked_sub(o).is_some_and(|d| d.numerator() < 0)
+        self.checked_sub(o).is_some_and(|d| d.numer() < 0)
     }
     fn from_half(odd: bool) -> Self {
         if odd {
-            Ratio::new(1, 2).unwrap_or(Ratio::ZERO)
+            Fraction::new(1, 2).unwrap_or(Fraction::ZERO)
         } else {
-            Ratio::ZERO
+            Fraction::ZERO
         }
     }
 }
@@ -609,8 +609,8 @@ pub fn hurwitz_nearest(p: &[f64; 4]) -> Result<[i64; 4], Error> {
 /// `NoValue` on overflow.
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Ratio, integral::hurwitz_nearest_exact};
-/// let half = Ratio::new(1, 2)?;
+/// use ricemath_algebras::{Fraction, integral::hurwitz_nearest_exact};
+/// let half = ricemath_algebras::exact::fraction(1, 2)?;
 /// assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
@@ -620,7 +620,7 @@ pub fn hurwitz_nearest(p: &[f64; 4]) -> Result<[i64; 4], Error> {
 ///
 /// # See also
 /// [`hurwitz_mul`], [`hurwitz_norm`], [`hurwitz_nearest`].
-pub fn hurwitz_nearest_exact(p: &[Ratio; 4]) -> Result<[i64; 4], Error> {
+pub fn hurwitz_nearest_exact(p: &[Fraction; 4]) -> Result<[i64; 4], Error> {
     nearest(p, &mut [0_u8, 0b1111].into_iter())
 }
 
@@ -685,8 +685,8 @@ pub fn octonion_nearest(order: usize, p: &[f64; 8]) -> Result<[i64; 8], Error> {
 /// `InvalidInput` for a bad order; `NoValue` on overflow.
 /// # Examples
 /// ```
-/// use ricemath_algebras::{Ratio, Scalar, integral::octonion_nearest_exact};
-/// assert_eq!(octonion_nearest_exact(1, &[Ratio::ZERO; 8])?, [0; 8]);
+/// use ricemath_algebras::{Fraction, Scalar, integral::octonion_nearest_exact};
+/// assert_eq!(octonion_nearest_exact(1, &[Fraction::ZERO; 8])?, [0; 8]);
 /// # Ok::<(), ricemath_algebras::Error>(())
 /// ```
 /// # References
@@ -695,7 +695,7 @@ pub fn octonion_nearest(order: usize, p: &[f64; 8]) -> Result<[i64; 8], Error> {
 ///
 /// # See also
 /// [`integral_octonion_mul`], [`octonion_norm`], [`octonion_nearest`].
-pub fn octonion_nearest_exact(order: usize, p: &[Ratio; 8]) -> Result<[i64; 8], Error> {
+pub fn octonion_nearest_exact(order: usize, p: &[Fraction; 8]) -> Result<[i64; 8], Error> {
     octonion_nearest_with(order, p)
 }
 
@@ -707,10 +707,10 @@ fn conj_doubled<const N: usize>(a: &[i64; N]) -> Result<[i64; N], Error> {
     Ok(c)
 }
 
-fn ratio_point<const N: usize>(p: &[i64; N], den: i64) -> Result<[Ratio; N], Error> {
-    let mut out = [Ratio::ZERO; N];
+fn ratio_point<const N: usize>(p: &[i64; N], den: i64) -> Result<[Fraction; N], Error> {
+    let mut out = [Fraction::ZERO; N];
     for (o, &v) in out.iter_mut().zip(p.iter()) {
-        *o = Ratio::new(i128::from(v), i128::from(den))?;
+        *o = crate::exact::fraction(i128::from(v), i128::from(den))?;
     }
     Ok(out)
 }

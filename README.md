@@ -23,7 +23,7 @@ Technical facts:
 
 - `no_std` support: the `std` feature is on by default and is optional.
 - No allocation and no unsafe code.
-- Coefficient types: checked `i64`, `Ratio`, `Surd<D>`, `f32` and `f64`.
+- Coefficient types: checked `i64`, `Fraction`, `Surd<D>`, `f32` and `f64`.
 - Elementary functions use `libm`, so a function gives the same bits on every platform.
 - All coefficients have no unit (unit `1`). Angles are in radians (`rad`).
 
@@ -113,8 +113,8 @@ error: no value: the element is 0
 
 ## Exact coefficient fields
 
-`Ratio` stores a reduced fraction of two `i128` values with a positive denominator.
-`Surd<const D: i32>` stores `a + b sqrt(D)` with `Ratio` components; `D` must be
+`Fraction` is the exact fraction type that this crate shares with the other exact libraries (the crate `ricemath-core`, alias `num_core`): a reduced fraction of two `i128` values with a positive denominator. `Fraction::new` gives `Option`; `exact::fraction` gives the `Error` of this crate. The name `Ratio` is a deprecated alias.
+`Surd<const D: i32>` stores `a + b sqrt(D)` with `Fraction` components; `D` must be
 square-free and neither zero nor one. Negative radicands are supported. Both types
 implement `Scalar`, so products, conjugation, norms, commutators, associators,
 Moufang defects and multiplication matrices accept them. In `division`, use `inverse_exact`,
@@ -124,10 +124,10 @@ fraction factors before taking products. `Surd::sign` computes the exact real si
 for positive `D`, even when coefficient squares would exceed `i128`.
 
 ```rust
-use ricemath_algebras::{Ratio, Scalar, Signature, division::inverse_exact};
-let mut out = [Ratio::ZERO; 2];
-inverse_exact(&Signature::COMPLEX, &[Ratio::ONE, Ratio::ONE], &mut out)?;
-assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
+use ricemath_algebras::{Fraction, Signature, division::inverse_exact, exact::fraction};
+let mut out = [Fraction::ZERO; 2];
+inverse_exact(&Signature::COMPLEX, &[Fraction::ONE, Fraction::ONE], &mut out)?;
+assert_eq!(out, [fraction(1, 2)?, fraction(-1, 2)?]);
 # Ok::<(), ricemath_algebras::Error>(())
 ```
 
@@ -137,13 +137,13 @@ assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
 
 **Call:** `division::inverse_exact(sig: &Signature, a: &[S], out: &mut [S]) -> Result<(), Error>`, where `S: Exact`.
 
-**Inputs:** Basis-ordered `Ratio` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
+**Inputs:** Basis-ordered `Fraction` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
 
 **Result:** `conj(a) / norm(a)` in exact coefficients, written into `out`.
 
 **Errors:** Invalid lengths or quadratic radicands give `Error::InvalidInput`. Zero divisor norm or an unrepresentable checked intermediate or result gives `Error::NoValue`.
 
-**Example:** `division::inverse_exact(&Signature::REAL, &[Ratio::ONE], &mut [Ratio::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
+**Example:** `division::inverse_exact(&Signature::REAL, &[Fraction::ONE], &mut [Fraction::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
 
 **Method:** Compute the conjugate and quadratic norm, divide in the exact coefficient field, and multiply in the stated order. In nonalternative algebras a quotient need not solve a multiplication equation.
 
@@ -153,13 +153,13 @@ assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
 
 **Call:** `division::div_right_exact(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>`, where `S: Exact`.
 
-**Inputs:** Basis-ordered `Ratio` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
+**Inputs:** Basis-ordered `Fraction` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
 
 **Result:** `a inverse(b)` in exact coefficients, written into `out`.
 
 **Errors:** Invalid lengths or quadratic radicands give `Error::InvalidInput`. Zero divisor norm or an unrepresentable checked intermediate or result gives `Error::NoValue`.
 
-**Example:** `division::div_right_exact(&Signature::REAL, &[Ratio::ONE], &[Ratio::ONE], &mut [Ratio::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
+**Example:** `division::div_right_exact(&Signature::REAL, &[Fraction::ONE], &[Fraction::ONE], &mut [Fraction::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
 
 **Method:** Compute the conjugate and quadratic norm, divide in the exact coefficient field, and multiply in the stated order. In nonalternative algebras a quotient need not solve a multiplication equation.
 
@@ -169,13 +169,13 @@ assert_eq!(out, [Ratio::new(1, 2)?, Ratio::new(-1, 2)?]);
 
 **Call:** `division::div_left_exact(sig: &Signature, a: &[S], b: &[S], out: &mut [S]) -> Result<(), Error>`, where `S: Exact`.
 
-**Inputs:** Basis-ordered `Ratio` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
+**Inputs:** Basis-ordered `Fraction` or `Surd<D>` elements, each with `sig.dim()` coefficients; output holds at least that many values.
 
 **Result:** `inverse(b) a` in exact coefficients, written into `out`.
 
 **Errors:** Invalid lengths or quadratic radicands give `Error::InvalidInput`. Zero divisor norm or an unrepresentable checked intermediate or result gives `Error::NoValue`.
 
-**Example:** `division::div_left_exact(&Signature::REAL, &[Ratio::ONE], &[Ratio::ONE], &mut [Ratio::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
+**Example:** `division::div_left_exact(&Signature::REAL, &[Fraction::ONE], &[Fraction::ONE], &mut [Fraction::ZERO])?` writes one. The Exact coefficient fields example shows the imports.
 
 **Method:** Compute the conjugate and quadratic norm, divide in the exact coefficient field, and multiply in the stated order. In nonalternative algebras a quotient need not solve a multiplication equation.
 
@@ -2714,7 +2714,7 @@ true
 
 - **In plain words:** Computes the quartic that vanishes on sedenion zero divisors.
 - **Call:** `zero_divisor_quartic<S: ExactScalar>(v: &[S]) -> Result<S, Error>` in `ricemath_algebras::zero_divisors`.
-- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Fraction` and `Surd`; float types are `f32` and `f64`, with finite inputs.
 - **Result:** An exact scalar. For a nonzero input, a zero result means it is a zero divisor.
 - **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
 - **Example:** `zero_divisor_quartic(&[0_i64; 16])?` gives `0`. Import the function from `ricemath_algebras::zero_divisors`.
@@ -2724,7 +2724,7 @@ true
 
 - **In plain words:** Computes the determinant of left multiplication by a sedenion.
 - **Call:** `left_determinant<S: ExactScalar>(v: &[S]) -> Result<S, Error>` in `ricemath_algebras::zero_divisors`.
-- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Fraction` and `Surd`; float types are `f32` and `f64`, with finite inputs.
 - **Result:** An exact scalar. A zero result means the multiplication matrix has a kernel.
 - **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
 - **Example:** `left_determinant(&[0_i64; 16])?` gives `0`. Import the function from `ricemath_algebras::zero_divisors`.
@@ -2734,7 +2734,7 @@ true
 
 - **In plain words:** Tests exactly whether a nonzero sedenion has a nonzero factor with product zero.
 - **Call:** `is_zero_divisor<S: ExactScalar>(v: &[S]) -> Result<bool, Error>` in `ricemath_algebras::zero_divisors`.
-- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Fraction` and `Surd`; float types are `f32` and `f64`, with finite inputs.
 - **Result:** A boolean. The zero element gives false.
 - **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
 - **Example:** `is_zero_divisor(&[0_i64; 16])?` gives `false`. Import the function from `ricemath_algebras::zero_divisors`.
@@ -2744,7 +2744,7 @@ true
 
 - **In plain words:** Tests a float sedenion with bounds for rounding.
 - **Call:** `is_zero_divisor_float<T: Float>(v: &[T]) -> Result<ZeroDivisorTest, Error>` in `ricemath_algebras::zero_divisors`.
-- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Fraction` and `Surd`; float types are `f32` and `f64`, with finite inputs.
 - **Result:** `Yes`, `No` or `Unknown`. Unknown means the bound contains zero and is wider than a point.
 - **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
 - **Example:** `is_zero_divisor_float(&[0.0_f64; 16])?` gives `ZeroDivisorTest::No`. Import the function from `ricemath_algebras::zero_divisors`.
@@ -2754,7 +2754,7 @@ true
 
 - **In plain words:** Finds an exact basis of elements whose product with the input is zero.
 - **Call:** `annihilator<S: ExactScalar>(v: &[S], out: &mut [[S; 16]]) -> Result<usize, Error>` in `ricemath_algebras::zero_divisors`.
-- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs. The output needs room for the returned basis; reserve 16 vectors to cover the zero input.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Fraction` and `Surd`; float types are `f32` and `f64`, with finite inputs. The output needs room for the returned basis; reserve 16 vectors to cover the zero input.
 - **Result:** The number of basis vectors written to out. The count is four for nonzero zero divisors, zero for other nonzero inputs, and 16 for zero.
 - **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
 - **Example:** With `out = [[0_i64; 16]; 16]`, `annihilator(&[0_i64; 16], &mut out)?` gives `16`. Import the function from `ricemath_algebras::zero_divisors`.
@@ -2764,7 +2764,7 @@ true
 
 - **In plain words:** Finds an orthonormal basis of elements whose product with the input is zero.
 - **Call:** `annihilator_float<T: Float>(v: &[T], out: &mut [[T; 16]]) -> Result<usize, Error>` in `ricemath_algebras::zero_divisors`.
-- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Ratio` and `Surd`; float types are `f32` and `f64`, with finite inputs. The output needs room for the returned basis; reserve 16 vectors to cover the zero input.
+- **Inputs:** The standard sedenion v has 16 coefficients. Exact types are `i64`, `Fraction` and `Surd`; float types are `f32` and `f64`, with finite inputs. The output needs room for the returned basis; reserve 16 vectors to cover the zero input.
 - **Result:** The number of basis vectors written to out. The matrix rank uses a tolerance of 1024 times machine epsilon times the input length in the Euclidean norm.
 - **Errors:** `InvalidInput` for wrong lengths, nonfinite floats or an output that is too short. Exact arithmetic and interval arithmetic return `NoValue` on overflow.
 - **Example:** With `out = [[0.0_f64; 16]; 16]`, `annihilator_float(&[0.0_f64; 16], &mut out)?` gives `16`. Import the function from `ricemath_algebras::zero_divisors`.
@@ -2819,7 +2819,7 @@ The authors compared each function with an independent calculation. [The validat
 ## Sources
 
 <!-- bibliography:start -->
-Sources: 84 of 219 public functions show a complete source and method; the others are listed in docs/missing-citations.txt. See the [bibliography](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/bibliography.md).
+Sources: 82 of 217 public functions show a complete source and method; the others are listed in docs/missing-citations.txt. See the [bibliography](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/bibliography.md).
 <!-- bibliography:end -->
 - The code is new. It follows the mathematics of the Cayley-Dickson construction.
 - Reference values for the tests come from mpmath, numpy, scipy and sympy. The library does not use them.

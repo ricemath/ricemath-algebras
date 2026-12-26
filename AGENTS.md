@@ -13,7 +13,7 @@
    Do not write code of `nalgebra`, `quaternion`, `num-dual`, `clifford` or another algebra library
    from memory. sympy, numpy and mpmath were called for values only.
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
-   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
+   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`. Owner exception 2026-12-25: the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until version 0.1.3 is published, then its registry version. No other dependency.
 5. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 6. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/` (form: `docs/bibliography/README.md`). `python3 -I tools/bibliography.py --check` is in the gate; `--write` makes the generated files.
 7. Code and comments name no build box, no person other than the copyright holder and the authors of
