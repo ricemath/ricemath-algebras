@@ -293,7 +293,7 @@ fn exact_report(file: &str, reports: &mut Reports, failures: &mut Vec<String>) {
     }
 }
 
-fn coefficient_args(text: &str) -> Result<Vec<ricemath_algebras::Ratio>, Error> {
+fn coefficient_args(text: &str) -> Result<Vec<ricemath_algebras::Fraction>, Error> {
     text.split(';')
         .map(|value| {
             let error = || Error::InvalidInput {
@@ -302,7 +302,7 @@ fn coefficient_args(text: &str) -> Result<Vec<ricemath_algebras::Ratio>, Error> 
             };
             let (a, _) = value.split_once(',').ok_or_else(error)?;
             let (n, d) = a.split_once('/').ok_or_else(error)?;
-            ricemath_algebras::Ratio::new(
+            ricemath_algebras::Fraction::new(
                 n.parse().map_err(|_| error())?,
                 d.parse().map_err(|_| error())?,
             )
@@ -311,7 +311,7 @@ fn coefficient_args(text: &str) -> Result<Vec<ricemath_algebras::Ratio>, Error> 
 }
 
 fn coefficient_report(reports: &mut Reports, failures: &mut Vec<String>) {
-    use ricemath_algebras::Ratio;
+    use ricemath_algebras::Fraction;
     use ricemath_algebras::division::{div_left_exact, div_right_exact, inverse_exact};
     let table = common::Table::read_file("coefficients.tsv");
     for row in &table.rows {
@@ -326,7 +326,7 @@ fn coefficient_report(reports: &mut Reports, failures: &mut Vec<String>) {
             .entry("exact")
             .or_default();
         stats.rows += 1;
-        let call = || -> Result<Vec<Ratio>, Error> {
+        let call = || -> Result<Vec<Fraction>, Error> {
             let gammas = if field("gammas") == "-" {
                 vec![]
             } else {
@@ -342,7 +342,7 @@ fn coefficient_report(reports: &mut Reports, failures: &mut Vec<String>) {
             let sig = Signature::new(&gammas)?;
             let a = coefficient_args(field("a"))?;
             let b = coefficient_args(field("b"))?;
-            let mut out = vec![Ratio::ZERO; sig.dim()];
+            let mut out = vec![Fraction::ZERO; sig.dim()];
             match name {
                 "inverse_exact" => inverse_exact(&sig, &b, &mut out)?,
                 "div_right_exact" => div_right_exact(&sig, &a, &b, &mut out)?,

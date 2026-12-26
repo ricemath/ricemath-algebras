@@ -4,7 +4,7 @@
 //! are separate from the calls of the two other groups.
 use super::{Cursor, Fault, MAX_VALUES};
 use core::ffi::CStr;
-use ricemath_algebras::exact::Ratio;
+use ricemath_algebras::exact::Fraction;
 use ricemath_algebras::expression::{Step, check_expression};
 use ricemath_algebras::uncertainty::{self, Uncertainty};
 use ricemath_algebras::{Error, Signature, division, exact_scalar, matrix};
@@ -49,7 +49,7 @@ fn int_out(n: i128) -> Result<f64, Fault> {
 }
 
 /// `dim` numerators, then `dim` denominators.
-fn ratios(c: &mut Cursor<'_>, dim: usize, name: &'static str) -> Result<Vec<Ratio>, Fault> {
+fn ratios(c: &mut Cursor<'_>, dim: usize, name: &'static str) -> Result<Vec<Fraction>, Fault> {
     let num: Vec<i64> = c
         .take(dim)?
         .iter()
@@ -62,11 +62,11 @@ fn ratios(c: &mut Cursor<'_>, dim: usize, name: &'static str) -> Result<Vec<Rati
         .collect::<Result<_, _>>()?;
     num.iter()
         .zip(&den)
-        .map(|(n, d)| Ratio::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
+        .map(|(n, d)| Fraction::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
         .collect()
 }
 
-fn wire(v: &[Ratio]) -> Result<Vec<f64>, Fault> {
+fn wire(v: &[Fraction]) -> Result<Vec<f64>, Fault> {
     let mut out = Vec::with_capacity(v.len() * 2);
     for r in v {
         out.push(int_out(r.numerator())?);
@@ -131,7 +131,7 @@ pub(crate) fn dispatch(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fa
 fn exact(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
     let sig = c.signature()?;
     let n = sig.dim();
-    let mut out = vec![Ratio::default(); n];
+    let mut out = vec![Fraction::default(); n];
     let e = |e: Error| fault(&e, &["sig", "a", "b", "c"]);
     match function {
         0 => {

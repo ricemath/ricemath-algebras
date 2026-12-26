@@ -7,7 +7,7 @@ use super::brackets::steps_in;
 use super::hyper::{RmAlgebrasRatio, out_ratios, ratio_out, ratios_in, sig_in};
 use super::{Error, RmAlgebrasErrorDetail, finish, put, run};
 use alloc::vec::Vec;
-use ricemath_algebras::exact::Ratio;
+use ricemath_algebras::exact::Fraction;
 use ricemath_algebras::expression::check_expression;
 use ricemath_algebras::uncertainty::Uncertainty;
 use ricemath_algebras::{division, exact_scalar, uncertainty, zero_divisors};
@@ -62,7 +62,7 @@ pub unsafe extern "C" fn rm_algebras_associator_exact(
                 ratios_in(b, b_len)?,
                 ratios_in(c, c_len)?,
             );
-            let mut o = alloc::vec![Ratio::default(); out_len];
+            let mut o = alloc::vec![Fraction::default(); out_len];
             exact_scalar::associator_exact(&s, &av, &bv, &cv, &mut o)?;
             out_ratios(out, out_len, &o);
             Ok(())
@@ -90,7 +90,7 @@ pub unsafe extern "C" fn rm_algebras_inverse_exact(
         {
             let s = sig_in(sig, sig_len)?;
             let av = ratios_in(a, a_len)?;
-            let mut o = alloc::vec![Ratio::default(); out_len];
+            let mut o = alloc::vec![Fraction::default(); out_len];
             division::inverse_exact(&s, &av, &mut o)?;
             out_ratios(out, out_len, &o);
             Ok(())
@@ -127,7 +127,7 @@ macro_rules! exact_div {
                 {
                     let s = sig_in(sig, sig_len)?;
                     let (av, bv) = (ratios_in(a, a_len)?, ratios_in(b, b_len)?);
-                    let mut o = alloc::vec![Ratio::default(); out_len];
+                    let mut o = alloc::vec![Fraction::default(); out_len];
                     $core(&s, &av, &bv, &mut o)?;
                     out_ratios(out, out_len, &o);
                     Ok(())
@@ -173,12 +173,12 @@ macro_rules! sedenion_scalar {
 
 sedenion_scalar!(
     rm_algebras_zero_divisor_quartic,
-    zero_divisors::zero_divisor_quartic::<Ratio>,
+    zero_divisors::zero_divisor_quartic::<Fraction>,
     "The quartic `D2` of a sedenion (16 fractions)."
 );
 sedenion_scalar!(
     rm_algebras_left_determinant,
-    zero_divisors::left_determinant::<Ratio>,
+    zero_divisors::left_determinant::<Fraction>,
     "The determinant `N^4 D2^2` of the left multiplication matrix of a sedenion (16 fractions)."
 );
 

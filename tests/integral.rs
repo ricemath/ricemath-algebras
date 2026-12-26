@@ -7,7 +7,7 @@ use ricemath_algebras::integral::{
     octonion_div_rem_right, octonion_for_each, octonion_nearest, octonion_nearest_exact,
     octonion_norm, octonion_unit,
 };
-use ricemath_algebras::{Error, Ratio, Scalar};
+use ricemath_algebras::{Error, Fraction, Scalar};
 
 struct Rng(u64);
 impl Rng {
@@ -113,25 +113,25 @@ fn counts_match_the_divisor_formulas() {
     assert!(hurwitz_count(0).is_err() && octonion_count(0).is_err());
 }
 
-fn dist<const N: usize>(p: &[Ratio; N], x: &[i64; N]) -> Ratio {
-    let mut s = Ratio::ZERO;
+fn dist<const N: usize>(p: &[Fraction; N], x: &[i64; N]) -> Fraction {
+    let mut s = Fraction::ZERO;
     for (a, &b) in p.iter().zip(x) {
         let d = a
-            .checked_sub(Ratio::new(i128::from(b), 2).unwrap())
+            .checked_sub(Fraction::new(i128::from(b), 2).unwrap())
             .unwrap();
         s = s.checked_add(d.checked_mul(d).unwrap()).unwrap();
     }
     s
 }
 
-fn at_most_half(r: Ratio) -> bool {
+fn at_most_half(r: Fraction) -> bool {
     2 * r.numerator() <= r.denominator()
 }
 
-fn random_point<const N: usize>(rng: &mut Rng) -> [Ratio; N] {
-    let mut p = [Ratio::ZERO; N];
+fn random_point<const N: usize>(rng: &mut Rng) -> [Fraction; N] {
+    let mut p = [Fraction::ZERO; N];
     for v in &mut p {
-        *v = Ratio::new(i128::from(rng.range(-60, 60)), i128::from(rng.range(1, 9))).unwrap();
+        *v = Fraction::new(i128::from(rng.range(-60, 60)), i128::from(rng.range(1, 9))).unwrap();
     }
     p
 }
@@ -140,11 +140,11 @@ fn random_point<const N: usize>(rng: &mut Rng) -> [Ratio; N] {
 fn nearest_is_within_half() {
     let mut rng = Rng(7);
     for _ in 0..300 {
-        let p: [Ratio; 4] = random_point(&mut rng);
+        let p: [Fraction; 4] = random_point(&mut rng);
         let x = hurwitz_nearest_exact(&p).unwrap();
         assert!(is_hurwitz(&x) && at_most_half(dist(&p, &x)));
         for k in 1..=7 {
-            let p: [Ratio; 8] = random_point(&mut rng);
+            let p: [Fraction; 8] = random_point(&mut rng);
             let x = octonion_nearest_exact(k, &p).unwrap();
             assert!(is_integral_octonion(k, &x).unwrap() && at_most_half(dist(&p, &x)));
         }

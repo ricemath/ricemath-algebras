@@ -4,7 +4,7 @@
 //! that is larger gives `BadCall`. The numbers are separate from the calls 0 to 54.
 use super::{Cursor, Fault, MAX_VALUES};
 use core::ffi::CStr;
-use ricemath_algebras::exact::Ratio;
+use ricemath_algebras::exact::Fraction;
 use ricemath_algebras::zero_divisors::Side;
 use ricemath_algebras::{
     Error, Scalar, integral as ig, octonion_symmetry as sym, zero_divisors as zd,
@@ -130,12 +130,12 @@ fn side(c: &mut Cursor<'_>) -> Result<Side, Fault> {
     }
 }
 
-fn ratios<const N: usize>(c: &mut Cursor<'_>) -> Result<[Ratio; N], Fault> {
+fn ratios<const N: usize>(c: &mut Cursor<'_>) -> Result<[Fraction; N], Fault> {
     let num = list::<i64>(c, N)?;
     let den = list::<i64>(c, N)?;
     let mut v = Vec::with_capacity(N);
     for (n, d) in num.iter().zip(&den) {
-        v.push(Ratio::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &["num", "den"]))?);
+        v.push(Fraction::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &["num", "den"]))?);
     }
     v.try_into()
         .map_err(|_| Fault::BadCall("wrong argument count"))

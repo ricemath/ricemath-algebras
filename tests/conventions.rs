@@ -3,7 +3,7 @@
 use ricemath_algebras::cd::{basis_product, basis_sign, mul};
 use ricemath_algebras::fast::{octonion_mul, quaternion_mul, split_octonion_mul};
 use ricemath_algebras::octonion_table::OctonionTable;
-use ricemath_algebras::{Error, Ratio, Signature};
+use ricemath_algebras::{Error, Fraction, Signature};
 
 /// All gamma vectors of `levels` entries.
 fn all_gammas(levels: usize) -> Vec<Vec<i8>> {
@@ -44,7 +44,7 @@ fn basis_sign_agrees_with_basis_product() {
 }
 
 type Used = [[bool; 8]; 8];
-type Fast = fn(&[Ratio], &[Ratio], &mut [Ratio]) -> Result<(), Error>;
+type Fast = fn(&[Fraction], &[Fraction], &mut [Fraction]) -> Result<(), Error>;
 
 fn mark(used: &mut Used, pairs: [(u8, u8); 3], value: bool) {
     for (p, q) in pairs {
@@ -150,13 +150,13 @@ fn named_tables_and_conversion() {
 }
 
 /// A deterministic stream of small fractions.
-fn fractions(n: usize, seed: &mut u64) -> Vec<Ratio> {
+fn fractions(n: usize, seed: &mut u64) -> Vec<Fraction> {
     (0..n)
         .map(|_| {
             *seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
             let num = i128::from((*seed >> 33) % 201) - 100;
             let den = i128::from((*seed >> 20) % 17) + 1;
-            Ratio::new(num, den).unwrap()
+            Fraction::new(num, den).unwrap()
         })
         .collect()
 }
@@ -173,8 +173,8 @@ fn fast_products_equal_mul_over_ratio() {
         for _ in 0..200 {
             let a = fractions(sig.dim(), &mut seed);
             let b = fractions(sig.dim(), &mut seed);
-            let mut x = vec![Ratio::default(); sig.dim()];
-            let mut y = vec![Ratio::default(); sig.dim()];
+            let mut x = vec![Fraction::default(); sig.dim()];
+            let mut y = vec![Fraction::default(); sig.dim()];
             f(&a, &b, &mut x).unwrap();
             mul(&sig, &a, &b, &mut y).unwrap();
             assert_eq!(x, y);

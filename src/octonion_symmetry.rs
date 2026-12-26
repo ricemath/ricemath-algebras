@@ -123,7 +123,7 @@ fn matmul<S: Scalar>(a: &Matrix8<S>, b: &Matrix8<S>) -> Result<Matrix8<S>, Error
 /// With `[p, q] = p q - q p` and `[a, b, x] = (a b) x - a (b x)`; the map `x -> D(x)` is linear
 /// and obeys `D(x y) = D(x) y + x D(y)`. The column `j` of the result is `D(e_j)`.
 ///
-/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32`, `f64` or `Ratio`); no float promotion. **Range:** an overflow is `NoValue`. Citation: definition above; read: none; locator: missing.
+/// **Precision:** Checked arithmetic in the caller type (`i64`, `f32`, `f64` or `Fraction`); no float promotion. **Range:** an overflow is `NoValue`. Citation: definition above; read: none; locator: missing.
 ///
 /// # Usage
 ///
@@ -245,7 +245,7 @@ fn largest_gap<T: Float>(m: &Matrix8<T>, auto: bool) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Use it with `i64` or `Ratio` for a yes or no. A float matrix almost always answers no because
+/// Use it with `i64` or `Fraction` for a yes or no. A float matrix almost always answers no because
 /// of rounding. The rule is bilinear, so the 64 basis pairs prove it for all inputs.
 ///
 /// # Errors
@@ -329,7 +329,7 @@ pub fn derivation_defect<T: Float>(m: &Matrix8<T>) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Use it with `i64` or `Ratio` for a yes or no. The zero matrix passes the rule, so also test
+/// Use it with `i64` or `Fraction` for a yes or no. The zero matrix passes the rule, so also test
 /// that `M(e_0)` is `e_0` when you need a real automorphism. For floats use
 /// [`automorphism_defect`].
 ///
@@ -419,7 +419,7 @@ pub fn automorphism_defect<T: Float>(m: &Matrix8<T>) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use them as a basis of the Lie algebra of G2: a general derivation is `sum c_k B_k`. Any
-/// scalar type works, `i64` and `Ratio` give exact matrices.
+/// scalar type works, `i64` and `Fraction` give exact matrices.
 ///
 /// # Errors
 ///
@@ -533,7 +533,7 @@ fn check_triple_values<S: Scalar>(u: &[[S; 8]; 3]) -> Result<(), Error> {
 /// tested with equality. The images of the other units are fixed through products: `e_3 -> +-u1 u2`,
 /// `e_5 -> +-u1 u3`, `e_6 -> +-u2 u3`, `e_7 -> +-(u1 u2) u3` (the sign is that of the unit product).
 ///
-/// **Precision:** Checked arithmetic in the caller type; the conditions are exact, so use `i64` or `Ratio` for them (see [`automorphism_from_triple_float`] for floats). **Range:** an overflow is `NoValue`. Citation: derived above; read: none; locator: missing.
+/// **Precision:** Checked arithmetic in the caller type; the conditions are exact, so use `i64` or `Fraction` for them (see [`automorphism_from_triple_float`] for floats). **Range:** an overflow is `NoValue`. Citation: derived above; read: none; locator: missing.
 ///
 /// # Usage
 ///
@@ -796,7 +796,7 @@ pub fn triality_matrices<S: Scalar>(u: &[S; 8]) -> Result<[Matrix8<S>; 3], Error
 /// every `u`, `x` and `y` of the octonions. In terms of the maps of [`triality_matrices`] it is
 /// `B(x y) = L(x) R(y)`.
 ///
-/// **Precision:** Checked arithmetic in the caller type; use `i64` or `Ratio` for a sure answer. **Range:** an overflow is `NoValue`. Citation: Moufang identity, tested here; read: none; locator: missing.
+/// **Precision:** Checked arithmetic in the caller type; use `i64` or `Fraction` for a sure answer. **Range:** an overflow is `NoValue`. Citation: Moufang identity, tested here; read: none; locator: missing.
 ///
 /// # Usage
 ///

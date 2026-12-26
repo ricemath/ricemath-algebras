@@ -4,7 +4,7 @@ use super::int::Int;
 use super::uint::Nat;
 use crate::error::{invalid, no_value};
 use crate::exact_scalar::ExactScalar;
-use crate::{Error, Ratio};
+use crate::{Error, Fraction};
 use alloc::string::String;
 use core::cmp::Ordering;
 use core::fmt;
@@ -72,14 +72,14 @@ impl BigRatio {
         }
     }
 
-    /// The same value as a [`Ratio`] (always possible).
+    /// The same value as a [`Fraction`] (always possible).
     /// # Usage
     /// Use it to move an `i128` fraction into the unlimited type.
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
-    /// use ricemath_algebras::{BigRatio, Ratio};
-    /// let r = BigRatio::from_ratio(Ratio::new(2, -6).unwrap());
+    /// use ricemath_algebras::{BigRatio, Fraction};
+    /// let r = BigRatio::from_ratio(Fraction::new(2, -6).unwrap());
     /// assert_eq!(r.to_string(), "-1/3");
     /// # }
     /// ```
@@ -90,14 +90,14 @@ impl BigRatio {
     /// # See also
     /// [`BigRatio::to_ratio`].
     #[must_use]
-    pub fn from_ratio(r: Ratio) -> Self {
+    pub fn from_ratio(r: Fraction) -> Self {
         Self {
-            num: Int::from_i128(r.numerator()),
-            den: Nat::from_u128(r.denominator().unsigned_abs()),
+            num: Int::from_i128(r.numer()),
+            den: Nat::from_u128(r.denom().unsigned_abs()),
         }
     }
 
-    /// The same value as a [`Ratio`].
+    /// The same value as a [`Fraction`].
     /// # Usage
     /// Use it to go back to the fixed-size type when the value fits.
     /// # Errors
@@ -105,8 +105,8 @@ impl BigRatio {
     /// # Examples
     /// ```
     /// # #[cfg(feature = "exact")] {
-    /// use ricemath_algebras::{BigRatio, Ratio};
-    /// let r = Ratio::new(5, 7).unwrap();
+    /// use ricemath_algebras::{BigRatio, Fraction};
+    /// let r = Fraction::new(5, 7).unwrap();
     /// assert_eq!(BigRatio::from_ratio(r).to_ratio(), Ok(r));
     /// # }
     /// ```
@@ -116,12 +116,12 @@ impl BigRatio {
     ///
     /// # See also
     /// [`BigRatio::from_ratio`].
-    pub fn to_ratio(&self) -> Result<Ratio, Error> {
+    pub fn to_ratio(&self) -> Result<Fraction, Error> {
         let n = self.num.to_i128();
         let d = self.den.to_u128().and_then(|d| i128::try_from(d).ok());
         match (n, d) {
-            (Some(n), Some(d)) => Ratio::new(n, d),
-            _ => Err(no_value("the fraction does not fit a Ratio")),
+            (Some(n), Some(d)) => crate::exact::fraction(n, d),
+            _ => Err(no_value("the fraction does not fit a Fraction")),
         }
     }
 

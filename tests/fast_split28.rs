@@ -1,6 +1,6 @@
 //! The split-octonion product with 28 multiplications equals `cd::mul` (exact types), and its
 //! count of multiplications is the count of the note.
-use ricemath_algebras::{Ratio, Signature, cd, fast};
+use ricemath_algebras::{Fraction, Signature, cd, fast};
 
 fn lcg(s: &mut u64) -> i64 {
     *s = s
@@ -20,9 +20,9 @@ fn given_64_unit_pairs_when_multiplied_then_equal_to_cd_mul_over_i64_and_ratio()
             fast::split_octonion_mul_28(&a, &b, &mut x).unwrap();
             cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut y).unwrap();
             assert_eq!(x, y, "units {i} {j}");
-            let ra = a.map(|v| Ratio::new(i128::from(v), 1).unwrap());
-            let rb = b.map(|v| Ratio::new(i128::from(v), 1).unwrap());
-            let (mut rx, mut ry) = ([Ratio::default(); 8], [Ratio::default(); 8]);
+            let ra = a.map(|v| Fraction::new(i128::from(v), 1).unwrap());
+            let rb = b.map(|v| Fraction::new(i128::from(v), 1).unwrap());
+            let (mut rx, mut ry) = ([Fraction::default(); 8], [Fraction::default(); 8]);
             fast::split_octonion_mul_28(&ra, &rb, &mut rx).unwrap();
             cd::mul(&Signature::SPLIT_OCTONION, &ra, &rb, &mut ry).unwrap();
             assert_eq!(rx, ry, "ratio units {i} {j}");
@@ -41,9 +41,9 @@ fn given_300_fixed_pairs_when_multiplied_then_equal_to_cd_mul_over_i64_and_ratio
         cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut y).unwrap();
         assert_eq!(x, y);
         let den = 7_i128;
-        let ra = a.map(|v| Ratio::new(i128::from(v), den).unwrap());
-        let rb = b.map(|v| Ratio::new(i128::from(v), 3).unwrap());
-        let (mut rx, mut ry) = ([Ratio::default(); 8], [Ratio::default(); 8]);
+        let ra = a.map(|v| Fraction::new(i128::from(v), den).unwrap());
+        let rb = b.map(|v| Fraction::new(i128::from(v), 3).unwrap());
+        let (mut rx, mut ry) = ([Fraction::default(); 8], [Fraction::default(); 8]);
         fast::split_octonion_mul_28(&ra, &rb, &mut rx).unwrap();
         cd::mul(&Signature::SPLIT_OCTONION, &ra, &rb, &mut ry).unwrap();
         assert_eq!(rx, ry);

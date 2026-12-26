@@ -442,7 +442,7 @@ pub fn left_determinant<S: ExactScalar>(v: &[S]) -> Result<S, Error> {
 }
 
 /// Tests exactly whether a sedenion is a nonzero zero divisor.
-/// **Precision:** exact for `i64`, `Ratio` and `Surd`. **Range:** an overflow gives [`Error::NoValue`].
+/// **Precision:** exact for `i64`, `Fraction` and `Surd`. **Range:** an overflow gives [`Error::NoValue`].
 /// Citation: derived here and tested exactly; read: none; locator: missing.
 /// # Usage
 /// The zero element is not a zero divisor.

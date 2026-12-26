@@ -3,22 +3,22 @@
 mod common;
 
 use ricemath_algebras::division::inverse_exact;
-use ricemath_algebras::{Error, Ratio, Scalar, Signature, Surd, mul};
+use ricemath_algebras::{Error, Fraction, Scalar, Signature, Surd, mul};
 
 #[test]
 fn given_fractions_when_normalized_then_canonical_and_checked() {
-    let half = Ratio::new(-2, -4).unwrap();
+    let half = Fraction::new(-2, -4).unwrap();
     assert_eq!(half.numerator(), 1);
     assert_eq!(half.denominator(), 2);
-    assert_eq!(Ratio::default(), Ratio::ZERO);
-    assert_eq!(Ratio::new(i128::MIN, i128::MIN).unwrap(), Ratio::ONE);
-    let large = Ratio::new(i128::MAX, 2).unwrap();
+    assert_eq!(Fraction::default(), Fraction::ZERO);
+    assert_eq!(Fraction::new(i128::MIN, i128::MIN).unwrap(), Fraction::ONE);
+    let large = Fraction::new(i128::MAX, 2).unwrap();
     assert_eq!(
-        large.checked_mul(Ratio::new(2, i128::MAX).unwrap()),
-        Some(Ratio::ONE)
+        large.checked_mul(Fraction::new(2, i128::MAX).unwrap()),
+        Some(Fraction::ONE)
     );
-    assert!(matches!(Ratio::new(1, 0), Err(Error::InvalidInput { .. })));
-    assert_eq!(Ratio::new(i128::MIN, 1).unwrap().checked_neg(), None);
+    assert!(matches!(Fraction::new(1, 0), Err(Error::InvalidInput { .. })));
+    assert_eq!(Fraction::new(i128::MIN, 1).unwrap().checked_neg(), None);
 }
 
 #[test]
@@ -30,11 +30,11 @@ fn given_random_fractions_when_inverted_then_exact_identity_dimensions_1_to_16()
             let a: Vec<_> = (0..sig.dim())
                 .map(|_| {
                     state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-                    Ratio::new(i128::from(state % 13) - 6, 8).unwrap()
+                    Fraction::new(i128::from(state % 13) - 6, 8).unwrap()
                 })
                 .collect();
-            let mut inv = vec![Ratio::ZERO; sig.dim()];
-            if ricemath_algebras::norm(&sig, &a).unwrap() == Ratio::ZERO {
+            let mut inv = vec![Fraction::ZERO; sig.dim()];
+            if ricemath_algebras::norm(&sig, &a).unwrap() == Fraction::ZERO {
                 assert!(matches!(
                     inverse_exact(&sig, &a, &mut inv),
                     Err(Error::NoValue { .. })
@@ -43,10 +43,10 @@ fn given_random_fractions_when_inverted_then_exact_identity_dimensions_1_to_16()
             }
             inverse_exact(&sig, &a, &mut inv).unwrap();
             for (x, y) in [(&a, &inv), (&inv, &a)] {
-                let mut out = vec![Ratio::ZERO; sig.dim()];
+                let mut out = vec![Fraction::ZERO; sig.dim()];
                 mul(&sig, x, y, &mut out).unwrap();
-                assert_eq!(out[0], Ratio::ONE);
-                assert!(out[1..].iter().all(|v| *v == Ratio::ZERO));
+                assert_eq!(out[0], Fraction::ONE);
+                assert!(out[1..].iter().all(|v| *v == Fraction::ZERO));
             }
         }
     }
@@ -55,13 +55,13 @@ fn given_random_fractions_when_inverted_then_exact_identity_dimensions_1_to_16()
 #[test]
 fn given_surd_when_inverted_then_product_is_one_and_sign_exact() {
     type Q = Surd<2>;
-    let x = Q::new(Ratio::ONE, Ratio::ONE).unwrap();
+    let x = Q::new(Fraction::ONE, Fraction::ONE).unwrap();
     assert_eq!(x.checked_mul(x.inverse().unwrap()), Some(Q::ONE));
     assert_eq!(x.sign().unwrap(), 1);
-    let negative = Q::new(Ratio::ONE, Ratio::from_sign(-1)).unwrap();
+    let negative = Q::new(Fraction::ONE, Fraction::from_sign(-1)).unwrap();
     assert_eq!(negative.sign().unwrap(), -1);
-    assert!(Surd::<4>::new(Ratio::ZERO, Ratio::ZERO).is_err());
-    let imaginary = Surd::<-1>::new(Ratio::ZERO, Ratio::ONE).unwrap();
+    assert!(Surd::<4>::new(Fraction::ZERO, Fraction::ZERO).is_err());
+    let imaginary = Surd::<-1>::new(Fraction::ZERO, Fraction::ONE).unwrap();
     assert_eq!(
         imaginary.checked_mul(imaginary),
         Some(Surd::<-1>::from_sign(-1))
@@ -69,12 +69,12 @@ fn given_surd_when_inverted_then_product_is_one_and_sign_exact() {
     assert!(imaginary.sign().is_err());
 }
 
-fn ratio(text: &str) -> Ratio {
+fn ratio(text: &str) -> Fraction {
     let (n, d) = text.split_once('/').unwrap();
-    Ratio::new(n.parse().unwrap(), d.parse().unwrap()).unwrap()
+    Fraction::new(n.parse().unwrap(), d.parse().unwrap()).unwrap()
 }
 
-fn decode<S>(text: &str, make: impl Fn(Ratio, Ratio) -> S) -> Vec<S> {
+fn decode<S>(text: &str, make: impl Fn(Fraction, Fraction) -> S) -> Vec<S> {
     text.split(';')
         .map(|v| {
             let (a, b) = v.split_once(',').unwrap();
@@ -83,7 +83,7 @@ fn decode<S>(text: &str, make: impl Fn(Ratio, Ratio) -> S) -> Vec<S> {
         .collect()
 }
 
-fn replay<S: ricemath_algebras::Exact>(row: &[&str], make: impl Fn(Ratio, Ratio) -> S) {
+fn replay<S: ricemath_algebras::Exact>(row: &[&str], make: impl Fn(Fraction, Fraction) -> S) {
     use ricemath_algebras::division::{div_left_exact, div_right_exact};
     let g: Vec<i8> = if row[2] == "-" {
         vec![]
@@ -120,7 +120,7 @@ fn given_route_o_fraction_products_when_compared_then_equal() {
         let row: Vec<_> = line.split('\t').collect();
         match row[1] {
             "0" => replay(&row, |a, b| {
-                assert_eq!(b, Ratio::ZERO);
+                assert_eq!(b, Fraction::ZERO);
                 a
             }),
             "2" => replay(&row, |a, b| Surd::<2>::new(a, b).unwrap()),
@@ -136,25 +136,25 @@ fn given_route_o_fraction_products_when_compared_then_equal() {
 #[test]
 fn given_unrepresentable_results_when_computed_then_no_value() {
     use ricemath_algebras::Exact;
-    let max = Ratio::new(i128::MAX, 1).unwrap();
-    let min = Ratio::new(i128::MIN, 1).unwrap();
-    assert_eq!(max.checked_add(Ratio::ONE), None);
-    assert_eq!(min.checked_sub(Ratio::ONE), None);
+    let max = Fraction::new(i128::MAX, 1).unwrap();
+    let min = Fraction::new(i128::MIN, 1).unwrap();
+    assert_eq!(max.checked_add(Fraction::ONE), None);
+    assert_eq!(min.checked_sub(Fraction::ONE), None);
     assert_eq!(max.checked_mul(max), None);
-    assert_eq!(min.checked_div(min), Some(Ratio::ONE));
-    assert_eq!(min.checked_sub(min), Some(Ratio::ZERO));
-    assert_eq!(Ratio::ONE.checked_div(Ratio::ZERO), None);
+    assert_eq!(min.checked_div(min), Some(Fraction::ONE));
+    assert_eq!(min.checked_sub(min), Some(Fraction::ZERO));
+    assert_eq!(Fraction::ONE.checked_div(Fraction::ZERO), None);
     assert!(matches!(
-        Ratio::new(1, i128::MIN),
+        Fraction::new(1, i128::MIN),
         Err(Error::NoValue { .. })
     ));
-    let mut out = [Ratio::ZERO];
+    let mut out = [Fraction::ZERO];
     assert!(matches!(
         mul(&Signature::REAL, &[max], &[max], &mut out),
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
-        inverse_exact(&Signature::REAL, &[Ratio::ZERO], &mut out),
+        inverse_exact(&Signature::REAL, &[Fraction::ZERO], &mut out),
         Err(Error::NoValue { .. })
     ));
     let x = Surd::<2>::new(max, max).unwrap();
@@ -164,8 +164,8 @@ fn given_unrepresentable_results_when_computed_then_no_value() {
 
 #[test]
 fn given_extreme_real_surd_when_sign_requested_then_exact_without_overflow() {
-    let max = Ratio::new(i128::MAX, 1).unwrap();
-    let tiny = Ratio::new(1, i128::MAX).unwrap();
+    let max = Fraction::new(i128::MAX, 1).unwrap();
+    let tiny = Fraction::new(1, i128::MAX).unwrap();
     let neg_max = max.checked_neg().unwrap();
     let neg_tiny = tiny.checked_neg().unwrap();
     assert_eq!(Surd::<2>::new(max, neg_max).unwrap().sign().unwrap(), -1);
@@ -173,19 +173,19 @@ fn given_extreme_real_surd_when_sign_requested_then_exact_without_overflow() {
     assert_eq!(Surd::<2>::new(tiny, neg_max).unwrap().sign().unwrap(), -1);
     assert_eq!(Surd::<2>::ZERO.sign().unwrap(), 0);
     assert_eq!(
-        Surd::<2>::new(Ratio::ZERO, tiny).unwrap().sign().unwrap(),
+        Surd::<2>::new(Fraction::ZERO, tiny).unwrap().sign().unwrap(),
         1
     );
     assert_eq!(
-        Surd::<2>::new(neg_tiny, Ratio::ZERO)
+        Surd::<2>::new(neg_tiny, Fraction::ZERO)
             .unwrap()
             .sign()
             .unwrap(),
         -1
     );
-    assert!(Surd::<0>::new(Ratio::ZERO, Ratio::ZERO).is_err());
-    assert!(Surd::<1>::new(Ratio::ZERO, Ratio::ZERO).is_err());
-    assert!(Surd::<-4>::new(Ratio::ZERO, Ratio::ZERO).is_err());
+    assert!(Surd::<0>::new(Fraction::ZERO, Fraction::ZERO).is_err());
+    assert!(Surd::<1>::new(Fraction::ZERO, Fraction::ZERO).is_err());
+    assert!(Surd::<-4>::new(Fraction::ZERO, Fraction::ZERO).is_err());
     assert!(!Surd::<4>::ONE.is_valid());
 }
 
@@ -244,18 +244,18 @@ fn embedding<S: ricemath_algebras::Exact>(make: impl Fn(i64) -> S) {
 
 #[test]
 fn given_exact_coefficients_when_existing_generic_algebra_runs_then_integer_embedding_agrees() {
-    embedding(|v| Ratio::new(i128::from(v), 1).unwrap());
-    embedding(|v| Surd::<2>::new(Ratio::new(i128::from(v), 1).unwrap(), Ratio::ZERO).unwrap());
-    embedding(|v| Surd::<-1>::new(Ratio::new(i128::from(v), 1).unwrap(), Ratio::ZERO).unwrap());
+    embedding(|v| Fraction::new(i128::from(v), 1).unwrap());
+    embedding(|v| Surd::<2>::new(Fraction::new(i128::from(v), 1).unwrap(), Fraction::ZERO).unwrap());
+    embedding(|v| Surd::<-1>::new(Fraction::new(i128::from(v), 1).unwrap(), Fraction::ZERO).unwrap());
 }
 
 #[test]
 fn given_invalid_exact_division_inputs_when_called_then_argument_order_and_zero_norm_checked() {
     use ricemath_algebras::division::{div_left_exact, div_right_exact};
     let sig = Signature::SPLIT_COMPLEX;
-    let null = [Ratio::ONE; 2];
-    let mut out = [Ratio::ZERO; 2];
-    for f in [div_left_exact::<Ratio>, div_right_exact::<Ratio>] {
+    let null = [Fraction::ONE; 2];
+    let mut out = [Fraction::ZERO; 2];
+    for f in [div_left_exact::<Fraction>, div_right_exact::<Fraction>] {
         assert!(matches!(
             f(&sig, &[], &[], &mut []),
             Err(Error::InvalidInput { name: "a", .. })
@@ -274,16 +274,16 @@ fn given_invalid_exact_division_inputs_when_called_then_argument_order_and_zero_
         ));
     }
     assert!(matches!(
-        inverse_exact::<Ratio>(&sig, &[], &mut []),
+        inverse_exact::<Fraction>(&sig, &[], &mut []),
         Err(Error::InvalidInput { name: "a", .. })
     ));
     assert!(matches!(
         inverse_exact(&sig, &null, &mut []),
         Err(Error::InvalidInput { name: "out", .. })
     ));
-    let mut tail = [Ratio::ONE; 3];
-    inverse_exact(&Signature::COMPLEX, &[Ratio::ONE, Ratio::ZERO], &mut tail).unwrap();
-    assert_eq!(tail, [Ratio::ONE, Ratio::ZERO, Ratio::ONE]);
+    let mut tail = [Fraction::ONE; 3];
+    inverse_exact(&Signature::COMPLEX, &[Fraction::ONE, Fraction::ZERO], &mut tail).unwrap();
+    assert_eq!(tail, [Fraction::ONE, Fraction::ZERO, Fraction::ONE]);
     let mut bad = [Surd::<4>::ZERO];
     assert!(matches!(
         inverse_exact(&Signature::REAL, &[Surd::<4>::ONE], &mut bad),

@@ -6,7 +6,7 @@
 //! [`MAX_LEVELS`] = 6 doublings, dimension at most [`MAX_DIM`] = 64). An element is a slice of
 //! `sig.dim()` coefficients; results go into a caller slice. The coefficient types are `i64`
 //! (exact; an overflow is an error, never a wrapped value) and `f32`/`f64` (a result that is not
-//! finite is an error). [`Ratio`] and [`Surd`] supply checked exact fractions and quadratic
+//! finite is an error). [`Fraction`] and [`Surd`] supply checked exact fractions and quadratic
 //! coefficients; [`division::inverse_exact`], [`division::div_right_exact`] and [`division::div_left_exact`] preserve exactness.
 //!
 //! The crate provides products, algebra properties, division, elementary functions, split
@@ -78,7 +78,9 @@ pub mod zero_divisors;
 #[cfg(feature = "exact")]
 pub use big::{Algebraic, BigRatio, NumberField};
 pub use error::Error;
-pub use exact::{Exact, Ratio, Surd};
+#[expect(deprecated, reason = "the deprecated alias stays exported")]
+pub use exact::Ratio;
+pub use exact::{Exact, Fraction, Surd, fraction, fraction_inverse};
 pub use exact_scalar::ExactScalar;
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
