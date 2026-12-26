@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Perl: `evaluate_u` (the covariance of a stack expression). The other eight exact-division functions were already in Perl.
 - C, C#, Java and Python: `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u` (C names `rm_algebras_<name>`; Python names `div_right_std_dev`, `div_left_std_dev` and `evaluate_std_dev` for the three uncertain functions). The C and Python function is for fractions and `double`; Java and C# give a `Ratio` of 128-bit parts.
 - Python: `hurwitz_nearest_exact`, `octonion_nearest_exact`, `hurwitz_div_rem_right`, `hurwitz_div_rem_left`, `octonion_div_rem_right` and `octonion_div_rem_left`. Perl: `angle_between`, `slerp` and `big_ratio_quotient`. The JavaScript, Excel and Perl `compose_u` forms are not written yet.
 - C, Python and R: the bracketed products and the guaranteed bounds (`check_expression`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `conj_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`) as `rm_algebras_*` exports for `double`. C#, Java, Perl, MATLAB, Fortran, COBOL and Excel XLL do not have them yet.

@@ -228,6 +228,7 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
 | [`inverse_u`](#inverse_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of the inverse. |
 | [`div_right_u`](#div_right_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the quotient. |
 | [`div_left_u`](#div_left_u) | sig, a, ua, b, ub, out | A list ref of dim * dim numbers: the covariance matrix of the quotient. |
+| [`evaluate_u`](#evaluate_u) | sig, steps, inputs, uncertainties, out | A list ref of dim * dim numbers: the covariance matrix of the result. |
 | [`exp_u`](#exp_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of exp(a). |
 | [`ln_u`](#ln_u) | sig, a, ua, out | A list ref of dim * dim numbers: the covariance matrix of ln(a). |
 | [`std_devs`](#std_devs) | cov, n | A list ref of n numbers: the square roots of the diagonal. |
@@ -3012,6 +3013,37 @@ Each name links to its section. `sig` is a signature object. `out` is an array r
   1.5 0.5 3.5 0.5
   ```
 
+### `evaluate_u`
+
+- **In plain words:** Runs a stack expression on elements and gives the covariance of the result. An input that occurs twice is one variable, so `x * conj(x)` has the right uncertainty. The value is written into `out`.
+- **Call:** `evaluate_u(sig, steps, inputs, uncertainties, out)`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sig` | Signature object | none | The algebra (a `Signature`). | a `Signature` of dimension at most 32 |
+  | `steps` | array ref of strings | none | The expression: `x0`, `x1`, ... push an input; `mul`, `add`, `sub`, `neg`, `conj`, `inv` act on the stack. | the stack ends with one element |
+  | `inputs` | array ref of arrays | none | The input elements. | each has dim finite numbers |
+  | `uncertainties` | array ref of hash refs | same as the inputs | One `{ std_dev => [...] }` or `{ covariance => [...] }` for each input. | not negative, finite; a covariance is symmetric and positive |
+  | `out` | array ref | same as the inputs | The array that receives the result value. | dim slots |
+
+- **Result:** A list ref of dim * dim numbers: the covariance matrix of the result.
+- **Errors:** It fails when: the expression is bad (`InvalidInput`, name `steps`), or an uncertainty is bad or missing (`InvalidInput`, name `std_dev`), or a step has no value (`NoValue`).
+- **Example:**
+
+  ```perl
+  use strict;
+  use warnings;
+  use Math::RiceMath::Algebras qw(Signature evaluate_u);
+  my @out = (0) x 4;
+  my $q = Signature()->QUATERNION;
+  my $cov = evaluate_u( $q, [ 'x0', 'x0', 'mul' ], [ [ 1, 2, 3, 4 ] ], [ { std_dev => [ 0.1, 0.1, 0.1, 0.1 ] } ], \@out );
+  print "@out\n";
+  ```
+
+  ```text
+  -28 4 6 8
+  ```
+
 ### `exp_u`
 
 - **In plain words:** Gives exp(a) and its covariance (the Jacobian is a central difference). The result is written into `out`.
@@ -3128,7 +3160,7 @@ Example: a bound over all bracketings. The product `e1 e2 e4` is `e7` or `-e7`, 
   [-1, 1]
   ```
 
-Not in Perl yet: `evaluate_u`, `rotate_u`, `compose_u` and `inverse_rotation_u` (the uncertainty of a rotation). Use `mul_u` on the unit quaternion for now.
+Not in Perl yet: `rotate_u`, `compose_u` and `inverse_rotation_u` (the uncertainty of a rotation). Use `mul_u` on the unit quaternion for now.
 
 ### `derivation_matrix`
 

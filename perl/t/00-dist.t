@@ -83,7 +83,7 @@ is( [ sort @Math::RiceMath::Algebras::EXPORT_OK ],
             rotation_to_matrix scalar_type sin sinh split_cos split_from_polar split_polar
             split_quaternion_from_matrix split_quaternion_kind split_quaternion_to_matrix split_sin
             split_sqrt surd to_null_basis two_term_zero_divisors zero_divisor_planes
-            zero_divisor_quartic mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs)
+            zero_divisor_quartic mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs evaluate_u)
     ],
     'export list holds exactly the public names'
 );
