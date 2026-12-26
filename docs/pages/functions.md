@@ -592,7 +592,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Checks every pair of basic blocks.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/properties.md#is_commutative.
 
 ### is_associative
 
@@ -611,7 +611,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Checks every triple of basic blocks.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/properties.md#is_associative.
 
 ### is_alternative
 
@@ -630,7 +630,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Checks the alternative law on the basic blocks.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/properties.md#is_alternative.
 
 ### is_flexible
 
@@ -649,7 +649,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Checks the flexible law on the basic blocks.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/properties.md#is_flexible.
 
 ### is_composition
 
@@ -668,7 +668,7 @@ These functions undo products and show how far an algebra is from the rules of s
 
 **Method:** Checks the composition law on the basic blocks.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/properties.md#is_composition.
 
 ## Exponentials, logarithms and powers
 
@@ -1079,7 +1079,7 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Fills each column with the product of `a` and one basic block.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#left_mul_matrix.
 
 ### right_mul_matrix
 
@@ -1100,7 +1100,7 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Fills each column with the product of one basic block and `a`.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#right_mul_matrix.
 
 ### cross7
 
@@ -1119,7 +1119,7 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#cross7.
 
 ## Rotations in Go and Ada
 
@@ -1582,7 +1582,7 @@ mul_interval(&Signature::REAL, &a, &b, &mut out)?;
 assert!(out[0].contains(6.0));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#mul_interval.
 
 ### conj_interval
 
@@ -1616,7 +1616,7 @@ conj_interval(&Signature::REAL, &a, &mut out)?;
 assert!(out[0].contains(2.0));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#conj_interval.
 
 ### norm_interval
 
@@ -1648,7 +1648,7 @@ let n = norm_interval(&Signature::REAL, &a)?;
 assert!(n.contains(9.0));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#norm_interval.
 
 ### inverse_interval
 
@@ -1684,7 +1684,7 @@ let z = [Interval::new(-1.0f64, 1.0)?];
 assert!(inverse_interval(&Signature::REAL, &z, &mut out).is_err());
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#inverse_interval.
 
 ### associator_interval
 
@@ -1718,7 +1718,7 @@ associator_interval(&Signature::REAL, &x, &x, &x, &mut out)?;
 assert!(out[0].contains(0.0));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#associator_interval.
 
 ### evaluate_interval
 
@@ -1759,7 +1759,7 @@ evaluate_interval(&Signature::REAL, &steps, &[&a, &b], &mut stack, &mut out)?;
 assert!(out[0].contains(6.0));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#evaluate_interval.
 
 ### product_all_orders_interval
 
@@ -1795,7 +1795,7 @@ product_all_orders_interval(&Signature::REAL, &[&f, &f, &f], &mut work, &mut out
 assert!(out[0].contains(8.0));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#product_all_orders_interval.
 
 ### is_zero
 
@@ -1830,7 +1830,7 @@ let w = [Interval::new(-1.0f64, 1.0)?];
 assert_eq!(is_zero(&Signature::REAL, &w)?, Zeroness::Unknown);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/interval.md#is_zero.
 
 ## Expressions that keep their brackets
 
@@ -1897,7 +1897,7 @@ assert_eq!(check_expression(&steps, 2), Ok(2));
 assert!(check_expression(&steps, 1).is_err());
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#check_expression.
 
 ### evaluate
 
@@ -1940,7 +1940,7 @@ evaluate(
 assert_eq!(out, [6]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#evaluate.
 
 ### left_bracketing
 
@@ -1978,7 +1978,7 @@ assert_eq!(
 );
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#left_bracketing.
 
 ### right_bracketing
 
@@ -2016,7 +2016,7 @@ assert_eq!(
 );
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#right_bracketing.
 
 ### balanced_bracketing
 
@@ -2045,7 +2045,7 @@ assert_eq!(balanced_bracketing(4, &mut steps), Ok(7));
 assert_eq!(check_expression(&steps, 4), Ok(3));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#balanced_bracketing.
 
 ### bracketing_count
 
@@ -2072,7 +2072,7 @@ assert_eq!(bracketing_count(4), Some(5));
 assert_eq!(bracketing_count(0), None);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#bracketing_count.
 
 ### next_bracketing
 
@@ -2101,7 +2101,7 @@ assert_eq!(next_bracketing(&mut steps), Ok(true));
 assert_eq!(next_bracketing(&mut steps), Ok(false));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#next_bracketing.
 
 ### write_expression
 
@@ -2131,7 +2131,7 @@ write_expression(&steps, &mut text).unwrap();
 assert_eq!(text, "x0*x1");
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#write_expression.
 
 ### parse_expression
 
@@ -2169,7 +2169,7 @@ assert_eq!(
 );
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/expression.md#parse_expression.
 
 ## Standard uncertainty of a result
 
@@ -2880,7 +2880,7 @@ let mut pairs = [[0; 6]; 4];
 assert!(two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut pairs) > 0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#two_term_zero_divisors.
 
 ### is_zero_divisor_pair
 
@@ -2906,7 +2906,7 @@ use ricemath_algebras::{Signature, matrix::is_zero_divisor_pair};
 assert!(is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &[1_i64, 1], &[1, -1])?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#is_zero_divisor_pair.
 
 ### zero_divisor_quartic
 
@@ -2935,7 +2935,7 @@ v[10] = 1;
 assert_eq!(zero_divisor_quartic(&v)?, 0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#zero_divisor_quartic.
 
 ### left_determinant
 
@@ -2963,7 +2963,7 @@ v[0] = 1;
 assert_eq!(left_determinant(&v)?, 1);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#left_determinant.
 
 ### is_zero_divisor
 
@@ -2990,7 +2990,7 @@ v[10] = 1;
 assert!(is_zero_divisor(&v)?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#is_zero_divisor.
 
 ### is_zero_divisor_float
 
@@ -3017,7 +3017,7 @@ v[10] = 1.0;
 assert_eq!(is_zero_divisor_float(&v)?, ZeroDivisorTest::Yes);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#is_zero_divisor_float.
 
 ### annihilator
 
@@ -3046,7 +3046,7 @@ let mut out = [[0_i64; 16]; 4];
 assert_eq!(annihilator(&v, &mut out)?, 4);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#annihilator.
 
 ### annihilator_float
 
@@ -3075,7 +3075,7 @@ let mut out = [[0.0_f64; 16]; 4];
 assert_eq!(annihilator_float(&v, &mut out)?, 4);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#annihilator_float.
 
 ### zero_divisor_planes
 
@@ -3098,7 +3098,7 @@ use ricemath_algebras::zero_divisors::zero_divisor_planes;
 assert_eq!(zero_divisor_planes().len(), 42);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/matrix.md#zero_divisor_planes.
 
 ## Integral numbers and lattices
 
@@ -3127,7 +3127,7 @@ assert!(is_hurwitz(&[1, 1, 1, 1]));
 assert!(!is_hurwitz(&[1, 0, 0, 0]));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#is_hurwitz.
 
 ### is_integral_octonion
 
@@ -3152,7 +3152,7 @@ use ricemath_algebras::integral::is_integral_octonion;
 assert!(is_integral_octonion(1, &[2, 0, 0, 0, 0, 0, 0, 0])?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#is_integral_octonion.
 
 ### hurwitz_mul
 
@@ -3177,7 +3177,7 @@ use ricemath_algebras::integral::hurwitz_mul;
 assert_eq!(hurwitz_mul(&[0, 2, 0, 0], &[0, 0, 2, 0])?, [0, 0, 0, 2]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_mul.
 
 ### hurwitz_norm
 
@@ -3201,7 +3201,7 @@ use ricemath_algebras::integral::hurwitz_norm;
 assert_eq!(hurwitz_norm(&[1, 1, 1, 1])?, 1);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_norm.
 
 ### integral_octonion_mul
 
@@ -3228,7 +3228,7 @@ let one = [2, 0, 0, 0, 0, 0, 0, 0];
 assert_eq!(integral_octonion_mul(1, &one, &one)?, one);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#integral_octonion_mul.
 
 ### octonion_norm
 
@@ -3253,7 +3253,7 @@ use ricemath_algebras::integral::octonion_norm;
 assert_eq!(octonion_norm(1, &[2, 0, 0, 0, 0, 0, 0, 0])?, 1);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_norm.
 
 ### hurwitz_count
 
@@ -3277,7 +3277,7 @@ use ricemath_algebras::integral::hurwitz_count;
 assert_eq!(hurwitz_count(3)?, 96);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_count.
 
 ### octonion_count
 
@@ -3301,7 +3301,7 @@ use ricemath_algebras::integral::octonion_count;
 assert_eq!(octonion_count(1)?, 240);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_count.
 
 ### hurwitz_for_each
 
@@ -3328,7 +3328,7 @@ hurwitz_for_each(1, &mut |_| n += 1)?;
 assert_eq!(n, 24);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_for_each.
 
 ### octonion_for_each
 
@@ -3356,7 +3356,7 @@ octonion_for_each(1, 1, &mut |_| n += 1)?;
 assert_eq!(n, 240);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_for_each.
 
 ### hurwitz_unit
 
@@ -3380,7 +3380,7 @@ use ricemath_algebras::integral::{hurwitz_norm, hurwitz_unit};
 assert_eq!(hurwitz_norm(&hurwitz_unit(5)?)?, 1);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_unit.
 
 ### octonion_unit
 
@@ -3405,7 +3405,7 @@ use ricemath_algebras::integral::{octonion_norm, octonion_unit};
 assert_eq!(octonion_norm(2, &octonion_unit(2, 100)?)?, 1);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_unit.
 
 ### hurwitz_nearest
 
@@ -3429,7 +3429,7 @@ use ricemath_algebras::integral::hurwitz_nearest;
 assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5])?, [1, 1, 1, 1]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_nearest.
 
 ### hurwitz_nearest_exact
 
@@ -3454,7 +3454,7 @@ let half = Ratio::new(1, 2)?;
 assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_nearest_exact.
 
 ### octonion_nearest
 
@@ -3479,7 +3479,7 @@ use ricemath_algebras::integral::octonion_nearest;
 assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_nearest.
 
 ### octonion_nearest_exact
 
@@ -3504,7 +3504,7 @@ use ricemath_algebras::{Ratio, Scalar, integral::octonion_nearest_exact};
 assert_eq!(octonion_nearest_exact(1, &[Ratio::ZERO; 8])?, [0; 8]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_nearest_exact.
 
 ### hurwitz_div_rem_right
 
@@ -3530,7 +3530,7 @@ let (q, r) = hurwitz_div_rem_right(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
 assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_div_rem_right.
 
 ### hurwitz_div_rem_left
 
@@ -3556,7 +3556,7 @@ let (q, r) = hurwitz_div_rem_left(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
 assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#hurwitz_div_rem_left.
 
 ### octonion_div_rem_right
 
@@ -3584,7 +3584,7 @@ let (q, r) = octonion_div_rem_right(1, &one, &one)?;
 assert_eq!((q, r), (one, [0; 8]));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_div_rem_right.
 
 ### octonion_div_rem_left
 
@@ -3612,7 +3612,7 @@ let (q, r) = octonion_div_rem_left(1, &one, &one)?;
 assert_eq!((q, r), (one, [0; 8]));
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/integral.md#octonion_div_rem_left.
 
 ## Octonion symmetries and triality
 
@@ -3644,7 +3644,7 @@ let d = derivation_matrix(&a, &b)?;
 assert_eq!(d[0], [0; 8]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#derivation_matrix.
 
 ### is_derivation
 
@@ -3673,7 +3673,7 @@ assert!(!is_derivation(&identity)?);
 assert!(is_derivation(&[[0_i64; 8]; 8])?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#is_derivation.
 
 ### derivation_defect
 
@@ -3697,7 +3697,7 @@ use ricemath_algebras::octonion_symmetry::derivation_defect;
 assert_eq!(derivation_defect(&[[0.0_f64; 8]; 8])?, 0.0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#derivation_defect.
 
 ### is_automorphism
 
@@ -3725,7 +3725,7 @@ for (i, row) in identity.iter_mut().enumerate() {
 assert!(is_automorphism(&identity)?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#is_automorphism.
 
 ### automorphism_defect
 
@@ -3753,7 +3753,7 @@ for (i, row) in identity.iter_mut().enumerate() {
 assert_eq!(automorphism_defect(&identity)?, 0.0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#automorphism_defect.
 
 ### derivation_basis
 
@@ -3778,7 +3778,7 @@ assert_eq!(basis.len(), 14);
 assert!(is_derivation(&basis[0])?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#derivation_basis.
 
 ### automorphism_from_triple
 
@@ -3804,7 +3804,7 @@ let m = automorphism_from_triple(&[e(2), e(4), e(1)])?;
 assert!(is_automorphism(&m)?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#automorphism_from_triple.
 
 ### automorphism_from_triple_float
 
@@ -3832,7 +3832,7 @@ let m = automorphism_from_triple_float(&[e(1), e(2), e(4)], 1e-12)?;
 assert!(automorphism_defect(&m)? < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#automorphism_from_triple_float.
 
 ### exp_derivation
 
@@ -3860,7 +3860,7 @@ assert!(defect < 1e-12);
 assert!((m[0][0] - 1.0).abs() < 1e-12);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#exp_derivation.
 
 ### triality_matrices
 
@@ -3887,7 +3887,7 @@ assert_eq!(l[2][3], -r[2][3]);
 assert_eq!(b[1][1], -1);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#triality_matrices.
 
 ### triality_identity_holds
 
@@ -3916,7 +3916,7 @@ let y = [0_i64, 0, 0, 0, 1, 0, 0, 0];
 assert!(triality_identity_holds(&u, &x, &y)?);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/octonion_symmetry.md#triality_identity_holds.
 
 ## Octonion tables and fast products
 
@@ -3993,7 +3993,7 @@ cd::mul(&Signature::QUATERNION, &a, &b, &mut reference).unwrap();
 assert_eq!(out, reference);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/fast.md#quaternion_mul.
 
 ### octonion_mul
 
@@ -4024,7 +4024,7 @@ cd::mul(&Signature::OCTONION, &a, &b, &mut reference).unwrap();
 assert_eq!(out, reference);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/fast.md#octonion_mul.
 
 ### split_octonion_mul
 
@@ -4055,7 +4055,7 @@ cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut reference).unwrap();
 assert_eq!(out, reference);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/fast.md#split_octonion_mul.
 
 ## Rotations
 
