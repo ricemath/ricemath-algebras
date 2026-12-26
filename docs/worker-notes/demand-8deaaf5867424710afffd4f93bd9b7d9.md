@@ -7,3 +7,4 @@ Plan:
 
 - [turn 1] Started: reading expansion note, PLAN.md, and checking existing language folders.
 - 2026-12-26T01:12:41Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-8deaaf5867424710afffd4f93bd9b7d9.md.
+- [turn 7] Added C exports in `capi/src/large.rs` (13 functions: f64, f32, work_len, multiplication counts), declared in `capi/include/ricemath_algebras_exact.h`, updated `python/pyo3/src/keep.rs` via `tools/gen_keep.py`, added `capi/tests/large.rs` and `capi/tests/exact.c` checks. Verifying clippy, C99/C++11 headers, symbols, and tests now.

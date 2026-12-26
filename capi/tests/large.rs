@@ -13,227 +13,241 @@ macro_rules! call {
 
 fn parse_f64(s: &str) -> Vec<f64> {
     s.split(' ')
-        .map(|v| f64::from(v.parse::<i32>().unwrap()))
+        .map(|v| f64::from(v.parse::<i32>().expect("i32")))
         .collect()
 }
 
 fn parse_f32(s: &str) -> Vec<f32> {
     s.split(' ')
-        .map(|v| f32::from(v.parse::<i16>().unwrap()))
+        .map(|v| f32::from(v.parse::<i16>().expect("i16")))
         .collect()
+}
+
+fn check_close_f64(got: &[f64], want: &[f64], tag: &str) {
+    assert_eq!(got.len(), want.len(), "{tag}");
+    for (o, w) in got.iter().zip(want) {
+        assert!((o - w).abs() <= 1e-9, "{tag}: got {o} want {w}");
+    }
+}
+
+fn check_close_f32(got: &[f32], want: &[f64], tag: &str) {
+    assert_eq!(got.len(), want.len(), "{tag} f32");
+    for (o, w) in got.iter().zip(want) {
+        assert!(
+            (f64::from(*o) - w).abs() <= 1e-3,
+            "{tag} f32: got {o} want {w}"
+        );
+    }
+}
+
+fn check_mul_row(kind: &str, g: &[i8], f: &[&str], tag: &str) {
+    let (a, b, want) = (parse_f64(f[4]), parse_f64(f[5]), parse_f64(f[6]));
+    let mut wlen = 0_usize;
+    assert_eq!(call!(rm_algebras_large_work_len, a.len(), &raw mut wlen), 0);
+    let mut out = vec![0.0_f64; a.len()];
+    let mut work = vec![0.0_f64; wlen];
+    let code = match kind {
+        "mul_large" => call!(
+            rm_algebras_mul_large,
+            g.as_ptr(),
+            g.len(),
+            a.as_ptr(),
+            a.len(),
+            b.as_ptr(),
+            b.len(),
+            out.as_mut_ptr(),
+            out.len(),
+            work.as_mut_ptr(),
+            work.len()
+        ),
+        "mul_large_fast" => call!(
+            rm_algebras_mul_large_fast,
+            g.as_ptr(),
+            g.len(),
+            a.as_ptr(),
+            a.len(),
+            b.as_ptr(),
+            b.len(),
+            out.as_mut_ptr(),
+            out.len(),
+            work.as_mut_ptr(),
+            work.len()
+        ),
+        _ => call!(
+            rm_algebras_mul_large_direct,
+            g.as_ptr(),
+            g.len(),
+            a.as_ptr(),
+            a.len(),
+            b.as_ptr(),
+            b.len(),
+            out.as_mut_ptr(),
+            out.len()
+        ),
+    };
+    assert_eq!(code, 0, "{tag}");
+    check_close_f64(&out, &want, tag);
+
+    let (a32, b32) = (parse_f32(f[4]), parse_f32(f[5]));
+    let mut out32 = vec![0.0_f32; a32.len()];
+    let mut work32 = vec![0.0_f32; wlen];
+    let code32 = match kind {
+        "mul_large" => call!(
+            rm_algebras_mul_large_f32,
+            g.as_ptr(),
+            g.len(),
+            a32.as_ptr(),
+            a32.len(),
+            b32.as_ptr(),
+            b32.len(),
+            out32.as_mut_ptr(),
+            out32.len(),
+            work32.as_mut_ptr(),
+            work32.len()
+        ),
+        "mul_large_fast" => call!(
+            rm_algebras_mul_large_fast_f32,
+            g.as_ptr(),
+            g.len(),
+            a32.as_ptr(),
+            a32.len(),
+            b32.as_ptr(),
+            b32.len(),
+            out32.as_mut_ptr(),
+            out32.len(),
+            work32.as_mut_ptr(),
+            work32.len()
+        ),
+        _ => call!(
+            rm_algebras_mul_large_direct_f32,
+            g.as_ptr(),
+            g.len(),
+            a32.as_ptr(),
+            a32.len(),
+            b32.as_ptr(),
+            b32.len(),
+            out32.as_mut_ptr(),
+            out32.len()
+        ),
+    };
+    assert_eq!(code32, 0, "{tag} f32");
+    check_close_f32(&out32, &want, tag);
+}
+
+fn check_unary_row(kind: &str, g: &[i8], f: &[&str], tag: &str) {
+    let (a, want) = (parse_f64(f[4]), parse_f64(f[6]));
+    let a32 = parse_f32(f[4]);
+    if kind == "norm_large" {
+        let (mut got, mut got32) = (0.0_f64, 0.0_f32);
+        assert_eq!(
+            call!(
+                rm_algebras_norm_large,
+                g.as_ptr(),
+                g.len(),
+                a.as_ptr(),
+                a.len(),
+                &raw mut got
+            ),
+            0,
+            "{tag}"
+        );
+        check_close_f64(&[got], &want, tag);
+        assert_eq!(
+            call!(
+                rm_algebras_norm_large_f32,
+                g.as_ptr(),
+                g.len(),
+                a32.as_ptr(),
+                a32.len(),
+                &raw mut got32
+            ),
+            0,
+            "{tag}"
+        );
+        check_close_f32(&[got32], &want, tag);
+        return;
+    }
+    let (mut out, mut out32) = (vec![0.0_f64; a.len()], vec![0.0_f32; a32.len()]);
+    assert_eq!(
+        call!(
+            rm_algebras_conj_large,
+            g.as_ptr(),
+            g.len(),
+            a.as_ptr(),
+            a.len(),
+            out.as_mut_ptr(),
+            out.len()
+        ),
+        0,
+        "{tag}"
+    );
+    check_close_f64(&out, &want, tag);
+    assert_eq!(
+        call!(
+            rm_algebras_conj_large_f32,
+            g.as_ptr(),
+            g.len(),
+            a32.as_ptr(),
+            a32.len(),
+            out32.as_mut_ptr(),
+            out32.len()
+        ),
+        0,
+        "{tag}"
+    );
+    check_close_f32(&out32, &want, tag);
+}
+
+fn check_count_row(kind: &str, g: &[i8], want: u64, tag: &str) {
+    let mut got = 0_u64;
+    let code = if kind == "large_fast_multiplication_count" {
+        call!(
+            rm_algebras_large_fast_multiplication_count,
+            g.as_ptr(),
+            g.len(),
+            &raw mut got
+        )
+    } else {
+        call!(
+            rm_algebras_large_multiplication_count,
+            g.as_ptr(),
+            g.len(),
+            &raw mut got
+        )
+    };
+    assert_eq!(code, 0, "{tag}");
+    assert_eq!(got, want, "{tag}");
 }
 
 #[test]
 fn replay_large_fixture_f64_and_f32() {
-    let text = std::fs::read_to_string("../tests/fixtures/large.tsv").unwrap();
+    let text = std::fs::read_to_string("../tests/fixtures/large.tsv").expect("large.tsv");
     let mut rows = 0_usize;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         let tag = format!("{} {} {}", f[0], f[1], f[2]);
         if f[0] == "large_work_len" {
-            let n = 1_usize << f[1].parse::<usize>().unwrap();
-            let want = f[6].parse::<usize>().unwrap();
+            let n = 1_usize << f[1].parse::<usize>().expect("levels");
+            let want = f[6].parse::<usize>().expect("work_len");
             let mut got = 0_usize;
-            assert_eq!(call!(rm_algebras_large_work_len, n, &raw mut got), 0, "{tag}");
+            assert_eq!(
+                call!(rm_algebras_large_work_len, n, &raw mut got),
+                0,
+                "{tag}"
+            );
             assert_eq!(got, want, "{tag}");
-            rows += 1;
-            continue;
-        }
-        let g: Vec<i8> = f[3].split(' ').map(|v| v.parse().unwrap()).collect();
-        match f[0] {
-            "large_fast_multiplication_count" => {
-                let want = f[6].parse::<u64>().unwrap();
-                let mut got = 0_u64;
-                assert_eq!(
-                    call!(
-                        rm_algebras_large_fast_multiplication_count,
-                        g.as_ptr(),
-                        g.len(),
-                        &raw mut got
-                    ),
-                    0,
-                    "{tag}"
-                );
-                assert_eq!(got, want, "{tag}");
-            }
-            "large_multiplication_count" => {
-                let want = f[6].parse::<u64>().unwrap();
-                let mut got = 0_u64;
-                assert_eq!(
-                    call!(
-                        rm_algebras_large_multiplication_count,
-                        g.as_ptr(),
-                        g.len(),
-                        &raw mut got
-                    ),
-                    0,
-                    "{tag}"
-                );
-                assert_eq!(got, want, "{tag}");
-            }
-            "norm_large" => {
-                let a = parse_f64(f[4]);
-                let want = parse_f64(f[6])[0];
-                let mut got = 0.0_f64;
-                assert_eq!(
-                    call!(rm_algebras_norm_large, g.as_ptr(), g.len(), a.as_ptr(), a.len(), &raw mut got),
-                    0,
-                    "{tag}"
-                );
-                assert!((got - want).abs() <= 1e-9, "{tag}: got {got} want {want}");
-                let a32 = parse_f32(f[4]);
-                let mut got32 = 0.0_f32;
-                assert_eq!(
-                    call!(
-                        rm_algebras_norm_large_f32,
-                        g.as_ptr(),
-                        g.len(),
-                        a32.as_ptr(),
-                        a32.len(),
-                        &raw mut got32
-                    ),
-                    0,
-                    "{tag} f32"
-                );
-                assert!((f64::from(got32) - want).abs() <= 1e-3, "{tag} f32: got {got32} want {want}");
-            }
-            "conj_large" => {
-                let a = parse_f64(f[4]);
-                let want = parse_f64(f[6]);
-                let mut out = vec![0.0_f64; a.len()];
-                assert_eq!(
-                    call!(
-                        rm_algebras_conj_large,
-                        g.as_ptr(),
-                        g.len(),
-                        a.as_ptr(),
-                        a.len(),
-                        out.as_mut_ptr(),
-                        out.len()
-                    ),
-                    0,
-                    "{tag}"
-                );
-                for (o, w) in out.iter().zip(&want) {
-                    assert!((o - w).abs() <= 1e-9, "{tag}");
+        } else {
+            let g: Vec<i8> = f[3].split(' ').map(|v| v.parse().expect("gamma")).collect();
+            match f[0] {
+                "large_fast_multiplication_count" | "large_multiplication_count" => {
+                    check_count_row(f[0], &g, f[6].parse().expect("count"), &tag);
                 }
-                let a32 = parse_f32(f[4]);
-                let mut out32 = vec![0.0_f32; a32.len()];
-                assert_eq!(
-                    call!(
-                        rm_algebras_conj_large_f32,
-                        g.as_ptr(),
-                        g.len(),
-                        a32.as_ptr(),
-                        a32.len(),
-                        out32.as_mut_ptr(),
-                        out32.len()
-                    ),
-                    0,
-                    "{tag} f32"
-                );
-                for (o, w) in out32.iter().zip(&want) {
-                    assert!((f64::from(*o) - w).abs() <= 1e-3, "{tag} f32");
+                "norm_large" | "conj_large" => check_unary_row(f[0], &g, &f, &tag),
+                "mul_large" | "mul_large_fast" | "mul_large_direct" => {
+                    check_mul_row(f[0], &g, &f, &tag);
                 }
+                other => panic!("unknown function {other}"),
             }
-            "mul_large" | "mul_large_fast" | "mul_large_direct" => {
-                let (a, b, want) = (parse_f64(f[4]), parse_f64(f[5]), parse_f64(f[6]));
-                let mut wlen = 0_usize;
-                assert_eq!(call!(rm_algebras_large_work_len, a.len(), &raw mut wlen), 0);
-                let mut out = vec![0.0_f64; a.len()];
-                let mut work = vec![0.0_f64; wlen];
-                let code = match f[0] {
-                    "mul_large" => call!(
-                        rm_algebras_mul_large,
-                        g.as_ptr(),
-                        g.len(),
-                        a.as_ptr(),
-                        a.len(),
-                        b.as_ptr(),
-                        b.len(),
-                        out.as_mut_ptr(),
-                        out.len(),
-                        work.as_mut_ptr(),
-                        work.len()
-                    ),
-                    "mul_large_fast" => call!(
-                        rm_algebras_mul_large_fast,
-                        g.as_ptr(),
-                        g.len(),
-                        a.as_ptr(),
-                        a.len(),
-                        b.as_ptr(),
-                        b.len(),
-                        out.as_mut_ptr(),
-                        out.len(),
-                        work.as_mut_ptr(),
-                        work.len()
-                    ),
-                    _ => call!(
-                        rm_algebras_mul_large_direct,
-                        g.as_ptr(),
-                        g.len(),
-                        a.as_ptr(),
-                        a.len(),
-                        b.as_ptr(),
-                        b.len(),
-                        out.as_mut_ptr(),
-                        out.len()
-                    ),
-                };
-                assert_eq!(code, 0, "{tag}");
-                for (o, w) in out.iter().zip(&want) {
-                    assert!((o - w).abs() <= 1e-9, "{tag}");
-                }
-
-                let (a32, b32) = (parse_f32(f[4]), parse_f32(f[5]));
-                let mut out32 = vec![0.0_f32; a32.len()];
-                let mut work32 = vec![0.0_f32; wlen];
-                let code32 = match f[0] {
-                    "mul_large" => call!(
-                        rm_algebras_mul_large_f32,
-                        g.as_ptr(),
-                        g.len(),
-                        a32.as_ptr(),
-                        a32.len(),
-                        b32.as_ptr(),
-                        b32.len(),
-                        out32.as_mut_ptr(),
-                        out32.len(),
-                        work32.as_mut_ptr(),
-                        work32.len()
-                    ),
-                    "mul_large_fast" => call!(
-                        rm_algebras_mul_large_fast_f32,
-                        g.as_ptr(),
-                        g.len(),
-                        a32.as_ptr(),
-                        a32.len(),
-                        b32.as_ptr(),
-                        b32.len(),
-                        out32.as_mut_ptr(),
-                        out32.len(),
-                        work32.as_mut_ptr(),
-                        work32.len()
-                    ),
-                    _ => call!(
-                        rm_algebras_mul_large_direct_f32,
-                        g.as_ptr(),
-                        g.len(),
-                        a32.as_ptr(),
-                        a32.len(),
-                        b32.as_ptr(),
-                        b32.len(),
-                        out32.as_mut_ptr(),
-                        out32.len()
-                    ),
-                };
-                assert_eq!(code32, 0, "{tag} f32");
-                for (o, w) in out32.iter().zip(&want) {
-                    assert!((f64::from(*o) - w).abs() <= 1e-3, "{tag} f32");
-                }
-            }
-            other => panic!("unknown function {other}"),
         }
         rows += 1;
     }
