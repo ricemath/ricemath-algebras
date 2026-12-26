@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Ada: the gate now builds and runs the AUnit tests (53 pass) and fails, not skips, when `gprbuild` or AUnit is missing; no Ada library result changed.
 - Excel XLL: `ALGEBRAS.DIV_RIGHT_U` and `ALGEBRAS.DIV_LEFT_U`. COBOL and Excel XLL pages: the exact-fraction functions and `evaluate_u` are named with the reason they have no call. Perl, MATLAB, R and Fortran have all nine exact-division functions.
 - R: the nine functions `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u`.
 - Perl: `evaluate_u` (the covariance of a stack expression). The other eight exact-division functions were already in Perl.

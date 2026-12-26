@@ -6,7 +6,7 @@ The Ada crate is `ricemath_algebras`, version 0.1.2. It is not in the Alire inde
 ```sh
 alr with ricemath_algebras --use=<path of the copy>/ada
 ```
-Or import the project file `ada/ricemath_algebras.gpr` with `with "ricemath_algebras";` in your GPR project and build with `gprbuild`. AUnit is needed only for the tests.
+Or import the project file `ada/ricemath_algebras.gpr` with `with "ricemath_algebras";` in your GPR project and build with `gprbuild`. AUnit is needed only for the tests. The project gate always runs them: when `gprbuild` or `aunit.gpr` is missing, the AUnit step fails and names the tool (`ada/gate.sh` adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to `GPR_PROJECT_PATH`).
 To build and test the copy, run from the repository root:
 ```sh
 gprbuild -j2 -p -P ada/ricemath_algebras.gpr -XRICEMATH_ADA_BUILD="$PWD/target/ada"
