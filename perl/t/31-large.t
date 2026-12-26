@@ -5,15 +5,13 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Spec               ();
+use FindBin                  ();
 use Math::RiceMath::Algebras qw(
     large_work_len mul_large mul_large_fast mul_large_direct
     conj_large norm_large large_fast_multiplication_count large_multiplication_count
 );
 
-my $fixture = File::Spec->catfile( 'tests', 'fixtures', 'large.tsv' );
-if ( !-f $fixture ) {
-    $fixture = File::Spec->catfile( '..', 'tests', 'fixtures', 'large.tsv' );
-}
+my $fixture = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'large.tsv' );
 my @lines;
 {
     open my $fh, '<', $fixture or croak "cannot open $fixture: $!";

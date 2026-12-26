@@ -51,6 +51,7 @@ t/fixtures/dual_inverse_f32.tsv
 t/fixtures/element_trig.tsv
 t/fixtures/element_trig_f32.tsv
 t/fixtures/exact.tsv
+t/fixtures/large.tsv
 t/fixtures/moufang.tsv
 t/fixtures/rotation.tsv
 t/fixtures/sedenion.tsv
