@@ -8,6 +8,11 @@ for gpr_dir in /usr/share/gpr /usr/local/share/gpr "${HOME:-/nonexistent}/.local
   esac
 done
 export GPR_PROJECT_PATH
+# The coding rules tool may be installed in a folder that is not on the default PATH.
+if [ -d "${HOME:-/nonexistent}/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 ADA_BUILD="$PWD/target/ada"
 ADA_X="-XRICEMATH_ADA_BUILD=$ADA_BUILD"
 step "Ada: build with warnings as errors (ada/)"
@@ -24,7 +29,17 @@ else
 fi
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_algebras.gpr "$ADA_X" -rules -from=ada/gnatcheck.rules
+  set +e
+  gc_screen="$(gnatcheck -q -P ada/ricemath_algebras.gpr "$ADA_X" -rules -from="$PWD/ada/gnatcheck.rules" 2>&1)"
+  gc_status=$?
+  set -e
+  if [ -n "$gc_screen" ]; then printf '%s\n' "$gc_screen"; fi
+  if [ "$gc_status" -ne 0 ]; then
+    gc_out="$ADA_BUILD/lib/gnatcheck.out"
+    if [ -f "$gc_out" ]; then cat "$gc_out"; fi
+    echo "gate: ERROR: gnatcheck exit $gc_status" >&2
+    false
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
