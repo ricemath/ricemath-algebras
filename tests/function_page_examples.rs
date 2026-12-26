@@ -8,7 +8,10 @@ fn page_example_ratio() -> Result<(), Error> {
     let half = ricemath_algebras::exact::fraction(2, 4)?;
     assert_eq!(half.numer(), 1);
     assert_eq!(half.denom(), 2);
-    assert_eq!(ricemath_algebras::exact::fraction_inverse(half)?, ricemath_algebras::exact::fraction(2, 1)?);
+    assert_eq!(
+        ricemath_algebras::exact::fraction_inverse(half)?,
+        ricemath_algebras::exact::fraction(2, 1)?
+    );
     Ok(())
 }
 
@@ -30,8 +33,14 @@ fn page_example_surd() -> Result<(), Error> {
 fn page_example_exact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
     let six = ricemath_algebras::exact::fraction(6, 1)?;
-    assert_eq!(six.checked_div(ricemath_algebras::exact::fraction(4, 1)?), Some(ricemath_algebras::exact::fraction(3, 2)?));
-    assert_eq!(six.checked_div(ricemath_algebras::exact::fraction(0, 1)?), None);
+    assert_eq!(
+        six.checked_div(ricemath_algebras::exact::fraction(4, 1)?),
+        Some(ricemath_algebras::exact::fraction(3, 2)?)
+    );
+    assert_eq!(
+        six.checked_div(ricemath_algebras::exact::fraction(0, 1)?),
+        None
+    );
     Ok(())
 }
 
@@ -63,7 +72,13 @@ fn page_example_mulexact() -> Result<(), Error> {
     let h = ricemath_algebras::exact::fraction(1, 2)?;
     let mut out = [Fraction::exact_zero(), Fraction::exact_zero()];
     mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
-    assert_eq!(out, [ricemath_algebras::exact::fraction(0, 1)?, ricemath_algebras::exact::fraction(1, 2)?]);
+    assert_eq!(
+        out,
+        [
+            ricemath_algebras::exact::fraction(0, 1)?,
+            ricemath_algebras::exact::fraction(1, 2)?
+        ]
+    );
     Ok(())
 }
 
@@ -100,7 +115,11 @@ fn page_example_inverseexact() -> Result<(), Error> {
     // Given the example of the page, when it runs, then its asserts hold.
     use ricemath_algebras::{Fraction, Signature, division::inverse_exact};
     let mut out = [Fraction::ZERO];
-    inverse_exact(&Signature::REAL, &[ricemath_algebras::exact::fraction(2, 3)?], &mut out)?;
+    inverse_exact(
+        &Signature::REAL,
+        &[ricemath_algebras::exact::fraction(2, 3)?],
+        &mut out,
+    )?;
     assert_eq!(out[0], ricemath_algebras::exact::fraction(3, 2)?);
     Ok(())
 }

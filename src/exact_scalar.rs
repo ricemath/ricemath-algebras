@@ -6,7 +6,7 @@
 //! (it needs `Copy`); `BigRatio` (feature `exact`) implements this trait.
 
 use crate::error::{check_out, fit, invalid, no_value, overflow};
-use crate::{Error, MAX_DIM, Fraction, Scalar, Signature, Surd};
+use crate::{Error, Fraction, MAX_DIM, Scalar, Signature, Surd};
 use core::fmt::Debug;
 
 pub use crate::division::inverse_exact;

@@ -4,7 +4,7 @@
 
 ## Where the exact division and uncertain quotient are
 
-The nine functions `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u` are in Rust, C (`rm_algebras_<name>`), C#, Java and Python. Python names the three uncertain functions `div_right_std_dev`, `div_left_std_dev` and `evaluate_std_dev`. Java and C# use 128-bit fractions (`Ratio`) and have no callback.
+The nine functions `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u` are in Rust, C (`rm_algebras_<name>`), C#, Java and Python. Python names the three uncertain functions `div_right_std_dev`, `div_left_std_dev` and `evaluate_std_dev`. Java and C# use 128-bit fractions (`Fraction`) and have no callback.
 
 ## In plain words
 
@@ -13,7 +13,7 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 **What makes it special (new in release 0.2.0):**
 
 - **It carries uncertainty.** Give each part a standard deviation, or give a full covariance matrix. Products, quotients, norms, `exp`, `ln` and whole formulas give back the uncertainty of the result (`mul_u`, `norm_u`, `inverse_u`, `evaluate_u`).
-- **It keeps exact values exact.** Use fractions of any size, or numbers `a + b*sqrt(d)`. There is no rounding in a product, a norm or an inverse (`Ratio`, `BigRatio`, `Surd`).
+- **It keeps exact values exact.** Use fractions of any size, or numbers `a + b*sqrt(d)`. There is no rounding in a product, a norm or an inverse (`Fraction`, `BigRatio`, `Surd`).
 - **It gives guaranteed bounds.** An interval holds the true result, with every rounding error included (`Interval`).
 - **It keeps your brackets.** From the octonions on, `(ab)c` and `a(bc)` can differ. A formula is worked out exactly as you bracket it (`evaluate`).
 - Rust has all of this. The page of each language says which parts it has.
@@ -46,7 +46,7 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 - Get the exact slope of a formula with the value in one call: [dual_sin](#dual_sin), [dual_sqrt](#dual_sqrt) and [dual_powf](#dual_powf).
 - Multiply and divide octonions and sedenions, and find where two sedenions that are not zero give the product zero: [mul](#mul), [inverse](#inverse) and `is_zero_divisor`.
 - Turn a product into a matrix: [left_mul_matrix](#left_mul_matrix) and [right_mul_matrix](#right_mul_matrix).
-- Keep numbers exact, with fractions of any size or numbers with a square root: [Ratio](#ratio), [Surd](#surd), [Exact](#exact) and [BigRatio](#bigratio).
+- Keep numbers exact, with fractions of any size or numbers with a square root: [Fraction](#fraction), [Surd](#surd), [Exact](#exact) and [BigRatio](#bigratio).
 - Multiply, take the norm and divide with exact parts and no rounding: [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [inverse_exact](#inverse_exact).
 - Get a range that surely holds the true result: [Interval](#interval), [mul_interval](#mul_interval), [evaluate_interval](#evaluate_interval) and [product_all_orders_interval](#product_all_orders_interval).
 - Write a formula with brackets that stay, read it from text, or walk over every bracketing: [Step](#step), [parse_expression](#parse_expression), [evaluate](#evaluate) and [next_bracketing](#next_bracketing).
@@ -96,13 +96,13 @@ assert!((sd[0] - 0.0548).abs() < 0.0001);
 **The same idea with exact fractions.** One third stays one third:
 
 ```rust
-use ricemath_algebras::{Ratio, Signature, mul};
-let z = Ratio::new(0, 1).unwrap();
-let third = Ratio::new(1, 3).unwrap();
+use ricemath_algebras::{Fraction, Signature, mul};
+let z = Fraction::new(0, 1).unwrap();
+let third = Fraction::new(1, 3).unwrap();
 let a = [third, third, z, z];
 let mut out = [z; 4];
 mul(&Signature::QUATERNION, &a, &a, &mut out).unwrap();
-assert_eq!(out, [z, Ratio::new(2, 9).unwrap(), z, z]);
+assert_eq!(out, [z, Fraction::new(2, 9).unwrap(), z, z]);
 ```
 
 ![Five boxes in a row, from the real numbers with 1 part to the sedenions with 16 parts. Each step is one doubling. Under each box are the rules of arithmetic that still hold.](../images/doubling-ladder.svg)
@@ -243,12 +243,12 @@ These functions are in the module `fast`, not at the crate root.
 
 **In plain words:** Multiplies two split octonions with 28 multiplications instead of 48 (the product `fast::split_octonion_mul`) or 64 (the direct product).
 
-**More detail:** The method is from a published paper (see `docs/expansion/published-fast-octonion-products-rs.md`). It is faster than `fast::split_octonion_mul` for `f64` (about 17 to 25 percent in the measurement of the note). For `i64` and `Ratio` it is slower (13 to 40 percent), because one addition costs about as much as one multiplication there; use `fast::split_octonion_mul` for them. In `f32` and `f64` the rounding error is larger than that of `cd::mul` and of `fast::split_octonion_mul`.
+**More detail:** The method is from a published paper (see `docs/expansion/published-fast-octonion-products-rs.md`). It is faster than `fast::split_octonion_mul` for `f64` (about 17 to 25 percent in the measurement of the note). For `i64` and `Fraction` it is slower (13 to 40 percent), because one addition costs about as much as one multiplication there; use `fast::split_octonion_mul` for them. In `f32` and `f64` the rounding error is larger than that of `cd::mul` and of `fast::split_octonion_mul`.
 
 **How it fits:** `cd::mul` with `Signature::SPLIT_OCTONION` gives the same result in exact arithmetic.
 
 **Inputs:**
-- `a`, `b`: split octonions of 8 finite numbers (type `i64`, `Ratio`, `f32` or `f64`)
+- `a`, `b`: split octonions of 8 finite numbers (type `i64`, `Fraction`, `f32` or `f64`)
 - `out`: room for 8 numbers
 
 **Result:** The product `a b`, written into `out`.
@@ -1667,46 +1667,47 @@ Go also has `interval_mul` and `interval_norm` (`IntervalMul`, `IntervalNorm`), 
 
 These types hold numbers with no rounding. Use them when a result must be exact.
 
-### Ratio
+### Fraction
 
 **In plain words:** A fraction of two whole numbers, kept in lowest terms. You need it when a result must be exact and a float would round it.
 
-**More detail:** A `Ratio` has a numerator and a denominator, both of the type `i128`. The denominator is always above 0 and the fraction is always in lowest terms, so two equal fractions are equal values. The default value is 0. Every sum, product or quotient is checked: when a step does not fit in `i128`, you get no value and never a wrong one.
+**More detail:** `Fraction` is the shared exact fraction type of the number crate `ricemath-core` (alias `num_core`); this library exports it, so a value goes into the other exact libraries with no conversion. The old name `Ratio` is a deprecated alias. A `Fraction` has a numerator and a denominator, both of the type `i128`. The denominator is always above 0 and the fraction is always in lowest terms, so two equal fractions are equal values. The default value is 0. Every sum, product or quotient is checked: when a step does not fit in `i128`, you get no value and never a wrong one.
 
-**How it fits:** A `Ratio` is a coefficient for [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [inverse_exact](#inverse_exact). Use [BigRatio](#bigratio) when `i128` is too small, and [Surd](#surd) when a square root is needed.
+**How it fits:** A `Fraction` is a coefficient for [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [inverse_exact](#inverse_exact). Use [BigRatio](#bigratio) when `i128` is too small, and [Surd](#surd) when a square root is needed.
 
 **Methods and variants:**
 
 | Name | What it does |
 | --- | --- |
-| `new(numerator, denominator)` | Builds the reduced fraction. A zero denominator is an error. |
-| `numerator()` | The reduced numerator, a signed whole number. |
-| `denominator()` | The reduced denominator, always above 0 (it is 1 for 0). |
-| `inverse()` | The reciprocal of a fraction that is not zero. |
+| `Fraction::new(numerator, denominator)` | Builds the reduced fraction, or `None` for a zero denominator or a part that does not fit. |
+| `exact::fraction(numerator, denominator)` | The same, with the errors of this library. |
+| `numer()` | The reduced numerator, a signed whole number. |
+| `denom()` | The reduced denominator, always above 0 (it is 1 for 0). |
+| `recip()` | The reciprocal of a fraction that is not zero, or `None`. |
+| `exact::fraction_inverse(x)` | The reciprocal, with the errors of this library. |
 
 **Result:** A reduced fraction.
 
-**It fails when:** `new` fails with `InvalidInput` for a zero denominator, and with `NoValue` when the reduced form does not fit. `inverse` fails with `NoValue` for zero or when the reciprocal does not fit.
+**It fails when:** `fraction` fails with `InvalidInput` for a zero denominator, and with `NoValue` when the reduced form does not fit. `fraction_inverse` fails with `NoValue` for zero or when the reciprocal does not fit. `Fraction::new` and `recip` give `None` in these cases.
 
 **Method:** Divides the numerator and the denominator by their greatest common divisor and moves the sign to the numerator.
 
 **Example:**
 
 ```rust
-use ricemath_algebras::Ratio;
-let half = Ratio::new(2, 4)?;
-assert_eq!(half.numerator(), 1);
-assert_eq!(half.denominator(), 2);
-assert_eq!(half.inverse()?, Ratio::new(2, 1)?);
+let half = ricemath_algebras::exact::fraction(2, 4)?;
+assert_eq!(half.numer(), 1);
+assert_eq!(half.denom(), 2);
+assert_eq!(ricemath_algebras::exact::fraction_inverse(half)?, ricemath_algebras::exact::fraction(2, 1)?);
 ```
 
 ### Surd
 
 **In plain words:** An exact number of the form `a + b*sqrt(D)`, where `a` and `b` are fractions. You need it for exact answers that hold a square root, such as the golden ratio.
 
-**More detail:** `D` is a whole number that has no square factor and is not 0 or 1; it is part of the type, as in `Surd::<2>`. A negative `D` is allowed. `a` and `b` are [Ratio](#ratio) values. The sum, the product and the inverse are exact: the inverse of `a + b*sqrt(D)` is `(a - b*sqrt(D)) / (a*a - D*b*b)`. The real sign of the number is known only for a positive `D`; it is found with whole-number products and never with a float.
+**More detail:** `D` is a whole number that has no square factor and is not 0 or 1; it is part of the type, as in `Surd::<2>`. A negative `D` is allowed. `a` and `b` are [Fraction](#fraction) values. The sum, the product and the inverse are exact: the inverse of `a + b*sqrt(D)` is `(a - b*sqrt(D)) / (a*a - D*b*b)`. The real sign of the number is known only for a positive `D`; it is found with whole-number products and never with a float.
 
-**How it fits:** A `Surd` is a coefficient for [mul_exact](#mul_exact) and the other exact functions, like [Ratio](#ratio).
+**How it fits:** A `Surd` is a coefficient for [mul_exact](#mul_exact) and the other exact functions, like [Fraction](#fraction).
 
 **Methods and variants:**
 
@@ -1726,21 +1727,21 @@ assert_eq!(half.inverse()?, Ratio::new(2, 1)?);
 **Example:**
 
 ```rust
-use ricemath_algebras::{Ratio, Scalar, Surd};
-let x = Surd::<2>::new(Ratio::ONE, Ratio::ONE)?;
+use ricemath_algebras::{Fraction, Scalar, Surd};
+let x = Surd::<2>::new(Fraction::ONE, Fraction::ONE)?;
 assert_eq!(x.sign()?, 1);
 assert_eq!(x.checked_mul(x.inverse()?), Some(Surd::<2>::ONE));
 assert_eq!(
     Surd::<2>::default().coefficients(),
-    (Ratio::ZERO, Ratio::ZERO)
+    (Fraction::ZERO, Fraction::ZERO)
 );
 ```
 
 ### Exact
 
-**In plain words:** The trait of the exact number types that can divide. You need it to write code that works for both [Ratio](#ratio) and [Surd](#surd).
+**In plain words:** The trait of the exact number types that can divide. You need it to write code that works for both [Fraction](#fraction) and [Surd](#surd).
 
-**More detail:** `Exact` is implemented for [Ratio](#ratio) and [Surd](#surd) and for nothing else. Its one method, `checked_div`, gives `None` for a zero divisor and for a result that does not fit. The functions [div_right_exact](#div_right_exact) and [div_left_exact](#div_left_exact) take any `Exact` type.
+**More detail:** `Exact` is implemented for [Fraction](#fraction) and [Surd](#surd) and for nothing else. Its one method, `checked_div`, gives `None` for a zero divisor and for a result that does not fit. The functions [div_right_exact](#div_right_exact) and [div_left_exact](#div_left_exact) take any `Exact` type.
 
 **How it fits:** `Exact` builds on the trait `ExactScalar` of [mul_exact](#mul_exact). `ExactScalar` also covers `i64` and [BigRatio](#bigratio), which divide with other rules.
 
@@ -1759,10 +1760,10 @@ assert_eq!(
 **Example:**
 
 ```rust
-use ricemath_algebras::{Exact, Ratio};
-let six = Ratio::new(6, 1)?;
-assert_eq!(six.checked_div(Ratio::new(4, 1)?), Some(Ratio::new(3, 2)?));
-assert_eq!(six.checked_div(Ratio::new(0, 1)?), None);
+use ricemath_algebras::{Exact, Fraction};
+let six = Fraction::new(6, 1)?;
+assert_eq!(six.checked_div(Fraction::new(4, 1)?), Some(Fraction::new(3, 2)?));
+assert_eq!(six.checked_div(Fraction::new(0, 1)?), None);
 ```
 
 ### BigRatio
@@ -1771,15 +1772,15 @@ assert_eq!(six.checked_div(Ratio::new(0, 1)?), None);
 
 **More detail:** A `BigRatio` has a signed numerator and a positive denominator, both without a size limit; memory is the only limit. Sums, differences and products never fail. Only a division by zero fails. It is in the library when the feature `exact` is on. The conversion from an `f64` is exact, and the conversion back gives the nearest `f64`.
 
-**How it fits:** A `BigRatio` is a coefficient for [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [associator_exact](#associator_exact). A [Ratio](#ratio) is smaller and faster but can run out of range.
+**How it fits:** A `BigRatio` is a coefficient for [mul_exact](#mul_exact), [norm_exact](#norm_exact) and [associator_exact](#associator_exact). A [Fraction](#fraction) is smaller and faster but can run out of range.
 
 **Methods and variants:**
 
 | Name | What it does |
 | --- | --- |
 | `from_i64(v)` | The fraction `v / 1`. |
-| `from_ratio(r)` | The same value as a [Ratio](#ratio). |
-| `to_ratio()` | Back to a [Ratio](#ratio), when the value fits. |
+| `from_ratio(r)` | The same value as a [Fraction](#fraction). |
+| `to_ratio()` | Back to a [Fraction](#fraction), when the value fits. |
 | `from_f64(x)` | The exact value of a finite `f64`. |
 | `to_f64()` | The nearest `f64`; a value that is too big gives an infinity. |
 | `from_decimal(numerator, denominator)` | Reads two whole numbers from text. |
@@ -1796,13 +1797,13 @@ assert_eq!(six.checked_div(Ratio::new(0, 1)?), None);
 **Example:**
 
 ```rust
-use ricemath_algebras::{BigRatio, Ratio};
+use ricemath_algebras::{BigRatio, Fraction};
 let r = BigRatio::from_decimal("-10", "4")?;
 assert_eq!(r.to_string(), "-5/2");
 assert_eq!(BigRatio::from_f64(0.75)?.to_string(), "3/4");
 let third = BigRatio::from_i64(1).quotient(&BigRatio::from_i64(3))?;
 assert_eq!(third.to_string(), "1/3");
-let five_sevenths = Ratio::new(5, 7)?;
+let five_sevenths = Fraction::new(5, 7)?;
 assert_eq!(
     BigRatio::from_ratio(five_sevenths).to_ratio(),
     Ok(five_sevenths)
@@ -1817,7 +1818,7 @@ These functions multiply and divide elements whose parts are exact numbers. The 
 
 **In plain words:** Multiplies two elements that have exact parts, such as fractions. You need it for a product with no rounding at all.
 
-**More detail:** The product is the same double sum as in [mul](#mul), but each part is an exact number. The part type can be `i64`, [Ratio](#ratio), [Surd](#surd) or [BigRatio](#bigratio). Each step is checked. A step that does not fit gives an error and never a wrong number. [BigRatio](#bigratio) never runs out of range.
+**More detail:** The product is the same double sum as in [mul](#mul), but each part is an exact number. The part type can be `i64`, [Fraction](#fraction), [Surd](#surd) or [BigRatio](#bigratio). Each step is checked. A step that does not fit gives an error and never a wrong number. [BigRatio](#bigratio) never runs out of range.
 
 **How it fits:** [conj_exact](#conj_exact), [norm_exact](#norm_exact) and [associator_exact](#associator_exact) work on the same part types. [mul](#mul) is the version for `i64`, `f32` and `f64`.
 
@@ -1836,13 +1837,13 @@ These functions multiply and divide elements whose parts are exact numbers. The 
 
 ```rust
 use ricemath_algebras::{
-    Ratio, Signature,
+    Fraction, Signature,
     exact_scalar::{ExactScalar, mul_exact},
 };
-let h = Ratio::new(1, 2)?;
-let mut out = [Ratio::exact_zero(), Ratio::exact_zero()];
+let h = Fraction::new(1, 2)?;
+let mut out = [Fraction::exact_zero(), Fraction::exact_zero()];
 mul_exact(&Signature::COMPLEX, &[h, h], &[h, h], &mut out)?;
-assert_eq!(out, [Ratio::new(0, 1)?, Ratio::new(1, 2)?]);
+assert_eq!(out, [Fraction::new(0, 1)?, Fraction::new(1, 2)?]);
 ```
 
 **Sources:** same as `mul`; see the sources of that function.
@@ -1942,7 +1943,7 @@ Go has this function as `InverseExact`. Ada, JavaScript and Excel do not have it
 
 **In plain words:** Gives the exact inverse of an element. You need it to undo a product with no rounding.
 
-**More detail:** The inverse is the conjugate divided by the norm, so the element must have a norm that is not zero. The part type is any exact type that can divide, for example [Ratio](#ratio) or [Surd](#surd). It does not need to be a float.
+**More detail:** The inverse is the conjugate divided by the norm, so the element must have a norm that is not zero. The part type is any exact type that can divide, for example [Fraction](#fraction) or [Surd](#surd). It does not need to be a float.
 
 **How it fits:** [div_right_exact](#div_right_exact) and [div_left_exact](#div_left_exact) multiply by this inverse. [inverse](#inverse) is the version for `f32` and `f64`.
 
@@ -1960,10 +1961,10 @@ Go has this function as `InverseExact`. Ada, JavaScript and Excel do not have it
 **Example:**
 
 ```rust
-use ricemath_algebras::{Ratio, Scalar, Signature, division::inverse_exact};
-let mut out = [Ratio::ZERO];
-inverse_exact(&Signature::REAL, &[Ratio::new(2, 3)?], &mut out)?;
-assert_eq!(out[0], Ratio::new(3, 2)?);
+use ricemath_algebras::{Fraction, Scalar, Signature, division::inverse_exact};
+let mut out = [Fraction::ZERO];
+inverse_exact(&Signature::REAL, &[Fraction::new(2, 3)?], &mut out)?;
+assert_eq!(out[0], Fraction::new(3, 2)?);
 ```
 
 **Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/division.md#inverse_exact.
@@ -1992,15 +1993,15 @@ Go has this function as `DivRightExact`. Ada, JavaScript and Excel do not have i
 **Example:**
 
 ```rust
-use ricemath_algebras::{Ratio, Scalar, Signature, division::div_right_exact};
-let mut out = [Ratio::ZERO];
+use ricemath_algebras::{Fraction, Scalar, Signature, division::div_right_exact};
+let mut out = [Fraction::ZERO];
 div_right_exact(
     &Signature::REAL,
-    &[Ratio::new(3, 1)?],
-    &[Ratio::new(2, 1)?],
+    &[Fraction::new(3, 1)?],
+    &[Fraction::new(2, 1)?],
     &mut out,
 )?;
-assert_eq!(out[0], Ratio::new(3, 2)?);
+assert_eq!(out[0], Fraction::new(3, 2)?);
 ```
 
 **Sources:** same as `div_right`; see the sources of that function.
@@ -2029,15 +2030,15 @@ Go has this function as `DivLeftExact`. Ada, JavaScript and Excel do not have it
 **Example:**
 
 ```rust
-use ricemath_algebras::{Ratio, Scalar, Signature, division::div_left_exact};
-let mut out = [Ratio::ZERO];
+use ricemath_algebras::{Fraction, Scalar, Signature, division::div_left_exact};
+let mut out = [Fraction::ZERO];
 div_left_exact(
     &Signature::REAL,
-    &[Ratio::new(3, 1)?],
-    &[Ratio::new(2, 1)?],
+    &[Fraction::new(3, 1)?],
+    &[Fraction::new(2, 1)?],
     &mut out,
 )?;
-assert_eq!(out[0], Ratio::new(3, 2)?);
+assert_eq!(out[0], Fraction::new(3, 2)?);
 ```
 
 **Sources:** same as `div_left`; see the sources of that function.
@@ -2437,7 +2438,7 @@ assert!(check_expression(&steps, 1).is_err());
 
 **In plain words:** Works out an expression with the brackets that you gave. You need it from the octonions on, where `(ab)c` and `a(bc)` can differ.
 
-**More detail:** `inputs` holds one element for each input number, each of length `sig.dim()`. `stack` holds `depth * sig.dim()` coefficients, where `depth` is the answer of [check_expression](#check_expression). The part type is `i64`, `f32`, `f64`, [Ratio](#ratio), [Surd](#surd) or [BigRatio](#bigratio). The value is the same as the matching calls of [mul](#mul), [conj](#conj) and [inverse](#inverse) in the same order.
+**More detail:** `inputs` holds one element for each input number, each of length `sig.dim()`. `stack` holds `depth * sig.dim()` coefficients, where `depth` is the answer of [check_expression](#check_expression). The part type is `i64`, `f32`, `f64`, [Fraction](#fraction), [Surd](#surd) or [BigRatio](#bigratio). The value is the same as the matching calls of [mul](#mul), [conj](#conj) and [inverse](#inverse) in the same order.
 
 **How it fits:** [evaluate_interval](#evaluate_interval) gives a sure bound for the same steps, and [evaluate_u](#evaluate_u) gives the uncertainty.
 
@@ -3503,7 +3504,7 @@ assert_eq!(left_determinant(&v)?, 1);
 
 **In plain words:** Tells you, exactly, if a sedenion is a zero divisor. The zero element is not one.
 
-**More detail:** It works for `i64`, `Ratio` and `Surd`. It is true when `D2` is 0 and `v` is not zero.
+**More detail:** It works for `i64`, `Fraction` and `Surd`. It is true when `D2` is 0 and `v` is not zero.
 
 **How it fits:** [is_zero_divisor_float](#is_zero_divisor_float) is the float form. [is_zero_divisor_in](#is_zero_divisor_in) works in any size.
 
@@ -3974,7 +3975,7 @@ assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5])?, [1, 1, 1, 1]);
 **How it fits:** [hurwitz_nearest](#hurwitz_nearest) is the float form.
 
 **Inputs:**
-- `p`: four `Ratio` values
+- `p`: four `Fraction` values
 
 **Result:** The nearest member.
 
@@ -3983,8 +3984,8 @@ assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5])?, [1, 1, 1, 1]);
 **Method:** The same comparison as the float form, done in exact fractions.
 
 ```rust
-use ricemath_algebras::{Ratio, integral::hurwitz_nearest_exact};
-let half = Ratio::new(1, 2)?;
+use ricemath_algebras::{Fraction, integral::hurwitz_nearest_exact};
+let half = Fraction::new(1, 2)?;
 assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
 ```
 
@@ -4025,7 +4026,7 @@ assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
 
 **Inputs:**
 - `order`: 1 to 7
-- `p`: eight `Ratio` values
+- `p`: eight `Fraction` values
 
 **Result:** The nearest member.
 
@@ -4034,8 +4035,8 @@ assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
 **Method:** The same search as the float form, done in exact fractions.
 
 ```rust
-use ricemath_algebras::{Ratio, Scalar, integral::octonion_nearest_exact};
-assert_eq!(octonion_nearest_exact(1, &[Ratio::ZERO; 8])?, [0; 8]);
+use ricemath_algebras::{Fraction, Scalar, integral::octonion_nearest_exact};
+assert_eq!(octonion_nearest_exact(1, &[Fraction::ZERO; 8])?, [0; 8]);
 ```
 
 **Sources:** method: docs/methods/integral.md#octonion_nearest_exact.
@@ -4184,7 +4185,7 @@ assert_eq!(d[0], [0; 8]);
 
 **In plain words:** Tells you, exactly, if a matrix is a derivation of the octonions.
 
-**More detail:** The test is `M(x y) = M(x) y + x M(y)` for all 64 pairs of units. The rule is bilinear, so the units prove it for all inputs. Use `i64` or `Ratio`. A float matrix almost always answers no because of rounding.
+**More detail:** The test is `M(x y) = M(x) y + x M(y)` for all 64 pairs of units. The rule is bilinear, so the units prove it for all inputs. Use `i64` or `Fraction`. A float matrix almost always answers no because of rounding.
 
 **How it fits:** [derivation_defect](#derivation_defect) is the float form. [is_automorphism](#is_automorphism) tests the rule for products.
 
@@ -4293,7 +4294,7 @@ assert_eq!(automorphism_defect(&identity)?, 0.0);
 
 **In plain words:** Gives 14 derivations that span all derivations of the octonions.
 
-**More detail:** The matrices are `D(e_i, e_j)` from [derivation_matrix](#derivation_matrix) for 14 pairs of imaginary units. The entries are whole numbers. The 14 matrices are independent over the rationals, and the space of all derivations has dimension 14. Any scalar type works; `i64` and `Ratio` give exact matrices.
+**More detail:** The matrices are `D(e_i, e_j)` from [derivation_matrix](#derivation_matrix) for 14 pairs of imaginary units. The entries are whole numbers. The 14 matrices are independent over the rationals, and the space of all derivations has dimension 14. Any scalar type works; `i64` and `Fraction` give exact matrices.
 
 **How it fits:** A general derivation is the sum `c_k B_k` of these. [exp_derivation](#exp_derivation) turns it into an automorphism.
 

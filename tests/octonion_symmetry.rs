@@ -252,7 +252,14 @@ fn triality_maps_and_identity() {
                 let s = (0..8).fold(Fraction::ZERO, |s, k| {
                     s.exact_add(&m[k][a].exact_mul(&m[k][c]).unwrap()).unwrap()
                 });
-                assert_eq!(s, if a == c { Fraction::ONE } else { Fraction::ZERO });
+                assert_eq!(
+                    s,
+                    if a == c {
+                        Fraction::ONE
+                    } else {
+                        Fraction::ZERO
+                    }
+                );
             }
         }
     }

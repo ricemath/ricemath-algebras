@@ -15,7 +15,10 @@ use crate::{Error, Scalar};
 pub use num_core::Fraction;
 
 /// The former name of [`Fraction`].
-#[deprecated(since = "0.2.0", note = "use `Fraction`, the shared type of the number crate")]
+#[deprecated(
+    since = "0.2.0",
+    note = "use `Fraction`, the shared type of the number crate"
+)]
 pub type Ratio = Fraction;
 
 /// Construct a reduced fraction with the error rules of this library.

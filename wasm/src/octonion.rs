@@ -135,7 +135,10 @@ fn ratios<const N: usize>(c: &mut Cursor<'_>) -> Result<[Fraction; N], Fault> {
     let den = list::<i64>(c, N)?;
     let mut v = Vec::with_capacity(N);
     for (n, d) in num.iter().zip(&den) {
-        v.push(ricemath_algebras::exact::fraction(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &["num", "den"]))?);
+        v.push(
+            ricemath_algebras::exact::fraction(i128::from(*n), i128::from(*d))
+                .map_err(|e| fault(&e, &["num", "den"]))?,
+        );
     }
     v.try_into()
         .map_err(|_| Fault::BadCall("wrong argument count"))

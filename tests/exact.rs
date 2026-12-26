@@ -17,7 +17,10 @@ fn given_fractions_when_normalized_then_canonical_and_checked() {
         large.checked_mul(Fraction::new(2, i128::MAX).unwrap()),
         Some(Fraction::ONE)
     );
-    assert!(matches!(ricemath_algebras::exact::fraction(1, 0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        ricemath_algebras::exact::fraction(1, 0),
+        Err(Error::InvalidInput { .. })
+    ));
     assert_eq!(Fraction::new(i128::MIN, 1).unwrap().checked_neg(), None);
 }
 
@@ -172,7 +175,10 @@ fn given_extreme_real_surd_when_sign_requested_then_exact_without_overflow() {
     assert_eq!(Surd::<2>::new(tiny, neg_max).unwrap().sign().unwrap(), -1);
     assert_eq!(Surd::<2>::ZERO.sign().unwrap(), 0);
     assert_eq!(
-        Surd::<2>::new(Fraction::ZERO, tiny).unwrap().sign().unwrap(),
+        Surd::<2>::new(Fraction::ZERO, tiny)
+            .unwrap()
+            .sign()
+            .unwrap(),
         1
     );
     assert_eq!(
@@ -244,8 +250,12 @@ fn embedding<S: ricemath_algebras::Exact>(make: impl Fn(i64) -> S) {
 #[test]
 fn given_exact_coefficients_when_existing_generic_algebra_runs_then_integer_embedding_agrees() {
     embedding(|v| Fraction::new(i128::from(v), 1).unwrap());
-    embedding(|v| Surd::<2>::new(Fraction::new(i128::from(v), 1).unwrap(), Fraction::ZERO).unwrap());
-    embedding(|v| Surd::<-1>::new(Fraction::new(i128::from(v), 1).unwrap(), Fraction::ZERO).unwrap());
+    embedding(|v| {
+        Surd::<2>::new(Fraction::new(i128::from(v), 1).unwrap(), Fraction::ZERO).unwrap()
+    });
+    embedding(|v| {
+        Surd::<-1>::new(Fraction::new(i128::from(v), 1).unwrap(), Fraction::ZERO).unwrap()
+    });
 }
 
 #[test]
@@ -281,7 +291,12 @@ fn given_invalid_exact_division_inputs_when_called_then_argument_order_and_zero_
         Err(Error::InvalidInput { name: "out", .. })
     ));
     let mut tail = [Fraction::ONE; 3];
-    inverse_exact(&Signature::COMPLEX, &[Fraction::ONE, Fraction::ZERO], &mut tail).unwrap();
+    inverse_exact(
+        &Signature::COMPLEX,
+        &[Fraction::ONE, Fraction::ZERO],
+        &mut tail,
+    )
+    .unwrap();
     assert_eq!(tail, [Fraction::ONE, Fraction::ZERO, Fraction::ONE]);
     let mut bad = [Surd::<4>::ZERO];
     assert!(matches!(
