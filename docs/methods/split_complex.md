@@ -66,7 +66,7 @@ The algebra is `Signature::SPLIT_COMPLEX`: `z = z_0 + z_1 j`, `j^2 = 1`, norm `N
 
 **Range and errors:** all finite `z`; a non-finite result is NoValue.
 
-**Source:** no source was read. The formula is the one of the code; it is not derived here, and it differs from the series of `sin` in the split-complex algebra only if that series was not checked (not checked).
+**Source:** no source was read. The formula is the one of the code; it is not derived here and was not compared with the power series.
 
 ## split_cos
 
