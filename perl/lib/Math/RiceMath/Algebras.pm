@@ -570,6 +570,38 @@ Builds a sedenion zero divisor from two orthonormal imaginary octonions. B<Call:
 
 Gives 4 to the power levels, the work length of the other languages. B<Call:> C<zero_divisor_work_len(levels)> B<Returns:> An integer. B<Errors:> None.
 
+=head2 large_work_len
+
+Gives the work length of the fast product for N parts. B<Call:> C<large_work_len(n)> B<Returns:> An integer; 0 when N is not a power of 2 from 2 to 4096. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 mul_large
+
+Multiplies two Cayley-Dickson elements of N = 2 to 4096 parts; picks the direct or the fast way. B<Call:> C<mul_large(gammas, a, b)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 mul_large_fast
+
+Multiplies with the fast product (about N log N work). B<Call:> C<mul_large_fast(gammas, a, b)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 mul_large_direct
+
+Multiplies with the direct N squared sum. B<Call:> C<mul_large_direct(gammas, a, b)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 conj_large
+
+Gives the conjugate of an element. B<Call:> C<conj_large(gammas, a)> B<Returns:> An array ref of N numbers. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 norm_large
+
+Gives the squared norm of an element. B<Call:> C<norm_large(gammas, a)> B<Returns:> A number. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 large_fast_multiplication_count
+
+Counts the real multiplications of the fast product. B<Call:> C<large_fast_multiplication_count(gammas)> B<Returns:> An integer. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
+=head2 large_multiplication_count
+
+Counts the real multiplications that mul_large uses. B<Call:> C<large_multiplication_count(gammas)> B<Returns:> An integer. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
+
 =head1 ERRORS
 
 Errors are objects derived from L<Math::RiceMath::Algebras::Error>. Catch a call with C<eval>. Copy C<$@> at once. Use C<ref> and C<isa> to check its class. Pass on errors you do not expect. C<Math::RiceMath::Algebras::Error::InvalidInput> stores C<name> and C<reason> fields. It reports a wrong length, a short output array, a nonfinite float input or an unknown scalar kind. C<name()> gives the argument name. C<kind()> returns C<InvalidInput>. C<message()> returns C<invalid input NAME: REASON>. C<Math::RiceMath::Algebras::Error::NoValue> stores a C<reason> field. It reports overflow, a nonfinite intermediate result or a value outside a function's real domain. A zero norm prevents inversion. C<kind()> returns C<NoValue>. C<message()> returns C<no value: REASON>. Both classes inherit C<new(%fields)> and C<throw(%fields)>. A class call to C<throw> constructs an object and dies with it. An object call dies with that object. Printing either object uses C<message>. The reason is a stored field; there is no C<reason()> accessor. A checked step can overflow even when a different order of steps would fit.

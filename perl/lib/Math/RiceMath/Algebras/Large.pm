@@ -297,10 +297,22 @@ __END__
 
 Math::RiceMath::Algebras::Large - Large-dimension Cayley-Dickson products (N = 2..4096)
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Algebras::Large qw(mul_large); print join( q{ }, @{ mul_large( [ -1, -1 ], [ 1, 2, 3, 4 ], [ 5, 6, 7, 8 ] ) } ), "\n";
+
 =head1 DESCRIPTION
 
 Implements C<large_work_len>, C<mul_large>, C<mul_large_fast>, C<mul_large_direct>,
 C<conj_large>, C<norm_large>, C<large_fast_multiplication_count>, and
 C<large_multiplication_count> in pure Perl.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut
