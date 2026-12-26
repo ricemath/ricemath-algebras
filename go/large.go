@@ -206,7 +206,7 @@ func largeRecLower[T fastNum](o *largeOps[T], gam []int8, comp bool, x, y, out, 
 	if comp {
 		k = 2
 	}
-	h := 1 << (len(gam) - 1) / 2
+	h := 1 << (len(gam) - 1)
 	hk := h * k
 	m := gam[len(gam)-1]
 	lower := gam[:len(gam)-1]
@@ -245,7 +245,6 @@ func largeRecLower[T fastNum](o *largeOps[T], gam []int8, comp bool, x, y, out, 
 			fa[j], fb[j] = t[2*j], t[2*j+1]
 		}
 	}
-
 }
 
 func largeRec[T fastNum](o *largeOps[T], gam []int8, comp bool, x, y, out, work []T) {
