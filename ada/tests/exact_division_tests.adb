@@ -11,6 +11,7 @@ with Ricemath_Algebras.Signatures;
 package body Exact_Division_Tests is
    use type Ricemath_Algebras.Errors.Error_Kind;
    use type Ricemath_Algebras.Exact.Ratio;
+   use type Ricemath_Algebras.Exact_Division.Element;
    package ED renames Ricemath_Algebras.Exact_Division;
    package Sg renames Ricemath_Algebras.Signatures;
    package Ex renames Ricemath_Algebras.Exact;
