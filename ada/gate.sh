@@ -38,7 +38,7 @@ if command -v gnatcheck >/dev/null 2>&1; then
     gc_out="$ADA_BUILD/lib/gnatcheck.out"
     if [ -f "$gc_out" ]; then cat "$gc_out"; fi
     echo "gate: ERROR: gnatcheck exit $gc_status" >&2
-    false
+    exit "$gc_status"
   fi
 else
   echo "SKIPPED: gnatcheck"
