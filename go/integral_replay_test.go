@@ -47,7 +47,7 @@ func integralPair(q, r []int64, err error) (string, error) {
 }
 
 // integralBasic replays the predicates, products, norms, counts and units.
-func integralBasic(fn string, order int, args []string) (string, bool, error) {
+func integralBasic(fn string, order int, args []string) (text string, found bool, failure error) {
 	i := func(k int) []int64 { return integralInt(k, args) }
 	switch fn {
 	case "is_hurwitz":
@@ -72,7 +72,7 @@ func integralBasic(fn string, order int, args []string) (string, bool, error) {
 }
 
 // integralCounts replays the counts, the units and the nearest points.
-func integralCounts(fn string, order int, args []string) (string, bool, error) {
+func integralCounts(fn string, order int, args []string) (text string, found bool, failure error) {
 	i := func(k int) []int64 { return integralInt(k, args) }
 	switch fn {
 	case "hurwitz_count", "octonion_count":
@@ -168,11 +168,11 @@ func TestIntegralFixtureReplay(t *testing.T) {
 }
 
 func TestIntegralOverflowAndForEach(t *testing.T) {
-	big := int64(1) << 62
-	if _, err := HurwitzNorm([4]int64{big, big, big, big}); err == nil {
+	huge := int64(1) << 62
+	if _, err := HurwitzNorm([4]int64{huge, huge, huge, huge}); err == nil {
 		t.Fatal("overflow must be an error")
 	}
-	if _, err := HurwitzMul([4]int64{big, 0, 0, 0}, [4]int64{big, 0, 0, 0}); err == nil {
+	if _, err := HurwitzMul([4]int64{huge, 0, 0, 0}, [4]int64{huge, 0, 0, 0}); err == nil {
 		t.Fatal("overflow must be an error")
 	}
 	n := 0

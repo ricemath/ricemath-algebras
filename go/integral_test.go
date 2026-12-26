@@ -17,7 +17,7 @@ func ratios4(v ...int64) [4]Ratio {
 func TestHurwitzDivRemProperties(t *testing.T) {
 	// Given Hurwitz quaternions, when divided, then a = q b + r (or b q + r) and N(r) < N(b).
 	mulH := func(x, y [4]int64) [4]int64 {
-		p, _ := HurwitzMul(x, y)
+		p := must(HurwitzMul(x, y))
 		return p
 	}
 	cases := [][2][4]int64{
@@ -43,8 +43,8 @@ func TestHurwitzDivRemProperties(t *testing.T) {
 					t.Errorf("right=%v a=%v b=%v q=%v r=%v", right, a, b, q, r)
 				}
 			}
-			nr, _ := HurwitzNorm(r)
-			nb, _ := HurwitzNorm(b)
+			nr := must(HurwitzNorm(r))
+			nb := must(HurwitzNorm(b))
 			if nr >= nb {
 				t.Errorf("N(r)=%d not below N(b)=%d for %v / %v", nr, nb, a, b)
 			}
@@ -65,8 +65,8 @@ func TestOctonionDivRemProperties(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		nr, _ := OctonionNorm(1, r)
-		nb, _ := OctonionNorm(1, b)
+		nr := must(OctonionNorm(1, r))
+		nb := must(OctonionNorm(1, b))
 		if nr >= nb {
 			t.Errorf("N(r)=%d, N(b)=%d, q=%v", nr, nb, q)
 		}

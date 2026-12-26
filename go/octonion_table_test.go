@@ -14,10 +14,13 @@ func TestOctonionTableProduct(t *testing.T) {
 		t.Errorf("2*1: %d %d %v", s, k, e)
 	}
 	// Given the doubling table, when every pair is read, then it equals the basis product of the octonion signature.
-	sig, _ := NewSignature([]int8{-1, -1, -1})
+	sig := must(NewSignature([]int8{-1, -1, -1}))
 	for i := 0; i < 8; i++ {
 		for j := 0; j < 8; j++ {
-			ws, wk, _ := BasisProduct(sig, i, j)
+			ws, wk, we := BasisProduct(sig, i, j)
+			if we != nil {
+				t.Fatal(we)
+			}
 			if s, k, e := OctonionTableProduct(0, i, j); e != nil || s != ws || k != wk {
 				t.Errorf("doubling %d*%d: %d %d %v, want %d %d", i, j, s, k, e, ws, wk)
 			}

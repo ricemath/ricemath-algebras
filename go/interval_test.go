@@ -10,7 +10,7 @@ func ivHolds(v Interval, x float64) bool { return v.Lo <= x && x <= v.Hi }
 
 func TestIntervalMulContainsProducts(t *testing.T) {
 	// Given quaternion intervals, when multiplied, then each product of sample elements lies in the result.
-	sig, _ := NewSignature([]int8{-1, -1})
+	sig := must(NewSignature([]int8{-1, -1}))
 	a := []Interval{{1, 1.5}, {-2, -1}, {0.5, 0.5}, {-0.25, 0.25}}
 	b := []Interval{{0.5, 1}, {0, 1}, {-1, 1}, {2, 3}}
 	out, e := IntervalMul(sig, a, b)
@@ -51,7 +51,7 @@ func TestIntervalMulContainsProducts(t *testing.T) {
 
 func TestIntervalNorm(t *testing.T) {
 	// Given the interval [-2, 1] in the real part, when the norm is taken, then it is [0, 4] or wider.
-	sig, _ := NewSignature([]int8{-1})
+	sig := must(NewSignature([]int8{-1}))
 	n, e := IntervalNorm(sig, []Interval{{-2, 1}, {3, 3}})
 	if e != nil || n.Lo > 9 || n.Hi < 13 || n.Lo < 8.9 || n.Hi > 13.1 {
 		t.Errorf("norm: %v %v", n, e)
@@ -60,7 +60,7 @@ func TestIntervalNorm(t *testing.T) {
 
 func TestIntervalInvalid(t *testing.T) {
 	// Given a wrong length, an inverted interval or an overflow, when called, then the error is of the folder's kind.
-	sig, _ := NewSignature([]int8{-1})
+	sig := must(NewSignature([]int8{-1}))
 	ok := []Interval{{0, 1}, {0, 1}}
 	if _, e := IntervalMul(sig, ok[:1], ok); !errors.Is(e, ErrInvalidInput) {
 		t.Errorf("length: %v", e)
