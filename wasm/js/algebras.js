@@ -320,7 +320,7 @@ const flat = (name, kind, value) => {
  * @param {number} pairCount
  */
 const decode = (kind, out, pairCount) => {
-  const chunks = (list, size) => Object.freeze(
+  const chunks = (/** @type {any[]} */ list, /** @type {number} */ size) => Object.freeze(
     Array.from({ length: Math.floor(list.length / size) }, (_, i) => Object.freeze(list.slice(i * size, (i + 1) * size))),
   );
   switch (kind) {

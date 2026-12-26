@@ -104,7 +104,7 @@ func quotientU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b 
 	if e != nil {
 		return e
 	}
-	if e = checkElement(sig, "b", b); e != nil {
+	if e := checkElement(sig, "b", b); e != nil {
 		return e
 	}
 	cb, e := ub.toCov(n)
@@ -127,7 +127,7 @@ func quotientU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b 
 		av[i], bv[i] = float64(a[i]), float64(b[i])
 	}
 	inv := make([]float64, n)
-	if e := Inverse(sig, bv, inv); e != nil {
+	if e = Inverse(sig, bv, inv); e != nil {
 		return e
 	}
 	// right: a inv(b): d/da = R_inv, d/db = L_a J_inv.

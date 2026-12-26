@@ -864,13 +864,13 @@ func AnnihilatorIn(sig *Signature, side Side, v, work, out []int64) (int, error)
 }
 
 func zdFloatTol[T float32 | float64](work []T, n int) T {
-	var big T
+	var biggest T
 	for _, x := range work[:n*n] {
-		if a := T(math.Abs(float64(x))); a > big {
-			big = a
+		if a := T(math.Abs(float64(x))); a > biggest {
+			biggest = a
 		}
 	}
-	return big * (FloatArithmetic[T]{}).Epsilon() * T(16*n)
+	return biggest * (FloatArithmetic[T]{}).Epsilon() * T(16*n)
 }
 
 func zdEliminateFloat[T float32 | float64](work []T, n int, pivots *[64]int) (rank int, smallest, rejected T) {
