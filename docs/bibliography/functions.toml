@@ -1,0 +1,256 @@
+# One table for each public function. The form is in docs/bibliography/README.md.
+
+["basis_product"]
+kind = "algorithm"
+method = "docs/methods/cd.md#basis_product"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["basis_sign"]
+kind = "algorithm"
+method = "docs/methods/cd.md#basis_sign"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["mul"]
+kind = "algorithm"
+method = "docs/methods/cd.md#mul"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["conj"]
+kind = "definition"
+method = "docs/methods/cd.md#conj"
+
+["norm"]
+kind = "definition"
+method = "docs/methods/cd.md#norm"
+
+["inverse"]
+kind = "algorithm"
+method = "docs/methods/division.md#inverse"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["div_right"]
+kind = "definition"
+method = "docs/methods/division.md#div_right"
+
+["div_left"]
+kind = "definition"
+method = "docs/methods/division.md#div_left"
+
+["commutator"]
+kind = "definition"
+method = "docs/methods/division.md#commutator"
+
+["associator"]
+kind = "definition"
+method = "docs/methods/division.md#associator"
+
+["moufang_left"]
+kind = "definition"
+method = "docs/methods/division.md#moufang_left"
+
+["moufang_right"]
+kind = "definition"
+method = "docs/methods/division.md#moufang_right"
+
+["moufang_middle"]
+kind = "definition"
+method = "docs/methods/division.md#moufang_middle"
+
+["inverse_exact"]
+kind = "algorithm"
+method = "docs/methods/division.md#inverse_exact"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["exp"]
+kind = "algorithm"
+method = "docs/methods/exp_log.md#exp"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["ln"]
+kind = "algorithm"
+method = "docs/methods/exp_log.md#ln"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["powf"]
+kind = "algorithm"
+method = "docs/methods/exp_log.md#powf"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["sin"]
+kind = "algorithm"
+method = "docs/methods/exp_log.md#sin"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["cos"]
+kind = "algorithm"
+method = "docs/methods/exp_log.md#cos"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["sinh"]
+kind = "algorithm"
+method = "docs/methods/exp_log.md#sinh"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["cosh"]
+kind = "algorithm"
+method = "docs/methods/exp_log.md#cosh"
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+
+["dual_sin"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_sin"
+
+["dual_cos"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_cos"
+
+["dual_tan"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_tan"
+
+["dual_sinh"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_sinh"
+
+["dual_cosh"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_cosh"
+
+["dual_tanh"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_tanh"
+
+["dual_atan"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_atan"
+
+["dual_sqrt"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_sqrt"
+
+["dual_powf"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_powf"
+
+["dual_asin"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_asin"
+
+["dual_acos"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_acos"
+
+["dual_asinh"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_asinh"
+
+["dual_acosh"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_acosh"
+
+["dual_atanh"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_atanh"
+
+["dual_exp_m1"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_exp_m1"
+
+["dual_ln_1p"]
+kind = "derived"
+method = "docs/methods/dual.md#dual_ln_1p"
+
+["Ratio::new"]
+kind = "definition"
+method = "docs/methods/exact.md#rationew"
+
+["Ratio::numerator"]
+kind = "definition"
+method = "docs/methods/exact.md#rationumerator"
+
+["Ratio::denominator"]
+kind = "definition"
+method = "docs/methods/exact.md#ratiodenominator"
+
+["Ratio::inverse"]
+kind = "definition"
+method = "docs/methods/exact.md#ratioinverse"
+
+["Surd::new"]
+kind = "definition"
+method = "docs/methods/exact.md#surdnew"
+
+["Surd::coefficients"]
+kind = "definition"
+method = "docs/methods/exact.md#surdcoefficients"
+
+["Surd::inverse"]
+kind = "algorithm"
+method = "docs/methods/exact.md#surdinverse"
+note = "no source was read; the code is described in the method section"
+
+["Surd::sign"]
+kind = "derived"
+method = "docs/methods/exact.md#surdsign"
+
+["BigRatio::from_i64"]
+kind = "definition"
+method = "docs/methods/ratio.md#bigratiofrom_i64"
+
+["BigRatio::from_ratio"]
+kind = "definition"
+method = "docs/methods/ratio.md#bigratiofrom_ratio"
+
+["BigRatio::to_ratio"]
+kind = "definition"
+method = "docs/methods/ratio.md#bigratioto_ratio"
+
+["BigRatio::from_decimal"]
+kind = "definition"
+method = "docs/methods/ratio.md#bigratiofrom_decimal"
+
+["BigRatio::numerator_decimal"]
+kind = "definition"
+method = "docs/methods/ratio.md#bigrationumerator_decimal"
+
+["BigRatio::denominator_decimal"]
+kind = "definition"
+method = "docs/methods/ratio.md#bigratiodenominator_decimal"
+
+["BigRatio::quotient"]
+kind = "definition"
+method = "docs/methods/ratio.md#bigratioquotient"
+
+["BigRatio::from_f64"]
+kind = "algorithm"
+method = "docs/methods/ratio.md#bigratiofrom_f64"
+note = "no source was read; the code is described in the method section"
+
+["BigRatio::to_f64"]
+kind = "algorithm"
+method = "docs/methods/ratio.md#bigratioto_f64"
+note = "no source was read; the code is described in the method section"
+
+["div_right_exact"]
+kind = "same-as"
+of = "div_right"
+
+["div_left_exact"]
+kind = "same-as"
+of = "div_left"
+
+["mul_exact"]
+kind = "same-as"
+of = "mul"
+
+["conj_exact"]
+kind = "same-as"
+of = "conj"
+
+["norm_exact"]
+kind = "same-as"
+of = "norm"
+
+["associator_exact"]
+kind = "same-as"
+of = "associator"
