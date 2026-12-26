@@ -12,7 +12,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-HEADERS = ("ricemath_algebras.h", "ricemath_algebras_exact.h")
+HEADERS = ("ricemath_algebras.h", "ricemath_algebras_exact.h", "ricemath_algebras_octonion.h")
 TARGET = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_algebras_capi"
 NAME = re.compile(r"\b(rm_algebras_[a-z0-9_]+)\(")

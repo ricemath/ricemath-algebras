@@ -690,6 +690,110 @@ A fraction is text `"n/d"`. A list of bounds is a matrix with two columns, lo an
 
 **It fails when:** an input has the wrong length (invalid input).
 
+### check_expression
+
+**In plain words:** Checks a list of expression steps.
+
+**R call:** `rm_check_expression(steps, input_count)`
+
+**Inputs:**
+- `steps`: integer step codes (`k >= 0` is input `k`; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv); `input_count`: the number of inputs
+
+**Result:** The stack size, one number.
+
+**It fails when:** a step is wrong (invalid input).
+
+### left_bracketing, right_bracketing, balanced_bracketing
+
+**In plain words:** Gives the step codes of one bracketing of n factors.
+
+**R call:** `rm_left_bracketing(n)`, `rm_right_bracketing(n)`, `rm_balanced_bracketing(n)`
+
+**Inputs:**
+- `n`: the number of factors, at least 1
+
+**Result:** An integer vector of 2n - 1 step codes. `rm_bracketing_length(n)` gives that length.
+
+**It fails when:** `n` is 0 (invalid input).
+
+### bracketing_count
+
+**In plain words:** Counts the bracketings of n factors (a Catalan number).
+
+**R call:** `rm_bracketing_count(n)`
+
+**Inputs:**
+- `n`: the number of factors
+
+**Result:** One number.
+
+**It fails when:** `n` is 0 or the count does not fit 64 bits (no value).
+
+### next_bracketing
+
+**In plain words:** Gives the next bracketing after `word`.
+
+**R call:** `rm_next_bracketing(word)`
+
+**Inputs:**
+- `word`: step codes of a bracketing
+
+**Result:** The next integer vector, or NULL when `word` is the last one.
+
+**It fails when:** `word` is not a bracketing (invalid input).
+
+### conj_interval
+
+**In plain words:** Gives bounds that hold the conjugate.
+
+**R call:** `rm_conj_interval(sig, a)`
+
+**Inputs:**
+- `sig`: the algebra; `a`: an element of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** an input has the wrong length (invalid input).
+
+### associator_interval
+
+**In plain words:** Gives bounds that hold the associator (a b) c - a (b c).
+
+**R call:** `rm_associator_interval(sig, a, b, c)`
+
+**Inputs:**
+- `sig`: the algebra; `a`, `b`, `c`: elements of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** an input has the wrong length (invalid input), or a bound is not finite (no value).
+
+### evaluate_interval
+
+**In plain words:** Evaluates an expression with bounds as inputs.
+
+**R call:** `rm_evaluate_interval(sig, steps, inputs)`
+
+**Inputs:**
+- `sig`: the algebra; `steps`: step codes; `inputs`: a list of elements of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** the steps or inputs are wrong (invalid input), or an inverse has a norm that holds 0 (no value).
+
+### product_all_orders_interval
+
+**In plain words:** Gives bounds that hold the product in every bracketing.
+
+**R call:** `rm_product_all_orders_interval(sig, factors)`
+
+**Inputs:**
+- `sig`: the algebra; `factors`: a list of elements of 2^n bounds
+
+**Result:** 2^n bounds.
+
+**It fails when:** there is no factor or one has the wrong length (invalid input).
+
 ### quaternion_mul
 
 **In plain words:** Fast product of two quaternions.
@@ -784,6 +888,100 @@ A fraction is text `"n/d"`. A list of bounds is a matrix with two columns, lo an
 **Result:** Nine numbers, row by row.
 
 **It fails when:** q is not a unit quaternion (invalid input).
+
+### rotation_from_matrix
+
+**In plain words:** Gives the unit quaternion of a rotation matrix.
+
+**R call:** `rm_rotation_from_matrix(...)`
+
+**Inputs:**
+- `matrix`: nine numbers, row by row (a 3 by 3 rotation matrix)
+
+**Result:** A unit quaternion.
+
+**It fails when:** the matrix is not a rotation matrix (invalid input).
+
+### to_axis_angle
+
+**In plain words:** Gives the axis and the angle of a rotation.
+
+**R call:** `rm_to_axis_angle(...)`
+
+**Inputs:**
+- `q`: a unit quaternion
+
+**Result:** The unit axis (3 numbers) and the angle in radian.
+
+**It fails when:** q is not a unit quaternion (invalid input).
+
+### from_rotation_vector
+
+**In plain words:** Gives the unit quaternion of a rotation vector.
+
+**R call:** `rm_from_rotation_vector(...)`
+
+**Inputs:**
+- `vector`: three numbers; its length is the angle in radian
+
+**Result:** A unit quaternion.
+
+**It fails when:** an input is not finite (invalid input).
+
+### to_rotation_vector
+
+**In plain words:** Gives the rotation vector of a rotation.
+
+**R call:** `rm_to_rotation_vector(...)`
+
+**Inputs:**
+- `q`: a unit quaternion
+
+**Result:** Three numbers; the length is the angle in radian.
+
+**It fails when:** q is not a unit quaternion (invalid input).
+
+### from_euler
+
+**In plain words:** Gives the unit quaternion of three Euler angles.
+
+**R call:** `rm_from_euler(...)`
+
+**Inputs:**
+- `angles`: three angles in radian
+- `order`: the turn order (a name such as `"xyz"` or `"zxz"`)
+
+**Result:** A unit quaternion.
+
+**It fails when:** an angle is not finite or the order is not known (invalid input).
+
+### to_euler
+
+**In plain words:** Gives the three Euler angles of a rotation and a flag for gimbal lock.
+
+**R call:** `rm_to_euler(...)`
+
+**Inputs:**
+- `q`: a unit quaternion
+- `order`: the turn order (a name such as `"xyz"` or `"zxz"`)
+
+**Result:** Three angles in radian and the gimbal lock flag.
+
+**It fails when:** q is not a unit quaternion or the order is not known (invalid input).
+
+### mean_rotation
+
+**In plain words:** Gives the weighted mean of up to 64 rotations.
+
+**R call:** `rm_mean_rotation(...)`
+
+**Inputs:**
+- `quaternions`: unit quaternions (one in each row of a matrix)
+- `weights`: one weight for each quaternion, not negative, with a positive sum
+
+**Result:** A unit quaternion.
+
+**It fails when:** an input is not valid (invalid input).
 
 ### angle_between
 

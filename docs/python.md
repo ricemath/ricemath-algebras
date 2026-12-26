@@ -213,9 +213,20 @@ not in this package yet: see "Missing" below.
 | `exact_norm(sig, a)` | `sig`, one sequence of fractions | `Fraction` | square of the unit of `a` |
 | `big_ratio_normalize(x)` | text `"p/q"` or `"p"`, any size | `Fraction` | unit of `x` |
 | `big_ratio_quotient(x, y)` | two texts; `y = 0` raises `NoValueError` | `Fraction` `x/y` | ratio of the units |
+| `hurwitz_nearest_exact(p)`, `octonion_nearest_exact(order, p)` | 4 or 8 fractions; `order` 1 to 7 | list of 4 or 8 integers (doubled coordinates) | none |
+| `hurwitz_div_rem_right(a, b)`, `hurwitz_div_rem_left(a, b)` | two lists of 4 integers (doubled coordinates); `b = 0` raises `InvalidInputError` | `(q, r)` with `a = q*b + r` (right) or `a = b*q + r` (left) | none |
+| `octonion_div_rem_right(order, a, b)`, `octonion_div_rem_left(order, a, b)` | `order` 1 to 7, two lists of 8 integers; `b = 0` raises `InvalidInputError` | `(q, r)` | none |
 | `interval_mul(sig, a, b)` | `sig`, two sequences of `(lo, hi)` | list of `(lo, hi)` holding every product | product of the units |
 | `interval_inverse(sig, a)` | `sig`, one sequence of `(lo, hi)` | list of `(lo, hi)` | inverse of the unit of `a` |
 | `interval_norm(sig, a)` | `sig`, one sequence of `(lo, hi)` | `(lo, hi)` | square of the unit of `a` |
+| `check_expression(steps, input_count)` | step codes (`k >= 0` input `k`; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv) | stack size, `int` | none |
+| `left_bracketing(n)`, `right_bracketing(n)`, `balanced_bracketing(n)` | `n >= 1` | list of step codes | none |
+| `bracketing_length(n)`, `bracketing_count(n)` | `n`; a count of 0 or an overflow raises `NoValueError` | `int` | none |
+| `next_bracketing(word)` | step codes of a bracketing | next list, or `None` for the last | none |
+| `conj_interval(sig, a)` | `sig`, one sequence of `(lo, hi)` | list of `(lo, hi)` | same as `a` |
+| `associator_interval(sig, a, b, c)` | `sig`, three sequences of `(lo, hi)` | list of `(lo, hi)` | product of three units |
+| `evaluate_interval(sig, steps, inputs)` | step codes, one sequence per input | list of `(lo, hi)` | depends on the steps |
+| `product_all_orders_interval(sig, factors)` | one sequence per factor | list of `(lo, hi)` | product of the units |
 | `quaternion_mul(a, b)` | two sequences of 4 floats | tuple of 4 floats | product of the units |
 | `octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
 | `split_octonion_mul(a, b)` | two sequences of 8 floats | tuple of 8 floats | product of the units |
@@ -282,6 +293,8 @@ with it a function returns `(result, covariance)`; without it, only the result.
 | `quaternion_mul`, `octonion_mul`, `split_octonion_mul` | float tuples | float tuple |
 | `rotate(q, v, std_dev=None)`, `compose(a, b, std_dev=None)`, `inverse_rotation(q, std_dev=None)` | quaternion, 3-vector; covariances in the squared unit of the input | result, or result and covariance |
 | `rotation_to_matrix(q)`, `from_axis_angle(axis, angle)`, `angle_between(a, b)`, `slerp(a, b, t)` | angle in radians | tuple or float |
+| `rotation_from_matrix(matrix)`, `to_axis_angle(q)`, `from_rotation_vector(vector)`, `to_rotation_vector(q)` | matrix of 9 numbers; the angle is in radians | tuple; `to_axis_angle` gives `(axis, angle)` |
+| `from_euler(angles, order)`, `to_euler(q, order)`, `mean_rotation(quaternions, weights)` | `order` is a name such as `"xyz"` or `"zxz"`; at most 64 quaternions | tuple; `to_euler` gives `(angles, gimbal_lock)`. An unknown `order` raises `ValueError` |
 | `mul_std_dev(sig, a, b, std_dev)` | element lists with covariances | product and covariance |
 | `octonion_table_product(table, i, j)` | table number, basis indexes | `(sign, index)` |
 
@@ -289,4 +302,75 @@ Examples: an exact inverse with `ratio_inverse(Fraction(3, 7))` gives `Fraction(
 all bracketings with `interval_mul`; a rotation with uncertainty with
 `rotate(q, v, std_dev=(cov_q, cov_v))`.
 
-Not yet in Python: `Surd` square roots, expressions and sedenion zero-divisor functions.
+Not yet in Python: `Surd` square roots and expressions. The pending list of the integral, zero-divisor and octonion-symmetry names is empty.
+
+## Integral octonions, zero divisors and octonion symmetries
+
+Every public function of `src/integral.rs`, `src/zero_divisors.rs` and `src/octonion_symmetry.rs`
+is in the package, in the ctypes form (`pyrmathalgebras._oct`) and in the compiled pyo3 form. Both
+forms give the same result and the same exception (`InvalidInputError`, `NoValueError`; a wrong
+length of an input is a `ValueError`). Each result is a tuple, or a tuple of tuples.
+
+An integral element is 4 integers (Hurwitz quaternion) or 8 integers (octonion) in doubled
+coordinates: the element is `x / 2`. A norm or a count is an integer with no unit. `order` is 1 to
+7. A matrix of 8 by 8 is 64 numbers, row by row. `side` is 0 (left) or 1 (right). An angle is in
+radians. `sig` holds the gammas -1, 0 or 1; a vector has `2**len(sig)` numbers (dimension up to
+64). The `_i64` forms take and give exact integers.
+
+| Function | Inputs | Result |
+| --- | --- | --- |
+| `is_hurwitz(x)`, `is_integral_octonion(order, x)` | 4 or 8 integers | `bool` |
+| `hurwitz_mul(a, b)`, `integral_octonion_mul(order, a, b)` | 4 or 8 integers each | tuple of integers |
+| `hurwitz_norm(a)`, `octonion_norm(order, a)` | 4 or 8 integers | integer norm |
+| `hurwitz_count(n)`, `octonion_count(n)` | norm `n` | number of elements of norm `n` |
+| `hurwitz_for_each(n)`, `octonion_for_each(order, n)` | norm `n` | tuple of all elements of norm `n` |
+| `hurwitz_unit(index)`, `octonion_unit(order, index)` | unit number | tuple of integers |
+| `hurwitz_nearest(p)`, `octonion_nearest(order, p)` | 4 or 8 floats | nearest integral element |
+| `hurwitz_nearest_exact(p)`, `octonion_nearest_exact(order, p)` | 4 or 8 `Fraction` | nearest integral element, exactly |
+| `hurwitz_div_rem_right(a, b)`, `hurwitz_div_rem_left(a, b)` | 4 integers each | `(quotient, remainder)` |
+| `octonion_div_rem_right(order, a, b)`, `octonion_div_rem_left(order, a, b)` | 8 integers each | `(quotient, remainder)` |
+| `zero_divisor_work_len(levels)` | `levels` | length of the work slice, `4**levels` |
+| `is_zero_divisor_in(sig, side, v)` | gammas, side, integer vector | `bool` |
+| `is_zero_divisor_float_in(sig, side, v)` | gammas, side, float vector | 1 yes, 0 no, 2 unknown |
+| `annihilator_in(sig, side, v)`, `annihilator_float_in(sig, side, v)` | gammas, side, vector | tuple of basis rows |
+| `two_term_zero_divisor_count(levels)` | `levels` (dimension `2**levels`) | `(elements, planes)` |
+| `two_term_zero_divisor_planes(levels)` | `levels` | tuple of `(i, j)` planes |
+| `annihilator_angles(v, u)` | two zero divisors of dimension 16 (floats) | 4 angles in radians |
+| `zero_divisor_from_octonions(a, b)` | two orthonormal imaginary octonions, 7 floats each | 16 floats |
+| `derivation_matrix(a, b)`, `derivation_matrix_i64(a, b)` | 8 numbers each | 64 numbers |
+| `is_derivation(m)`, `is_derivation_i64(m)`, `is_automorphism(m)`, `is_automorphism_i64(m)` | 64 numbers | `bool` |
+| `derivation_basis()`, `derivation_basis_i64()` | none | 14 matrices of 64 numbers |
+| `automorphism_from_triple(u)`, `automorphism_from_triple_i64(u)` | 24 numbers (3 octonions) | 64 numbers |
+| `automorphism_from_triple_float(u, tol)` | 24 floats, tolerance | 64 floats |
+| `triality_matrices(u)`, `triality_matrices_i64(u)` | 8 numbers | 3 matrices of 64 numbers |
+| `triality_identity_holds(u, x, y)`, `triality_identity_holds_i64(u, x, y)` | 8 numbers each | `bool` |
+| `derivation_defect(m)`, `automorphism_defect(m)` | 64 floats | float, zero when exact |
+| `exp_derivation(d)` | 64 floats | `(matrix of 64 floats, defect)` |
+
+Example 1, a division with remainder of integral octonions (the quaternions of the first four
+places; the doubled coordinates `[6, -4, 2, -2]` and `[2, 2, 0, 0]`):
+
+```python
+import pyrmathalgebras as algebra
+
+q, r = algebra.hurwitz_div_rem_right([6, -4, 2, -2], [2, 2, 0, 0])
+print(q, r, algebra.hurwitz_norm(r) < algebra.hurwitz_norm([2, 2, 0, 0]))
+```
+
+```text
+[2, -4, 2, 0] [0, -2, 0, 0] True
+```
+
+Example 2, the zero divisors of dimension 32 (`levels` is 5):
+
+```python
+import pyrmathalgebras as algebra
+
+print(algebra.two_term_zero_divisor_count(5), algebra.zero_divisor_work_len(5))
+print(algebra.two_term_zero_divisor_planes(5)[:3])
+```
+
+```text
+(588, 294) 1024
+((1, 10), (1, 11), (1, 12))
+```

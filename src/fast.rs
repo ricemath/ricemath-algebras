@@ -493,6 +493,10 @@ fn split_octonion_fast_core<S: Halve>(
 /// halves it is an error. **Speed:** faster than [`split_octonion_mul`] for `f64` (measured, about 17 to 25 percent), slower
 /// for `i64` and `Ratio`; see the note.
 ///
+/// # Usage
+///
+/// Use it for the split-octonion product when a multiplication costs much more than an addition.
+///
 /// # Examples
 ///
 /// ```

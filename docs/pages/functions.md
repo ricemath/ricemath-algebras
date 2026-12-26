@@ -47,6 +47,12 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 - Get a range that surely holds the true result: [Interval](#interval), [mul_interval](#mul_interval), [evaluate_interval](#evaluate_interval) and [product_all_orders_interval](#product_all_orders_interval).
 - Write a formula with brackets that stay, read it from text, or walk over every bracketing: [Step](#step), [parse_expression](#parse_expression), [evaluate](#evaluate) and [next_bracketing](#next_bracketing).
 - Get the uncertainty of a product, an inverse or a whole formula: [Uncertainty](#uncertainty), [mul_u](#mul_u) and [evaluate_u](#evaluate_u).
+- Find the elements that give zero when multiplied, and what they kill: [Zero divisors](#zero-divisors), [is_zero_divisor_in](#is_zero_divisor_in) and [annihilator](#annihilator).
+- Work with whole-number quaternions and octonions, count them, and divide with a remainder: [Integral numbers and lattices](#integral-numbers-and-lattices), [hurwitz_mul](#hurwitz_mul) and [hurwitz_div_rem_right](#hurwitz_div_rem_right).
+- Find the symmetries of the octonions and test the Moufang identities: [Octonion symmetries and triality](#octonion-symmetries-and-triality), [derivation_matrix](#derivation_matrix) and [triality_matrices](#triality_matrices).
+- Read an octonion table from a paper, or multiply with a fixed short formula: [OctonionTable](#octoniontable), [quaternion_mul](#quaternion_mul) and [octonion_mul](#octonion_mul).
+- Turn a 3D vector with a quaternion, convert between rotation forms, and carry the uncertainty: [Rotations](#rotations), [rotate](#rotate), [slerp](#slerp) and [rotate_u](#rotate_u).
+- Use the sign function, the sine and cosine of an element, the inverse dual functions and the split-complex root: [More functions of the algebras](#more-functions-of-the-algebras), [basis_sign](#basis_sign), [sin](#sin) and [split_sqrt](#split_sqrt).
 
 **Who uses it:**
 
@@ -148,7 +154,7 @@ These functions multiply elements, flip them and measure their size.
 
 **More detail:** Every element is a sum of basic blocks `e_0`, `e_1`, ... `e_(n-1)`, where `e_0` is the real number 1. The product of two blocks is always one block, with a sign: `e_i * e_j = s * e_k`. The number `k` is `i` [XOR](https://en.wikipedia.org/wiki/Exclusive_or) `j`, that is the bits where `i` and `j` differ. The sign `s` comes from the doubling rule of the [Cayley-Dickson construction](https://en.wikipedia.org/wiki/Cayley%E2%80%93Dickson_construction), applied from the top level down. It is 0 only when one doubling of the signature has the value 0, as in the dual numbers. For the quaternions, `basis_product` of 2 and 1 gives `(-1, 3)`: `j * i = -k`.
 
-**How it fits:** Use it for one pair of blocks and use [mul](#mul) for whole elements. [mul](#mul) adds up these block products.
+**How it fits:** Use it for one pair of blocks and use [mul](#mul) for whole elements. [mul](#mul) adds up these block products. The [multiplication tables page](../guide/multiplication-tables.md) shows every table, the sign rule and the conventions of other authors.
 
 **Inputs:**
 - `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
@@ -1082,6 +1088,14 @@ These functions turn products into matrices and give the cross product of 3D spa
 
 **Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
 
+## Rotations in Go and Ada
+
+The functions `rotation_to_matrix`, `rotate`, `from_axis_angle`, `angle_between` and `slerp` work with a quaternion `[w, x, y, z]`. The function scales a quaternion to length 1 first. A zero or nonfinite quaternion is an invalid input. Go has them as `RotationToMatrix`, `Rotate`, `FromAxisAngle`, `AngleBetween` and `Slerp`. Ada has them in the unit `Rotation` as `Rotation_To_Matrix`, `Rotate`, `From_Axis_Angle`, `Angle_Between` and `Slerp`. The names `cd_conj` and `cd_norm` are `Conj` and `Norm` in Go and `Cd.Conj` and `Cd.Norm` in Ada.
+
+The uncertainty forms `compose_u` and `inverse_rotation_u` are `ComposeU` and `InverseRotationU` in Go and `Compose_U` and `Inverse_Rotation_U` in Ada. The plain `compose` and `inverse_rotation` do not exist in Rust. The table product `octonion_table_product` is `OctonionTableProduct` in Go and `Octonion_Table.Table_Product` in Ada.
+
+Go also has `interval_mul` and `interval_norm` (`IntervalMul`, `IntervalNorm`) and the integral functions `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact` and `octonion_nearest_exact` (`HurwitzDivRemLeft` and so on). Ada has them too, in the units `Interval`, `Integral` and `Exact` (`Interval_Mul`, `Interval_Norm`, `Hurwitz_Div_Rem_Left` and so on, `Hurwitz_For_Each`, `Octonion_For_Each` and `Big_Ratio_Quotient`). In Ada, `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul`, and `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `To_Matrix` and `From_Matrix` of `Split_Quaternion`.
+
 ## Exact fractions and numbers
 
 These types hold numbers with no rounding. Use them when a result must be exact.
@@ -1787,7 +1801,7 @@ assert_eq!(check_expression(&steps, 2), Ok(2));
 
 ### check_expression
 
-**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run [evaluate](#evaluate).
+**In plain words:** Checks an expression and tells how big a stack it needs. You need it before you run `evaluate`.
 
 **More detail:** `input_count` is the number of inputs. An `Input(k)` with `k` at `input_count` or above is an error. The number that you get is the stack depth, counted in elements. The stack of [evaluate](#evaluate) holds this number times `sig.dim()` coefficients.
 
@@ -2451,6 +2465,2157 @@ evaluate_u(
 )?;
 assert!((out[0] - 4.0).abs() < 1e-12);
 assert!((cov[0] - 4.0).abs() < 1e-12);
+```
+
+## Zero divisors
+
+A <abbr title="a number that is not zero but gives zero when you multiply it by another number that is not zero">zero divisor</abbr> is an element `v` that is not zero, with another element `w` that is not zero, where `v * w = 0`. The sedenions and the larger algebras have them. The set of all `w` for one `v` is its <abbr title="all elements w with v * w = 0 (or w * v = 0)">annihilator</abbr>. `Side` is `Left` or `Right`. It tells whether you test `v * w` or `w * v`. `ZeroDivisorTest` is `Yes`, `No` or `Unknown`, the answer of a float test that cannot be sure.
+
+### zero_divisor_work_len
+
+**In plain words:** Tells you how much work space the `_in` zero divisor functions need. You need it to size the `work` list.
+
+**More detail:** For `levels` doublings the algebra has `dim = 2^levels` parts. The work list needs `dim * dim = 4^levels` entries. For 5 doublings (32 parts) this is 1024.
+
+**How it fits:** Give a list of this length to [is_zero_divisor_in](#is_zero_divisor_in) and [annihilator_in](#annihilator_in).
+
+**Inputs:**
+- `levels`: the number of doublings
+
+**Result:** The length, `4^levels`.
+
+**It fails when:** it never fails.
+
+**Method:** Computes the square of the number of parts.
+
+```rust
+use ricemath_algebras::zero_divisors::zero_divisor_work_len;
+assert_eq!(zero_divisor_work_len(5), 1024);
+```
+
+### is_zero_divisor_in
+
+**In plain words:** Tells you, exactly, if an element is a zero divisor in an algebra of any size. You need it for algebras with more than 16 parts.
+
+**More detail:** The answer is exact, with no rounding. The zero element gives false. If a number gets too big for `i64`, the function reports `NoValue`.
+
+**How it fits:** [annihilator_in](#annihilator_in) gives the `w` values. [is_zero_divisor_float_in](#is_zero_divisor_float_in) is the float form. [is_zero_divisor](#is_zero_divisor) is the fast form for the sedenions.
+
+**Inputs:**
+- `sig`: the algebra, a `Signature`
+- `side`: `Left` tests `v * w = 0`, `Right` tests `w * v = 0`
+- `v`: the element, `sig.dim()` numbers
+- `work`: space of `zero_divisor_work_len` entries
+
+**Result:** `true` or `false`.
+
+**It fails when:** `v` or `work` has the wrong length (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Exact row reduction of the matrix of the left or right product.
+
+```rust
+use ricemath_algebras::Signature;
+use ricemath_algebras::zero_divisors::{Side, is_zero_divisor_in};
+let sig = Signature::standard(5)?;
+let mut v = [0_i64; 32];
+v[1] = 1;
+v[10] = 1;
+let mut work = [0_i64; 1024];
+assert!(is_zero_divisor_in(&sig, Side::Left, &v, &mut work)?);
+```
+
+### annihilator_in
+
+**In plain words:** Finds all the elements `w` that give zero with `v`, exactly. You need it to see what a zero divisor kills.
+
+**More detail:** The result is a basis of the annihilator. The vectors are scaled to a common pivot, not made to have length 1. The count is returned also when `out` is too short. Then only the vectors that fit are written.
+
+**How it fits:** [is_zero_divisor_in](#is_zero_divisor_in) only tells yes or no. [annihilator_float_in](#annihilator_float_in) is the float form.
+
+**Inputs:**
+- `sig`: the algebra
+- `side`: `Left` or `Right`
+- `v`: the element
+- `work`: space of `zero_divisor_work_len` entries
+- `out`: room for `dim` numbers per vector
+
+**Result:** The number of vectors, written into `out`.
+
+**It fails when:** an input has the wrong length (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Exact row reduction, then one vector for each free column.
+
+```rust
+use ricemath_algebras::Signature;
+use ricemath_algebras::zero_divisors::{Side, annihilator_in};
+let sig = Signature::standard(5)?;
+let mut v = [0_i64; 32];
+v[1] = 1;
+v[10] = 1;
+let (mut work, mut out) = ([0_i64; 1024], [0_i64; 1024]);
+assert!(annihilator_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
+```
+
+### is_zero_divisor_float_in
+
+**In plain words:** Tells you if a float element is a zero divisor, with three answers: yes, no or unknown. You need it when the numbers are not exact.
+
+**More detail:** `Yes` means a pivot column is exactly zero and every other pivot is far above the tolerance. `No` means all pivots are far above it. Else the answer is `Unknown`. The tolerance is `16 n eps` times the largest entry. This is a scaled bound, not a proof with intervals. The zero element gives `No`.
+
+**How it fits:** [is_zero_divisor_in](#is_zero_divisor_in) is the exact form. [annihilator_float_in](#annihilator_float_in) gives the vectors.
+
+**Inputs:**
+- `sig`: the algebra
+- `side`: `Left` or `Right`
+- `v`: the element, finite numbers
+- `work`: space of `dim * dim` entries
+
+**Result:** A `ZeroDivisorTest`.
+
+**It fails when:** a length is wrong or a value is NaN or infinity (`InvalidInput`).
+
+**Method:** Row reduction with a tolerance.
+
+```rust
+use ricemath_algebras::Signature;
+use ricemath_algebras::zero_divisors::{Side, ZeroDivisorTest, is_zero_divisor_float_in};
+let sig = Signature::standard(5)?;
+let mut v = [0.0_f64; 32];
+v[1] = 1.0;
+v[10] = 1.0;
+let mut work = [0.0_f64; 1024];
+assert_eq!(is_zero_divisor_float_in(&sig, Side::Left, &v, &mut work)?, ZeroDivisorTest::Yes);
+```
+
+### annihilator_float_in
+
+**In plain words:** Finds a set of float elements, each of length 1 and at right angles, that give zero with `v`. You need it for float data.
+
+**More detail:** The rank is decided with the tolerance of [is_zero_divisor_float_in](#is_zero_divisor_float_in). Two passes of Gram-Schmidt make the vectors at right angles.
+
+**How it fits:** [annihilator_in](#annihilator_in) is the exact form.
+
+**Inputs:**
+- `sig`: the algebra
+- `side`: `Left` or `Right`
+- `v`: the element
+- `work`: space of `dim * dim` entries
+- `out`: room for `dim` numbers per vector
+
+**Result:** The number of vectors, written into `out`.
+
+**It fails when:** a length is wrong or a value is not finite (`InvalidInput`).
+
+**Method:** Row reduction, then Gram-Schmidt.
+
+```rust
+use ricemath_algebras::Signature;
+use ricemath_algebras::zero_divisors::{Side, annihilator_float_in};
+let sig = Signature::standard(5)?;
+let mut v = [0.0_f64; 32];
+v[1] = 1.0;
+v[10] = 1.0;
+let (mut work, mut out) = ([0.0_f64; 1024], [0.0_f64; 1024]);
+assert!(annihilator_float_in(&sig, Side::Left, &v, &mut work, &mut out)? > 0);
+```
+
+### two_term_zero_divisor_count
+
+**In plain words:** Counts the zero divisors of the form `e_i + e_j` or `e_i - e_j` that kill another such element. You need it to learn how many there are.
+
+**More detail:** It counts the elements and the planes `(i, j)` that hold them. The count is by full enumeration. Known values: 16 parts give (84, 42), 32 parts give (588, 294), 64 parts give (3036, 1518). Dimension 64 takes about a second.
+
+**How it fits:** [two_term_zero_divisor_planes](#two_term_zero_divisor_planes) lists the planes.
+
+**Inputs:**
+- `levels`: the number of doublings, 1 to 6
+
+**Result:** The pair (elements, planes).
+
+**It fails when:** `levels` is above 6 (`InvalidInput`).
+
+**Method:** Tries every pair of two-term elements.
+
+```rust
+use ricemath_algebras::zero_divisors::two_term_zero_divisor_count;
+assert_eq!(two_term_zero_divisor_count(4)?, (84, 42));
+```
+
+### two_term_zero_divisor_planes
+
+**In plain words:** Lists the planes `[i, j]` that hold a two-term zero divisor. You need it to see where they are.
+
+**More detail:** The planes come in order, with `i < j`. The count is returned also when `out` is too short. Use 42, 294 or 1518 slots for 16, 32 or 64 parts.
+
+**How it fits:** [two_term_zero_divisor_count](#two_term_zero_divisor_count) gives the number only. [zero_divisor_planes](#zero_divisor_planes) is the fixed list for 16 parts.
+
+**Inputs:**
+- `levels`: the number of doublings, 1 to 6
+- `out`: room for the planes
+
+**Result:** The number of planes, written into `out`.
+
+**It fails when:** `levels` is above 6 (`InvalidInput`).
+
+**Method:** The same enumeration as the count, but it keeps the planes.
+
+```rust
+use ricemath_algebras::zero_divisors::two_term_zero_divisor_planes;
+let mut out = [[0_u8; 2]; 42];
+assert_eq!(two_term_zero_divisor_planes(4, &mut out)?, 42);
+```
+
+### annihilator_angles
+
+**In plain words:** Measures how far the killed spaces of two sedenion zero divisors are from each other. You need it to compare two zero divisors.
+
+**More detail:** It gives the four principal angles between the two annihilators, from small to large, in `[0, pi/2]`. If `u = v` or `u = 3 v`, all angles are zero. The error is about `64 eps` for large angles. A small angle keeps its digits.
+
+**How it fits:** [annihilator_float](#annihilator_float) gives each space. [zero_divisor_from_octonions](#zero_divisor_from_octonions) builds a zero divisor to test.
+
+**Inputs:**
+- `v`: a sedenion zero divisor, 16 finite numbers
+- `u`: a sedenion zero divisor, 16 finite numbers
+- `out`: room for at least 4 numbers
+
+**Result:** The four angles, written into `out`.
+
+**It fails when:** a length is wrong, a value is not finite, `out` is short or an input is not a zero divisor (`InvalidInput`); the test cannot decide (`NoValue`).
+
+**Method:** Principal angles of two orthonormal bases, with the sine form for small angles.
+
+```rust
+use ricemath_algebras::zero_divisors::annihilator_angles;
+let mut v = [0.0_f64; 16];
+v[1] = 1.0;
+v[10] = 1.0;
+let mut out = [1.0_f64; 4];
+annihilator_angles(&v, &v, &mut out)?;
+assert!(out.iter().all(|a| *a < 1e-12));
+```
+
+### zero_divisor_from_octonions
+
+**In plain words:** Builds a sedenion zero divisor from two octonions at right angles. You need it to make zero divisors on purpose.
+
+**More detail:** The two imaginary octonions `a` and `b` have 7 numbers each, length 1, and `a.b = 0`. In the answer, entries 1 to 7 are `a` and entries 9 to 15 are `b`. The copy is exact. The vectors must be at right angles within `1024 eps`.
+
+**How it fits:** [is_zero_divisor_float](#is_zero_divisor_float) checks the result.
+
+**Inputs:**
+- `a`: 7 numbers
+- `b`: 7 numbers
+- `out`: room for 16 numbers
+
+**Result:** The sedenion, written into `out`.
+
+**It fails when:** a length is wrong, a value is not finite, or the vectors are not orthonormal (`InvalidInput`).
+
+**Method:** Checks the lengths and angle, then copies.
+
+```rust
+use ricemath_algebras::zero_divisors::zero_divisor_from_octonions;
+let (mut a, mut b) = ([0.0_f64; 7], [0.0_f64; 7]);
+a[0] = 1.0;
+b[1] = 1.0;
+let mut v = [0.0_f64; 16];
+zero_divisor_from_octonions(&a, &b, &mut v)?;
+assert!((v[1] - 1.0).abs() < 1e-12 && (v[10] - 1.0).abs() < 1e-12);
+```
+
+### two_term_zero_divisors
+
+**In plain words:** Lists the pairs of two-term elements that multiply to zero. You need it to find zero divisors in any small algebra, for example the split-complex numbers.
+
+**More detail:** It searches `(e_i + s e_j)(e_k + t e_l) = 0` with `i < j`, `k < l` and signs `s`, `t` of 1 or -1. Each hit is written as `[i, j, s, k, l, t]`. The loops run in the order `i, j, s, k, l, t`. The total count is returned also when `out` is empty or too short. It looks only at two-term elements.
+
+**How it fits:** [is_zero_divisor_pair](#is_zero_divisor_pair) checks one pair.
+
+**Inputs:**
+- `sig`: the algebra
+- `out`: room for the hits, 6 numbers each
+
+**Result:** The count of pairs.
+
+**It fails when:** it never fails.
+
+**Method:** Tries every pair of basis sums.
+
+```rust
+use ricemath_algebras::{Signature, matrix::two_term_zero_divisors};
+let mut pairs = [[0; 6]; 4];
+assert!(two_term_zero_divisors(&Signature::SPLIT_COMPLEX, &mut pairs) > 0);
+```
+
+### is_zero_divisor_pair
+
+**In plain words:** Tells you if two elements that are not zero multiply to zero. You need it to check a pair you found.
+
+**More detail:** The order is `a * b`. A zero operand gives false. Zero is tested exactly, also for floats. In the split-complex numbers `[1, 1] * [1, -1]` is zero.
+
+**How it fits:** [two_term_zero_divisors](#two_term_zero_divisors) finds pairs. [mul](#mul) computes the product.
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, `sig.dim()` finite numbers
+- `b`: an element, `sig.dim()` finite numbers
+
+**Result:** `true` or `false`.
+
+**It fails when:** a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Multiplies and tests each part for zero.
+
+```rust
+use ricemath_algebras::{Signature, matrix::is_zero_divisor_pair};
+assert!(is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &[1_i64, 1], &[1, -1])?);
+```
+
+### zero_divisor_quartic
+
+**In plain words:** Computes one number `D2` for a sedenion. It is 0 exactly when the element is a zero divisor.
+
+**More detail:** `D2 = N^2 - 4 (|a|^2 |b|^2 - (a.b)^2)`, where `a` and `b` are the two halves of `v` and `N` is the norm. The arithmetic is exact and checked.
+
+**How it fits:** [is_zero_divisor](#is_zero_divisor) uses it. [left_determinant](#left_determinant) is built from it.
+
+**Inputs:**
+- `v`: a sedenion, 16 numbers
+
+**Result:** `D2`, in the type of `v`.
+
+**It fails when:** `v` has the wrong length (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Exact sums of products.
+
+```rust
+use ricemath_algebras::zero_divisors::zero_divisor_quartic;
+let mut v = [0_i64; 16];
+v[1] = 1;
+v[10] = 1;
+assert_eq!(zero_divisor_quartic(&v)?, 0);
+```
+
+### left_determinant
+
+**In plain words:** Computes the determinant of the matrix of left multiplication by a sedenion. It is 0 exactly when the element is a zero divisor or zero.
+
+**More detail:** The value is `N^4 D2^2`. Some lists say `N^4 D2`. That is wrong; exact tests show the square.
+
+**How it fits:** [zero_divisor_quartic](#zero_divisor_quartic) gives `D2`. [left_mul_matrix](#left_mul_matrix) gives the matrix.
+
+**Inputs:**
+- `v`: a sedenion, 16 numbers
+
+**Result:** The determinant.
+
+**It fails when:** `v` has the wrong length (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Uses the formula, not row reduction.
+
+```rust
+use ricemath_algebras::zero_divisors::left_determinant;
+let mut v = [0_i64; 16];
+v[0] = 1;
+assert_eq!(left_determinant(&v)?, 1);
+```
+
+### is_zero_divisor
+
+**In plain words:** Tells you, exactly, if a sedenion is a zero divisor. The zero element is not one.
+
+**More detail:** It works for `i64`, `Ratio` and `Surd`. It is true when `D2` is 0 and `v` is not zero.
+
+**How it fits:** [is_zero_divisor_float](#is_zero_divisor_float) is the float form. [is_zero_divisor_in](#is_zero_divisor_in) works in any size.
+
+**Inputs:**
+- `v`: a sedenion, 16 numbers
+
+**Result:** `true` or `false`.
+
+**It fails when:** `v` has the wrong length (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Tests that [zero_divisor_quartic](#zero_divisor_quartic) is 0.
+
+```rust
+use ricemath_algebras::zero_divisors::is_zero_divisor;
+let mut v = [0_i64; 16];
+v[1] = 1;
+v[10] = 1;
+assert!(is_zero_divisor(&v)?);
+```
+
+### is_zero_divisor_float
+
+**In plain words:** Tells you if a float sedenion is a zero divisor: yes, no or unknown.
+
+**More detail:** It uses an interval of `D2`, so the bounds are guaranteed. `Yes` only when `D2` is exactly 0. `No` when the interval does not hold 0. Else `Unknown`.
+
+**How it fits:** [is_zero_divisor](#is_zero_divisor) is the exact form.
+
+**Inputs:**
+- `v`: a sedenion, 16 finite numbers
+
+**Result:** A `ZeroDivisorTest`.
+
+**It fails when:** a value is NaN or infinity (`InvalidInput`).
+
+**Method:** Evaluates `D2` in interval arithmetic.
+
+```rust
+use ricemath_algebras::zero_divisors::{ZeroDivisorTest, is_zero_divisor_float};
+let mut v = [0.0_f64; 16];
+v[1] = 1.0;
+v[10] = 1.0;
+assert_eq!(is_zero_divisor_float(&v)?, ZeroDivisorTest::Yes);
+```
+
+### annihilator
+
+**In plain words:** Finds all sedenions `w` with `v * w = 0`, exactly. 
+
+**More detail:** The answer has 4 vectors for each zero divisor, 0 for other elements that are not zero, and 16 for `v = 0`. The vectors are the kernel of the left matrix, scaled so no division is needed.
+
+**How it fits:** [annihilator_float](#annihilator_float) is the float form. [annihilator_in](#annihilator_in) works in any size.
+
+**Inputs:**
+- `v`: a sedenion, 16 numbers
+- `out`: room for the vectors, 16 numbers each
+
+**Result:** The number of vectors, written into `out`.
+
+**It fails when:** a length is wrong (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Exact row reduction.
+
+```rust
+use ricemath_algebras::zero_divisors::annihilator;
+let mut v = [0_i64; 16];
+v[1] = 1;
+v[10] = 1;
+let mut out = [[0_i64; 16]; 4];
+assert_eq!(annihilator(&v, &mut out)?, 4);
+```
+
+### annihilator_float
+
+**In plain words:** Finds float sedenions of length 1, at right angles, that give zero with `v`.
+
+**More detail:** Two passes of Gram-Schmidt make the vectors. The rank is cut at `1024 eps |v|`. The answer has 4 vectors for a zero divisor and 0 for other elements that are not zero.
+
+**How it fits:** [annihilator](#annihilator) is the exact form.
+
+**Inputs:**
+- `v`: a sedenion, 16 finite numbers
+- `out`: room for the vectors, 16 numbers each
+
+**Result:** The number of vectors, written into `out`.
+
+**It fails when:** a length is wrong or a value is not finite (`InvalidInput`).
+
+**Method:** Row reduction, then Gram-Schmidt.
+
+```rust
+use ricemath_algebras::zero_divisors::annihilator_float;
+let mut v = [0.0_f64; 16];
+v[1] = 1.0;
+v[10] = 1.0;
+let mut out = [[0.0_f64; 16]; 4];
+assert_eq!(annihilator_float(&v, &mut out)?, 4);
+```
+
+### zero_divisor_planes
+
+**In plain words:** Lists the 42 planes `(i, j)` of the sedenions that hold a two-term zero divisor.
+
+**More detail:** The 42 planes hold 84 elements `e_i + e_j` and `e_i - e_j`. Each entry is `[i, j]` with `i < j`, in order by `i` and then `j`. The order is the same as in [two_term_zero_divisors](#two_term_zero_divisors).
+
+**How it fits:** [two_term_zero_divisor_planes](#two_term_zero_divisor_planes) does the same for any size.
+
+**Inputs:** none.
+
+**Result:** A list of 42 pairs.
+
+**It fails when:** it never fails.
+
+**Method:** Returns a fixed list.
+
+```rust
+use ricemath_algebras::zero_divisors::zero_divisor_planes;
+assert_eq!(zero_divisor_planes().len(), 42);
+```
+
+## Integral numbers and lattices
+
+The integral quaternions of Hurwitz are the quaternions whose four parts are all whole numbers or all halves of odd whole numbers. The integral octonions form a similar set of 8 parts, in seven orders (1 to 7) that differ by their choice of units. These functions use <abbr title="each part is stored as twice its value, so the value 1/2 is stored as 1">doubled coordinates</abbr>, so every part is a whole `i64`. The <abbr title="the squared size of an element, a whole number here">norm</abbr> of an element is a whole number. A <abbr title="an element of norm 1">unit</abbr> has norm 1.
+
+### is_hurwitz
+
+**In plain words:** Tells you if four numbers are a Hurwitz quaternion. You need it to check a value before you use it.
+
+**More detail:** A Hurwitz quaternion has doubled coordinates that all have the same parity, all even or all odd. So `[1, 1, 1, 1]` is the quaternion `(1 + i + j + k) / 2` and is a member, and `[1, 0, 0, 0]` is not.
+
+**How it fits:** [hurwitz_mul](#hurwitz_mul) and [hurwitz_norm](#hurwitz_norm) accept only members. [is_integral_octonion](#is_integral_octonion) is the octonion form.
+
+**Inputs:**
+- `x`: four doubled coordinates
+
+**Result:** `true` or `false`.
+
+**It fails when:** it never fails.
+
+**Method:** Compares the parity of the four numbers.
+
+```rust
+use ricemath_algebras::integral::is_hurwitz;
+assert!(is_hurwitz(&[1, 1, 1, 1]));
+assert!(!is_hurwitz(&[1, 0, 0, 0]));
+```
+
+### is_integral_octonion
+
+**In plain words:** Tells you if eight numbers are an integral octonion of a given order.
+
+**More detail:** The order is 1 to 7. The numbers are doubled coordinates. For order 1, `[2, 0, 0, 0, 0, 0, 0, 0]` is the unit 1.
+
+**How it fits:** [integral_octonion_mul](#integral_octonion_mul) and [octonion_norm](#octonion_norm) accept only members.
+
+**Inputs:**
+- `order`: 1 to 7
+- `x`: eight doubled coordinates
+
+**Result:** `true` or `false`.
+
+**It fails when:** `order` is not from 1 to 7 (`InvalidInput`).
+
+**Method:** Tests the doubled coordinates against the rule of the order.
+
+```rust
+use ricemath_algebras::integral::is_integral_octonion;
+assert!(is_integral_octonion(1, &[2, 0, 0, 0, 0, 0, 0, 0])?);
+```
+
+### hurwitz_mul
+
+**In plain words:** Multiplies two Hurwitz quaternions and gives a Hurwitz quaternion. You need it to stay inside the integral set.
+
+**More detail:** The inputs and the answer are doubled coordinates. The product of two members is again a member. For example `i * j = k`, so `[0, 2, 0, 0] * [0, 0, 2, 0]` gives `[0, 0, 0, 2]`.
+
+**How it fits:** [hurwitz_norm](#hurwitz_norm) gives the size of the answer. [mul](#mul) is the general form.
+
+**Inputs:**
+- `a`: a Hurwitz quaternion
+- `b`: a Hurwitz quaternion
+
+**Result:** The product, four doubled coordinates.
+
+**It fails when:** an input is not a Hurwitz quaternion (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Multiplies with exact whole numbers and halves the doubled result.
+
+```rust
+use ricemath_algebras::integral::hurwitz_mul;
+assert_eq!(hurwitz_mul(&[0, 2, 0, 0], &[0, 0, 2, 0])?, [0, 0, 0, 2]);
+```
+
+### hurwitz_norm
+
+**In plain words:** Gives the norm of a Hurwitz quaternion as a whole number.
+
+**More detail:** The norm is the sum of the four squares of the true parts. `(1 + i + j + k) / 2` has norm 1.
+
+**How it fits:** [hurwitz_count](#hurwitz_count) counts the members of one norm.
+
+**Inputs:**
+- `a`: a Hurwitz quaternion
+
+**Result:** The norm.
+
+**It fails when:** `a` is not a member (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Adds the squares of the doubled parts and divides by 4.
+
+```rust
+use ricemath_algebras::integral::hurwitz_norm;
+assert_eq!(hurwitz_norm(&[1, 1, 1, 1])?, 1);
+```
+
+### integral_octonion_mul
+
+**In plain words:** Multiplies two integral octonions of one order.
+
+**More detail:** The inputs and the answer are doubled coordinates. The unit `[2, 0, 0, 0, 0, 0, 0, 0]` times itself is itself.
+
+**How it fits:** [octonion_norm](#octonion_norm) gives the size of the answer. [hurwitz_mul](#hurwitz_mul) is the quaternion form.
+
+**Inputs:**
+- `order`: 1 to 7
+- `a`: an integral octonion
+- `b`: an integral octonion
+
+**Result:** The product, eight doubled coordinates.
+
+**It fails when:** the order is bad or an input is not a member (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Multiplies with exact whole numbers.
+
+```rust
+use ricemath_algebras::integral::integral_octonion_mul;
+let one = [2, 0, 0, 0, 0, 0, 0, 0];
+assert_eq!(integral_octonion_mul(1, &one, &one)?, one);
+```
+
+### octonion_norm
+
+**In plain words:** Gives the norm of an integral octonion as a whole number.
+
+**More detail:** The unit of order 1 has norm 1.
+
+**How it fits:** [octonion_count](#octonion_count) counts the members of one norm.
+
+**Inputs:**
+- `order`: 1 to 7
+- `a`: an integral octonion
+
+**Result:** The norm.
+
+**It fails when:** the order is bad or `a` is not a member (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Adds the squares of the doubled parts and divides by 4.
+
+```rust
+use ricemath_algebras::integral::octonion_norm;
+assert_eq!(octonion_norm(1, &[2, 0, 0, 0, 0, 0, 0, 0])?, 1);
+```
+
+### hurwitz_count
+
+**In plain words:** Counts the Hurwitz quaternions of one norm.
+
+**More detail:** The count is 24 times the sum of the odd divisors of `n`. For `n = 3` the sum is 1 + 3 = 4, so the count is 96.
+
+**How it fits:** [hurwitz_for_each](#hurwitz_for_each) visits the same elements.
+
+**Inputs:**
+- `n`: the norm, 1 or more
+
+**Result:** The count.
+
+**It fails when:** `n` is 0 (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Sums the odd divisors.
+
+```rust
+use ricemath_algebras::integral::hurwitz_count;
+assert_eq!(hurwitz_count(3)?, 96);
+```
+
+### octonion_count
+
+**In plain words:** Counts the integral octonions of one norm.
+
+**More detail:** The count is 240 times the sum of the cubes of the divisors of `n`. For `n = 1` it is 240.
+
+**How it fits:** [octonion_for_each](#octonion_for_each) visits the same elements.
+
+**Inputs:**
+- `n`: the norm, 1 or more
+
+**Result:** The count.
+
+**It fails when:** `n` is 0 (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Sums the cubes of the divisors.
+
+```rust
+use ricemath_algebras::integral::octonion_count;
+assert_eq!(octonion_count(1)?, 240);
+```
+
+### hurwitz_for_each
+
+**In plain words:** Calls your function once for each Hurwitz quaternion of one norm.
+
+**More detail:** Each call gets the doubled coordinates. For norm 1 there are 24 calls.
+
+**How it fits:** [hurwitz_count](#hurwitz_count) gives the number of calls without the loop.
+
+**Inputs:**
+- `n`: the norm, 1 or more
+- `f`: a function that takes four doubled coordinates
+
+**Result:** nothing; the function `f` sees each element.
+
+**It fails when:** `n` is 0 (`InvalidInput`); `4 n` does not fit in the type (`NoValue`).
+
+**Method:** Searches every list of four parts of the right size.
+
+```rust
+use ricemath_algebras::integral::hurwitz_for_each;
+let mut n = 0;
+hurwitz_for_each(1, &mut |_| n += 1)?;
+assert_eq!(n, 24);
+```
+
+### octonion_for_each
+
+**In plain words:** Calls your function once for each integral octonion of one order and one norm.
+
+**More detail:** Each call gets the doubled coordinates. For order 1 and norm 1 there are 240 calls.
+
+**How it fits:** [octonion_count](#octonion_count) gives the number of calls without the loop.
+
+**Inputs:**
+- `order`: 1 to 7
+- `n`: the norm, 1 or more
+- `f`: a function that takes eight doubled coordinates
+
+**Result:** nothing; the function `f` sees each element.
+
+**It fails when:** the order is bad or `n` is 0 (`InvalidInput`); `4 n` does not fit in the type (`NoValue`).
+
+**Method:** Searches every list of eight parts of the right size.
+
+```rust
+use ricemath_algebras::integral::octonion_for_each;
+let mut n = 0;
+octonion_for_each(1, 1, &mut |_| n += 1)?;
+assert_eq!(n, 240);
+```
+
+### hurwitz_unit
+
+**In plain words:** Gives one of the 24 Hurwitz units by its number.
+
+**More detail:** The number is 0 to 23. The order is the order of [hurwitz_for_each](#hurwitz_for_each).
+
+**How it fits:** [hurwitz_norm](#hurwitz_norm) of a unit is 1.
+
+**Inputs:**
+- `index`: 0 to 23
+
+**Result:** The unit, four doubled coordinates.
+
+**It fails when:** `index` is 24 or more (`InvalidInput`).
+
+**Method:** Reads the unit from the ordered list.
+
+```rust
+use ricemath_algebras::integral::{hurwitz_norm, hurwitz_unit};
+assert_eq!(hurwitz_norm(&hurwitz_unit(5)?)?, 1);
+```
+
+### octonion_unit
+
+**In plain words:** Gives one of the 240 integral octonion units of an order by its number.
+
+**More detail:** The number is 0 to 239. The order of the list is the order of [octonion_for_each](#octonion_for_each).
+
+**How it fits:** [octonion_norm](#octonion_norm) of a unit is 1.
+
+**Inputs:**
+- `order`: 1 to 7
+- `index`: 0 to 239
+
+**Result:** The unit, eight doubled coordinates.
+
+**It fails when:** the order is bad or `index` is 240 or more (`InvalidInput`).
+
+**Method:** Reads the unit from the ordered list.
+
+```rust
+use ricemath_algebras::integral::{octonion_norm, octonion_unit};
+assert_eq!(octonion_norm(2, &octonion_unit(2, 100)?)?, 1);
+```
+
+### hurwitz_nearest
+
+**In plain words:** Finds the Hurwitz quaternion that is nearest to a float point.
+
+**More detail:** The answer is in doubled coordinates. The point `[0.5, 0.5, 0.5, 0.5]` gives `[1, 1, 1, 1]`. The module doc of the function says how equal distances are settled.
+
+**How it fits:** [hurwitz_nearest_exact](#hurwitz_nearest_exact) is the exact form. [hurwitz_div_rem_right](#hurwitz_div_rem_right) uses it.
+
+**Inputs:**
+- `p`: a point of four finite floats
+
+**Result:** The nearest member.
+
+**It fails when:** `p` is not finite (`InvalidInput`); a part is too large (`NoValue`).
+
+**Method:** Compares the nearest whole-number lattice with the nearest half-number lattice.
+
+```rust
+use ricemath_algebras::integral::hurwitz_nearest;
+assert_eq!(hurwitz_nearest(&[0.5, 0.5, 0.5, 0.5])?, [1, 1, 1, 1]);
+```
+
+### hurwitz_nearest_exact
+
+**In plain words:** Finds the Hurwitz quaternion that is nearest to an exact point of fractions.
+
+**More detail:** The answer is in doubled coordinates. The point `(1/2, 1/2, 1/2, 1/2)` gives `[1, 1, 1, 1]`.
+
+**How it fits:** [hurwitz_nearest](#hurwitz_nearest) is the float form.
+
+**Inputs:**
+- `p`: four `Ratio` values
+
+**Result:** The nearest member.
+
+**It fails when:** a number gets too big (`NoValue`).
+
+**Method:** The same comparison as the float form, done in exact fractions.
+
+```rust
+use ricemath_algebras::{Ratio, integral::hurwitz_nearest_exact};
+let half = Ratio::new(1, 2)?;
+assert_eq!(hurwitz_nearest_exact(&[half; 4])?, [1, 1, 1, 1]);
+```
+
+### octonion_nearest
+
+**In plain words:** Finds the integral octonion of one order that is nearest to a float point.
+
+**More detail:** The answer is in doubled coordinates. The origin gives the zero element.
+
+**How it fits:** [octonion_nearest_exact](#octonion_nearest_exact) is the exact form. [octonion_div_rem_right](#octonion_div_rem_right) uses it.
+
+**Inputs:**
+- `order`: 1 to 7
+- `p`: a point of eight finite floats
+
+**Result:** The nearest member.
+
+**It fails when:** the order is bad or `p` is not finite (`InvalidInput`); a part is too large (`NoValue`).
+
+**Method:** Tries the nearest lattice points and keeps the closest member.
+
+```rust
+use ricemath_algebras::integral::octonion_nearest;
+assert_eq!(octonion_nearest(1, &[0.0; 8])?, [0; 8]);
+```
+
+### octonion_nearest_exact
+
+**In plain words:** Finds the integral octonion of one order that is nearest to an exact point.
+
+**More detail:** The answer is in doubled coordinates. The exact zero point gives the zero element.
+
+**How it fits:** [octonion_nearest](#octonion_nearest) is the float form.
+
+**Inputs:**
+- `order`: 1 to 7
+- `p`: eight `Ratio` values
+
+**Result:** The nearest member.
+
+**It fails when:** the order is bad (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The same search as the float form, done in exact fractions.
+
+```rust
+use ricemath_algebras::{Ratio, Scalar, integral::octonion_nearest_exact};
+assert_eq!(octonion_nearest_exact(1, &[Ratio::ZERO; 8])?, [0; 8]);
+```
+
+### hurwitz_div_rem_right
+
+**In plain words:** Divides one Hurwitz quaternion by another and gives a quotient and a remainder.
+
+**More detail:** It gives `a = q b + r` with `2 norm(r) <= norm(b)`. The remainder is smaller than the divisor, so Euclid's method works. Dividing a number by itself gives quotient 1 and remainder 0.
+
+**How it fits:** [hurwitz_div_rem_left](#hurwitz_div_rem_left) puts `b` on the left. It uses [hurwitz_nearest_exact](#hurwitz_nearest_exact).
+
+**Inputs:**
+- `a`: a Hurwitz quaternion
+- `b`: a Hurwitz quaternion that is not zero
+
+**Result:** The pair (quotient, remainder), in doubled coordinates.
+
+**It fails when:** an input is not a member or `b` is 0 (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Rounds the exact quotient `a b^-1` to the nearest member.
+
+```rust
+use ricemath_algebras::integral::hurwitz_div_rem_right;
+let (q, r) = hurwitz_div_rem_right(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
+assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
+```
+
+### hurwitz_div_rem_left
+
+**In plain words:** Divides one Hurwitz quaternion by another from the left and gives a quotient and a remainder.
+
+**More detail:** It gives `a = b q + r` with `2 norm(r) <= norm(b)`. The order of the factors matters for quaternions.
+
+**How it fits:** [hurwitz_div_rem_right](#hurwitz_div_rem_right) puts `b` on the right.
+
+**Inputs:**
+- `a`: a Hurwitz quaternion
+- `b`: a Hurwitz quaternion that is not zero
+
+**Result:** The pair (quotient, remainder), in doubled coordinates.
+
+**It fails when:** as for [hurwitz_div_rem_right](#hurwitz_div_rem_right).
+
+**Method:** Rounds the exact quotient `b^-1 a` to the nearest member.
+
+```rust
+use ricemath_algebras::integral::hurwitz_div_rem_left;
+let (q, r) = hurwitz_div_rem_left(&[2, 0, 0, 0], &[2, 0, 0, 0])?;
+assert_eq!((q, r), ([2, 0, 0, 0], [0; 4]));
+```
+
+### octonion_div_rem_right
+
+**In plain words:** Divides one integral octonion by another and gives a quotient and a remainder.
+
+**More detail:** It gives `a = q b + r` with `2 norm(r) <= norm(b)`. Dividing the unit by itself gives the unit and remainder 0.
+
+**How it fits:** [octonion_div_rem_left](#octonion_div_rem_left) puts `b` on the left. [hurwitz_div_rem_right](#hurwitz_div_rem_right) is the quaternion form.
+
+**Inputs:**
+- `order`: 1 to 7
+- `a`: an integral octonion
+- `b`: an integral octonion that is not zero
+
+**Result:** The pair (quotient, remainder), in doubled coordinates.
+
+**It fails when:** the order is bad, an input is not a member or `b` is 0 (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+```rust
+use ricemath_algebras::integral::octonion_div_rem_right;
+let one = [2, 0, 0, 0, 0, 0, 0, 0];
+let (q, r) = octonion_div_rem_right(1, &one, &one)?;
+assert_eq!((q, r), (one, [0; 8]));
+```
+
+### octonion_div_rem_left
+
+**In plain words:** Divides one integral octonion by another from the left and gives a quotient and a remainder.
+
+**More detail:** It gives `a = b q + r` with `2 norm(r) <= norm(b)`.
+
+**How it fits:** [octonion_div_rem_right](#octonion_div_rem_right) puts `b` on the right.
+
+**Inputs:**
+- `order`: 1 to 7
+- `a`: an integral octonion
+- `b`: an integral octonion that is not zero
+
+**Result:** The pair (quotient, remainder), in doubled coordinates.
+
+**It fails when:** as for [octonion_div_rem_right](#octonion_div_rem_right).
+
+**Method:** Rounds the exact quotient to the nearest member.
+
+```rust
+use ricemath_algebras::integral::octonion_div_rem_left;
+let one = [2, 0, 0, 0, 0, 0, 0, 0];
+let (q, r) = octonion_div_rem_left(1, &one, &one)?;
+assert_eq!((q, r), (one, [0; 8]));
+```
+
+## Octonion symmetries and triality
+
+A map of the 8-space is an 8 by 8 matrix `M` of type `Matrix8`. The column `j` holds the image of the unit `e_j`. A <abbr title="a map M with M(x y) = M(x) y + x M(y)">derivation</abbr> is an infinitesimal symmetry of the octonion product. An <abbr title="a map M with M(x y) = M(x) M(y)">automorphism</abbr> is a symmetry that keeps products. The automorphisms form the group G2, and the derivations form its Lie algebra. A <abbr title="three imaginary octonions of length 1 at right angles, where the third is also at a right angle to the product of the first two">basic triple</abbr> fixes one automorphism. <abbr title="the way the three maps of a unit octonion are tied by the product">Triality</abbr> is the last function group here.
+
+### derivation_matrix
+
+**In plain words:** Makes a derivation of the octonions from two octonions. You need it to build an element of the Lie algebra of G2.
+
+**More detail:** The map is `D(x) = [[a, b], x] - 3 [a, b, x]`, with the commutator `[p, q] = p q - q p` and the associator `[a, b, x] = (a b) x - a (b x)`. The map is linear and `D(x y) = D(x) y + x D(y)`. Column `j` of the answer is `D(e_j)`. The answer is zero when `a` and `b` are real or equal up to a real factor.
+
+**How it fits:** [is_derivation](#is_derivation) tests the result. [derivation_basis](#derivation_basis) gives 14 matrices that span all derivations. [exp_derivation](#exp_derivation) turns a derivation into an automorphism.
+
+**Inputs:**
+- `a`: an octonion, 8 numbers
+- `b`: an octonion, 8 numbers
+
+**Result:** The matrix of the derivation.
+
+**It fails when:** a value is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Computes the commutator and the associator on each unit.
+
+```rust
+use ricemath_algebras::octonion_symmetry::derivation_matrix;
+let a = [0_i64, 1, 0, 0, 0, 0, 0, 0];
+let b = [0_i64, 0, 1, 0, 0, 0, 0, 0];
+let d = derivation_matrix(&a, &b)?;
+assert_eq!(d[0], [0; 8]);
+```
+
+### is_derivation
+
+**In plain words:** Tells you, exactly, if a matrix is a derivation of the octonions.
+
+**More detail:** The test is `M(x y) = M(x) y + x M(y)` for all 64 pairs of units. The rule is bilinear, so the units prove it for all inputs. Use `i64` or `Ratio`. A float matrix almost always answers no because of rounding.
+
+**How it fits:** [derivation_defect](#derivation_defect) is the float form. [is_automorphism](#is_automorphism) tests the rule for products.
+
+**Inputs:**
+- `m`: an 8 by 8 matrix
+
+**Result:** `true` or `false`.
+
+**It fails when:** an entry is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Compares both sides for each pair of units, with exact equality.
+
+```rust
+use ricemath_algebras::octonion_symmetry::is_derivation;
+let mut identity = [[0_i64; 8]; 8];
+for (i, row) in identity.iter_mut().enumerate() {
+    row[i] = 1;
+}
+assert!(!is_derivation(&identity)?);
+assert!(is_derivation(&[[0_i64; 8]; 8])?);
+```
+
+### derivation_defect
+
+**In plain words:** Measures how far a float matrix is from a derivation.
+
+**More detail:** It is the largest value of `|M(e_i e_j) - M(e_i) e_j - e_i M(e_j)|` over all parts and pairs. Compare it with a bound that you choose, such as `64 * T::EPSILON` times the size of the entries.
+
+**How it fits:** [is_derivation](#is_derivation) is the exact yes or no. [automorphism_defect](#automorphism_defect) is the same for products.
+
+**Inputs:**
+- `m`: an 8 by 8 matrix of floats
+
+**Result:** The largest gap, a float.
+
+**It fails when:** an entry is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Takes the maximum over the 64 pairs of units.
+
+```rust
+use ricemath_algebras::octonion_symmetry::derivation_defect;
+assert_eq!(derivation_defect(&[[0.0_f64; 8]; 8])?, 0.0);
+```
+
+### is_automorphism
+
+**In plain words:** Tells you, exactly, if a matrix keeps octonion products.
+
+**More detail:** The test is `M(x y) = M(x) M(y)` for all 64 pairs of units. It does not test that `M` has an inverse. The zero matrix passes the rule, so also test that `M(e_0)` is `e_0` when you need a real automorphism.
+
+**How it fits:** [automorphism_defect](#automorphism_defect) is the float form. [automorphism_from_triple](#automorphism_from_triple) makes one.
+
+**Inputs:**
+- `m`: an 8 by 8 matrix
+
+**Result:** `true` or `false`.
+
+**It fails when:** an entry is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Compares both sides for each pair of units, with exact equality.
+
+```rust
+use ricemath_algebras::octonion_symmetry::is_automorphism;
+let mut identity = [[0_i64; 8]; 8];
+for (i, row) in identity.iter_mut().enumerate() {
+    row[i] = 1;
+}
+assert!(is_automorphism(&identity)?);
+```
+
+### automorphism_defect
+
+**In plain words:** Measures how far a float matrix is from an automorphism.
+
+**More detail:** It is the largest value of `|M(e_i e_j) - M(e_i) M(e_j)|` over all parts and pairs.
+
+**How it fits:** [is_automorphism](#is_automorphism) is the exact yes or no. [derivation_defect](#derivation_defect) is the same for the derivation rule.
+
+**Inputs:**
+- `m`: an 8 by 8 matrix of floats
+
+**Result:** The largest gap, a float.
+
+**It fails when:** an entry is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Takes the maximum over the 64 pairs of units.
+
+```rust
+use ricemath_algebras::octonion_symmetry::automorphism_defect;
+let mut identity = [[0.0_f64; 8]; 8];
+for (i, row) in identity.iter_mut().enumerate() {
+    row[i] = 1.0;
+}
+assert_eq!(automorphism_defect(&identity)?, 0.0);
+```
+
+### derivation_basis
+
+**In plain words:** Gives 14 derivations that span all derivations of the octonions.
+
+**More detail:** The matrices are `D(e_i, e_j)` from [derivation_matrix](#derivation_matrix) for 14 pairs of imaginary units. The entries are whole numbers. The 14 matrices are independent over the rationals, and the space of all derivations has dimension 14. Any scalar type works; `i64` and `Ratio` give exact matrices.
+
+**How it fits:** A general derivation is the sum `c_k B_k` of these. [exp_derivation](#exp_derivation) turns it into an automorphism.
+
+**Inputs:** none.
+
+**Result:** A list of 14 matrices.
+
+**It fails when:** the type cannot hold a small whole number (`NoValue`).
+
+**Method:** Builds each matrix from a fixed pair of units.
+
+```rust
+use ricemath_algebras::octonion_symmetry::{derivation_basis, is_derivation};
+let basis = derivation_basis::<i64>()?;
+assert_eq!(basis.len(), 14);
+assert!(is_derivation(&basis[0])?);
+```
+
+### automorphism_from_triple
+
+**In plain words:** Makes the automorphism that sends `e_1`, `e_2`, `e_4` to a basic triple `u1`, `u2`, `u3`.
+
+**More detail:** The triple has real part 0 and length 1. The three are at right angles, and `u3` is also at a right angle to `u1 u2`. The test is exact. The other units follow from products: `e_3 -> u1 u2`, `e_5 -> u1 u3`, `e_6 -> u2 u3` and `e_7 -> (u1 u2) u3`, with the sign of the unit product. The matrix keeps `e_0` and is orthogonal. For `(e_1, e_2, e_4)` it is the identity.
+
+**How it fits:** [automorphism_from_triple_float](#automorphism_from_triple_float) has a tolerance. [is_automorphism](#is_automorphism) tests the result.
+
+**Inputs:**
+- `u`: three octonions, 8 numbers each
+
+**Result:** The 8 by 8 matrix of the automorphism.
+
+**It fails when:** a coefficient is NaN or infinity, or the triple is not basic (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Checks ten conditions, then fills the columns from the products.
+
+```rust
+use ricemath_algebras::octonion_symmetry::{automorphism_from_triple, is_automorphism};
+let e = |k: usize| core::array::from_fn(|i| i64::from(i == k));
+let m = automorphism_from_triple(&[e(2), e(4), e(1)])?;
+assert!(is_automorphism(&m)?);
+```
+
+### automorphism_from_triple_float
+
+**In plain words:** Makes the automorphism of a basic triple, for floats, with a tolerance.
+
+**More detail:** Each of the ten conditions may be off by `tol`, an absolute bound of 0 or more. The result has a defect of the order of `tol`. Use `tol` near `64 * T::EPSILON` for a triple from rounded steps.
+
+**How it fits:** [automorphism_from_triple](#automorphism_from_triple) is the exact form. [automorphism_defect](#automorphism_defect) tests the result.
+
+**Inputs:**
+- `u`: three octonions, 8 floats each
+- `tol`: the tolerance
+
+**Result:** The 8 by 8 matrix.
+
+**It fails when:** a coefficient is NaN or infinity, the triple is not basic within `tol`, or `tol` is negative or not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The same steps as the exact form, with each equality tested within `tol`.
+
+```rust
+use ricemath_algebras::octonion_symmetry::automorphism_defect;
+use ricemath_algebras::octonion_symmetry::automorphism_from_triple_float;
+let e = |k: usize| core::array::from_fn(|i| f64::from(u8::from(i == k)));
+let m = automorphism_from_triple_float(&[e(1), e(2), e(4)], 1e-12)?;
+assert!(automorphism_defect(&m)? < 1e-12);
+```
+
+### exp_derivation
+
+**In plain words:** Turns a derivation into an automorphism with the matrix exponential, and gives the error of the result.
+
+**More detail:** It scales `D` by a power of 2 so that its norm is at most 1/2, adds 24 Taylor terms, then squares the result back. The second answer is the [automorphism_defect](#automorphism_defect) of the result. It is about `2^s * ||D|| * T::EPSILON` times a small whole number. If `D` is not a derivation, the result is not an automorphism and the defect shows it. The result is orthogonal and keeps `e_0`.
+
+**How it fits:** Use a derivation from [derivation_matrix](#derivation_matrix) or a sum of the matrices of [derivation_basis](#derivation_basis).
+
+**Inputs:**
+- `d`: an 8 by 8 matrix of floats
+
+**Result:** The pair (matrix, defect).
+
+**It fails when:** an entry is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Scaling and squaring.
+
+```rust
+use ricemath_algebras::octonion_symmetry::{derivation_matrix, exp_derivation};
+let e = |k: usize| core::array::from_fn(|i| f64::from(u8::from(i == k)));
+let d = derivation_matrix(&e(1), &e(2))?;
+let (m, defect) = exp_derivation(&d)?;
+assert!(defect < 1e-12);
+assert!((m[0][0] - 1.0).abs() < 1e-12);
+```
+
+### triality_matrices
+
+**In plain words:** Gives three matrices of a unit octonion `u`: left product `L`, right product `R` and `B`.
+
+**More detail:** `L` is `x -> u x`, `R` is `x -> x u` and `B` is `x -> u x u`. The matrix `B` is `L R`, in any order, because the octonions are flexible. If the norm of `u` is 1, the three are rotations of the 8-space. The three are tied by `B(x y) = L(x) R(y)`.
+
+**How it fits:** [triality_identity_holds](#triality_identity_holds) tests the tie. [derivation_matrix](#derivation_matrix) gives infinitesimal symmetries.
+
+**Inputs:**
+- `u`: an octonion, 8 numbers
+
+**Result:** The three matrices `[L, R, B]`.
+
+**It fails when:** a coefficient is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Builds the matrices from the units and multiplies two of them.
+
+```rust
+use ricemath_algebras::octonion_symmetry::triality_matrices;
+let u = [0_i64, 1, 0, 0, 0, 0, 0, 0];
+let [l, r, b] = triality_matrices(&u)?;
+assert_eq!(l[2][3], -r[2][3]);
+assert_eq!(b[1][1], -1);
+```
+
+### triality_identity_holds
+
+**In plain words:** Tests the identity `u (x y) u = (u x)(y u)` for three octonions.
+
+**More detail:** The test is exact equality of the two sides. It is a Moufang identity and holds for every `u`, `x` and `y` of the octonions. With floats the sides differ by rounding, so use exact numbers.
+
+**How it fits:** [triality_matrices](#triality_matrices) gives the same identity as `B(x y) = L(x) R(y)`.
+
+**Inputs:**
+- `u`: an octonion
+- `x`: an octonion
+- `y`: an octonion
+
+**Result:** `true` or `false`.
+
+**It fails when:** a coefficient is NaN or infinity (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Multiplies both sides and compares them.
+
+```rust
+use ricemath_algebras::octonion_symmetry::triality_identity_holds;
+let u = [1_i64, 1, 0, 0, 0, 0, 0, 0];
+let x = [0_i64, 0, 1, 0, 0, 0, 0, 0];
+let y = [0_i64, 0, 0, 0, 1, 0, 0, 0];
+assert!(triality_identity_holds(&u, &x, &y)?);
+```
+
+## Octonion tables and fast products
+
+Papers write the octonion product with different tables. A table is seven oriented triples `[a, b, c]` of the units `e_1` to `e_7`, with `e_a e_b = e_c`, `e_b e_c = e_a` and `e_c e_a = e_b`. The reversed products have the opposite sign. The unit `e_0` is 1 and `e_i e_i = -1`.
+
+### OctonionTable
+
+**In plain words:** A multiplication table of the octonions, from seven oriented triples. You need it to read a paper that uses another sign convention, and to convert numbers to and from the convention of this library.
+
+**More detail:** Exactly 480 of the 3840 oriented tables on the seven lines of a Fano plane are valid octonion algebras. `validate` proves that a table is valid: every pair of units is in exactly one triple, and the associator of every three units changes its sign when two arguments are swapped. Two valid tables are isomorphic. The conversion sends each unit to a signed unit of this library. Two tables are named. `OctonionTable::DOUBLING` is the table of [mul](#mul), where `e_i e_j` has the index `i xor j`. `OctonionTable::CYCLING` has the triples `(i, i+1, i+3)` modulo 7 on the units 1 to 7, so `e_1 e_2 = e_4` and `e_2 e_3 = e_5`.
+
+**How it fits:** The conversion uses [basis_product](#basis_product) for the convention of this library. [mul](#mul) multiplies the converted numbers.
+
+**Inputs:**
+- for `new`: seven triples of unit numbers 1 to 7
+- for `product`: two unit numbers 0 to 7
+- for `to_crate` and `from_crate`: an element `x` of 8 numbers and room `out` for 8 numbers
+
+**Result:** A table, or the answer of each method in the table below.
+
+**It fails when:** `product` gets a unit number above 7, the table is not valid, a coefficient is not finite or `out` is too short (`InvalidInput`); a negation overflows (`NoValue`).
+
+**Method:** `validate` checks the triples and the associator. The conversion finds the images of three generating units by a search.
+
+| Method | What it does |
+| --- | --- |
+| `new(triples)` | Makes a table from seven oriented triples. It does not check them. |
+| `triples()` | Gives the seven triples in their stored order. It does not check them. |
+| `product(i, j)` | Gives `e_i e_j` as a pair (sign, unit number). |
+| `validate()` | Proves that the table is an octonion algebra. |
+| `to_crate(x, out)` | Converts an element from this table to the convention of this library. It checks the table. |
+| `from_crate(x, out)` | Converts an element from the convention of this library to this table. It checks the table. |
+
+```rust
+use ricemath_algebras::octonion_table::OctonionTable;
+let table = OctonionTable::new(*OctonionTable::CYCLING.triples());
+assert!(table.validate().is_ok());
+assert_eq!(OctonionTable::CYCLING.product(1, 2), Ok((1, 4)));
+assert_eq!(OctonionTable::CYCLING.product(2, 1), Ok((-1, 4)));
+assert!(OctonionTable::new([[1, 2, 3]; 7]).validate().is_err());
+let x = [1_i64, 2, 3, 4, 5, 6, 7, 8];
+let (mut converted, mut back) = ([0_i64; 8], [0_i64; 8]);
+table.to_crate(&x, &mut converted).unwrap();
+table.from_crate(&converted, &mut back).unwrap();
+assert_eq!(back, x);
+```
+
+### quaternion_mul
+
+**In plain words:** Multiplies two quaternions with 12 multiplications. You need it when you want a short fixed formula for the quaternion product.
+
+**More detail:** It gives the same product as [mul](#mul) with `Signature::QUATERNION`. The rounding error can be larger than the general form. A number that is too big on the way is an error. Choose it when its rounding and overflow behaviour suit your work.
+
+**How it fits:** [mul](#mul) is the general form. [octonion_mul](#octonion_mul) is the same idea for 8 parts.
+
+**Inputs:**
+- `a`: a quaternion, 4 numbers
+- `b`: a quaternion, 4 numbers
+- `out`: room for 4 numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** A fixed formula with checked arithmetic in the type of the inputs.
+
+```rust
+use ricemath_algebras::{Signature, cd, fast};
+let a = [1_i64; 4];
+let b = [2_i64; 4];
+let (mut out, mut reference) = ([0_i64; 4], [0_i64; 4]);
+fast::quaternion_mul(&a, &b, &mut out).unwrap();
+cd::mul(&Signature::QUATERNION, &a, &b, &mut reference).unwrap();
+assert_eq!(out, reference);
+```
+
+### octonion_mul
+
+**In plain words:** Multiplies two octonions with 48 multiplications. You need it when you want a short fixed formula for the octonion product.
+
+**More detail:** It gives the same product as [mul](#mul) with `Signature::OCTONION`. The rounding error can be larger than the general form. A number that is too big on the way is an error.
+
+**How it fits:** [mul](#mul) is the general form. [split_octonion_mul](#split_octonion_mul) is the form for the split octonions.
+
+**Inputs:**
+- `a`: an octonion, 8 numbers
+- `b`: an octonion, 8 numbers
+- `out`: room for 8 numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** A fixed formula with checked arithmetic in the type of the inputs.
+
+```rust
+use ricemath_algebras::{Signature, cd, fast};
+let a = [1_i64; 8];
+let b = [2_i64; 8];
+let (mut out, mut reference) = ([0_i64; 8], [0_i64; 8]);
+fast::octonion_mul(&a, &b, &mut out).unwrap();
+cd::mul(&Signature::OCTONION, &a, &b, &mut reference).unwrap();
+assert_eq!(out, reference);
+```
+
+### split_octonion_mul
+
+**In plain words:** Multiplies two split octonions with 48 multiplications.
+
+**More detail:** It gives the same product as [mul](#mul) with `Signature::SPLIT_OCTONION`. The rounding error can be larger than the general form.
+
+**How it fits:** [mul](#mul) is the general form. [octonion_mul](#octonion_mul) is the form for the octonions.
+
+**Inputs:**
+- `a`: a split octonion, 8 numbers
+- `b`: a split octonion, 8 numbers
+- `out`: room for 8 numbers
+
+**Result:** The product, written into `out`.
+
+**It fails when:** a length is wrong or a value is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** A fixed formula with checked arithmetic in the type of the inputs.
+
+```rust
+use ricemath_algebras::{Signature, cd, fast};
+let a = [1_i64; 8];
+let b = [2_i64; 8];
+let (mut out, mut reference) = ([0_i64; 8], [0_i64; 8]);
+fast::split_octonion_mul(&a, &b, &mut out).unwrap();
+cd::mul(&Signature::SPLIT_OCTONION, &a, &b, &mut reference).unwrap();
+assert_eq!(out, reference);
+```
+
+## Rotations
+
+These functions turn a 3D space with unit quaternions. A quaternion is written in the order `w, x, y, z`. It acts on a vector `v` as `q (0, v) q*`. Each quaternion input is scaled to length 1 first, and the zero quaternion is an error. A matrix is a list of 9 numbers, row by row. Angles are in radians. An <abbr title="three turns about the fixed axes x, y and z, in the order of the letters of the name">Euler order</abbr> such as `EulerOrder::Xyz` means `Rz(c) Ry(b) Rx(a)`. A <abbr title="the loss of one turn direction when the middle angle puts two axes on one line">gimbal lock</abbr> sets the last angle to zero. A rotation vector points along the axis, and its length is the angle. The functions work with `f32` and `f64`, and all use the checked arithmetic of the caller's type. The uncertainty functions at the end use small, independent turns on the left of the rotation. Their 3 by 3 covariance matrix is stored row by row. The propagation is first order.
+
+### rotate
+
+**In plain words:** Turns a vector by a quaternion. You need it to move a point of a 3D model.
+
+**More detail:** The turn is active: the vector moves, the axes do not. The quaternion `[1, 0, 0, 1]` is a quarter turn about the z axis, so the vector `[1, 0, 0]` becomes `[0, 1, 0]`.
+
+**How it fits:** [rotation_to_matrix](#rotation_to_matrix) gives the same turn as a matrix. [mul](#mul) combines two turns.
+
+**Inputs:**
+- `q`: a quaternion, 4 numbers, not zero
+- `v`: a vector, 3 numbers
+
+**Result:** The turned vector.
+
+**It fails when:** `q` is zero or not finite, `v` is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Computes `q (0, v) q*` after scaling `q` to length 1.
+
+```rust
+use ricemath_algebras::rotation::rotate;
+let v = rotate(&[1.0_f64, 0.0, 0.0, 1.0], &[1.0, 0.0, 0.0])?;
+assert!(v[0].abs() < 1e-12 && (v[1] - 1.0).abs() < 1e-12 && v[2].abs() < 1e-12);
+```
+
+### rotation_to_matrix
+
+**In plain words:** Turns a quaternion into a 3 by 3 rotation matrix.
+
+**More detail:** The matrix is stored row by row and acts on vectors from the left. The quarter turn about z, `[1, 0, 0, 1]`, gives `[0, -1, 0, 1, 0, 0, 0, 0, 1]`.
+
+**How it fits:** [rotation_from_matrix](#rotation_from_matrix) goes back.
+
+**Inputs:**
+- `q`: a quaternion, 4 numbers, not zero
+
+**Result:** A list of 9 numbers.
+
+**It fails when:** `q` is zero or not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Scales `q` to length 1, then writes the standard entries.
+
+```rust
+use ricemath_algebras::rotation::rotation_to_matrix;
+let m = rotation_to_matrix(&[1.0_f64, 0.0, 0.0, 1.0])?;
+let want = [0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+assert!(m.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-12));
+```
+
+### rotation_from_matrix
+
+**In plain words:** Turns a rotation matrix into a quaternion.
+
+**More detail:** The matrix must be a true rotation. `M M^T - I` and `det(M) - 1` must have entries of size at most `128 * EPSILON`. The function does not repair a bad matrix. It uses the largest squared component to stay exact. The answer and its negative are the same rotation.
+
+**How it fits:** [rotation_to_matrix](#rotation_to_matrix) goes the other way.
+
+**Inputs:**
+- `matrix`: 9 numbers, row by row
+
+**Result:** A quaternion of length 1.
+
+**It fails when:** the matrix is not finite, is a reflection or is not orthogonal (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Reads the quaternion from the largest of the four squared parts.
+
+```rust
+use ricemath_algebras::rotation::rotation_from_matrix;
+let q = rotation_from_matrix(&[0.0_f64, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0])?;
+let c = 0.5_f64.sqrt();
+assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
+```
+
+### from_axis_angle
+
+**In plain words:** Makes a rotation from an axis and an angle.
+
+**More detail:** The axis need not have length 1, but it must not be zero. A quarter turn about z is `from_axis_angle(&[0, 0, 1], pi / 2)`.
+
+**How it fits:** [to_axis_angle](#to_axis_angle) goes back. [from_rotation_vector](#from_rotation_vector) puts both in one vector.
+
+**Inputs:**
+- `axis`: 3 numbers, not zero
+- `angle`: the angle in radians
+
+**Result:** A quaternion of length 1.
+
+**It fails when:** the axis is zero or not finite, or the angle is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Scales the axis by the sine of half the angle.
+
+```rust
+use ricemath_algebras::rotation::from_axis_angle;
+let q = from_axis_angle(&[0.0_f64, 0.0, 1.0], core::f64::consts::FRAC_PI_2)?;
+let c = 0.5_f64.sqrt();
+assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
+```
+
+### to_axis_angle
+
+**In plain words:** Reads the axis and the angle of a rotation.
+
+**More detail:** The axis has length 1 and the angle is in `[0, pi]`. The identity uses the x axis. A quaternion and its negative give the same answer.
+
+**How it fits:** [from_axis_angle](#from_axis_angle) goes back.
+
+**Inputs:**
+- `q`: a quaternion, 4 numbers, not zero
+
+**Result:** The pair (axis, angle).
+
+**It fails when:** `q` is zero or not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Splits the quaternion into the cosine and the sine of half the angle.
+
+```rust
+use ricemath_algebras::rotation::to_axis_angle;
+let (axis, angle) = to_axis_angle(&[1.0_f64, 0.0, 0.0, 1.0])?;
+assert!((axis[2] - 1.0).abs() < 1e-12);
+assert!((angle - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
+```
+
+### from_rotation_vector
+
+**In plain words:** Makes a rotation from a rotation vector.
+
+**More detail:** The direction of the vector is the axis and its length is the angle. A very short vector is handled without a division by an underflowed number.
+
+**How it fits:** [to_rotation_vector](#to_rotation_vector) goes back. [exp](#exp) does the same for a pure quaternion.
+
+**Inputs:**
+- `vector`: 3 numbers
+
+**Result:** A quaternion of length 1.
+
+**It fails when:** the vector is not finite or its length cannot be stored (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The exponential of half the vector.
+
+```rust
+use ricemath_algebras::rotation::from_rotation_vector;
+let q = from_rotation_vector(&[0.0_f64, 0.0, core::f64::consts::FRAC_PI_2])?;
+let c = 0.5_f64.sqrt();
+assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
+```
+
+### to_rotation_vector
+
+**In plain words:** Reads the rotation vector of a rotation.
+
+**More detail:** The answer is the main one: its length is at most pi.
+
+**How it fits:** [from_rotation_vector](#from_rotation_vector) goes back. [ln](#ln) does the same for a quaternion.
+
+**Inputs:**
+- `q`: a quaternion, 4 numbers, not zero
+
+**Result:** A vector of 3 numbers.
+
+**It fails when:** `q` is zero or not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The logarithm of the quaternion, doubled.
+
+```rust
+use ricemath_algebras::rotation::to_rotation_vector;
+let v = to_rotation_vector(&[1.0_f64, 0.0, 0.0, 1.0])?;
+assert!((v[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
+```
+
+### from_euler
+
+**In plain words:** Makes a rotation from three Euler angles.
+
+**More detail:** The angles are used in the order of the letters of the `EulerOrder`. All 12 orders are possible: six with three different axes and six that repeat the first axis.
+
+**How it fits:** [to_euler](#to_euler) goes back.
+
+**Inputs:**
+- `angles`: 3 angles in radians
+- `order`: an `EulerOrder`
+
+**Result:** A quaternion of length 1.
+
+**It fails when:** an angle is not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Multiplies the three single-axis quaternions.
+
+```rust
+use ricemath_algebras::rotation::{EulerOrder, from_euler};
+let a = [0.0_f64, 0.0, core::f64::consts::FRAC_PI_2];
+let q = from_euler(&a, EulerOrder::Xyz)?;
+let c = 0.5_f64.sqrt();
+assert!((q[0] - c).abs() < 1e-12 && (q[3] - c).abs() < 1e-12);
+```
+
+### to_euler
+
+**In plain words:** Reads three Euler angles of a rotation, and tells you if it is at a gimbal lock.
+
+**More detail:** At a lock the third angle is zero. The test is that the two entries that fix the middle angle have `hypot` of at most `16 * EPSILON`. For three different axes the middle angle is in `[-pi/2, pi/2]`. For a repeated axis it is in `[0, pi]` for an even order and in `[-pi, 0]` for an odd one. The outer angles are in `[-pi, pi]`.
+
+**How it fits:** [from_euler](#from_euler) goes back.
+
+**Inputs:**
+- `q`: a quaternion, 4 numbers, not zero
+- `order`: an `EulerOrder`
+
+**Result:** The pair (three angles, a flag that is true at a lock).
+
+**It fails when:** `q` is zero or not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Reads the angles from the rotation matrix.
+
+```rust
+use ricemath_algebras::rotation::{EulerOrder, to_euler};
+let (angles, lock) = to_euler(&[1.0_f64, 0.0, 0.0, 1.0], EulerOrder::Xyz)?;
+assert!(!lock);
+assert!(angles[0].abs() < 1e-12 && angles[1].abs() < 1e-12);
+assert!((angles[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
+```
+
+### angle_between
+
+**In plain words:** Gives the smallest angle between two rotations.
+
+**More detail:** The angle is in `[0, pi]` and uses the relative quaternion. A quaternion and its negative count as the same rotation.
+
+**How it fits:** [slerp](#slerp) moves from one rotation to the other.
+
+**Inputs:**
+- `a`: a quaternion, 4 numbers, not zero
+- `b`: a quaternion, 4 numbers, not zero
+
+**Result:** The angle in radians.
+
+**It fails when:** an input is zero or not finite (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** The angle of `a* b`.
+
+```rust
+use ricemath_algebras::rotation::angle_between;
+let angle = angle_between(&[1.0_f64, 0.0, 0.0, 0.0], &[1.0, 0.0, 0.0, 1.0])?;
+assert!((angle - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
+```
+
+### slerp
+
+**In plain words:** Moves smoothly from one rotation to another. You need it to make a turn in steps.
+
+**More detail:** `t` is 0 at `a` and 1 at `b`. The path is the shortest arc, also when the signs of the two quaternions are opposite. A relative rotation vector keeps the digits for rotations that are almost equal. At an exact half turn, either arc is right.
+
+**How it fits:** [angle_between](#angle_between) gives the length of the arc.
+
+**Inputs:**
+- `a`: a quaternion
+- `b`: a quaternion
+- `t`: a number in `[0, 1]`
+
+**Result:** A quaternion of length 1.
+
+**It fails when:** an input is zero or not finite, or `t` is outside `[0, 1]` (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Applies the fraction `t` of the relative rotation vector to `a`.
+
+```rust
+use ricemath_algebras::rotation::slerp;
+let q = slerp(&[1.0_f64, 0.0, 0.0, 0.0], &[1.0, 0.0, 0.0, 1.0], 0.5)?;
+let half = core::f64::consts::FRAC_PI_8;
+assert!((q[0] - half.cos()).abs() < 1e-12 && (q[3] - half.sin()).abs() < 1e-12);
+```
+
+### mean_rotation
+
+**In plain words:** Gives the weighted mean of some rotations.
+
+**More detail:** The mean is the largest eigenvector of `sum w q q^T`. Weights are not negative and their sum is above 0. The sign of each quaternion has no effect. If the largest eigenvalue repeats, there is no one mean, and the function gives one fixed choice. The weights are scaled before the sum, so large weights do not overflow.
+
+**How it fits:** [slerp](#slerp) averages two rotations along an arc.
+
+**Inputs:**
+- `quaternions`: a list of quaternions
+- `weights`: one weight for each quaternion
+
+**Result:** A quaternion of length 1.
+
+**It fails when:** the lists are empty or have different lengths, a quaternion or a weight is not valid (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** Finds the eigenvector of the 4 by 4 matrix by iteration.
+
+```rust
+use ricemath_algebras::rotation::mean_rotation;
+let q = mean_rotation(&[[1.0_f64, 0.0, 0.0, 0.0]], &[1.0])?;
+assert!((q[0].abs() - 1.0).abs() < 1e-12);
+```
+
+### rotate_u
+
+**In plain words:** Turns a vector and gives the uncertainty of the result.
+
+**More detail:** With `y = R v`, the new covariance is `R Cv R^T + [y]x Cq [y]x^T`. The covariance `cq` is that of the small left turns of the quaternion, and `cv` is that of the vector. Each covariance must be symmetric and not negative within `128 * EPSILON`, after scaling by the largest entry.
+
+**How it fits:** [rotate](#rotate) is the same without uncertainty. [compose_u](#compose_u) and [inverse_rotation_u](#inverse_rotation_u) do the same for products and inverses. [mul_u](#mul_u) is the general form.
+
+**Inputs:**
+- `q`: a quaternion
+- `cq`: its 3 by 3 covariance
+- `v`: a vector
+- `cv`: its 3 by 3 covariance
+
+**Result:** The pair (turned vector, covariance of the result).
+
+**It fails when:** a value or a covariance is not valid (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** First-order propagation.
+
+```rust
+use ricemath_algebras::rotation::rotate_u;
+let cv = [0.01_f64, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01];
+let (y, c) = rotate_u(&[1.0, 0.0, 0.0, 0.0], &[0.0; 9], &[1.0, 0.0, 0.0], &cv)?;
+assert!((y[0] - 1.0).abs() < 1e-12);
+assert!((c[0] - 0.01).abs() < 1e-12);
+```
+
+### compose_u
+
+**In plain words:** Multiplies two rotations and gives the uncertainty of the product.
+
+**More detail:** It computes `a b`, where `b` acts first. The covariance is `Ca + Ra Cb Ra^T`. The quaternion is scaled to length 1.
+
+**How it fits:** [inverse_rotation_u](#inverse_rotation_u) undoes a rotation. [rotate_u](#rotate_u) turns a vector.
+
+**Inputs:**
+- `a`: a quaternion
+- `ca`: its 3 by 3 covariance
+- `b`: a quaternion
+- `cb`: its 3 by 3 covariance
+
+**Result:** The pair (product quaternion, covariance of the product).
+
+**It fails when:** a quaternion or a covariance is not valid (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** First-order propagation.
+
+```rust
+use ricemath_algebras::rotation::compose_u;
+let cb = [0.01_f64, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01];
+let (q, c) = compose_u(&[1.0, 0.0, 0.0, 0.0], &[0.0; 9], &[1.0, 0.0, 0.0, 0.0], &cb)?;
+assert!((q[0] - 1.0).abs() < 1e-12);
+assert!((c[4] - 0.01).abs() < 1e-12);
+```
+
+### inverse_rotation_u
+
+**In plain words:** Inverts a rotation and gives the uncertainty of the inverse.
+
+**More detail:** The new covariance is `R^T C R`. For a covariance that is the same in all directions, it does not change.
+
+**How it fits:** [compose_u](#compose_u) multiplies two rotations.
+
+**Inputs:**
+- `q`: a quaternion
+- `covariance_q`: its 3 by 3 covariance
+
+**Result:** The pair (inverse quaternion, covariance of the inverse).
+
+**It fails when:** the quaternion or the covariance is not valid (`InvalidInput`); a number gets too big (`NoValue`).
+
+**Method:** First-order propagation.
+
+```rust
+use ricemath_algebras::rotation::inverse_rotation_u;
+let c4 = [0.04_f64, 0.0, 0.0, 0.0, 0.04, 0.0, 0.0, 0.0, 0.04];
+let (q, c) = inverse_rotation_u(&[1.0, 0.0, 0.0, 1.0], &c4)?;
+assert!(q[3] < 0.0);
+assert!((c[0] - 0.04).abs() < 1e-12);
+```
+
+## More functions of the algebras
+
+These are the sign function of the doubling rule, the Moufang tests, the sine and cosine of an element, the inverse functions of the dual numbers, and the square root, sine and cosine of the split-complex numbers.
+
+### basis_sign
+
+**In plain words:** Gives the sign of the product of two units, as -1, 0 or 1, with no table. You need it to find a sign in a constant expression.
+
+**More detail:** It gives the same value as the sign from [basis_product](#basis_product), by bit operations only. You give one number `gamma` for each doubling, lowest first. Each is -1, 0 or 1, and there are at most 6. With more than 6, or with an index of `2^gammas.len()` or more, the value has no meaning. In the quaternions `i j = k`, so the sign of `e_1 e_2` is 1 and the sign of `e_2 e_1` is -1.
+
+**How it fits:** [basis_product](#basis_product) also gives the index of the product and checks its inputs. [mul](#mul) multiplies whole elements.
+
+**Inputs:**
+- `gammas`: the list of gammas
+- `i`: the number of the first unit
+- `j`: the number of the second unit
+
+**Result:** -1, 0 or 1.
+
+**It fails when:** it never fails; wrong inputs give a value with no meaning.
+
+**Method:** From the top level down, the sign is a parity bit and a zero flag, set from the bits of `i` and `j`.
+
+```rust
+use ricemath_algebras::cd::basis_sign;
+const S: i8 = basis_sign(&[-1, -1], 1, 2);
+assert_eq!(S, 1); // i j = k
+assert_eq!(basis_sign(&[-1, -1], 2, 1), -1);
+```
+
+### moufang_left
+
+**In plain words:** Measures how far three elements are from the left Moufang identity.
+
+**More detail:** The defect is `z (x (z y)) - ((z x) z) y`. It is zero in every alternative algebra, for example the quaternions and the octonions. It works with whole numbers and floats.
+
+**How it fits:** [moufang_right](#moufang_right) and [moufang_middle](#moufang_middle) are the other two forms. [associator](#associator) measures the grouping of three elements.
+
+**Inputs:**
+- `sig`: the algebra
+- `x`: an element
+- `y`: an element
+- `z`: an element
+- `out`: room for `sig.dim()` numbers
+
+**Result:** The defect, written into `out`.
+
+**It fails when:** an input or `out` is not valid, checked in the order x, y, z, out (`InvalidInput`); a product or difference gets too big or is not finite (`NoValue`).
+
+**Method:** Computes both sides with [mul](#mul) and subtracts.
+
+```rust
+use ricemath_algebras::{Signature, division::moufang_left};
+let mut out = [1_i64; 4];
+let a = [1, 2, 3, 4];
+moufang_left(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
+assert_eq!(out, [0; 4]);
+```
+
+### moufang_right
+
+**In plain words:** Measures how far three elements are from the right Moufang identity.
+
+**More detail:** The defect is `x (z (y z)) - ((x z) y) z`. It is zero in every alternative algebra.
+
+**How it fits:** [moufang_left](#moufang_left) and [moufang_middle](#moufang_middle) are the other two forms.
+
+**Inputs:**
+- `sig`: the algebra
+- `x`: an element
+- `y`: an element
+- `z`: an element
+- `out`: room for `sig.dim()` numbers
+
+**Result:** The defect, written into `out`.
+
+**It fails when:** an input or `out` is not valid, checked in the order x, y, z, out (`InvalidInput`); a product or difference gets too big or is not finite (`NoValue`).
+
+**Method:** Computes both sides with [mul](#mul) and subtracts.
+
+```rust
+use ricemath_algebras::{Signature, division::moufang_right};
+let mut out = [1_i64; 4];
+let a = [1, 2, 3, 4];
+moufang_right(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
+assert_eq!(out, [0; 4]);
+```
+
+### moufang_middle
+
+**In plain words:** Measures how far three elements are from the middle Moufang identity.
+
+**More detail:** The defect is `(z x) (y z) - (z (x y)) z`. It is zero in every alternative algebra.
+
+**How it fits:** [moufang_left](#moufang_left) and [moufang_right](#moufang_right) are the other two forms.
+
+**Inputs:**
+- `sig`: the algebra
+- `x`: an element
+- `y`: an element
+- `z`: an element
+- `out`: room for `sig.dim()` numbers
+
+**Result:** The defect, written into `out`.
+
+**It fails when:** an input or `out` is not valid, checked in the order x, y, z, out (`InvalidInput`); a product or difference gets too big or is not finite (`NoValue`).
+
+**Method:** Computes both sides with [mul](#mul) and subtracts.
+
+```rust
+use ricemath_algebras::{Signature, division::moufang_middle};
+let mut out = [1_i64; 4];
+let a = [1, 2, 3, 4];
+moufang_middle(&Signature::QUATERNION, &a, &a, &a, &mut out).unwrap();
+assert_eq!(out, [0; 4]);
+```
+
+### sin
+
+**In plain words:** Gives the sine of an element of any algebra with a quadratic relation.
+
+**More detail:** It uses the quadratic relation of the element and a scaled norm. A dual number `[r, v]` gives `[sin(r), cos(r) * v]`.
+
+**How it fits:** [cos](#cos), [sinh](#sinh) and [cosh](#cosh) are the related functions. [exp](#exp) is the exponential.
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, finite numbers
+- `out`: room for `sig.dim()` numbers
+
+**Result:** The sine, written into `out`. Extra slots of `out` stay as they were.
+
+**It fails when:** `a` is not valid or `out` is too short (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** The sine series split into the real part and the part with a square that is real.
+
+```rust
+use ricemath_algebras::{Signature, exp_log::sin};
+let mut out = [0.0_f64; 2];
+sin(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
+assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
+```
+
+### cos
+
+**In plain words:** Gives the cosine of an element of any algebra with a quadratic relation.
+
+**More detail:** A dual number `[r, v]` gives `[cos(r), -sin(r) * v]`.
+
+**How it fits:** [sin](#sin), [sinh](#sinh) and [cosh](#cosh) are the related functions.
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, finite numbers
+- `out`: room for `sig.dim()` numbers
+
+**Result:** The cosine, written into `out`. Extra slots of `out` stay as they were.
+
+**It fails when:** `a` is not valid or `out` is too short (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** The cosine series split into the real part and the part with a square that is real.
+
+```rust
+use ricemath_algebras::{Signature, exp_log::cos};
+let mut out = [0.0_f64; 2];
+cos(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
+assert_eq!(out.map(f64::to_bits), [1.0_f64, -0.0].map(f64::to_bits));
+```
+
+### sinh
+
+**In plain words:** Gives the hyperbolic sine of an element.
+
+**More detail:** A dual number `[r, v]` gives `[sinh(r), cosh(r) * v]`.
+
+**How it fits:** [cosh](#cosh), [sin](#sin) and [cos](#cos) are the related functions.
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, finite numbers
+- `out`: room for `sig.dim()` numbers
+
+**Result:** The hyperbolic sine, written into `out`. Extra slots of `out` stay as they were.
+
+**It fails when:** `a` is not valid or `out` is too short (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** The series split into the real part and the part with a square that is real.
+
+```rust
+use ricemath_algebras::{Signature, exp_log::sinh};
+let mut out = [0.0_f64; 2];
+sinh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
+assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0].map(f64::to_bits));
+```
+
+### cosh
+
+**In plain words:** Gives the hyperbolic cosine of an element.
+
+**More detail:** A dual number `[r, v]` gives `[cosh(r), sinh(r) * v]`.
+
+**How it fits:** [sinh](#sinh), [sin](#sin) and [cos](#cos) are the related functions.
+
+**Inputs:**
+- `sig`: the algebra
+- `a`: an element, finite numbers
+- `out`: room for `sig.dim()` numbers
+
+**Result:** The hyperbolic cosine, written into `out`. Extra slots of `out` stay as they were.
+
+**It fails when:** `a` is not valid or `out` is too short (`InvalidInput`); a step gives no finite number (`NoValue`).
+
+**Method:** The series split into the real part and the part with a square that is real.
+
+```rust
+use ricemath_algebras::{Signature, exp_log::cosh};
+let mut out = [0.0_f64; 2];
+cosh(&Signature::DUAL, &[0.0, 1.0], &mut out)?;
+assert_eq!(out.map(f64::to_bits), [1.0_f64, 0.0].map(f64::to_bits));
+```
+
+### dual_asin
+
+**In plain words:** Gives the inverse sine of a dual number, with its exact slope.
+
+**More detail:** The input `[a, b]` is a value and a slope seed. The answer is the angle in radians, with slope `b / sqrt(1 - a*a)`. The value `a` must have `|a| < 1`.
+
+**How it fits:** [dual_sin](#dual_sin) is the forward function. [dual_acos](#dual_acos) is the inverse cosine.
+
+**Inputs:**
+- `x`: a dual number `[a, b]`
+
+**Result:** A dual number `[asin(a), b / sqrt(1 - a*a)]`.
+
+**It fails when:** `x` is not finite (`InvalidInput`); `a` is outside the domain or the result is not finite (`NoValue`).
+
+**Method:** Uses the stable form of the module.
+
+```rust
+use ricemath_algebras::dual::dual_asin;
+let y = dual_asin(&[0.0_f64, 1.0])?;
+assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
+```
+
+### dual_acos
+
+**In plain words:** Gives the inverse cosine of a dual number, with its exact slope.
+
+**More detail:** The input `[a, b]` is a value and a slope seed. The slope is `-b / sqrt(1 - a*a)`. The value `a` must have `|a| < 1`.
+
+**How it fits:** [dual_cos](#dual_cos) is the forward function. [dual_asin](#dual_asin) is the inverse sine.
+
+**Inputs:**
+- `x`: a dual number `[a, b]`
+
+**Result:** A dual number `[acos(a), -b / sqrt(1 - a*a)]`.
+
+**It fails when:** `x` is not finite (`InvalidInput`); `a` is outside the domain or the result is not finite (`NoValue`).
+
+**Method:** Uses the stable form of the module.
+
+```rust
+use ricemath_algebras::dual::dual_acos;
+let y = dual_acos(&[0.0_f64, 1.0])?;
+assert!((y[0] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
+assert!((y[1] + 1.0).abs() < 1e-12);
+```
+
+### dual_asinh
+
+**In plain words:** Gives the inverse hyperbolic sine of a dual number, with its exact slope.
+
+**More detail:** The slope is `b / hypot(1, a)`. Any finite `a` is allowed.
+
+**How it fits:** [dual_sinh](#dual_sinh) is the forward function.
+
+**Inputs:**
+- `x`: a dual number `[a, b]`
+
+**Result:** A dual number `[asinh(a), b / hypot(1, a)]`.
+
+**It fails when:** `x` is not finite (`InvalidInput`); the result is not finite (`NoValue`).
+
+**Method:** Uses the stable form of the module.
+
+```rust
+use ricemath_algebras::dual::dual_asinh;
+let y = dual_asinh(&[0.0_f64, 1.0])?;
+assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
+```
+
+### dual_acosh
+
+**In plain words:** Gives the inverse hyperbolic cosine of a dual number, with its exact slope.
+
+**More detail:** The slope is `b / sqrt(a*a - 1)`. The value `a` must be above 1.
+
+**How it fits:** [dual_cosh](#dual_cosh) is the forward function.
+
+**Inputs:**
+- `x`: a dual number `[a, b]`
+
+**Result:** A dual number `[acosh(a), b / sqrt(a*a - 1)]`.
+
+**It fails when:** `x` is not finite (`InvalidInput`); `a` is not above 1 or the result is not finite (`NoValue`).
+
+**Method:** Uses the stable form of the module.
+
+```rust
+use ricemath_algebras::dual::dual_acosh;
+let y = dual_acosh(&[2.0_f64, 1.0])?;
+assert!((y[0] - (2.0_f64 + 3.0_f64.sqrt()).ln()).abs() < 1e-12);
+assert!((y[1] - 1.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+```
+
+### dual_atanh
+
+**In plain words:** Gives the inverse hyperbolic tangent of a dual number, with its exact slope.
+
+**More detail:** The slope is `b / (1 - a*a)`. The value `a` must have `|a| < 1`.
+
+**How it fits:** [dual_tanh](#dual_tanh) is the forward function.
+
+**Inputs:**
+- `x`: a dual number `[a, b]`
+
+**Result:** A dual number `[atanh(a), b / (1 - a*a)]`.
+
+**It fails when:** `x` is not finite (`InvalidInput`); `a` is outside the domain or the result is not finite (`NoValue`).
+
+**Method:** Uses the stable form of the module.
+
+```rust
+use ricemath_algebras::dual::dual_atanh;
+let y = dual_atanh(&[0.0_f64, 1.0])?;
+assert!(y[0].abs() < 1e-12 && (y[1] - 1.0).abs() < 1e-12);
+```
+
+### split_sqrt
+
+**In plain words:** Gives the square root of a split-complex number, also on the null lines.
+
+**More detail:** It is the main root. The input needs finite parts with `z_0 >= |z_1|`. The roots in the null basis are not negative. Factored sums avoid squares of very large or very small parts.
+
+**How it fits:** [split_polar](#split_polar) gives a radius and a rapidity. [split_sin](#split_sin) and [split_cos](#split_cos) are the related functions.
+
+**Inputs:**
+- `z`: a split-complex number `[z_0, z_1]`
+
+**Result:** The root, 2 numbers.
+
+**It fails when:** the input is outside the domain or a sum gets too big (`NoValue`); a value is not finite (`InvalidInput`).
+
+**Method:** Takes the square root in the null basis.
+
+```rust
+use ricemath_algebras::split_complex::split_sqrt;
+assert_eq!(split_sqrt(&[4.0_f64, 0.0])?[0].to_bits(), 2.0_f64.to_bits());
+```
+
+### split_sin
+
+**In plain words:** Gives the sine of a split-complex number.
+
+**More detail:** For finite angles in radians the answer is `[sin(z_0) cos(z_1), cos(z_0) sin(z_1)]` in the basis `1, j`.
+
+**How it fits:** [split_cos](#split_cos) is the cosine. [split_sqrt](#split_sqrt) is the square root.
+
+**Inputs:**
+- `z`: a split-complex number `[z_0, z_1]`
+
+**Result:** The sine, 2 numbers.
+
+**It fails when:** `z` is not finite (`InvalidInput`); a result is not finite (`NoValue`).
+
+**Method:** Uses the angle sum formula with the two parts.
+
+```rust
+use ricemath_algebras::split_complex::split_sin;
+assert_eq!(split_sin(&[0.0_f64, 0.0])?[0].to_bits(), 0.0_f64.to_bits());
+```
+
+### split_cos
+
+**In plain words:** Gives the cosine of a split-complex number.
+
+**More detail:** For finite angles in radians the answer is `[cos(z_0) cos(z_1), -sin(z_0) sin(z_1)]` in the basis `1, j`.
+
+**How it fits:** [split_sin](#split_sin) is the sine. [split_sqrt](#split_sqrt) is the square root.
+
+**Inputs:**
+- `z`: a split-complex number `[z_0, z_1]`
+
+**Result:** The cosine, 2 numbers.
+
+**It fails when:** `z` is not finite (`InvalidInput`); a result is not finite (`NoValue`).
+
+**Method:** Uses the angle sum formula with the two parts.
+
+```rust
+use ricemath_algebras::split_complex::split_cos;
+assert_eq!(split_cos(&[0.0_f64, 0.0])?[0].to_bits(), 1.0_f64.to_bits());
 ```
 
 ---

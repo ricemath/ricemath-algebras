@@ -130,6 +130,88 @@ try {
 }
 ```
 
+## Integral octonions, zero divisors and octonion symmetries
+
+The module has a second group of numbered calls for the functions of `integral`, `zero_divisors` and `octonion_symmetry`. It does not change the calls 0 to 54. The exports `rm_algebras_wasm_octonion_count`, `rm_algebras_wasm_octonion_name(n)` and `rm_algebras_wasm_octonion_call(n)` work like the exports of the first group and share the argument and result slots, the error detail and the status codes. The wrapper gives the group as `m.octonion` (`m.octonionNames` has the C names). `m.octonion.call(name, args)` takes wire slots.
+
+- Every slot is an `f64`. An integer slot holds an integer of at most 2^53 in size; a larger or fractional value gives status 100. An integer result of more than 2^53 also gives status 100.
+- An integral element is 4 slots (Hurwitz quaternion) or 8 slots (octonion), in doubled coordinates: the element is `x / 2`. Norms are integers with no unit. `order` is from 1 to 7 (one of the seven maximal orders; other values give a core error).
+- A signature is a count slot and its gammas. `side` is 0 (left) or 1 (right). The vector has `2**levels` slots. Dimensions go to 64. Angles are in radians.
+- A matrix of 8 by 8 is 64 slots, row by row. The calls with `I64` in the member name take and give exact integers.
+- Division with remainder returns the quotient and the remainder (`{ quotient, remainder }`).
+
+| Call | C export | Member | Result |
+|---|---|---|---|
+| 0 | `rm_algebras_is_hurwitz` | `octonion.isHurwitz(x)` | boolean |
+| 1 | `rm_algebras_is_integral_octonion` | `octonion.isIntegralOctonion(order, x)` | boolean |
+| 2 | `rm_algebras_hurwitz_mul` | `octonion.hurwitzMul(a, b)` | list of numbers |
+| 3 | `rm_algebras_hurwitz_norm` | `octonion.hurwitzNorm(a)` | number |
+| 4 | `rm_algebras_integral_octonion_mul` | `octonion.integralOctonionMul(order, a, b)` | list of numbers |
+| 5 | `rm_algebras_octonion_norm` | `octonion.octonionNorm(order, a)` | number |
+| 6 | `rm_algebras_hurwitz_count` | `octonion.hurwitzCount(n)` | number |
+| 7 | `rm_algebras_octonion_count` | `octonion.octonionCount(n)` | number |
+| 8 | `rm_algebras_hurwitz_for_each` | `octonion.hurwitzForEach(n)` | list of elements of 4 |
+| 9 | `rm_algebras_octonion_for_each` | `octonion.octonionForEach(order, n)` | list of elements of 8 |
+| 10 | `rm_algebras_hurwitz_unit` | `octonion.hurwitzUnit(index)` | list of numbers |
+| 11 | `rm_algebras_octonion_unit` | `octonion.octonionUnit(order, index)` | list of numbers |
+| 12 | `rm_algebras_hurwitz_nearest` | `octonion.hurwitzNearest(p)` | list of numbers |
+| 13 | `rm_algebras_hurwitz_nearest_exact` | `octonion.hurwitzNearestExact(num, den)` | list of numbers |
+| 14 | `rm_algebras_octonion_nearest` | `octonion.octonionNearest(order, p)` | list of numbers |
+| 15 | `rm_algebras_octonion_nearest_exact` | `octonion.octonionNearestExact(order, num, den)` | list of numbers |
+| 16 | `rm_algebras_hurwitz_div_rem_right` | `octonion.hurwitzDivRemRight(a, b)` | `{ quotient, remainder }` |
+| 17 | `rm_algebras_hurwitz_div_rem_left` | `octonion.hurwitzDivRemLeft(a, b)` | `{ quotient, remainder }` |
+| 18 | `rm_algebras_octonion_div_rem_right` | `octonion.octonionDivRemRight(order, a, b)` | `{ quotient, remainder }` |
+| 19 | `rm_algebras_octonion_div_rem_left` | `octonion.octonionDivRemLeft(order, a, b)` | `{ quotient, remainder }` |
+| 20 | `rm_algebras_zero_divisor_work_len` | `octonion.zeroDivisorWorkLen(levels)` | number |
+| 21 | `rm_algebras_is_zero_divisor_in` | `octonion.isZeroDivisorIn(sig, side, v)` | boolean |
+| 22 | `rm_algebras_is_zero_divisor_float_in` | `octonion.isZeroDivisorFloatIn(sig, side, v)` | number |
+| 23 | `rm_algebras_annihilator_in` | `octonion.annihilatorIn(sig, side, v)` | list of vectors (one per annihilator basis vector) |
+| 24 | `rm_algebras_annihilator_float_in` | `octonion.annihilatorFloatIn(sig, side, v)` | list of vectors (one per annihilator basis vector) |
+| 25 | `rm_algebras_two_term_zero_divisor_count` | `octonion.twoTermZeroDivisorCount(levels)` | `{ elements, planes }` |
+| 26 | `rm_algebras_two_term_zero_divisor_planes` | `octonion.twoTermZeroDivisorPlanes(levels)` | list of pairs `[i, j]` |
+| 27 | `rm_algebras_annihilator_angles` | `octonion.annihilatorAngles(v, u)` | list of numbers |
+| 28 | `rm_algebras_zero_divisor_from_octonions` | `octonion.zeroDivisorFromOctonions(a, b)` | list of numbers |
+| 29 | `rm_algebras_derivation_matrix` | `octonion.derivationMatrix(a, b)` | list of numbers |
+| 30 | `rm_algebras_is_derivation` | `octonion.isDerivation(m)` | boolean |
+| 31 | `rm_algebras_is_automorphism` | `octonion.isAutomorphism(m)` | boolean |
+| 32 | `rm_algebras_derivation_basis` | `octonion.derivationBasis()` | list of numbers |
+| 33 | `rm_algebras_automorphism_from_triple` | `octonion.automorphismFromTriple(u)` | list of numbers |
+| 34 | `rm_algebras_triality_matrices` | `octonion.trialityMatrices(u)` | list of numbers |
+| 35 | `rm_algebras_triality_identity_holds` | `octonion.trialityIdentityHolds(u, x, y)` | boolean |
+| 36 | `rm_algebras_derivation_matrix_i64` | `octonion.derivationMatrixI64(a, b)` | list of numbers |
+| 37 | `rm_algebras_is_derivation_i64` | `octonion.isDerivationI64(m)` | boolean |
+| 38 | `rm_algebras_is_automorphism_i64` | `octonion.isAutomorphismI64(m)` | boolean |
+| 39 | `rm_algebras_derivation_basis_i64` | `octonion.derivationBasisI64()` | list of numbers |
+| 40 | `rm_algebras_automorphism_from_triple_i64` | `octonion.automorphismFromTripleI64(u)` | list of numbers |
+| 41 | `rm_algebras_triality_matrices_i64` | `octonion.trialityMatricesI64(u)` | list of numbers |
+| 42 | `rm_algebras_triality_identity_holds_i64` | `octonion.trialityIdentityHoldsI64(u, x, y)` | boolean |
+| 43 | `rm_algebras_derivation_defect` | `octonion.derivationDefect(m)` | number |
+| 44 | `rm_algebras_automorphism_defect` | `octonion.automorphismDefect(m)` | number |
+| 45 | `rm_algebras_automorphism_from_triple_float` | `octonion.automorphismFromTripleFloat(u, tol)` | list of numbers |
+| 46 | `rm_algebras_exp_derivation` | `octonion.expDerivation(d)` | `{ matrix, defect }` |
+
+**Example: division with remainder of integral octonions**
+
+```js
+const a = [6, 2, 0, 0, 0, 0, 0, 0]; // 3 + e1
+const b = [4, 2, 0, 0, 0, 0, 0, 0]; // 2 + e1
+const { quotient, remainder } = m.octonion.octonionDivRemRight(1, a, b); // a = q b + r
+console.log(m.octonion.octonionNorm(1, remainder), '<=', m.octonion.octonionNorm(1, b) / 2);
+```
+
+**Example: the zero divisors of dimension 32**
+
+```js
+const sig = [-1, -1, -1, -1, -1]; // dimension 32
+const v = new Array(32).fill(0);
+v[1] = 1;
+v[10] = 1; // e1 + e10
+console.log(m.octonion.isZeroDivisorIn(sig, 0, v)); // true
+console.log(m.octonion.annihilatorIn(sig, 0, v).length, 'vectors in the annihilator');
+```
+
+The replay of this group: `fixture_results -- --octonion` runs every row of `tests/fixtures/oct_wasm.tsv` natively and writes one `O` line per row (function number, name, case, argument slots, result slots, status, detail field). `wasm/tests/replay.mjs` replays each line through `m.octonion.call`, compares status, field and bits, and checks the exact integer oracle of the fixture (a leading `~` is a float oracle within 64 eps). Each of the 47 calls has at least one line. The JavaScript tests have no pending list of names of these three modules.
+
 ## Tests and proof of equal bits
 
 The gate step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build" runs when `node` and the target `wasm32-unknown-unknown` are installed; otherwise it prints `SKIPPED:` and the gate goes on.

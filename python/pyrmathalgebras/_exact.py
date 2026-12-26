@@ -8,10 +8,11 @@ other functions.
 
 import ctypes as ct
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
+from itertools import chain
 
-from ._errors import check
+from ._errors import InvalidInputError, check
 from ._native import LIB, ErrorDetail
 
 _BYTES = 16
@@ -42,14 +43,21 @@ _PROTOTYPES = {
     "interval_mul": [_SIG, _Z, _IV, _Z, _IV, _Z, _IV, _Z, _DETAIL],
     "interval_inverse": [_SIG, _Z, _IV, _Z, _IV, _Z, _DETAIL],
     "interval_norm": [_SIG, _Z, _IV, _Z, _IV, _DETAIL],
+    "bracketing_length": [_Z, _PTR(_Z), _DETAIL],
+    "check_expression": [_PTR(ct.c_int32), _Z, _Z, _PTR(_Z), _DETAIL],
+    "left_bracketing": [_Z, _PTR(ct.c_int32), _Z, _PTR(_Z), _DETAIL],
+    "right_bracketing": [_Z, _PTR(ct.c_int32), _Z, _PTR(_Z), _DETAIL],
+    "balanced_bracketing": [_Z, _PTR(ct.c_int32), _Z, _PTR(_Z), _DETAIL],
+    "bracketing_count": [_Z, _PTR(ct.c_uint64), _DETAIL],
+    "next_bracketing": [_PTR(ct.c_int32), _Z, _PTR(ct.c_int32), _DETAIL],
+    "conj_interval": [_SIG, _Z, _IV, _Z, _IV, _Z, _DETAIL],
+    "associator_interval": [_SIG, _Z, _IV, _Z, _IV, _Z, _IV, _Z, _IV, _Z, _DETAIL],
+    "evaluate_interval": [_SIG, _Z, _PTR(ct.c_int32), _Z, _IV, _Z, _Z, _IV, _Z, _DETAIL],
+    "product_all_orders_interval": [_SIG, _Z, _IV, _Z, _Z, _IV, _Z, _DETAIL],
     "quaternion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
     "octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
     "split_octonion_mul": [_DBL, _Z, _DBL, _Z, _DBL, _Z, _DETAIL],
 }
-for _name, _args in _PROTOTYPES.items():
-    _fn = getattr(LIB, "rm_algebras_" + _name)
-    _fn.argtypes = _args
-    _fn.restype = ct.c_int32
 
 
 class _Ratios:
@@ -216,6 +224,193 @@ def octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:
 def split_octonion_mul(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:
     """Fast split-octonion product of two 8-coefficient sequences."""
     return _fast("split_octonion_mul", 8, a, b)
+
+
+def _ints(values: Sequence[int]) -> ct.Array:
+    return (ct.c_int64 * len(values))(*values)
+
+
+def _length(field: str, values: Sequence[object], size: int) -> None:
+    if len(values) != size:
+        detail = ErrorDetail(code=1, expected=size, found=len(values), field=field.encode())
+        raise InvalidInputError(1, detail)
+
+
+def _nearest_exact(function: str, order: tuple[int, ...], p: Sequence[Fraction | int]) -> list[int]:
+    """Call a nearest_exact function: numerators and denominators go as two int64 arrays."""
+    fractions = [Fraction(v) for v in p]
+    _length("p", fractions, 4 if function.startswith("hurwitz") else 8)
+    num = _ints([f.numerator for f in fractions])
+    den = _ints([f.denominator for f in fractions])
+    out = _ints([0] * len(fractions))
+    _run(function, *order, num, den, out)
+    return list(out)
+
+
+def _div_rem(
+    function: str, order: tuple[int, ...], a: Sequence[int], b: Sequence[int]
+) -> tuple[list[int], list[int]]:
+    """Call a div_rem function on doubled integer coordinates; return (quotient, remainder)."""
+    size = 4 if function.startswith("hurwitz") else 8
+    _length("a", a, size)
+    _length("b", b, size)
+    quotient, remainder = _ints([0] * size), _ints([0] * size)
+    _run(function, *order, _ints(a), _ints(b), quotient, remainder)
+    return list(quotient), list(remainder)
+
+
+def hurwitz_nearest_exact(p: Sequence[Fraction | int]) -> list[int]:
+    """Nearest Hurwitz integer (doubled coordinates) to the exact point p of 4 fractions."""
+    return _nearest_exact("hurwitz_nearest_exact", (), p)
+
+
+def octonion_nearest_exact(order: int, p: Sequence[Fraction | int]) -> list[int]:
+    """Nearest integral octonion of the given order to the exact point p of 8 fractions."""
+    return _nearest_exact("octonion_nearest_exact", (order,), p)
+
+
+def _div_rem_function(name: str) -> Callable[..., tuple[list[int], list[int]]]:
+    """Build the public div_rem function: right means a = q*b + r, left means a = b*q + r."""
+    if name.startswith("hurwitz"):
+
+        def hurwitz(a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+            return _div_rem(name, (), a, b)
+
+        hurwitz.__name__ = name
+        return hurwitz
+
+    def octonion(order: int, a: Sequence[int], b: Sequence[int]) -> tuple[list[int], list[int]]:
+        return _div_rem(name, (order,), a, b)
+
+    octonion.__name__ = name
+    return octonion
+
+
+for _kind in ("hurwitz", "octonion"):
+    for _side in ("right", "left"):
+        globals()[f"{_kind}_div_rem_{_side}"] = _div_rem_function(f"{_kind}_div_rem_{_side}")
+
+_PROTOTYPES |= {
+    "hurwitz_nearest_exact": [_PTR(ct.c_int64)] * 3 + [_DETAIL],
+    "octonion_nearest_exact": [_Z] + [_PTR(ct.c_int64)] * 3 + [_DETAIL],
+    "hurwitz_div_rem_right": [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "hurwitz_div_rem_left": [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "octonion_div_rem_right": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+    "octonion_div_rem_left": [_Z] + [_PTR(ct.c_int64)] * 4 + [_DETAIL],
+}
+for _name, _args in _PROTOTYPES.items():
+    _fn = getattr(LIB, "rm_algebras_" + _name)
+    _fn.argtypes = _args
+    _fn.restype = ct.c_int32
+
+_Pair = tuple[float, float]
+
+
+def _codes(steps: Sequence[int]) -> ct.Array:
+    return (ct.c_int32 * len(steps))(*steps)
+
+
+def _flat(items: Sequence[Sequence[_Pair]]) -> ct.Array:
+    return _intervals(list(chain.from_iterable(items)))
+
+
+def check_expression(steps: Sequence[int], input_count: int) -> int:
+    """Check postfix steps (k >= 0 is input k; -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv).
+
+    Return the stack size in elements. A bad step raises InvalidInputError.
+    """
+    stack = ct.c_size_t()
+    _run("check_expression", _codes(steps), len(steps), input_count, ct.byref(stack))
+    return stack.value
+
+
+def _scalar(function: str, n: int, ctype: type) -> int:
+    out = ctype()
+    _run(function, n, ct.byref(out))
+    return out.value
+
+
+def bracketing_length(n: int) -> int:
+    """Return the step count (2n - 1) of a bracketing; n = 0 raises InvalidInputError."""
+    return _scalar("bracketing_length", n, ct.c_size_t)
+
+
+def _word(function: str, n: int) -> list[int]:
+    length = bracketing_length(n)
+    out = (ct.c_int32 * length)()
+    written = ct.c_size_t()
+    _run(function, n, out, length, ct.byref(written))
+    return out[: written.value]
+
+
+def left_bracketing(n: int) -> list[int]:
+    """Step codes of ((x0 x1) x2) ... for n factors."""
+    return _word("left_bracketing", n)
+
+
+def right_bracketing(n: int) -> list[int]:
+    """Step codes of x0 (x1 (x2 ...)) for n factors."""
+    return _word("right_bracketing", n)
+
+
+def balanced_bracketing(n: int) -> list[int]:
+    """Step codes of the balanced bracketing of n factors."""
+    return _word("balanced_bracketing", n)
+
+
+def bracketing_count(n: int) -> int:
+    """Return the number of bracketings of n factors; NoValueError for 0 or overflow."""
+    return _scalar("bracketing_count", n, ct.c_uint64)
+
+
+def next_bracketing(word: Sequence[int]) -> list[int] | None:
+    """Return the next bracketing after word, or None when word is the last one."""
+    codes, more = _codes(word), ct.c_int32()
+    _run("next_bracketing", codes, len(word), ct.byref(more))
+    return codes[:] if more.value else None
+
+
+def conj_interval(sig: Sequence[int], a: Sequence[_Pair]) -> list[_Pair]:
+    """Interval conjugate of a."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    _run("conj_interval", gammas, count, _intervals(a), len(a), out, len(out))
+    return _pairs(out)
+
+
+def associator_interval(
+    sig: Sequence[int], a: Sequence[_Pair], b: Sequence[_Pair], c: Sequence[_Pair]
+) -> list[_Pair]:
+    """Interval associator (a b) c - a (b c)."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    ia, ib, ic = _intervals(a), _intervals(b), _intervals(c)
+    _run("associator_interval", gammas, count, ia, len(a), ib, len(b), ic, len(c), out, len(out))
+    return _pairs(out)
+
+
+def evaluate_interval(
+    sig: Sequence[int], steps: Sequence[int], inputs: Sequence[Sequence[_Pair]]
+) -> list[_Pair]:
+    """Evaluate postfix steps over interval inputs; every input has 2**len(sig) intervals."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    flat = _flat(inputs)
+    args = (gammas, count, _codes(steps), len(steps), flat, len(flat), len(inputs), out, len(out))
+    _run("evaluate_interval", *args)
+    return _pairs(out)
+
+
+def product_all_orders_interval(
+    sig: Sequence[int], factors: Sequence[Sequence[_Pair]]
+) -> list[_Pair]:
+    """Interval bound over every bracketing of the product of the factors."""
+    gammas, count = _sig(sig)
+    out = (_Interval * (1 << len(sig)))()
+    flat = _flat(factors)
+    args = (gammas, count, flat, len(flat), len(factors), out, len(out))
+    _run("product_all_orders_interval", *args)
+    return _pairs(out)
 
 
 NAMES = tuple(_PROTOTYPES)

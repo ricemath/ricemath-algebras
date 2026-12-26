@@ -87,6 +87,22 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `split_cos` | `SplitCos` | input angles rad; output 1 |
 | `split_from_polar` | `SplitFromPolar` | 1 |
 | `split_polar` | `SplitPolar` | 1 |
+| `angle_between` | `AngleBetween` | rad |
+| `from_axis_angle` | `FromAxisAngle` | input angle rad; output 1 |
+| `rotation_to_matrix` | `RotationToMatrix` | 1 |
+| `rotate` | `Rotate` | 1 |
+| `slerp` | `Slerp` | 1 |
+| `compose_u` | `ComposeU` | rad^2 |
+| `inverse_rotation_u` | `InverseRotationU` | rad^2 |
+| `mul_interval` | `IntervalMul` | unit of a times unit of b |
+| `norm_interval` | `IntervalNorm` | square of the unit of a |
+| `OctonionTable::product` | `OctonionTableProduct` | 1 |
+| `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
+| `octonion_nearest_exact` | `OctonionNearestExact` | 1 |
+| `hurwitz_div_rem_right` | `HurwitzDivRemRight` | 1 |
+| `hurwitz_div_rem_left` | `HurwitzDivRemLeft` | 1 |
+| `octonion_div_rem_right` | `OctonionDivRemRight` | 1 |
+| `octonion_div_rem_left` | `OctonionDivRemLeft` | 1 |
 | `split_quaternion_from_matrix` | `SplitQuaternionFromMatrix` | 1 |
 | `split_quaternion_kind` | `SplitQuaternionKind` | 1 |
 | `split_quaternion_to_matrix` | `SplitQuaternionToMatrix` | 1 |
@@ -94,6 +110,46 @@ Coefficients and algebraic results are dimensionless (unit `1`). Circular trigon
 | `split_sqrt` | `SplitSqrt` | 1 |
 | `to_null_basis` | `ToNullBasis` | 1 |
 | `two_term_zero_divisors` | `TwoTermZeroDivisors` | 1 |
+| `is_hurwitz` | `IsHurwitz` | 1 |
+| `is_integral_octonion` | `IsIntegralOctonion` | 1 |
+| `hurwitz_mul` | `HurwitzMul` | 1 |
+| `hurwitz_norm` | `HurwitzNorm` | 1 |
+| `integral_octonion_mul` | `IntegralOctonionMul` | 1 |
+| `octonion_norm` | `OctonionNorm` | 1 |
+| `hurwitz_count` | `HurwitzCount` | 1 |
+| `octonion_count` | `OctonionCount` | 1 |
+| `hurwitz_for_each` | `HurwitzForEach` | 1 |
+| `octonion_for_each` | `OctonionForEach` | 1 |
+| `hurwitz_unit` | `HurwitzUnit` | 1 |
+| `octonion_unit` | `OctonionUnit` | 1 |
+| `hurwitz_nearest` | `HurwitzNearest` | 1 |
+| `hurwitz_nearest_exact` | `HurwitzNearestExact` | 1 |
+| `octonion_nearest` | `OctonionNearest` | 1 |
+| `octonion_nearest_exact` | `OctonionNearestExact` | 1 |
+| `hurwitz_div_rem_right` | `HurwitzDivRemRight` | 1 |
+| `hurwitz_div_rem_left` | `HurwitzDivRemLeft` | 1 |
+| `octonion_div_rem_right` | `OctonionDivRemRight` | 1 |
+| `octonion_div_rem_left` | `OctonionDivRemLeft` | 1 |
+| `derivation_matrix` | `DerivationMatrix` | 1 |
+| `is_derivation` | `IsDerivation` | 1 |
+| `derivation_defect` | `DerivationDefect` | 1 |
+| `is_automorphism` | `IsAutomorphism` | 1 |
+| `automorphism_defect` | `AutomorphismDefect` | 1 |
+| `derivation_basis` | `DerivationBasis` | 1 |
+| `automorphism_from_triple` | `AutomorphismFromTriple` | 1 |
+| `automorphism_from_triple_float` | `AutomorphismFromTripleFloat` | 1 |
+| `exp_derivation` | `ExpDerivation` | 1 |
+| `triality_matrices` | `TrialityMatrices` | 1 |
+| `triality_identity_holds` | `TrialityIdentityHolds` | 1 |
+| `two_term_zero_divisor_count` | `TwoTermZeroDivisorCount` | 1 |
+| `two_term_zero_divisor_planes` | `TwoTermZeroDivisorPlanes` | 1 |
+| `zero_divisor_work_len` | `ZeroDivisorWorkLen` | 1 |
+| `is_zero_divisor_in` | `IsZeroDivisorIn` | 1 |
+| `annihilator_in` | `AnnihilatorIn` | 1 |
+| `is_zero_divisor_float_in` | `IsZeroDivisorFloatIn` | 1 |
+| `annihilator_float_in` | `AnnihilatorFloatIn` | 1 |
+| `zero_divisor_from_octonions` | `ZeroDivisorFromOctonions` | 1 |
+| `annihilator_angles` | `AnnihilatorAngles` | 1 |
 
 | Rust type or error variant | Go name | Meaning / units |
 |---|---|---|
@@ -207,13 +263,13 @@ The packet permits stopping at a whole-module boundary within its 3000-line and 
 
 `expression`: `check_expression`, `evaluate`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `write_expression`, `parse_expression`. Deferred as a whole module to keep this change within the packet limits.
 
-`interval`: `mul_interval`, `conj_interval`, `norm_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
+`interval` (`mul_interval` and `norm_interval` are ported as `IntervalMul` and `IntervalNorm`): `conj_interval`, `inverse_interval`, `associator_interval`, `evaluate_interval`, `product_all_orders_interval`, `is_zero`. Deferred as a whole module to keep this change within the packet limits.
 
 `uncertainty`: `std_devs`, `mul_u`, `norm_u`, `inverse_u`, `div_right_u`, `div_left_u`, `exp_u`, `ln_u`, `evaluate_u_work_len`, `evaluate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`rotation`: `rotate`, `rotation_to_matrix`, `rotation_from_matrix`, `from_axis_angle`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `angle_between`, `slerp`, `mean_rotation`, `rotate_u`, `compose_u`, `inverse_rotation_u`. Deferred as a whole module to keep this change within the packet limits.
+`rotation` (`rotate`, `rotation_to_matrix`, `from_axis_angle`, `angle_between`, `slerp`, `compose_u` and `inverse_rotation_u` are ported as `Rotate`, `RotationToMatrix`, `FromAxisAngle`, `AngleBetween`, `Slerp`, `ComposeU` and `InverseRotationU`): `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`, `to_rotation_vector`, `from_euler`, `to_euler`, `mean_rotation`, `rotate_u`. Deferred as a whole module to keep this change within the packet limits.
 
-`octonion_table`: the OctonionTable type and its product, validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
+`octonion_table`: `OctonionTableProduct(table, i, j)` ports the product of the two named tables (0 doubling, 1 cycling). The OctonionTable type and its validate, to_crate and from_crate methods are deferred with the table-convention module. The existing native Mul still supports standard and split octonions.
 
 BigRatio.ToRatio checks that an arbitrary fraction fits the bounded Ratio type.
 Ratio, BigRatio and Surd expose ExactAdd, ExactSub, ExactMul, ExactDiv and ExactNeg;
@@ -223,14 +279,4 @@ positive denominator; use a sign on the numerator for negative values.
 
 The new fixture replays read the repository tables directly and skip when Go is tested alone outside the checkout. Exact inverse, field arithmetic, overflow and kernel regression tests run in the standalone module as well. This avoids duplicating 1337 generated fixture lines within the task size limit.
 
-## Deferred: integral
 
-The module `integral` (integral quaternions and octonions) is not ported yet. Deferred names: `is_hurwitz`, `is_integral_octonion`, `hurwitz_mul`, `hurwitz_norm`, `integral_octonion_mul`, `octonion_norm`, `hurwitz_count`, `octonion_count`, `hurwitz_for_each`, `octonion_for_each`, `hurwitz_unit`, `octonion_unit`, `hurwitz_nearest`, `hurwitz_nearest_exact`, `octonion_nearest`, `octonion_nearest_exact`, `hurwitz_div_rem_right`, `hurwitz_div_rem_left`, `octonion_div_rem_right`, `octonion_div_rem_left`.
-
-## Deferred: zero_divisors (any dimension)
-
-The module `zero_divisors` has new functions for every signature that are not ported yet. Deferred names: `is_zero_divisor_in`, `annihilator_in`, `is_zero_divisor_float_in`, `annihilator_float_in`, `two_term_zero_divisor_count`, `two_term_zero_divisor_planes`, `annihilator_angles`, `zero_divisor_from_octonions`.
-
-## Deferred: octonion_symmetry
-
-The module `octonion_symmetry` (derivations, automorphisms and triality maps of the octonions) is not ported yet. Deferred names: `derivation_matrix`, `is_derivation`, `derivation_defect`, `is_automorphism`, `automorphism_defect`, `derivation_basis`, `automorphism_from_triple`, `automorphism_from_triple_float`, `exp_derivation`, `triality_matrices`, `triality_identity_holds`.

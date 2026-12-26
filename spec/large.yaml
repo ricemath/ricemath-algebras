@@ -21,11 +21,11 @@ citations:
   - source: "Lemley, H., Quasilinear multiplication in the Cayley-Dickson tower, arXiv 2609.11588v5 (2026)"
     locator: "Proposition 2.4, Theorem 3.3, Corollary 3.4"
     read: via
-    via: "task ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-RS (the equations of the task text)"
+    via: "the equations in the text of the work order"
   - source: "complex product with 3 real multiplications and the layout of the work memory (derived)"
-    locator: "derived in the task ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-RS"
+    locator: "derived for the large-dimension fast product"
     read: via
-    via: "task ALGEBRAS-LARGE-DIMENSION-FAST-PRODUCT-RS"
+    via: "the text of the work order"
 validation:
   - route: O
     what: "exact Python integers, doubling rule on whole vectors (tools/oracle/gen_large.py, 28 rows, N = 2 to 1024), tests/fixtures/large.tsv"
