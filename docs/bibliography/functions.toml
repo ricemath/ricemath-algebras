@@ -304,8 +304,9 @@ kind = "algorithm"
 method = "docs/methods/fast.md#split_octonion_mul"
 
 ["split_octonion_mul_28"]
-kind = "algorithm"
+kind = "published"
 method = "docs/methods/fast.md#split_octonion_mul_28"
+refs = [{work = "cariow2015", locator = "section 3, equations (3) to (7)", read = "direct", role = "algorithm"}]
 
 ["split_octonion_mul_28_counted"]
 kind = "same-as"

@@ -119,8 +119,6 @@ sinh	no work that was read; no full derivation yet
 slerp	no source was read; no full derivation yet
 split_cos	no source was read; no full derivation yet
 split_octonion_mul	no source was read; no full derivation yet
-split_octonion_mul_28	no source was read; no full derivation yet
-split_octonion_mul_28_counted	no source was read; no full derivation yet
 split_polar	no source was read; no full derivation yet
 split_quaternion_from_matrix	no source was read; no full derivation yet
 split_quaternion_to_matrix	no source was read; no full derivation yet

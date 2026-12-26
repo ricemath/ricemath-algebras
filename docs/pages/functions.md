@@ -261,7 +261,7 @@ split_octonion_mul_28(&[0, 1, 0, 0, 0, 0, 0, 0], &[0, 0, 1, 0, 0, 0, 0, 0], &mut
 assert_eq!(out, [0, 0, 0, 1, 0, 0, 0, 0]);
 ```
 
-**Sources:** method: docs/methods/fast.md#split_octonion_mul_28.
+**Sources:** Cariow 2015, An algorithm for multiplication of split-octonions; locator section 3, equations (3) to (7); read directly; for the algorithm; method: docs/methods/fast.md#split_octonion_mul_28.
 
 ### split_octonion_mul_28_counted
 
