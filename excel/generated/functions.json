@@ -2171,6 +2171,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "ASSOCIATOR_EXACT",
       "name": "ASSOCIATOR_EXACT",
       "description": "Compute (a b) c minus a (b c) exactly, for fractions.",
@@ -2342,6 +2343,21 @@
         {
           "name": "v",
           "description": "Sixteen whole numbers, read row by row.",
+=======
+      "id": "CHECK_EXPRESSION",
+      "name": "CHECK_EXPRESSION",
+      "description": "Check an expression and give the stack size that it needs.",
+      "parameters": [
+        {
+          "name": "inputCount",
+          "description": "Dimensionless whole number of inputs of the expression.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steps",
+          "description": "Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2352,6 +2368,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "LEFT_DETERMINANT",
       "name": "LEFT_DETERMINANT",
       "description": "Compute the determinant of the left multiplication matrix of a sedenion with whole coordinates.",
@@ -2361,6 +2378,68 @@
           "description": "Sixteen whole numbers, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
+=======
+      "id": "LEFT_BRACKETING",
+      "name": "LEFT_BRACKETING",
+      "description": "Write the steps of the product of n factors, bracketed from the left.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole number of factors, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RIGHT_BRACKETING",
+      "name": "RIGHT_BRACKETING",
+      "description": "Write the steps of the product of n factors, bracketed from the right.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole number of factors, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BALANCED_BRACKETING",
+      "name": "BALANCED_BRACKETING",
+      "description": "Write the steps of the product of n factors, bracketed in halves.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole number of factors, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRACKETING_COUNT",
+      "name": "BRACKETING_COUNT",
+      "description": "Count the ways to put brackets on n factors.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole number of factors, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+>>>>>>> origin/dev-002
         }
       ],
       "result": {
@@ -2369,6 +2448,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "DIV_RIGHT_U",
       "name": "DIV_RIGHT_U",
       "description": "Compute the right quotient with its covariance.",
@@ -2400,6 +2480,15 @@
         {
           "name": "cov_b",
           "description": "Finite covariance of b, dimension squared entries, read row by row.",
+=======
+      "id": "NEXT_BRACKETING",
+      "name": "NEXT_BRACKETING",
+      "description": "Give the bracketing that follows a bracketing in the documented order.",
+      "parameters": [
+        {
+          "name": "word",
+          "description": "Whole numbers of a bracketing, one per step, read row by row: k from 0 is input k, -1 is multiply.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2410,6 +2499,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "DIV_LEFT_U",
       "name": "DIV_LEFT_U",
       "description": "Compute the left quotient with its covariance.",
@@ -2417,11 +2507,21 @@
         {
           "name": "sig",
           "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+=======
+      "id": "CONJ_INTERVAL",
+      "name": "CONJ_INTERVAL",
+      "description": "Conjugate an element with interval coefficients.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "a",
+<<<<<<< HEAD
           "description": "Finite coordinates, exactly dimension entries, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
@@ -2441,6 +2541,9 @@
         {
           "name": "cov_b",
           "description": "Finite covariance of b, dimension squared entries, read row by row.",
+=======
+          "description": "Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -2451,6 +2554,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "EVALUATE_U",
       "name": "EVALUATE_U",
       "description": "Evaluate an expression with the covariance of its inputs.",
@@ -2458,23 +2562,77 @@
         {
           "name": "sig",
           "description": "Dimensionless gammas in {-1,0,1}, at most six, read row by row.",
+=======
+      "id": "ASSOCIATOR_INTERVAL",
+      "name": "ASSOCIATOR_INTERVAL",
+      "description": "Bound the associator of three elements with interval coefficients.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Lower and upper end of each coefficient, 2 times the dimension numbers, read row by row, in input units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EVALUATE_INTERVAL",
+      "name": "EVALUATE_INTERVAL",
+      "description": "Evaluate an expression on elements with interval coefficients.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "steps",
+<<<<<<< HEAD
           "description": "Step codes, read row by row: an input number from 0, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 invert.",
+=======
+          "description": "Whole numbers, one per step, read row by row: k from 0 is input k, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 inverse.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "matrix"
         },
         {
+<<<<<<< HEAD
           "name": "count",
           "description": "Dimensionless whole number of inputs.",
+=======
+          "name": "inputCount",
+          "description": "Dimensionless whole number of inputs of the expression.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "inputs",
+<<<<<<< HEAD
           "description": "Finite coordinates, count times dimension entries, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
@@ -2482,6 +2640,38 @@
         {
           "name": "covs",
           "description": "Finite covariances, count times dimension squared entries, read row by row.",
+=======
+          "description": "Lower and upper end of each coefficient of each input, one input after the other, read row by row, in input units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRODUCT_ALL_ORDERS_INTERVAL",
+      "name": "PRODUCT_ALL_ORDERS_INTERVAL",
+      "description": "Bound the product of factors in every bracketing.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1, 0 or 1, at most six, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "count",
+          "description": "Dimensionless whole number of factors, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "factors",
+          "description": "Lower and upper end of each coefficient of each factor, one factor after the other, read row by row, in input units.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "matrix"
         }

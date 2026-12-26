@@ -220,6 +220,27 @@ export interface DivisionFunctions {
 }
 
 export interface DivisionCalls extends DivisionFunctions {
+export type NextBracketing = Readonly<{ changed: boolean; word: Element }>;
+
+/**
+ * The bracketed products and the guaranteed bounds. A step is one number: k >= 0 is Input(k), and
+ * -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv. An interval element is lo and hi of each
+ * coefficient (2 * dim numbers); a list of elements is one flat list.
+ */
+export interface BracketFunctions {
+  checkExpression(inputCount: number, steps: Numbers): number;
+  leftBracketing(n: number): Element;
+  rightBracketing(n: number): Element;
+  balancedBracketing(n: number): Element;
+  bracketingCount(n: number): number;
+  nextBracketing(word: Numbers): NextBracketing;
+  conjInterval(sig: Numbers, a: Numbers): Element;
+  associatorInterval(sig: Numbers, a: Numbers, b: Numbers, c: Numbers): Element;
+  evaluateInterval(sig: Numbers, steps: Numbers, inputCount: number, inputs: Numbers): Element;
+  productAllOrdersInterval(sig: Numbers, count: number, factors: Numbers): Element;
+}
+
+export interface BracketCalls extends BracketFunctions {
   call(name: string, args: Numbers): number[];
 }
 
@@ -255,6 +276,8 @@ export interface Algebras {
   readonly octonionNames: string[];
   readonly division: DivisionCalls;
   readonly divisionNames: string[];
+  readonly bracket: BracketCalls;
+  readonly bracketNames: string[];
   readonly large: LargeCalls;
   readonly largeNames: string[];
 }

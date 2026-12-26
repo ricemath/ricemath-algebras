@@ -235,6 +235,65 @@ These functions multiply elements, flip them and measure their size.
 
 **Sources:** method: docs/methods/cd.md#norm.
 
+## Fast split octonion product (28 multiplications)
+
+These functions are in the module `fast`, not at the crate root.
+
+### split_octonion_mul_28
+
+**In plain words:** Multiplies two split octonions with 28 multiplications instead of 48 (the product `fast::split_octonion_mul`) or 64 (the direct product).
+
+**More detail:** The method is from a published paper (see `docs/expansion/published-fast-octonion-products-rs.md`). It is faster than `fast::split_octonion_mul` for `f64` (about 17 to 25 percent in the measurement of the note). For `i64` and `Ratio` it is slower (13 to 40 percent), because one addition costs about as much as one multiplication there; use `fast::split_octonion_mul` for them. In `f32` and `f64` the rounding error is larger than that of `cd::mul` and of `fast::split_octonion_mul`.
+
+**How it fits:** `cd::mul` with `Signature::SPLIT_OCTONION` gives the same result in exact arithmetic.
+
+**Inputs:**
+- `a`, `b`: split octonions of 8 finite numbers (type `i64`, `Ratio`, `f32` or `f64`)
+- `out`: room for 8 numbers
+
+**Result:** The product `a b`, written into `out`.
+
+**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or an integer partial sum is odd where the method halves it (`NoValue`).
+
+**Method:** Splits the second operand into sums, makes 8 products with those sums, 8 products for the first row corrections and 12 products for a sparse part (paper: A. Cariow, G. Cariowa, B. Kubsik, arXiv:1503.01058).
+
+**Example:**
+```rust
+use ricemath_algebras::fast::split_octonion_mul_28;
+let mut out = [0_i64; 8];
+split_octonion_mul_28(&[0, 1, 0, 0, 0, 0, 0, 0], &[0, 0, 1, 0, 0, 0, 0, 0], &mut out).unwrap();
+assert_eq!(out, [0, 0, 0, 1, 0, 0, 0, 0]);
+```
+
+**Sources:** Cariow 2015, An algorithm for multiplication of split-octonions; locator section 3, equations (3) to (7); read directly; for the algorithm; method: docs/methods/fast.md#split_octonion_mul_28.
+
+### split_octonion_mul_28_counted
+
+**In plain words:** The same product as [split_octonion_mul_28](#split_octonion_mul_28); it also returns how many multiplications it did.
+
+**More detail:** The number is 28 for every input.
+
+**How it fits:** It lets a test check the count of the method.
+
+**Inputs:**
+- `a`, `b`: split octonions of 8 finite numbers
+- `out`: room for 8 numbers
+
+**Result:** The product in `out`; the count of multiplications as the return value.
+
+**It fails when:** as [split_octonion_mul_28](#split_octonion_mul_28).
+
+**Method:** As [split_octonion_mul_28](#split_octonion_mul_28), with a counter.
+
+**Example:**
+```rust
+use ricemath_algebras::fast::split_octonion_mul_28_counted;
+let mut out = [0_i64; 8];
+assert_eq!(split_octonion_mul_28_counted(&[1; 8], &[2; 8], &mut out).unwrap(), 28);
+```
+
+**Sources:** same as `split_octonion_mul_28`; see the sources of that function.
+
 ## Large products
 
 These functions work with elements of 2 to 4096 parts (a power of 2). They live in the module `large`, not at the crate root.
@@ -1602,7 +1661,7 @@ The conversions `rotation_from_matrix`, `to_axis_angle`, `from_rotation_vector`,
 
 The uncertainty forms `compose_u` and `inverse_rotation_u` are `ComposeU` and `InverseRotationU` in Go and `Compose_U` and `Inverse_Rotation_U` in Ada. The plain `compose` and `inverse_rotation` do not exist in Rust. The table product `octonion_table_product` is `OctonionTableProduct` in Go and `Octonion_Table.Table_Product` in Ada.
 
-Go also has `interval_mul` and `interval_norm` (`IntervalMul`, `IntervalNorm`) and the integral functions `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact` and `octonion_nearest_exact` (`HurwitzDivRemLeft` and so on). Ada has them too, in the units `Interval`, `Integral` and `Exact` (`Interval_Mul`, `Interval_Norm`, `Hurwitz_Div_Rem_Left` and so on, `Hurwitz_For_Each`, `Octonion_For_Each` and `Big_Ratio_Quotient`). In Ada, `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul`, and `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `To_Matrix` and `From_Matrix` of `Split_Quaternion`.
+Go also has `interval_mul` and `interval_norm` (`IntervalMul`, `IntervalNorm`), the bracketed products and the guaranteed bounds (`check_expression`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count`, `next_bracketing`, `conj_interval`, `associator_interval`, `evaluate_interval` and `product_all_orders_interval` are `CheckExpression`, `LeftBracketing`, `RightBracketing`, `BalancedBracketing`, `BracketingCount`, `NextBracketing`, `IntervalConj`, `IntervalAssociator`, `IntervalEvaluate` and `IntervalProductAllOrders`; a step is made with `InputStep`) and the integral functions `hurwitz_div_rem_left`, `hurwitz_div_rem_right`, `octonion_div_rem_left`, `octonion_div_rem_right`, `hurwitz_nearest_exact` and `octonion_nearest_exact` (`HurwitzDivRemLeft` and so on). Ada has them too, in the units `Interval`, `Integral` and `Exact` (`Interval_Mul`, `Interval_Norm`, `Interval_Conj`, `Interval_Associator`, `Interval_Evaluate`, `Interval_Product_All_Orders`, `Hurwitz_Div_Rem_Left` and so on, `Hurwitz_For_Each`, `Octonion_For_Each` and `Big_Ratio_Quotient`). The Ada unit `Expression` has `check_expression`, `left_bracketing`, `right_bracketing`, `balanced_bracketing`, `bracketing_count` and `next_bracketing` (`Check_Expression`, `Left_Bracketing`, `Right_Bracketing`, `Balanced_Bracketing`, `Bracketing_Count` and `Next_Bracketing`). In Ada, a step is a record with a `Kind` and an `Input_No`, and an element list of the interval functions is one flat `Bounds_Array`. In Ada, `cd_mul`, `quaternion_mul` and `split_octonion_mul` are `Cd.Mul`, and `split_quaternion_to_matrix` and `split_quaternion_from_matrix` are `To_Matrix` and `From_Matrix` of `Split_Quaternion`.
 
 ## Exact fractions and numbers
 
