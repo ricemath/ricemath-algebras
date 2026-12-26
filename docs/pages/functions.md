@@ -4005,7 +4005,7 @@ assert_eq!(large_work_len(16), 96);
 assert_eq!(large_work_len(3), 0);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#large_work_len.
 
 ### mul_large
 
@@ -4038,7 +4038,7 @@ mul_large(&g, &a, &b, &mut out, &mut work).unwrap();
 assert_eq!(out, [61, -87, 52, -69]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large.
 
 ### mul_large_fast
 
@@ -4071,7 +4071,7 @@ mul_large_fast(&g, &a, &b, &mut out, &mut work).unwrap();
 assert_eq!(out, [61, -87, 52, -69]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#mul_large_fast.
 
 ### mul_large_direct
 
@@ -4102,7 +4102,7 @@ mul_large_direct(&g, &a, &b, &mut out).unwrap();
 assert_eq!(out, [61, -87, 52, -69]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#mul_large_direct.
 
 ### conj_large
 
@@ -4130,7 +4130,7 @@ conj_large(&[-1], &[-2, -8], &mut out).unwrap();
 assert_eq!(out, [-2, 8]);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#conj_large.
 
 ### norm_large
 
@@ -4155,7 +4155,7 @@ use ricemath_algebras::large::norm_large;
 assert_eq!(norm_large(&[-1], &[-2_i64, -8]).unwrap(), 68);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#norm_large.
 
 ### large_fast_multiplication_count
 
@@ -4179,7 +4179,7 @@ use ricemath_algebras::large::large_fast_multiplication_count;
 assert_eq!(large_fast_multiplication_count(&[-1; 4]).unwrap(), 178);
 ```
 
-**Sources:** not yet listed.
+**Sources:** Lemley 2026, Quasilinear multiplication in the Cayley-Dickson tower; locator missing; not read by us; for the algorithm; method: docs/methods/large.md#large_fast_multiplication_count.
 
 ### large_multiplication_count
 
@@ -4203,7 +4203,7 @@ use ricemath_algebras::large::large_multiplication_count;
 assert_eq!(large_multiplication_count(&[-1; 2]).unwrap(), 16);
 ```
 
-**Sources:** not yet listed.
+**Sources:** method: docs/methods/large.md#large_multiplication_count.
 
 ### quaternion_mul
 
