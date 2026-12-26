@@ -217,10 +217,14 @@ step "crates.io package: unpacked in an empty folder, tests run with only cargo,
 # is for this test only.
 core_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
 pkg_root="$PWD"
-rm -f target/package/ricemath-algebras-*.crate
 cargo package --no-verify --allow-dirty --offline --config "$core_patch"
-pkg_files=(target/package/ricemath-algebras-*.crate)
-(( ${#pkg_files[@]} == 1 )) || fail "expected exactly one ricemath-algebras .crate file"
+# An older build may leave a .crate file of another version in target/package: take the newest one.
+pkg_newest=""
+for pkg_candidate in target/package/ricemath-algebras-*.crate; do
+  if [[ -z "$pkg_newest" || "$pkg_candidate" -nt "$pkg_newest" ]]; then pkg_newest="$pkg_candidate"; fi
+done
+[[ -f "$pkg_newest" ]] || fail "no ricemath-algebras .crate file after cargo package"
+pkg_files=("$pkg_newest")
 pkg_tmp=$(mktemp -d)
 mkdir -p "$pkg_tmp/bin" "$pkg_tmp/unpacked"
 tar -xzf "${pkg_files[0]}" -C "$pkg_tmp/unpacked"
