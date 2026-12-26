@@ -963,11 +963,21 @@ function largeGammas(sig: Range, parts: number): number[] {
   const text = cells[0];
   if (typeof text !== "string") return sig.flat();
   if (cells.length !== 1 || text.trim().toLowerCase() !== "standard") {
-    throw new AlgebrasError(STATUS.INVALID_INPUT, "invalid_input", "sig", "must be standard or a list of -1 and 1");
+    throw new AlgebrasError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "sig",
+      "must be standard or a list of -1 and 1",
+    );
   }
   const levels = Math.log2(parts);
   if (!Number.isInteger(levels) || levels < 1 || levels > 12) {
-    throw new AlgebrasError(STATUS.INVALID_INPUT, "invalid_input", "a", "length must be a power of 2 from 2 to 4096");
+    throw new AlgebrasError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "a",
+      "length must be a power of 2 from 2 to 4096",
+    );
   }
   return Array.from({ length: levels }, (): number => -1);
 }
@@ -979,7 +989,15 @@ function largeGammas(sig: Range, parts: number): number[] {
  * @returns Column of coefficients, in the product of the input units.
  */
 export function large_mul(sig: Range, a: Range, b: Range): number[][] {
-  return call(() => column(engine().large.mulLarge(largeGammas(sig, a.flat().length), a.flat(), b.flat())));
+  return call(() =>
+    column(
+      engine().large.mulLarge(
+        largeGammas(sig, a.flat().length),
+        a.flat(),
+        b.flat(),
+      ),
+    ),
+  );
 }
 /** Compute the product of two elements with 2 to 4096 parts, always by the fast method.
  * @customfunction LARGE_MUL_FAST
@@ -989,7 +1007,15 @@ export function large_mul(sig: Range, a: Range, b: Range): number[][] {
  * @returns Column of coefficients, in the product of the input units.
  */
 export function large_mul_fast(sig: Range, a: Range, b: Range): number[][] {
-  return call(() => column(engine().large.mulLargeFast(largeGammas(sig, a.flat().length), a.flat(), b.flat())));
+  return call(() =>
+    column(
+      engine().large.mulLargeFast(
+        largeGammas(sig, a.flat().length),
+        a.flat(),
+        b.flat(),
+      ),
+    ),
+  );
 }
 /** Compute the product of two elements with 2 to 4096 parts by the direct sum.
  * @customfunction LARGE_MUL_DIRECT
@@ -999,7 +1025,15 @@ export function large_mul_fast(sig: Range, a: Range, b: Range): number[][] {
  * @returns Column of coefficients, in the product of the input units.
  */
 export function large_mul_direct(sig: Range, a: Range, b: Range): number[][] {
-  return call(() => column(engine().large.mulLargeDirect(largeGammas(sig, a.flat().length), a.flat(), b.flat())));
+  return call(() =>
+    column(
+      engine().large.mulLargeDirect(
+        largeGammas(sig, a.flat().length),
+        a.flat(),
+        b.flat(),
+      ),
+    ),
+  );
 }
 /** Conjugate an element with 2 to 4096 parts.
  * @customfunction LARGE_CONJ
