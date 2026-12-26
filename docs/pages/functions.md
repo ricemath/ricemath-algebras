@@ -1372,6 +1372,8 @@ assert_eq!(norm_exact(&Signature::QUATERNION, &[1_i64, 2, 3, 4])?, 30);
 
 ### associator_exact
 
+Go has this function as `AssociatorExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
+
 **In plain words:** Measures, with exact parts, how much the grouping of a product matters for three elements. You need it to prove that a grouping gives the same result.
 
 **More detail:** The associator is `(a b) c - a (b c)`. It is zero in every algebra up to the quaternions. From the octonions on it can be different from zero. The result is exact, so a zero result is a proof.
@@ -1402,6 +1404,8 @@ assert_eq!(out, [0, 0]);
 
 ### inverse_exact
 
+Go has this function as `InverseExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
+
 **In plain words:** Gives the exact inverse of an element. You need it to undo a product with no rounding.
 
 **More detail:** The inverse is the conjugate divided by the norm, so the element must have a norm that is not zero. The part type is any exact type that can divide, for example [Ratio](#ratio) or [Surd](#surd). It does not need to be a float.
@@ -1431,6 +1435,8 @@ assert_eq!(out[0], Ratio::new(3, 2)?);
 **Sources:** Baez 2001, The octonions; locator missing; not read by us; for the formula; Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula; method: docs/methods/division.md#inverse_exact.
 
 ### div_right_exact
+
+Go has this function as `DivRightExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Divides one exact element by another from the right: `a` times the inverse of `b`. You need it for an exact quotient.
 
@@ -1466,6 +1472,8 @@ assert_eq!(out[0], Ratio::new(3, 2)?);
 **Sources:** same as `div_right`; see the sources of that function.
 
 ### div_left_exact
+
+Go has this function as `DivLeftExact`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Divides one exact element by another from the left: the inverse of `b` times `a`. You need it for an exact quotient when the order matters.
 
@@ -2343,6 +2351,8 @@ assert!((cov[0] - 1.0 / 64.0).abs() < 1e-12);
 
 ### div_right_u
 
+Go has this function as `DivRightU`. Ada, JavaScript and Excel do not have it yet: they have no uncertainty module.
+
 **In plain words:** Divides one element by another from the right and tells how uncertain the quotient is.
 
 **More detail:** The quotient is `a` times the inverse of `b`. In the real and complex numbers both quotients are equal. The covariance comes from the first derivative, as in [mul_u](#mul_u).
@@ -2380,6 +2390,8 @@ assert!((cov[0] - 13.0 / 64.0).abs() < 1e-12);
 **Sources:** not yet listed.
 
 ### div_left_u
+
+Go has this function as `DivLeftU`. Ada, JavaScript and Excel do not have it yet: they have no uncertainty module.
 
 **In plain words:** Divides one element by another from the left and tells how uncertain the quotient is.
 
@@ -2519,6 +2531,8 @@ assert!(evaluate_u_work_len(&Signature::REAL, &steps, 1)? > 0);
 **Sources:** not yet listed.
 
 ### evaluate_u
+
+Go, Ada, JavaScript and Excel do not have this function yet: they have no expression module, and the function needs a list of steps.
 
 **In plain words:** Works out a whole expression and tells how uncertain the result is. You need it for a formula where one input occurs more than once.
 
@@ -2896,6 +2910,8 @@ assert!(is_zero_divisor_pair(&Signature::SPLIT_COMPLEX, &[1_i64, 1], &[1, -1])?)
 
 ### zero_divisor_quartic
 
+Go has this function as `ZeroDivisorQuartic`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
+
 **In plain words:** Computes one number `D2` for a sedenion. It is 0 exactly when the element is a zero divisor.
 
 **More detail:** `D2 = N^2 - 4 (|a|^2 |b|^2 - (a.b)^2)`, where `a` and `b` are the two halves of `v` and `N` is the norm. The arithmetic is exact and checked.
@@ -2922,6 +2938,8 @@ assert_eq!(zero_divisor_quartic(&v)?, 0);
 **Sources:** method: docs/methods/matrix.md#zero_divisor_quartic.
 
 ### left_determinant
+
+Go has this function as `LeftDeterminant`. Ada, JavaScript and Excel do not have it yet: they have no exact-scalar module (rational numbers and checked integers).
 
 **In plain words:** Computes the determinant of the matrix of left multiplication by a sedenion. It is 0 exactly when the element is a zero divisor or zero.
 
