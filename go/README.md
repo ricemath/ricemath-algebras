@@ -2951,6 +2951,30 @@ fmt.Println(out, cov)
 [3] [0]
 ```
 
+### EvaluateU
+
+**In plain words:** Evaluates a postfix expression of products, sums, differences, negatives, conjugates and inverses, and gives the covariance of the result.
+
+**Call:** `func EvaluateU[T float32 | float64](sig *Signature, steps []int32, inputs [][]T, uncertainties []Uncertainty[T], out, cov []T) error`
+
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | none | The algebra | Not nil |
+| `steps` | `[]int32` | none | Step codes: `k >= 0` pushes input `k`; `UStepMul` -1, `UStepAdd` -2, `UStepSub` -3, `UStepNeg` -4, `UStepConj` -5, `UStepInv` -6 | The expression leaves exactly one element |
+| `inputs` | `[][]T` | your choice | The input elements | Finite, `sig.Dim()` values each |
+| `uncertainties` | `[]Uncertainty[T]` | unit of each input | One uncertainty for each input | As `ua` of `DivRightU` |
+| `out` | `[]T` | unit of the result | The value | `sig.Dim()` values |
+| `cov` | `[]T` | (unit of the result)^2 | Covariance of the result, row by row | At least `sig.Dim()^2` values |
+
+**Result:** `error`; `out` has the value and `cov` has its covariance. An input that occurs twice is one variable.
+
+**Errors:** A bad step list, a wrong number of uncertainties, a wrong length, a bad uncertainty or a short `cov` (`ErrInvalidInput`); an inverse of an element with norm 0 or an overflow (`ErrNoValue`). Correct invalid inputs. Use the stated mathematical domain.
+
+**Example:** `EvaluateU(sig, []int32{0, 0, StepMul}, [][]float64{{2}}, ...)` with variance 0.25 gives 4 and variance 4 (TestEvaluateUSquare).
+
+**Method:** Linear propagation of the covariance: each stack entry holds a value and its Jacobian with respect to all inputs; the result covariance is the sum of J_i C_i J_i^T. Computed in float64. Same as Rust `evaluate_u`.
+
 ### InverseRotationU
 
 **In plain words:** Inverts a rotation and moves its covariance.

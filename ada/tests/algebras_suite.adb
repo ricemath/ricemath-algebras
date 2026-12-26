@@ -3,6 +3,8 @@ with Fixture_Tests;
 with Cd_Tests;
 with Division_Tests;
 with Exact_Tests;
+with Exact_Division_Tests;
+with Uncertain_Division_Tests;
 with Rotation_Tests;
 with Interval_Tests;
 with Integral_Tests;
@@ -18,6 +20,8 @@ package body Algebras_Suite is
 
    Divs : aliased Division_Tests.Test_Case;
    Exct : aliased Exact_Tests.Test_Case;
+   Exdv : aliased Exact_Division_Tests.Test_Case;
+   Udiv : aliased Uncertain_Division_Tests.Test_Case;
    Rots : aliased Rotation_Tests.Test_Case;
    Ivls : aliased Interval_Tests.Test_Case;
    Ints : aliased Integral_Tests.Test_Case;
@@ -31,6 +35,8 @@ package body Algebras_Suite is
       Result.Add_Test (Cdc'Access);
       Result.Add_Test (Divs'Access);
       Result.Add_Test (Exct'Access);
+      Result.Add_Test (Exdv'Access);
+      Result.Add_Test (Udiv'Access);
       Result.Add_Test (Rots'Access);
       Result.Add_Test (Ivls'Access);
       Result.Add_Test (Ints'Access);

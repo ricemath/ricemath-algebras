@@ -75,6 +75,7 @@ func addExtraPorts(ports map[string]any) {
 	ports["mul_interval"], ports["norm_interval"] = IntervalMul, IntervalNorm
 	ports["compose_u"], ports["inverse_rotation_u"] = ComposeU[float64], InverseRotationU[float64]
 	ports["div_right_u"], ports["div_left_u"] = DivRightU[float64], DivLeftU[float64]
+	ports["evaluate_u"] = EvaluateU[float64]
 	ports["is_hurwitz"], ports["is_integral_octonion"], ports["hurwitz_mul"], ports["hurwitz_norm"] = IsHurwitz, IsIntegralOctonion, HurwitzMul, HurwitzNorm
 	ports["integral_octonion_mul"], ports["octonion_norm"], ports["hurwitz_count"], ports["octonion_count"] = IntegralOctonionMul, OctonionNorm, HurwitzCount, OctonionCount
 	ports["hurwitz_for_each"], ports["octonion_for_each"], ports["hurwitz_unit"], ports["octonion_unit"] = HurwitzForEach, OctonionForEach, HurwitzUnit, OctonionUnit
@@ -140,7 +141,6 @@ func pendingGoNames() map[string]string {
 		"exp_u":                         "uncertainty",
 		"ln_u":                          "uncertainty",
 		"evaluate_u_work_len":           "uncertainty",
-		"evaluate_u":                    "uncertainty",
 		"rotation_from_matrix":          "rotation",
 		"to_axis_angle":                 "rotation",
 		"from_rotation_vector":          "rotation",

@@ -199,6 +199,30 @@ export interface OctonionFunctions {
   expDerivation(d: Numbers): DerivationExp;
 }
 
+export type Fractions = Readonly<{ num: Element; den: Element }>;
+export type Uncertain = Readonly<{ value: Element; cov: Element }>;
+
+/**
+ * Exact division, determinants and the uncertain quotient. Fractions are a numerator list and a
+ * denominator list (integers, exact up to 2^53). A covariance is dim by dim numbers, row by row.
+ * Steps of `evaluateU`: input number k from 0, then -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv.
+ */
+export interface DivisionFunctions {
+  associatorExact(sig: Numbers, aNum: Numbers, aDen: Numbers, bNum: Numbers, bDen: Numbers, cNum: Numbers, cDen: Numbers): Fractions;
+  inverseExact(sig: Numbers, aNum: Numbers, aDen: Numbers): Fractions;
+  divRightExact(sig: Numbers, aNum: Numbers, aDen: Numbers, bNum: Numbers, bDen: Numbers): Fractions;
+  divLeftExact(sig: Numbers, aNum: Numbers, aDen: Numbers, bNum: Numbers, bDen: Numbers): Fractions;
+  zeroDivisorQuartic(v: Numbers): number;
+  leftDeterminant(v: Numbers): number;
+  divRightU(sig: Numbers, a: Numbers, b: Numbers, covA: Numbers, covB: Numbers): Uncertain;
+  divLeftU(sig: Numbers, a: Numbers, b: Numbers, covA: Numbers, covB: Numbers): Uncertain;
+  evaluateU(sig: Numbers, steps: Numbers, count: number, inputs: Numbers, covs: Numbers): Uncertain;
+}
+
+export interface DivisionCalls extends DivisionFunctions {
+  call(name: string, args: Numbers): number[];
+}
+
 export type NextBracketing = Readonly<{ changed: boolean; word: Element }>;
 
 /**
@@ -253,6 +277,8 @@ export interface Algebras {
   readonly f64: Precision;
   readonly octonion: OctonionCalls;
   readonly octonionNames: string[];
+  readonly division: DivisionCalls;
+  readonly divisionNames: string[];
   readonly bracket: BracketCalls;
   readonly bracketNames: string[];
   readonly large: LargeCalls;

@@ -1,0 +1,205 @@
+//! Numbered calls for the exact division, the determinant and the uncertain quotient (nine calls).
+//! Same wire as `docs/wasm.md`: every slot is an `f64`. A fraction list is a numerator list followed
+//! by a denominator list; an integer slot holds an integer of at most 2^53 in size. The numbers
+//! are separate from the calls of the two other groups.
+use super::{Cursor, Fault, MAX_VALUES};
+use core::ffi::CStr;
+use ricemath_algebras::exact::Ratio;
+use ricemath_algebras::expression::{Step, check_expression};
+use ricemath_algebras::uncertainty::{self, Uncertainty};
+use ricemath_algebras::{Error, Signature, division, exact_scalar, matrix};
+use ricemath_algebras_capi as capi;
+
+/// C export names in call order; the call number is the index.
+#[rustfmt::skip]
+pub const NAMES: [&CStr; 9] = [
+    c"rm_algebras_associator_exact", c"rm_algebras_inverse_exact", c"rm_algebras_div_right_exact",
+    c"rm_algebras_div_left_exact", c"rm_algebras_zero_divisor_quartic", c"rm_algebras_left_determinant",
+    c"rm_algebras_div_right_u", c"rm_algebras_div_left_u", c"rm_algebras_evaluate_u",
+];
+
+/// The largest integer that an `f64` holds exactly.
+const EXACT: f64 = 9_007_199_254_740_992.0;
+
+fn fault(e: &Error, names: &[&str]) -> Fault {
+    let params: Vec<&[&str]> = names.iter().map(core::slice::from_ref).collect();
+    Fault::Core(capi::fault_of(e, &params))
+}
+
+fn int(v: f64) -> Result<i64, Fault> {
+    if !v.is_finite() || v.fract() != 0.0 || v.abs() > EXACT {
+        return Err(Fault::BadCall("integer slot"));
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "value range-checked before the cast"
+    )]
+    Ok(v as i64)
+}
+
+fn int_out(n: i128) -> Result<f64, Fault> {
+    if n.unsigned_abs() > 1_u128 << 53 {
+        return Err(Fault::BadCall("integer result larger than 2^53"));
+    }
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "integer checked to fit f64 exactly"
+    )]
+    Ok(n as f64)
+}
+
+/// `dim` numerators, then `dim` denominators.
+fn ratios(c: &mut Cursor<'_>, dim: usize, name: &'static str) -> Result<Vec<Ratio>, Fault> {
+    let num: Vec<i64> = c
+        .take(dim)?
+        .iter()
+        .map(|&v| int(v))
+        .collect::<Result<_, _>>()?;
+    let den: Vec<i64> = c
+        .take(dim)?
+        .iter()
+        .map(|&v| int(v))
+        .collect::<Result<_, _>>()?;
+    num.iter()
+        .zip(&den)
+        .map(|(n, d)| Ratio::new(i128::from(*n), i128::from(*d)).map_err(|e| fault(&e, &[name])))
+        .collect()
+}
+
+fn wire(v: &[Ratio]) -> Result<Vec<f64>, Fault> {
+    let mut out = Vec::with_capacity(v.len() * 2);
+    for r in v {
+        out.push(int_out(r.numerator())?);
+    }
+    for r in v {
+        out.push(int_out(r.denominator())?);
+    }
+    Ok(out)
+}
+
+fn step_of(code: f64) -> Result<Step, Error> {
+    let bad = Error::InvalidInput {
+        name: "steps",
+        reason: "unknown step code",
+    };
+    if !code.is_finite() || code.fract() != 0.0 || code.abs() > 1e9 {
+        return Err(bad);
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "value range-checked before the cast"
+    )]
+    Ok(match code as i64 {
+        -1 => Step::Mul,
+        -2 => Step::Add,
+        -3 => Step::Sub,
+        -4 => Step::Neg,
+        -5 => Step::Conj,
+        -6 => Step::Inv,
+        k if k >= 0 => Step::Input(usize::try_from(k).map_err(|_| bad)?),
+        _ => return Err(bad),
+    })
+}
+
+/// Runs call `function` (an index of `NAMES`).
+///
+/// # Errors
+/// `BadCall` for malformed slots and `Core` for a core error.
+pub(crate) fn dispatch(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    let result = match function {
+        0..=3 => exact(function, c)?,
+        4 | 5 => {
+            let v = c
+                .take(16)?
+                .iter()
+                .map(|&x| int(x))
+                .collect::<Result<Vec<_>, _>>()?;
+            let r = if function == 4 {
+                matrix::zero_divisor_quartic(&v)
+            } else {
+                matrix::left_determinant(&v)
+            }
+            .map_err(|e| fault(&e, &["v"]))?;
+            vec![int_out(i128::from(r))?]
+        }
+        _ => uncertain(function, c)?,
+    };
+    c.end()?;
+    Ok(result)
+}
+
+fn exact(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    let sig = c.signature()?;
+    let n = sig.dim();
+    let mut out = vec![Ratio::default(); n];
+    let e = |e: Error| fault(&e, &["sig", "a", "b", "c"]);
+    match function {
+        0 => {
+            let (a, b, k) = (ratios(c, n, "a")?, ratios(c, n, "b")?, ratios(c, n, "c")?);
+            exact_scalar::associator_exact(&sig, &a, &b, &k, &mut out).map_err(e)?;
+        }
+        1 => {
+            let a = ratios(c, n, "a")?;
+            division::inverse_exact(&sig, &a, &mut out).map_err(e)?;
+        }
+        _ => {
+            let (a, b) = (ratios(c, n, "a")?, ratios(c, n, "b")?);
+            if function == 2 {
+                division::div_right_exact(&sig, &a, &b, &mut out).map_err(e)?;
+            } else {
+                division::div_left_exact(&sig, &a, &b, &mut out).map_err(e)?;
+            }
+        }
+    }
+    wire(&out)
+}
+
+fn uncertain(function: u32, c: &mut Cursor<'_>) -> Result<Vec<f64>, Fault> {
+    let sig: Signature = c.signature()?;
+    let n = sig.dim();
+    let e = |e: Error| fault(&e, &["sig", "a", "cov_a", "b", "cov_b"]);
+    let mut out = vec![0.0_f64; n];
+    let mut cov = vec![0.0_f64; n * n];
+    if function == 8 {
+        let steps = c
+            .slice()?
+            .iter()
+            .map(|&v| step_of(v))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(e)?;
+        let k = c.number()?;
+        if k.checked_mul(n * n).is_none_or(|t| t > MAX_VALUES) {
+            return Err(Fault::BadCall("too many inputs"));
+        }
+        let all = c.take(k * n)?;
+        let covs = c.take(k * n * n)?;
+        let depth = check_expression(&steps, k)
+            .map_err(|x| Error::InvalidInput {
+                name: "steps",
+                reason: x.reason,
+            })
+            .map_err(e)?;
+        let xs: Vec<&[f64]> = all.chunks(n).collect();
+        let us: Vec<Uncertainty<'_, f64>> =
+            covs.chunks(n * n).map(Uncertainty::Covariance).collect();
+        let mut stack = vec![0.0_f64; depth * n];
+        let mut work = vec![0.0_f64; uncertainty::evaluate_u_work_len(&sig, &steps, k).map_err(e)?];
+        uncertainty::evaluate_u(
+            &sig, &steps, &xs, &us, &mut stack, &mut work, &mut out, &mut cov,
+        )
+        .map_err(e)?;
+    } else {
+        let a = c.take(n)?;
+        let b = c.take(n)?;
+        let ca = c.take(n * n)?;
+        let cb = c.take(n * n)?;
+        let (ua, ub) = (Uncertainty::Covariance(ca), Uncertainty::Covariance(cb));
+        if function == 6 {
+            uncertainty::div_right_u(&sig, a, &ua, b, &ub, &mut out, &mut cov).map_err(e)?;
+        } else {
+            uncertainty::div_left_u(&sig, a, &ua, b, &ub, &mut out, &mut cov).map_err(e)?;
+        }
+    }
+    out.extend(cov);
+    Ok(out)
+}

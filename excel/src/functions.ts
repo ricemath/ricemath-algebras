@@ -1069,6 +1069,198 @@ export function product_all_orders_interval(
   );
 }
 
+/** Compute (a b) c minus a (b c) exactly, for fractions.
+ * @customfunction ASSOCIATOR_EXACT
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param a_num Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param a_den Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param b_num Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param b_den Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param c_num Numerators of the c fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param c_den Denominators (not zero) of the c fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @returns Column of 2 times dimension whole numbers: the numerators, then the denominators. Product of the input units.
+ */
+export function associator_exact(
+  sig: Range,
+  a_num: Range,
+  a_den: Range,
+  b_num: Range,
+  b_den: Range,
+  c_num: Range,
+  c_den: Range,
+): number[][] {
+  return call(() => {
+    const r = engine().division.associatorExact(
+      sig.flat(),
+      a_num.flat(),
+      a_den.flat(),
+      b_num.flat(),
+      b_den.flat(),
+      c_num.flat(),
+      c_den.flat(),
+    );
+    return column([...r.num, ...r.den]);
+  });
+}
+/** Compute the exact inverse of a fraction element.
+ * @customfunction INVERSE_EXACT
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param a_num Numerators of the fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param a_den Denominators (not zero) of the fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @returns Column of 2 times dimension whole numbers: the numerators, then the denominators. Reciprocal of the input units.
+ */
+export function inverse_exact(sig: Range, a_num: Range, a_den: Range): number[][] {
+  return call(() => {
+    const r = engine().division.inverseExact(sig.flat(), a_num.flat(), a_den.flat());
+    return column([...r.num, ...r.den]);
+  });
+}
+/** Compute the exact right quotient a times the inverse of b.
+ * @customfunction DIV_RIGHT_EXACT
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param a_num Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param a_den Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param b_num Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param b_den Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @returns Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
+ */
+export function div_right_exact(
+  sig: Range,
+  a_num: Range,
+  a_den: Range,
+  b_num: Range,
+  b_den: Range,
+): number[][] {
+  return call(() => {
+    const r = engine().division.divRightExact(
+      sig.flat(),
+      a_num.flat(),
+      a_den.flat(),
+      b_num.flat(),
+      b_den.flat(),
+    );
+    return column([...r.num, ...r.den]);
+  });
+}
+/** Compute the exact left quotient of the inverse of b times a.
+ * @customfunction DIV_LEFT_EXACT
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param a_num Numerators of the a fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param a_den Denominators (not zero) of the a fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param b_num Numerators of the b fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @param b_den Denominators (not zero) of the b fractions. Whole numbers, exactly dimension entries, read row by row.
+ * @returns Column of 2 times dimension whole numbers: the numerators, then the denominators. Unit of a over the unit of b.
+ */
+export function div_left_exact(
+  sig: Range,
+  a_num: Range,
+  a_den: Range,
+  b_num: Range,
+  b_den: Range,
+): number[][] {
+  return call(() => {
+    const r = engine().division.divLeftExact(
+      sig.flat(),
+      a_num.flat(),
+      a_den.flat(),
+      b_num.flat(),
+      b_den.flat(),
+    );
+    return column([...r.num, ...r.den]);
+  });
+}
+/** Compute the quartic of a sedenion with whole coordinates.
+ * @customfunction ZERO_DIVISOR_QUARTIC
+ * @param v Sixteen whole numbers, read row by row.
+ * @returns Scalar whole number, at most 2^53 in size.
+ */
+export function zero_divisor_quartic(v: Range): number {
+  return call(() => engine().division.zeroDivisorQuartic(v.flat()));
+}
+/** Compute the determinant of the left multiplication matrix of a sedenion with whole coordinates.
+ * @customfunction LEFT_DETERMINANT
+ * @param v Sixteen whole numbers, read row by row.
+ * @returns Scalar whole number, at most 2^53 in size.
+ */
+export function left_determinant(v: Range): number {
+  return call(() => engine().division.leftDeterminant(v.flat()));
+}
+/** Compute the right quotient with its covariance.
+ * @customfunction DIV_RIGHT_U
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param a Finite coordinates, exactly dimension entries, read row by row.
+ * @param b Finite coordinates, exactly dimension entries, read row by row.
+ * @param cov_a Finite covariance of a, dimension squared entries, read row by row.
+ * @param cov_b Finite covariance of b, dimension squared entries, read row by row.
+ * @returns Column of dimension coefficients, then dimension squared covariance entries.
+ */
+export function div_right_u(
+  sig: Range,
+  a: Range,
+  b: Range,
+  cov_a: Range,
+  cov_b: Range,
+): number[][] {
+  return call(() => {
+    const r = engine().division.divRightU(
+      sig.flat(),
+      a.flat(),
+      b.flat(),
+      cov_a.flat(),
+      cov_b.flat(),
+    );
+    return column([...r.value, ...r.cov]);
+  });
+}
+/** Compute the left quotient with its covariance.
+ * @customfunction DIV_LEFT_U
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param a Finite coordinates, exactly dimension entries, read row by row.
+ * @param b Finite coordinates, exactly dimension entries, read row by row.
+ * @param cov_a Finite covariance of a, dimension squared entries, read row by row.
+ * @param cov_b Finite covariance of b, dimension squared entries, read row by row.
+ * @returns Column of dimension coefficients, then dimension squared covariance entries.
+ */
+export function div_left_u(sig: Range, a: Range, b: Range, cov_a: Range, cov_b: Range): number[][] {
+  return call(() => {
+    const r = engine().division.divLeftU(
+      sig.flat(),
+      a.flat(),
+      b.flat(),
+      cov_a.flat(),
+      cov_b.flat(),
+    );
+    return column([...r.value, ...r.cov]);
+  });
+}
+/** Evaluate an expression with the covariance of its inputs.
+ * @customfunction EVALUATE_U
+ * @param sig Dimensionless gammas in {-1,0,1}, at most six, read row by row.
+ * @param steps Step codes, read row by row: an input number from 0, then -1 multiply, -2 add, -3 subtract, -4 negate, -5 conjugate, -6 invert.
+ * @param count Dimensionless whole number of inputs.
+ * @param inputs Finite coordinates, count times dimension entries, read row by row.
+ * @param covs Finite covariances, count times dimension squared entries, read row by row.
+ * @returns Column of dimension coefficients, then dimension squared covariance entries.
+ */
+export function evaluate_u(
+  sig: Range,
+  steps: Range,
+  count: number,
+  inputs: Range,
+  covs: Range,
+): number[][] {
+  return call(() => {
+    const r = engine().division.evaluateU(
+      sig.flat(),
+      steps.flat(),
+      count,
+      inputs.flat(),
+      covs.flat(),
+    );
+    return column([...r.value, ...r.cov]);
+  });
+}
+
 // Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell.
 function largeGammas(sig: Range, parts: number): number[] {
   const cells: unknown[] = sig.flat();

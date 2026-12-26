@@ -7,9 +7,11 @@ use ricemath_algebras::{
 };
 use ricemath_algebras_capi as capi;
 mod bracket;
+mod exact_division;
 mod large;
 mod octonion;
 pub use bracket::NAMES as BRACKET_NAMES;
+pub use exact_division::NAMES as DIVISION_NAMES;
 pub use large::NAMES as LARGE_NAMES;
 pub use octonion::NAMES as OCTONION_NAMES;
 const MAX_VALUES: usize = 16_777_216;
@@ -100,6 +102,21 @@ pub fn call_octonion(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         return Err(Fault::BadCall("unknown function"));
     }
     *out = octonion::dispatch(function, &mut Cursor(args))?;
+    Ok(())
+}
+/// Dispatches one numbered call of the exact division and uncertain quotient group (`exact_division::NAMES`).
+///
+/// # Errors
+/// As [`call`].
+pub fn call_division(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("argument list too long"));
+    }
+    if usize::try_from(function).map_or(true, |n| n >= exact_division::NAMES.len()) {
+        return Err(Fault::BadCall("unknown function"));
+    }
+    *out = exact_division::dispatch(function, &mut Cursor(args))?;
     Ok(())
 }
 /// Dispatches one numbered call of the bracketed products and guaranteed bounds (`bracket::NAMES`).
@@ -504,6 +521,10 @@ impl State {
         let result = call_octonion(function, &self.args, &mut self.out);
         self.settle(result)
     }
+    fn run_division(&mut self, function: u32) -> i32 {
+        let result = call_division(function, &self.args, &mut self.out);
+        self.settle(result)
+    }
     fn run_bracket(&mut self, function: u32) -> i32 {
         let result = call_bracket(function, &self.args, &mut self.out);
         self.settle(result)
@@ -567,6 +588,19 @@ pub extern "C" fn rm_algebras_wasm_octonion_name(function: u32) -> u32 {
         .and_then(|n| octonion::NAMES.get(n))
         .map_or(0, |s| address(s.as_ptr()))
 }
+/// Runs the prepared call of the exact division group; returns zero, a C error code, or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_division_call(function: u32) -> i32 {
+    STATE.with(|s| s.borrow_mut().run_division(function))
+}
+/// Address of the NUL-terminated C export name of a call of the exact division group, or zero.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_algebras_wasm_division_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|n| exact_division::NAMES.get(n))
+        .map_or(0, |s| address(s.as_ptr()))
+}
 /// Runs the prepared call of the bracket and interval group; returns zero, a C error code, or 100.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_algebras_wasm_bracket_call(function: u32) -> i32 {
@@ -609,6 +643,8 @@ pub extern "C" fn rm_algebras_wasm_status_name(status: i32) -> u32 { if status =
 access!(rm_algebras_wasm_large_count,"Number of calls of the large-product group.",|_: &State| 8);
 #[rustfmt::skip]
 access!(rm_algebras_wasm_octonion_count,"Number of calls of the integral, zero-divisor and symmetry group.",|_: &State| 47);
+#[rustfmt::skip]
+access!(rm_algebras_wasm_division_count,"Number of calls of the exact division group.",|_: &State| 9);
 #[rustfmt::skip]
 access!(rm_algebras_wasm_bracket_count,"Number of calls of the bracket and interval group.",|_: &State| 10);
 #[rustfmt::skip]
