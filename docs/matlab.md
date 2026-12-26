@@ -1846,6 +1846,21 @@ annihilator: 8 vectors of 32 coordinates
 two-term: 588 elements in 294 planes
 ```
 
+## Products of large elements
+
+These functions work with elements that have up to 4096 parts. The plain call `ricemath.algebras.mul_large(gammas, a, b)` multiplies two elements. `gammas` lists one gamma (-1, 0 or 1) for each doubling, so an element has 2^length(gammas) parts. The fast form uses fewer operations for large sizes. The direct form is the plain sum of all pairs, and it is a check for the fast form. Inputs are real double arrays; MATLAB and Octave have one number type here, so there is no separate single-precision call. Each result is a column. An input of the wrong size or a gamma outside -1, 0, 1 gives `ricemath:algebras:invalid_input`.
+
+| Call | Inputs | Result |
+|---|---|---|
+| `ricemath.algebras.large_work_len(n)` | n number of parts, a power of two up to 4096; unitless. | scalar, the length of the work array for n parts; unitless. |
+| `ricemath.algebras.mul_large(gammas, a, b)` | gammas list of -1, 0 or 1; a, b 2^length(gammas) numbers; unit u and unit v. | column of 2^length(gammas) numbers; unit u v. |
+| `ricemath.algebras.mul_large_fast(gammas, a, b)` | the same as mul_large. | the same as mul_large, with the fast method. |
+| `ricemath.algebras.mul_large_direct(gammas, a, b)` | the same as mul_large. | the same as mul_large, by the sum of all pairs. |
+| `ricemath.algebras.conj_large(gammas, a)` | gammas as above; a 2^length(gammas) numbers; unit u. | column, the conjugate of a; unit u. |
+| `ricemath.algebras.norm_large(gammas, a)` | gammas as above; a 2^length(gammas) numbers; unit u. | scalar, the squared norm of a; unit u^2. |
+| `ricemath.algebras.large_fast_multiplication_count(gammas)` | gammas as above. | scalar, the number of real multiplications of the fast method; unitless. |
+| `ricemath.algebras.large_multiplication_count(gammas)` | gammas as above. | scalar, the number of real multiplications of the direct method; unitless. |
+
 ## Errors
 
 There are two output forms:
