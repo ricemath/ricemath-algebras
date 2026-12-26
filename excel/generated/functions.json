@@ -2169,6 +2169,190 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "LARGE_MUL",
+      "name": "LARGE_MUL",
+      "description": "Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell. */\nfunction largeGammas(sig: Range, parts: number): number[] {\nconst cells: unknown[] = sig.flat();\nconst text = cells[0];\nif (typeof text !== \"string\") return sig.flat();\nif (cells.length !== 1 || text.trim().toLowerCase() !== \"standard\") {\nthrow new AlgebrasError(STATUS.INVALID_INPUT, \"invalid_input\", \"sig\", \"must be standard or a list of -1 and 1\");\n}\nconst levels = Math.log2(parts);\nif (!Number.isInteger(levels) || levels < 1 || levels > 12) {\nthrow new AlgebrasError(STATUS.INVALID_INPUT, \"invalid_input\", \"a\", \"length must be a power of 2 from 2 to 4096\");\n}\nreturn Array.from({ length: levels }, (): number => -1);\n}\n/** Compute the product of two elements with 2 to 4096 parts (direct sum for 4 parts or fewer, else fast).",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_MUL_FAST",
+      "name": "LARGE_MUL_FAST",
+      "description": "Compute the product of two elements with 2 to 4096 parts, always by the fast method.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_MUL_DIRECT",
+      "name": "LARGE_MUL_DIRECT",
+      "description": "Compute the product of two elements with 2 to 4096 parts by the direct sum.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite coordinates, same length as a, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_CONJ",
+      "name": "LARGE_CONJ",
+      "description": "Conjugate an element with 2 to 4096 parts.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGE_NORM",
+      "name": "LARGE_NORM",
+      "description": "Compute the quadratic norm of an element with 2 to 4096 parts.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row; or the text standard (all -1), in one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_WORK_LEN",
+      "name": "LARGE_WORK_LEN",
+      "description": "Give the length of the work space of a large product.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless number of parts, a power of 2 from 2 to 4096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_FAST_MULT_COUNT",
+      "name": "LARGE_FAST_MULT_COUNT",
+      "description": "Count the real multiplications of the fast large product.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LARGE_MULT_COUNT",
+      "name": "LARGE_MULT_COUNT",
+      "description": "Count the real multiplications of the large product that mul_large uses.",
+      "parameters": [
+        {
+          "name": "sig",
+          "description": "Dimensionless gammas, -1 or 1, level 1 first, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

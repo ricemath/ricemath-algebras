@@ -956,10 +956,9 @@ export function exp_derivation(d: number[][]): number[][] {
   return call(() => column(engine().f64.expDerivation(d.flat())));
 }
 
-type Signature = Range;
 
 /** Read the gammas of a large product: a list of -1 and 1, or the text standard (all -1), in one cell. */
-function largeGammas(sig: Signature, parts: number): number[] {
+function largeGammas(sig: Range, parts: number): number[] {
   const cells: unknown[] = sig.flat();
   const text = cells[0];
   if (typeof text !== "string") return sig.flat();
@@ -979,7 +978,7 @@ function largeGammas(sig: Signature, parts: number): number[] {
  * @param b Finite coordinates, same length as a, read row by row.
  * @returns Column of coefficients, in the product of the input units.
  */
-export function large_mul(sig: Signature, a: Range, b: Range): number[][] {
+export function large_mul(sig: Range, a: Range, b: Range): number[][] {
   return call(() => column(engine().large.mulLarge(largeGammas(sig, a.flat().length), a.flat(), b.flat())));
 }
 /** Compute the product of two elements with 2 to 4096 parts, always by the fast method.
@@ -989,7 +988,7 @@ export function large_mul(sig: Signature, a: Range, b: Range): number[][] {
  * @param b Finite coordinates, same length as a, read row by row.
  * @returns Column of coefficients, in the product of the input units.
  */
-export function large_mul_fast(sig: Signature, a: Range, b: Range): number[][] {
+export function large_mul_fast(sig: Range, a: Range, b: Range): number[][] {
   return call(() => column(engine().large.mulLargeFast(largeGammas(sig, a.flat().length), a.flat(), b.flat())));
 }
 /** Compute the product of two elements with 2 to 4096 parts by the direct sum.
@@ -999,7 +998,7 @@ export function large_mul_fast(sig: Signature, a: Range, b: Range): number[][] {
  * @param b Finite coordinates, same length as a, read row by row.
  * @returns Column of coefficients, in the product of the input units.
  */
-export function large_mul_direct(sig: Signature, a: Range, b: Range): number[][] {
+export function large_mul_direct(sig: Range, a: Range, b: Range): number[][] {
   return call(() => column(engine().large.mulLargeDirect(largeGammas(sig, a.flat().length), a.flat(), b.flat())));
 }
 /** Conjugate an element with 2 to 4096 parts.
@@ -1008,7 +1007,7 @@ export function large_mul_direct(sig: Signature, a: Range, b: Range): number[][]
  * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
  * @returns Column of coefficients, in the input units.
  */
-export function large_conj(sig: Signature, a: Range): number[][] {
+export function large_conj(sig: Range, a: Range): number[][] {
   return call(() => column(engine().large.conjLarge(largeGammas(sig, a.flat().length), a.flat())));
 }
 /** Compute the quadratic norm of an element with 2 to 4096 parts.
@@ -1017,7 +1016,7 @@ export function large_conj(sig: Signature, a: Range): number[][] {
  * @param a Finite coordinates, a power of 2 from 2 to 4096 entries, read row by row.
  * @returns Scalar norm, in squared input units; may be negative or zero.
  */
-export function large_norm(sig: Signature, a: Range): number {
+export function large_norm(sig: Range, a: Range): number {
   return call(() => engine().large.normLarge(largeGammas(sig, a.flat().length), a.flat()));
 }
 /** Give the length of the work space of a large product.
