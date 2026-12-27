@@ -38,10 +38,14 @@ fn problems(text: &str) -> Vec<String> {
         let before = &step[..build_at];
         let after = &step[build_at..];
         if !before.contains(STAGE) {
-            errors.push(format!("step {index} runs maturin build without {STAGE} before it"));
+            errors.push(format!(
+                "step {index} runs maturin build without {STAGE} before it"
+            ));
         }
         if !after.contains(CHECK) {
-            errors.push(format!("step {index} runs maturin build without {CHECK} after it"));
+            errors.push(format!(
+                "step {index} runs maturin build without {CHECK} after it"
+            ));
         }
     }
     errors
@@ -60,7 +64,7 @@ fn a_step_without_the_stage_call_is_refused() {
     let wf = read(".github/workflows/wheels.yml");
     let changed = wf.replacen(&format!("bash {STAGE}"), "cp NOTICE python/NOTICE", 1);
     assert_ne!(changed, wf, "the copy must change the text");
-    assert!(!problems(&changed).is_empty());
+    assert_ne!(problems(&changed), Vec::<String>::new());
 }
 
 #[test]
@@ -68,7 +72,7 @@ fn a_wheel_job_without_the_check_is_refused() {
     let wf = read(".github/workflows/wheels.yml");
     let changed = wf.replacen(&format!("-I {CHECK} wheelhouse"), "true", 1);
     assert_ne!(changed, wf, "the copy must change the text");
-    assert!(!problems(&changed).is_empty());
+    assert_ne!(problems(&changed), Vec::<String>::new());
 }
 
 #[test]

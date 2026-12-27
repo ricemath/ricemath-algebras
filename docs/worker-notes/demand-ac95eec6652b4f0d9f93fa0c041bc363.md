@@ -1,0 +1,1 @@
+- Lint fix run: fmt wrap in tests/wheel_licence_steps.rs, assert_ne for clippy assert_is_empty, docstrings for D103 in tools/python/check_wheel_licences.py.

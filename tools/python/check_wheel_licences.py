@@ -14,6 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def normal(data: bytes) -> bytes:
+    """Return the bytes with CRLF line ends turned into LF."""
     return data.replace(b"\r\n", b"\n")
 
 
@@ -39,6 +40,7 @@ def problems(wheel: pathlib.Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel in FOLDER; return 0 when all are good, 1 otherwise, 2 on bad usage."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
