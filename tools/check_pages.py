@@ -252,6 +252,17 @@ def run(root: pathlib.Path) -> list[str]:
     return errors
 
 
+def prep_faults(good: str, body: str, paras: dict[str, str]) -> list[str]:
+    """Check the in-preparation rule: no function text is needed only with the marker line."""
+    page = good.replace(body, "## Release notes\n\nNo release yet.")
+    failed = []
+    if not check_page("p.md", page, paras):
+        failed.append("page without the in preparation line accepted")
+    if check_page("p.md", page.replace("# X\n", "# X\n\n" + PREP + "\n"), paras):
+        failed.append("in preparation page rejected")
+    return failed
+
+
 def self_test() -> int:
     """Check that each fault is found and a good page passes."""
     para = "**In plain words:** Tells you the size."
@@ -277,13 +288,9 @@ def self_test() -> int:
             "\n\nSee", "\n\n## Technical notes\n\nSee"
         ),
         "page without marker checked": "no marker PLAN.md",
-        "in preparation page needs no functions": good.replace(body, "## Release notes\n\nNo.")
-        .replace("# X\n", "# X\n\n" + PREP + "\n"),
     }
-    gone = good.replace(body, "## Release notes\n\nNo release yet.")
-    if not check_page("p.md", gone, paras):
-        failed.append("page without the in preparation line and functions accepted")
     failed += [k for k, t in ok.items() if check_page("p.md", t, paras)]
+    failed += prep_faults(good, body, paras)
     if len(check_functions("### norm\n\nno plain words\n", ["norm", "mul"])[0]) != 2:
         failed.append("functions.md faults")
     page = "### Thing\n\n| `go()` | Goes. |\n\n### run_it\n\ntext\n"
