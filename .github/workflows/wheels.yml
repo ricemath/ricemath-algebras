@@ -65,10 +65,11 @@ jobs:
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/${LIB_PYTHON_PACKAGE}/_lib"
           cp "target/release/lib${LIB_CAPI_FILE}.so" "python/${LIB_PYTHON_PACKAGE}/_lib/"
-          cp NOTICE python/NOTICE
+          bash tools/python/stage_licences.sh
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
+          "$py/python" -I tools/python/check_wheel_licences.py wheelhouse
           "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
           mkdir -p wheel-run && cd wheel-run
@@ -102,9 +103,11 @@ jobs:
           for f in "target/release/lib${LIB_CAPI_FILE}.dylib" "target/release/${LIB_CAPI_FILE}.dll"; do
             if [ -f "$f" ]; then cp "$f" "python/${LIB_PYTHON_PACKAGE}/_lib/"; fi
           done
-          cp NOTICE python/NOTICE
+          bash tools/python/stage_licences.sh
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          python -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
@@ -189,8 +192,9 @@ jobs:
           for f in "target/release/lib${LIB_CAPI_FILE}.so" "target/release/lib${LIB_CAPI_FILE}.dylib" "target/release/${LIB_CAPI_FILE}.dll"; do
             if [ -f "$f" ]; then cp "$f" "python/${LIB_PYTHON_PACKAGE}/_lib/"; fi
           done
-          cp NOTICE python/NOTICE
+          bash tools/python/stage_licences.sh
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+          python -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel on free-threaded Python
         shell: bash
         env:
