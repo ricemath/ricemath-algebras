@@ -421,7 +421,7 @@ fn given_hurwitz_quotients_when_divided_then_remainder_norm_is_at_most_half() {
     let hh = hurwitz_mul(&h, &h).unwrap();
     assert_eq!(hh, [-1, 1, 1, 1]); // h^2 = h - 1 in doubled coordinates
     let mut seed = 11_u64;
-    for _ in 0..60 {
+    for round in 0..60 {
         let a = [
             2 * pseudo(&mut seed),
             2 * pseudo(&mut seed),
@@ -434,7 +434,7 @@ fn given_hurwitz_quotients_when_divided_then_remainder_norm_is_at_most_half() {
             2 * pseudo(&mut seed) + 1,
             2 * pseudo(&mut seed) + 1,
         ];
-        if _ % 2 == 0 {
+        if round % 2 == 0 {
             b = [2 * pseudo(&mut seed), 2, 2 * pseudo(&mut seed), 0];
         }
         let (q, r) = hurwitz_div_rem_right(&a, &b).unwrap();
@@ -488,10 +488,10 @@ fn given_independent_errors_when_multiplied_then_covariance_is_the_sum_of_jacobi
     );
     let sig = Signature::OCTONION;
     let n = 8;
-    let a: Vec<f64> = (0..n).map(|i| 0.5 + 0.25 * i as f64).collect();
-    let b: Vec<f64> = (0..n).map(|i| 1.0 - 0.125 * i as f64).collect();
-    let ua: Vec<f64> = (0..n).map(|i| 0.01 * (i + 1) as f64).collect();
-    let ub: Vec<f64> = (0..n).map(|i| 0.02 * (n - i) as f64).collect();
+    let a: Vec<f64> = (0..8_u8).map(|i| 0.5 + 0.25 * f64::from(i)).collect();
+    let b: Vec<f64> = (0..8_u8).map(|i| 1.0 - 0.125 * f64::from(i)).collect();
+    let ua: Vec<f64> = (1..=8_u8).map(|i| 0.01 * f64::from(i)).collect();
+    let ub: Vec<f64> = (1..=8_u8).rev().map(|i| 0.02 * f64::from(i)).collect();
     let (mut out, mut cov) = (vec![0.0; n], vec![0.0; n * n]);
     mul_u(
         &sig,
