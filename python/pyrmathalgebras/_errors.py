@@ -2,15 +2,33 @@
 """Exceptions retain the status and caller-owned detail from each C call."""
 
 from enum import IntEnum
+from typing import Final
 
 from ._native import LIB, ErrorDetail
 
-KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
-ErrorKind = IntEnum("ErrorKind", KINDS, start=0)
+KINDS: Final = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
+
+
+class ErrorKind(IntEnum):
+    """The status kind of a C call; the value is the low byte of the status."""
+
+    OK = 0
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
 
 
 class AlgebrasError(Exception):
     """A C failure, including only the numeric fields marked as present."""
+
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy the detail so later calls cannot overwrite this exception."""
@@ -26,15 +44,34 @@ class AlgebrasError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-InvalidInputError = type("InvalidInputError", (AlgebrasError, ValueError), {})
-NoValueError = type("NoValueError", (AlgebrasError, ArithmeticError), {})
-NullPointerError = type("NullPointerError", (AlgebrasError, ValueError), {})
-PanicError = type("PanicError", (AlgebrasError,), {})
-UnknownError = type("UnknownError", (AlgebrasError,), {})
+class InvalidInputError(AlgebrasError, ValueError):
+    """A caller passed a value the C library rejects."""
+
+
+class NoValueError(AlgebrasError, ArithmeticError):
+    """The C library has no value for the requested operation."""
+
+
+class NullPointerError(AlgebrasError, ValueError):
+    """The C library received a null pointer."""
+
+
+class PanicError(AlgebrasError):
+    """The C library panicked inside a call."""
+
+
+class UnknownError(AlgebrasError):
+    """The C library returned a status it does not name."""
 
 
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the appropriate exception on failure; accept zero as success."""
     if code:
-        classes = (UnknownError, InvalidInputError, NoValueError, NullPointerError, PanicError)
+        classes: tuple[type[AlgebrasError], ...] = (
+            UnknownError,
+            InvalidInputError,
+            NoValueError,
+            NullPointerError,
+            PanicError,
+        )
         raise classes[code & 255 if 0 < code & 255 < len(classes) else 0](code, detail)
