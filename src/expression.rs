@@ -111,9 +111,7 @@ pub fn check_expression(steps: &[Step], input_count: usize) -> Result<usize, Exp
     let mut depth = 0usize;
     let mut max = 0usize;
     for (i, s) in steps.iter().enumerate() {
-        if let Step::Input(k) = *s
-            && k >= input_count
-        {
+        if matches!(*s, Step::Input(k) if k >= input_count) {
             return Err(bad(i, "input number out of range"));
         }
         if depth < s.arity() {
@@ -564,10 +562,10 @@ pub fn next_bracketing(word: &mut [Step]) -> Result<bool, ExpressionError> {
                     let h = height - 1;
                     let r = word.len() - p - 1;
                     // a leaves and r - a muls: h + a - (r - a) == 1
-                    if let Some(two_a) = (r + 1).checked_sub(h)
-                        && two_a % 2 == 0
-                        && two_a / 2 <= r
-                    {
+                    let candidate = (r + 1)
+                        .checked_sub(h)
+                        .filter(|two_a| two_a % 2 == 0 && two_a / 2 <= r);
+                    if let Some(two_a) = candidate {
                         best = Some((p, two_a / 2));
                     }
                 }

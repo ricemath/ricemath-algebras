@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Build: the library builds with the minimum Rust version in `Cargo.toml` (1.85). Three `let`-chains in `src/expression.rs` and `src/octonion_table.rs` are rewritten as plain code with the same results; the gate runs `cargo check --lib` with that toolchain when it is installed (required in CI).
 - Package: the tests of the crate package run in an empty folder with no python3, node or git (gate and release-ci); tests that read repository files stay in the repository and are not in the package.
 - Ada: the gnatcheck step now runs where the tool is installed (it is found in `$HOME/.local/opt/gnatcheck/gate-bin`), and each non-zero exit makes the gate red. Cyclomatic complexity above 20 is fixed in two subprograms; no result changes.
 
