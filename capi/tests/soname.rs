@@ -38,7 +38,7 @@ fn shared_library_has_short_soname() {
     // Given a Linux build of the shared library, when readelf reads its dynamic section,
     // then the SONAME is libricemath_algebras_capi.so.
     let lib = shared_library();
-    assert!(lib.exists(), "build the cdylib first: {}", lib.display());
+    assert!(lib.exists(), "run `cargo build -p ricemath-algebras-capi --offline` first: {}", lib.display());
     let dynamic = readelf_dynamic(&lib);
     let soname = dynamic
         .lines()
@@ -53,7 +53,7 @@ fn program_linked_with_full_path_needs_only_short_name() {
     // Given a small C program, when it is linked with the full path of the shared library,
     // then its NEEDED list has the short name and not the path.
     let lib = shared_library();
-    assert!(lib.exists(), "build the cdylib first: {}", lib.display());
+    assert!(lib.exists(), "run `cargo build -p ricemath-algebras-capi --offline` first: {}", lib.display());
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let out = std::env::temp_dir().join(format!("soname-check-{}", std::process::id()));
     let status = Command::new("cc")
