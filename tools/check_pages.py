@@ -16,15 +16,15 @@ _LANGS = [
     ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"),
     ("Ada (under construction)", U + "ada"),
-    ("Kotlin (under construction)", U + "kotlin"),
+    ("Kotlin", B + "kotlin/README.md"),
     ("Fortran", B + "fortran/README.md"),
     ("COBOL", B + "cobol/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
+    ("PHP", B + "php/README.md"),
+    ("Swift", B + "swift/README.md"),
+    ("Visual Basic", B + "vb/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 ADA_LANGUAGES = LANGUAGES.replace(
@@ -41,6 +41,7 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BANNED = [
     "factory-progress",
     "dev-0",
@@ -63,6 +64,10 @@ PAGES = [
     "cobol/README.md",
     "java/README.md",
     "csharp/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
 ]
 MODULES = [
     "src/exact.rs",
@@ -189,7 +194,7 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
         errors.append(f"{label}: ## Release notes is missing")
     head, _, _ = text.partition("\n## Technical notes")
     errors += [f"{label}: banned text {w!r}" for w in BANNED if w in head]
-    if label.endswith(NO_RELEASE_NOTES):
+    if label.endswith(NO_RELEASE_NOTES) or PREP in text:
         return errors
     left_out = {
         norm(n.removeprefix("New") if n.startswith("New") else n)
@@ -272,7 +277,12 @@ def self_test() -> int:
             "\n\nSee", "\n\n## Technical notes\n\nSee"
         ),
         "page without marker checked": "no marker PLAN.md",
+        "in preparation page needs no functions": good.replace(body, "## Release notes\n\nNo.")
+        .replace("# X\n", "# X\n\n" + PREP + "\n"),
     }
+    gone = good.replace(body, "## Release notes\n\nNo release yet.")
+    if not check_page("p.md", gone, paras):
+        failed.append("page without the in preparation line and functions accepted")
     failed += [k for k, t in ok.items() if check_page("p.md", t, paras)]
     if len(check_functions("### norm\n\nno plain words\n", ["norm", "mul"])[0]) != 2:
         failed.append("functions.md faults")
