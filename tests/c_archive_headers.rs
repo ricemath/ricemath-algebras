@@ -12,8 +12,18 @@ fn public_headers() -> Vec<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/include");
     let mut names: Vec<String> = fs::read_dir(root)
         .expect("capi/include must be readable")
-        .map(|entry| entry.expect("entry").file_name().to_string_lossy().into_owned())
-        .filter(|name| name.ends_with(".h"))
+        .map(|entry| {
+            entry
+                .expect("entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .filter(|name| {
+            Path::new(name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+        })
         .collect();
     names.sort();
     names
@@ -49,9 +59,18 @@ fn staging_copies_every_header_of_capi_include() {
 #[test]
 fn archive_test_compares_headers_with_capi_include() {
     let wf = read(".github/workflows/c-release.yml");
-    assert!(wf.contains("comm -23"), "the archive test must find missing headers");
-    assert!(wf.contains("ls *.h | sort"), "expected headers come from capi/include");
-    assert!(wf.contains("lacks the headers"), "a missing header must stop the job");
+    assert!(
+        wf.contains("comm -23"),
+        "the archive test must find missing headers"
+    );
+    assert!(
+        wf.contains("ls *.h | sort"),
+        "expected headers come from capi/include"
+    );
+    assert!(
+        wf.contains("lacks the headers"),
+        "a missing header must stop the job"
+    );
 }
 
 #[test]
@@ -59,7 +78,10 @@ fn unix_build_compiles_each_header_and_all_together() {
     let wf = read(".github/workflows/c-release.yml");
     assert!(wf.contains("-std=c99 -Wall -Wextra -Werror -pedantic"));
     assert!(wf.contains("c++ -std=c++11 -Wall -Wextra -Werror -pedantic"));
-    assert!(wf.contains("build_check all"), "the all-in-one check must exist");
+    assert!(
+        wf.contains("build_check all"),
+        "the all-in-one check must exist"
+    );
     assert!(wf.contains("for header in \"$PACKAGE\"/include/*.h"));
 }
 
@@ -69,7 +91,7 @@ fn a_public_header_missing_from_the_archive_is_reported() {
     let mut archived = expected.clone();
     let dropped = archived.pop().expect("at least one header");
     assert_eq!(missing_headers(&expected, &archived), vec![dropped]);
-    assert!(missing_headers(&expected, &expected).is_empty());
+    assert_eq!(missing_headers(&expected, &expected), Vec::<String>::new());
 }
 
 #[test]
