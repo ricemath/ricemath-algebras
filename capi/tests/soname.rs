@@ -16,12 +16,11 @@ fn shared_library() -> PathBuf {
 }
 
 fn readelf_dynamic(path: &Path) -> String {
-    let output = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf must be installed");
-    String::from_utf8_lossy(&output.stdout).into_owned()
+    // Given readelf on the path, when it runs, then its text output is returned; when it cannot run, the text is empty and the assertions fail.
+    match Command::new("readelf").arg("-d").arg(path).output() {
+        Ok(output) => String::from_utf8_lossy(&output.stdout).into_owned(),
+        Err(_) => String::new(),
+    }
 }
 
 fn needed_names(dynamic: &str) -> Vec<String> {
@@ -38,7 +37,11 @@ fn shared_library_has_short_soname() {
     // Given a Linux build of the shared library, when readelf reads its dynamic section,
     // then the SONAME is libricemath_algebras_capi.so.
     let lib = shared_library();
-    assert!(lib.exists(), "run `cargo build -p ricemath-algebras-capi --offline` first: {}", lib.display());
+    assert!(
+        lib.exists(),
+        "run `cargo build -p ricemath-algebras-capi --offline` first: {}",
+        lib.display()
+    );
     let dynamic = readelf_dynamic(&lib);
     let soname = dynamic
         .lines()
@@ -53,7 +56,11 @@ fn program_linked_with_full_path_needs_only_short_name() {
     // Given a small C program, when it is linked with the full path of the shared library,
     // then its NEEDED list has the short name and not the path.
     let lib = shared_library();
-    assert!(lib.exists(), "run `cargo build -p ricemath-algebras-capi --offline` first: {}", lib.display());
+    assert!(
+        lib.exists(),
+        "run `cargo build -p ricemath-algebras-capi --offline` first: {}",
+        lib.display()
+    );
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let out = std::env::temp_dir().join(format!("soname-check-{}", std::process::id()));
     let status = Command::new("cc")
@@ -65,11 +72,14 @@ fn program_linked_with_full_path_needs_only_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&out)
         .status()
-        .expect("cc must be installed");
-    assert!(status.success(), "the smoke program must link");
+        .is_ok_and(|status| status.success());
+    assert!(status, "the smoke program must link");
     let needed = needed_names(&readelf_dynamic(&out));
     let _ = std::fs::remove_file(&out);
-    assert!(needed.iter().any(|name| name == SHORT_NAME), "NEEDED: {needed:?}");
+    assert!(
+        needed.iter().any(|name| name == SHORT_NAME),
+        "NEEDED: {needed:?}"
+    );
     assert!(
         needed.iter().all(|name| !name.contains('/')),
         "NEEDED has a path: {needed:?}"
