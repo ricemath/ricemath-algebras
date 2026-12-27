@@ -56,7 +56,6 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Derivation:** The definition of a zero-divisor pair is a != 0, b != 0, a b=0. The product is computed with `cd::mul` in exact arithmetic (checked i64), and the pair is accepted when each of the n components is exactly 0. There is no approximation, so the answer is the definition applied to the exact product.
 
-
 ## zero_divisor_quartic
 
 **What it calculates:** the quartic `D2` of a sedenion.
@@ -111,7 +110,6 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Derivation:** Same argument as [annihilator_in](zero_divisors.md#annihilator_in): v w=0 is linear in w, so the solutions are the null space of L_v; fraction-free Gauss-Jordan elimination (exact divisions by Sylvester's identity) gives the rank and one basis vector for each free column. For a sedenion a nonzero zero divisor has a null space of dimension 4 and any other nonzero v has 0, a fact that the code does not use; it returns the dimension that the elimination finds.
 
-
 ## annihilator_float
 
 **What it calculates:** an orthonormal basis of all `w` with `v w = 0`, for floats.
@@ -121,7 +119,6 @@ Written from the code and the module doc. No source text was read; a function wi
 **Range and errors:** Range: finite `v`. Errors: InvalidInput for non-finite input.
 
 **Derivation:** Row k of L_v holds the coefficients of component k of v w, so L_v w=0 if and only if every row is orthogonal to w, that is w lies in the orthogonal complement of the row space. The code runs Gram-Schmidt with two passes (the second pass removes the rounding loss of the first) over the 16 rows and keeps a row as a new orthonormal vector only when the part left after removal of the earlier vectors is above the cut 1024 eps |v|; a row below the cut counts as dependent (a perturbation E of a matrix moves each singular value by at most |E| (Weyl), so a cut of the size of the rounding error does not change the rank in a clear case). The rank r is the number of kept vectors. The code then completes the orthonormal basis with unit vectors by the same Gram-Schmidt step; the 16-r added vectors are orthogonal to all rows and form an orthonormal basis of the null space. The result is a numerical null space for the stated cut, not a proof of exact zero.
-
 
 ## zero_divisor_planes
 

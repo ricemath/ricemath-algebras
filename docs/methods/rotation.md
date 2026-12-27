@@ -254,7 +254,6 @@ exact diagonalization claim; repeated largest eigenvalues permit multiple means.
 
 **Derivation:** First-order propagation: for y=f(x) with x of mean x0 and covariance C, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives the covariance E[(J d)(J d)^T]=J C J^T; independent inputs have zero cross covariance, so the terms add. Let a small left perturbation of the rotation be R -> (1+[e]x) R with e the turn vector and C_q its covariance. Then y=R v gives, to first order, y+[e]x y+R dv=y-[y]x e+R dv, since e x y=-(y x e). The Jacobian with respect to e is -[y]x and with respect to v it is R. With independent e and v: C=R C_v R^T+[y]x C_q [y]x^T (the sign does not change a sandwich). The code normalizes q first (the rotation does not depend on the scale), checks that both covariances are symmetric and positive semidefinite, and adds the two sandwiches.
 
-
 ## compose_u
 
 **What it calculates:** the product rotation `a b` and its covariance.
@@ -266,7 +265,6 @@ exact diagonalization claim; repeated largest eigenvalues permit multiple means.
 **Range and errors:** as `rotate_u`.
 
 **Derivation:** First-order propagation: for y=f(x) with x of mean x0 and covariance C, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives the covariance E[(J d)(J d)^T]=J C J^T; independent inputs have zero cross covariance, so the terms add. Let R_a and R_b be rotations with left perturbations e_a and e_b: R_a -> (1+[e_a]x) R_a and R_b -> (1+[e_b]x) R_b. The product is (1+[e_a]x) R_a (1+[e_b]x) R_b=(1+[e_a]x)(1+[R_a e_b]x) R_a R_b, because R [e]x R^T=[R e]x. To first order the left perturbation of the product is e=e_a+R_a e_b. With e_a and e_b independent: C=C_a+R(a) C_b R(a)^T. The code normalizes both quaternions, checks the covariances and forms the product quaternion normalized.
-
 
 ## inverse_rotation_u
 

@@ -32,7 +32,6 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Derivation:** Definition: all four coordinates whole or all four half-whole. The set H is the whole-number span of 1, i, j, k and h=(1+i+j+k)/2: a member with half-whole coordinates minus h has whole coordinates. The product of two members is a member: it is enough to check the products of the generators (the product is bilinear). Products among 1, i, j, k are signed units, in H; h^2=(1+2(i+j+k)+(i+j+k)^2)/4 with (i+j+k)^2=-3, so h^2=h-1 in H; i h, h i, j h, ... have the coordinates +-1/2 each (multiplication by i, j or k permutes the coordinates of h and changes signs), so they are in H. For doubled coordinates D=2a, the doubled product is D_a D_b/2, so the code multiplies the doubled coordinates with the quaternion product of the crate and halves the result; the halving is exact because the product is a member. Overflow is detected by the checked arithmetic.
 
-
 ## hurwitz_norm
 
 **What it calculates:** the norm of a Hurwitz quaternion, a whole number.
@@ -44,7 +43,6 @@ Written from the code and the module doc. No source text was read; a function wi
 **Range and errors:** Errors: InvalidInput for a non-member; NoValue on overflow.
 
 **Derivation:** Let a=D/2 with the doubled coordinates D_i all even or all odd. N(a)=sum a_i^2=(sum D_i^2)/4. If all D_i are even, D_i=2m_i and N=sum m_i^2 is a whole number. If all are odd, D_i^2=1 mod 8, so sum D_i^2=4 mod 8, thus 4 divides it and N is a whole number. The code checks membership and divides the sum by 4 with a checked division, which is exact.
-
 
 ## integral_octonion_mul
 
@@ -120,8 +118,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors: InvalidInput when `index` is 24 or more.
 
-**Derivation:** A unit has norm 1. With D the doubled coordinates, N=1 means sum D_i^2=4. All even: D_i=2m_i and sum m_i^2=1, so one m_i is +-1: 8 units +-1, +-i, +-j, +-k. All odd: each D_i^2>=1 and the sum is 4, so each D_i=+-1: 2^4=16 units (+-1+-i+-j+-k)/2. No other case. A unit of H has an inverse in H (its conjugate, of norm 1), and an element with N>1 is not a unit because N(a)N(a^-1)=1 would need N(a^-1)<1 whole... : N of a member is a whole number >=1 for a nonzero member. The code takes the index-th element (0 to 23) of the walk over the norm-1 elements, 8+16=24.
-
+**Derivation:** A unit has norm 1. With D the doubled coordinates, N=1 means sum D_i^2=4. All even: D_i=2m_i and sum m_i^2=1, so one m_i is +-1: 8 units +-1, +-i, +-j, +-k. All odd: each D_i^2>=1 and the sum is 4, so each D_i=+-1: 2^4=16 units (+-1+-i+-j+-k)/2. No other case. A unit u has an inverse in H, and N(u) N(u^-1)=1 with both norms whole numbers >=1, so N(u)=1; thus the units are exactly the elements of norm 1. The code takes the index-th element (0 to 23) of the walk over the norm-1 elements, 8+16=24.
 
 ## octonion_unit
 
@@ -143,7 +140,6 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Derivation:** The coordinates are floats. The set of Hurwitz quaternions is the union of two cosets of the lattice Z^4: all coordinates whole and all coordinates half-whole. In a coset the squared distance from x is a sum of four terms that each depend on one coordinate, so the least distance in a coset comes from rounding each coordinate alone, to the nearest whole number or to the nearest half-whole number; the answer is the nearer of the two candidates. Bound: if u_i in [0,1/2] is the distance of x_i to the nearest whole number, the distance to the nearest half-whole number is 1/2-u_i, and u^2+(1/2-u)^2 <= 1/4 on [0,1/2], so the two squared distances add to at most 4 (1/4)=1 and the smaller is at most 1/2. A tie in one coordinate goes up and equal cosets go to the first in the code order, so the result is fixed.
 
-
 ## hurwitz_nearest_exact
 
 **What it calculates:** the Hurwitz quaternion nearest to an exact point.
@@ -153,7 +149,6 @@ Written from the code and the module doc. No source text was read; a function wi
 **Range and errors:** Errors: NoValue on overflow.
 
 **Derivation:** The coordinates are exact fractions: the same steps as [hurwitz_nearest](#hurwitz_nearest) in exact arithmetic. The set of Hurwitz quaternions is the union of two cosets of the lattice Z^4: all coordinates whole and all coordinates half-whole. In a coset the squared distance from x is a sum of four terms that each depend on one coordinate, so the least distance in a coset comes from rounding each coordinate alone, to the nearest whole number or to the nearest half-whole number; the answer is the nearer of the two candidates. Bound: if u_i in [0,1/2] is the distance of x_i to the nearest whole number, the distance to the nearest half-whole number is 1/2-u_i, and u^2+(1/2-u)^2 <= 1/4 on [0,1/2], so the two squared distances add to at most 4 (1/4)=1 and the smaller is at most 1/2.
-
 
 ## octonion_nearest
 
@@ -187,7 +182,6 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Derivation:** Let b be nonzero. In the rational quaternions b^-1=b*/N(b) and N is multiplicative (norm law of the quaternions). Put t=a b^-1=a b*/N(b), a point with rational coordinates, and q=nearest(t) from [hurwitz_nearest_exact](#hurwitz_nearest_exact), so N(t-q)<=1/2. Then r=a-q b=(t-q) b, because t b=a (associativity). Thus N(r)=N(t-q) N(b)<=N(b)/2<N(b). The element r is a member of H as a difference of members (H is closed under the product and sum). The code forms a b* with `cd::mul` (exact), divides by N(b) into a rational point, rounds and computes r.
 
-
 ## hurwitz_div_rem_left
 
 **What it calculates:** the quotient and remainder `a = b q + r`.
@@ -199,7 +193,6 @@ Written from the code and the module doc. No source text was read; a function wi
 **Range and errors:** As `hurwitz_div_rem_right`.
 
 **Derivation:** As [hurwitz_div_rem_right](#hurwitz_div_rem_right) with the sides changed: t=b^-1 a=b* a/N(b), q=nearest(t), r=a-b q=b(t-q), so N(r)=N(b) N(t-q)<=N(b)/2<N(b).
-
 
 ## octonion_div_rem_right
 
