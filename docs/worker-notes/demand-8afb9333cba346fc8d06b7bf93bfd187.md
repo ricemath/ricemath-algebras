@@ -1,2 +1,0 @@
-- Plan: add tools/python/stage_licences.sh and check_wheel_licences.py; call them in wheels.yml maturin steps; fix tests/wheel_licence_steps.rs failures; keep gate green.
-- Running only focused tests (wheel_licence_steps) not full gate.
