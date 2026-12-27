@@ -44,7 +44,8 @@ fn valid_workflow(text: &str) -> bool {
         && build.contains("fail-fast: false")
         && build.contains("cargo build --offline --locked --release --target")
         && text.contains("LIB_HEADER: ricemath_algebras.h")
-        && build.contains("capi/include/\"$LIB_HEADER\"")
+        && build.contains("for header in capi/include/*.h; do")
+        && build.contains("cp \"$header\" \"$package/include/\"")
         && ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
             .iter()
             .all(|name| build.contains(name))
