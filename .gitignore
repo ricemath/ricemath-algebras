@@ -25,3 +25,5 @@ obj/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+/python/LICENSE-MIT
+/python/LICENSE-APACHE

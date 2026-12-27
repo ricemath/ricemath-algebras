@@ -611,7 +611,7 @@ step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and re
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the
 # C library of capi/ (copied into the git-ignored python/pyrmathalgebras/_lib/ before the build).
 if command -v maturin >/dev/null 2>&1; then
-  cp NOTICE python/NOTICE
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE && cmp NOTICE python/NOTICE
   W_DIR="$PWD/target/wheels"
   W_VENV="$PWD/target/wheel-venv"
