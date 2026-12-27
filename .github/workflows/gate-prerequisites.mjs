@@ -203,13 +203,28 @@ test('Given CI, when read, then pinned steps run setup, prerequisite tests and g
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
   const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
-  assert.equal(actions.length, 3);
+  assert.equal(actions.length, 1);
   for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\S+$/);
-  assert.doesNotMatch(workflow, /dtolnay/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay|setup-node|setup-go|rustup|RUSTUP_TOOLCHAIN/);
   assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
+});
+
+test('Given CI, when read, then the gate job runs in the shared image by sha256 digest', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
+  assert.doesNotMatch(workflow, /ricemath-gate:(?!.*@sha256)/);
+});
+
+test('Given CI, when read, then the checkout has full history and the safe.directory line', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@[a-f0-9]{40} # v\S+\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+});
+
+test('Given the gate job steps, when read, then no step installs a tool or language', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.doesNotMatch(workflow, /apt-get|npm install|pip|go install|rustup (toolchain|target) (install|add)|cargo install/);
 });
 
 for (const [name, edit] of [
@@ -262,35 +277,22 @@ test('Given explicit empty CFF owner fields, when checked, then release validati
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('Given runner setup, when read, then it covers gate tools and extra Cargo manifests', () => {
+test('Given runner setup, when read, then it fetches every tracked Cargo.lock', () => {
   const path = join(root, '.github/workflows/gate-setup.sh');
   const result = spawnSync('/bin/bash', ['-n', path], { encoding: 'utf8' });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   const setup = readFileSync(path, 'utf8');
   assert.match(setup, /set -euo pipefail/);
-  assert.match(setup, /rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown/);
-  assert.match(setup, /^cargo fetch --locked$/m);
-  const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-  for (const [, manifest] of gate.matchAll(/--manifest-path (\S+)/g)) {
-    assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
-  }
+  assert.match(setup, /^\s*cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
 });
 
-test('Given every tool of the gate, when the setup is read, then it installs it or the runner image has it', () => {
+test('Given runner setup, when read, then it installs no tool, language or target', () => {
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-  const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'node', 'perl', 'prove', 'python3', 'go', 'nm', 'tsc']);
-  const installedBy = {
-    'clang-tidy': 'clang-tidy', cobc: 'gnucobol3', cppcheck: 'cppcheck', fpm: 'fortran-fpm', gfortran: 'gfortran',
-    gofumpt: 'gofumpt@v', goimports: 'goimports@v',
-    'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-    mkoctfile: 'liboctave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
-    ruff: 'ruff==', staticcheck: 'staticcheck@v',
-  };
+  assert.doesNotMatch(setup, /apt-get|apt |npm |\bpip\b|python3 -m|go install|rustup|cargo install|\bsudo\b|maturin|curl |wget /);
   for (const tool of tools) {
-    if (image.has(tool)) continue;
-    const needle = installedBy[tool];
-    assert.ok(needle !== undefined && setup.includes(needle), `setup does not install tool ${tool}`);
+    assert.doesNotMatch(setup, new RegExp(`(^|[\\s;&|])${tool.replace(/[+]/g, '\\+')} (install|add|-m)\\b`), tool);
   }
 });
 
