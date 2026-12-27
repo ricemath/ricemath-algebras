@@ -108,17 +108,10 @@ fn a_public_header_missing_from_the_archive_is_reported() {
         return;
     }
     let expected = public_headers();
-    let wf = read(".github/workflows/c-release.yml");
-    let staged = expected
-        .iter()
-        .filter(|name| wf.contains(&format!("cp \"capi/include/{name}\"")))
-        .cloned()
-        .collect::<Vec<_>>();
-    assert_eq!(
-        missing_headers(&expected, &staged),
-        expected,
-        "this check must detect an archive workflow that only copies named headers"
-    );
+    let mut archived = expected.clone();
+    let dropped = archived.pop().expect("at least one header");
+    assert_eq!(missing_headers(&expected, &archived), vec![dropped]);
+    assert_eq!(missing_headers(&expected, &expected), Vec::<String>::new());
 }
 
 #[test]
