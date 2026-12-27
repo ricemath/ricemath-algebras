@@ -427,10 +427,9 @@ fn close_map(g: &Grid, mut f: [Option<Image>; 8]) -> Option<[Image; 8]> {
                 if let (Some(p), Some(q)) = (fi, fj) {
                     let (s, k) = at(g, i, j);
                     let r = prod(p, q);
-                    if let Some(slot) = f.get_mut(k)
-                        && slot.is_none()
-                    {
-                        *slot = Some((r.0 * s, r.1));
+                    match f.get_mut(k) {
+                        Some(slot) if slot.is_none() => *slot = Some((r.0 * s, r.1)),
+                        _ => {}
                     }
                 }
             }
