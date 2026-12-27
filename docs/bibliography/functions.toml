@@ -1,19 +1,19 @@
 # One table for each public function. The form is in docs/bibliography/README.md.
 
 ["basis_product"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/cd.md#basis_product"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["basis_sign"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/cd.md#basis_sign"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["mul"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/cd.md#mul"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["conj"]
 kind = "definition"
@@ -24,9 +24,9 @@ kind = "definition"
 method = "docs/methods/cd.md#norm"
 
 ["inverse"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/division.md#inverse"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["div_right"]
 kind = "definition"
@@ -57,44 +57,44 @@ kind = "definition"
 method = "docs/methods/division.md#moufang_middle"
 
 ["inverse_exact"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/division.md#inverse_exact"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["exp"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exp_log.md#exp"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["ln"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exp_log.md#ln"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["powf"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exp_log.md#powf"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["sin"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exp_log.md#sin"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["cos"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exp_log.md#cos"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["sinh"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exp_log.md#sinh"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["cosh"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exp_log.md#cosh"
-refs = [{work = "baez2002", locator = "missing", read = "none", role = "formula"}, {work = "schafer1966", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "baez2002", locator = "missing", read = "none", role = "see-also"}, {work = "schafer1966", locator = "missing", read = "none", role = "see-also"}]
 
 ["dual_sin"]
 kind = "derived"
@@ -177,9 +177,8 @@ kind = "definition"
 method = "docs/methods/exact.md#surdcoefficients"
 
 ["Surd::inverse"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/exact.md#surdinverse"
-note = "no source was read; the code is described in the method section"
 
 ["Surd::sign"]
 kind = "derived"
@@ -214,14 +213,12 @@ kind = "definition"
 method = "docs/methods/ratio.md#bigratioquotient"
 
 ["BigRatio::from_f64"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/ratio.md#bigratiofrom_f64"
-note = "no source was read; the code is described in the method section"
 
 ["BigRatio::to_f64"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/ratio.md#bigratioto_f64"
-note = "no source was read; the code is described in the method section"
 
 ["div_right_exact"]
 kind = "same-as"
@@ -284,15 +281,15 @@ kind = "algorithm"
 method = "docs/methods/expression.md#parse_expression"
 
 ["quaternion_mul"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fast.md#quaternion_mul"
 
 ["octonion_mul"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fast.md#octonion_mul"
 
 ["split_octonion_mul"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fast.md#split_octonion_mul"
 
 ["split_octonion_mul_28"]
@@ -597,7 +594,7 @@ kind = "definition"
 method = "docs/methods/signature.md#signaturedim"
 
 ["split_polar"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/split_complex.md#split_polar"
 
 ["split_from_polar"]
@@ -613,23 +610,23 @@ kind = "definition"
 method = "docs/methods/split_complex.md#from_null_basis"
 
 ["split_sqrt"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/split_complex.md#split_sqrt"
 
 ["split_sin"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/split_complex.md#split_sin"
 
 ["split_cos"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/split_complex.md#split_cos"
 
 ["split_quaternion_to_matrix"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/split_quaternion.md#split_quaternion_to_matrix"
 
 ["split_quaternion_from_matrix"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/split_quaternion.md#split_quaternion_from_matrix"
 
 ["split_quaternion_kind"]
@@ -713,15 +710,15 @@ kind = "algorithm"
 method = "docs/methods/zero_divisors.md#zero_divisor_from_octonions"
 
 ["rotate"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#rotate"
 
 ["rotation_to_matrix"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#rotation_to_matrix"
 
 ["rotation_from_matrix"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#rotation_from_matrix"
 
 ["from_axis_angle"]
@@ -729,35 +726,36 @@ kind = "definition"
 method = "docs/methods/rotation.md#from_axis_angle"
 
 ["to_axis_angle"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#to_axis_angle"
 
 ["from_rotation_vector"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#from_rotation_vector"
 
 ["to_rotation_vector"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#to_rotation_vector"
 
 ["from_euler"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#from_euler"
 
 ["to_euler"]
 kind = "algorithm"
+note = "differs from the source: repeated-axis orders lock at middle angle 0 or pi, not at plus or minus pi/2; the implemented branches are derived in the method section"
 method = "docs/methods/rotation.md#to_euler"
 
 ["angle_between"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#angle_between"
 
 ["slerp"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#slerp"
 
 ["mean_rotation"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#mean_rotation"
 
 ["rotate_u"]

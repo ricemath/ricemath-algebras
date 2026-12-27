@@ -66,8 +66,8 @@ use crate::signature::Signature;
 ///
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/cd.md#basis_product`
 ///
 /// # See also
@@ -140,8 +140,8 @@ pub(crate) fn sign(sig: &Signature, i: usize, j: usize) -> i8 {
 ///
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/cd.md#basis_sign`
 ///
 /// # See also
@@ -232,8 +232,8 @@ fn add_signed<S: Scalar>(acc: S, s: i8, v: S) -> Result<S, Error> {
 ///
 /// # References
 ///
-/// - Baez 2001, The octonions; locator missing; not read by us; for the formula
-/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the formula
+/// - Baez 2001, The octonions; locator missing; not read by us; for the see-also
+/// - Schafer 1966, An Introduction to Nonassociative Algebras; locator missing; not read by us; for the see-also
 /// - method: `docs/methods/cd.md#mul`
 ///
 /// # See also

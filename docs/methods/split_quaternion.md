@@ -12,7 +12,13 @@ The algebra is `Signature::SPLIT_QUATERNION`. The matrices are row-major 2 x 2.
 
 **Range and errors:** finite floats or `i64`; overflow is NoValue.
 
-**Source:** no source was read. That the map keeps products and that the determinant is the norm is stated by the module doc and is not derived here.
+**Derivation:** The images of (1,i,j,k) are I, A=[[0,1],[-1,0]],
+B=[[0,1],[1,0]], C=[[1,0],[0,-1]]. Direct multiplication gives A^2=-I,
+B^2=C^2=I, AB=C=-BA, BC=-A=-CB, and CA=B=-AC. This is precisely the
+basis table of the signature (-1,+1). By bilinearity, the linear map preserves
+all products. Combining q_0 I+q_1 A+q_2 B+q_3 C gives the four code entries.
+Its determinant is (q_0+q_3)(q_0-q_3)-(q_1+q_2)(q_2-q_1)
+=q_0^2+q_1^2-q_2^2-q_3^2, the signature norm. The inverse below proves bijectivity.
 
 ## split_quaternion_from_matrix
 
@@ -24,7 +30,12 @@ The algebra is `Signature::SPLIT_QUATERNION`. The matrices are row-major 2 x 2.
 
 **Range and errors:** floats only; intermediate overflow is NoValue.
 
-**Source:** no source was read. It is the inverse of the map above by algebra that is not written out here.
+**Derivation:** Set a=q_0+q_3, b=q_1+q_2, c=q_2-q_1, d=q_0-q_3
+from the forward map. Adding and subtracting gives a+d=2q_0, b-c=2q_1,
+b+c=2q_2 and a-d=2q_3. Division by two yields exactly the returned coefficients,
+so the maps are inverse on every real 2 by 2 matrix, without a determinant
+restriction. The code checks sums before halving, so intermediate overflow can
+be an error even when the final coefficient would fit.
 
 ## split_quaternion_kind
 

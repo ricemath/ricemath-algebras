@@ -12,7 +12,18 @@ All functions use `cd::mul`, `cd::conj`-style negation and `cd::norm` on element
 
 **Range and errors:** zero element, zero norm and overflow give NoValue.
 
-**Source:** the fact `a a* = N(a)` is named by the spec to Schafer and Baez; neither was read, and it is not derived here.
+**Derivation:** Induct on doublings to obtain aa*=a*a=N(a). At the next level the first
+component of (a,b)(a*,-b) is aa*-g b*b=N(a)-g N(b); the second is
+-ba+ba=0. Reversing the factors gives the same scalar by the induction hypothesis.
+Consequently for any nonzero N(x), bilinearity over real scalars gives
+x(x*/N(x))=(x*/N(x))x=1. No reassociation of three arbitrary elements and no
+alternativity assumption is needed, even beyond octonions.
+For x=r+v, x*=r-v implies v^2=-N(v); the span of 1,v has the multiplication
+of R[t]/(t^2+N(v)) and is associative and commutative. It need not be a field:
+split and null signatures can have zero divisors. Invertibility here requires
+N(x) nonzero. If y=2^e x, then N(y)=2^(2e)N(x), hence
+2^e y*/N(y)=x*/N(x). This is the code's exponent scaling and final rescaling.
+The zero element, zero computed norm and nonfinite arithmetic return NoValue.
 
 ## div_right
 
@@ -92,4 +103,9 @@ All functions use `cd::mul`, `cd::conj`-style negation and `cd::norm` on element
 
 **Range and errors:** zero norm, an inexact `i64` quotient and an overflow give NoValue.
 
-**Source:** as for inverse; not derived here.
+**Derivation:** The two-sided identity and norm induction are proved in [inverse](#inverse).
+Exact arithmetic uses x*/N(x) directly: each scalar coefficient is divided by
+the norm and the imaginary coefficients are then negated. This order avoids an
+unrepresentable intermediate negation when division first reduces its magnitude.
+A zero norm has no such inverse; a nonexact integer division or unrepresentable
+coefficient is NoValue. Rational and quadratic coefficients obey the same proof.
