@@ -64,14 +64,15 @@ class UnknownError(AlgebrasError):
     """The C library returned a status it does not name."""
 
 
+_CLASSES: Final[dict[ErrorKind, type[AlgebrasError]]] = {
+    ErrorKind.INVALID_INPUT: InvalidInputError,
+    ErrorKind.NO_VALUE: NoValueError,
+    ErrorKind.NULL_POINTER: NullPointerError,
+    ErrorKind.PANIC: PanicError,
+}
+
+
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the appropriate exception on failure; accept zero as success."""
     if code:
-        classes: tuple[type[AlgebrasError], ...] = (
-            UnknownError,
-            InvalidInputError,
-            NoValueError,
-            NullPointerError,
-            PanicError,
-        )
-        raise classes[code & 255 if 0 < code & 255 < len(classes) else 0](code, detail)
+        raise _CLASSES.get(ErrorKind(code & 255), UnknownError)(code, detail)
