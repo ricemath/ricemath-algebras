@@ -75,4 +75,4 @@ _CLASSES: Final[dict[ErrorKind, type[AlgebrasError]]] = {
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the appropriate exception on failure; accept zero as success."""
     if code:
-        raise _CLASSES.get(ErrorKind(code & 255), UnknownError)(code, detail)
+        raise _CLASSES.get(code & 255, UnknownError)(code, detail)
