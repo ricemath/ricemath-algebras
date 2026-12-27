@@ -1139,13 +1139,6 @@ Rules for the domain of the functions:
 
 None of the nine functions of `ricemath_algebras_exact.h` is missing in Excel. The nine functions go over the `division` call group of the JavaScript package. A list of fractions is two ranges (numerators, denominators); the result of an exact function is one column: the numerators, then the denominators.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### `TWO_TERM_ZERO_DIVISORS`
 
 **In plain words:** Lists pairs of two-term elements whose product is zero, although neither is zero. Such pairs exist in the 16-part sedenions. The first number counts all pairs.
@@ -3687,5 +3680,12 @@ for (const [formula, calculate] of examples) {
 The example of each function section comes from `excel/examples/functions.ts`. Run it the same way. The test `excel/tests/docs.test.ts` runs it and checks that every line is in the page.
 
 Owner steps for Excel itself are not run by the gate. The gate runs the local build.
+
+<!-- user-page -->
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
