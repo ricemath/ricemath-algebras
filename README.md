@@ -125,10 +125,12 @@ for positive `D`, even when coefficient squares would exceed `i128`.
 
 ```rust
 use ricemath_algebras::{Fraction, Signature, division::inverse_exact, exact::fraction};
-let mut out = [Fraction::ZERO; 2];
-inverse_exact(&Signature::COMPLEX, &[Fraction::ONE, Fraction::ONE], &mut out)?;
-assert_eq!(out, [fraction(1, 2)?, fraction(-1, 2)?]);
-# Ok::<(), ricemath_algebras::Error>(())
+fn main() -> Result<(), ricemath_algebras::Error> {
+    let mut out = [Fraction::ZERO; 2];
+    inverse_exact(&Signature::COMPLEX, &[Fraction::ONE, Fraction::ONE], &mut out)?;
+    assert_eq!(out, [fraction(1, 2)?, fraction(-1, 2)?]);
+    Ok(())
+}
 ```
 
 ### `inverse_exact`
