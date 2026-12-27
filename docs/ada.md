@@ -6,7 +6,7 @@ The Ada crate is `ricemath_algebras`, version 0.1.2. It is not in the Alire inde
 ```sh
 alr with ricemath_algebras --use=<path of the copy>/ada
 ```
-Or import the project file `ada/ricemath_algebras.gpr` with `with "ricemath_algebras";` in your GPR project and build with `gprbuild`. AUnit is needed only for the tests. The project gate always runs them: when `gprbuild` or `aunit.gpr` is missing, the AUnit step fails and names the tool (`ada/gate.sh` adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to `GPR_PROJECT_PATH`).
+Or import the project file `ada/ricemath_algebras.gpr` with `with "ricemath_algebras";` in your GPR project and build with `gprbuild`. AUnit is needed only for the tests.
 To build and test the copy, run from the repository root:
 ```sh
 gprbuild -j2 -p -P ada/ricemath_algebras.gpr -XRICEMATH_ADA_BUILD="$PWD/target/ada"
@@ -419,6 +419,10 @@ All nine Rust functions `associator_exact`, `inverse_exact`, `div_right_exact`, 
 **In plain words:** Gives inverse(b) a and its covariance matrix. **Call:** `Uncertain_Division.Div_Left_U (Sig, A, Cov_A, B, Cov_B, O, Cov, E)`. **Units:** As Div_Right_U. **Limits:** As Div_Right_U. **Errors:** As Div_Right_U. **Example:** `Div_Left_U (Sig, A, CA, B, CB, O, C, E)`
 ### Evaluate_U
 **In plain words:** Gives the value and covariance of a postfix expression. The step codes are Step_Mul, Step_Add, Step_Sub, Step_Neg, Step_Conj and Step_Inv, as in the C library; an input that occurs twice is one variable. **Call:** `Uncertain_Division.Evaluate_U (Sig, Steps, Inputs, Covs, Input_Count, O, Cov, E)`. **Units:** Units of the expression, squared for the covariance. **Limits:** Inputs holds Input_Count * Dim numbers; Covs holds Input_Count * Dim * Dim. **Errors:** Invalid_Input for a bad expression, element or covariance; No_Value for a zero inverse or an overflow. **Example:** `Evaluate_U (Sig, [0, 1, Step_Inv, Step_Mul], X, C, 2, O, Cv, E)`
+
+## Technical notes
+
+The project gate always runs them: when `gprbuild` or `aunit.gpr` is missing, the AUnit step fails and names the tool (`ada/gate.sh` adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to `GPR_PROJECT_PATH`).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

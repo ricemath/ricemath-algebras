@@ -1,8 +1,23 @@
 # Excel XLL add-in
 
-## Status
+## Install
 
 The XLL is a 64-bit Excel for Windows add-in. It is not signed and not published. It is a thin binding of the C library (see [c-api.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md)); every number is made by the C functions. 32-bit Excel is not supported.
+
+### Build
+
+Build the XLL with the C library for the Rust target `x86_64-pc-windows-gnu`, then mingw-w64 `x86_64-w64-mingw32-gcc` with `-shared`. The output is `target/xll/ricemath_algebras.xll`. The build has no signing step and no certificate placeholder.
+
+### Install and unblock
+
+Do these steps by hand on your computer.
+
+1. Copy `ricemath_algebras.xll` to a trusted folder (a folder that you add to Excel's trusted locations).
+2. The XLL is never code-signed. If the file came from a download, right-click it, choose Properties, tick Unblock and click OK. Do this before you add it.
+3. In Excel choose File > Options > Add-ins. At Manage choose Excel Add-ins, click Go, click Browse and pick the file.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Check that the file is the one you built, then allow it.
+
+To remove it, clear the add-in in the same dialog.
 
 ## Which route
 
@@ -152,34 +167,9 @@ The zero divisors of dimension 32: the element e1 + e10 of the algebra of five d
 
 The XLL returns an Excel error value, never a crash. `#NUM!` means the input is invalid or the function has no value for it (a pole, a zero divisor, a range of the wrong size, a text cell, a number that is not finite). `#VALUE!` means the C library reported another kind of error (see [c-api.md](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md)).
 
-## Build
-
-The gate builds the XLL with the commands in `tools/gate.sh`: the C library for the Rust target `x86_64-pc-windows-gnu`, then mingw-w64 `x86_64-w64-mingw32-gcc` with `-shared`. The output is `target/xll/ricemath_algebras.xll`. The build has no signing step and no certificate placeholder.
-
-## Install and unblock
-
-These are owner steps. The gate does not run them.
-
-1. Copy `ricemath_algebras.xll` to a trusted folder (a folder that you add to Excel's trusted locations).
-2. The XLL is never code-signed (owner decision D55). If the file came from a download, right-click it, choose Properties, tick Unblock and click OK. Do this before you add it.
-3. In Excel choose File > Options > Add-ins. At Manage choose Excel Add-ins, click Go, click Browse and pick the file.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Check that the file is the one you built, then allow it.
-
-To remove it, clear the add-in in the same dialog.
-
 ## The declarations
 
 The XLL needs the Excel C API types (XLOPER12 and the callback). The file `excel-xll/src/xll_abi.h` holds own declarations written from the public Excel C API reference (see `PROVENANCE.md`). No Microsoft SDK file is in the tree, and none is fetched. Static assertions pin the size (32 bytes) and the tag offset (24) of XLOPER12, so a wrong layout fails the build. The public reference pages are licensed CC BY 4.0; the declarations copy no text and no code from them.
-
-## Lint and tests
-
-- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
-- `clang-tidy` with `excel-xll/.clang-tidy`, and `cppcheck --platform=win64`.
-- The harness `target/xll/harness.exe` runs under wine. It loads the XLL, checks every registration, calls each UDF, replays the fixture rows bit by bit and checks this document.
-- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask to install Mono or Gecko.
-- The exception syntax: under wine the harness uses the `x86_64-w64-mingw32` structured-exception (SEH) model; the XLL uses no C++ exceptions, and a C-library error becomes an Excel error value inside the UDF.
-
-The harness keeps this document equal to the XLL: it requires every Excel name of the table above to occur in the text, and it compares the example below line by line.
 
 ## Example
 
@@ -199,3 +189,19 @@ The harness calls three UDFs of different modules (dual, exp_log and split_compl
 - `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic` and `left_determinant`: they take and give exact fractions with parts of 128 bits, and an Excel number has 53 bits. The add-in has no text form of them.
 - `evaluate_u`: it takes a list of steps (a program) and a variable number of inputs with covariances; a sheet cell row has no good shape for that program.
 - `error_kind`, `error_kind_name` and `version`: a cell shows an error value, not a code.
+
+## Technical notes
+
+### Build
+
+The gate builds the XLL with the commands in `tools/gate.sh`: the C library for the Rust target `x86_64-pc-windows-gnu`, then mingw-w64 `x86_64-w64-mingw32-gcc` with `-shared`.
+
+### Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
+- `clang-tidy` with `excel-xll/.clang-tidy`, and `cppcheck --platform=win64`.
+- The harness `target/xll/harness.exe` runs under wine. It loads the XLL, checks every registration, calls each UDF, replays the fixture rows bit by bit and checks this document.
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask to install Mono or Gecko.
+- The exception syntax: under wine the harness uses the `x86_64-w64-mingw32` structured-exception (SEH) model; the XLL uses no C++ exceptions, and a C-library error becomes an Excel error value inside the UDF.
+
+The harness keeps this document equal to the XLL: it requires every Excel name of the table above to occur in the text, and it compares the example below line by line.

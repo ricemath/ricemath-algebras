@@ -14,8 +14,8 @@ This library does arithmetic with quaternions, octonions, sedenions and other nu
 ## Install
 
 `ricemath.algebras` is in this repository. It is in no package registry, so you build it from a checkout.
-Supported hosts: Octave 8.0 or later on Linux (the tested host), and MATLAB with a C compiler set up for `mex`
-(the gate does not run MATLAB). You need Rust and `cargo` to build the C library.
+Supported hosts: Octave 8.0 or later on Linux (the tested host), and MATLAB with a C compiler set up for `mex`.
+You need Rust and `cargo` to build the C library.
 
 From the repository root:
 
@@ -1905,13 +1905,6 @@ These are measurements, not proofs for all inputs. The MATLAB and Octave package
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-algebras/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 The wrapper files in `matlab/generated/+ricemath/+algebras/` are written by `tools/matlab/gen_mex.py`. Do not edit them by hand.
@@ -1919,7 +1912,7 @@ One MEX gateway, `matlab/src/mex_core.c`, calls the C library (`rm_algebras_<nam
 
 `build_pkg(out_dir, mex_file)` copies `matlab/src`, `matlab/generated/+ricemath`, the MEX file, `DESCRIPTION`, an `INDEX` written from `gen_mex.py --list`, both licence files and an MIT `COPYING` file into a staging folder in `out_dir`. It writes `ricemath-algebras-<version>.tar.gz` there and never writes into the tree. The version is the version of `Cargo.toml`.
 
-The gate does not run the MATLAB build: it has no MATLAB licence. `checkcode` is an owner step (decision D54).
+The MATLAB build is not run here: there is no MATLAB licence. `checkcode` is a check that you can run.
 
 Checks:
 
@@ -1928,3 +1921,10 @@ Checks:
 - `python3 -I tools/matlab/gen_mex.py --check` finds a hand edit of `matlab/generated/`.
 - `matlab/tests/run_tests.m` runs every `matlab/tests/test_*.m` with Octave `%!test` blocks: the replay of every test row, the quick start, every function example of this page, and the package.
 - A lint exception is written as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

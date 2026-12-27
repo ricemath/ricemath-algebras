@@ -166,7 +166,7 @@ int main(void)
 code=257 kind=invalid_input field=x reason=must contain exactly two coefficients
 ```
 
-A longer program, [capi/examples/example.c](https://github.com/ricemath/ricemath-algebras/blob/main/capi/examples/example.c), checks each success code, prints five module results with `%.15g`, then gives a short dual input on purpose and prints the error detail. The gate builds it with both link modes and compares its output with this block.
+A longer program, [capi/examples/example.c](https://github.com/ricemath/ricemath-algebras/blob/main/capi/examples/example.c), checks each success code, prints five module results with `%.15g`, then gives a short dual input on purpose and prints the error detail. It is built with both link modes, and its output is compared with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -3031,6 +3031,10 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-algebras/issues).
 
+## Exact division, determinant and uncertain quotient
+
+The functions `rm_algebras_associator_exact`, `rm_algebras_inverse_exact`, `rm_algebras_div_right_exact`, `rm_algebras_div_left_exact`, `rm_algebras_zero_divisor_quartic`, `rm_algebras_left_determinant`, `rm_algebras_div_right_u`, `rm_algebras_div_left_u` and `rm_algebras_evaluate_u` are in `ricemath_algebras_exact.h`. They are described in [c-api-exact.md](c-api-exact.md). The library has only the `double` form of the uncertain functions, as for `rm_algebras_mul_u`.
+
 ## Technical notes
 
 These notes are for people who maintain the C library.
@@ -3091,8 +3095,3 @@ The test `capi/tests/page_examples.rs` compiles each program and each example bl
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-
-## Exact division, determinant and uncertain quotient
-
-The functions `rm_algebras_associator_exact`, `rm_algebras_inverse_exact`, `rm_algebras_div_right_exact`, `rm_algebras_div_left_exact`, `rm_algebras_zero_divisor_quartic`, `rm_algebras_left_determinant`, `rm_algebras_div_right_u`, `rm_algebras_div_left_u` and `rm_algebras_evaluate_u` are in `ricemath_algebras_exact.h`. They are described in [c-api-exact.md](c-api-exact.md). The library has only the `double` form of the uncertain functions, as for `rm_algebras_mul_u`.
