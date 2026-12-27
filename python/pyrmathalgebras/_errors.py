@@ -6,6 +6,18 @@ from typing import Final
 
 from ._native import LIB, ErrorDetail
 
+__all__ = [
+    "KINDS",
+    "ErrorKind",
+    "AlgebrasError",
+    "InvalidInputError",
+    "NoValueError",
+    "NullPointerError",
+    "PanicError",
+    "UnknownError",
+    "check",
+]
+
 KINDS: Final = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
 
 
@@ -23,21 +35,14 @@ class ErrorKind(IntEnum):
 class AlgebrasError(Exception):
     """A C failure, including only the numeric fields marked as present."""
 
-    status: int
-    kind: int
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy the detail so later calls cannot overwrite this exception."""
-        self.status = status
-        self.kind = status & 255
-        self.kind_name = LIB.rm_algebras_error_kind_name(status).decode()
-        self.name = detail.field.decode()
-        self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None
+        self.status: int = status
+        self.kind: int = status & 255
+        self.kind_name: str = LIB.rm_algebras_error_kind_name(status).decode()
+        self.name: str = detail.field.decode()
+        self.reason: str = detail.reason.decode()
+        self.position: int | None = (status >> 8) - 1 if status >> 8 else None
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & 1 << bit:
                 setattr(self, name, getattr(detail, name))
@@ -64,15 +69,16 @@ class UnknownError(AlgebrasError):
     """The C library returned a status it does not name."""
 
 
-_CLASSES: Final[dict[ErrorKind, type[AlgebrasError]]] = {
+_CLASSES: Final[dict[int, type[AlgebrasError]]] = {
     ErrorKind.INVALID_INPUT: InvalidInputError,
     ErrorKind.NO_VALUE: NoValueError,
     ErrorKind.NULL_POINTER: NullPointerError,
     ErrorKind.PANIC: PanicError,
+    ErrorKind.UNKNOWN_ERROR: UnknownError,
 }
 
 
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the appropriate exception on failure; accept zero as success."""
-    if code:
+    if code != ErrorKind.OK:
         raise _CLASSES.get(code & 255, UnknownError)(code, detail)
