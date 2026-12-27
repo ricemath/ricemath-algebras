@@ -30,7 +30,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors: InvalidInput for `n = 0` or a short `out`.
 
-**Source:** none read; the word follows from the definition of the left bracketing.
+**Derivation:** Definition: the left bracketing of n factors is ((x0 x1) x2) ... x_{n-1}. Its postfix word is Input(0), Input(1), Mul, and for each next factor Input(k), Mul. It has n inputs and n-1 products, so its length is 2n-1. For n=1 it is Input(0) alone; n=0 is InvalidInput, and a buffer shorter than 2n-1 is InvalidInput.
 
 ## right_bracketing
 
@@ -40,7 +40,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors: InvalidInput for `n = 0` or a short `out`.
 
-**Source:** none read; the word follows from the definition of the right bracketing.
+**Derivation:** Definition: the right bracketing of n factors is x0 (x1 (x2 ... x_{n-1})). Its postfix word is Input(0) to Input(n-1), then n-1 times Mul: each Mul combines the top two entries, which first gives x_{n-2} x_{n-1}, then x_{n-3}(...) and so on. The length is 2n-1. n=0 and a short buffer are InvalidInput.
 
 ## balanced_bracketing
 
@@ -50,7 +50,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors: InvalidInput for `n = 0` or a short `out`.
 
-**Source:** none read; written here from the rule in the doc comment.
+**Derivation:** Definition: a run of n factors with n=1 is one Input; with n>1 it is the balanced word of the left run of n/2 factors (rounded down), then the balanced word of the right run of the other factors, then Mul. The recursion ends because both runs are shorter, each run has a word of length 2m-1, and the total is (2 (n/2)-1)+(2 (n-n/2)-1)+1=2n-1. n=0 and a short buffer are InvalidInput.
 
 ## bracketing_count
 
@@ -62,7 +62,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Range: `n >= 1` and a count that fits `u64`.
 
-**Source:** none read; the Catalan numbers are named in the module doc but no text was read for them.
+**Derivation:** A bracketing of m+1 factors has a last product: the first i+1 factors are bracketed, giving C(i) ways, and the other m-i factors are bracketed, giving C(m-i) ways, for i from 0 to m; the last product is determined by i, so the cases are disjoint and C(m+1)=sum_{i=0..m} C(i) C(m-i), with C(0)=1 for one factor. These are the Catalan numbers, and n factors have C(n-1) bracketings. The code runs this recurrence with checked u64 arithmetic and returns None for n=0 or on overflow.
 
 ## next_bracketing
 
@@ -72,7 +72,7 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors: `ExpressionError` when the word is not a bracketing.
 
-**Source:** none read; written here from the order given in the module doc.
+**Derivation:** Definition: the words are ordered lexicographically with Input before Mul, and the last word is the left bracketing (Input Input Mul Input Mul ...). A valid word has the shape of a postfix bracketing: the running count (Input +1, Mul -1) is at least 1 after the first Input and ends at 1. The next word: find the last place where the word has Input and the letter can be changed to Mul with a valid prefix, change it, and fill the rest with the smallest valid completion (Input first as often as the shape allows, then Mul). Positions after the changed place are least-first, so no word lies between the old word and the new one; if no place can increase, the word is the last one and the function returns false and leaves the word. The inputs are then numbered 0 to n-1 from left to right.
 
 ## write_expression
 

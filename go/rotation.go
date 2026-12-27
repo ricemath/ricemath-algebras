@@ -670,8 +670,8 @@ func FromEuler[T float32 | float64](angles [3]T, order EulerOrder) ([4]T, error)
 
 // ToEuler extracts fixed-axis Euler angles and a gimbal-lock flag. At lock the third angle is zero.
 func ToEuler[T float32 | float64](q [4]T, order EulerOrder) (angles [3]T, locked bool, err error) {
-	if err = eulerValid(order); err != nil {
-		return [3]T{}, false, err
+	if ve := eulerValid(order); ve != nil {
+		return [3]T{}, false, ve
 	}
 	u, err := cvUnit("q", rotFloats(q[:]))
 	if err != nil {
