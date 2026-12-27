@@ -8,8 +8,8 @@ from ._native import LIB, ErrorDetail
 
 __all__ = [
     "KINDS",
-    "ErrorKind",
     "AlgebrasError",
+    "ErrorKind",
     "InvalidInputError",
     "NoValueError",
     "NullPointerError",
