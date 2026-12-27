@@ -554,6 +554,16 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-algebras-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so" RICEMATH_ALGEBRAS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: pyright --verifytypes reports 100 percent for pyrmathalgebras (py.typed)"
+require_tool pyright
+pyright_out=$(PYTHONPATH=python pyright --verifytypes pyrmathalgebras --ignoreexternal 2>&1) || {
+  printf '%s\n' "$pyright_out"
+  fail "pyright --verifytypes failed"
+}
+printf '%s\n' "$pyright_out" | tail -n 2
+printf '%s\n' "$pyright_out" | grep -qx 'Type completeness score: 100%' \
+  || fail "pyright --verifytypes completeness is below 100 percent"
+
 step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
 require_tool javac
 require_tool java
