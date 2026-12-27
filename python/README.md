@@ -2659,7 +2659,7 @@ Output:
 
 **In plain words:** Gives the right quotient `a * inverse(b)` and, when asked, its covariance.
 
-**Call:** `div_right_std_dev(sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None=None) -> tuple`
+**Call:** `div_right_std_dev(sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: _Pair | None=None) -> _Result`
 
 **Inputs:**
 
@@ -2698,7 +2698,7 @@ Output:
 
 **In plain words:** Gives the left quotient `inverse(b) * a` and, when asked, its covariance.
 
-**Call:** `div_left_std_dev(sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None=None) -> tuple`
+**Call:** `div_left_std_dev(sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: _Pair | None=None) -> _Result`
 
 **Inputs:**
 
@@ -2737,7 +2737,7 @@ Output:
 
 **In plain words:** Evaluates a list of postfix steps and, when asked, the covariance of the result.
 
-**Call:** `evaluate_std_dev(sig: Sequence[int], steps: Sequence[int], inputs: Sequence[Sequence[float]], std_dev: Sequence[Sequence[float] | None] | None=None) -> tuple`
+**Call:** `evaluate_std_dev(sig: Sequence[int], steps: Sequence[int], inputs: Sequence[Sequence[float]], std_dev: Sequence[Sequence[float] | None] | None=None) -> _Result`
 
 **Inputs:**
 

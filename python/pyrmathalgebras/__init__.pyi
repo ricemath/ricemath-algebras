@@ -15,6 +15,7 @@ from ._native import LibraryNotFoundError as LibraryNotFoundError
 _G: TypeAlias = Sequence[int]
 _V: TypeAlias = Sequence[float]
 _O: TypeAlias = MutableSequence[float]
+_Result: TypeAlias = tuple[tuple[float, ...], tuple[float, ...]] | tuple[float, ...]
 __version__: str
 __all__ = ["basis_product", "conj", "mul", "norm"]
 __all__ += ["associator", "commutator", "div_left", "div_right", "inverse"]
@@ -130,15 +131,11 @@ def octonion_div_rem_right(
 def octonion_div_rem_left(
     order: int, a: Sequence[int], b: Sequence[int]
 ) -> tuple[list[int], list[int]]: ...
-def div_right_std_dev(
-    sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None = None
-) -> tuple: ...
-def div_left_std_dev(
-    sig: Sequence[int], a: Sequence[float], b: Sequence[float], std_dev: tuple | None = None
-) -> tuple: ...
+def div_right_std_dev(sig: _G, a: _V, b: _V, std_dev: _Pair | None = None) -> _Result: ...
+def div_left_std_dev(sig: _G, a: _V, b: _V, std_dev: _Pair | None = None) -> _Result: ...
 def evaluate_std_dev(
-    sig: Sequence[int],
+    sig: _G,
     steps: Sequence[int],
     inputs: Sequence[Sequence[float]],
     std_dev: Sequence[Sequence[float] | None] | None = None,
-) -> tuple: ...
+) -> _Result: ...
