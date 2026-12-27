@@ -15,7 +15,6 @@ from ._native import LibraryNotFoundError as LibraryNotFoundError
 _G: TypeAlias = Sequence[int]
 _V: TypeAlias = Sequence[float]
 _O: TypeAlias = MutableSequence[float]
-_Pair: TypeAlias = tuple[Sequence[float] | None, Sequence[float] | None]
 _Result: TypeAlias = tuple[tuple[float, ...], tuple[float, ...]] | tuple[float, ...]
 __version__: str
 __all__ = ["basis_product", "conj", "mul", "norm"]
