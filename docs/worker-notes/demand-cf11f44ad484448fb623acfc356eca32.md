@@ -1,0 +1,3 @@
+- plan: fix failing tests/wheel_licence_steps.rs (4 tests); check tools/python scripts and workflows; run only those tests.
+- 4 tests in wheel_licence_steps pass now (cargo test). checking crates.io exclude, docs/sources/ci copy, workflow checker.
+- added !/tests/wheel_licence_steps.rs to Cargo.toml package include (reads workflow outside package). docs/sources/ci absent: nothing to sync. next: verify cargo package list + tests, commit.
