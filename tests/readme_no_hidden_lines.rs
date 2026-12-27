@@ -27,14 +27,20 @@ fn hidden_lines(text: &str) -> Vec<String> {
 fn readme_rust_examples_show_no_hidden_line() {
     // Given README.md, when scanning its rust blocks, then no line starts with "# " or is "#".
     let found = hidden_lines(README);
-    assert!(found.is_empty(), "hidden lines in README.md rust blocks: {found:?}");
+    assert!(
+        found.is_empty(),
+        "hidden lines in README.md rust blocks: {found:?}"
+    );
 }
 
 #[test]
 fn hidden_line_scan_finds_a_rust_block_line() {
     // Given a rust block with a "# " line, when scanning, then the line number is reported.
     let sample = "text\n```rust\nlet x = 1;\n# Ok::<(), ()>(())\n```\n# not rust\n";
-    assert_eq!(hidden_lines(sample), vec!["line 4: # Ok::<(), ()>(())".to_string()]);
+    assert_eq!(
+        hidden_lines(sample),
+        vec!["line 4: # Ok::<(), ()>(())".to_string()]
+    );
 }
 
 #[test]
