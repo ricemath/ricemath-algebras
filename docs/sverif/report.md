@@ -81,3 +81,61 @@ SVERIF: B 2026-12-07 085601f4d5558e8fc6f05f780a89dc58619c7811
 Recheck 5 (2026-12-07, base ea981d3d, after the merge of FIX-R3-1): (1) Ignored tests: `tests/sverif.rs` has no `#[ignore]`; `cargo test --offline --test sverif` printed `test result: ok. 27 passed; 0 failed; 0 ignored`. No finding depends on an ignored test. (2) Statements: every row of the statement table is yes or PASS. The only part still SKIPPED is the Schafer part of D1.11: the book is not in the repository and is not available (owner decision 2026-12-07, PROVENANCE.md Baez row); it was not read and no locator is written. The oracle Python packages were not needed for a new check in this row: no statement is SKIPPED for a missing value library. The top-level `SKIPPED: upstream source comparison` stays: PROVENANCE does not permit implementation source reads. (3) F1: its open ids were D5.4, D6.4, D6.7 and D7.8 (closed by Recheck 2 and the D7.8 gate run) and D1.11 (closed by Recheck 4, Baez and sympy parts yes, Schafer part SKIPPED by owner decision). The missing tools named in F1 (cargo-public-api; llvm-tools for a coverage percentage) block no statement: root exports were read directly and no coverage percentage is claimed. F1 is closed. F2, F3 and F4 are resolved. No finding is open and nothing must be added, so the grade is A. The Schafer part of D1.11 stays SKIPPED and is not certified.
 
 SVERIF: A 2026-12-07 ea981d3d842602fcc96a706a5c9a3456f4635f12
+
+## Recheck 6 (2026-12-26, base 408c962c): scope added since 2026-12-07
+
+Method: 145 new public names (git grep on ea981d3d8426 and on the base). Definitions D1.15 to D7.10 were written first (dod.md). Rows below are for the new statements. The old statements were run again with `cargo test --offline --test sverif`: every old test passes on today's code (31 passed, 0 ignored; `manifest_covers_every_statement` passes once this table exists). Old statements that need the gate, the bindings or the bibliography tool (D5.x, D6.x, D7.1, D7.7, D7.8) were not run again in this row: their rows of the old table stay as of Recheck 5, and F5 records that.
+
+| Statement | Result | Evidence or reason |
+|---|---|---|
+| `D1.15` | yes | `git grep` on the head finds all 15 names as `pub fn` |
+| `D1.16` | yes | `git grep` on the head finds all 20 names as `pub fn` |
+| `D1.17` | yes | `git grep` on the head finds all 10 names as `pub fn` |
+| `D1.18` | yes | `git grep` on the head finds all 14 names as `pub fn` |
+| `D1.19` | yes | `git grep` on the head finds all 10 names as `pub fn` |
+| `D1.20` | yes | `git grep` on the head finds all 24 names as `pub fn` |
+| `D1.21` | yes | `git grep` on the head finds all 13 names as `pub fn` |
+| `D1.22` | yes | `git grep` on the head finds all 9 names as `pub fn` |
+| `D1.23` | yes | `git grep` on the head finds all 22 names as `pub fn` |
+| `D1.24` | yes | `git grep` on the head finds all 11 names as `pub fn` |
+| `D1.25` | yes | `git grep` on the head finds all 6 names as `pub fn` |
+| `D2.25` | yes | `fresh_added_points_match`: from_axis_angle, to_axis_angle, from_rotation_vector, to_rotation_vector rows of the TSV, within 256 eps |
+| `D2.26` | yes | `fresh_added_points_match`: rotate and rotation_to_matrix rows; rotation_from_matrix by round trip only (`rotation_properties`) |
+| `D2.27` | yes | `fresh_added_points_match`: angle_between (also near-equal 1e-5, 1e-3) and slerp at t = 0, 0.25, 0.5, 1 |
+| `D2.28` | SKIPPED | not checked in this row |
+| `D2.29` | SKIPPED | not checked in this row |
+| `D2.30` | SKIPPED | not checked in this row |
+| `D2.31` | SKIPPED | not checked in this row |
+| `D2.32` | SKIPPED | not checked in this row |
+| `D2.33` | SKIPPED | not checked in this row |
+| `D2.34` | SKIPPED | not checked in this row |
+| `D2.35` | SKIPPED | not checked in this row |
+| `D3.18` | yes | `rotation_invalid_inputs`: ten probes, each asserts the InvalidInput variant |
+| `D3.19` | yes | `rotation_edges`: angle 0, angle pi, antipodal signs, f64::MAX/2 entries, Euler lock, slerp of nearly equal inputs |
+| `D3.20` | SKIPPED | not checked in this row |
+| `D3.21` | SKIPPED | not checked in this row |
+| `D3.22` | SKIPPED | not checked in this row |
+| `D3.23` | SKIPPED | not checked in this row |
+| `D3.24` | SKIPPED | not checked in this row |
+| `D3.25` | SKIPPED | not checked in this row |
+| `D4.24` | yes | `rotation_properties`: matrix round trip, Zyx Euler round trip; compose_u with inverse_rotation_u not checked |
+| `D4.25` | yes | `rotation_properties`: unit norm and angle t*total for t in 0, 0.1, 0.5, 0.9, 1 |
+| `D4.26` | SKIPPED | not checked in this row |
+| `D4.27` | SKIPPED | not checked in this row |
+| `D4.28` | SKIPPED | not checked in this row |
+| `D4.29` | SKIPPED | not checked in this row |
+| `D5.15` | SKIPPED | not checked in this row |
+| `D5.16` | SKIPPED | not checked in this row |
+| `D6.9` | SKIPPED | not checked in this row |
+| `D6.10` | SKIPPED | not checked in this row |
+| `D6.11` | SKIPPED | not checked in this row |
+| `D7.9` | SKIPPED | not checked in this row |
+| `D7.10` | yes | `fresh_added_points_match` and `fresh_added_points_are_novel`; 194 added rows, mpmath 1.4.1, 50 digits |
+
+### Findings
+
+- F5 (grade B, open): a check is missing. Input: statements D2.28 (eleven Euler orders, only XYZ and ZYX were run), D2.29 to D2.35, D3.20 to D3.25, D4.26 to D4.29, D5.15, D5.16, D6.9 to D6.11, D7.9 are SKIPPED with the reason "not checked in this row" (Hurwitz and octonion integral, uncertainty, interval, exact, big, large, fast, expression, zero-divisor and symmetry families). Expected: a value, edge or property check for each. Found: none yet. No test is ignored: no code fault was seen in the families that were checked.
+- F6 (grade B, open): the full mode of `tools/sverif/fresh_points.py` cannot rebuild the earlier 1170 rows with today's oracle. Input: `python3 -I tools/sverif/fresh_points.py --date 2026-12-26` (no option). Expected: the file is written. Found: `ValueError: could not convert string to float: 'angles'` in `key`, raised from `select`. This row added `--added-only`, which keeps the earlier rows and replaces only the rows of type `added`.
+- Open findings: F5 and F6. The lowest grade is B. The Schafer part of D1.11 stays SKIPPED as before.
+
+SVERIF: B 2026-12-26 408c962c4365cb2dcc1780000b1def60fbb66ce9
