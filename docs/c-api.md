@@ -46,6 +46,8 @@ cc -std=c99 -I capi/include main.c -L target/release -lricemath_algebras_capi \
   -Wl,-rpath,"$PWD/target/release" -o main
 ```
 
+The shared library names itself `libricemath_algebras_capi.so` (Linux) or `@rpath/libricemath_algebras_capi.dylib` (macOS), so a program finds it through an rpath or a standard folder, not through the build folder.
+
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-algebras/releases).
