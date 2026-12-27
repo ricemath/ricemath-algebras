@@ -40,7 +40,8 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors: InvalidInput when a check fails.
 
-**Source:** none read; written here from the definition of an alternative algebra; a test counts the 480 valid tables of the 3840.
+**Derivation:** Let g be the product grid of the table: each pair of units gives a signed unit (the grid builder fails when a pair is in no triple or in two). With a(i,j,k) the associator of the units, as in [is_alternative](properties.md#is_alternative), the code requires that the associator is defined (both bracketings reach the same unit) and that a(a,b,c)=-a(b,a,c)=-a(a,c,b). Swap of the first two arguments gives the left law a(i,i,k)=0 and a(i,j,k)+a(j,i,k)=0; swap of the last two gives the right law. By the polarisation argument of is_alternative the algebra of the table is then alternative, since the associator is trilinear. This finite check is a proof of alternativity. That the table is the octonion algebra follows from [to_crate](#octoniontableto_crate), which builds an isomorphism to the crate octonions and checks it on all 64 pairs of units.
+
 
 ## OctonionTable::to_crate
 
@@ -50,7 +51,8 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors: InvalidInput for a bad length or an invalid table; NoValue on overflow.
 
-**Source:** none read; the search is written here and checked on all pairs.
+**Derivation:** Let f send the unit e_u of the table to sigma_u c_{p(u)} with sigma_u=+-1 and p a permutation of the units of the crate (c is the crate unit). f is linear. The code finds f by trying the images of 1, a, b and a third unit d that is not in the plane of a and b, and fixes the other images by the products of these; it accepts f only after it has checked f(e_u e_v)=f(e_u) f(e_v) on all 64 pairs of basis units (product of the table on the left, crate product on the right). Both products are bilinear: for x=sum x_u e_u, y=sum y_v e_v, f(xy)=sum x_u y_v f(e_u e_v)=sum x_u y_v f(e_u) f(e_v)=f(x) f(y). So a map accepted by the finite check is an algebra isomorphism, and `to_crate` writes out[p(u)]=sigma_u x_u. The function returns InvalidInput when no triple of images passes.
+
 
 ## OctonionTable::from_crate
 
@@ -60,4 +62,5 @@ Written from the code and the module doc. No source text was read; a function wi
 
 **Range and errors:** Errors as `to_crate`.
 
-**Source:** none read; written here, a test checks the round trip.
+**Derivation:** The map f of [to_crate](#octoniontableto_crate) is a signed permutation of the coordinates: out[p(u)]=sigma_u x_u. Its inverse is the transposed matrix: x_u=sigma_u out[p(u)], because sigma_u^2=1 and p is a bijection. Thus `from_crate` applies the same signs and the inverse index map, and f^-1 is an algebra isomorphism because the inverse of an isomorphism is one.
+

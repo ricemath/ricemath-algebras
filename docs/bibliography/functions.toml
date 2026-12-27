@@ -253,23 +253,23 @@ kind = "algorithm"
 method = "docs/methods/expression.md#evaluate"
 
 ["left_bracketing"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/expression.md#left_bracketing"
 
 ["right_bracketing"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/expression.md#right_bracketing"
 
 ["balanced_bracketing"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/expression.md#balanced_bracketing"
 
 ["bracketing_count"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/expression.md#bracketing_count"
 
 ["next_bracketing"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/expression.md#next_bracketing"
 
 ["write_expression"]
@@ -310,11 +310,11 @@ kind = "algorithm"
 method = "docs/methods/integral.md#is_integral_octonion"
 
 ["hurwitz_mul"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/integral.md#hurwitz_mul"
 
 ["hurwitz_norm"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/integral.md#hurwitz_norm"
 
 ["integral_octonion_mul"]
@@ -342,7 +342,7 @@ kind = "algorithm"
 method = "docs/methods/integral.md#octonion_for_each"
 
 ["hurwitz_unit"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/integral.md#hurwitz_unit"
 
 ["octonion_unit"]
@@ -350,11 +350,11 @@ kind = "algorithm"
 method = "docs/methods/integral.md#octonion_unit"
 
 ["hurwitz_nearest"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/integral.md#hurwitz_nearest"
 
 ["hurwitz_nearest_exact"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/integral.md#hurwitz_nearest_exact"
 
 ["octonion_nearest"]
@@ -366,11 +366,11 @@ kind = "algorithm"
 method = "docs/methods/integral.md#octonion_nearest_exact"
 
 ["hurwitz_div_rem_right"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/integral.md#hurwitz_div_rem_right"
 
 ["hurwitz_div_rem_left"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/integral.md#hurwitz_div_rem_left"
 
 ["octonion_div_rem_right"]
@@ -406,7 +406,7 @@ kind = "definition"
 method = "docs/methods/interval.md#intervalcontains"
 
 ["mul_interval"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/interval.md#mul_interval"
 
 ["conj_interval"]
@@ -414,27 +414,27 @@ kind = "definition"
 method = "docs/methods/interval.md#conj_interval"
 
 ["norm_interval"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/interval.md#norm_interval"
 
 ["inverse_interval"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/interval.md#inverse_interval"
 
 ["associator_interval"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/interval.md#associator_interval"
 
 ["evaluate_interval"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/interval.md#evaluate_interval"
 
 ["product_all_orders_interval"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/interval.md#product_all_orders_interval"
 
 ["is_zero"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/interval.md#is_zero"
 
 ["left_mul_matrix"]
@@ -454,7 +454,7 @@ kind = "algorithm"
 method = "docs/methods/matrix.md#two_term_zero_divisors"
 
 ["is_zero_divisor_pair"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/matrix.md#is_zero_divisor_pair"
 
 ["zero_divisor_quartic"]
@@ -474,11 +474,11 @@ kind = "algorithm"
 method = "docs/methods/matrix.md#is_zero_divisor_float"
 
 ["annihilator"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/matrix.md#annihilator"
 
 ["annihilator_float"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/matrix.md#annihilator_float"
 
 ["zero_divisor_planes"]
@@ -542,35 +542,35 @@ kind = "definition"
 method = "docs/methods/octonion_table.md#octoniontableproduct"
 
 ["OctonionTable::validate"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/octonion_table.md#octoniontablevalidate"
 
 ["OctonionTable::to_crate"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/octonion_table.md#octoniontableto_crate"
 
 ["OctonionTable::from_crate"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/octonion_table.md#octoniontablefrom_crate"
 
 ["is_commutative"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/properties.md#is_commutative"
 
 ["is_associative"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/properties.md#is_associative"
 
 ["is_alternative"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/properties.md#is_alternative"
 
 ["is_flexible"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/properties.md#is_flexible"
 
 ["is_composition"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/properties.md#is_composition"
 
 ["Signature::new"]
@@ -638,31 +638,31 @@ kind = "definition"
 method = "docs/methods/uncertainty.md#std_devs"
 
 ["mul_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#mul_u"
 
 ["norm_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#norm_u"
 
 ["inverse_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#inverse_u"
 
 ["div_right_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#div_right_u"
 
 ["div_left_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#div_left_u"
 
 ["exp_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#exp_u"
 
 ["ln_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#ln_u"
 
 ["evaluate_u_work_len"]
@@ -670,7 +670,7 @@ kind = "definition"
 method = "docs/methods/uncertainty.md#evaluate_u_work_len"
 
 ["evaluate_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/uncertainty.md#evaluate_u"
 
 ["zero_divisor_work_len"]
@@ -678,19 +678,19 @@ kind = "definition"
 method = "docs/methods/zero_divisors.md#zero_divisor_work_len"
 
 ["is_zero_divisor_in"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/zero_divisors.md#is_zero_divisor_in"
 
 ["annihilator_in"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/zero_divisors.md#annihilator_in"
 
 ["is_zero_divisor_float_in"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/zero_divisors.md#is_zero_divisor_float_in"
 
 ["annihilator_float_in"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/zero_divisors.md#annihilator_float_in"
 
 ["two_term_zero_divisor_count"]
@@ -702,7 +702,7 @@ kind = "algorithm"
 method = "docs/methods/zero_divisors.md#two_term_zero_divisor_planes"
 
 ["annihilator_angles"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/zero_divisors.md#annihilator_angles"
 
 ["zero_divisor_from_octonions"]
@@ -759,15 +759,15 @@ kind = "derived"
 method = "docs/methods/rotation.md#mean_rotation"
 
 ["rotate_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#rotate_u"
 
 ["compose_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#compose_u"
 
 ["inverse_rotation_u"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/rotation.md#inverse_rotation_u"
 
 ["large_work_len"]
