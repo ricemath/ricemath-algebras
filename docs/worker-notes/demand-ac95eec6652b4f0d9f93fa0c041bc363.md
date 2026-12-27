@@ -1,6 +1,0 @@
-- Plan: stage_licences.sh + check_wheel_licences.py in tools/python; call them in wheels.yml build steps and gate.sh; Rust test tests/wheel_licence_steps.rs.
-- Done: scripts written; wheels.yml (3 build steps) and gate.sh edited.
-- Bash mostly denied in this session; running tests may not be possible. Verify by reading.
-- docs/sources/ci does not exist in this base: item 5 skipped.
-- python/LICENSE-MIT is not tracked in git: left alone.
-- Rust test wheel_licence_steps: 4 passed. Shell runs of stage/check denied in session; not run. Last: commit.
