@@ -621,7 +621,7 @@ step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and re
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the
 # C library of capi/ (copied into the git-ignored python/pyrmathalgebras/_lib/ before the build).
 if command -v maturin >/dev/null 2>&1; then
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  bash tools/python/stage_licences.sh
   cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE && cmp NOTICE python/NOTICE
   W_DIR="$PWD/target/wheels"
   W_VENV="$PWD/target/wheel-venv"
@@ -638,6 +638,7 @@ if command -v maturin >/dev/null 2>&1; then
   grep -q 'pyrmathalgebras/_lib/libricemath_algebras_capi.so' <<< "$W_LIST" || fail "the wheel holds no pyrmathalgebras/_lib/ C library"
   grep -q 'pyrmathalgebras/_native_pyo3\.abi3\.so' <<< "$W_LIST" || fail "the wheel holds no pyo3 module pyrmathalgebras/_native_pyo3.abi3.so"
   grep -q 'pyrmathalgebras/_native\.py' <<< "$W_LIST" || fail "the wheel holds no ctypes layer pyrmathalgebras/_native.py"
+  python3 -I tools/python/check_wheel_licences.py "$W_DIR"
   python3 - "$W_FILES" <<'PY_WHEEL_LICENSES'
 import sys
 import zipfile
