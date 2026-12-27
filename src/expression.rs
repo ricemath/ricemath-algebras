@@ -562,9 +562,9 @@ pub fn next_bracketing(word: &mut [Step]) -> Result<bool, ExpressionError> {
                     let h = height - 1;
                     let r = word.len() - p - 1;
                     // a leaves and r - a muls: h + a - (r - a) == 1
-                    let candidate = (r + 1).checked_sub(h).filter(|two_a| {
-                        two_a % 2 == 0 && two_a / 2 <= r
-                    });
+                    let candidate = (r + 1)
+                        .checked_sub(h)
+                        .filter(|two_a| two_a % 2 == 0 && two_a / 2 <= r);
                     if let Some(two_a) = candidate {
                         best = Some((p, two_a / 2));
                     }

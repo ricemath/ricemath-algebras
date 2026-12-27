@@ -326,6 +326,18 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 export RICEMATH_REPO_TESTS=1
 
+step "cargo check of the library with the minimum Rust version (rust-version in Cargo.toml)"
+msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+[[ -n "$msrv" ]] || fail "Cargo.toml has no rust-version"
+if rustup which --toolchain "$msrv" cargo >/dev/null 2>&1; then
+  RUSTUP_TOOLCHAIN="$msrv" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+  echo "minimum Rust version $msrv: cargo check ran"
+elif [[ "${CI:-}" == "true" ]]; then
+  fail "Rust toolchain $msrv is not installed (CI=true)"
+else
+  echo "minimum Rust version $msrv: toolchain not installed, cargo check NOT RUN"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
