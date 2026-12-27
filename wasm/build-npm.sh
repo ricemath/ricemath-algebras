@@ -9,4 +9,5 @@ cp "$root/target/wasm32-unknown-unknown/release/ricemath_algebras_wasm.wasm" "$r
 for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
   cp "$root/$f" "$root/wasm/js/$f"
 done
+cmp "$root/NOTICE" "$root/wasm/js/NOTICE"
 echo "build-npm: wasm/js/algebras.wasm and the licence files are in place"

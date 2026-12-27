@@ -65,6 +65,7 @@ jobs:
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/${LIB_PYTHON_PACKAGE}/_lib"
           cp "target/release/lib${LIB_CAPI_FILE}.so" "python/${LIB_PYTHON_PACKAGE}/_lib/"
+          cp NOTICE python/NOTICE
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -101,6 +102,7 @@ jobs:
           for f in "target/release/lib${LIB_CAPI_FILE}.dylib" "target/release/${LIB_CAPI_FILE}.dll"; do
             if [ -f "$f" ]; then cp "$f" "python/${LIB_PYTHON_PACKAGE}/_lib/"; fi
           done
+          cp NOTICE python/NOTICE
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -145,6 +147,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cmp LICENSE-MIT python/LICENSE-MIT
           cmp LICENSE-APACHE python/LICENSE-APACHE
+          cp NOTICE python/NOTICE
           (cd python && python -m maturin sdist --out ../sdist-out)
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Install the source package without a built C library and replay
@@ -186,6 +189,7 @@ jobs:
           for f in "target/release/lib${LIB_CAPI_FILE}.so" "target/release/lib${LIB_CAPI_FILE}.dylib" "target/release/${LIB_CAPI_FILE}.dll"; do
             if [ -f "$f" ]; then cp "$f" "python/${LIB_PYTHON_PACKAGE}/_lib/"; fi
           done
+          cp NOTICE python/NOTICE
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel on free-threaded Python
         shell: bash
