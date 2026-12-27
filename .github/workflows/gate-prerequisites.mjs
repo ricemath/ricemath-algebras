@@ -277,20 +277,20 @@ test('Given explicit empty CFF owner fields, when checked, then release validati
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('Given runner setup, when read, then it covers gate tools and extra Cargo manifests', () => {
+test('Given runner setup, when read, then it fetches every tracked Cargo.lock', () => {
   const path = join(root, '.github/workflows/gate-setup.sh');
   const result = spawnSync('/bin/bash', ['-n', path], { encoding: 'utf8' });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   const setup = readFileSync(path, 'utf8');
   assert.match(setup, /set -euo pipefail/);
-  assert.match(setup, /^cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
+  assert.match(setup, /^\s*cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
   assert.match(setup, /git ls-files '\*Cargo\.lock'/);
 });
 
 test('Given runner setup, when read, then it installs no tool, language or target', () => {
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-  assert.doesNotMatch(setup, /apt-get|apt |npm |pip|python3 -m|go install|rustup|cargo install|sudo|maturin|curl |wget /);
+  assert.doesNotMatch(setup, /apt-get|apt |npm |\bpip\b|python3 -m|go install|rustup|cargo install|\bsudo\b|maturin|curl |wget /);
   for (const tool of tools) {
     assert.doesNotMatch(setup, new RegExp(`(^|[\\s;&|])${tool.replace(/[+]/g, '\\+')} (install|add|-m)\\b`), tool);
   }
