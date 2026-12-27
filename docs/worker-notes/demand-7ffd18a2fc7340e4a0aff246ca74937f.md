@@ -1,0 +1,2 @@
+- Plan: copy every capi/include/*.h in c-release.yml staging; add header-list check in test step; add C99/C++11 compile of per-header and all-in-one TUs; add tests/ check; doc update.
+- Scope: size s. Edit workflow, one test under tests/, docs mention, changelog fragment.
