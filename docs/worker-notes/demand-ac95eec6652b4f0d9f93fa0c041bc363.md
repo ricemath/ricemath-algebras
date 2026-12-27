@@ -3,3 +3,4 @@
 - Bash mostly denied in this session; running tests may not be possible. Verify by reading.
 - docs/sources/ci does not exist in this base: item 5 skipped.
 - python/LICENSE-MIT is not tracked in git: left alone.
+- Rust test wheel_licence_steps: 4 passed. Shell runs of stage/check denied in session; not run. Last: commit.
