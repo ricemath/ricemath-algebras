@@ -113,7 +113,11 @@ jobs:
           if [[ "$LEVEL" != baseline ]]; then package="${package}-${LEVEL}"; fi
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
-          cp capi/include/"$LIB_HEADER" "$package/include/"
+          # Every public header goes in the archive. No header is left out: each one
+          # declares functions that the library exports.
+          for header in capi/include/*.h; do
+            cp "$header" "$package/include/"
+          done
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cmp LICENSE-MIT "$package/LICENSE-MIT"
           cmp LICENSE-APACHE "$package/LICENSE-APACHE"
@@ -137,6 +141,33 @@ jobs:
           if [[ "$TARGET" != x86_64-apple-darwin ]]; then
             target/capi-smoke-static
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
+          fi
+      - name: Compile and link each staged header, alone and with all the others
+        if: runner.os != 'Windows'
+        run: |
+          flags=()
+          libs=(-lm)
+          if [[ "$RUNNER_OS" == Linux ]]; then libs+=(-ldl -lpthread); fi
+          if [[ "$TARGET" == x86_64-apple-darwin ]]; then flags+=(-arch x86_64); fi
+          mkdir -p target/header-checks
+          build_check() {
+            local name=$1 include_lines=$2
+            printf '%s\nint main(void) { return 0; }\n' "$include_lines" > "target/header-checks/$name.c"
+            cp "target/header-checks/$name.c" "target/header-checks/$name.cpp"
+            cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" "target/header-checks/$name.c" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o "target/header-checks/$name-c99"
+            c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" "target/header-checks/$name.cpp" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o "target/header-checks/$name-cxx11"
+          }
+          all_lines=""
+          for header in "$PACKAGE"/include/*.h; do
+            file=$(basename "$header")
+            build_check "${file%.h}" "#include \"$file\""
+            all_lines+="#include \"$file\""$'\n'
+          done
+          build_check all "$all_lines"
+          if [[ "$TARGET" != x86_64-apple-darwin ]]; then
+            for check in target/header-checks/*-c99 target/header-checks/*-cxx11; do
+              "$check"
+            done
           fi
       - name: Compile, link and run the staged Windows DLL
         if: runner.os == 'Windows'
@@ -222,6 +253,14 @@ jobs:
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
+            # Every header of capi/include/ must be in the archive.
+            expected=$(cd capi/include && ls *.h | sort)
+            archived=$(grep -o 'include/[^ /]*\.h' listing.txt | sed 's#include/##' | sort -u)
+            missing=$(comm -23 <(echo "$expected") <(echo "$archived"))
+            if [ -n "$missing" ]; then
+              echo "ERROR: $f lacks the headers: $missing" >&2
+              exit 1
+            fi
             rm -f listing.txt
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

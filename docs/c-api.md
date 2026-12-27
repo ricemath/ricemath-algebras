@@ -83,7 +83,7 @@ To see the level of a Linux processor, run:
 The list at the end of the output marks each level with `supported`. Use a level archive only when its level is marked.
 
 Each archive contains one folder with the same name as the archive, without its extension.
-The folder contains `include/ricemath_algebras.h`, `lib/`, `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+The folder contains `include/ricemath_algebras.h`, `include/ricemath_algebras_exact.h`, `include/ricemath_algebras_octonion.h`, `lib/`, `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`. The `include/` folder has every public header; include the one for the functions you call.
 The Windows `.dll.lib` file is the DLL import library.
 The Windows `.lib` file is the static library.
 Linux archives are built on Ubuntu 24.04.
