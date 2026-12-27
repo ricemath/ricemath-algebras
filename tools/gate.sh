@@ -107,6 +107,9 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "compiled Rust dependency licence texts match NOTICE"
+python3 -I tools/third_party_notices.py --check
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -608,7 +611,8 @@ step "Python: pyo3 wheel build (maturin), install in a fresh venv, import and re
 # The wheel holds the compiled pyo3 module pyrmathalgebras._native_pyo3 and the ctypes layer with the
 # C library of capi/ (copied into the git-ignored python/pyrmathalgebras/_lib/ before the build).
 if command -v maturin >/dev/null 2>&1; then
-  cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE
+  cp NOTICE python/NOTICE
+  cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE && cmp NOTICE python/NOTICE
   W_DIR="$PWD/target/wheels"
   W_VENV="$PWD/target/wheel-venv"
   mkdir -p "$W_DIR" target/wheel-run python/pyrmathalgebras/_lib
@@ -624,6 +628,18 @@ if command -v maturin >/dev/null 2>&1; then
   grep -q 'pyrmathalgebras/_lib/libricemath_algebras_capi.so' <<< "$W_LIST" || fail "the wheel holds no pyrmathalgebras/_lib/ C library"
   grep -q 'pyrmathalgebras/_native_pyo3\.abi3\.so' <<< "$W_LIST" || fail "the wheel holds no pyo3 module pyrmathalgebras/_native_pyo3.abi3.so"
   grep -q 'pyrmathalgebras/_native\.py' <<< "$W_LIST" || fail "the wheel holds no ctypes layer pyrmathalgebras/_native.py"
+  python3 - "$W_FILES" <<'PY_WHEEL_LICENSES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = [name for name in wheel.namelist() if "/licenses/" in name]
+    for filename in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [name for name in names if name.endswith("/" + filename)]
+        assert len(matches) == 1, f"wheel must contain exactly one {filename}: {matches}"
+        assert wheel.read(matches[0]) == Path(filename).read_bytes(), f"wheel {filename} differs from the root file"
+PY_WHEEL_LICENSES
   python3 -m venv --clear --system-site-packages "$W_VENV"
   "$W_VENV/bin/python" -m pip install -q --no-deps --no-index --force-reinstall "$W_FILES"
   (

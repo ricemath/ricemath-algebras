@@ -17,6 +17,7 @@ perl/blib/
 perl/pm_to_blib
 perl/MYMETA.*
 python/build/
+/python/NOTICE
 obj/
 # Copied by wasm/build-npm.sh; never commit a built module.
 /wasm/js/algebras.wasm

@@ -24,8 +24,8 @@ repository: the Rust code is written new from the mathematical definitions.
 5. scipy (Python package), version 1.16.3, BSD-3-Clause
    Imported by the generator only to record its version in the fixture header.
 
-6. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
-   the crate).
+6. libm (Rust crate), MIT. Its full licence text is included in the compiled dependency section
+   below. The shared number crate and other compiled dependencies are listed in that section too.
 
 ==== Licence texts of compiled Rust dependencies ====
 
