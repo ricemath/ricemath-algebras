@@ -611,11 +611,15 @@ public struct AlgebraError: Error, Equatable, Sendable, CustomStringConvertible 
         }
     }
 
-    /// Build an invalid-input error.
-    static func invalid(_ field: String, _ position: Int, _ reason: String) -> AlgebraError {
+    /// Build an invalid-input error. `expected` and `found` are lengths when set.
+    static func invalid(
+        _ field: String, _ position: Int, _ reason: String,
+        expected: UInt64? = nil, found: UInt64? = nil
+    ) -> AlgebraError {
         AlgebraError(
             kind: .invalidInput, position: position, field: field, reason: reason,
-            expected: nil, found: nil, index: nil, expectedValue: nil, foundValue: nil)
+            expected: expected, found: found, index: nil,
+            expectedValue: nil, foundValue: nil)
     }
 
     /// Build the error for a float result that is not finite.
@@ -975,6 +979,19 @@ class Emit:
     index: int = 0
 
 
+def length_error(ident: str, position: int, fixed: int) -> list[str]:
+    """Return a throw for one fixed-length buffer, with both lengths."""
+    reason = f"the length must be {fixed}"
+    head = f'        throw AlgebraError.invalid("{ident}", {position},'
+    tail = f'            "{reason}", expected: {fixed}, found: UInt64({ident}.count))'
+    return [
+        f"    if {ident}.count != {fixed} {{",
+        head,
+        tail,
+        "    }",
+    ]
+
+
 def add_length_checks(func: Func, lines: list[str]) -> None:
     """Reject a fixed buffer whose Swift array has the wrong length."""
     position = 0
@@ -984,12 +1001,7 @@ def add_length_checks(func: Func, lines: list[str]) -> None:
         fixed = fixed_len(func, param)
         if fixed is not None and param.pointer:
             ident = swift_ident(param.name)
-            reason = f"the length must be {fixed}"
-            lines.append(f"    if {ident}.count != {fixed} {{")
-            lines.append(
-                f'        throw AlgebraError.invalid("{ident}", {position}, "{reason}")'
-            )
-            lines.append("    }")
+            lines.extend(length_error(ident, position, fixed))
         position += 1
 
 
@@ -1785,6 +1797,32 @@ def as_float_arg(ident: str, kind: str) -> str:
     return ident
 
 
+SQUARE_LIMIT = "Float.greatestFiniteMagnitude.squareRoot()"
+
+
+def float_square_lines(api: Api) -> list[str]:
+    """Reject a finite Float whose square does not fit in Float.
+
+    These two calls square coefficients. A Float overload that widens to
+    Double would hide an overflow that cancels, so the guard runs first.
+    """
+    if api.swift not in {"norm", "splitQuaternionKind"}:
+        return []
+    lines: list[str] = []
+    for ident, kind in api.params:
+        if kind == "[Double]":
+            test = f"$0.isFinite && $0.magnitude > {SQUARE_LIMIT}"
+            lines.append(f"    if {ident}.contains(where: {{ {test} }}) {{")
+            lines.append("        throw AlgebraError.notFinite()")
+            lines.append("    }")
+        elif kind == "Double":
+            test = f"{ident}.isFinite && {ident}.magnitude > {SQUARE_LIMIT}"
+            lines.append(f"    if {test} {{")
+            lines.append("        throw AlgebraError.notFinite()")
+            lines.append("    }")
+    return lines
+
+
 def float_result(result: str) -> tuple[str, str]:
     """Return the Float result type and its return line."""
     if result == "[Double]":
@@ -1811,11 +1849,16 @@ def promote_one(api: Api, taken: set[tuple[str, tuple[str, ...]]]) -> tuple[list
     lines = [
         "/// Float form. A result that does not fit in Float has no value.",
         signature(api.swift, new_params, result, throws=True) + " {",
-        f"    let wide = try {api.swift}({', '.join(args)})",
-        f"    {tail}",
-        "}",
-        "",
     ]
+    lines.extend(float_square_lines(api))
+    lines.extend(
+        [
+            f"    let wide = try {api.swift}({', '.join(args)})",
+            f"    {tail}",
+            "}",
+            "",
+        ]
+    )
     return lines, Api(api.swift, new_params, result, api.c_name + " float")
 
 
