@@ -1,0 +1,20 @@
+two_term_zero_divisors	The size of the result is known only after the call. A PHP call needs a two-step form.
+ratio_new	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+ratio_inverse	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+exact_mul	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+exact_conj	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+exact_norm	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+big_ratio_normalize	The size of the result is known only after the call. A PHP call needs a two-step form.
+big_ratio_quotient	The size of the result is known only after the call. A PHP call needs a two-step form.
+next_bracketing	The word is an input and an output. A PHP call needs a copy of the word.
+associator_exact	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+inverse_exact	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+div_right_exact	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+div_left_exact	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+zero_divisor_quartic	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+left_determinant	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+hurwitz_for_each	The C library calls a function for each element. Use the count function and the unit function.
+octonion_for_each	The C library calls a function for each element. Use the count function and the unit function.
+annihilator_in	The size of the result is known only after the call. A PHP call needs a two-step form.
+annihilator_float_in	The size of the result is known only after the call. A PHP call needs a two-step form.
+two_term_zero_divisor_planes	The size of the result is known only after the call. A PHP call needs a two-step form.
