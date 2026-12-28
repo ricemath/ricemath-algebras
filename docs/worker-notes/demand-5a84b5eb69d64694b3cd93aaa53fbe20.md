@@ -5,3 +5,4 @@ turn15: headers read (168 fns, ratio=int128 not in FFI). writing tools/gen_php.p
 turn23: gen_php.py + php/src runtime written, lib built; next tests, gate.sh, README
 turn30: tests coverage/replay/calls/errors/loader written & mostly passing; next page.php test, gate.sh, README, ruff
 turn34: README generated, check_pages passes; next page.php, gate.sh, ruff, lints
+turn37: php/gate.sh green; fixing ruff findings in gen_php.py, then lints/commit

@@ -146,7 +146,7 @@ final class Runtime
         $kind = ErrorKind::fromCode($code);
         throw new AlgebrasException(
             $kind,
-            "{$kind->name}: $field $reason",
+            $kind->name . ': ' . trim("$field $reason"),
             $position,
             $field,
             $reason,

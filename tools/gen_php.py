@@ -305,7 +305,7 @@ def is_input_array(p: Param) -> bool:
 
 def is_output(p: Param) -> bool:
     """Tell whether a parameter is an output buffer."""
-    return p.ptr and not p.const and p.name not in ("ctx",) and p.ctype != "void"
+    return p.ptr and not p.const and p.name != "ctx" and p.ctype != "void"
 
 
 def php_params(f: Func) -> list[str]:
@@ -361,7 +361,8 @@ def plan_output(f: Func, p: Param, hw: set[str]) -> tuple[list[str], str | None]
     size = fixed_expr(f, p, hw)
     if size is None:
         return [f"{cvar} = Runtime::buf('{p.ctype}', 1);"], None
-    return [f"$n_{p.name} = {size};", f"{cvar} = Runtime::buf('{p.ctype}', $n_{p.name});"], f"$n_{p.name}"
+    lines = [f"$n_{p.name} = {size};", f"{cvar} = Runtime::buf('{p.ctype}', $n_{p.name});"]
+    return lines, f"$n_{p.name}"
 
 
 def has_sig(f: Func) -> bool:
@@ -415,7 +416,7 @@ def call_args(f: Func, plan: Plan) -> str:
     return ", ".join(out)
 
 
-def read_expr(name: str, ctype: str, size: str | None, flag: bool) -> str:
+def read_expr(name: str, ctype: str, size: str | None, *, flag: bool) -> str:
     """Return the PHP expression that reads one output."""
     cvar = "$o_" + name
     if size is None:
@@ -423,7 +424,7 @@ def read_expr(name: str, ctype: str, size: str | None, flag: bool) -> str:
     return f"Runtime::read({cvar}, {size}, '{ctype}')"
 
 
-def return_type(f: Func, plan: Plan, flag: bool) -> str:
+def return_type(f: Func, plan: Plan, *, flag: bool) -> str:
     """Return the PHP return type of a wrapper."""
     if not f.detail:
         return "string" if f.ret != "int32_t" else "int"
@@ -444,7 +445,7 @@ def wrapper(f: Func, hw: set[str]) -> list[str]:
     """Return the PHP source lines of one wrapper method."""
     plan = build_plan(f, hw)
     flag = is_flag(f)
-    ret = return_type(f, plan, flag)
+    ret = return_type(f, plan, flag=flag)
     doc = f.comment.replace("*/", "") or f"The C function rm_algebras_{f.name}."
     head = [f"    /** {doc} */"]
     head.append(f"    public static function {camel(f.name)}({', '.join(php_params(f))}): {ret}")
@@ -460,14 +461,14 @@ def wrapper(f: Func, hw: set[str]) -> list[str]:
         body.append(f"return Runtime::text({call});" if ret == "string" else f"return {call};")
     else:
         body.append(f"Runtime::check($f->rm_algebras_{f.name}({args}{sep}FFI::addr($d)), $d);")
-        body += return_lines(plan, ret, flag)
+        body += return_lines(plan, ret, flag=flag)
     return head + ["        " + ln for ln in body] + ["    }", ""]
 
 
-def return_lines(plan: Plan, ret: str, flag: bool) -> list[str]:
+def return_lines(plan: Plan, ret: str, *, flag: bool) -> list[str]:
     """Return the lines that read the outputs."""
-    reads = [(n, read_expr(n, t, s, flag)) for n, t, s in plan.outs]
-    visible = [(n, e) for n, e in reads if n not in ("work",)]
+    reads = [(n, read_expr(n, t, s, flag=flag)) for n, t, s in plan.outs]
+    visible = [(n, e) for n, e in reads if n != "work"]
     if ret == "Outputs":
         pairs = ", ".join(f"'{n}' => {e}" for n, e in visible)
         return [f"return new Outputs([{pairs}]);"]
@@ -535,7 +536,7 @@ def table_text(funcs: list[Func]) -> str:
         plan = build_plan(f, hw)
         ins = ", ".join(p.split(" ", 1)[1] for p in php_params(f)) or "none"
         flag = is_flag(f)
-        res = return_type(f, plan, flag)
+        res = return_type(f, plan, flag=flag)
         rows.append(f"| `{camel(f.name)}` | `{ins}` | `{res}` | {unit_of(f)} |")
     return "\n".join(rows) + "\n"
 

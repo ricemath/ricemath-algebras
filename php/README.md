@@ -125,7 +125,7 @@ The methods for intervals take and give `[lo, hi]` pairs. The true value is insi
 
 ### The table of the functions
 
-Each line has the method, its inputs, its result and its unit. Each function of the C library has a line, also the `bulk` and `batch` calls when the library has them.
+Each line has the method, its inputs, its result and its unit. Each function of the C library has a line. The headers have no `bulk` or `batch` call now; the generator adds a line for each one that comes.
 
 <!-- function table: begin -->
 
