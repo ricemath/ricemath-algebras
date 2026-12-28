@@ -911,7 +911,7 @@ def emit_version_group(func: Func) -> tuple[list[str], Api | None]:
         lines = [
             "/// Return the version text of the C library.",
             "public func version() -> String {",
-            "    guard let text = rm_algebras_version() else { return \"\" }",
+            '    guard let text = rm_algebras_version() else { return "" }',
             "    return String(cString: text)",
             "}",
             "",
@@ -929,7 +929,7 @@ def emit_version_group(func: Func) -> tuple[list[str], Api | None]:
     lines = [
         "/// Return the C name of the kind of a return code.",
         "public func errorKindName(_ code: Int32) -> String {",
-        "    guard let text = rm_algebras_error_kind_name(code) else { return \"unknown\" }",
+        '    guard let text = rm_algebras_error_kind_name(code) else { return "unknown" }',
         "    return String(cString: text)",
         "}",
         "",
@@ -1149,32 +1149,31 @@ def struct_lines(name: str, fields: list[tuple[str, str]]) -> list[str]:
     return lines
 
 
-def return_lines(result: str, produced: list[tuple[str, str, str]]) -> list[str]:
-    """Return the lines that build the Swift result."""
-    values = {name: expr for name, expr, _kind in produced}
+def named_return(result: str, values: dict[str, str]) -> list[str] | None:
+    """Return lines for a named result, or None when the result is plain."""
     if result == "BasisProduct":
         sign = values.get("out_sign", values.get("sign", "0"))
         index = values.get("out_index", values.get("index", "0"))
-        return [f"    return BasisProduct(sign: {sign}, index: Int({index}))"]
+        text = f"    return BasisProduct(sign: {sign}, index: Int({index}))"
+        return [text]
     if result == "DivRem":
-        return [
-            "    return DivRem(quotient: "
-            + values.get("quotient", "[]")
-            + ", remainder: "
-            + values.get("remainder", "[]")
-            + ")"
-        ]
+        quotient = values.get("quotient", "[]")
+        remainder = values.get("remainder", "[]")
+        text = f"    return DivRem(quotient: {quotient}, remainder: {remainder})"
+        return [text]
     if result == "UncertainResult":
-        return [
-            "    return UncertainResult(value: "
-            + values.get("out", "[]")
-            + ", covariance: "
-            + values.get("cov_out", "[]")
-            + ")"
-        ]
+        value = values.get("out", "[]")
+        covariance = values.get("cov_out", "[]")
+        head = "    return UncertainResult(value: "
+        text = head + value + ", covariance: " + covariance + ")"
+        return [text]
+    return None
+
+
+def plain_return(result: str, produced: list[tuple[str, str, str]]) -> list[str]:
+    """Return the lines for a Bool, a struct, a scalar or one array."""
     if result == "Bool":
-        expr = produced[0][1]
-        return [f"    return {expr} != 0"]
+        return [f"    return {produced[0][1]} != 0"]
     if result.endswith("Result"):
         args = ", ".join(
             f"{swift_ident(name)}: {expr}" for name, expr, _kind in produced
@@ -1185,9 +1184,16 @@ def return_lines(result: str, produced: list[tuple[str, str, str]]) -> list[str]
     expr = produced[0][1]
     if result == "Int" and expr.endswith(".pointee"):
         return [f"    return Int({expr})"]
-    if result.startswith("["):
-        return [f"    return {expr}"]
     return [f"    return {expr}"]
+
+
+def return_lines(result: str, produced: list[tuple[str, str, str]]) -> list[str]:
+    """Return the lines that build the Swift result."""
+    values = {name: expr for name, expr, _kind in produced}
+    named = named_return(result, values)
+    if named is not None:
+        return named
+    return plain_return(result, produced)
 
 
 def require_sizes(func: Func) -> None:
@@ -1319,7 +1325,13 @@ def emit_annihilator(func: Func, *, floats: bool) -> tuple[list[str], Api, None]
     c_name = func.c_name
     lines = [
         doc_line(func),
-        f"public func {name}(_ sig: [Int8], _ sideCode: Int32, _ v: [{kind}]) throws -> [{kind}] {{",
+        signature(
+            name,
+            [("sig", "[Int8]"), ("sideCode", "Int32"), ("v", f"[{kind}]")],
+            f"[{kind}]",
+            throws=True,
+        )
+        + " {",
         "    let dim = 1 << sig.count",
         "    let workCount = try zeroDivisorWorkLen(sig.count)",
         f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))",
@@ -1478,7 +1490,7 @@ def emit_big_ratio(func: Func) -> tuple[list[str], Api, None]:
         "    }",
         "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
         "    let cap = neededP.pointee",
-        "    if cap <= 1 { return \"\" }",
+        '    if cap <= 1 { return "" }',
         "    var buf = [CChar](repeating: 0, count: cap)",
         "    let code = x.withCString { xP in",
     ]
@@ -1520,10 +1532,10 @@ def emit_uncertain_product(func: Func) -> tuple[list[str], Api, None]:
         "    let square = dim * dim",
         '    if a.count != dim { throw AlgebraError.invalid("a", 1, "the length must match") }',
         '    if b.count != dim { throw AlgebraError.invalid("b", 3, "the length must match") }',
-        '    if covA.count != square {',
+        "    if covA.count != square {",
         '        throw AlgebraError.invalid("covA", 2, "the length must match")',
         "    }",
-        '    if covB.count != square {',
+        "    if covB.count != square {",
         '        throw AlgebraError.invalid("covB", 4, "the length must match")',
         "    }",
         "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
@@ -1629,10 +1641,19 @@ def emit_mean(func: Func) -> tuple[list[str], Api, None]:
     """Emit the mean rotation. quaternions holds 4 values per weight."""
     lines = [
         doc_line(func),
-        "public func meanRotation(_ quaternions: [Double], _ weights: [Double]) throws -> [Double] {",
+        signature(
+            "meanRotation",
+            [("quaternions", "[Double]"), ("weights", "[Double]")],
+            "[Double]",
+            throws=True,
+        )
+        + " {",
         "    let count = weights.count",
         "    if quaternions.count != count * 4 {",
-        '        throw AlgebraError.invalid("quaternions", 0, "the length must be 4 times the weights")',
+        (
+            '        throw AlgebraError.invalid("quaternions", 0, '
+            '"the length must be 4 times the weights")'
+        ),
         "    }",
         "    var holdQ = quaternions.isEmpty ? [0.0] : quaternions",
         "    var holdW = weights.isEmpty ? [0.0] : weights",
@@ -1661,8 +1682,8 @@ def emit_mean(func: Func) -> tuple[list[str], Api, None]:
     return lines, api, None
 
 
-def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
-    """Emit one function whose buffers the default path cannot size."""
+def emit_special_lists(func: Func) -> tuple[list[str], Api, None] | None:
+    """Emit a zero-divisor list, or None for another name."""
     name = func.c_name
     if name == "rm_algebras_two_term_zero_divisors":
         return emit_pairs(func)
@@ -1670,6 +1691,12 @@ def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
         return emit_planes(func)
     if name == "rm_algebras_two_term_zero_divisor_count":
         return emit_plane_count(func)
+    return None
+
+
+def emit_special_each(func: Func) -> tuple[list[str], Api, None] | None:
+    """Emit an annihilator or an enumeration, or None for another name."""
+    name = func.c_name
     if name == "rm_algebras_annihilator_in":
         return emit_annihilator(func, floats=False)
     if name == "rm_algebras_annihilator_float_in":
@@ -1678,6 +1705,12 @@ def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
         return emit_each(func, hurwitz=True)
     if name == "rm_algebras_octonion_for_each":
         return emit_each(func, hurwitz=False)
+    return None
+
+
+def emit_special_bracket(func: Func) -> tuple[list[str], Api, None] | None:
+    """Emit a bracketing, or None for another name."""
+    name = func.c_name
     if name in {
         "rm_algebras_left_bracketing",
         "rm_algebras_right_bracketing",
@@ -1686,16 +1719,70 @@ def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
         return emit_bracketing(func)
     if name == "rm_algebras_next_bracketing":
         return emit_next(func)
+    return None
+
+
+def emit_special_ratio(func: Func) -> tuple[list[str], Api, None] | None:
+    """Emit a big fraction or an uncertain product, or None for another name."""
+    name = func.c_name
     if name in {"rm_algebras_big_ratio_normalize", "rm_algebras_big_ratio_quotient"}:
         return emit_big_ratio(func)
     if name in {"rm_algebras_mul_u", "rm_algebras_div_left_u", "rm_algebras_div_right_u"}:
         return emit_uncertain_product(func)
     if name == "rm_algebras_evaluate_u":
         return emit_evaluate_u(func)
-    if name == "rm_algebras_mean_rotation":
+    return None
+
+
+def emit_special_mean(func: Func) -> tuple[list[str], Api, None] | None:
+    """Emit the mean rotation, or None for another name."""
+    if func.c_name == "rm_algebras_mean_rotation":
         return emit_mean(func)
-    fail(f"the special function has no emitter: {name}")
-    return [], Api("", [], "", name), None
+    return None
+
+
+def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
+    """Emit one function whose buffers the default path cannot size."""
+    emitters = (
+        emit_special_lists,
+        emit_special_each,
+        emit_special_bracket,
+        emit_special_ratio,
+        emit_special_mean,
+    )
+    for emitter in emitters:
+        made = emitter(func)
+        if made is not None:
+            return made
+    fail(f"the special function has no emitter: {func.c_name}")
+    return [], Api("", [], "", func.c_name), None
+
+
+def as_float_type(kind: str) -> str:
+    """Return the Float form of a parameter type."""
+    if kind == "Double":
+        return "Float"
+    if kind == "[Double]":
+        return "[Float]"
+    return kind
+
+
+def as_float_arg(ident: str, kind: str) -> str:
+    """Return one argument of the Double call."""
+    if kind == "Double":
+        return f"Double({ident})"
+    if kind == "[Double]":
+        return f"{ident}.map {{ Double($0) }}"
+    return ident
+
+
+def float_result(result: str) -> tuple[str, str]:
+    """Return the Float result type and its return line."""
+    if result == "[Double]":
+        return "[Float]", "return try floatValues(wide)"
+    if result == "Double":
+        return "Float", "return try floatValue(wide)"
+    return result, "return wide"
 
 
 def promote_one(api: Api, taken: set[tuple[str, tuple[str, ...]]]) -> tuple[list[str], Api] | None:
@@ -1705,35 +1792,13 @@ def promote_one(api: Api, taken: set[tuple[str, tuple[str, ...]]]) -> tuple[list
     kinds = [kind for _ident, kind in api.params]
     if "Double" not in kinds and "[Double]" not in kinds:
         return None
-    new_params: list[tuple[str, str]] = []
-    for ident, kind in api.params:
-        if kind == "Double":
-            new_params.append((ident, "Float"))
-        elif kind == "[Double]":
-            new_params.append((ident, "[Float]"))
-        else:
-            new_params.append((ident, kind))
+    new_params = [(ident, as_float_type(kind)) for ident, kind in api.params]
     key = (api.swift, tuple(kind for _ident, kind in new_params))
     if key in taken:
         return None
     taken.add(key)
-    if api.result == "[Double]":
-        result = "[Float]"
-        tail = "return try floatValues(wide)"
-    elif api.result == "Double":
-        result = "Float"
-        tail = "return try floatValue(wide)"
-    else:
-        result = api.result
-        tail = "return wide"
-    args: list[str] = []
-    for ident, kind in api.params:
-        if kind == "Double":
-            args.append(f"Double({ident})")
-        elif kind == "[Double]":
-            args.append(f"{ident}.map {{ Double($0) }}")
-        else:
-            args.append(ident)
+    result, tail = float_result(api.result)
+    args = [as_float_arg(ident, kind) for ident, kind in api.params]
     lines = [
         "/// Float form. A result that does not fit in Float has no value.",
         signature(api.swift, new_params, result, throws=True) + " {",
@@ -1853,7 +1918,7 @@ def table_rows(funcs: list[Func]) -> list[str]:
         unit = unit_text(base.comment).replace("|", "/")
         forms = ""
         stems = [item.c_name for item in members]
-        if any(name.endswith("_f32") or name.endswith("_float_in") for name in stems):
+        if any(name.endswith(("_f32", "_float_in")) for name in stems):
             forms += " The float form uses this line."
         if any(name.endswith("_u") for name in stems):
             forms += " The uncertain form uses this line."
@@ -1916,7 +1981,7 @@ def page_text(funcs: list[Func], existing: str, lib: str, functions_md: str) -> 
             "In `Package.swift`, depend on the `swift` folder of this repository:",
             "",
             "```swift",
-            ".package(path: \"../swift\")",
+            '.package(path: "../swift")',
             "```",
             "",
             "Link the shared library when you build a program.",
