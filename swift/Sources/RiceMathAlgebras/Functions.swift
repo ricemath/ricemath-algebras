@@ -841,7 +841,7 @@ public func cross7(_ u: [Double], _ v: [Double]) throws -> [Double] {
 
 /// Two-term zero-divisor pairs `[i,j,s,k,l,t]` (dimensionless); writes the available prefi...
 public func twoTermZeroDivisors(_ sig: [Int8]) throws -> [[Int8]] {
-    var hold = sig.isEmpty ? [Int8(0)] : sig
+    let hold = sig.isEmpty ? [Int8(0)] : sig
     let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)
     countP.initialize(to: 0)
     defer { countP.deinitialize(count: 1); countP.deallocate() }
@@ -1318,7 +1318,8 @@ public func bigRatioNormalize(_ x: String) throws -> String {
         }
     }
     try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return String(cString: buf)
+    let bytes = buf.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+    return String(decoding: bytes, as: UTF8.self)
 }
 
 /// Exact quotient x/y of two big fractions in decimal text; same buffer rule; y = 0 is NO_...
@@ -1351,15 +1352,16 @@ public func bigRatioQuotient(_ x: String, _ y: String) throws -> String {
         }
     }
     try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return String(cString: buf)
+    let bytes = buf.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+    return String(decoding: bytes, as: UTF8.self)
 }
 
 /// Interval product: contains the product of every pair of elements of a and b (unit: prod...
 public func intervalMul(_ sig: [Int8], _ a: [Interval], _ b: [Interval]) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = fillIntervals(a)
-    var hold2 = fillIntervals(b)
+    let hold1 = fillIntervals(a)
+    let hold2 = fillIntervals(b)
     var out3 = [RmAlgebrasInterval](
         repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -1382,7 +1384,7 @@ public func intervalMul(_ sig: [Int8], _ a: [Interval], _ b: [Interval]) throws 
 public func intervalInverse(_ sig: [Int8], _ a: [Interval]) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = fillIntervals(a)
+    let hold1 = fillIntervals(a)
     var out2 = [RmAlgebrasInterval](
         repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -1403,7 +1405,7 @@ public func intervalInverse(_ sig: [Int8], _ a: [Interval]) throws -> [Interval]
 public func intervalNorm(_ sig: [Int8], _ a: [Interval]) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = fillIntervals(a)
+    let hold1 = fillIntervals(a)
     var out2 = [RmAlgebrasInterval](
         repeating: RmAlgebrasInterval(), count: max(1, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -1536,7 +1538,7 @@ public func nextBracketing(_ word: [Int32]) throws -> NextBracketing {
 public func conjInterval(_ sig: [Int8], _ a: [Interval]) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = fillIntervals(a)
+    let hold1 = fillIntervals(a)
     var out2 = [RmAlgebrasInterval](
         repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -1557,9 +1559,9 @@ public func conjInterval(_ sig: [Int8], _ a: [Interval]) throws -> [Interval] {
 public func associatorInterval(_ sig: [Int8], _ a: [Interval], _ b: [Interval], _ c: [Interval]) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = fillIntervals(a)
-    var hold2 = fillIntervals(b)
-    var hold3 = fillIntervals(c)
+    let hold1 = fillIntervals(a)
+    let hold2 = fillIntervals(b)
+    let hold3 = fillIntervals(c)
     var out4 = [RmAlgebrasInterval](
         repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -1586,7 +1588,7 @@ public func evaluateInterval(_ sig: [Int8], _ steps: [Int32], _ inputs: [Interva
     if hold0.isEmpty { hold0 = [0] }
     var hold1 = steps
     if hold1.isEmpty { hold1 = [0] }
-    var hold2 = fillIntervals(inputs)
+    let hold2 = fillIntervals(inputs)
     var out3 = [RmAlgebrasInterval](
         repeating: RmAlgebrasInterval(), count: max(1 << sig.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -1609,7 +1611,7 @@ public func evaluateInterval(_ sig: [Int8], _ steps: [Int32], _ inputs: [Interva
 public func productAllOrdersInterval(_ sig: [Int8], _ factors: [Interval], _ factorCount: Int) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = fillIntervals(factors)
+    let hold1 = fillIntervals(factors)
     var out2 = [RmAlgebrasInterval](
         repeating: RmAlgebrasInterval(), count: max(1 << sig.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -2060,8 +2062,8 @@ public func meanRotation(_ quaternions: [Double], _ weights: [Double]) throws ->
     if quaternions.count != count * 4 {
         throw AlgebraError.invalid("quaternions", 0, "the length must be 4 times the weights")
     }
-    var holdQ = quaternions.isEmpty ? [0.0] : quaternions
-    var holdW = weights.isEmpty ? [0.0] : weights
+    let holdQ = quaternions.isEmpty ? [0.0] : quaternions
+    let holdW = weights.isEmpty ? [0.0] : weights
     var out = [Double](repeating: 0, count: 4)
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
@@ -2094,7 +2096,7 @@ public func mulU(
     if covB.count != square {
         throw AlgebraError.invalid("covB", 4, "the length must match")
     }
-    var holdSig = sig.isEmpty ? [Int8(0)] : sig
+    let holdSig = sig.isEmpty ? [Int8(0)] : sig
     var out = [Double](repeating: 0, count: max(dim, 1))
     var cov = [Double](repeating: 0, count: max(square, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -2289,7 +2291,7 @@ public func divRightU(
     if covB.count != square {
         throw AlgebraError.invalid("covB", 4, "the length must match")
     }
-    var holdSig = sig.isEmpty ? [Int8(0)] : sig
+    let holdSig = sig.isEmpty ? [Int8(0)] : sig
     var out = [Double](repeating: 0, count: max(dim, 1))
     var cov = [Double](repeating: 0, count: max(square, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -2334,7 +2336,7 @@ public func divLeftU(
     if covB.count != square {
         throw AlgebraError.invalid("covB", 4, "the length must match")
     }
-    var holdSig = sig.isEmpty ? [Int8(0)] : sig
+    let holdSig = sig.isEmpty ? [Int8(0)] : sig
     var out = [Double](repeating: 0, count: max(dim, 1))
     var cov = [Double](repeating: 0, count: max(square, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -2371,10 +2373,10 @@ public func evaluateU(
 ) throws -> UncertainResult {
     let dim = 1 << sig.count
     let square = dim * dim
-    var holdSig = sig.isEmpty ? [Int8(0)] : sig
-    var holdSteps = steps.isEmpty ? [Int32(0)] : steps
-    var holdIn = inputs.isEmpty ? [0.0] : inputs
-    var holdCov = covs.isEmpty ? [0.0] : covs
+    let holdSig = sig.isEmpty ? [Int8(0)] : sig
+    let holdSteps = steps.isEmpty ? [Int32(0)] : steps
+    let holdIn = inputs.isEmpty ? [0.0] : inputs
+    let holdCov = covs.isEmpty ? [0.0] : covs
     var out = [Double](repeating: 0, count: max(dim, 1))
     var cov = [Double](repeating: 0, count: max(square, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
@@ -3209,8 +3211,8 @@ public func annihilatorIn(_ sig: [Int8], _ sideCode: Int32, _ v: [Int64]) throws
     let workCount = try zeroDivisorWorkLen(sig.count)
     var work = [Int64](repeating: 0, count: max(workCount, 1))
     var out = [Int64](repeating: 0, count: max(dim * dim, 1))
-    var holdSig = sig.isEmpty ? [Int8(0)] : sig
-    var holdV = v.isEmpty ? [0] : v
+    let holdSig = sig.isEmpty ? [Int8(0)] : sig
+    let holdV = v.isEmpty ? [0] : v
     let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)
     countP.initialize(to: 0)
     defer { countP.deinitialize(count: 1); countP.deallocate() }
@@ -3239,8 +3241,8 @@ public func annihilatorFloatIn(_ sig: [Int8], _ sideCode: Int32, _ v: [Double]) 
     let workCount = try zeroDivisorWorkLen(sig.count)
     var work = [Double](repeating: 0, count: max(workCount, 1))
     var out = [Double](repeating: 0, count: max(dim * dim, 1))
-    var holdSig = sig.isEmpty ? [Int8(0)] : sig
-    var holdV = v.isEmpty ? [0] : v
+    let holdSig = sig.isEmpty ? [Int8(0)] : sig
+    let holdV = v.isEmpty ? [0] : v
     let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)
     countP.initialize(to: 0)
     defer { countP.deinitialize(count: 1); countP.deallocate() }

@@ -189,7 +189,8 @@ public struct UncertainResult: Sendable, Equatable {
     public init(value: [Double], covariance: [Double]) {
         self.value = value
         self.covariance = covariance
-        self.standardDeviations = standardDeviations(covariance, valueCount: value.count)
+        self.standardDeviations = RiceMathAlgebras.standardDeviations(
+            covariance, valueCount: value.count)
         self.note = uncertaintyNote
     }
 }
