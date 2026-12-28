@@ -18,11 +18,13 @@ final class CoverageTests: XCTestCase {
             XCTFail("the C headers list no function")
             return
         }
-        let wrapper = try readText(
+        let functions = try readText(
             root.appendingPathComponent("swift/Sources/RiceMathAlgebras/Functions.swift")
-        ) + try readText(
+        )
+        let support = try readText(
             root.appendingPathComponent("swift/Sources/RiceMathAlgebras/Support.swift")
         )
+        let wrapper = functions + support
         let tsv = root.appendingPathComponent("swift/not-in-this-package.tsv")
         if !FileManager.default.fileExists(atPath: tsv.path) {
             XCTFail("swift/not-in-this-package.tsv is missing")
