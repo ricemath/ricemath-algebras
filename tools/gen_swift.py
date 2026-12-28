@@ -798,6 +798,56 @@ func elementCallback(_ element: UnsafePointer<Int64>?, _ ctx: UnsafeMutableRawPo
     let box = Unmanaged<CallbackBox>.fromOpaque(ctx).takeUnretainedValue()
     box.rows.append(Array(UnsafeBufferPointer(start: element, count: box.width)))
 }
+
+func fillRatios(_ values: [Ratio], _ raw: inout [RmAlgebrasRatio]) {
+    raw.withUnsafeMutableBufferPointer { pointer in
+        guard let base = pointer.baseAddress else { return }
+        var index = 0
+        while index < values.count && index < pointer.count {
+            writeRatio(values[index], UnsafeMutableRawPointer(base.advanced(by: index)))
+            index += 1
+        }
+    }
+}
+
+func takeRatios(_ raw: [RmAlgebrasRatio], _ count: Int) -> [Ratio] {
+    raw.withUnsafeBufferPointer { pointer in
+        guard let base = pointer.baseAddress else { return [] }
+        var out: [Ratio] = []
+        var index = 0
+        let limit = min(count, pointer.count)
+        while index < limit {
+            out.append(readRatio(UnsafeRawPointer(base.advanced(by: index))))
+            index += 1
+        }
+        return out
+    }
+}
+
+func fillIntervals(_ values: [Interval]) -> [RmAlgebrasInterval] {
+    var out: [RmAlgebrasInterval] = []
+    for value in values {
+        var slot = RmAlgebrasInterval()
+        slot.lo = value.lo
+        slot.hi = value.hi
+        out.append(slot)
+    }
+    if out.isEmpty {
+        out.append(RmAlgebrasInterval())
+    }
+    return out
+}
+
+func takeIntervals(_ raw: [RmAlgebrasInterval], _ count: Int) -> [Interval] {
+    var out: [Interval] = []
+    var index = 0
+    let limit = min(count, raw.count)
+    while index < limit {
+        out.append(Interval(lo: raw[index].lo, hi: raw[index].hi))
+        index += 1
+    }
+    return out
+}
 """
     lines = banner()
     lines.append("import Foundation")
