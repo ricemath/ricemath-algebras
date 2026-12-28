@@ -423,12 +423,15 @@ def out_count_expr(func: Func, output: Param) -> str:
 def result_type(func: Func, outputs: list[Param]) -> str:
     """Return the Swift result type of a default function."""
     names = {param.name for param in outputs}
-    if names <= {"sign", "index", "out_sign", "out_index"} and len(names) == 2:
-        return "BasisProduct"
-    if names == {"quotient", "remainder"}:
-        return "DivRem"
-    if "cov_out" in names and names <= {"out", "cov_out"}:
-        return "UncertainResult"
+    named = {
+        frozenset({"sign", "index"}): "BasisProduct",
+        frozenset({"out_sign", "out_index"}): "BasisProduct",
+        frozenset({"quotient", "remainder"}): "DivRem",
+        frozenset({"out", "cov_out"}): "UncertainResult",
+        frozenset({"cov_out"}): "UncertainResult",
+    }
+    if frozenset(names) in named:
+        return named[frozenset(names)]
     if len(outputs) != 1:
         return swift_ident(stem_of(func.c_name)) + "Result"
     param = outputs[0]
@@ -902,6 +905,17 @@ def fixed_len(func: Func, param: Param) -> int | None:
     return None
 
 
+@dataclass
+class Emit:
+    """Buffers collected while one wrapper is written."""
+
+    lines: list[str]
+    binds: list[str]
+    args: list[str]
+    produced: list[tuple[str, str, str]]
+    index: int = 0
+
+
 def add_length_checks(func: Func, lines: list[str]) -> None:
     """Reject a fixed buffer whose Swift array has the wrong length."""
     position = 0
@@ -945,14 +959,14 @@ def add_const(param: Param, emit: Emit) -> None:
         emit.args.append(f"p{emit.index}")
         emit.index += 1
         return
-    if param.c_type in {"RmAlgebrasRatio", "RmAlgebrasInterval"}:
-        kind = param.c_type
-        make = f"[{kind}](repeating: {kind}(), count: max({ident}.count, 1))"
-        fill = "fillRatios" if kind == "RmAlgebrasRatio" else "fillIntervals"
-        emit.lines.extend((f"    var {holder} = {make}", f"    {fill}({ident}, &{holder})"))
+    if param.c_type == "RmAlgebrasRatio":
+        make = f"[RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max({ident}.count, 1))"
+        emit.lines.extend((f"    var {holder} = {make}", f"    fillRatios({ident}, &{holder})"))
+    elif param.c_type == "RmAlgebrasInterval":
+        emit.lines.append(f"    let {holder} = fillIntervals({ident})")
     else:
-        emit.lines.append(f"    var {holder} = {ident}")
-        emit.lines.append(f"    if {holder}.isEmpty {{ {holder} = [0] }}")
+        empty = f"    if {holder}.isEmpty {{ {holder} = [0] }}"
+        emit.lines.extend((f"    var {holder} = {ident}", empty))
     emit.binds.append(f"{holder}.withUnsafeBufferPointer {{ p{emit.index} in")
     emit.args.append(f"p{emit.index}.baseAddress!")
     if param.paired:

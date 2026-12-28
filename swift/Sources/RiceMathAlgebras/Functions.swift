@@ -1193,11 +1193,9 @@ public func ratioNew(_ x: [Ratio]) throws -> [Ratio] {
         throw AlgebraError.invalid("x", 0,
             "the length must be 1", expected: 1, found: UInt64(x.count))
     }
-    var hold0 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(x.count, 1))
+    var hold0 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(x.count, 1))
     fillRatios(x, &hold0)
-    var out1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(1, 1))
+    var out1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(1, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1216,11 +1214,9 @@ public func ratioInverse(_ x: [Ratio]) throws -> [Ratio] {
         throw AlgebraError.invalid("x", 0,
             "the length must be 1", expected: 1, found: UInt64(x.count))
     }
-    var hold0 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(x.count, 1))
+    var hold0 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(x.count, 1))
     fillRatios(x, &hold0)
-    var out1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(1, 1))
+    var out1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(1, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1237,14 +1233,11 @@ public func ratioInverse(_ x: [Ratio]) throws -> [Ratio] {
 public func exactMul(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio]) throws -> [Ratio] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var hold1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     fillRatios(a, &hold1)
-    var hold2 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(b.count, 1))
+    var hold2 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(b.count, 1))
     fillRatios(b, &hold2)
-    var out3 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var out3 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1265,11 +1258,9 @@ public func exactMul(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio]) throws -> [Ratio
 public func exactConj(_ sig: [Int8], _ a: [Ratio]) throws -> [Ratio] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var hold1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     fillRatios(a, &hold1)
-    var out2 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var out2 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1288,11 +1279,9 @@ public func exactConj(_ sig: [Int8], _ a: [Ratio]) throws -> [Ratio] {
 public func exactNorm(_ sig: [Int8], _ a: [Ratio]) throws -> [Ratio] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var hold1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     fillRatios(a, &hold1)
-    var out2 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(1, 1))
+    var out2 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(1, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1375,8 +1364,7 @@ public func intervalMul(_ sig: [Int8], _ a: [Interval], _ b: [Interval]) throws 
     if hold0.isEmpty { hold0 = [0] }
     let hold1 = fillIntervals(a)
     let hold2 = fillIntervals(b)
-    var out3 = [RmAlgebrasInterval](
-        repeating: RmAlgebrasInterval(), count: max(a.count, 1))
+    var out3 = [RmAlgebrasInterval](repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1398,8 +1386,7 @@ public func intervalInverse(_ sig: [Int8], _ a: [Interval]) throws -> [Interval]
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     let hold1 = fillIntervals(a)
-    var out2 = [RmAlgebrasInterval](
-        repeating: RmAlgebrasInterval(), count: max(a.count, 1))
+    var out2 = [RmAlgebrasInterval](repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1419,8 +1406,7 @@ public func intervalNorm(_ sig: [Int8], _ a: [Interval]) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     let hold1 = fillIntervals(a)
-    var out2 = [RmAlgebrasInterval](
-        repeating: RmAlgebrasInterval(), count: max(1, 1))
+    var out2 = [RmAlgebrasInterval](repeating: RmAlgebrasInterval(), count: max(1, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1552,8 +1538,7 @@ public func conjInterval(_ sig: [Int8], _ a: [Interval]) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     let hold1 = fillIntervals(a)
-    var out2 = [RmAlgebrasInterval](
-        repeating: RmAlgebrasInterval(), count: max(a.count, 1))
+    var out2 = [RmAlgebrasInterval](repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1575,8 +1560,7 @@ public func associatorInterval(_ sig: [Int8], _ a: [Interval], _ b: [Interval], 
     let hold1 = fillIntervals(a)
     let hold2 = fillIntervals(b)
     let hold3 = fillIntervals(c)
-    var out4 = [RmAlgebrasInterval](
-        repeating: RmAlgebrasInterval(), count: max(a.count, 1))
+    var out4 = [RmAlgebrasInterval](repeating: RmAlgebrasInterval(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1602,8 +1586,7 @@ public func evaluateInterval(_ sig: [Int8], _ steps: [Int32], _ inputs: [Interva
     var hold1 = steps
     if hold1.isEmpty { hold1 = [0] }
     let hold2 = fillIntervals(inputs)
-    var out3 = [RmAlgebrasInterval](
-        repeating: RmAlgebrasInterval(), count: max(1 << sig.count, 1))
+    var out3 = [RmAlgebrasInterval](repeating: RmAlgebrasInterval(), count: max(1 << sig.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -1625,8 +1608,7 @@ public func productAllOrdersInterval(_ sig: [Int8], _ factors: [Interval], _ fac
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     let hold1 = fillIntervals(factors)
-    var out2 = [RmAlgebrasInterval](
-        repeating: RmAlgebrasInterval(), count: max(1 << sig.count, 1))
+    var out2 = [RmAlgebrasInterval](repeating: RmAlgebrasInterval(), count: max(1 << sig.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -2167,17 +2149,13 @@ public func mulU(
 public func associatorExact(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio], _ c: [Ratio]) throws -> [Ratio] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var hold1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     fillRatios(a, &hold1)
-    var hold2 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(b.count, 1))
+    var hold2 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(b.count, 1))
     fillRatios(b, &hold2)
-    var hold3 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(c.count, 1))
+    var hold3 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(c.count, 1))
     fillRatios(c, &hold3)
-    var out4 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var out4 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -2200,11 +2178,9 @@ public func associatorExact(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio], _ c: [Rat
 public func inverseExact(_ sig: [Int8], _ a: [Ratio]) throws -> [Ratio] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var hold1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     fillRatios(a, &hold1)
-    var out2 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var out2 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -2223,14 +2199,11 @@ public func inverseExact(_ sig: [Int8], _ a: [Ratio]) throws -> [Ratio] {
 public func divRightExact(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio]) throws -> [Ratio] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var hold1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     fillRatios(a, &hold1)
-    var hold2 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(b.count, 1))
+    var hold2 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(b.count, 1))
     fillRatios(b, &hold2)
-    var out3 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var out3 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -2251,14 +2224,11 @@ public func divRightExact(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio]) throws -> [
 public func divLeftExact(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio]) throws -> [Ratio] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
-    var hold1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var hold1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     fillRatios(a, &hold1)
-    var hold2 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(b.count, 1))
+    var hold2 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(b.count, 1))
     fillRatios(b, &hold2)
-    var out3 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(a.count, 1))
+    var out3 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(a.count, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -2277,11 +2247,9 @@ public func divLeftExact(_ sig: [Int8], _ a: [Ratio], _ b: [Ratio]) throws -> [R
 
 /// Quartic of a sedenion v (v_len = 16 fractions); written to *out (unit: fourth power of...
 public func zeroDivisorQuartic(_ v: [Ratio]) throws -> [Ratio] {
-    var hold0 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(v.count, 1))
+    var hold0 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(v.count, 1))
     fillRatios(v, &hold0)
-    var out1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(1, 1))
+    var out1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(1, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
@@ -2296,11 +2264,9 @@ public func zeroDivisorQuartic(_ v: [Ratio]) throws -> [Ratio] {
 
 /// Determinant of the left multiplication matrix of a sedenion v (v_len = 16 fractions); *...
 public func leftDeterminant(_ v: [Ratio]) throws -> [Ratio] {
-    var hold0 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(v.count, 1))
+    var hold0 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(v.count, 1))
     fillRatios(v, &hold0)
-    var out1 = [RmAlgebrasRatio](
-        repeating: RmAlgebrasRatio(), count: max(1, 1))
+    var out1 = [RmAlgebrasRatio](repeating: RmAlgebrasRatio(), count: max(1, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
     defer { detailP.deinitialize(count: 1); detailP.deallocate() }
