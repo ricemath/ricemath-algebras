@@ -1,0 +1,7 @@
+module CRiceMathAlgebras {
+    header "../../../capi/include/ricemath_algebras.h"
+    header "../../../capi/include/ricemath_algebras_exact.h"
+    header "../../../capi/include/ricemath_algebras_octonion.h"
+    link "ricemath_algebras_capi"
+    export *
+}
