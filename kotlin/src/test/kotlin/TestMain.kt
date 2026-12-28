@@ -185,7 +185,7 @@ private fun replayLarge(done: MutableSet<String>) {
                 else -> error("unknown function $fn")
             }
         }
-        done.add(camel(fn.removeSuffix("_work_len").let { if (fn == "large_work_len") fn else fn }))
+        done.add(camel(fn))
         rows++
     }
     check(rows > 0) { "the large data file has no row" }
