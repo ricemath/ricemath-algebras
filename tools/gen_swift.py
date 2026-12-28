@@ -162,12 +162,10 @@ def stem_of(c_name: str) -> str:
     """Return the public stem of a C function name."""
     stem = c_name.removeprefix("rm_algebras_")
     if stem.startswith("cd_"):
-        stem = stem[3:]
+        stem = stem.removeprefix("cd_")
     elif stem.startswith("division_"):
-        stem = stem[9:]
-    if stem.endswith("_f32"):
-        stem = stem[:-4]
-    return stem
+        stem = stem.removeprefix("division_")
+    return stem.removesuffix("_f32")
 
 
 def rust_name(c_name: str) -> str:
@@ -177,9 +175,7 @@ def rust_name(c_name: str) -> str:
 
 def family_of(c_name: str) -> str:
     """Group a float or uncertain form with its base function."""
-    stem = c_name.removeprefix("rm_algebras_")
-    if stem.endswith("_f32"):
-        stem = stem[:-4]
+    stem = c_name.removeprefix("rm_algebras_").removesuffix("_f32")
     if stem == "mul_u":
         return "cd_mul"
     if stem.endswith("_u"):
@@ -322,11 +318,21 @@ def parse_param(part: str, *, paired: bool) -> Param:
         match = re.search(r"\(\s*\*\s*(\w+)\s*\)", part)
         if match is None:
             fail(f"the array parameter is not readable: {part}")
-        return Param(match.group(1), "int8_t", False, True, paired, True)
+        return Param(
+            match.group(1), "int8_t", const=False, pointer=True, paired=paired, array6=True
+        )
     const = part.startswith("const ")
     body = part[6:].strip() if const else part
     if body.startswith("RmAlgebrasElementCallback"):
-        return Param("callback", "callback", True, True, False, False, hidden=True)
+        return Param(
+            "callback",
+            "callback",
+            const=True,
+            pointer=True,
+            paired=False,
+            array6=False,
+            hidden=True,
+        )
     pointer = "*" in body
     if pointer:
         left, _, right = body.rpartition("*")
@@ -339,7 +345,9 @@ def parse_param(part: str, *, paired: bool) -> Param:
         c_type = match.group(1).strip()
         name = match.group(2)
     hidden = name == "work"
-    return Param(name, c_type, const, pointer, paired, False, hidden)
+    return Param(
+        name, c_type, const=const, pointer=pointer, paired=paired, array6=False, hidden=hidden
+    )
 
 
 def absorb(parts: list[str]) -> list[Param]:
@@ -348,7 +356,7 @@ def absorb(parts: list[str]) -> list[Param]:
     index = 0
     while index < len(parts):
         part = parts[index]
-        if part.startswith("RmAlgebrasErrorDetail") or part.startswith("void *"):
+        if part.startswith(("RmAlgebrasErrorDetail", "void *")):
             index += 1
             continue
         paired = False
@@ -378,9 +386,8 @@ def read_headers(root: pathlib.Path) -> list[Func]:
                 continue
             match = FUNC_LINE.match(line)
             if match is None:
-                if line == "" or line.startswith("#") or line.startswith("typedef"):
-                    sticky = ""
-                elif line.startswith("extern") or line in {"{", "}"}:
+                blank = line == "" or line.startswith(("#", "typedef", "extern"))
+                if blank or line in {"{", "}"}:
                     sticky = ""
                 continue
             returns_text = line.startswith("const char")
@@ -455,27 +462,38 @@ def out_count_expr(func: Func, output: Param) -> str:
     return "1"
 
 
-def result_type(func: Func, outputs: list[Param]) -> str:
-    """Return the Swift result type of a default function."""
-    names = {param.name for param in outputs}
-    if names <= {"sign", "index", "out_sign", "out_index"} and len(outputs) == 2:
+def named_result(names: set[str]) -> str | None:
+    """Return a known struct name when the outputs match one."""
+    pairs = {"sign", "index", "out_sign", "out_index"}
+    if names <= pairs and len(names) == 2:
         return "BasisProduct"
     if names == {"quotient", "remainder"}:
         return "DivRem"
-    if names <= {"out", "cov_out"} and "cov_out" in names:
+    if "cov_out" in names and names <= {"out", "cov_out"}:
         return "UncertainResult"
+    return None
+
+
+def one_result(func: Func, param: Param) -> str:
+    """Return the Swift type of a single output."""
+    if param.array6:
+        return "[[Int8]]"
+    flag = func.c_name in BOOL_NAMES and param.c_type == "int32_t"
+    wide = param.pointer and (param.paired or fixed_len(func, param) is not None)
+    if wide:
+        return "Bool" if flag else array_type(param.c_type)
+    if flag:
+        return "Bool"
+    return swift_scalar(param.c_type)
+
+
+def result_type(func: Func, outputs: list[Param]) -> str:
+    """Return the Swift result type of a default function."""
+    named = named_result({param.name for param in outputs})
+    if named is not None:
+        return named
     if len(outputs) == 1:
-        param = outputs[0]
-        if param.array6:
-            return "[[Int8]]"
-        wide = param.paired or fixed_len(func, param) is not None
-        if param.pointer and wide:
-            if func.c_name in BOOL_NAMES and param.c_type == "int32_t":
-                return "Bool"
-            return array_type(param.c_type)
-        if func.c_name in BOOL_NAMES and param.c_type == "int32_t":
-            return "Bool"
-        return swift_scalar(param.c_type)
+        return one_result(func, outputs[0])
     return swift_ident(stem_of(func.c_name)) + "Result"
 
 
