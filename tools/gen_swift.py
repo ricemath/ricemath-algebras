@@ -956,13 +956,19 @@ def buffer_zero(c_type: str) -> str:
     return "0"
 
 
-def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
-    """Emit one ordinary wrapper."""
-    outputs = [param for param in func.params if param.pointer and not param.const and not param.hidden]
-    inputs = input_params(func)
-    name = swift_ident(stem_of(func.c_name))
-    result = result_type(func, outputs)
-    lines = [doc_line(func), signature(name, inputs, result, throws=True) + " {"]
+@dataclass
+class Emit:
+    """Buffers collected while one wrapper is written."""
+
+    lines: list[str]
+    binds: list[str]
+    args: list[str]
+    produced: list[tuple[str, str, str]]
+    index: int = 0
+
+
+def add_length_checks(func: Func, lines: list[str]) -> None:
+    """Reject a fixed buffer whose Swift array has the wrong length."""
     position = 0
     for param in func.params:
         if not param.const or param.hidden:
@@ -972,108 +978,156 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
             ident = swift_ident(param.name)
             reason = f"the length must be {fixed}"
             lines.append(f"    if {ident}.count != {fixed} {{")
-            lines.append(f'        throw AlgebraError.invalid("{ident}", {position}, "{reason}")')
+            lines.append(
+                f'        throw AlgebraError.invalid("{ident}", {position}, "{reason}")'
+            )
             lines.append("    }")
         position += 1
-    binds: list[str] = []
-    args: list[str] = []
-    index = 0
-    produced: list[tuple[str, str, str]] = []
+
+
+def add_work(func: Func, param: Param, emit: Emit) -> None:
+    """Allocate the hidden work buffer."""
+    kind = swift_scalar(param.c_type)
+    if "large" in func.c_name:
+        emit.lines.append("    let workCount = try largeWorkLen(a.count)")
+    else:
+        emit.lines.append("    let workCount = try zeroDivisorWorkLen(sig.count)")
+    emit.lines.append(f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))")
+    emit.binds.append(f"work.withUnsafeMutableBufferPointer {{ p{emit.index} in")
+    emit.args.append(f"p{emit.index}.baseAddress!")
+    emit.args.append("workCount")
+    emit.index += 1
+
+
+def add_const(param: Param, emit: Emit) -> None:
+    """Bind one input buffer."""
+    ident = swift_ident(param.name)
+    holder = f"hold{emit.index}"
+    if param.c_type == "char":
+        emit.binds.append(f"{ident}.withCString {{ p{emit.index} in")
+        emit.args.append(f"p{emit.index}")
+        emit.index += 1
+        return
+    if param.c_type == "RmAlgebrasRatio":
+        emit.lines.append(f"    var {holder} = [RmAlgebrasRatio](")
+        emit.lines.append(
+            f"        repeating: RmAlgebrasRatio(), count: max({ident}.count, 1))"
+        )
+        emit.lines.append(f"    fillRatios({ident}, &{holder})")
+    elif param.c_type == "RmAlgebrasInterval":
+        emit.lines.append(f"    var {holder} = fillIntervals({ident})")
+    else:
+        emit.lines.append(f"    var {holder} = {ident}")
+        zero = buffer_zero(param.c_type)
+        emit.lines.append(f"    if {holder}.isEmpty {{ {holder} = [{zero}] }}")
+    emit.binds.append(f"{holder}.withUnsafeBufferPointer {{ p{emit.index} in")
+    emit.args.append(f"p{emit.index}.baseAddress!")
+    if param.paired:
+        emit.args.append(f"{ident}.count")
+    emit.index += 1
+
+
+def add_scalar_out(param: Param, emit: Emit) -> None:
+    """Allocate one scalar output."""
+    ident = swift_ident(param.name)
+    kind = swift_scalar(param.c_type)
+    local = f"{ident}P"
+    emit.lines.append(f"    let {local} = UnsafeMutablePointer<{kind}>.allocate(capacity: 1)")
+    emit.lines.append(f"    {local}.initialize(to: 0)")
+    emit.lines.append(f"    defer {{ {local}.deinitialize(count: 1); {local}.deallocate() }}")
+    emit.args.append(local)
+    emit.produced.append((param.name, f"{local}.pointee", kind))
+
+
+def array_holder(param: Param, holder: str, count_expr: str) -> list[str]:
+    """Return the lines that allocate one output array."""
+    if param.c_type == "RmAlgebrasRatio":
+        return [
+            f"    var {holder} = [RmAlgebrasRatio](",
+            f"        repeating: RmAlgebrasRatio(), count: max({count_expr}, 1))",
+        ]
+    if param.c_type == "RmAlgebrasInterval":
+        return [
+            f"    var {holder} = [RmAlgebrasInterval](",
+            f"        repeating: RmAlgebrasInterval(), count: max({count_expr}, 1))",
+        ]
+    kind = swift_scalar(param.c_type)
+    text = f"    var {holder} = [{kind}](repeating: 0, count: max({count_expr}, 1))"
+    return [text]
+
+
+def taken_expr(param: Param, holder: str, count_expr: str, fixed: int | None) -> str:
+    """Return the Swift expression that reads one output array."""
+    if param.c_type == "RmAlgebrasRatio":
+        return f"takeRatios({holder}, {count_expr})"
+    if param.c_type == "RmAlgebrasInterval":
+        return f"takeIntervals({holder}, {count_expr})"
+    if fixed is None:
+        return f"Array({holder}.prefix({count_expr}))"
+    return holder
+
+
+def add_array_out(func: Func, param: Param, emit: Emit) -> None:
+    """Allocate one array output and record how to read it."""
+    fixed = fixed_len(func, param)
+    count_expr = str(fixed) if fixed is not None else out_count_expr(func, param)
+    holder = f"out{emit.index}"
+    emit.lines.extend(array_holder(param, holder, count_expr))
+    emit.binds.append(f"{holder}.withUnsafeMutableBufferPointer {{ p{emit.index} in")
+    emit.args.append(f"p{emit.index}.baseAddress!")
+    if param.paired:
+        emit.args.append(count_expr)
+    made = taken_expr(param, holder, count_expr, fixed)
+    emit.produced.append((param.name, made, array_type(param.c_type)))
+    emit.index += 1
+
+
+def bind_param(func: Func, param: Param, emit: Emit) -> None:
+    """Bind one C parameter."""
+    if param.hidden and param.name == "work":
+        add_work(func, param, emit)
+        return
+    if param.hidden:
+        return
+    if param.pointer and param.const:
+        add_const(param, emit)
+        return
+    if not param.pointer:
+        emit.args.append(swift_ident(param.name))
+        return
+    fixed = fixed_len(func, param)
+    if fixed is None and not param.paired:
+        add_scalar_out(param, emit)
+        return
+    add_array_out(func, param, emit)
+
+
+def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
+    """Emit one ordinary wrapper."""
+    outputs = [
+        param
+        for param in func.params
+        if param.pointer and not param.const and not param.hidden
+    ]
+    inputs = input_params(func)
+    name = swift_ident(stem_of(func.c_name))
+    result = result_type(func, outputs)
+    lines = [doc_line(func), signature(name, inputs, result, throws=True) + " {"]
+    emit = Emit(lines, [], [], [])
+    add_length_checks(func, lines)
     for param in func.params:
-        if param.hidden and param.name == "work":
-            kind = swift_scalar(param.c_type)
-            if "large" in func.c_name:
-                lines.append("    let workCount = try largeWorkLen(a.count)")
-            else:
-                lines.append("    let workCount = try zeroDivisorWorkLen(sig.count)")
-            lines.append(f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))")
-            binds.append(f"work.withUnsafeMutableBufferPointer {{ p{index} in")
-            args.append(f"p{index}.baseAddress!")
-            args.append("workCount")
-            index += 1
-            continue
-        if param.hidden:
-            continue
-        ident = swift_ident(param.name)
-        fixed = fixed_len(func, param)
-        if param.pointer and param.const:
-            holder = f"hold{index}"
-            if param.c_type == "RmAlgebrasRatio":
-                lines.append(
-                    f"    var {holder} = [RmAlgebrasRatio]("
-                    f"repeating: RmAlgebrasRatio(), count: max({ident}.count, 1))"
-                )
-                lines.append(f"    fillRatios({ident}, &{holder})")
-            elif param.c_type == "RmAlgebrasInterval":
-                lines.append(f"    var {holder} = fillIntervals({ident})")
-            elif param.c_type == "char":
-                binds.append(f"{ident}.withCString {{ p{index} in")
-                args.append(f"p{index}")
-                index += 1
-                continue
-            else:
-                lines.append(f"    var {holder} = {ident}")
-                lines.append(f"    if {holder}.isEmpty {{ {holder} = [{buffer_zero(param.c_type)}] }}")
-            binds.append(f"{holder}.withUnsafeBufferPointer {{ p{index} in")
-            args.append(f"p{index}.baseAddress!")
-            if param.paired:
-                args.append(f"{ident}.count")
-            index += 1
-            continue
-        if not param.pointer:
-            args.append(ident)
-            continue
-        count_expr = str(fixed) if fixed is not None else out_count_expr(func, param)
-        if fixed is None and not param.paired:
-            kind = swift_scalar(param.c_type)
-            local = f"{ident}P"
-            lines.append(f"    let {local} = UnsafeMutablePointer<{kind}>.allocate(capacity: 1)")
-            lines.append(f"    {local}.initialize(to: 0)")
-            lines.append(f"    defer {{ {local}.deinitialize(count: 1); {local}.deallocate() }}")
-            args.append(local)
-            produced.append((param.name, f"{local}.pointee", swift_scalar(param.c_type)))
-            continue
-        holder = f"out{index}"
-        if param.c_type == "RmAlgebrasRatio":
-            lines.append(
-                f"    var {holder} = [RmAlgebrasRatio]("
-                f"repeating: RmAlgebrasRatio(), count: max({count_expr}, 1))"
-            )
-        elif param.c_type == "RmAlgebrasInterval":
-            lines.append(
-                f"    var {holder} = [RmAlgebrasInterval]("
-                f"repeating: RmAlgebrasInterval(), count: max({count_expr}, 1))"
-            )
-        else:
-            kind = swift_scalar(param.c_type)
-            lines.append(
-                f"    var {holder} = [{kind}](repeating: 0, count: max({count_expr}, 1))"
-            )
-        binds.append(f"{holder}.withUnsafeMutableBufferPointer {{ p{index} in")
-        args.append(f"p{index}.baseAddress!")
-        if param.paired:
-            args.append(count_expr)
-        if param.c_type == "RmAlgebrasRatio":
-            made = f"takeRatios({holder}, {count_expr})"
-        elif param.c_type == "RmAlgebrasInterval":
-            made = f"takeIntervals({holder}, {count_expr})"
-        elif fixed is None:
-            made = f"Array({holder}.prefix({count_expr}))"
-        else:
-            made = holder
-        produced.append((param.name, made, array_type(param.c_type)))
-        index += 1
+        bind_param(func, param, emit)
     lines.extend(alloc_detail())
-    args.append("detailP")
-    call = f"{func.c_name}({', '.join(args)})"
-    lines.extend(nest_call(binds, call))
+    emit.args.append("detailP")
+    call = f"{func.c_name}({', '.join(emit.args)})"
+    lines.extend(nest_call(emit.binds, call))
     lines.append("    try AlgebraError.throwIfNeeded(code, detailP.pointee)")
-    lines.extend(return_lines(result, produced))
+    lines.extend(return_lines(result, emit.produced))
     lines.append("}")
     lines.append("")
     struct: tuple[str, list[str]] | None = None
-    if result.endswith("Result") and result not in {"UncertainResult"}:
-        fields = [(swift_ident(key), kind) for key, _expr, kind in produced]
+    if result.endswith("Result") and result != "UncertainResult":
+        fields = [(swift_ident(key), kind) for key, _expr, kind in emit.produced]
         struct = (result, struct_lines(result, fields))
     api = Api(name, inputs, result, func.c_name)
     return lines, api, struct
