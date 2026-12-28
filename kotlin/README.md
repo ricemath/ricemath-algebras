@@ -2,6 +2,118 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-algebras/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-algebras/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-algebras/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-algebras/blob/main/vb/README.md)
 
+This library does arithmetic with quaternions, octonions, sedenions and other numbers that have more than one part.
+
+- A complex number has 2 parts, a quaternion has 4, an octonion has 8 and a sedenion has 16.
+- You use such numbers to describe turns in space, motion in space-time and slopes of curves.
+- A game maker uses quaternions to turn a 3D model without a flip.
+- A physicist uses split-complex numbers to add speeds that are near the speed of light.
+- A programmer uses dual numbers to get the exact slope of a formula.
+- The library gives you the product, the inverse, the exponential and more for all these numbers.
+
+The package `com.ricemath.algebras.kotlin` gives Kotlin programs the functions of the C library.
+It is a thin layer over the Java classes of the package `com.ricemath.algebras`.
+It does no calculation of its own. It adds named and default arguments, and results with field names.
+It runs on the desktop and server JVM with Java 22 or later. It does not run on Android.
+
+## Install
+
+The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`:
+
+```sh
+git clone https://github.com/ricemath/ricemath-algebras
+cd ricemath-algebras
+cargo build --release -p ricemath-algebras-capi
+mkdir -p out/java out/kotlin
+javac --release 22 -d out/java java/src/main/java/com/ricemath/algebras/*.java
+kotlinc -jvm-target 22 -cp out/java -d out/kotlin \
+  kotlin/src/main/kotlin/com/ricemath/algebras/kotlin/*.kt
+```
+
+Put `out/java` and `out/kotlin` on your class path, with the Kotlin standard library `kotlin-stdlib.jar`.
+Run your program with `--enable-native-access=ALL-UNNAMED`.
+Give the path of the C library with the system property `ricemath.algebras.lib`, for example
+`-Dricemath.algebras.lib=$PWD/target/release/libricemath_algebras_capi.so`.
+The Java package finds the C library in this order: the system property, the environment variable
+`RICEMATH_ALGEBRAS_LIB`, and the system library path.
+On Linux the file is `libricemath_algebras_capi.so`. On macOS it is `libricemath_algebras_capi.dylib`.
+On Windows it is `ricemath_algebras_capi.dll`.
+
+## Quick start
+
+An algebra is chosen by its signature, a `ByteArray` of up to six values from -1, 0 and 1.
+The signature `byteArrayOf(-1)` is the complex numbers. An empty array is the real numbers.
+An element is a `DoubleArray` with the real part first.
+This complete program multiplies two complex numbers and then shows an error.
+
+```kotlin
+import com.ricemath.algebras.AlgebrasException
+import com.ricemath.algebras.kotlin.Algebras
+
+fun main() {
+    val complex = byteArrayOf(-1)
+    val product = Algebras.mul(complex, doubleArrayOf(1.0, 2.0), doubleArrayOf(3.0, 4.0))
+    println("(1 + 2i)(3 + 4i) = ${product.toList()}")
+    try {
+        Algebras.inverse(complex, doubleArrayOf(0.0, 0.0))
+    } catch (e: AlgebrasException) {
+        println("kind: ${e.kind()}")
+        println("message: ${e.message}")
+    }
+}
+```
+
+```text
+(1 + 2i)(3 + 4i) = [-5.0, 10.0]
+kind: NO_VALUE
+message: NO_VALUE: the element is 0
+```
+
+## Errors
+
+A call that the library rejects throws `com.ricemath.algebras.AlgebrasException`. It is an unchecked exception.
+The function `kind()` gives the `ErrorKind`:
+
+- `INVALID_INPUT`: an input is wrong, for example a wrong length, NaN or infinity.
+- `NO_VALUE`: the inputs are valid but the result does not exist, for example the inverse of zero.
+- `NULL_POINTER`: an argument of the C library is null.
+- `PANIC`: the library had an internal error.
+- `UNKNOWN_ERROR`: an error kind that this version does not know.
+
+The functions `argumentPosition()`, `field()` and `reason()` say which argument is at fault and why.
+The functions `expected()`, `found()`, `index()`, `expectedValue()` and `foundValue()` give numbers when the library has them.
+The process does not stop on an error.
+
+## Results with a standard deviation
+
+Some functions take a covariance matrix for each input and give back a value with its covariance matrix.
+These are `mulU`, `divRightU`, `divLeftU`, `evaluateU`, `rotateU`, `composeU` and `inverseRotationU`.
+Each gives an `Uncertain` with two fields:
+
+- `value`: the parts of the result.
+- `covariance`: the covariance matrix, row by row, with `value.size` squared numbers.
+
+The standard deviation of part `i` is the square root of `covariance[i * value.size + i]`.
+The other numbers of the matrix say how the errors of two parts move together.
+The result has the same unit as the input. The covariance has the square of that unit.
+
+```kotlin
+val u = Algebras.mulU(complex, a, covA, b, covB)
+val deviation = Math.sqrt(u.covariance[0 * u.value.size + 0])
+```
+
+## Functions
+
+A signature is a `ByteArray` of up to six values from -1, 0 and 1.
+Functions are members of the `object Algebras`. Names are in lowerCamelCase.
+Numbers have no physical unit unless the text says so. An angle is in radians.
+A dual number `[a, b]` stores a value and a slope.
+An integral quaternion or octonion is a `LongArray` of doubled coordinates (4 or 8 numbers; the value 1/2 is the number 1).
+A matrix of 8 by 8 is a `DoubleArray` or a `LongArray` of 64 numbers, row by row.
+A side is the text `"left"` or `"right"`. It has the default `"left"`.
+The functions that divide with remainder give a `DivRem`, `expDerivation` gives an `ExpDerivation`, and `basisProduct` gives a `BasisProduct`.
+The table has one line for each function. A function with a `Float` form shares its line with the `Double` form.
+
 PLACEHOLDER-TEXT
 
 <!-- functions:begin (written by tools/gen_kotlin.py) -->
@@ -1784,7 +1896,11 @@ These functions of the C library have no Kotlin function. Reason for each:
 
 ## Release notes
 
-No release yet.
+### Unreleased
+
+- The Kotlin package is a layer over the Java package. It has a function for each Java method.
+- The package is not on a package index. Build it from the source folder.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
