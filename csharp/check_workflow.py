@@ -1,6 +1,7 @@
 """Check .github/workflows/nuget.yml with plain text rules (standard library only).
 
-Rules: only a v* tag publishes; the publish job names the environment nuget; every `uses:` line is
+Rules: the workflow publishes nothing and holds no key; a v* tag or a nuget/** branch starts it;
+the package job uploads the artifact nuget-package from the ubuntu-24.04 leg; every `uses:` line is
 pinned to a full commit id with a tag comment; no `uses:` line names a workflow of another
 repository or of ricemath. Run from the repository root:
 python3 -I csharp/check_workflow.py [--self-test]
@@ -15,7 +16,7 @@ PINNED = re.compile(
     r"^\s*(-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[-A-Za-z0-9_./]+)?"
     r"@[0-9a-fA-F]{40} # \S.*$"
 )
-TAG_IF = "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+UPLOAD_IF = "        if: matrix.os == 'ubuntu-24.04'"
 
 
 def _line_problems(lines: list[str]) -> list[str]:
@@ -37,27 +38,17 @@ def problems(text: str) -> list[str]:
     """Return the rule violations of a workflow text."""
     lines = text.splitlines()
     checks = [
-        (lines.count(TAG_IF) == 1, "the publish job lacks the v* tag condition"),
+        ("\n  publish:" not in text, "the workflow must not have a publish job"),
+        ("NUGET_API_KEY" not in text and "secrets." not in text,
+         "the workflow must hold no key or secret"),
+        ("nuget push" not in text, "the workflow must not push a package"),
+        ("tags: ['v*']" in text, "the push trigger must include the tag v*"),
+        ("branches: ['nuget/**']" in text, "the push trigger must include the branch nuget/**"),
         (
-            sum(1 for ln in lines if ln.startswith("    if:")) == 1,
-            "only the publish job may have a job condition",
+            lines.count(UPLOAD_IF) == 1 and "name: nuget-package" in text,
+            "the package job must upload nuget-package from the ubuntu-24.04 leg only",
         ),
-        (
-            lines.count("    environment: nuget")
-            == sum(1 for ln in lines if "environment:" in ln)
-            == 1,
-            "the publish job must name exactly one environment, nuget",
-        ),
-        ("tags: ['v*']" in text, "the push trigger must be the tag v*"),
-        ("branches:" not in text, "a branch push must not start the workflow"),
-        (
-            "NUGET_API_KEY is not set" in text,
-            "the publish job lacks the message for a missing secret",
-        ),
-        (
-            "already on NuGet" in text,
-            "the publish job lacks the check for a version already on NuGet",
-        ),
+        ("path: target/csharp/pkg/*.nupkg" in text, "the artifact must be the tested .nupkg"),
     ]
     return [msg for ok, msg in checks if not ok] + _line_problems(lines)
 
@@ -65,8 +56,9 @@ def problems(text: str) -> list[str]:
 def self_test(text: str) -> None:
     """Each change below must be caught."""
     cases = [
-        ("tag condition", TAG_IF, ""),
-        ("environment", "    environment: nuget", ""),
+        ("branch trigger", "branches: ['nuget/**']", "branches: ['main']"),
+        ("upload leg", UPLOAD_IF, "        if: always()"),
+        ("key", "name: nuget-package", "name: nuget-package\n      env:\n        K: ${{ secrets.NUGET_API_KEY }}"),
         (
             "pin",
             "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -74,7 +66,6 @@ def self_test(text: str) -> None:
         ),
         ("foreign workflow", "actions/checkout@", "other/repo/.github/workflows/build.yml@"),
         ("ricemath action", "actions/checkout@", "ricemath/build@"),
-        ("secret message", "NUGET_API_KEY is not set", "x"),
     ]
     for name, before, after in cases:
         if before not in text or not problems(text.replace(before, after, 1)):

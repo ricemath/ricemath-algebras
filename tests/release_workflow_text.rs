@@ -126,3 +126,30 @@ fn ada_page_does_not_say_alr_with_works_without_use() {
     assert!(read("ada/alire.toml").contains("name = \"ricemath_algebras\""));
     assert!(!text.contains("use `alr with ricemath_algebras` in your application"));
 }
+
+#[test]
+fn nuget_workflow_publishes_nothing_and_holds_no_key() {
+    let wf = read(".github/workflows/nuget.yml");
+    assert!(!wf.contains("NUGET_API_KEY"), "no key may be named");
+    assert!(!wf.contains("secrets."), "no secret may be referenced");
+    assert!(!wf.contains("nuget push"), "no push may run");
+    assert!(!wf.contains("\n  publish:"), "no publish job may exist");
+}
+
+#[test]
+fn nuget_workflow_starts_on_tags_and_nuget_branches() {
+    let wf = read(".github/workflows/nuget.yml");
+    assert!(wf.contains("tags: ['v*']"));
+    assert!(wf.contains("branches: ['nuget/**']"));
+}
+
+#[test]
+fn nuget_workflow_uploads_the_tested_package_from_the_ubuntu_leg() {
+    let wf = read(".github/workflows/nuget.yml");
+    let package = wf.find("\n  package:").expect("package job");
+    let part = &wf[package..];
+    assert!(part.contains("name: nuget-package"));
+    assert!(part.contains("path: target/csharp/pkg/*.nupkg"));
+    assert!(part.contains("if: matrix.os == 'ubuntu-24.04'"));
+    assert!(part.find("csharp/pack.sh") < part.find("name: nuget-package"));
+}
