@@ -33,7 +33,7 @@ The environment variable `RICEMATH_ALGEBRAS_LIB` names the C library file. On ma
 When the package is on NuGet, this command installs it:
 
 ```sh
-dotnet add package RiceMath.Algebras
+dotnet add package RiceMath.Algebras --prerelease
 ```
 
 Then the package carries the C library `ricemath_algebras_capi`, so no library must be installed.
