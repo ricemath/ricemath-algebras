@@ -420,39 +420,25 @@ def out_count_expr(func: Func, output: Param) -> str:
     return "1"
 
 
-def named_result(names: set[str]) -> str | None:
-    """Return a known struct name when the outputs match one."""
-    pairs = {"sign", "index", "out_sign", "out_index"}
-    if names <= pairs and len(names) == 2:
+def result_type(func: Func, outputs: list[Param]) -> str:
+    """Return the Swift result type of a default function."""
+    names = {param.name for param in outputs}
+    if names <= {"sign", "index", "out_sign", "out_index"} and len(names) == 2:
         return "BasisProduct"
     if names == {"quotient", "remainder"}:
         return "DivRem"
     if "cov_out" in names and names <= {"out", "cov_out"}:
         return "UncertainResult"
-    return None
-
-
-def one_result(func: Func, param: Param) -> str:
-    """Return the Swift type of a single output."""
+    if len(outputs) != 1:
+        return swift_ident(stem_of(func.c_name)) + "Result"
+    param = outputs[0]
     if param.array6:
         return "[[Int8]]"
     flag = func.c_name in BOOL_NAMES and param.c_type == "int32_t"
     wide = param.pointer and (param.paired or fixed_len(func, param) is not None)
-    if wide:
-        return "Bool" if flag else array_type(param.c_type)
     if flag:
         return "Bool"
-    return swift_scalar(param.c_type)
-
-
-def result_type(func: Func, outputs: list[Param]) -> str:
-    """Return the Swift result type of a default function."""
-    named = named_result({param.name for param in outputs})
-    if named is not None:
-        return named
-    if len(outputs) == 1:
-        return one_result(func, outputs[0])
-    return swift_ident(stem_of(func.c_name)) + "Result"
+    return array_type(param.c_type) if wide else swift_scalar(param.c_type)
 
 
 def is_public_input(param: Param) -> bool:
@@ -916,39 +902,6 @@ def fixed_len(func: Func, param: Param) -> int | None:
     return None
 
 
-def buffer_zero(c_type: str) -> str:
-    """Return a Swift dummy element for an empty buffer."""
-    if c_type == "RmAlgebrasRatio":
-        return "RmAlgebrasRatio()"
-    if c_type == "RmAlgebrasInterval":
-        return "RmAlgebrasInterval()"
-    return "0"
-
-
-@dataclass
-class Emit:
-    """Buffers collected while one wrapper is written."""
-
-    lines: list[str]
-    binds: list[str]
-    args: list[str]
-    produced: list[tuple[str, str, str]]
-    index: int = 0
-
-
-def length_error(ident: str, position: int, fixed: int) -> list[str]:
-    """Return a throw for one fixed-length buffer, with both lengths."""
-    reason = f"the length must be {fixed}"
-    head = f'        throw AlgebraError.invalid("{ident}", {position},'
-    tail = f'            "{reason}", expected: {fixed}, found: UInt64({ident}.count))'
-    return [
-        f"    if {ident}.count != {fixed} {{",
-        head,
-        tail,
-        "    }",
-    ]
-
-
 def add_length_checks(func: Func, lines: list[str]) -> None:
     """Reject a fixed buffer whose Swift array has the wrong length."""
     position = 0
@@ -958,7 +911,15 @@ def add_length_checks(func: Func, lines: list[str]) -> None:
         fixed = fixed_len(func, param)
         if fixed is not None and param.pointer:
             ident = swift_ident(param.name)
-            lines.extend(length_error(ident, position, fixed))
+            reason = f"the length must be {fixed}"
+            lines.extend(
+                (
+                    f"    if {ident}.count != {fixed} {{",
+                    f'        throw AlgebraError.invalid("{ident}", {position},',
+                    f'            "{reason}", expected: {fixed}, found: UInt64({ident}.count))',
+                    "    }",
+                )
+            )
         position += 1
 
 
@@ -984,20 +945,14 @@ def add_const(param: Param, emit: Emit) -> None:
         emit.args.append(f"p{emit.index}")
         emit.index += 1
         return
-    if param.c_type == "RmAlgebrasRatio":
-        emit.lines.extend(
-            (
-                f"    var {holder} = [RmAlgebrasRatio](",
-                f"        repeating: RmAlgebrasRatio(), count: max({ident}.count, 1))",
-            )
-        )
-        emit.lines.append(f"    fillRatios({ident}, &{holder})")
-    elif param.c_type == "RmAlgebrasInterval":
-        emit.lines.append(f"    let {holder} = fillIntervals({ident})")
+    if param.c_type in {"RmAlgebrasRatio", "RmAlgebrasInterval"}:
+        kind = param.c_type
+        make = f"[{kind}](repeating: {kind}(), count: max({ident}.count, 1))"
+        fill = "fillRatios" if kind == "RmAlgebrasRatio" else "fillIntervals"
+        emit.lines.extend((f"    var {holder} = {make}", f"    {fill}({ident}, &{holder})"))
     else:
         emit.lines.append(f"    var {holder} = {ident}")
-        zero = buffer_zero(param.c_type)
-        emit.lines.append(f"    if {holder}.isEmpty {{ {holder} = [{zero}] }}")
+        emit.lines.append(f"    if {holder}.isEmpty {{ {holder} = [0] }}")
     emit.binds.append(f"{holder}.withUnsafeBufferPointer {{ p{emit.index} in")
     emit.args.append(f"p{emit.index}.baseAddress!")
     if param.paired:
@@ -1017,45 +972,26 @@ def add_scalar_out(param: Param, emit: Emit) -> None:
     emit.produced.append((param.name, f"{local}.pointee", kind))
 
 
-def array_holder(param: Param, holder: str, count_expr: str) -> list[str]:
-    """Return the lines that allocate one output array."""
-    if param.c_type == "RmAlgebrasRatio":
-        return [
-            f"    var {holder} = [RmAlgebrasRatio](",
-            f"        repeating: RmAlgebrasRatio(), count: max({count_expr}, 1))",
-        ]
-    if param.c_type == "RmAlgebrasInterval":
-        return [
-            f"    var {holder} = [RmAlgebrasInterval](",
-            f"        repeating: RmAlgebrasInterval(), count: max({count_expr}, 1))",
-        ]
-    kind = swift_scalar(param.c_type)
-    text = f"    var {holder} = [{kind}](repeating: 0, count: max({count_expr}, 1))"
-    return [text]
-
-
-def taken_expr(param: Param, holder: str, count_expr: str, fixed: int | None) -> str:
-    """Return the Swift expression that reads one output array."""
-    if param.c_type == "RmAlgebrasRatio":
-        return f"takeRatios({holder}, {count_expr})"
-    if param.c_type == "RmAlgebrasInterval":
-        return f"takeIntervals({holder}, {count_expr})"
-    if fixed is None:
-        return f"Array({holder}.prefix({count_expr}))"
-    return holder
-
-
 def add_array_out(func: Func, param: Param, emit: Emit) -> None:
     """Allocate one array output and record how to read it."""
     fixed = fixed_len(func, param)
     count_expr = str(fixed) if fixed is not None else out_count_expr(func, param)
     holder = f"out{emit.index}"
-    emit.lines.extend(array_holder(param, holder, count_expr))
+    wide = param.c_type in {"RmAlgebrasRatio", "RmAlgebrasInterval"}
+    kind = param.c_type if wide else swift_scalar(param.c_type)
+    zero = f"{kind}()" if wide else "0"
+    emit.lines.append(
+        f"    var {holder} = [{kind}](repeating: {zero}, count: max({count_expr}, 1))"
+    )
     emit.binds.append(f"{holder}.withUnsafeMutableBufferPointer {{ p{emit.index} in")
     emit.args.append(f"p{emit.index}.baseAddress!")
     if param.paired:
         emit.args.append(count_expr)
-    made = taken_expr(param, holder, count_expr, fixed)
+    made = holder
+    if wide:
+        made = f"take{kind[10:]}s({holder}, {count_expr})"
+    elif fixed is None:
+        made = f"Array({holder}.prefix({count_expr}))"
     emit.produced.append((param.name, made, array_type(param.c_type)))
     emit.index += 1
 
@@ -1880,7 +1816,7 @@ def table_rows(funcs: list[Func]) -> list[str]:
             if any(word in item.lower() for word in words)
         ]
         found += re.findall(r"units of [^.;]+", base.comment)
-        unit = (found + ["unitless"])[0].replace("|", "/")
+        unit = [*found, "unitless"][0].replace("|", "/")
         forms = ""
         stems = [item.c_name for item in members]
         if any(name.endswith(("_f32", "_float_in")) for name in stems):
