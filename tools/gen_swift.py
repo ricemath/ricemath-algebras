@@ -9,8 +9,9 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
-from typing import NoReturn
 from dataclasses import dataclass, field
+from itertools import starmap
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = (
@@ -1018,9 +1019,11 @@ def add_const(param: Param, emit: Emit) -> None:
         emit.index += 1
         return
     if param.c_type == "RmAlgebrasRatio":
-        emit.lines.append(f"    var {holder} = [RmAlgebrasRatio](")
-        emit.lines.append(
-            f"        repeating: RmAlgebrasRatio(), count: max({ident}.count, 1))"
+        emit.lines.extend(
+            (
+                f"    var {holder} = [RmAlgebrasRatio](",
+                f"        repeating: RmAlgebrasRatio(), count: max({ident}.count, 1))",
+            )
         )
         emit.lines.append(f"    fillRatios({ident}, &{holder})")
     elif param.c_type == "RmAlgebrasInterval":
@@ -1041,7 +1044,8 @@ def add_scalar_out(param: Param, emit: Emit) -> None:
     ident = swift_ident(param.name)
     kind = swift_scalar(param.c_type)
     local = f"{ident}P"
-    emit.lines.extend((f"    let {local} = UnsafeMutablePointer<{kind}>.allocate(capacity: 1)", f"    {local}.initialize(to: 0)"))
+    alloc = f"    let {local} = UnsafeMutablePointer<{kind}>.allocate(capacity: 1)"
+    emit.lines.extend((alloc, f"    {local}.initialize(to: 0)"))
     emit.lines.append(f"    defer {{ {local}.deinitialize(count: 1); {local}.deallocate() }}")
     emit.args.append(local)
     emit.produced.append((param.name, f"{local}.pointee", kind))
@@ -1793,7 +1797,8 @@ def float_square_lines(api: Api) -> list[str]:
     for ident, kind in api.params:
         if kind == "[Double]":
             test = f"$0.isFinite && $0.magnitude > {SQUARE_LIMIT}"
-            lines.extend((f"    if {ident}.contains(where: {{ {test} }}) {{", "        throw AlgebraError.notFinite()"))
+            head = f"    if {ident}.contains(where: {{ {test} }}) {{"
+            lines.extend((head, "        throw AlgebraError.notFinite()"))
             lines.append("    }")
         elif kind == "Double":
             test = f"{ident}.isFinite && {ident}.magnitude > {SQUARE_LIMIT}"
@@ -1824,7 +1829,7 @@ def promote_one(api: Api, taken: set[tuple[str, tuple[str, ...]]]) -> tuple[list
         return None
     taken.add(key)
     result, tail = float_result(api.result)
-    args = [as_float_arg(ident, kind) for ident, kind in api.params]
+    args = list(starmap(as_float_arg, api.params))
     lines = [
         "/// Float form. A result that does not fit in Float has no value.",
         signature(api.swift, new_params, result, throws=True) + " {",
@@ -1986,8 +1991,7 @@ def page_text(funcs: list[Func], existing: str, lib: str, functions_md: str) -> 
             sections.extend((f"Not in this language: {name}", ""))
             continue
         sections.extend((f"### {name}", ""))
-        sections.append(para)
-        sections.append("")
+        sections.extend((para, ""))
     body = "\n".join(
         [
             title,
