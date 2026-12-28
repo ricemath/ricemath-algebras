@@ -53,7 +53,7 @@ public func version() -> String {
 }
 
 /// The sign (-1 or 1, unitless) and the index (unitless) of the basis product `e_i e_j` of...
-public func basisProduct(_ gammas: [Int8]) throws -> BasisProduct {
+public func basisProduct(_ gammas: [Int8], _ i: Int, _ j: Int) throws -> BasisProduct {
     var hold0 = gammas
     if hold0.isEmpty { hold0 = [0] }
     let outSignP = UnsafeMutablePointer<Int8>.allocate(capacity: 1)
@@ -488,7 +488,7 @@ public func dualSqrt(_ x: [Double]) throws -> [Double] {
 }
 
 /// Dual `powf`: two coefficients of the value and its seeded derivative; lengths must be 2.
-public func dualPowf(_ x: [Double]) throws -> [Double] {
+public func dualPowf(_ x: [Double], _ p: Double) throws -> [Double] {
     var hold0 = x
     if hold0.isEmpty { hold0 = [0] }
     var out1 = [Double](repeating: 0, count: max(x.count, 1))
@@ -666,7 +666,7 @@ public func ln(_ sig: [Int8], _ a: [Double]) throws -> [Double] {
 }
 
 /// Real element power (dimensionless); trailing output slots stay intact.
-public func powf(_ sig: [Int8], _ a: [Double]) throws -> [Double] {
+public func powf(_ sig: [Int8], _ a: [Double], _ p: Double) throws -> [Double] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     var hold1 = a
@@ -1144,7 +1144,7 @@ public func splitQuaternionFromMatrix(_ m: [Double]) throws -> [Double] {
 }
 
 /// Split-complex number (unitless) from polar `rho` and `phi`; out holds exactly two doubles.
-public func splitFromPolar() throws -> [Double] {
+public func splitFromPolar(_ rho: Double, _ phi: Double) throws -> [Double] {
     var out0 = [Double](repeating: 0, count: max(2, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
@@ -1421,7 +1421,7 @@ public func intervalNorm(_ sig: [Int8], _ a: [Interval]) throws -> [Interval] {
 }
 
 /// Number of steps (2n - 1) of a bracketing of n factors; n = 0 is INVALID_INPUT. This is...
-public func bracketingLength() throws -> Int {
+public func bracketingLength(_ n: Int) throws -> Int {
     let outP = UnsafeMutablePointer<Int>.allocate(capacity: 1)
     outP.initialize(to: 0)
     defer { outP.deinitialize(count: 1); outP.deallocate() }
@@ -1434,7 +1434,7 @@ public func bracketingLength() throws -> Int {
 }
 
 /// Checks the steps; *stack is the stack size in elements. A bad step is INVALID_INPUT (fi...
-public func checkExpression(_ steps: [Int32]) throws -> Int {
+public func checkExpression(_ steps: [Int32], _ inputCount: Int) throws -> Int {
     var hold0 = steps
     if hold0.isEmpty { hold0 = [0] }
     let stackP = UnsafeMutablePointer<Int>.allocate(capacity: 1)
@@ -1502,7 +1502,7 @@ public func balancedBracketing(_ n: Int) throws -> [Int32] {
 }
 
 /// Number of bracketings of n factors (Catalan number); n = 0 or an overflow of uint64_t i...
-public func bracketingCount() throws -> UInt64 {
+public func bracketingCount(_ n: Int) throws -> UInt64 {
     let outP = UnsafeMutablePointer<UInt64>.allocate(capacity: 1)
     outP.initialize(to: 0)
     defer { outP.deinitialize(count: 1); outP.deallocate() }
@@ -1581,7 +1581,7 @@ public func associatorInterval(_ sig: [Int8], _ a: [Interval], _ b: [Interval], 
 }
 
 /// Evaluates a postfix expression; inputs holds input_count * 2^sig_len intervals; out hol...
-public func evaluateInterval(_ sig: [Int8], _ steps: [Int32], _ inputs: [Interval]) throws -> [Interval] {
+public func evaluateInterval(_ sig: [Int8], _ steps: [Int32], _ inputs: [Interval], _ inputCount: Int) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     var hold1 = steps
@@ -1606,7 +1606,7 @@ public func evaluateInterval(_ sig: [Int8], _ steps: [Int32], _ inputs: [Interva
 }
 
 /// Bound over every bracketing of the product of factor_count factors; factors holds facto...
-public func productAllOrdersInterval(_ sig: [Int8], _ factors: [Interval]) throws -> [Interval] {
+public func productAllOrdersInterval(_ sig: [Int8], _ factors: [Interval], _ factorCount: Int) throws -> [Interval] {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     var hold1 = fillIntervals(factors)
@@ -1737,7 +1737,7 @@ public func rotationToMatrix(_ q: [Double]) throws -> [Double] {
 }
 
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
-public func fromAxisAngle(_ axis: [Double]) throws -> [Double] {
+public func fromAxisAngle(_ axis: [Double], _ angle: Double) throws -> [Double] {
     if axis.count != 3 {
         throw AlgebraError.invalid("axis", 0, "the length must be 3")
     }
@@ -1784,7 +1784,7 @@ public func angleBetween(_ a: [Double], _ b: [Double]) throws -> Double {
 }
 
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
-public func slerp(_ a: [Double], _ b: [Double]) throws -> [Double] {
+public func slerp(_ a: [Double], _ b: [Double], _ t: Double) throws -> [Double] {
     if a.count != 4 {
         throw AlgebraError.invalid("a", 0, "the length must be 4")
     }
@@ -2012,7 +2012,7 @@ public func toRotationVector(_ q: [Double]) throws -> [Double] {
 }
 
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
-public func fromEuler(_ angles: [Double]) throws -> [Double] {
+public func fromEuler(_ angles: [Double], _ order: Int32) throws -> [Double] {
     if angles.count != 3 {
         throw AlgebraError.invalid("angles", 0, "the length must be 3")
     }
@@ -2032,7 +2032,7 @@ public func fromEuler(_ angles: [Double]) throws -> [Double] {
 }
 
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
-public func toEuler(_ q: [Double]) throws -> toEulerResult {
+public func toEuler(_ q: [Double], _ order: Int32) throws -> toEulerResult {
     if q.count != 4 {
         throw AlgebraError.invalid("q", 0, "the length must be 4")
     }
@@ -2403,7 +2403,7 @@ public func evaluateU(
 }
 
 /// Octonion table product; table 0 doubling, 1 cycling; i, j in 0..7.
-public func octonionTableProduct() throws -> BasisProduct {
+public func octonionTableProduct(_ table: Int32, _ i: Int, _ j: Int) throws -> BasisProduct {
     let signP = UnsafeMutablePointer<Int8>.allocate(capacity: 1)
     signP.initialize(to: 0)
     defer { signP.deinitialize(count: 1); signP.deallocate() }
@@ -2419,7 +2419,7 @@ public func octonionTableProduct() throws -> BasisProduct {
 }
 
 /// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
-public func largeWorkLen() throws -> Int {
+public func largeWorkLen(_ n: Int) throws -> Int {
     let outP = UnsafeMutablePointer<Int>.allocate(capacity: 1)
     outP.initialize(to: 0)
     defer { outP.deinitialize(count: 1); outP.deallocate() }
@@ -2736,7 +2736,7 @@ public func isHurwitz(_ x: [Int64]) throws -> Bool {
 }
 
 /// Call rm_algebras_is_integral_octonion.
-public func isIntegralOctonion(_ x: [Int64]) throws -> Bool {
+public func isIntegralOctonion(_ order: Int, _ x: [Int64]) throws -> Bool {
     if x.count != 8 {
         throw AlgebraError.invalid("x", 0, "the length must be 8")
     }
@@ -2803,7 +2803,7 @@ public func hurwitzNorm(_ a: [Int64]) throws -> Int64 {
 }
 
 /// Call rm_algebras_integral_octonion_mul.
-public func integralOctonionMul(_ a: [Int64], _ b: [Int64]) throws -> [Int64] {
+public func integralOctonionMul(_ order: Int, _ a: [Int64], _ b: [Int64]) throws -> [Int64] {
     if a.count != 8 {
         throw AlgebraError.invalid("a", 0, "the length must be 8")
     }
@@ -2830,7 +2830,7 @@ public func integralOctonionMul(_ a: [Int64], _ b: [Int64]) throws -> [Int64] {
 }
 
 /// Call rm_algebras_octonion_norm.
-public func octonionNorm(_ a: [Int64]) throws -> Int64 {
+public func octonionNorm(_ order: Int, _ a: [Int64]) throws -> Int64 {
     if a.count != 8 {
         throw AlgebraError.invalid("a", 0, "the length must be 8")
     }
@@ -2850,7 +2850,7 @@ public func octonionNorm(_ a: [Int64]) throws -> Int64 {
 }
 
 /// Call rm_algebras_hurwitz_count.
-public func hurwitzCount() throws -> UInt64 {
+public func hurwitzCount(_ n: UInt64) throws -> UInt64 {
     let outP = UnsafeMutablePointer<UInt64>.allocate(capacity: 1)
     outP.initialize(to: 0)
     defer { outP.deinitialize(count: 1); outP.deallocate() }
@@ -2863,7 +2863,7 @@ public func hurwitzCount() throws -> UInt64 {
 }
 
 /// Call rm_algebras_octonion_count.
-public func octonionCount() throws -> UInt64 {
+public func octonionCount(_ n: UInt64) throws -> UInt64 {
     let outP = UnsafeMutablePointer<UInt64>.allocate(capacity: 1)
     outP.initialize(to: 0)
     defer { outP.deinitialize(count: 1); outP.deallocate() }
@@ -2901,7 +2901,7 @@ public func octonionForEach(_ order: Int, _ n: UInt64) throws -> [[Int64]] {
 }
 
 /// Call rm_algebras_hurwitz_unit.
-public func hurwitzUnit() throws -> [Int64] {
+public func hurwitzUnit(_ index: Int) throws -> [Int64] {
     var out0 = [Int64](repeating: 0, count: max(4, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
@@ -2914,7 +2914,7 @@ public func hurwitzUnit() throws -> [Int64] {
 }
 
 /// Call rm_algebras_octonion_unit.
-public func octonionUnit() throws -> [Int64] {
+public func octonionUnit(_ order: Int, _ index: Int) throws -> [Int64] {
     var out0 = [Int64](repeating: 0, count: max(8, 1))
     let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
     detailP.initialize(to: RmAlgebrasErrorDetail())
@@ -2974,7 +2974,7 @@ public func hurwitzNearestExact(_ num: [Int64], _ den: [Int64]) throws -> [Int64
 }
 
 /// Call rm_algebras_octonion_nearest.
-public func octonionNearest(_ p: [Double]) throws -> [Int64] {
+public func octonionNearest(_ order: Int, _ p: [Double]) throws -> [Int64] {
     if p.count != 8 {
         throw AlgebraError.invalid("p", 0, "the length must be 8")
     }
@@ -2994,7 +2994,7 @@ public func octonionNearest(_ p: [Double]) throws -> [Int64] {
 }
 
 /// Call rm_algebras_octonion_nearest_exact.
-public func octonionNearestExact(_ num: [Int64], _ den: [Int64]) throws -> [Int64] {
+public func octonionNearestExact(_ order: Int, _ num: [Int64], _ den: [Int64]) throws -> [Int64] {
     if num.count != 8 {
         throw AlgebraError.invalid("num", 0, "the length must be 8")
     }
@@ -3081,7 +3081,7 @@ public func hurwitzDivRemLeft(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
 }
 
 /// Call rm_algebras_octonion_div_rem_right.
-public func octonionDivRemRight(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
+public func octonionDivRemRight(_ order: Int, _ a: [Int64], _ b: [Int64]) throws -> DivRem {
     if a.count != 8 {
         throw AlgebraError.invalid("a", 0, "the length must be 8")
     }
@@ -3111,7 +3111,7 @@ public func octonionDivRemRight(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
 }
 
 /// Call rm_algebras_octonion_div_rem_left.
-public func octonionDivRemLeft(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
+public func octonionDivRemLeft(_ order: Int, _ a: [Int64], _ b: [Int64]) throws -> DivRem {
     if a.count != 8 {
         throw AlgebraError.invalid("a", 0, "the length must be 8")
     }
@@ -3141,7 +3141,7 @@ public func octonionDivRemLeft(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
 }
 
 /// Zero divisors to dimension 64; side_code 0 is left, 1 is right; work holds at least zer...
-public func zeroDivisorWorkLen() throws -> Int {
+public func zeroDivisorWorkLen(_ levels: Int) throws -> Int {
     let outP = UnsafeMutablePointer<Int>.allocate(capacity: 1)
     outP.initialize(to: 0)
     defer { outP.deinitialize(count: 1); outP.deallocate() }
@@ -3154,7 +3154,7 @@ public func zeroDivisorWorkLen() throws -> Int {
 }
 
 /// Zero divisors to dimension 64; side_code 0 is left, 1 is right; work holds at least zer...
-public func isZeroDivisorIn(_ sig: [Int8], _ v: [Int64]) throws -> Int32 {
+public func isZeroDivisorIn(_ sig: [Int8], _ sideCode: Int32, _ v: [Int64]) throws -> Int32 {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     var hold1 = v
@@ -3179,7 +3179,7 @@ public func isZeroDivisorIn(_ sig: [Int8], _ v: [Int64]) throws -> Int32 {
 }
 
 /// Zero divisors to dimension 64; side_code 0 is left, 1 is right; work holds at least zer...
-public func isZeroDivisorFloatIn(_ sig: [Int8], _ v: [Double]) throws -> Int32 {
+public func isZeroDivisorFloatIn(_ sig: [Int8], _ sideCode: Int32, _ v: [Double]) throws -> Int32 {
     var hold0 = sig
     if hold0.isEmpty { hold0 = [0] }
     var hold1 = v
@@ -3704,7 +3704,7 @@ public func automorphismDefect(_ m: [Double]) throws -> Double {
 }
 
 /// Octonion symmetries; the _i64 functions are exact.
-public func automorphismFromTripleFloat(_ u: [Double]) throws -> [Double] {
+public func automorphismFromTripleFloat(_ u: [Double], _ tol: Double) throws -> [Double] {
     if u.count != 24 {
         throw AlgebraError.invalid("u", 0, "the length must be 24")
     }
@@ -3861,8 +3861,8 @@ public func dualSqrt(_ x: [Float]) throws -> [Float] {
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func dualPowf(_ x: [Float]) throws -> [Float] {
-    let wide = try dualPowf(x.map { Double($0) })
+public func dualPowf(_ x: [Float], _ p: Float) throws -> [Float] {
+    let wide = try dualPowf(x.map { Double($0) }, Double(p))
     return try floatValues(wide)
 }
 
@@ -3921,8 +3921,8 @@ public func ln(_ sig: [Int8], _ a: [Float]) throws -> [Float] {
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func powf(_ sig: [Int8], _ a: [Float]) throws -> [Float] {
-    let wide = try powf(sig, a.map { Double($0) })
+public func powf(_ sig: [Int8], _ a: [Float], _ p: Float) throws -> [Float] {
+    let wide = try powf(sig, a.map { Double($0) }, Double(p))
     return try floatValues(wide)
 }
 
@@ -4023,6 +4023,12 @@ public func splitQuaternionFromMatrix(_ m: [Float]) throws -> [Float] {
 }
 
 /// Float form. A result that does not fit in Float has no value.
+public func splitFromPolar(_ rho: Float, _ phi: Float) throws -> [Float] {
+    let wide = try splitFromPolar(Double(rho), Double(phi))
+    return try floatValues(wide)
+}
+
+/// Float form. A result that does not fit in Float has no value.
 public func splitQuaternionKind(_ q: [Float]) throws -> Int8 {
     let wide = try splitQuaternionKind(q.map { Double($0) })
     return wide
@@ -4059,8 +4065,8 @@ public func rotationToMatrix(_ q: [Float]) throws -> [Float] {
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func fromAxisAngle(_ axis: [Float]) throws -> [Float] {
-    let wide = try fromAxisAngle(axis.map { Double($0) })
+public func fromAxisAngle(_ axis: [Float], _ angle: Float) throws -> [Float] {
+    let wide = try fromAxisAngle(axis.map { Double($0) }, Double(angle))
     return try floatValues(wide)
 }
 
@@ -4071,8 +4077,8 @@ public func angleBetween(_ a: [Float], _ b: [Float]) throws -> Float {
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func slerp(_ a: [Float], _ b: [Float]) throws -> [Float] {
-    let wide = try slerp(a.map { Double($0) }, b.map { Double($0) })
+public func slerp(_ a: [Float], _ b: [Float], _ t: Float) throws -> [Float] {
+    let wide = try slerp(a.map { Double($0) }, b.map { Double($0) }, Double(t))
     return try floatValues(wide)
 }
 
@@ -4119,14 +4125,14 @@ public func toRotationVector(_ q: [Float]) throws -> [Float] {
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func fromEuler(_ angles: [Float]) throws -> [Float] {
-    let wide = try fromEuler(angles.map { Double($0) })
+public func fromEuler(_ angles: [Float], _ order: Int32) throws -> [Float] {
+    let wide = try fromEuler(angles.map { Double($0) }, order)
     return try floatValues(wide)
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func toEuler(_ q: [Float]) throws -> toEulerResult {
-    let wide = try toEuler(q.map { Double($0) })
+public func toEuler(_ q: [Float], _ order: Int32) throws -> toEulerResult {
+    let wide = try toEuler(q.map { Double($0) }, order)
     return wide
 }
 
@@ -4167,14 +4173,14 @@ public func hurwitzNearest(_ p: [Float]) throws -> [Int64] {
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func octonionNearest(_ p: [Float]) throws -> [Int64] {
-    let wide = try octonionNearest(p.map { Double($0) })
+public func octonionNearest(_ order: Int, _ p: [Float]) throws -> [Int64] {
+    let wide = try octonionNearest(order, p.map { Double($0) })
     return wide
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func isZeroDivisorFloatIn(_ sig: [Int8], _ v: [Float]) throws -> Int32 {
-    let wide = try isZeroDivisorFloatIn(sig, v.map { Double($0) })
+public func isZeroDivisorFloatIn(_ sig: [Int8], _ sideCode: Int32, _ v: [Float]) throws -> Int32 {
+    let wide = try isZeroDivisorFloatIn(sig, sideCode, v.map { Double($0) })
     return wide
 }
 
@@ -4245,8 +4251,8 @@ public func automorphismDefect(_ m: [Float]) throws -> Float {
 }
 
 /// Float form. A result that does not fit in Float has no value.
-public func automorphismFromTripleFloat(_ u: [Float]) throws -> [Float] {
-    let wide = try automorphismFromTripleFloat(u.map { Double($0) })
+public func automorphismFromTripleFloat(_ u: [Float], _ tol: Float) throws -> [Float] {
+    let wide = try automorphismFromTripleFloat(u.map { Double($0) }, Double(tol))
     return try floatValues(wide)
 }
 

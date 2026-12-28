@@ -75,10 +75,10 @@ Read `note` with the deviations:
 <!-- swift-function-table: start -->
 | Function | Inputs | Result |
 | --- | --- | --- |
-| `error_kind` | none (unitless) | result (unitless). |
-| `error_kind_name` | none (unitless) | result (unitless). |
+| `error_kind` | code (unitless) | result (unitless). |
+| `error_kind_name` | code (unitless) | result (unitless). |
 | `version` | none (unitless) | result (unitless). |
-| `basis_product` | gammas (-1 or 1, unitless) | result (-1 or 1, unitless). |
+| `basis_product` | gammas, i, j (-1 or 1, unitless) | result (-1 or 1, unitless). |
 | `mul` | sig, a, b (unitless) | result (unitless). The uncertain form uses this line. |
 | `conj` | sig, a (unitless) | result (unitless). |
 | `inverse` | sig, a (unitless) | result (unitless). |
@@ -98,7 +98,7 @@ Read `note` with the deviations:
 | `dual_tanh` | x (unitless) | result (unitless). |
 | `dual_atan` | x (unitless) | result (unitless). |
 | `dual_sqrt` | x (unitless) | result (unitless). |
-| `dual_powf` | x (unitless) | result (unitless). |
+| `dual_powf` | x, p (unitless) | result (unitless). |
 | `dual_asin` | x (unitless) | result (unitless). |
 | `dual_acos` | x (unitless) | result (unitless). |
 | `dual_asinh` | x (unitless) | result (unitless). |
@@ -108,7 +108,7 @@ Read `note` with the deviations:
 | `dual_ln_1p` | x (unitless) | result (unitless). |
 | `exp` | sig, a (dimensionless) | result (dimensionless). |
 | `ln` | sig, a (dimensionless) | result (dimensionless). |
-| `powf` | sig, a (dimensionless) | result (dimensionless). |
+| `powf` | sig, a, p (dimensionless) | result (dimensionless). |
 | `sin` | sig, a (radians) | result (radians). |
 | `cos` | sig, a (radians) | result (radians). |
 | `sinh` | sig, a (dimensionless) | result (dimensionless). |
@@ -131,7 +131,7 @@ Read `note` with the deviations:
 | `split_cos` | z (radians) | result (radians). |
 | `split_quaternion_to_matrix` | q (row-major, unitless) | result (row-major, unitless). |
 | `split_quaternion_from_matrix` | m (unitless) | result (unitless). |
-| `split_from_polar` | none (unitless) | result (unitless). |
+| `split_from_polar` | rho, phi (unitless) | result (unitless). |
 | `split_quaternion_kind` | q (`int8_t`, unitless) | result (`int8_t`, unitless). |
 | `ratio_new` | x (unitless) | result (unitless). |
 | `ratio_inverse` | x (unit: inverse of the unit of x) | result (unit: inverse of the unit of x). |
@@ -143,34 +143,34 @@ Read `note` with the deviations:
 | `interval_mul` | sig, a, b (unit: product of the units) | result (unit: product of the units). |
 | `interval_inverse` | sig, a (unit: inverse of the unit of a) | result (unit: inverse of the unit of a). |
 | `interval_norm` | sig, a (unit: square of the unit of a) | result (unit: square of the unit of a). |
-| `bracketing_length` | none (unitless) | result (unitless). |
-| `check_expression` | steps (unitless) | result (unitless). |
-| `left_bracketing` | none (unitless) | result (unitless). |
-| `right_bracketing` | none (unitless) | result (unitless). |
-| `balanced_bracketing` | none (unitless) | result (unitless). |
-| `bracketing_count` | none (unitless) | result (unitless). |
+| `bracketing_length` | n (unitless) | result (unitless). |
+| `check_expression` | steps, inputCount (unitless) | result (unitless). |
+| `left_bracketing` | n (unitless) | result (unitless). |
+| `right_bracketing` | n (unitless) | result (unitless). |
+| `balanced_bracketing` | n (unitless) | result (unitless). |
+| `bracketing_count` | n (unitless) | result (unitless). |
 | `next_bracketing` | none (unitless) | result (unitless). |
 | `conj_interval` | sig, a (unitless) | result (unitless). |
 | `associator_interval` | sig, a, b, c (unitless) | result (unitless). |
-| `evaluate_interval` | sig, steps, inputs (unitless) | result (unitless). |
-| `product_all_orders_interval` | sig, factors (unitless) | result (unitless). |
+| `evaluate_interval` | sig, steps, inputs, inputCount (unitless) | result (unitless). |
+| `product_all_orders_interval` | sig, factors, factorCount (unitless) | result (unitless). |
 | `quaternion_mul` | a, b (unitless) | result (unitless). |
 | `octonion_mul` | a, b (unitless) | result (unitless). |
 | `split_octonion_mul` | a, b (unitless) | result (unitless). |
 | `rotate` | q, v (units of the angle squared) | result (units of the angle squared). The uncertain form uses this line. |
 | `rotation_to_matrix` | q (units of the angle squared) | result (units of the angle squared). |
-| `from_axis_angle` | axis (units of the angle squared) | result (units of the angle squared). |
+| `from_axis_angle` | axis, angle (units of the angle squared) | result (units of the angle squared). |
 | `angle_between` | a, b (units of the angle squared) | result (units of the angle squared). |
-| `slerp` | a, b (units of the angle squared) | result (units of the angle squared). |
+| `slerp` | a, b, t (units of the angle squared) | result (units of the angle squared). |
 | `compose_u` | a, ca, b, cb (units of the angle squared) | result (units of the angle squared). The uncertain form uses this line. |
 | `inverse_rotation_u` | q, cq (units of the angle squared) | result (units of the angle squared). The uncertain form uses this line. |
 | `rotation_from_matrix` | matrix (units of the angle squared) | result (units of the angle squared). |
 | `to_axis_angle` | q (units of the angle squared) | result (units of the angle squared). |
 | `from_rotation_vector` | vector (units of the angle squared) | result (units of the angle squared). |
 | `to_rotation_vector` | q (units of the angle squared) | result (units of the angle squared). |
-| `from_euler` | angles (units of the angle squared) | result (units of the angle squared). |
-| `to_euler` | q (units of the angle squared) | result (units of the angle squared). |
-| `mean_rotation` | quaternions, weights (units of the angle squared) | result (units of the angle squared). |
+| `from_euler` | angles, order (units of the angle squared) | result (units of the angle squared). |
+| `to_euler` | q, order (units of the angle squared) | result (units of the angle squared). |
+| `mean_rotation` | quaternions, weights, n (units of the angle squared) | result (units of the angle squared). |
 | `associator_exact` | sig, a, b, c (unit: product of the three units) | result (unit: product of the three units). |
 | `inverse_exact` | sig, a (unit: inverse of the unit of a) | result (unit: inverse of the unit of a). |
 | `div_right_exact` | sig, a, b (unit: unit of a over unit of b) | result (unit: unit of a over unit of b). |
@@ -179,9 +179,9 @@ Read `note` with the deviations:
 | `left_determinant` | v (unit: 16th power of the unit of v) | result (unit: 16th power of the unit of v). |
 | `div_right_u` | sig, a, covA, b, covB (unitless) | result (unitless). The uncertain form uses this line. |
 | `div_left_u` | sig, a, covA, b, covB (unitless) | result (unitless). The uncertain form uses this line. |
-| `evaluate_u` | sig, steps, inputs, covs (unitless) | result (unitless). The uncertain form uses this line. |
-| `octonion_table_product` | none (unitless) | result (unitless). |
-| `large_work_len` | none (unitless) | result (unitless). |
+| `evaluate_u` | sig, steps, inputs, covs, inputCount (unitless) | result (unitless). The uncertain form uses this line. |
+| `octonion_table_product` | table, i, j (unitless) | result (unitless). |
+| `large_work_len` | n (unitless) | result (unitless). |
 | `mul_large` | gammas, a, b (unitless) | result (unitless). The float form uses this line. |
 | `mul_large_fast` | gammas, a, b (unitless) | result (unitless). The float form uses this line. |
 | `mul_large_direct` | gammas, a, b (unitless) | result (unitless). The float form uses this line. |
@@ -190,30 +190,30 @@ Read `note` with the deviations:
 | `large_fast_multiplication_count` | gammas (unitless) | result (unitless). |
 | `large_multiplication_count` | gammas (unitless) | result (unitless). |
 | `is_hurwitz` | x (unitless) | result (unitless). |
-| `is_integral_octonion` | x (unitless) | result (unitless). |
+| `is_integral_octonion` | order, x (unitless) | result (unitless). |
 | `hurwitz_mul` | a, b (unitless) | result (unitless). |
 | `hurwitz_norm` | a (unitless) | result (unitless). |
-| `integral_octonion_mul` | a, b (unitless) | result (unitless). |
-| `octonion_norm` | a (unitless) | result (unitless). |
-| `hurwitz_count` | none (unitless) | result (unitless). |
-| `octonion_count` | none (unitless) | result (unitless). |
-| `hurwitz_for_each` | none (unitless) | result (unitless). |
-| `octonion_for_each` | none (unitless) | result (unitless). |
-| `hurwitz_unit` | none (unitless) | result (unitless). |
-| `octonion_unit` | none (unitless) | result (unitless). |
+| `integral_octonion_mul` | order, a, b (unitless) | result (unitless). |
+| `octonion_norm` | order, a (unitless) | result (unitless). |
+| `hurwitz_count` | n (unitless) | result (unitless). |
+| `octonion_count` | n (unitless) | result (unitless). |
+| `hurwitz_for_each` | n (unitless) | result (unitless). |
+| `octonion_for_each` | order, n (unitless) | result (unitless). |
+| `hurwitz_unit` | index (unitless) | result (unitless). |
+| `octonion_unit` | order, index (unitless) | result (unitless). |
 | `hurwitz_nearest` | p (unitless) | result (unitless). |
 | `hurwitz_nearest_exact` | num, den (unitless) | result (unitless). |
-| `octonion_nearest` | p (unitless) | result (unitless). |
-| `octonion_nearest_exact` | num, den (unitless) | result (unitless). |
+| `octonion_nearest` | order, p (unitless) | result (unitless). |
+| `octonion_nearest_exact` | order, num, den (unitless) | result (unitless). |
 | `hurwitz_div_rem_right` | a, b (unitless) | result (unitless). |
 | `hurwitz_div_rem_left` | a, b (unitless) | result (unitless). |
-| `octonion_div_rem_right` | a, b (unitless) | result (unitless). |
-| `octonion_div_rem_left` | a, b (unitless) | result (unitless). |
-| `zero_divisor_work_len` | none (unitless) | result (unitless). |
-| `is_zero_divisor_in` | sig, v (unitless) | result (unitless). The float form uses this line. |
-| `annihilator_in` | sig, v (unitless) | result (unitless). The float form uses this line. |
-| `two_term_zero_divisor_count` | none (unitless) | result (unitless). |
-| `two_term_zero_divisor_planes` | none (unitless) | result (unitless). |
+| `octonion_div_rem_right` | order, a, b (unitless) | result (unitless). |
+| `octonion_div_rem_left` | order, a, b (unitless) | result (unitless). |
+| `zero_divisor_work_len` | levels (unitless) | result (unitless). |
+| `is_zero_divisor_in` | sig, sideCode, v (unitless) | result (unitless). The float form uses this line. |
+| `annihilator_in` | sig, sideCode, v (unitless) | result (unitless). The float form uses this line. |
+| `two_term_zero_divisor_count` | levels (unitless) | result (unitless). |
+| `two_term_zero_divisor_planes` | levels (unitless) | result (unitless). |
 | `annihilator_angles` | v, u (unitless) | result (unitless). |
 | `zero_divisor_from_octonions` | a, b (unitless) | result (unitless). |
 | `derivation_matrix` | a, b (unitless) | result (unitless). |
@@ -232,7 +232,7 @@ Read `note` with the deviations:
 | `triality_identity_holds_i64` | u, x, y (unitless) | result (unitless). |
 | `derivation_defect` | m (unitless) | result (unitless). |
 | `automorphism_defect` | m (unitless) | result (unitless). |
-| `automorphism_from_triple_float` | u (unitless) | result (unitless). |
+| `automorphism_from_triple_float` | u, tol (unitless) | result (unitless). |
 | `exp_derivation` | d (unitless) | result (unitless). |
 <!-- swift-function-table: end -->
 

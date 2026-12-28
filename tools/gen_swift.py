@@ -497,11 +497,18 @@ def result_type(func: Func, outputs: list[Param]) -> str:
     return swift_ident(stem_of(func.c_name)) + "Result"
 
 
+def is_public_input(param: Param) -> bool:
+    """Return true when the caller passes this parameter."""
+    if param.hidden:
+        return False
+    return param.const or not param.pointer
+
+
 def input_params(func: Func) -> list[tuple[str, str]]:
     """Return the public Swift parameters of a default function."""
     items: list[tuple[str, str]] = []
     for param in func.params:
-        if param.hidden or not param.const:
+        if not is_public_input(param):
             continue
         ident = swift_ident(param.name)
         if param.c_type == "char" and param.pointer:
@@ -1911,7 +1918,7 @@ def table_rows(funcs: list[Func]) -> list[str]:
         inputs = ", ".join(
             swift_ident(param.name)
             for param in base.params
-            if param.const and not param.hidden
+            if is_public_input(param)
         )
         if not inputs:
             inputs = "none"
