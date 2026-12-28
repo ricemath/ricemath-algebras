@@ -561,6 +561,22 @@ public struct AlgebraError: Error, Equatable, Sendable, CustomStringConvertible 
     /// Return the same text as `message`.
     public var description: String { message }
 
+    init(
+        kind: ErrorKind, position: Int, field: String, reason: String,
+        expected: UInt64?, found: UInt64?, index: UInt64?,
+        expectedValue: Double?, foundValue: Double?
+    ) {
+        self.kind = kind
+        self.position = position
+        self.field = field
+        self.reason = reason
+        self.expected = expected
+        self.found = found
+        self.index = index
+        self.expectedValue = expectedValue
+        self.foundValue = foundValue
+    }
+
     /// Throw when the C call failed.
     static func throwIfNeeded(_ code: Int32, _ detail: RmAlgebrasErrorDetail) throws {
         if code != 0 {
