@@ -24,7 +24,7 @@ PAGE = pathlib.Path("swift/README.md")
 START = "<!-- swift-function-table: start -->"
 END = "<!-- swift-function-table: end -->"
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[^\n]*(?:\n(?!\n)[^\n]*)*", re.MULTILINE)
-FUNC_LINE = re.compile(r"^(?:int32_t|const char \*)\s+(rm_algebras_\w+)\s*\((.*)\)\s*;\s*$")
+FUNC_LINE = re.compile(r"^(?:int32_t|const char \*)\s*(rm_algebras_\w+)\s*\((.*)\)\s*;\s*$")
 KEYWORDS = {
     "associatedtype",
     "break",
@@ -166,8 +166,7 @@ def stem_of(c_name: str) -> str:
         stem = stem[3:]
     elif stem.startswith("division_"):
         stem = stem[9:]
-    if stem.endswith("_f32"):
-        stem = stem[:-4]
+    stem = stem.removesuffix("_f32")
     return stem
 
 
@@ -179,8 +178,7 @@ def rust_name(c_name: str) -> str:
 def family_of(c_name: str) -> str:
     """Group a float or uncertain form with its base function."""
     stem = c_name.removeprefix("rm_algebras_")
-    if stem.endswith("_f32"):
-        stem = stem[:-4]
+    stem = stem.removesuffix("_f32")
     if stem == "mul_u":
         return "cd_mul"
     if stem.endswith("_u"):
@@ -379,9 +377,7 @@ def read_headers(root: pathlib.Path) -> list[Func]:
                 continue
             match = FUNC_LINE.match(line)
             if match is None:
-                if line == "" or line.startswith("#") or line.startswith("typedef"):
-                    sticky = ""
-                elif line.startswith("extern") or line in {"{", "}"}:
+                if line == "" or line.startswith("#") or line.startswith("typedef") or line.startswith("extern") or line in {"{", "}"}:
                     sticky = ""
                 continue
             returns_text = line.startswith("const char")
@@ -469,7 +465,8 @@ def result_type(func: Func, outputs: list[Param]) -> str:
         param = outputs[0]
         if param.array6:
             return "[[Int8]]"
-        if param.pointer and (param.paired or (func.c_name, param.name) in FIXED):
+        wide = param.paired or fixed_len(func, param) is not None
+        if param.pointer and wide:
             if func.c_name in BOOL_NAMES and param.c_type == "int32_t":
                 return "Bool"
             return array_type(param.c_type)
@@ -893,7 +890,7 @@ def emit_version_group(func: Func) -> tuple[list[str], Api | None]:
         lines = [
             "/// Return the version text of the C library.",
             "public func version() -> String {",
-            "    guard let text = rm_algebras_version() else { return \"\" }",
+            '    guard let text = rm_algebras_version() else { return "" }',
             "    return String(cString: text)",
             "}",
             "",
@@ -911,12 +908,22 @@ def emit_version_group(func: Func) -> tuple[list[str], Api | None]:
     lines = [
         "/// Return the C name of the kind of a return code.",
         "public func errorKindName(_ code: Int32) -> String {",
-        "    guard let text = rm_algebras_error_kind_name(code) else { return \"unknown\" }",
+        '    guard let text = rm_algebras_error_kind_name(code) else { return "unknown" }',
         "    return String(cString: text)",
         "}",
         "",
     ]
     return lines, Api("errorKindName", [("code", "Int32")], "String", func.c_name)
+
+
+def fixed_len(func: Func, param: Param) -> int | None:
+    """Return a fixed length, including one value for a single fraction or interval."""
+    found = FIXED.get((func.c_name, param.name))
+    if found is not None:
+        return found
+    if param.c_type in {"RmAlgebrasRatio", "RmAlgebrasInterval"} and not param.paired:
+        return 1
+    return None
 
 
 def buffer_zero(c_type: str) -> str:
@@ -939,7 +946,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     for param in func.params:
         if not param.const or param.hidden:
             continue
-        fixed = FIXED.get((func.c_name, param.name))
+        fixed = fixed_len(func, param)
         if fixed is not None and param.pointer:
             ident = swift_ident(param.name)
             reason = f"the length must be {fixed}"
@@ -967,7 +974,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
         if param.hidden:
             continue
         ident = swift_ident(param.name)
-        fixed = FIXED.get((func.c_name, param.name))
+        fixed = fixed_len(func, param)
         if param.pointer and param.const:
             holder = f"hold{index}"
             if param.c_type == "RmAlgebrasRatio":
@@ -1114,6 +1121,8 @@ def require_sizes(func: Func) -> None:
         return
     for param in func.params:
         if param.hidden or not param.pointer or not param.const or param.paired:
+            continue
+        if param.c_type in {"RmAlgebrasRatio", "RmAlgebrasInterval"}:
             continue
         if (func.c_name, param.name) not in FIXED:
             fail(f"{func.c_name} parameter {param.name} has no length")
@@ -1394,7 +1403,7 @@ def emit_big_ratio(func: Func) -> tuple[list[str], Api, None]:
         "    }",
         "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
         "    let cap = neededP.pointee",
-        "    if cap <= 1 { return \"\" }",
+        '    if cap <= 1 { return "" }',
         "    var buf = [CChar](repeating: 0, count: cap)",
         "    let code = x.withCString { xP in",
     ]
@@ -1436,10 +1445,10 @@ def emit_uncertain_product(func: Func) -> tuple[list[str], Api, None]:
         "    let square = dim * dim",
         '    if a.count != dim { throw AlgebraError.invalid("a", 1, "the length must match") }',
         '    if b.count != dim { throw AlgebraError.invalid("b", 3, "the length must match") }',
-        '    if covA.count != square {',
+        "    if covA.count != square {",
         '        throw AlgebraError.invalid("covA", 2, "the length must match")',
         "    }",
-        '    if covB.count != square {',
+        "    if covB.count != square {",
         '        throw AlgebraError.invalid("covB", 4, "the length must match")',
         "    }",
         "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
@@ -1832,7 +1841,7 @@ def page_text(funcs: list[Func], existing: str, lib: str, functions_md: str) -> 
             "In `Package.swift`, depend on the `swift` folder of this repository:",
             "",
             "```swift",
-            ".package(path: \"../swift\")",
+            '.package(path: "../swift")',
             "```",
             "",
             "Link the shared library when you build a program.",
