@@ -727,7 +727,8 @@ public struct UncertainResult: Sendable, Equatable {
     public init(value: [Double], covariance: [Double]) {
         self.value = value
         self.covariance = covariance
-        self.standardDeviations = standardDeviations(covariance, valueCount: value.count)
+        self.standardDeviations = RiceMathAlgebras.standardDeviations(
+            covariance, valueCount: value.count)
         self.note = uncertaintyNote
     }
 }
@@ -1022,7 +1023,7 @@ def add_const(param: Param, emit: Emit) -> None:
         )
         emit.lines.append(f"    fillRatios({ident}, &{holder})")
     elif param.c_type == "RmAlgebrasInterval":
-        emit.lines.append(f"    var {holder} = fillIntervals({ident})")
+        emit.lines.append(f"    let {holder} = fillIntervals({ident})")
     else:
         emit.lines.append(f"    var {holder} = {ident}")
         zero = buffer_zero(param.c_type)
@@ -1226,7 +1227,7 @@ def emit_pairs(func: Func) -> tuple[list[str], Api, None]:
     lines = [
         doc_line(func),
         "public func twoTermZeroDivisors(_ sig: [Int8]) throws -> [[Int8]] {",
-        "    var hold = sig.isEmpty ? [Int8(0)] : sig",
+        "    let hold = sig.isEmpty ? [Int8(0)] : sig",
         "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
         "    countP.initialize(to: 0)",
         "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
@@ -1343,8 +1344,8 @@ def emit_annihilator(func: Func, *, floats: bool) -> tuple[list[str], Api, None]
         "    let workCount = try zeroDivisorWorkLen(sig.count)",
         f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))",
         f"    var out = [{kind}](repeating: 0, count: max(dim * dim, 1))",
-        "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
-        "    var holdV = v.isEmpty ? [0] : v",
+        "    let holdSig = sig.isEmpty ? [Int8(0)] : sig",
+        "    let holdV = v.isEmpty ? [0] : v",
         "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
         "    countP.initialize(to: 0)",
         "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
@@ -1519,7 +1520,8 @@ def emit_big_ratio(func: Func) -> tuple[list[str], Api, None]:
     lines += [
         "    }",
         "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
-        "    return String(cString: buf)",
+        "    let bytes = buf.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }",
+        "    return String(decoding: bytes, as: UTF8.self)",
         "}",
         "",
     ]
@@ -1545,7 +1547,7 @@ def emit_uncertain_product(func: Func) -> tuple[list[str], Api, None]:
         "    if covB.count != square {",
         '        throw AlgebraError.invalid("covB", 4, "the length must match")',
         "    }",
-        "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
+        "    let holdSig = sig.isEmpty ? [Int8(0)] : sig",
         "    var out = [Double](repeating: 0, count: max(dim, 1))",
         "    var cov = [Double](repeating: 0, count: max(square, 1))",
         *detail_block(),
@@ -1599,10 +1601,10 @@ def emit_evaluate_u(func: Func) -> tuple[list[str], Api, None]:
         ") throws -> UncertainResult {",
         "    let dim = 1 << sig.count",
         "    let square = dim * dim",
-        "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
-        "    var holdSteps = steps.isEmpty ? [Int32(0)] : steps",
-        "    var holdIn = inputs.isEmpty ? [0.0] : inputs",
-        "    var holdCov = covs.isEmpty ? [0.0] : covs",
+        "    let holdSig = sig.isEmpty ? [Int8(0)] : sig",
+        "    let holdSteps = steps.isEmpty ? [Int32(0)] : steps",
+        "    let holdIn = inputs.isEmpty ? [0.0] : inputs",
+        "    let holdCov = covs.isEmpty ? [0.0] : covs",
         "    var out = [Double](repeating: 0, count: max(dim, 1))",
         "    var cov = [Double](repeating: 0, count: max(square, 1))",
         *detail_block(),
@@ -1662,8 +1664,8 @@ def emit_mean(func: Func) -> tuple[list[str], Api, None]:
             '"the length must be 4 times the weights")'
         ),
         "    }",
-        "    var holdQ = quaternions.isEmpty ? [0.0] : quaternions",
-        "    var holdW = weights.isEmpty ? [0.0] : weights",
+        "    let holdQ = quaternions.isEmpty ? [0.0] : quaternions",
+        "    let holdW = weights.isEmpty ? [0.0] : weights",
         "    var out = [Double](repeating: 0, count: 4)",
         *detail_block(),
         "    let code = holdQ.withUnsafeBufferPointer { qP in",
