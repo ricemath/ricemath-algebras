@@ -5,7 +5,7 @@ import RiceMathAlgebras
 final class ErrorsTests: XCTestCase {
     func testWrongLengthNamesTheField() {
         do {
-            _ = try mul([-1], [1], [1, 2])
+            _ = try mul([-1], [1.0], [1.0, 2.0])
             XCTFail("a wrong length is rejected")
         } catch let error as AlgebraError {
             XCTAssertEqual(error.kind, .invalidInput)
@@ -19,7 +19,7 @@ final class ErrorsTests: XCTestCase {
 
     func testNanIsInvalid() {
         do {
-            _ = try commutator([-1], [1, 2], [Double.nan, 1])
+            _ = try commutator([-1], [1.0, 2.0], [Double.nan, 1.0])
             XCTFail("NaN is rejected")
         } catch let error as AlgebraError {
             XCTAssertEqual(error.kind, .invalidInput)
@@ -31,7 +31,7 @@ final class ErrorsTests: XCTestCase {
 
     func testInverseOfZeroHasNoValue() {
         do {
-            _ = try inverse([], [0])
+            _ = try inverse([], [0.0])
             XCTFail("the inverse of zero has no value")
         } catch let error as AlgebraError {
             XCTAssertEqual(error.kind, .noValue)
@@ -43,7 +43,7 @@ final class ErrorsTests: XCTestCase {
 
     func testShortCross7ReportsTheFoundLength() {
         do {
-            _ = try cross7(Array(repeating: 0, count: 6), Array(repeating: 0, count: 7))
+            _ = try cross7(Array(repeating: 0.0, count: 6), Array(repeating: 0.0, count: 7))
             XCTFail("a short cross7 input is rejected")
         } catch let error as AlgebraError {
             XCTAssertEqual(error.kind, .invalidInput)
@@ -62,11 +62,11 @@ final class ErrorsTests: XCTestCase {
         } catch {
             XCTFail("unexpected error \(error)")
         }
-        let product = try mul([-1], [1, 2], [3, 4])
-        XCTAssertEqual(product, [-5, 10])
+        let product = try mul([-1], [1.0, 2.0], [3.0, 4.0])
+        XCTAssertEqual(product, [-5.0, 10.0])
         let basis = try basisProduct([-1], 1, 1)
         XCTAssertEqual(basis.sign, -1)
         XCTAssertEqual(basis.index, 0)
-        XCTAssertFalse(try version().isEmpty)
+        XCTAssertFalse(version().isEmpty)
     }
 }

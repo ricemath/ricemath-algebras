@@ -27,11 +27,11 @@ final class ReplayTests: XCTestCase {
                 let sig = signatureBytes(fields[2])
                 let part = vectorParts(fields[3])
                 if wide {
-                    try checkRow(id: id, name: name, sig: sig, part: part, fields: fields, eps: eps) {
+                    try checkRow(id: id, name: name, fields: fields, eps: eps) {
                         try replayDouble(name, sig, part)
                     }
                 } else {
-                    try checkRow(id: id, name: name, sig: sig, part: part, fields: fields, eps: eps) {
+                    try checkRow(id: id, name: name, fields: fields, eps: eps) {
                         try replayFloat(name, sig, part)
                     }
                 }
@@ -61,15 +61,10 @@ private struct ReplayGap: Error {
 private func checkRow(
     id: String,
     name: String,
-    sig: [Int8],
-    part: [[Double]],
     fields: [String],
     eps: Double,
     call: () throws -> [Double]
 ) throws {
-    _ = name
-    _ = sig
-    _ = part
     do {
         let got = try call()
         if fields[4] != "-" {
