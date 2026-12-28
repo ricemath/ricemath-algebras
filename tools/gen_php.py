@@ -19,6 +19,9 @@ HEADERS = ["ricemath_algebras.h", "ricemath_algebras_exact.h", "ricemath_algebra
 PHP_DIR = ROOT / "php"
 MARK_BEGIN = "<!-- function table: begin -->"
 MARK_END = "<!-- function table: end -->"
+PLAIN_BEGIN = "<!-- plain words: begin -->"
+PLAIN_END = "<!-- plain words: end -->"
+PLAIN_RE = re.compile(r"^\*\*In plain words:\*\*[^\n]*(?:\n(?!\n)[^\n]*)*", re.MULTILINE)
 RATIO_REASON = "The exact fraction has 128-bit integers, which the FFI of PHP cannot declare."
 CALLBACK_REASON = (
     "The C library calls a function for each element. Use the count function and the unit function."
@@ -537,13 +540,43 @@ def table_text(funcs: list[Func]) -> str:
     return "\n".join(rows) + "\n"
 
 
-def readme_text(current: str, funcs: list[Func]) -> str:
-    """Return the page with the function table between the markers."""
-    a = current.find(MARK_BEGIN)
-    b = current.find(MARK_END)
+def norm(name: str) -> str:
+    """Compare names without case and without underscores."""
+    return name.replace("_", "").lower()
+
+
+def plain_text(funcs: list[Func]) -> str:
+    """Return the sections with the plain words of functions.md and the list of the others."""
+    text = (ROOT / "docs" / "pages" / "functions.md").read_text()
+    parts = re.split(r"^### +`?(\w+)`?[^\n]*$", text, flags=re.MULTILINE)
+    paras: dict[str, str] = {}
+    for i in range(1, len(parts) - 1, 2):
+        found = PLAIN_RE.search(parts[i + 1])
+        if found:
+            paras[norm(parts[i])] = found.group(0).strip()
+    mine = {norm(camel(f.name)): camel(f.name) for f in funcs if not skip_reason(f)}
+    out = []
+    for key in sorted(mine):
+        if key in paras:
+            out += [f"### {mine[key]}", "", paras[key], ""]
+    left = sorted(k for k in paras if k not in mine)
+    out.append("Not in this language: " + ", ".join(left))
+    return "\n".join(out) + "\n"
+
+
+def between(current: str, begin: str, end: str, body: str) -> str:
+    """Return the text with the body between two marker lines."""
+    a = current.find(begin)
+    b = current.find(end)
     if a < 0 or b < 0:
         return current
-    return current[: a + len(MARK_BEGIN)] + "\n\n" + table_text(funcs) + "\n" + current[b:]
+    return current[: a + len(begin)] + "\n\n" + body + "\n" + current[b:]
+
+
+def readme_text(current: str, funcs: list[Func]) -> str:
+    """Return the page with the generated parts between the markers."""
+    page = between(current, MARK_BEGIN, MARK_END, table_text(funcs))
+    return between(page, PLAIN_BEGIN, PLAIN_END, plain_text(funcs))
 
 
 def targets(funcs: list[Func]) -> dict[Path, str]:

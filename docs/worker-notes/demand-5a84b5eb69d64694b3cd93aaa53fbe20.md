@@ -4,3 +4,4 @@ Plan: write tools/gen_php.py (headers -> declarations.h, wrappers, page table), 
 turn15: headers read (168 fns, ratio=int128 not in FFI). writing tools/gen_php.py then php/src runtime, gate.sh, tests, README
 turn23: gen_php.py + php/src runtime written, lib built; next tests, gate.sh, README
 turn30: tests coverage/replay/calls/errors/loader written & mostly passing; next page.php test, gate.sh, README, ruff
+turn34: README generated, check_pages passes; next page.php, gate.sh, ruff, lints
