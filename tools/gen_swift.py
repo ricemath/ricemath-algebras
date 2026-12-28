@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the Swift wrapper and the function table on the Swift page.
 
 Run: python3 -I tools/gen_swift.py
@@ -166,7 +165,8 @@ def stem_of(c_name: str) -> str:
         stem = stem[3:]
     elif stem.startswith("division_"):
         stem = stem[9:]
-    stem = stem.removesuffix("_f32")
+    if stem.endswith("_f32"):
+        stem = stem[:-4]
     return stem
 
 
@@ -178,7 +178,8 @@ def rust_name(c_name: str) -> str:
 def family_of(c_name: str) -> str:
     """Group a float or uncertain form with its base function."""
     stem = c_name.removeprefix("rm_algebras_")
-    stem = stem.removesuffix("_f32")
+    if stem.endswith("_f32"):
+        stem = stem[:-4]
     if stem == "mul_u":
         return "cd_mul"
     if stem.endswith("_u"):
@@ -377,7 +378,9 @@ def read_headers(root: pathlib.Path) -> list[Func]:
                 continue
             match = FUNC_LINE.match(line)
             if match is None:
-                if line == "" or line.startswith("#") or line.startswith("typedef") or line.startswith("extern") or line in {"{", "}"}:
+                if line == "" or line.startswith("#") or line.startswith("typedef"):
+                    sticky = ""
+                elif line.startswith("extern") or line in {"{", "}"}:
                     sticky = ""
                 continue
             returns_text = line.startswith("const char")
@@ -890,7 +893,7 @@ def emit_version_group(func: Func) -> tuple[list[str], Api | None]:
         lines = [
             "/// Return the version text of the C library.",
             "public func version() -> String {",
-            '    guard let text = rm_algebras_version() else { return "" }',
+            "    guard let text = rm_algebras_version() else { return \"\" }",
             "    return String(cString: text)",
             "}",
             "",
@@ -908,7 +911,7 @@ def emit_version_group(func: Func) -> tuple[list[str], Api | None]:
     lines = [
         "/// Return the C name of the kind of a return code.",
         "public func errorKindName(_ code: Int32) -> String {",
-        '    guard let text = rm_algebras_error_kind_name(code) else { return "unknown" }',
+        "    guard let text = rm_algebras_error_kind_name(code) else { return \"unknown\" }",
         "    return String(cString: text)",
         "}",
         "",
@@ -1403,7 +1406,7 @@ def emit_big_ratio(func: Func) -> tuple[list[str], Api, None]:
         "    }",
         "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
         "    let cap = neededP.pointee",
-        '    if cap <= 1 { return "" }',
+        "    if cap <= 1 { return \"\" }",
         "    var buf = [CChar](repeating: 0, count: cap)",
         "    let code = x.withCString { xP in",
     ]
@@ -1445,10 +1448,10 @@ def emit_uncertain_product(func: Func) -> tuple[list[str], Api, None]:
         "    let square = dim * dim",
         '    if a.count != dim { throw AlgebraError.invalid("a", 1, "the length must match") }',
         '    if b.count != dim { throw AlgebraError.invalid("b", 3, "the length must match") }',
-        "    if covA.count != square {",
+        '    if covA.count != square {',
         '        throw AlgebraError.invalid("covA", 2, "the length must match")',
         "    }",
-        "    if covB.count != square {",
+        '    if covB.count != square {',
         '        throw AlgebraError.invalid("covB", 4, "the length must match")',
         "    }",
         "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
@@ -1841,7 +1844,7 @@ def page_text(funcs: list[Func], existing: str, lib: str, functions_md: str) -> 
             "In `Package.swift`, depend on the `swift` folder of this repository:",
             "",
             "```swift",
-            '.package(path: "../swift")',
+            ".package(path: \"../swift\")",
             "```",
             "",
             "Link the shared library when you build a program.",
