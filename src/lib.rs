@@ -14,7 +14,8 @@
 //! 36 of them are also re-exported at the crate root.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The
-//! elementary functions go through `libm` in the caller type; fixture bounds describe tested accuracy.
+//! The crate depends on `libm` for elementary functions and `ricemath-core` for shared exact fractions.
+//! Fixture bounds describe tested accuracy.
 //!
 //! ```
 //! use ricemath_algebras::{Signature, cd};
