@@ -41,7 +41,7 @@ if [ "$code" -ne 0 ]; then
 fi
 
 example=$(swift run --package-path swift --scratch-path "$PWD/target/swift" \
-  --disable-sandbox RiceMathAlgebrasExample "${link[@]}")
+  --disable-sandbox "${link[@]}" RiceMathAlgebrasExample)
 python3 -I - "$example" <<'PY'
 import pathlib
 import sys
