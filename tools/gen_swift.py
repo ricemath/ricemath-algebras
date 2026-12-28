@@ -1092,7 +1092,9 @@ def return_lines(result: str, produced: list[tuple[str, str, str]]) -> list[str]
         expr = produced[0][1]
         return [f"    return {expr} != 0"]
     if result.endswith("Result"):
-        args = ", ".join(f"{swift_ident(name)}: {expr}" for name, expr in produced)
+        args = ", ".join(
+            f"{swift_ident(name)}: {expr}" for name, expr, _kind in produced
+        )
         return [f"    return {result}({args})"]
     if not produced:
         return []
@@ -1102,3 +1104,842 @@ def return_lines(result: str, produced: list[tuple[str, str, str]]) -> list[str]
     if result.startswith("["):
         return [f"    return {expr}"]
     return [f"    return {expr}"]
+
+
+def require_sizes(func: Func) -> None:
+    """Reject a const buffer that has neither a length nor a fixed size."""
+    if func.c_name in SPECIALS or func.returns_text:
+        return
+    for param in func.params:
+        if param.hidden or not param.pointer or not param.const or param.paired:
+            continue
+        if (func.c_name, param.name) not in FIXED:
+            fail(f"{func.c_name} parameter {param.name} has no length")
+
+
+def detail_block() -> list[str]:
+    """Return the lines that allocate one error detail."""
+    return alloc_detail()
+
+
+def emit_pairs(func: Func) -> tuple[list[str], Api, None]:
+    """Emit the two-term zero-divisor list. Probe, then fill."""
+    lines = [
+        doc_line(func),
+        "public func twoTermZeroDivisors(_ sig: [Int8]) throws -> [[Int8]] {",
+        "    var hold = sig.isEmpty ? [Int8(0)] : sig",
+        "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+        "    countP.initialize(to: 0)",
+        "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
+        *detail_block(),
+        "    var probeRows = [(Int8, Int8, Int8, Int8, Int8, Int8)](repeating:",
+        "        (0, 0, 0, 0, 0, 0), count: 1)",
+        "    let probe = hold.withUnsafeBufferPointer { sigP in",
+        "        probeRows.withUnsafeMutableBufferPointer { outP in",
+        "            rm_algebras_two_term_zero_divisors(",
+        "                sigP.baseAddress!, sig.count, outP.baseAddress!, 0,",
+        "                countP, detailP)",
+        "        }",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
+        "    let total = countP.pointee",
+        "    if total == 0 { return [] }",
+        "    var rows = [(Int8, Int8, Int8, Int8, Int8, Int8)](repeating:",
+        "        (0, 0, 0, 0, 0, 0), count: total)",
+        "    let code = hold.withUnsafeBufferPointer { sigP in",
+        "        rows.withUnsafeMutableBufferPointer { outP in",
+        "            rm_algebras_two_term_zero_divisors(",
+        "                sigP.baseAddress!, sig.count, outP.baseAddress!, total,",
+        "                countP, detailP)",
+        "        }",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return rows.map { [$0.0, $0.1, $0.2, $0.3, $0.4, $0.5] }",
+        "}",
+        "",
+    ]
+    api = Api("twoTermZeroDivisors", [("sig", "[Int8]")], "[[Int8]]", func.c_name)
+    return lines, api, None
+
+
+def emit_planes(func: Func) -> tuple[list[str], Api, None]:
+    """Emit the plane list. The count call reports the full total."""
+    lines = [
+        doc_line(func),
+        "public func twoTermZeroDivisorPlanes(_ levels: Int) throws -> [[UInt8]] {",
+        "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+        "    countP.initialize(to: 0)",
+        "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
+        *detail_block(),
+        "    var dummy = [UInt8](repeating: 0, count: 2)",
+        "    let probe = dummy.withUnsafeMutableBufferPointer { outP in",
+        "        rm_algebras_two_term_zero_divisor_planes(",
+        "            levels, outP.baseAddress!, 0, countP, detailP)",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
+        "    let total = countP.pointee",
+        "    if total == 0 { return [] }",
+        "    var raw = [UInt8](repeating: 0, count: total * 2)",
+        "    let code = raw.withUnsafeMutableBufferPointer { outP in",
+        "        rm_algebras_two_term_zero_divisor_planes(",
+        "            levels, outP.baseAddress!, total, countP, detailP)",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    var rows: [[UInt8]] = []",
+        "    var index = 0",
+        "    while index < total {",
+        "        rows.append([raw[index * 2], raw[index * 2 + 1]])",
+        "        index += 1",
+        "    }",
+        "    return rows",
+        "}",
+        "",
+    ]
+    api = Api("twoTermZeroDivisorPlanes", [("levels", "Int")], "[[UInt8]]", func.c_name)
+    return lines, api, None
+
+
+def emit_plane_count(func: Func) -> tuple[list[str], Api, None]:
+    """Emit the element and plane counts."""
+    lines = [
+        doc_line(func),
+        "public func twoTermZeroDivisorCount(_ levels: Int) throws -> ElementPlaneCount {",
+        "    let elementsP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+        "    let planesP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+        "    elementsP.initialize(to: 0)",
+        "    planesP.initialize(to: 0)",
+        "    defer {",
+        "        elementsP.deinitialize(count: 1); elementsP.deallocate()",
+        "        planesP.deinitialize(count: 1); planesP.deallocate()",
+        "    }",
+        *detail_block(),
+        "    let code = rm_algebras_two_term_zero_divisor_count(",
+        "        levels, elementsP, planesP, detailP)",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return ElementPlaneCount(elements: elementsP.pointee, planes: planesP.pointee)",
+        "}",
+        "",
+    ]
+    api = Api(
+        "twoTermZeroDivisorCount", [("levels", "Int")], "ElementPlaneCount", func.c_name
+    )
+    return lines, api, None
+
+
+def emit_annihilator(func: Func, *, floats: bool) -> tuple[list[str], Api, None]:
+    """Emit an annihilator basis. The buffer holds one full basis."""
+    name = "annihilatorFloatIn" if floats else "annihilatorIn"
+    kind = "Double" if floats else "Int64"
+    c_name = func.c_name
+    lines = [
+        doc_line(func),
+        f"public func {name}(_ sig: [Int8], _ sideCode: Int32, _ v: [{kind}]) throws -> [{kind}] {{",
+        "    let dim = 1 << sig.count",
+        "    let workCount = try zeroDivisorWorkLen(sig.count)",
+        f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))",
+        f"    var out = [{kind}](repeating: 0, count: max(dim * dim, 1))",
+        "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
+        "    var holdV = v.isEmpty ? [0] : v",
+        "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+        "    countP.initialize(to: 0)",
+        "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
+        *detail_block(),
+        "    let code = holdSig.withUnsafeBufferPointer { sigP in",
+        "        holdV.withUnsafeBufferPointer { vP in",
+        "            work.withUnsafeMutableBufferPointer { workP in",
+        "                out.withUnsafeMutableBufferPointer { outP in",
+        f"                    {c_name}(",
+        "                        sigP.baseAddress!, sig.count, sideCode,",
+        "                        vP.baseAddress!, v.count, workP.baseAddress!, workCount,",
+        "                        outP.baseAddress!, dim * dim, countP, detailP)",
+        "                }",
+        "            }",
+        "        }",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return Array(out.prefix(countP.pointee * dim))",
+        "}",
+        "",
+    ]
+    api = Api(
+        name,
+        [("sig", "[Int8]"), ("sideCode", "Int32"), ("v", f"[{kind}]")],
+        f"[{kind}]",
+        func.c_name,
+    )
+    return lines, api, None
+
+
+def emit_each(func: Func, *, hurwitz: bool) -> tuple[list[str], Api, None]:
+    """Emit a callback that collects each integral element."""
+    if hurwitz:
+        lines = [
+            doc_line(func),
+            "public func hurwitzForEach(_ n: UInt64) throws -> [[Int64]] {",
+            "    let box = CallbackBox(width: 4)",
+            "    let ctx = Unmanaged.passUnretained(box).toOpaque()",
+            *detail_block(),
+            "    let code = rm_algebras_hurwitz_for_each(n, elementCallback, ctx, detailP)",
+            "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+            "    return box.rows",
+            "}",
+            "",
+        ]
+        api = Api("hurwitzForEach", [("n", "UInt64")], "[[Int64]]", func.c_name)
+        return lines, api, None
+    lines = [
+        doc_line(func),
+        "public func octonionForEach(_ order: Int, _ n: UInt64) throws -> [[Int64]] {",
+        "    let box = CallbackBox(width: 8)",
+        "    let ctx = Unmanaged.passUnretained(box).toOpaque()",
+        *detail_block(),
+        "    let code = rm_algebras_octonion_for_each(",
+        "        order, n, elementCallback, ctx, detailP)",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return box.rows",
+        "}",
+        "",
+    ]
+    api = Api(
+        "octonionForEach",
+        [("order", "Int"), ("n", "UInt64")],
+        "[[Int64]]",
+        func.c_name,
+    )
+    return lines, api, None
+
+
+def emit_bracketing(func: Func) -> tuple[list[str], Api, None]:
+    """Emit one bracketing. The length call sizes the buffer."""
+    name = swift_ident(stem_of(func.c_name))
+    lines = [
+        doc_line(func),
+        f"public func {name}(_ n: Int) throws -> [Int32] {{",
+        "    let length = try bracketingLength(n)",
+        "    var out = [Int32](repeating: 0, count: max(length, 1))",
+        "    let writtenP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+        "    writtenP.initialize(to: 0)",
+        "    defer { writtenP.deinitialize(count: 1); writtenP.deallocate() }",
+        *detail_block(),
+        "    let code = out.withUnsafeMutableBufferPointer { outP in",
+        f"        {func.c_name}(n, outP.baseAddress!, length, writtenP, detailP)",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return Array(out.prefix(writtenP.pointee))",
+        "}",
+        "",
+    ]
+    api = Api(name, [("n", "Int")], "[Int32]", func.c_name)
+    return lines, api, None
+
+
+def emit_next(func: Func) -> tuple[list[str], Api, None]:
+    """Emit the step to the next bracketing."""
+    lines = [
+        doc_line(func),
+        "public func nextBracketing(_ word: [Int32]) throws -> NextBracketing {",
+        "    var copy = word.isEmpty ? [Int32(0)] : word",
+        "    let moreP = UnsafeMutablePointer<Int32>.allocate(capacity: 1)",
+        "    moreP.initialize(to: 0)",
+        "    defer { moreP.deinitialize(count: 1); moreP.deallocate() }",
+        *detail_block(),
+        "    let code = copy.withUnsafeMutableBufferPointer { wordP in",
+        "        rm_algebras_next_bracketing(",
+        "            wordP.baseAddress!, word.count, moreP, detailP)",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    let kept = word.isEmpty ? [] : copy",
+        "    return NextBracketing(word: kept, more: moreP.pointee != 0)",
+        "}",
+        "",
+    ]
+    api = Api("nextBracketing", [("word", "[Int32]")], "NextBracketing", func.c_name)
+    return lines, api, None
+
+
+def emit_big_ratio(func: Func) -> tuple[list[str], Api, None]:
+    """Emit a decimal big-fraction call. Ask for the size, then fill."""
+    name = swift_ident(stem_of(func.c_name))
+    two = func.c_name.endswith("_quotient")
+    params = "[_ x: String, _ y: String]" if two else "[_ x: String]"
+    inputs = [("x", "String"), ("y", "String")] if two else [("x", "String")]
+    lines = [
+        doc_line(func),
+        f"public func {name}({params[1:-1]}) throws -> String {{",
+        "    let neededP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+        "    neededP.initialize(to: 0)",
+        "    defer { neededP.deinitialize(count: 1); neededP.deallocate() }",
+        *detail_block(),
+        "    var dummy = [CChar](repeating: 0, count: 1)",
+        "    let probe = x.withCString { xP in",
+    ]
+    if two:
+        lines += [
+            "        y.withCString { yP in",
+            "            dummy.withUnsafeMutableBufferPointer { outP in",
+            f"                {func.c_name}(",
+            "                    xP, yP, outP.baseAddress!, 0, neededP, detailP)",
+            "            }",
+            "        }",
+        ]
+    else:
+        lines += [
+            "        dummy.withUnsafeMutableBufferPointer { outP in",
+            f"            {func.c_name}(xP, outP.baseAddress!, 0, neededP, detailP)",
+            "        }",
+        ]
+    lines += [
+        "    }",
+        "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
+        "    let cap = neededP.pointee",
+        "    if cap <= 1 { return \"\" }",
+        "    var buf = [CChar](repeating: 0, count: cap)",
+        "    let code = x.withCString { xP in",
+    ]
+    if two:
+        lines += [
+            "        y.withCString { yP in",
+            "            buf.withUnsafeMutableBufferPointer { outP in",
+            f"                {func.c_name}(",
+            "                    xP, yP, outP.baseAddress!, cap, neededP, detailP)",
+            "            }",
+            "        }",
+        ]
+    else:
+        lines += [
+            "        buf.withUnsafeMutableBufferPointer { outP in",
+            f"            {func.c_name}(xP, outP.baseAddress!, cap, neededP, detailP)",
+            "        }",
+        ]
+    lines += [
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return String(cString: buf)",
+        "}",
+        "",
+    ]
+    return lines, Api(name, inputs, "String", func.c_name), None
+
+
+def emit_uncertain_product(func: Func) -> tuple[list[str], Api, None]:
+    """Emit mul or a quotient that carries a covariance."""
+    name = swift_ident(stem_of(func.c_name))
+    lines = [
+        doc_line(func),
+        f"public func {name}(",
+        "    _ sig: [Int8], _ a: [Double], _ covA: [Double],",
+        "    _ b: [Double], _ covB: [Double]",
+        ") throws -> UncertainResult {",
+        "    let dim = 1 << sig.count",
+        "    let square = dim * dim",
+        '    if a.count != dim { throw AlgebraError.invalid("a", 1, "the length must match") }',
+        '    if b.count != dim { throw AlgebraError.invalid("b", 3, "the length must match") }',
+        '    if covA.count != square {',
+        '        throw AlgebraError.invalid("covA", 2, "the length must match")',
+        "    }",
+        '    if covB.count != square {',
+        '        throw AlgebraError.invalid("covB", 4, "the length must match")',
+        "    }",
+        "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
+        "    var out = [Double](repeating: 0, count: max(dim, 1))",
+        "    var cov = [Double](repeating: 0, count: max(square, 1))",
+        *detail_block(),
+        "    let code = holdSig.withUnsafeBufferPointer { sigP in",
+        "        a.withUnsafeBufferPointer { aP in",
+        "            covA.withUnsafeBufferPointer { caP in",
+        "                b.withUnsafeBufferPointer { bP in",
+        "                    covB.withUnsafeBufferPointer { cbP in",
+        "                        out.withUnsafeMutableBufferPointer { outP in",
+        "                            cov.withUnsafeMutableBufferPointer { covP in",
+        f"                                {func.c_name}(",
+        "                                    sigP.baseAddress!, sig.count,",
+        "                                    aP.baseAddress!, caP.baseAddress!,",
+        "                                    bP.baseAddress!, cbP.baseAddress!,",
+        "                                    outP.baseAddress!, covP.baseAddress!, detailP)",
+        "                            }",
+        "                        }",
+        "                    }",
+        "                }",
+        "            }",
+        "        }",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return UncertainResult(",
+        "        value: Array(out.prefix(dim)), covariance: Array(cov.prefix(square)))",
+        "}",
+        "",
+    ]
+    api = Api(
+        name,
+        [
+            ("sig", "[Int8]"),
+            ("a", "[Double]"),
+            ("covA", "[Double]"),
+            ("b", "[Double]"),
+            ("covB", "[Double]"),
+        ],
+        "UncertainResult",
+        func.c_name,
+    )
+    return lines, api, None
+
+
+def emit_evaluate_u(func: Func) -> tuple[list[str], Api, None]:
+    """Emit an uncertain postfix evaluation."""
+    lines = [
+        doc_line(func),
+        "public func evaluateU(",
+        "    _ sig: [Int8], _ steps: [Int32], _ inputs: [Double],",
+        "    _ covs: [Double], _ inputCount: Int",
+        ") throws -> UncertainResult {",
+        "    let dim = 1 << sig.count",
+        "    let square = dim * dim",
+        "    var holdSig = sig.isEmpty ? [Int8(0)] : sig",
+        "    var holdSteps = steps.isEmpty ? [Int32(0)] : steps",
+        "    var holdIn = inputs.isEmpty ? [0.0] : inputs",
+        "    var holdCov = covs.isEmpty ? [0.0] : covs",
+        "    var out = [Double](repeating: 0, count: max(dim, 1))",
+        "    var cov = [Double](repeating: 0, count: max(square, 1))",
+        *detail_block(),
+        "    let code = holdSig.withUnsafeBufferPointer { sigP in",
+        "        holdSteps.withUnsafeBufferPointer { stepP in",
+        "            holdIn.withUnsafeBufferPointer { inP in",
+        "                holdCov.withUnsafeBufferPointer { covInP in",
+        "                    out.withUnsafeMutableBufferPointer { outP in",
+        "                        cov.withUnsafeMutableBufferPointer { covP in",
+        "                            rm_algebras_evaluate_u(",
+        "                                sigP.baseAddress!, sig.count,",
+        "                                stepP.baseAddress!, steps.count,",
+        "                                inP.baseAddress!, covInP.baseAddress!, inputCount,",
+        "                                outP.baseAddress!, covP.baseAddress!, detailP)",
+        "                        }",
+        "                    }",
+        "                }",
+        "            }",
+        "        }",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return UncertainResult(",
+        "        value: Array(out.prefix(dim)), covariance: Array(cov.prefix(square)))",
+        "}",
+        "",
+    ]
+    api = Api(
+        "evaluateU",
+        [
+            ("sig", "[Int8]"),
+            ("steps", "[Int32]"),
+            ("inputs", "[Double]"),
+            ("covs", "[Double]"),
+            ("inputCount", "Int"),
+        ],
+        "UncertainResult",
+        func.c_name,
+    )
+    return lines, api, None
+
+
+def emit_mean(func: Func) -> tuple[list[str], Api, None]:
+    """Emit the mean rotation. quaternions holds 4 values per weight."""
+    lines = [
+        doc_line(func),
+        "public func meanRotation(_ quaternions: [Double], _ weights: [Double]) throws -> [Double] {",
+        "    let count = weights.count",
+        "    if quaternions.count != count * 4 {",
+        '        throw AlgebraError.invalid("quaternions", 0, "the length must be 4 times the weights")',
+        "    }",
+        "    var holdQ = quaternions.isEmpty ? [0.0] : quaternions",
+        "    var holdW = weights.isEmpty ? [0.0] : weights",
+        "    var out = [Double](repeating: 0, count: 4)",
+        *detail_block(),
+        "    let code = holdQ.withUnsafeBufferPointer { qP in",
+        "        holdW.withUnsafeBufferPointer { wP in",
+        "            out.withUnsafeMutableBufferPointer { outP in",
+        "                rm_algebras_mean_rotation(",
+        "                    qP.baseAddress!, wP.baseAddress!, count,",
+        "                    outP.baseAddress!, detailP)",
+        "            }",
+        "        }",
+        "    }",
+        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+        "    return out",
+        "}",
+        "",
+    ]
+    api = Api(
+        "meanRotation",
+        [("quaternions", "[Double]"), ("weights", "[Double]")],
+        "[Double]",
+        func.c_name,
+    )
+    return lines, api, None
+
+
+def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
+    """Emit one function whose buffers the default path cannot size."""
+    name = func.c_name
+    if name == "rm_algebras_two_term_zero_divisors":
+        return emit_pairs(func)
+    if name == "rm_algebras_two_term_zero_divisor_planes":
+        return emit_planes(func)
+    if name == "rm_algebras_two_term_zero_divisor_count":
+        return emit_plane_count(func)
+    if name == "rm_algebras_annihilator_in":
+        return emit_annihilator(func, floats=False)
+    if name == "rm_algebras_annihilator_float_in":
+        return emit_annihilator(func, floats=True)
+    if name == "rm_algebras_hurwitz_for_each":
+        return emit_each(func, hurwitz=True)
+    if name == "rm_algebras_octonion_for_each":
+        return emit_each(func, hurwitz=False)
+    if name in {
+        "rm_algebras_left_bracketing",
+        "rm_algebras_right_bracketing",
+        "rm_algebras_balanced_bracketing",
+    }:
+        return emit_bracketing(func)
+    if name == "rm_algebras_next_bracketing":
+        return emit_next(func)
+    if name in {"rm_algebras_big_ratio_normalize", "rm_algebras_big_ratio_quotient"}:
+        return emit_big_ratio(func)
+    if name in {"rm_algebras_mul_u", "rm_algebras_div_left_u", "rm_algebras_div_right_u"}:
+        return emit_uncertain_product(func)
+    if name == "rm_algebras_evaluate_u":
+        return emit_evaluate_u(func)
+    if name == "rm_algebras_mean_rotation":
+        return emit_mean(func)
+    fail(f"the special function has no emitter: {name}")
+    return [], Api("", [], "", name), None
+
+
+def promote_one(api: Api, taken: set[tuple[str, tuple[str, ...]]]) -> tuple[list[str], Api] | None:
+    """Return a Float overload that calls the Double function."""
+    if api.c_name.endswith("_f32"):
+        return None
+    kinds = [kind for _ident, kind in api.params]
+    if "Double" not in kinds and "[Double]" not in kinds:
+        return None
+    new_params: list[tuple[str, str]] = []
+    for ident, kind in api.params:
+        if kind == "Double":
+            new_params.append((ident, "Float"))
+        elif kind == "[Double]":
+            new_params.append((ident, "[Float]"))
+        else:
+            new_params.append((ident, kind))
+    key = (api.swift, tuple(kind for _ident, kind in new_params))
+    if key in taken:
+        return None
+    taken.add(key)
+    if api.result == "[Double]":
+        result = "[Float]"
+        tail = "return try floatValues(wide)"
+    elif api.result == "Double":
+        result = "Float"
+        tail = "return try floatValue(wide)"
+    else:
+        result = api.result
+        tail = "return wide"
+    args: list[str] = []
+    for ident, kind in api.params:
+        if kind == "Double":
+            args.append(f"Double({ident})")
+        elif kind == "[Double]":
+            args.append(f"{ident}.map {{ Double($0) }}")
+        else:
+            args.append(ident)
+    lines = [
+        "/// Float form. A result that does not fit in Float has no value.",
+        signature(api.swift, new_params, result, throws=True) + " {",
+        f"    let wide = try {api.swift}({', '.join(args)})",
+        f"    {tail}",
+        "}",
+        "",
+    ]
+    return lines, Api(api.swift, new_params, result, api.c_name + " float")
+
+
+def float_overloads(apis: list[Api]) -> tuple[list[str], list[Api]]:
+    """Add a Float overload for each Double function that does not already have one."""
+    taken = {(api.swift, tuple(kind for _ident, kind in api.params)) for api in apis}
+    lines: list[str] = []
+    made: list[Api] = []
+    for api in apis:
+        item = promote_one(api, taken)
+        if item is None:
+            continue
+        extra, new_api = item
+        lines.extend(extra)
+        made.append(new_api)
+    return lines, made
+
+
+def build_functions(funcs: list[Func]) -> str:
+    """Return Functions.swift."""
+    bodies: list[str] = []
+    structs: list[str] = []
+    apis: list[Api] = []
+    seen: set[str] = set()
+    for func in funcs:
+        require_sizes(func)
+        if func.c_name in {
+            "rm_algebras_version",
+            "rm_algebras_error_kind",
+            "rm_algebras_error_kind_name",
+        }:
+            lines, api = emit_version_group(func)
+            struct = None
+        elif func.c_name in SPECIALS:
+            lines, api, struct = emit_special(func)
+        else:
+            lines, api, struct = emit_default(func)
+        bodies.extend(lines)
+        if api is not None:
+            apis.append(api)
+        if struct is not None and struct[0] not in seen:
+            seen.add(struct[0])
+            structs.extend(struct[1])
+    extra, _more = float_overloads(apis)
+    bodies.extend(extra)
+    text = "\n".join([*banner(), *structs, *bodies]) + "\n"
+    missing = [item.c_name for item in funcs if f"{item.c_name}(" not in text]
+    if missing:
+        fail("a wrapper does not call " + ", ".join(missing[:8]))
+    return text
+
+
+def root_names(lib: str) -> list[str]:
+    """Return the lowercase function names that the crate root re-exports."""
+    names: list[str] = []
+    for body in re.findall(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL):
+        names.extend(item for item in re.findall(r"\w+", body) if item[0].islower())
+    return names
+
+
+def plain_map(text: str, names: list[str]) -> dict[str, str]:
+    """Return the In plain words paragraph of each root function."""
+    parts = re.split(r"^(#{1,6}) +(.+)$", text, flags=re.MULTILINE)
+    sections: dict[str, str] = {}
+    for index in range(1, len(parts) - 2, 3):
+        words = re.findall(r"\w+", parts[index + 1])
+        if words:
+            sections[words[0].replace("_", "").lower()] = parts[index + 2]
+    found: dict[str, str] = {}
+    for name in names:
+        key = name.replace("_", "").lower()
+        match = PLAIN.search(sections.get(key, ""))
+        if match is not None:
+            found[name] = match.group(0).strip()
+    return found
+
+
+def table_rows(funcs: list[Func]) -> list[str]:
+    """Return one markdown row for each function family."""
+    groups: dict[str, list[Func]] = {}
+    order: list[str] = []
+    for func in funcs:
+        key = family_of(func.c_name)
+        if key not in groups:
+            order.append(key)
+            groups[key] = []
+        groups[key].append(func)
+    rows = [
+        "| Function | Inputs | Result |",
+        "| --- | --- | --- |",
+    ]
+    for key in order:
+        members = groups[key]
+        base = members[0]
+        for item in members:
+            stem = item.c_name.removeprefix("rm_algebras_")
+            if stem.endswith(("_f32", "_u", "_float_in")):
+                continue
+            base = item
+            break
+        label = rust_name(base.c_name).replace("|", "/")
+        inputs = ", ".join(
+            swift_ident(param.name)
+            for param in base.params
+            if param.const and not param.hidden
+        )
+        if not inputs:
+            inputs = "none"
+        unit = unit_text(base.comment).replace("|", "/")
+        forms = ""
+        stems = [item.c_name for item in members]
+        if any(name.endswith("_f32") or name.endswith("_float_in") for name in stems):
+            forms += " The float form uses this line."
+        if any(name.endswith("_u") for name in stems):
+            forms += " The uncertain form uses this line."
+        if "bulk" in label or "batch" in label:
+            forms += " This is a bulk or batch call."
+        rows.append(
+            f"| `{label}` | {inputs} ({unit}) | result ({unit}).{forms} |"
+        )
+    return rows
+
+
+def page_text(funcs: list[Func], existing: str, lib: str, functions_md: str) -> str:
+    """Return the Swift page. Keep the title, the Languages line and the footer."""
+    title = existing.splitlines()[0] if existing else "# algebras"
+    languages = ""
+    for line in existing.splitlines():
+        if line.startswith("**Languages:**"):
+            languages = line
+            break
+    if not languages:
+        fail("the Swift page has no Languages line")
+    mark = existing.rfind("\n---\n")
+    if mark < 0:
+        fail("the Swift page has no footer")
+    footer = existing[mark + 1 :]
+    if not footer.endswith("\n"):
+        footer += "\n"
+    names = root_names(lib)
+    paragraphs = plain_map(functions_md, names)
+    sections: list[str] = []
+    for name in names:
+        para = paragraphs.get(name)
+        if para is None:
+            sections.append(f"Not in this language: {name}")
+            sections.append("")
+            continue
+        sections.append(f"### {name}")
+        sections.append("")
+        sections.append(para)
+        sections.append("")
+    body = "\n".join(
+        [
+            title,
+            "",
+            languages,
+            "",
+            "This package calls the C library of algebras from Swift 6 on Linux.",
+            "It multiplies quaternions, octonions, sedenions and the other algebras",
+            "of the library, and it reads an error when a call cannot return a value.",
+            "The parts for iPhone and Mac are not in this release.",
+            "",
+            "## Install",
+            "",
+            "Build the C library, then add a path dependency on the `swift` folder.",
+            "",
+            "```text",
+            "cargo build --release --offline --locked -p ricemath-algebras-capi",
+            "```",
+            "",
+            "In `Package.swift`, depend on the `swift` folder of this repository:",
+            "",
+            "```swift",
+            ".package(path: \"../swift\")",
+            "```",
+            "",
+            "Link the shared library when you build a program.",
+            "Pass `-Xlinker -L` and `-Xlinker -rpath` with the folder",
+            "that holds `libricemath_algebras_capi.so`.",
+            "",
+            "## Example",
+            "",
+            "This program multiplies two complex numbers and then inverts zero.",
+            "",
+            "```swift",
+            "import RiceMathAlgebras",
+            "",
+            "let product = try mul([-1], [1.0, 2.0], [3.0, 4.0])",
+            'print("(1 + 2i)(3 + 4i) = \\(product)")',
+            "do {",
+            "    _ = try inverse([-1], [0.0, 0.0])",
+            "} catch let error as AlgebraError {",
+            '    print("kind: \\(error.kind)")',
+            '    print("message: \\(error.message)")',
+            "}",
+            "```",
+            "",
+            "```text",
+            "(1 + 2i)(3 + 4i) = [-5.0, 10.0]",
+            "kind: noValue",
+            "message: noValue: the element is 0",
+            "```",
+            "",
+            "## How to read an error",
+            "",
+            "A failed call throws `AlgebraError`.",
+            "Read `kind` first. The names are `invalidInput`, `noValue`,",
+            "`nullPointer`, `panic` and `unknown`.",
+            "Then read `field` and `reason`.",
+            "`position` is the input index, or -1 when the code has no index.",
+            "Some errors also set `expected`, `found`, `index`,",
+            "`expectedValue` and `foundValue`.",
+            "`message` joins the kind and the reason.",
+            "",
+            "## How to read a standard deviation",
+            "",
+            "Calls such as `mulU` return `UncertainResult`.",
+            "`value` is the result.",
+            "`covariance` is the covariance matrix, row by row.",
+            "`standardDeviations` is the square root of each diagonal entry.",
+            "Read `note` with the deviations:",
+            "",
+            "> The standard deviation is one sigma. It is not a sure bound.",
+            "> The first derivative leaves out a small second-order term.",
+            "",
+            "## Functions",
+            "",
+            START,
+            *table_rows(funcs),
+            END,
+            "",
+            *sections,
+            "## Release notes",
+            "",
+            "This release adds the Swift package for Linux.",
+            "It calls the C library. It has no iPhone or Mac parts.",
+            "",
+            footer.rstrip("\n"),
+        ]
+    )
+    return body + "\n"
+
+
+def render(root: pathlib.Path) -> dict[pathlib.Path, str]:
+    """Build the three generated texts."""
+    funcs = read_headers(root)
+    page = page_text(
+        funcs,
+        (root / PAGE).read_text(),
+        (root / "src/lib.rs").read_text(),
+        (root / "docs/pages/functions.md").read_text(),
+    )
+    return {
+        SUPPORT: "\n".join(support_lines()) + "\n",
+        FUNCTIONS: build_functions(funcs),
+        PAGE: page,
+    }
+
+
+def main() -> None:
+    """Write the Swift sources, or fail when --check finds a difference."""
+    check = "--check" in sys.argv[1:]
+    files = render(ROOT)
+    if check:
+        stale = [
+            str(path)
+            for path, text in files.items()
+            if not (ROOT / path).is_file() or (ROOT / path).read_text() != text
+        ]
+        if stale:
+            message = "gen_swift: difference in " + ", ".join(stale)
+            print(message)
+            sys.exit(1)
+        count = files[FUNCTIONS].count("\npublic func ")
+        print(f"gen_swift: {count} functions, up to date")
+        return
+    for path, text in files.items():
+        dest = ROOT / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text)
+    count = files[FUNCTIONS].count("\npublic func ")
+    print(f"gen_swift: wrote {count} functions")
+
+
+if __name__ == "__main__":
+    main()
