@@ -1,9 +1,10 @@
 name: NuGet
 
-# A v* tag builds, tests and publishes. A manual start builds and tests only.
+# Builds and tests the NuGet package. It publishes nothing: ricemath/ricemath-publish uploads the artifact nuget-package.
 on:
   push:
     tags: ['v*']
+    branches: ['nuget/**']
   workflow_dispatch:
 
 permissions:
@@ -99,45 +100,9 @@ jobs:
           path: target/csharp/native
       - name: Pack the files of all platforms, then replay the fixtures from the package on this platform
         run: bash csharp/pack.sh target/csharp/native
-
-  publish:
-    needs: package
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    environment: nuget
-    permissions:
-      contents: read
-    env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-    steps:
-      - name: Stop with a clear message when the secret is not set
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "ERROR: the secret NUGET_API_KEY is not set in the environment nuget; nothing is published" >&2
-            exit 1
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check the tag against the version
-        run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-          test "${GITHUB_REF_NAME#v}" = "$version"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Stop when this version is already on NuGet
-        run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/ricemath.algebras/${VERSION}/ricemath.algebras.nuspec")
-          if [ "$code" = 200 ]; then
-            echo "Version $VERSION is already on NuGet; nothing to do."
-            echo "SKIP=1" >> "$GITHUB_ENV"
-          fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: env.SKIP != '1'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'ubuntu-24.04'
         with:
-          pattern: native-*
-          merge-multiple: true
-          path: target/csharp/native
-      - name: Pack and push to NuGet
-        if: env.SKIP != '1'
-        run: |
-          bash csharp/pack.sh target/csharp/native
-          dotnet nuget push "target/csharp/pkg/RiceMath.Algebras.${VERSION}.nupkg" \
-            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          name: nuget-package
+          path: target/csharp/pkg/*.nupkg
+          if-no-files-found: error
