@@ -6,3 +6,4 @@ turn23: gen_php.py + php/src runtime written, lib built; next tests, gate.sh, RE
 turn30: tests coverage/replay/calls/errors/loader written & mostly passing; next page.php test, gate.sh, README, ruff
 turn34: README generated, check_pages passes; next page.php, gate.sh, ruff, lints
 turn37: php/gate.sh green; fixing ruff findings in gen_php.py, then lints/commit
+turn43: all focused checks pass (gen --check, php/gate.sh, check_pages, check_lints, check_user_text, ruff). committing.
