@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build the C library, test the Swift package and compare the example with the page.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 command -v swift >/dev/null 2>&1 || {
   echo "SKIPPED: Swift: swift is not installed, nothing was tested"
   exit 0
 }
+cd "$(dirname "$0")/.."
 
 python3 -I tools/gen_swift.py --check
 nice -n 10 cargo build --release --offline --locked -j 2 -p ricemath-algebras-capi
