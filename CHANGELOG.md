@@ -5,7 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
-- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation and names the page to use now.
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation and names the page to use now. The gate checks these pages.
 - C library: the shared library on Linux and macOS no longer names a folder of the build machine; a program that is linked with it finds it in the folder where it is installed.
 - C archive: every public header of `capi/include/` is in the archive (`ricemath_algebras.h`, `ricemath_algebras_exact.h`, `ricemath_algebras_octonion.h`). The archive test fails when a header is missing, and each header is compiled alone and all together in C99 and C++11 and linked with the static library.
 - Docs: the `inverse_exact` example in the README no longer shows a line that only rustdoc hides. Copied into a new project, the example compiles; the page shows the same output. A test checks that no Rust example of the README has such a line.
