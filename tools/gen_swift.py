@@ -1030,7 +1030,12 @@ def bind_param(func: Func, param: Param, emit: Emit) -> None:
 
 
 def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
-    """Emit one ordinary wrapper."""
+    """Emit one ordinary wrapper. A const buffer needs a length or a fixed size."""
+    for item in func.params:
+        needs = item.pointer and item.const and not item.paired and not item.hidden
+        if needs and item.c_type not in {"RmAlgebrasRatio", "RmAlgebrasInterval"}:
+            if (func.c_name, item.name) not in FIXED:
+                fail(f"{func.c_name} parameter {item.name} has no length")
     outputs = [
         param
         for param in func.params
@@ -1112,120 +1117,100 @@ def plain_return(result: str, produced: list[tuple[str, str, str]]) -> list[str]
     return [f"    return {expr}"]
 
 
-def require_sizes(func: Func) -> None:
-    """Reject a const buffer that has neither a length nor a fixed size."""
-    if func.c_name in SPECIALS or func.returns_text:
-        return
-    for param in func.params:
-        if param.hidden or not param.pointer or not param.const or param.paired:
-            continue
-        if param.c_type in {"RmAlgebrasRatio", "RmAlgebrasInterval"}:
-            continue
-        if (func.c_name, param.name) not in FIXED:
-            fail(f"{func.c_name} parameter {param.name} has no length")
-
-
-def emit_pairs(func: Func) -> tuple[list[str], Api, None]:
-    """Emit the two-term zero-divisor list. Probe, then fill."""
-    lines = [
-        doc_line(func),
-        "public func twoTermZeroDivisors(_ sig: [Int8]) throws -> [[Int8]] {",
-        "    let hold = sig.isEmpty ? [Int8(0)] : sig",
-        "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
-        "    countP.initialize(to: 0)",
-        "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
-        *alloc_detail(),
-        "    var probeRows = [(Int8, Int8, Int8, Int8, Int8, Int8)](repeating:",
-        "        (0, 0, 0, 0, 0, 0), count: 1)",
-        "    let probe = hold.withUnsafeBufferPointer { sigP in",
-        "        probeRows.withUnsafeMutableBufferPointer { outP in",
-        "            rm_algebras_two_term_zero_divisors(",
-        "                sigP.baseAddress!, sig.count, outP.baseAddress!, 0,",
-        "                countP, detailP)",
-        "        }",
-        "    }",
-        "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
-        "    let total = countP.pointee",
-        "    if total == 0 { return [] }",
-        "    var rows = [(Int8, Int8, Int8, Int8, Int8, Int8)](repeating:",
-        "        (0, 0, 0, 0, 0, 0), count: total)",
-        "    let code = hold.withUnsafeBufferPointer { sigP in",
-        "        rows.withUnsafeMutableBufferPointer { outP in",
-        "            rm_algebras_two_term_zero_divisors(",
-        "                sigP.baseAddress!, sig.count, outP.baseAddress!, total,",
-        "                countP, detailP)",
-        "        }",
-        "    }",
-        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
-        "    return rows.map { [$0.0, $0.1, $0.2, $0.3, $0.4, $0.5] }",
-        "}",
-        "",
-    ]
-    api = Api("twoTermZeroDivisors", [("sig", "[Int8]")], "[[Int8]]", func.c_name)
-    return lines, api, None
-
-
-def emit_planes(func: Func) -> tuple[list[str], Api, None]:
-    """Emit the plane list. The count call reports the full total."""
-    lines = [
-        doc_line(func),
-        "public func twoTermZeroDivisorPlanes(_ levels: Int) throws -> [[UInt8]] {",
-        "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
-        "    countP.initialize(to: 0)",
-        "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
-        *alloc_detail(),
-        "    var dummy = [UInt8](repeating: 0, count: 2)",
-        "    let probe = dummy.withUnsafeMutableBufferPointer { outP in",
-        "        rm_algebras_two_term_zero_divisor_planes(",
-        "            levels, outP.baseAddress!, 0, countP, detailP)",
-        "    }",
-        "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
-        "    let total = countP.pointee",
-        "    if total == 0 { return [] }",
-        "    var raw = [UInt8](repeating: 0, count: total * 2)",
-        "    let code = raw.withUnsafeMutableBufferPointer { outP in",
-        "        rm_algebras_two_term_zero_divisor_planes(",
-        "            levels, outP.baseAddress!, total, countP, detailP)",
-        "    }",
-        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
-        "    var rows: [[UInt8]] = []",
-        "    var index = 0",
-        "    while index < total {",
-        "        rows.append([raw[index * 2], raw[index * 2 + 1]])",
-        "        index += 1",
-        "    }",
-        "    return rows",
-        "}",
-        "",
-    ]
-    api = Api("twoTermZeroDivisorPlanes", [("levels", "Int")], "[[UInt8]]", func.c_name)
-    return lines, api, None
-
-
-def emit_plane_count(func: Func) -> tuple[list[str], Api, None]:
-    """Emit the element and plane counts."""
-    lines = [
-        doc_line(func),
-        "public func twoTermZeroDivisorCount(_ levels: Int) throws -> ElementPlaneCount {",
-        "    let elementsP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
-        "    let planesP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
-        "    elementsP.initialize(to: 0)",
-        "    planesP.initialize(to: 0)",
-        "    defer {",
-        "        elementsP.deinitialize(count: 1); elementsP.deallocate()",
-        "        planesP.deinitialize(count: 1); planesP.deallocate()",
-        "    }",
-        *alloc_detail(),
-        "    let code = rm_algebras_two_term_zero_divisor_count(",
-        "        levels, elementsP, planesP, detailP)",
-        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
-        "    return ElementPlaneCount(elements: elementsP.pointee, planes: planesP.pointee)",
-        "}",
-        "",
-    ]
-    api = Api(
-        "twoTermZeroDivisorCount", [("levels", "Int")], "ElementPlaneCount", func.c_name
-    )
+def emit_zero_divisors(func: Func) -> tuple[list[str], Api, None]:
+    """Emit the pair list, the plane list or the plane count."""
+    if func.c_name == "rm_algebras_two_term_zero_divisors":
+        lines = [
+            doc_line(func),
+            "public func twoTermZeroDivisors(_ sig: [Int8]) throws -> [[Int8]] {",
+            "    let hold = sig.isEmpty ? [Int8(0)] : sig",
+            "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+            "    countP.initialize(to: 0)",
+            "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
+            *alloc_detail(),
+            "    var probeRows = [(Int8, Int8, Int8, Int8, Int8, Int8)](repeating:",
+            "        (0, 0, 0, 0, 0, 0), count: 1)",
+            "    let probe = hold.withUnsafeBufferPointer { sigP in",
+            "        probeRows.withUnsafeMutableBufferPointer { outP in",
+            "            rm_algebras_two_term_zero_divisors(",
+            "                sigP.baseAddress!, sig.count, outP.baseAddress!, 0,",
+            "                countP, detailP)",
+            "        }",
+            "    }",
+            "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
+            "    let total = countP.pointee",
+            "    if total == 0 { return [] }",
+            "    var rows = [(Int8, Int8, Int8, Int8, Int8, Int8)](repeating:",
+            "        (0, 0, 0, 0, 0, 0), count: total)",
+            "    let code = hold.withUnsafeBufferPointer { sigP in",
+            "        rows.withUnsafeMutableBufferPointer { outP in",
+            "            rm_algebras_two_term_zero_divisors(",
+            "                sigP.baseAddress!, sig.count, outP.baseAddress!, total,",
+            "                countP, detailP)",
+            "        }",
+            "    }",
+            "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+            "    return rows.map { [$0.0, $0.1, $0.2, $0.3, $0.4, $0.5] }",
+            "}",
+            "",
+        ]
+        api = Api("twoTermZeroDivisors", [("sig", "[Int8]")], "[[Int8]]", func.c_name)
+    elif func.c_name == "rm_algebras_two_term_zero_divisor_planes":
+        lines = [
+            doc_line(func),
+            "public func twoTermZeroDivisorPlanes(_ levels: Int) throws -> [[UInt8]] {",
+            "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+            "    countP.initialize(to: 0)",
+            "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
+            *alloc_detail(),
+            "    var dummy = [UInt8](repeating: 0, count: 2)",
+            "    let probe = dummy.withUnsafeMutableBufferPointer { outP in",
+            "        rm_algebras_two_term_zero_divisor_planes(",
+            "            levels, outP.baseAddress!, 0, countP, detailP)",
+            "    }",
+            "    try AlgebraError.throwIfNeeded(probe, detailP.pointee)",
+            "    let total = countP.pointee",
+            "    if total == 0 { return [] }",
+            "    var raw = [UInt8](repeating: 0, count: total * 2)",
+            "    let code = raw.withUnsafeMutableBufferPointer { outP in",
+            "        rm_algebras_two_term_zero_divisor_planes(",
+            "            levels, outP.baseAddress!, total, countP, detailP)",
+            "    }",
+            "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+            "    var rows: [[UInt8]] = []",
+            "    var index = 0",
+            "    while index < total {",
+            "        rows.append([raw[index * 2], raw[index * 2 + 1]])",
+            "        index += 1",
+            "    }",
+            "    return rows",
+            "}",
+            "",
+        ]
+        api = Api("twoTermZeroDivisorPlanes", [("levels", "Int")], "[[UInt8]]", func.c_name)
+    else:
+        lines = [
+            doc_line(func),
+            "public func twoTermZeroDivisorCount(_ levels: Int) throws -> ElementPlaneCount {",
+            "    let elementsP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+            "    let planesP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
+            "    elementsP.initialize(to: 0)",
+            "    planesP.initialize(to: 0)",
+            "    defer {",
+            "        elementsP.deinitialize(count: 1); elementsP.deallocate()",
+            "        planesP.deinitialize(count: 1); planesP.deallocate()",
+            "    }",
+            *alloc_detail(),
+            "    let code = rm_algebras_two_term_zero_divisor_count(",
+            "        levels, elementsP, planesP, detailP)",
+            "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+            "    return ElementPlaneCount(elements: elementsP.pointee, planes: planesP.pointee)",
+            "}",
+            "",
+        ]
+        api = Api(
+            "twoTermZeroDivisorCount", [("levels", "Int")], "ElementPlaneCount", func.c_name
+        )
     return lines, api, None
 
 
@@ -1319,7 +1304,28 @@ def emit_each(func: Func, *, hurwitz: bool) -> tuple[list[str], Api, None]:
 
 
 def emit_bracketing(func: Func) -> tuple[list[str], Api, None]:
-    """Emit one bracketing. The length call sizes the buffer."""
+    """Emit one bracketing, or the step to the next one."""
+    if func.c_name == "rm_algebras_next_bracketing":
+        lines = [
+            doc_line(func),
+            "public func nextBracketing(_ word: [Int32]) throws -> NextBracketing {",
+            "    var copy = word.isEmpty ? [Int32(0)] : word",
+            "    let moreP = UnsafeMutablePointer<Int32>.allocate(capacity: 1)",
+            "    moreP.initialize(to: 0)",
+            "    defer { moreP.deinitialize(count: 1); moreP.deallocate() }",
+            *alloc_detail(),
+            "    let code = copy.withUnsafeMutableBufferPointer { wordP in",
+            "        rm_algebras_next_bracketing(",
+            "            wordP.baseAddress!, word.count, moreP, detailP)",
+            "    }",
+            "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
+            "    let kept = word.isEmpty ? [] : copy",
+            "    return NextBracketing(word: kept, more: moreP.pointee != 0)",
+            "}",
+            "",
+        ]
+        api = Api("nextBracketing", [("word", "[Int32]")], "NextBracketing", func.c_name)
+        return lines, api, None
     name = swift_ident(stem_of(func.c_name))
     lines = [
         doc_line(func),
@@ -1339,30 +1345,6 @@ def emit_bracketing(func: Func) -> tuple[list[str], Api, None]:
         "",
     ]
     api = Api(name, [("n", "Int")], "[Int32]", func.c_name)
-    return lines, api, None
-
-
-def emit_next(func: Func) -> tuple[list[str], Api, None]:
-    """Emit the step to the next bracketing."""
-    lines = [
-        doc_line(func),
-        "public func nextBracketing(_ word: [Int32]) throws -> NextBracketing {",
-        "    var copy = word.isEmpty ? [Int32(0)] : word",
-        "    let moreP = UnsafeMutablePointer<Int32>.allocate(capacity: 1)",
-        "    moreP.initialize(to: 0)",
-        "    defer { moreP.deinitialize(count: 1); moreP.deallocate() }",
-        *alloc_detail(),
-        "    let code = copy.withUnsafeMutableBufferPointer { wordP in",
-        "        rm_algebras_next_bracketing(",
-        "            wordP.baseAddress!, word.count, moreP, detailP)",
-        "    }",
-        "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
-        "    let kept = word.isEmpty ? [] : copy",
-        "    return NextBracketing(word: kept, more: moreP.pointee != 0)",
-        "}",
-        "",
-    ]
-    api = Api("nextBracketing", [("word", "[Int32]")], "NextBracketing", func.c_name)
     return lines, api, None
 
 
@@ -1598,9 +1580,9 @@ def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     """Emit one function whose buffers the default path cannot size."""
     p = "rm_algebras_"
     table = {
-        "two_term_zero_divisors": emit_pairs,
-        "two_term_zero_divisor_planes": emit_planes,
-        "two_term_zero_divisor_count": emit_plane_count,
+        "two_term_zero_divisors": emit_zero_divisors,
+        "two_term_zero_divisor_planes": emit_zero_divisors,
+        "two_term_zero_divisor_count": emit_zero_divisors,
         "annihilator_in": lambda f: emit_annihilator(f, floats=False),
         "annihilator_float_in": lambda f: emit_annihilator(f, floats=True),
         "hurwitz_for_each": lambda f: emit_each(f, hurwitz=True),
@@ -1608,7 +1590,7 @@ def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
         "left_bracketing": emit_bracketing,
         "right_bracketing": emit_bracketing,
         "balanced_bracketing": emit_bracketing,
-        "next_bracketing": emit_next,
+        "next_bracketing": emit_bracketing,
         "big_ratio_normalize": emit_big_ratio,
         "big_ratio_quotient": emit_big_ratio,
         "mul_u": emit_uncertain_product,
@@ -1703,7 +1685,6 @@ def build_functions(funcs: list[Func]) -> str:
     apis: list[Api] = []
     seen: set[str] = set()
     for func in funcs:
-        require_sizes(func)
         if func.c_name in {
             "rm_algebras_version",
             "rm_algebras_error_kind",
