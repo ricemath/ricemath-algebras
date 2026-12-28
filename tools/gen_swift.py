@@ -1624,6 +1624,9 @@ def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     return [], Api("", [], "", func.c_name), None
 
 
+SQUARE_LIMIT = "Float.greatestFiniteMagnitude.squareRoot()"
+
+
 def float_square_lines(api: Api) -> list[str]:
     """Reject a finite Float whose square does not fit in Float."""
     if api.swift not in {"norm", "splitQuaternionKind"}:
@@ -1742,8 +1745,7 @@ def plain_map(text: str, lib: str) -> dict[str, str]:
     for name in names:
         key = name.replace("_", "").lower()
         match = PLAIN.search(sections.get(key, ""))
-        if match is not None:
-            found[name] = match.group(0).strip()
+        found[name] = match.group(0).strip() if match is not None else ""
     return found
 
 
@@ -1818,12 +1820,10 @@ def page_text(funcs: list[Func], existing: str, lib: str, functions_md: str) -> 
     footer = existing[mark + 1 :]
     if not footer.endswith("\n"):
         footer += "\n"
-    names = root_names(lib)
-    paragraphs = plain_map(functions_md, names)
+    paragraphs = plain_map(functions_md, lib)
     sections: list[str] = []
-    for name in names:
-        para = paragraphs.get(name)
-        if para is None:
+    for name, para in paragraphs.items():
+        if not para:
             sections.extend((f"Not in this language: {name}", ""))
             continue
         sections.extend((f"### {name}", ""))
