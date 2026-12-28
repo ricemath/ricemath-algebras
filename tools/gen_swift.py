@@ -948,7 +948,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     binds: list[str] = []
     args: list[str] = []
     index = 0
-    produced: list[tuple[str, str]] = []
+    produced: list[tuple[str, str, str]] = []
     for param in func.params:
         if param.hidden and param.name == "work":
             kind = swift_scalar(param.c_type)
