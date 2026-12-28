@@ -40,7 +40,6 @@ SKIP = {
     "big_ratio_quotient": SIZE_REASON,
     "next_bracketing": "The word is an input and an output. A PHP call needs a copy of the word.",
 }
-ZERO = "0"
 # Sizes of the pointers that have no length argument: function -> {name: PHP expression}.
 FIXED = {
     "cross7": {"u": "7", "v": "7", "out": "7"},
@@ -293,16 +292,6 @@ def php_name(p: Param) -> str:
     return "$" + p.name
 
 
-def elem_kind(p: Param) -> str:
-    """Return the C element type of a pointer parameter."""
-    return p.ctype
-
-
-def is_input_array(p: Param) -> bool:
-    """Tell whether a parameter is an input array."""
-    return p.ptr and p.const and p.ctype != "char"
-
-
 def is_output(p: Param) -> bool:
     """Tell whether a parameter is an output buffer."""
     return p.ptr and not p.const and p.name != "ctx" and p.ctype != "void"
@@ -448,8 +437,8 @@ def wrapper(f: Func, hw: set[str]) -> list[str]:
     ret = return_type(f, plan, flag=flag)
     doc = f.comment.replace("*/", "") or f"The C function rm_algebras_{f.name}."
     head = [f"    /** {doc} */"]
-    head.append(f"    public static function {camel(f.name)}({', '.join(php_params(f))}): {ret}")
-    head.append("    {")
+    sig = f"    public static function {camel(f.name)}({', '.join(php_params(f))}): {ret}"
+    head.extend((sig, "    {"))
     body = ["$f = Runtime::ffi();"]
     if f.detail:
         body.append("$d = $f->new('RmAlgebrasErrorDetail');")
