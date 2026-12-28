@@ -229,6 +229,8 @@ def fixed_sizes() -> dict[tuple[str, str], int]:
         "rm_algebras_octonion_nearest_exact": {"num": 8, "den": 8, "out": 8},
         "rm_algebras_octonion_norm": {"a": 8},
         "rm_algebras_octonion_unit": {"out": 8},
+        "rm_algebras_ratio_inverse": {"x": 1, "out": 1},
+        "rm_algebras_ratio_new": {"x": 1, "out": 1},
         "rm_algebras_rotate": {"q": 4, "v": 3, "out": 3},
         "rm_algebras_rotate_u": {"q": 4, "cq": 9, "v": 3, "cv": 9, "out": 3, "cov_out": 9},
         "rm_algebras_rotation_from_matrix": {"matrix": 9, "out": 4},
