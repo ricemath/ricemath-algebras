@@ -1033,9 +1033,9 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     """Emit one ordinary wrapper. A const buffer needs a length or a fixed size."""
     for item in func.params:
         needs = item.pointer and item.const and not item.paired and not item.hidden
-        if needs and item.c_type not in {"RmAlgebrasRatio", "RmAlgebrasInterval"}:
-            if (func.c_name, item.name) not in FIXED:
-                fail(f"{func.c_name} parameter {item.name} has no length")
+        sized = item.c_type in {"RmAlgebrasRatio", "RmAlgebrasInterval"}
+        if needs and not sized and (func.c_name, item.name) not in FIXED:
+            fail(f"{func.c_name} parameter {item.name} has no length")
     outputs = [
         param
         for param in func.params
