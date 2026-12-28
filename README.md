@@ -44,7 +44,7 @@ ricemath-algebras = "0.1"
 - Versions: the crate needs Rust 1.85 or later (edition 2024). The latest release is 0.1.2.
 - Platforms: the crate has no operating system code. It builds on any target that Rust supports.
 - For `no_std`, add `default-features = false` to the dependency.
-- The only dependency is `libm`.
+- The crate has two dependencies: `libm` for elementary functions and `ricemath-core` for shared exact fractions.
 
 Import what you need in your code:
 
