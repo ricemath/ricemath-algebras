@@ -115,7 +115,7 @@ Module Program
             rows += 1
         Next
         Check(rows >= 15, "rotation rows")
-        Check(Algebras.BasisProduct({CSByte(-1)}, 1UL, 1UL) = New BasisProduct(CSByte(-1), 0UL), "basis product i*i = -1")
+        Check(Algebras.BasisProduct({CSByte(-1)}, New UIntPtr(1UL), New UIntPtr(1UL)) = New BasisProduct(CSByte(-1), 0UL), "basis product i*i = -1")
     End Sub
 
     ' Form: measured number with a covariance.
@@ -141,7 +141,7 @@ Module Program
             Algebras.Cross7({1.0}, {2.0})
         Catch e As AlgebrasException
             thrown = True
-            Check(e.Kind = ErrorKind.InvalidInput AndAlso e.Expected = 7 AndAlso e.Found = 1, "cross7: " & e.ToString())
+            Check(e.Kind = ErrorKind.InvalidInput AndAlso e.Expected.GetValueOrDefault() = 7 AndAlso e.Found.GetValueOrDefault() = 1, "cross7: " & e.ToString())
         End Try
         Check(thrown, "cross7 length is rejected")
         thrown = False
