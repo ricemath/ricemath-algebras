@@ -130,7 +130,7 @@ final class Runtime
     /** Return a PHP string from a C text. */
     public static function text(mixed $c): string
     {
-        return $c === null ? '' : FFI::string($c);
+        return $c === null ? '' : (is_string($c) ? $c : FFI::string($c));
     }
 
     /** Throw the exception of a status code that is not 0. */

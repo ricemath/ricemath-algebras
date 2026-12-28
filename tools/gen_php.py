@@ -382,7 +382,8 @@ def build_plan(f: Func, hw: set[str]) -> Plan:
             lines, size = plan_output(f, p, hw)
             plan.lines += lines
             plan.args.append("$o_" + p.name)
-            plan.outs.append((p.name, p.ctype, size))
+            if p.name != "work":
+                plan.outs.append((p.name, p.ctype, size))
         elif p.name == "side_code":
             plan.args.append("Runtime::side($side)")
         elif p.ptr:

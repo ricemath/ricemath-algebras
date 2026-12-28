@@ -1235,7 +1235,7 @@ final class Algebras
     }
 
     /** The C function rm_algebras_mul_large. */
-    public static function mulLarge(array $gammas, array $a, array $b): Outputs
+    public static function mulLarge(array $gammas, array $a, array $b): array
     {
         $f = Runtime::ffi();
         $d = $f->new('RmAlgebrasErrorDetail');
@@ -1248,11 +1248,11 @@ final class Algebras
         $n_work = self::largeWorkLen(count($a))+1;
         $o_work = Runtime::buf('double', $n_work);
         Runtime::check($f->rm_algebras_mul_large($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, $o_work, $n_work, FFI::addr($d)), $d);
-        return new Outputs(['out' => Runtime::read($o_out, $n_out, 'double')]);
+        return Runtime::read($o_out, $n_out, 'double');
     }
 
     /** The C function rm_algebras_mul_large_f32. */
-    public static function mulLargeF32(array $gammas, array $a, array $b): Outputs
+    public static function mulLargeF32(array $gammas, array $a, array $b): array
     {
         $f = Runtime::ffi();
         $d = $f->new('RmAlgebrasErrorDetail');
@@ -1265,11 +1265,11 @@ final class Algebras
         $n_work = self::largeWorkLen(count($a))+1;
         $o_work = Runtime::buf('float', $n_work);
         Runtime::check($f->rm_algebras_mul_large_f32($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, $o_work, $n_work, FFI::addr($d)), $d);
-        return new Outputs(['out' => Runtime::read($o_out, $n_out, 'float')]);
+        return Runtime::read($o_out, $n_out, 'float');
     }
 
     /** The C function rm_algebras_mul_large_fast. */
-    public static function mulLargeFast(array $gammas, array $a, array $b): Outputs
+    public static function mulLargeFast(array $gammas, array $a, array $b): array
     {
         $f = Runtime::ffi();
         $d = $f->new('RmAlgebrasErrorDetail');
@@ -1282,11 +1282,11 @@ final class Algebras
         $n_work = self::largeWorkLen(count($a))+1;
         $o_work = Runtime::buf('double', $n_work);
         Runtime::check($f->rm_algebras_mul_large_fast($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, $o_work, $n_work, FFI::addr($d)), $d);
-        return new Outputs(['out' => Runtime::read($o_out, $n_out, 'double')]);
+        return Runtime::read($o_out, $n_out, 'double');
     }
 
     /** The C function rm_algebras_mul_large_fast_f32. */
-    public static function mulLargeFastF32(array $gammas, array $a, array $b): Outputs
+    public static function mulLargeFastF32(array $gammas, array $a, array $b): array
     {
         $f = Runtime::ffi();
         $d = $f->new('RmAlgebrasErrorDetail');
@@ -1299,7 +1299,7 @@ final class Algebras
         $n_work = self::largeWorkLen(count($a))+1;
         $o_work = Runtime::buf('float', $n_work);
         Runtime::check($f->rm_algebras_mul_large_fast_f32($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, $o_work, $n_work, FFI::addr($d)), $d);
-        return new Outputs(['out' => Runtime::read($o_out, $n_out, 'float')]);
+        return Runtime::read($o_out, $n_out, 'float');
     }
 
     /** The C function rm_algebras_mul_large_direct. */
@@ -1643,7 +1643,7 @@ final class Algebras
     }
 
     /** The C function rm_algebras_is_zero_divisor_in. */
-    public static function isZeroDivisorIn(array $sig, string $side, array $v): Outputs
+    public static function isZeroDivisorIn(array $sig, string $side, array $v): bool
     {
         $f = Runtime::ffi();
         $d = $f->new('RmAlgebrasErrorDetail');
@@ -1654,11 +1654,11 @@ final class Algebras
         $o_work = Runtime::buf('int64_t', $n_work);
         $o_out = Runtime::buf('int32_t', 1);
         Runtime::check($f->rm_algebras_is_zero_divisor_in($c_sig, count($sig), Runtime::side($side), $c_v, count($v), $o_work, $n_work, $o_out, FFI::addr($d)), $d);
-        return new Outputs(['out' => $o_out[0] !== 0]);
+        return $o_out[0] !== 0;
     }
 
     /** The C function rm_algebras_is_zero_divisor_float_in. */
-    public static function isZeroDivisorFloatIn(array $sig, string $side, array $v): Outputs
+    public static function isZeroDivisorFloatIn(array $sig, string $side, array $v): bool
     {
         $f = Runtime::ffi();
         $d = $f->new('RmAlgebrasErrorDetail');
@@ -1669,7 +1669,7 @@ final class Algebras
         $o_work = Runtime::buf('double', $n_work);
         $o_out = Runtime::buf('int32_t', 1);
         Runtime::check($f->rm_algebras_is_zero_divisor_float_in($c_sig, count($sig), Runtime::side($side), $c_v, count($v), $o_work, $n_work, $o_out, FFI::addr($d)), $d);
-        return new Outputs(['out' => $o_out[0] !== 0]);
+        return $o_out[0] !== 0;
     }
 
     /** The C function rm_algebras_two_term_zero_divisor_count. */
