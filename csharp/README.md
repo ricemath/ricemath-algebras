@@ -36,6 +36,8 @@ When the package is on NuGet, this command installs it:
 dotnet add package RiceMath.Algebras
 ```
 
+The workflow `.github/workflows/nuget.yml` builds and tests the package and uploads it as the artifact `nuget-package`. That is a build, not a release: the package is not on NuGet yet.
+
 Then the package carries the C library `ricemath_algebras_capi`, so no library must be installed.
 It has the library in `runtimes/<platform>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.

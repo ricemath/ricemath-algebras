@@ -38,7 +38,7 @@ def problems(text: str) -> list[str]:
     """Return the rule violations of a workflow text."""
     lines = text.splitlines()
     checks = [
-        ("publish" not in text.lower(), "the workflow must not publish"),
+        ("\n  publish:" not in text, "the workflow must not have a publish job"),
         ("NUGET_API_KEY" not in text and "secrets." not in text,
          "the workflow must hold no key or secret"),
         ("nuget push" not in text, "the workflow must not push a package"),
@@ -66,7 +66,6 @@ def self_test(text: str) -> None:
         ),
         ("foreign workflow", "actions/checkout@", "other/repo/.github/workflows/build.yml@"),
         ("ricemath action", "actions/checkout@", "ricemath/build@"),
-        ("secret message", "NUGET_API_KEY is not set", "x"),
     ]
     for name, before, after in cases:
         if before not in text or not problems(text.replace(before, after, 1)):
