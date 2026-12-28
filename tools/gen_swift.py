@@ -10,7 +10,6 @@ import pathlib
 import re
 import sys
 from dataclasses import dataclass, field
-from itertools import starmap
 from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -1050,7 +1049,8 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     call = f"{func.c_name}({', '.join(emit.args)})"
     lines.extend(nest_call(emit.binds, call))
     lines.append("    try AlgebraError.throwIfNeeded(code, detailP.pointee)")
-    lines.extend(return_lines(result, emit.produced))
+    values = {name: expr for name, expr, _kind in emit.produced}
+    lines.extend(named_return(result, values) or plain_return(result, emit.produced))
     lines.extend(("}", ""))
     struct: tuple[str, list[str]] | None = None
     if result.endswith("Result") and result != "UncertainResult":
@@ -1112,15 +1112,6 @@ def plain_return(result: str, produced: list[tuple[str, str, str]]) -> list[str]
     return [f"    return {expr}"]
 
 
-def return_lines(result: str, produced: list[tuple[str, str, str]]) -> list[str]:
-    """Return the lines that build the Swift result."""
-    values = {name: expr for name, expr, _kind in produced}
-    named = named_return(result, values)
-    if named is not None:
-        return named
-    return plain_return(result, produced)
-
-
 def require_sizes(func: Func) -> None:
     """Reject a const buffer that has neither a length nor a fixed size."""
     if func.c_name in SPECIALS or func.returns_text:
@@ -1134,11 +1125,6 @@ def require_sizes(func: Func) -> None:
             fail(f"{func.c_name} parameter {param.name} has no length")
 
 
-def detail_block() -> list[str]:
-    """Return the lines that allocate one error detail."""
-    return alloc_detail()
-
-
 def emit_pairs(func: Func) -> tuple[list[str], Api, None]:
     """Emit the two-term zero-divisor list. Probe, then fill."""
     lines = [
@@ -1148,7 +1134,7 @@ def emit_pairs(func: Func) -> tuple[list[str], Api, None]:
         "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
         "    countP.initialize(to: 0)",
         "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
-        *detail_block(),
+        *alloc_detail(),
         "    var probeRows = [(Int8, Int8, Int8, Int8, Int8, Int8)](repeating:",
         "        (0, 0, 0, 0, 0, 0), count: 1)",
         "    let probe = hold.withUnsafeBufferPointer { sigP in",
@@ -1187,7 +1173,7 @@ def emit_planes(func: Func) -> tuple[list[str], Api, None]:
         "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
         "    countP.initialize(to: 0)",
         "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
-        *detail_block(),
+        *alloc_detail(),
         "    var dummy = [UInt8](repeating: 0, count: 2)",
         "    let probe = dummy.withUnsafeMutableBufferPointer { outP in",
         "        rm_algebras_two_term_zero_divisor_planes(",
@@ -1229,7 +1215,7 @@ def emit_plane_count(func: Func) -> tuple[list[str], Api, None]:
         "        elementsP.deinitialize(count: 1); elementsP.deallocate()",
         "        planesP.deinitialize(count: 1); planesP.deallocate()",
         "    }",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = rm_algebras_two_term_zero_divisor_count(",
         "        levels, elementsP, planesP, detailP)",
         "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
@@ -1266,7 +1252,7 @@ def emit_annihilator(func: Func, *, floats: bool) -> tuple[list[str], Api, None]
         "    let countP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
         "    countP.initialize(to: 0)",
         "    defer { countP.deinitialize(count: 1); countP.deallocate() }",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = holdSig.withUnsafeBufferPointer { sigP in",
         "        holdV.withUnsafeBufferPointer { vP in",
         "            work.withUnsafeMutableBufferPointer { workP in",
@@ -1301,7 +1287,7 @@ def emit_each(func: Func, *, hurwitz: bool) -> tuple[list[str], Api, None]:
             "public func hurwitzForEach(_ n: UInt64) throws -> [[Int64]] {",
             "    let box = CallbackBox(width: 4)",
             "    let ctx = Unmanaged.passUnretained(box).toOpaque()",
-            *detail_block(),
+            *alloc_detail(),
             "    let code = rm_algebras_hurwitz_for_each(n, elementCallback, ctx, detailP)",
             "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
             "    return box.rows",
@@ -1315,7 +1301,7 @@ def emit_each(func: Func, *, hurwitz: bool) -> tuple[list[str], Api, None]:
         "public func octonionForEach(_ order: Int, _ n: UInt64) throws -> [[Int64]] {",
         "    let box = CallbackBox(width: 8)",
         "    let ctx = Unmanaged.passUnretained(box).toOpaque()",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = rm_algebras_octonion_for_each(",
         "        order, n, elementCallback, ctx, detailP)",
         "    try AlgebraError.throwIfNeeded(code, detailP.pointee)",
@@ -1343,7 +1329,7 @@ def emit_bracketing(func: Func) -> tuple[list[str], Api, None]:
         "    let writtenP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
         "    writtenP.initialize(to: 0)",
         "    defer { writtenP.deinitialize(count: 1); writtenP.deallocate() }",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = out.withUnsafeMutableBufferPointer { outP in",
         f"        {func.c_name}(n, outP.baseAddress!, length, writtenP, detailP)",
         "    }",
@@ -1365,7 +1351,7 @@ def emit_next(func: Func) -> tuple[list[str], Api, None]:
         "    let moreP = UnsafeMutablePointer<Int32>.allocate(capacity: 1)",
         "    moreP.initialize(to: 0)",
         "    defer { moreP.deinitialize(count: 1); moreP.deallocate() }",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = copy.withUnsafeMutableBufferPointer { wordP in",
         "        rm_algebras_next_bracketing(",
         "            wordP.baseAddress!, word.count, moreP, detailP)",
@@ -1392,7 +1378,7 @@ def emit_big_ratio(func: Func) -> tuple[list[str], Api, None]:
         "    let neededP = UnsafeMutablePointer<Int>.allocate(capacity: 1)",
         "    neededP.initialize(to: 0)",
         "    defer { neededP.deinitialize(count: 1); neededP.deallocate() }",
-        *detail_block(),
+        *alloc_detail(),
         "    var dummy = [CChar](repeating: 0, count: 1)",
         "    let probe = x.withCString { xP in",
     ]
@@ -1467,7 +1453,7 @@ def emit_uncertain_product(func: Func) -> tuple[list[str], Api, None]:
         "    let holdSig = sig.isEmpty ? [Int8(0)] : sig",
         "    var out = [Double](repeating: 0, count: max(dim, 1))",
         "    var cov = [Double](repeating: 0, count: max(square, 1))",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = holdSig.withUnsafeBufferPointer { sigP in",
         "        a.withUnsafeBufferPointer { aP in",
         "            covA.withUnsafeBufferPointer { caP in",
@@ -1524,7 +1510,7 @@ def emit_evaluate_u(func: Func) -> tuple[list[str], Api, None]:
         "    let holdCov = covs.isEmpty ? [0.0] : covs",
         "    var out = [Double](repeating: 0, count: max(dim, 1))",
         "    var cov = [Double](repeating: 0, count: max(square, 1))",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = holdSig.withUnsafeBufferPointer { sigP in",
         "        holdSteps.withUnsafeBufferPointer { stepP in",
         "            holdIn.withUnsafeBufferPointer { inP in",
@@ -1584,7 +1570,7 @@ def emit_mean(func: Func) -> tuple[list[str], Api, None]:
         "    let holdQ = quaternions.isEmpty ? [0.0] : quaternions",
         "    let holdW = weights.isEmpty ? [0.0] : weights",
         "    var out = [Double](repeating: 0, count: 4)",
-        *detail_block(),
+        *alloc_detail(),
         "    let code = holdQ.withUnsafeBufferPointer { qP in",
         "        holdW.withUnsafeBufferPointer { wP in",
         "            out.withUnsafeMutableBufferPointer { outP in",
@@ -1638,27 +1624,6 @@ def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     return [], Api("", [], "", func.c_name), None
 
 
-def as_float_type(kind: str) -> str:
-    """Return the Float form of a parameter type."""
-    if kind == "Double":
-        return "Float"
-    if kind == "[Double]":
-        return "[Float]"
-    return kind
-
-
-def as_float_arg(ident: str, kind: str) -> str:
-    """Return one argument of the Double call."""
-    if kind == "Double":
-        return f"Double({ident})"
-    if kind == "[Double]":
-        return f"{ident}.map {{ Double($0) }}"
-    return ident
-
-
-SQUARE_LIMIT = "Float.greatestFiniteMagnitude.squareRoot()"
-
-
 def float_square_lines(api: Api) -> list[str]:
     """Reject a finite Float whose square does not fit in Float."""
     if api.swift not in {"norm", "splitQuaternionKind"}:
@@ -1677,15 +1642,6 @@ def float_square_lines(api: Api) -> list[str]:
     return lines
 
 
-def float_result(result: str) -> tuple[str, str]:
-    """Return the Float result type and its return line."""
-    if result == "[Double]":
-        return "[Float]", "return try floatValues(wide)"
-    if result == "Double":
-        return "Float", "return try floatValue(wide)"
-    return result, "return wide"
-
-
 def promote_one(api: Api, taken: set[tuple[str, tuple[str, ...]]]) -> tuple[list[str], Api] | None:
     """Return a Float overload that calls the Double function."""
     if api.c_name.endswith("_f32"):
@@ -1693,13 +1649,19 @@ def promote_one(api: Api, taken: set[tuple[str, tuple[str, ...]]]) -> tuple[list
     kinds = [kind for _ident, kind in api.params]
     if "Double" not in kinds and "[Double]" not in kinds:
         return None
-    new_params = [(ident, as_float_type(kind)) for ident, kind in api.params]
+    narrow = {"Double": "Float", "[Double]": "[Float]"}
+    new_params = [(ident, narrow.get(kind, kind)) for ident, kind in api.params]
     key = (api.swift, tuple(kind for _ident, kind in new_params))
     if key in taken:
         return None
     taken.add(key)
-    result, tail = float_result(api.result)
-    args = list(starmap(as_float_arg, api.params))
+    fixed = {
+        "[Double]": ("[Float]", "return try floatValues(wide)"),
+        "Double": ("Float", "return try floatValue(wide)"),
+    }
+    result, tail = fixed.get(api.result, (api.result, "return wide"))
+    wides = {"Double": "Double({0})", "[Double]": "{0}.map {{ Double($0) }}"}
+    args = [wides.get(kind, "{0}").format(ident) for ident, kind in api.params]
     lines = [
         "/// Float form. A result that does not fit in Float has no value.",
         signature(api.swift, new_params, result, throws=True) + " {",
@@ -1765,16 +1727,11 @@ def build_functions(funcs: list[Func]) -> str:
     return text
 
 
-def root_names(lib: str) -> list[str]:
-    """Return the lowercase function names that the crate root re-exports."""
+def plain_map(text: str, lib: str) -> dict[str, str]:
+    """Return the In plain words paragraph of each function that the crate root re-exports."""
     names: list[str] = []
     for body in re.findall(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL):
         names.extend(item for item in re.findall(r"\w+", body) if item[0].islower())
-    return names
-
-
-def plain_map(text: str, names: list[str]) -> dict[str, str]:
-    """Return the In plain words paragraph of each root function."""
     parts = re.split(r"^(#{1,6}) +(.+)$", text, flags=re.MULTILINE)
     sections: dict[str, str] = {}
     for index in range(1, len(parts) - 2, 3):
