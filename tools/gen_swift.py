@@ -9,6 +9,7 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+from typing import NoReturn
 from dataclasses import dataclass, field
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -122,19 +123,9 @@ SWIFT_TYPE = {
     "RmAlgebrasRatio": "Ratio",
     "RmAlgebrasInterval": "Interval",
 }
-C_ZERO = {
-    "Double": "0",
-    "Float": "0",
-    "Int8": "0",
-    "Int32": "0",
-    "Int64": "0",
-    "UInt8": "0",
-    "UInt64": "0",
-    "Int": "0",
-}
 
 
-def fail(text: str) -> None:
+def fail(text: str) -> NoReturn:
     """Raise ValueError with the text already stored."""
     message = text
     raise ValueError(message)
@@ -882,8 +873,7 @@ func takeIntervals(_ raw: [RmAlgebrasInterval], _ count: Int) -> [Interval] {
 }
 """
     lines = banner()
-    lines.append("import Foundation")
-    lines.append("")
+    lines.extend(("import Foundation", ""))
     for line in body.strip().splitlines():
         if line == "import Foundation":
             continue
@@ -1014,8 +1004,7 @@ def add_work(func: Func, param: Param, emit: Emit) -> None:
         emit.lines.append("    let workCount = try zeroDivisorWorkLen(sig.count)")
     emit.lines.append(f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))")
     emit.binds.append(f"work.withUnsafeMutableBufferPointer {{ p{emit.index} in")
-    emit.args.append(f"p{emit.index}.baseAddress!")
-    emit.args.append("workCount")
+    emit.args.extend((f"p{emit.index}.baseAddress!", "workCount"))
     emit.index += 1
 
 
@@ -1052,8 +1041,7 @@ def add_scalar_out(param: Param, emit: Emit) -> None:
     ident = swift_ident(param.name)
     kind = swift_scalar(param.c_type)
     local = f"{ident}P"
-    emit.lines.append(f"    let {local} = UnsafeMutablePointer<{kind}>.allocate(capacity: 1)")
-    emit.lines.append(f"    {local}.initialize(to: 0)")
+    emit.lines.extend((f"    let {local} = UnsafeMutablePointer<{kind}>.allocate(capacity: 1)", f"    {local}.initialize(to: 0)"))
     emit.lines.append(f"    defer {{ {local}.deinitialize(count: 1); {local}.deallocate() }}")
     emit.args.append(local)
     emit.produced.append((param.name, f"{local}.pointee", kind))
@@ -1143,8 +1131,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     lines.extend(nest_call(emit.binds, call))
     lines.append("    try AlgebraError.throwIfNeeded(code, detailP.pointee)")
     lines.extend(return_lines(result, emit.produced))
-    lines.append("}")
-    lines.append("")
+    lines.extend(("}", ""))
     struct: tuple[str, list[str]] | None = None
     if result.endswith("Result") and result != "UncertainResult":
         fields = [(swift_ident(key), kind) for key, _expr, kind in emit.produced]
@@ -1159,12 +1146,10 @@ def struct_lines(name: str, fields: list[tuple[str, str]]) -> list[str]:
     for ident, kind in fields:
         lines.append(f"    public var {ident}: {kind}")
     args = ", ".join(f"{ident}: {kind}" for ident, kind in fields)
-    lines.append("    /// Store the parts.")
-    lines.append(f"    public init({args}) {{")
+    lines.extend(("    /// Store the parts.", f"    public init({args}) {{"))
     for ident, _kind in fields:
         lines.append(f"        self.{ident} = {ident}")
-    lines.append("    }")
-    lines.append("}")
+    lines.extend(("    }", "}"))
     lines.append("")
     return lines
 
@@ -1808,13 +1793,11 @@ def float_square_lines(api: Api) -> list[str]:
     for ident, kind in api.params:
         if kind == "[Double]":
             test = f"$0.isFinite && $0.magnitude > {SQUARE_LIMIT}"
-            lines.append(f"    if {ident}.contains(where: {{ {test} }}) {{")
-            lines.append("        throw AlgebraError.notFinite()")
+            lines.extend((f"    if {ident}.contains(where: {{ {test} }}) {{", "        throw AlgebraError.notFinite()"))
             lines.append("    }")
         elif kind == "Double":
             test = f"{ident}.isFinite && {ident}.magnitude > {SQUARE_LIMIT}"
-            lines.append(f"    if {test} {{")
-            lines.append("        throw AlgebraError.notFinite()")
+            lines.extend((f"    if {test} {{", "        throw AlgebraError.notFinite()"))
             lines.append("    }")
     return lines
 
@@ -2000,11 +1983,9 @@ def page_text(funcs: list[Func], existing: str, lib: str, functions_md: str) -> 
     for name in names:
         para = paragraphs.get(name)
         if para is None:
-            sections.append(f"Not in this language: {name}")
-            sections.append("")
+            sections.extend((f"Not in this language: {name}", ""))
             continue
-        sections.append(f"### {name}")
-        sections.append("")
+        sections.extend((f"### {name}", ""))
         sections.append(para)
         sections.append("")
     body = "\n".join(
