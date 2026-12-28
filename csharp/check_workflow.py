@@ -58,7 +58,11 @@ def self_test(text: str) -> None:
     cases = [
         ("branch trigger", "branches: ['nuget/**']", "branches: ['main']"),
         ("upload leg", UPLOAD_IF, "        if: always()"),
-        ("key", "name: nuget-package", "name: nuget-package\n      env:\n        K: ${{ secrets.NUGET_API_KEY }}"),
+        (
+            "key",
+            "name: nuget-package",
+            "name: nuget-package\n      env:\n        K: ${{ secrets.NUGET_API_KEY }}",
+        ),
         (
             "pin",
             "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
