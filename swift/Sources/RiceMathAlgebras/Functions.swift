@@ -815,10 +815,12 @@ public func rightMulMatrix(_ sig: [Int8], _ a: [Double]) throws -> [Double] {
 /// Seven-dimensional cross product: u, v and out each hold exactly seven doubles; output u...
 public func cross7(_ u: [Double], _ v: [Double]) throws -> [Double] {
     if u.count != 7 {
-        throw AlgebraError.invalid("u", 0, "the length must be 7")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 7", expected: 7, found: UInt64(u.count))
     }
     if v.count != 7 {
-        throw AlgebraError.invalid("v", 1, "the length must be 7")
+        throw AlgebraError.invalid("v", 1,
+            "the length must be 7", expected: 7, found: UInt64(v.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -986,7 +988,8 @@ public func isComposition(_ sig: [Int8]) throws -> Bool {
 /// Hyperbolic polar form `[rho, phi]` (unitless) of `z`; `z` and out hold exactly two doub...
 public func splitPolar(_ z: [Double]) throws -> [Double] {
     if z.count != 2 {
-        throw AlgebraError.invalid("z", 0, "the length must be 2")
+        throw AlgebraError.invalid("z", 0,
+            "the length must be 2", expected: 2, found: UInt64(z.count))
     }
     var hold0 = z
     if hold0.isEmpty { hold0 = [0] }
@@ -1006,7 +1009,8 @@ public func splitPolar(_ z: [Double]) throws -> [Double] {
 /// Null-basis coordinates (unitless) of `z`; `z` and out hold exactly two doubles.
 public func toNullBasis(_ z: [Double]) throws -> [Double] {
     if z.count != 2 {
-        throw AlgebraError.invalid("z", 0, "the length must be 2")
+        throw AlgebraError.invalid("z", 0,
+            "the length must be 2", expected: 2, found: UInt64(z.count))
     }
     var hold0 = z
     if hold0.isEmpty { hold0 = [0] }
@@ -1026,7 +1030,8 @@ public func toNullBasis(_ z: [Double]) throws -> [Double] {
 /// Split-complex number (unitless) of null-basis coordinates `p`; `p` and out hold exactly...
 public func fromNullBasis(_ p: [Double]) throws -> [Double] {
     if p.count != 2 {
-        throw AlgebraError.invalid("p", 0, "the length must be 2")
+        throw AlgebraError.invalid("p", 0,
+            "the length must be 2", expected: 2, found: UInt64(p.count))
     }
     var hold0 = p
     if hold0.isEmpty { hold0 = [0] }
@@ -1046,7 +1051,8 @@ public func fromNullBasis(_ p: [Double]) throws -> [Double] {
 /// Split-complex square root (unitless) of `z`; `z` and out hold exactly two doubles.
 public func splitSqrt(_ z: [Double]) throws -> [Double] {
     if z.count != 2 {
-        throw AlgebraError.invalid("z", 0, "the length must be 2")
+        throw AlgebraError.invalid("z", 0,
+            "the length must be 2", expected: 2, found: UInt64(z.count))
     }
     var hold0 = z
     if hold0.isEmpty { hold0 = [0] }
@@ -1066,7 +1072,8 @@ public func splitSqrt(_ z: [Double]) throws -> [Double] {
 /// Split-complex sine (radians) of `z`; `z` and out hold exactly two doubles.
 public func splitSin(_ z: [Double]) throws -> [Double] {
     if z.count != 2 {
-        throw AlgebraError.invalid("z", 0, "the length must be 2")
+        throw AlgebraError.invalid("z", 0,
+            "the length must be 2", expected: 2, found: UInt64(z.count))
     }
     var hold0 = z
     if hold0.isEmpty { hold0 = [0] }
@@ -1086,7 +1093,8 @@ public func splitSin(_ z: [Double]) throws -> [Double] {
 /// Split-complex cosine (radians) of `z`; `z` and out hold exactly two doubles.
 public func splitCos(_ z: [Double]) throws -> [Double] {
     if z.count != 2 {
-        throw AlgebraError.invalid("z", 0, "the length must be 2")
+        throw AlgebraError.invalid("z", 0,
+            "the length must be 2", expected: 2, found: UInt64(z.count))
     }
     var hold0 = z
     if hold0.isEmpty { hold0 = [0] }
@@ -1106,7 +1114,8 @@ public func splitCos(_ z: [Double]) throws -> [Double] {
 /// Matrix entries (row-major, unitless) of split quaternion `q`; `q` and out hold exactly...
 public func splitQuaternionToMatrix(_ q: [Double]) throws -> [Double] {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -1126,7 +1135,8 @@ public func splitQuaternionToMatrix(_ q: [Double]) throws -> [Double] {
 /// Split quaternion (unitless) of matrix entries `m` (row-major); `m` and out hold exactly...
 public func splitQuaternionFromMatrix(_ m: [Double]) throws -> [Double] {
     if m.count != 4 {
-        throw AlgebraError.invalid("m", 0, "the length must be 4")
+        throw AlgebraError.invalid("m", 0,
+            "the length must be 4", expected: 4, found: UInt64(m.count))
     }
     var hold0 = m
     if hold0.isEmpty { hold0 = [0] }
@@ -1159,7 +1169,8 @@ public func splitFromPolar(_ rho: Double, _ phi: Double) throws -> [Double] {
 /// The kind (`int8_t`, unitless) of split quaternion `q`; `q` holds exactly four doubles.
 public func splitQuaternionKind(_ q: [Double]) throws -> Int8 {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -1179,7 +1190,8 @@ public func splitQuaternionKind(_ q: [Double]) throws -> Int8 {
 /// Normalizes x to lowest terms; den 0 or an overflow is an error.
 public func ratioNew(_ x: [Ratio]) throws -> [Ratio] {
     if x.count != 1 {
-        throw AlgebraError.invalid("x", 0, "the length must be 1")
+        throw AlgebraError.invalid("x", 0,
+            "the length must be 1", expected: 1, found: UInt64(x.count))
     }
     var hold0 = [RmAlgebrasRatio](
         repeating: RmAlgebrasRatio(), count: max(x.count, 1))
@@ -1201,7 +1213,8 @@ public func ratioNew(_ x: [Ratio]) throws -> [Ratio] {
 /// Exact inverse 1/x (unit: inverse of the unit of x); zero is NO_VALUE.
 public func ratioInverse(_ x: [Ratio]) throws -> [Ratio] {
     if x.count != 1 {
-        throw AlgebraError.invalid("x", 0, "the length must be 1")
+        throw AlgebraError.invalid("x", 0,
+            "the length must be 1", expected: 1, found: UInt64(x.count))
     }
     var hold0 = [RmAlgebrasRatio](
         repeating: RmAlgebrasRatio(), count: max(x.count, 1))
@@ -1694,10 +1707,12 @@ public func splitOctonionMul(_ a: [Double], _ b: [Double]) throws -> [Double] {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func rotate(_ q: [Double], _ v: [Double]) throws -> [Double] {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     if v.count != 3 {
-        throw AlgebraError.invalid("v", 1, "the length must be 3")
+        throw AlgebraError.invalid("v", 1,
+            "the length must be 3", expected: 3, found: UInt64(v.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -1721,7 +1736,8 @@ public func rotate(_ q: [Double], _ v: [Double]) throws -> [Double] {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func rotationToMatrix(_ q: [Double]) throws -> [Double] {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -1741,7 +1757,8 @@ public func rotationToMatrix(_ q: [Double]) throws -> [Double] {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func fromAxisAngle(_ axis: [Double], _ angle: Double) throws -> [Double] {
     if axis.count != 3 {
-        throw AlgebraError.invalid("axis", 0, "the length must be 3")
+        throw AlgebraError.invalid("axis", 0,
+            "the length must be 3", expected: 3, found: UInt64(axis.count))
     }
     var hold0 = axis
     if hold0.isEmpty { hold0 = [0] }
@@ -1761,10 +1778,12 @@ public func fromAxisAngle(_ axis: [Double], _ angle: Double) throws -> [Double] 
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func angleBetween(_ a: [Double], _ b: [Double]) throws -> Double {
     if a.count != 3 {
-        throw AlgebraError.invalid("a", 0, "the length must be 3")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 3", expected: 3, found: UInt64(a.count))
     }
     if b.count != 3 {
-        throw AlgebraError.invalid("b", 1, "the length must be 3")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 3", expected: 3, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -1788,10 +1807,12 @@ public func angleBetween(_ a: [Double], _ b: [Double]) throws -> Double {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func slerp(_ a: [Double], _ b: [Double], _ t: Double) throws -> [Double] {
     if a.count != 4 {
-        throw AlgebraError.invalid("a", 0, "the length must be 4")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 4", expected: 4, found: UInt64(a.count))
     }
     if b.count != 4 {
-        throw AlgebraError.invalid("b", 1, "the length must be 4")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 4", expected: 4, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -1815,16 +1836,20 @@ public func slerp(_ a: [Double], _ b: [Double], _ t: Double) throws -> [Double] 
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func rotateU(_ q: [Double], _ cq: [Double], _ v: [Double], _ cv: [Double]) throws -> UncertainResult {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     if cq.count != 9 {
-        throw AlgebraError.invalid("cq", 1, "the length must be 9")
+        throw AlgebraError.invalid("cq", 1,
+            "the length must be 9", expected: 9, found: UInt64(cq.count))
     }
     if v.count != 3 {
-        throw AlgebraError.invalid("v", 2, "the length must be 3")
+        throw AlgebraError.invalid("v", 2,
+            "the length must be 3", expected: 3, found: UInt64(v.count))
     }
     if cv.count != 9 {
-        throw AlgebraError.invalid("cv", 3, "the length must be 9")
+        throw AlgebraError.invalid("cv", 3,
+            "the length must be 9", expected: 9, found: UInt64(cv.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -1859,16 +1884,20 @@ public func rotateU(_ q: [Double], _ cq: [Double], _ v: [Double], _ cv: [Double]
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func composeU(_ a: [Double], _ ca: [Double], _ b: [Double], _ cb: [Double]) throws -> UncertainResult {
     if a.count != 4 {
-        throw AlgebraError.invalid("a", 0, "the length must be 4")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 4", expected: 4, found: UInt64(a.count))
     }
     if ca.count != 9 {
-        throw AlgebraError.invalid("ca", 1, "the length must be 9")
+        throw AlgebraError.invalid("ca", 1,
+            "the length must be 9", expected: 9, found: UInt64(ca.count))
     }
     if b.count != 4 {
-        throw AlgebraError.invalid("b", 2, "the length must be 4")
+        throw AlgebraError.invalid("b", 2,
+            "the length must be 4", expected: 4, found: UInt64(b.count))
     }
     if cb.count != 9 {
-        throw AlgebraError.invalid("cb", 3, "the length must be 9")
+        throw AlgebraError.invalid("cb", 3,
+            "the length must be 9", expected: 9, found: UInt64(cb.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -1903,10 +1932,12 @@ public func composeU(_ a: [Double], _ ca: [Double], _ b: [Double], _ cb: [Double
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func inverseRotationU(_ q: [Double], _ cq: [Double]) throws -> UncertainResult {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     if cq.count != 9 {
-        throw AlgebraError.invalid("cq", 1, "the length must be 9")
+        throw AlgebraError.invalid("cq", 1,
+            "the length must be 9", expected: 9, found: UInt64(cq.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -1933,7 +1964,8 @@ public func inverseRotationU(_ q: [Double], _ cq: [Double]) throws -> UncertainR
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func rotationFromMatrix(_ matrix: [Double]) throws -> [Double] {
     if matrix.count != 9 {
-        throw AlgebraError.invalid("matrix", 0, "the length must be 9")
+        throw AlgebraError.invalid("matrix", 0,
+            "the length must be 9", expected: 9, found: UInt64(matrix.count))
     }
     var hold0 = matrix
     if hold0.isEmpty { hold0 = [0] }
@@ -1953,7 +1985,8 @@ public func rotationFromMatrix(_ matrix: [Double]) throws -> [Double] {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func toAxisAngle(_ q: [Double]) throws -> toAxisAngleResult {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -1976,7 +2009,8 @@ public func toAxisAngle(_ q: [Double]) throws -> toAxisAngleResult {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func fromRotationVector(_ vector: [Double]) throws -> [Double] {
     if vector.count != 3 {
-        throw AlgebraError.invalid("vector", 0, "the length must be 3")
+        throw AlgebraError.invalid("vector", 0,
+            "the length must be 3", expected: 3, found: UInt64(vector.count))
     }
     var hold0 = vector
     if hold0.isEmpty { hold0 = [0] }
@@ -1996,7 +2030,8 @@ public func fromRotationVector(_ vector: [Double]) throws -> [Double] {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func toRotationVector(_ q: [Double]) throws -> [Double] {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -2016,7 +2051,8 @@ public func toRotationVector(_ q: [Double]) throws -> [Double] {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func fromEuler(_ angles: [Double], _ order: Int32) throws -> [Double] {
     if angles.count != 3 {
-        throw AlgebraError.invalid("angles", 0, "the length must be 3")
+        throw AlgebraError.invalid("angles", 0,
+            "the length must be 3", expected: 3, found: UInt64(angles.count))
     }
     var hold0 = angles
     if hold0.isEmpty { hold0 = [0] }
@@ -2036,7 +2072,8 @@ public func fromEuler(_ angles: [Double], _ order: Int32) throws -> [Double] {
 /// Rotations: q is (w,x,y,z); covariances are 3x3 (9 doubles, row by row), units of the an...
 public func toEuler(_ q: [Double], _ order: Int32) throws -> toEulerResult {
     if q.count != 4 {
-        throw AlgebraError.invalid("q", 0, "the length must be 4")
+        throw AlgebraError.invalid("q", 0,
+            "the length must be 4", expected: 4, found: UInt64(q.count))
     }
     var hold0 = q
     if hold0.isEmpty { hold0 = [0] }
@@ -2720,7 +2757,8 @@ public func largeMultiplicationCount(_ gammas: [Int8]) throws -> UInt64 {
 /// Call rm_algebras_is_hurwitz.
 public func isHurwitz(_ x: [Int64]) throws -> Bool {
     if x.count != 4 {
-        throw AlgebraError.invalid("x", 0, "the length must be 4")
+        throw AlgebraError.invalid("x", 0,
+            "the length must be 4", expected: 4, found: UInt64(x.count))
     }
     var hold0 = x
     if hold0.isEmpty { hold0 = [0] }
@@ -2740,7 +2778,8 @@ public func isHurwitz(_ x: [Int64]) throws -> Bool {
 /// Call rm_algebras_is_integral_octonion.
 public func isIntegralOctonion(_ order: Int, _ x: [Int64]) throws -> Bool {
     if x.count != 8 {
-        throw AlgebraError.invalid("x", 0, "the length must be 8")
+        throw AlgebraError.invalid("x", 0,
+            "the length must be 8", expected: 8, found: UInt64(x.count))
     }
     var hold0 = x
     if hold0.isEmpty { hold0 = [0] }
@@ -2760,10 +2799,12 @@ public func isIntegralOctonion(_ order: Int, _ x: [Int64]) throws -> Bool {
 /// Call rm_algebras_hurwitz_mul.
 public func hurwitzMul(_ a: [Int64], _ b: [Int64]) throws -> [Int64] {
     if a.count != 4 {
-        throw AlgebraError.invalid("a", 0, "the length must be 4")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 4", expected: 4, found: UInt64(a.count))
     }
     if b.count != 4 {
-        throw AlgebraError.invalid("b", 1, "the length must be 4")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 4", expected: 4, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -2787,7 +2828,8 @@ public func hurwitzMul(_ a: [Int64], _ b: [Int64]) throws -> [Int64] {
 /// Call rm_algebras_hurwitz_norm.
 public func hurwitzNorm(_ a: [Int64]) throws -> Int64 {
     if a.count != 4 {
-        throw AlgebraError.invalid("a", 0, "the length must be 4")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 4", expected: 4, found: UInt64(a.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -2807,10 +2849,12 @@ public func hurwitzNorm(_ a: [Int64]) throws -> Int64 {
 /// Call rm_algebras_integral_octonion_mul.
 public func integralOctonionMul(_ order: Int, _ a: [Int64], _ b: [Int64]) throws -> [Int64] {
     if a.count != 8 {
-        throw AlgebraError.invalid("a", 0, "the length must be 8")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 8", expected: 8, found: UInt64(a.count))
     }
     if b.count != 8 {
-        throw AlgebraError.invalid("b", 1, "the length must be 8")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 8", expected: 8, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -2834,7 +2878,8 @@ public func integralOctonionMul(_ order: Int, _ a: [Int64], _ b: [Int64]) throws
 /// Call rm_algebras_octonion_norm.
 public func octonionNorm(_ order: Int, _ a: [Int64]) throws -> Int64 {
     if a.count != 8 {
-        throw AlgebraError.invalid("a", 0, "the length must be 8")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 8", expected: 8, found: UInt64(a.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -2931,7 +2976,8 @@ public func octonionUnit(_ order: Int, _ index: Int) throws -> [Int64] {
 /// Call rm_algebras_hurwitz_nearest.
 public func hurwitzNearest(_ p: [Double]) throws -> [Int64] {
     if p.count != 4 {
-        throw AlgebraError.invalid("p", 0, "the length must be 4")
+        throw AlgebraError.invalid("p", 0,
+            "the length must be 4", expected: 4, found: UInt64(p.count))
     }
     var hold0 = p
     if hold0.isEmpty { hold0 = [0] }
@@ -2951,10 +2997,12 @@ public func hurwitzNearest(_ p: [Double]) throws -> [Int64] {
 /// Call rm_algebras_hurwitz_nearest_exact.
 public func hurwitzNearestExact(_ num: [Int64], _ den: [Int64]) throws -> [Int64] {
     if num.count != 4 {
-        throw AlgebraError.invalid("num", 0, "the length must be 4")
+        throw AlgebraError.invalid("num", 0,
+            "the length must be 4", expected: 4, found: UInt64(num.count))
     }
     if den.count != 4 {
-        throw AlgebraError.invalid("den", 1, "the length must be 4")
+        throw AlgebraError.invalid("den", 1,
+            "the length must be 4", expected: 4, found: UInt64(den.count))
     }
     var hold0 = num
     if hold0.isEmpty { hold0 = [0] }
@@ -2978,7 +3026,8 @@ public func hurwitzNearestExact(_ num: [Int64], _ den: [Int64]) throws -> [Int64
 /// Call rm_algebras_octonion_nearest.
 public func octonionNearest(_ order: Int, _ p: [Double]) throws -> [Int64] {
     if p.count != 8 {
-        throw AlgebraError.invalid("p", 0, "the length must be 8")
+        throw AlgebraError.invalid("p", 0,
+            "the length must be 8", expected: 8, found: UInt64(p.count))
     }
     var hold0 = p
     if hold0.isEmpty { hold0 = [0] }
@@ -2998,10 +3047,12 @@ public func octonionNearest(_ order: Int, _ p: [Double]) throws -> [Int64] {
 /// Call rm_algebras_octonion_nearest_exact.
 public func octonionNearestExact(_ order: Int, _ num: [Int64], _ den: [Int64]) throws -> [Int64] {
     if num.count != 8 {
-        throw AlgebraError.invalid("num", 0, "the length must be 8")
+        throw AlgebraError.invalid("num", 0,
+            "the length must be 8", expected: 8, found: UInt64(num.count))
     }
     if den.count != 8 {
-        throw AlgebraError.invalid("den", 1, "the length must be 8")
+        throw AlgebraError.invalid("den", 1,
+            "the length must be 8", expected: 8, found: UInt64(den.count))
     }
     var hold0 = num
     if hold0.isEmpty { hold0 = [0] }
@@ -3025,10 +3076,12 @@ public func octonionNearestExact(_ order: Int, _ num: [Int64], _ den: [Int64]) t
 /// Call rm_algebras_hurwitz_div_rem_right.
 public func hurwitzDivRemRight(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
     if a.count != 4 {
-        throw AlgebraError.invalid("a", 0, "the length must be 4")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 4", expected: 4, found: UInt64(a.count))
     }
     if b.count != 4 {
-        throw AlgebraError.invalid("b", 1, "the length must be 4")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 4", expected: 4, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -3055,10 +3108,12 @@ public func hurwitzDivRemRight(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
 /// Call rm_algebras_hurwitz_div_rem_left.
 public func hurwitzDivRemLeft(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
     if a.count != 4 {
-        throw AlgebraError.invalid("a", 0, "the length must be 4")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 4", expected: 4, found: UInt64(a.count))
     }
     if b.count != 4 {
-        throw AlgebraError.invalid("b", 1, "the length must be 4")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 4", expected: 4, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -3085,10 +3140,12 @@ public func hurwitzDivRemLeft(_ a: [Int64], _ b: [Int64]) throws -> DivRem {
 /// Call rm_algebras_octonion_div_rem_right.
 public func octonionDivRemRight(_ order: Int, _ a: [Int64], _ b: [Int64]) throws -> DivRem {
     if a.count != 8 {
-        throw AlgebraError.invalid("a", 0, "the length must be 8")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 8", expected: 8, found: UInt64(a.count))
     }
     if b.count != 8 {
-        throw AlgebraError.invalid("b", 1, "the length must be 8")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 8", expected: 8, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -3115,10 +3172,12 @@ public func octonionDivRemRight(_ order: Int, _ a: [Int64], _ b: [Int64]) throws
 /// Call rm_algebras_octonion_div_rem_left.
 public func octonionDivRemLeft(_ order: Int, _ a: [Int64], _ b: [Int64]) throws -> DivRem {
     if a.count != 8 {
-        throw AlgebraError.invalid("a", 0, "the length must be 8")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 8", expected: 8, found: UInt64(a.count))
     }
     if b.count != 8 {
-        throw AlgebraError.invalid("b", 1, "the length must be 8")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 8", expected: 8, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -3360,10 +3419,12 @@ public func zeroDivisorFromOctonions(_ a: [Double], _ b: [Double]) throws -> [Do
 /// Octonion symmetries; the _i64 functions are exact.
 public func derivationMatrix(_ a: [Double], _ b: [Double]) throws -> [Double] {
     if a.count != 8 {
-        throw AlgebraError.invalid("a", 0, "the length must be 8")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 8", expected: 8, found: UInt64(a.count))
     }
     if b.count != 8 {
-        throw AlgebraError.invalid("b", 1, "the length must be 8")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 8", expected: 8, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -3387,7 +3448,8 @@ public func derivationMatrix(_ a: [Double], _ b: [Double]) throws -> [Double] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func isDerivation(_ m: [Double]) throws -> Bool {
     if m.count != 64 {
-        throw AlgebraError.invalid("m", 0, "the length must be 64")
+        throw AlgebraError.invalid("m", 0,
+            "the length must be 64", expected: 64, found: UInt64(m.count))
     }
     var hold0 = m
     if hold0.isEmpty { hold0 = [0] }
@@ -3407,7 +3469,8 @@ public func isDerivation(_ m: [Double]) throws -> Bool {
 /// Octonion symmetries; the _i64 functions are exact.
 public func isAutomorphism(_ m: [Double]) throws -> Bool {
     if m.count != 64 {
-        throw AlgebraError.invalid("m", 0, "the length must be 64")
+        throw AlgebraError.invalid("m", 0,
+            "the length must be 64", expected: 64, found: UInt64(m.count))
     }
     var hold0 = m
     if hold0.isEmpty { hold0 = [0] }
@@ -3440,7 +3503,8 @@ public func derivationBasis() throws -> [Double] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func automorphismFromTriple(_ u: [Double]) throws -> [Double] {
     if u.count != 24 {
-        throw AlgebraError.invalid("u", 0, "the length must be 24")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 24", expected: 24, found: UInt64(u.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -3460,7 +3524,8 @@ public func automorphismFromTriple(_ u: [Double]) throws -> [Double] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func trialityMatrices(_ u: [Double]) throws -> [Double] {
     if u.count != 8 {
-        throw AlgebraError.invalid("u", 0, "the length must be 8")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 8", expected: 8, found: UInt64(u.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -3480,13 +3545,16 @@ public func trialityMatrices(_ u: [Double]) throws -> [Double] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func trialityIdentityHolds(_ u: [Double], _ x: [Double], _ y: [Double]) throws -> Bool {
     if u.count != 8 {
-        throw AlgebraError.invalid("u", 0, "the length must be 8")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 8", expected: 8, found: UInt64(u.count))
     }
     if x.count != 8 {
-        throw AlgebraError.invalid("x", 1, "the length must be 8")
+        throw AlgebraError.invalid("x", 1,
+            "the length must be 8", expected: 8, found: UInt64(x.count))
     }
     if y.count != 8 {
-        throw AlgebraError.invalid("y", 2, "the length must be 8")
+        throw AlgebraError.invalid("y", 2,
+            "the length must be 8", expected: 8, found: UInt64(y.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -3514,10 +3582,12 @@ public func trialityIdentityHolds(_ u: [Double], _ x: [Double], _ y: [Double]) t
 /// Octonion symmetries; the _i64 functions are exact.
 public func derivationMatrixI64(_ a: [Int64], _ b: [Int64]) throws -> [Int64] {
     if a.count != 8 {
-        throw AlgebraError.invalid("a", 0, "the length must be 8")
+        throw AlgebraError.invalid("a", 0,
+            "the length must be 8", expected: 8, found: UInt64(a.count))
     }
     if b.count != 8 {
-        throw AlgebraError.invalid("b", 1, "the length must be 8")
+        throw AlgebraError.invalid("b", 1,
+            "the length must be 8", expected: 8, found: UInt64(b.count))
     }
     var hold0 = a
     if hold0.isEmpty { hold0 = [0] }
@@ -3541,7 +3611,8 @@ public func derivationMatrixI64(_ a: [Int64], _ b: [Int64]) throws -> [Int64] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func isDerivationI64(_ m: [Int64]) throws -> Bool {
     if m.count != 64 {
-        throw AlgebraError.invalid("m", 0, "the length must be 64")
+        throw AlgebraError.invalid("m", 0,
+            "the length must be 64", expected: 64, found: UInt64(m.count))
     }
     var hold0 = m
     if hold0.isEmpty { hold0 = [0] }
@@ -3561,7 +3632,8 @@ public func isDerivationI64(_ m: [Int64]) throws -> Bool {
 /// Octonion symmetries; the _i64 functions are exact.
 public func isAutomorphismI64(_ m: [Int64]) throws -> Bool {
     if m.count != 64 {
-        throw AlgebraError.invalid("m", 0, "the length must be 64")
+        throw AlgebraError.invalid("m", 0,
+            "the length must be 64", expected: 64, found: UInt64(m.count))
     }
     var hold0 = m
     if hold0.isEmpty { hold0 = [0] }
@@ -3594,7 +3666,8 @@ public func derivationBasisI64() throws -> [Int64] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func automorphismFromTripleI64(_ u: [Int64]) throws -> [Int64] {
     if u.count != 24 {
-        throw AlgebraError.invalid("u", 0, "the length must be 24")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 24", expected: 24, found: UInt64(u.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -3614,7 +3687,8 @@ public func automorphismFromTripleI64(_ u: [Int64]) throws -> [Int64] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func trialityMatricesI64(_ u: [Int64]) throws -> [Int64] {
     if u.count != 8 {
-        throw AlgebraError.invalid("u", 0, "the length must be 8")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 8", expected: 8, found: UInt64(u.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -3634,13 +3708,16 @@ public func trialityMatricesI64(_ u: [Int64]) throws -> [Int64] {
 /// Octonion symmetries; the _i64 functions are exact.
 public func trialityIdentityHoldsI64(_ u: [Int64], _ x: [Int64], _ y: [Int64]) throws -> Bool {
     if u.count != 8 {
-        throw AlgebraError.invalid("u", 0, "the length must be 8")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 8", expected: 8, found: UInt64(u.count))
     }
     if x.count != 8 {
-        throw AlgebraError.invalid("x", 1, "the length must be 8")
+        throw AlgebraError.invalid("x", 1,
+            "the length must be 8", expected: 8, found: UInt64(x.count))
     }
     if y.count != 8 {
-        throw AlgebraError.invalid("y", 2, "the length must be 8")
+        throw AlgebraError.invalid("y", 2,
+            "the length must be 8", expected: 8, found: UInt64(y.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -3668,7 +3745,8 @@ public func trialityIdentityHoldsI64(_ u: [Int64], _ x: [Int64], _ y: [Int64]) t
 /// Octonion symmetries; the _i64 functions are exact.
 public func derivationDefect(_ m: [Double]) throws -> Double {
     if m.count != 64 {
-        throw AlgebraError.invalid("m", 0, "the length must be 64")
+        throw AlgebraError.invalid("m", 0,
+            "the length must be 64", expected: 64, found: UInt64(m.count))
     }
     var hold0 = m
     if hold0.isEmpty { hold0 = [0] }
@@ -3688,7 +3766,8 @@ public func derivationDefect(_ m: [Double]) throws -> Double {
 /// Octonion symmetries; the _i64 functions are exact.
 public func automorphismDefect(_ m: [Double]) throws -> Double {
     if m.count != 64 {
-        throw AlgebraError.invalid("m", 0, "the length must be 64")
+        throw AlgebraError.invalid("m", 0,
+            "the length must be 64", expected: 64, found: UInt64(m.count))
     }
     var hold0 = m
     if hold0.isEmpty { hold0 = [0] }
@@ -3708,7 +3787,8 @@ public func automorphismDefect(_ m: [Double]) throws -> Double {
 /// Octonion symmetries; the _i64 functions are exact.
 public func automorphismFromTripleFloat(_ u: [Double], _ tol: Double) throws -> [Double] {
     if u.count != 24 {
-        throw AlgebraError.invalid("u", 0, "the length must be 24")
+        throw AlgebraError.invalid("u", 0,
+            "the length must be 24", expected: 24, found: UInt64(u.count))
     }
     var hold0 = u
     if hold0.isEmpty { hold0 = [0] }
@@ -3728,7 +3808,8 @@ public func automorphismFromTripleFloat(_ u: [Double], _ tol: Double) throws -> 
 /// Octonion symmetries; the _i64 functions are exact.
 public func expDerivation(_ d: [Double]) throws -> expDerivationResult {
     if d.count != 64 {
-        throw AlgebraError.invalid("d", 0, "the length must be 64")
+        throw AlgebraError.invalid("d", 0,
+            "the length must be 64", expected: 64, found: UInt64(d.count))
     }
     var hold0 = d
     if hold0.isEmpty { hold0 = [0] }
@@ -3810,6 +3891,9 @@ public func moufangMiddle(_ sig: [Int8], _ x: [Float], _ y: [Float], _ z: [Float
 
 /// Float form. A result that does not fit in Float has no value.
 public func norm(_ sig: [Int8], _ a: [Float]) throws -> Float {
+    if a.contains(where: { $0.isFinite && $0.magnitude > Float.greatestFiniteMagnitude.squareRoot() }) {
+        throw AlgebraError.notFinite()
+    }
     let wide = try norm(sig, a.map { Double($0) })
     return try floatValue(wide)
 }
@@ -4032,6 +4116,9 @@ public func splitFromPolar(_ rho: Float, _ phi: Float) throws -> [Float] {
 
 /// Float form. A result that does not fit in Float has no value.
 public func splitQuaternionKind(_ q: [Float]) throws -> Int8 {
+    if q.contains(where: { $0.isFinite && $0.magnitude > Float.greatestFiniteMagnitude.squareRoot() }) {
+        throw AlgebraError.notFinite()
+    }
     let wide = try splitQuaternionKind(q.map { Double($0) })
     return wide
 }

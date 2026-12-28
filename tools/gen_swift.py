@@ -1801,11 +1801,7 @@ SQUARE_LIMIT = "Float.greatestFiniteMagnitude.squareRoot()"
 
 
 def float_square_lines(api: Api) -> list[str]:
-    """Reject a finite Float whose square does not fit in Float.
-
-    These two calls square coefficients. A Float overload that widens to
-    Double would hide an overflow that cancels, so the guard runs first.
-    """
+    """Reject a finite Float whose square does not fit in Float."""
     if api.swift not in {"norm", "splitQuaternionKind"}:
         return []
     lines: list[str] = []

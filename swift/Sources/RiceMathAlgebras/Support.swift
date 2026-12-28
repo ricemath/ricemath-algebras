@@ -73,11 +73,15 @@ public struct AlgebraError: Error, Equatable, Sendable, CustomStringConvertible 
         }
     }
 
-    /// Build an invalid-input error.
-    static func invalid(_ field: String, _ position: Int, _ reason: String) -> AlgebraError {
+    /// Build an invalid-input error. `expected` and `found` are lengths when set.
+    static func invalid(
+        _ field: String, _ position: Int, _ reason: String,
+        expected: UInt64? = nil, found: UInt64? = nil
+    ) -> AlgebraError {
         AlgebraError(
             kind: .invalidInput, position: position, field: field, reason: reason,
-            expected: nil, found: nil, index: nil, expectedValue: nil, foundValue: nil)
+            expected: expected, found: found, index: nil,
+            expectedValue: nil, foundValue: nil)
     }
 
     /// Build the error for a float result that is not finite.
