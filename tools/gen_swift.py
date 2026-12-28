@@ -958,7 +958,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
                 lines.append("    let workCount = try zeroDivisorWorkLen(sig.count)")
             lines.append(f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))")
             binds.append(f"work.withUnsafeMutableBufferPointer {{ p{index} in")
-            args.append(f"p{index}.baseAddress")
+            args.append(f"p{index}.baseAddress!")
             args.append("workCount")
             index += 1
             continue
@@ -985,7 +985,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
                 lines.append(f"    var {holder} = {ident}")
                 lines.append(f"    if {holder}.isEmpty {{ {holder} = [{buffer_zero(param.c_type)}] }}")
             binds.append(f"{holder}.withUnsafeBufferPointer {{ p{index} in")
-            args.append(f"p{index}.baseAddress")
+            args.append(f"p{index}.baseAddress!")
             if param.paired:
                 args.append(f"{ident}.count")
             index += 1
@@ -1001,7 +1001,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
             lines.append(f"    {local}.initialize(to: 0)")
             lines.append(f"    defer {{ {local}.deinitialize(count: 1); {local}.deallocate() }}")
             args.append(local)
-            produced.append((param.name, f"{local}.pointee"))
+            produced.append((param.name, f"{local}.pointee", swift_scalar(param.c_type)))
             continue
         holder = f"out{index}"
         if param.c_type == "RmAlgebrasRatio":
@@ -1020,17 +1020,18 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
                 f"    var {holder} = [{kind}](repeating: 0, count: max({count_expr}, 1))"
             )
         binds.append(f"{holder}.withUnsafeMutableBufferPointer {{ p{index} in")
-        args.append(f"p{index}.baseAddress")
+        args.append(f"p{index}.baseAddress!")
         if param.paired:
             args.append(count_expr)
         if param.c_type == "RmAlgebrasRatio":
-            produced.append((param.name, f"takeRatios({holder}, {count_expr})"))
+            made = f"takeRatios({holder}, {count_expr})"
         elif param.c_type == "RmAlgebrasInterval":
-            produced.append((param.name, f"takeIntervals({holder}, {count_expr})"))
+            made = f"takeIntervals({holder}, {count_expr})"
         elif fixed is None:
-            produced.append((param.name, f"Array({holder}.prefix({count_expr}))"))
+            made = f"Array({holder}.prefix({count_expr}))"
         else:
-            produced.append((param.name, holder))
+            made = holder
+        produced.append((param.name, made, array_type(param.c_type)))
         index += 1
     lines.extend(alloc_detail())
     args.append("detailP")
@@ -1042,23 +1043,10 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
     lines.append("")
     struct: tuple[str, list[str]] | None = None
     if result.endswith("Result") and result not in {"UncertainResult"}:
-        fields = [(swift_ident(key), value_type(expr)) for key, expr in produced]
+        fields = [(swift_ident(key), kind) for key, _expr, kind in produced]
         struct = (result, struct_lines(result, fields))
     api = Api(name, inputs, result, func.c_name)
     return lines, api, struct
-
-
-def value_type(expr: str) -> str:
-    """Guess a Swift type from a result expression. Used only for struct fields."""
-    if expr.startswith("takeRatios"):
-        return "[Ratio]"
-    if expr.startswith("takeIntervals"):
-        return "[Interval]"
-    if expr.startswith("Array") or expr.startswith("out"):
-        return "[Double]"
-    if expr.endswith(".pointee"):
-        return "Double"
-    return "Double"
 
 
 def struct_lines(name: str, fields: list[tuple[str, str]]) -> list[str]:
@@ -1077,9 +1065,9 @@ def struct_lines(name: str, fields: list[tuple[str, str]]) -> list[str]:
     return lines
 
 
-def return_lines(result: str, produced: list[tuple[str, str]]) -> list[str]:
+def return_lines(result: str, produced: list[tuple[str, str, str]]) -> list[str]:
     """Return the lines that build the Swift result."""
-    values = {name: expr for name, expr in produced}
+    values = {name: expr for name, expr, _kind in produced}
     if result == "BasisProduct":
         sign = values.get("out_sign", values.get("sign", "0"))
         index = values.get("out_index", values.get("index", "0"))
