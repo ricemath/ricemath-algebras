@@ -8,7 +8,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CS = (ROOT / "csharp/README.md").read_text()
-LANGS = next(l for l in CS.splitlines() if l.startswith("**Languages:**"))
+LANGS = next(ln for ln in CS.splitlines() if ln.startswith("**Languages:**"))
 FOOTER = CS[CS.index("---\n**[justanyone.com]") :]
 SIMPLE = {
     "double": "Double", "sbyte": "SByte", "float": "Single", "long": "Long", "ulong": "ULong",
@@ -54,12 +54,13 @@ def vb_signature(sig: str) -> str:
     assert m, sig
     ret, name, args = m.groups()
     params = []
-    for a in split_args(args):
-        a = re.sub(r"\s*=\s*.*$", "", a)
-        t, _, n = a.rpartition(" ")
+    for arg in split_args(args):
+        clean = re.sub(r"\s*=\s*.*$", "", arg)
+        t, _, n = clean.rpartition(" ")
         params.append(f"{n} As {vb_type(t)}")
     r = vb_type(ret)
-    return f"Function {name}({', '.join(params)}) As {r}" if r else f"Sub {name}({', '.join(params)})"
+    plist = ", ".join(params)
+    return f"Function {name}({plist}) As {r}" if r else f"Sub {name}({plist})"
 
 
 def main() -> None:
@@ -77,12 +78,16 @@ def main() -> None:
             continue
         inputs = re.search(r"^\*\*Inputs:\*\*\n(?:- .*\n?)+", body, re.MULTILINE)
         res = re.search(r"^\*\*Result:\*\*[^\n]*", body, re.MULTILINE)
-        text = f"### {head}\n\n{plain.group(0).strip()}\n\n**Visual Basic:** `{vb_signature(sig.group(1))}`\n"
+        vb_sig = vb_signature(sig.group(1))
+        text = f"### {head}\n\n{plain.group(0).strip()}\n\n**Visual Basic:** `{vb_sig}`\n"
         if inputs:
             text += "\n" + inputs.group(0).rstrip() + "\n"
         if res:
             text += "\n" + res.group(0).strip() + "\n"
-        text += "\n**It fails when:** the library rejects an input. The method throws `AlgebrasException`.\n"
+        text += (
+            "\n**It fails when:** the library rejects an input."
+            " The method throws `AlgebrasException`.\n"
+        )
         secs.append(text)
         first = re.split(r"(?<=[.!?])\s", plain.group(0).replace("**In plain words:** ", ""))[0]
         rows.append(f"| [`{head}`](#{head.lower()}) | {first.replace('|', '/')} |")
