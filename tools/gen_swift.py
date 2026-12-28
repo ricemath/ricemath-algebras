@@ -858,3 +858,259 @@ func takeIntervals(_ raw: [RmAlgebrasInterval], _ count: Int) -> [Interval] {
         lines.append(line)
     lines.append("")
     return lines
+
+
+def alloc_detail() -> list[str]:
+    """Return lines that allocate one error-detail record."""
+    return [
+        "    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)",
+        "    detailP.initialize(to: RmAlgebrasErrorDetail())",
+        "    defer { detailP.deinitialize(count: 1); detailP.deallocate() }",
+    ]
+
+
+def nest_call(binds: list[str], call: str) -> list[str]:
+    """Nest buffer bindings around one C call."""
+    if not binds:
+        return [f"    let code: Int32 = {call}"]
+    lines = [f"    let code: Int32 = {binds[0]}"]
+    pad = "        "
+    for opener in binds[1:]:
+        lines.append(pad + opener)
+        pad += "    "
+    lines.append(pad + call)
+    for _ in binds:
+        pad = pad[:-4]
+        lines.append(pad + "}")
+    return lines
+
+
+def emit_version_group(func: Func) -> tuple[list[str], Api | None]:
+    """Emit version and error-kind helpers."""
+    if func.c_name == "rm_algebras_version":
+        lines = [
+            "/// Return the version text of the C library.",
+            "public func version() -> String {",
+            "    guard let text = rm_algebras_version() else { return \"\" }",
+            "    return String(cString: text)",
+            "}",
+            "",
+        ]
+        return lines, Api("version", [], "String", func.c_name)
+    if func.c_name == "rm_algebras_error_kind":
+        lines = [
+            "/// Return the kind of a C return code.",
+            "public func errorKind(_ code: Int32) -> ErrorKind {",
+            "    ErrorKind.from(code: rm_algebras_error_kind(code))",
+            "}",
+            "",
+        ]
+        return lines, Api("errorKind", [("code", "Int32")], "ErrorKind", func.c_name)
+    lines = [
+        "/// Return the C name of the kind of a return code.",
+        "public func errorKindName(_ code: Int32) -> String {",
+        "    guard let text = rm_algebras_error_kind_name(code) else { return \"unknown\" }",
+        "    return String(cString: text)",
+        "}",
+        "",
+    ]
+    return lines, Api("errorKindName", [("code", "Int32")], "String", func.c_name)
+
+
+def buffer_zero(c_type: str) -> str:
+    """Return a Swift dummy element for an empty buffer."""
+    if c_type == "RmAlgebrasRatio":
+        return "RmAlgebrasRatio()"
+    if c_type == "RmAlgebrasInterval":
+        return "RmAlgebrasInterval()"
+    return "0"
+
+
+def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
+    """Emit one ordinary wrapper."""
+    outputs = [param for param in func.params if param.pointer and not param.const and not param.hidden]
+    inputs = input_params(func)
+    name = swift_ident(stem_of(func.c_name))
+    result = result_type(func, outputs)
+    lines = [doc_line(func), signature(name, inputs, result, throws=True) + " {"]
+    position = 0
+    for param in func.params:
+        if not param.const or param.hidden:
+            continue
+        fixed = FIXED.get((func.c_name, param.name))
+        if fixed is not None and param.pointer:
+            ident = swift_ident(param.name)
+            reason = f"the length must be {fixed}"
+            lines.append(f"    if {ident}.count != {fixed} {{")
+            lines.append(f'        throw AlgebraError.invalid("{ident}", {position}, "{reason}")')
+            lines.append("    }")
+        position += 1
+    binds: list[str] = []
+    args: list[str] = []
+    index = 0
+    produced: list[tuple[str, str]] = []
+    for param in func.params:
+        if param.hidden and param.name == "work":
+            kind = swift_scalar(param.c_type)
+            if "large" in func.c_name:
+                lines.append("    let workCount = try largeWorkLen(a.count)")
+            else:
+                lines.append("    let workCount = try zeroDivisorWorkLen(sig.count)")
+            lines.append(f"    var work = [{kind}](repeating: 0, count: max(workCount, 1))")
+            binds.append(f"work.withUnsafeMutableBufferPointer {{ p{index} in")
+            args.append(f"p{index}.baseAddress")
+            args.append("workCount")
+            index += 1
+            continue
+        if param.hidden:
+            continue
+        ident = swift_ident(param.name)
+        fixed = FIXED.get((func.c_name, param.name))
+        if param.pointer and param.const:
+            holder = f"hold{index}"
+            if param.c_type == "RmAlgebrasRatio":
+                lines.append(
+                    f"    var {holder} = [RmAlgebrasRatio]("
+                    f"repeating: RmAlgebrasRatio(), count: max({ident}.count, 1))"
+                )
+                lines.append(f"    fillRatios({ident}, &{holder})")
+            elif param.c_type == "RmAlgebrasInterval":
+                lines.append(f"    var {holder} = fillIntervals({ident})")
+            elif param.c_type == "char":
+                binds.append(f"{ident}.withCString {{ p{index} in")
+                args.append(f"p{index}")
+                index += 1
+                continue
+            else:
+                lines.append(f"    var {holder} = {ident}")
+                lines.append(f"    if {holder}.isEmpty {{ {holder} = [{buffer_zero(param.c_type)}] }}")
+            binds.append(f"{holder}.withUnsafeBufferPointer {{ p{index} in")
+            args.append(f"p{index}.baseAddress")
+            if param.paired:
+                args.append(f"{ident}.count")
+            index += 1
+            continue
+        if not param.pointer:
+            args.append(ident)
+            continue
+        count_expr = str(fixed) if fixed is not None else out_count_expr(func, param)
+        if fixed is None and not param.paired:
+            kind = swift_scalar(param.c_type)
+            local = f"{ident}P"
+            lines.append(f"    let {local} = UnsafeMutablePointer<{kind}>.allocate(capacity: 1)")
+            lines.append(f"    {local}.initialize(to: 0)")
+            lines.append(f"    defer {{ {local}.deinitialize(count: 1); {local}.deallocate() }}")
+            args.append(local)
+            produced.append((param.name, f"{local}.pointee"))
+            continue
+        holder = f"out{index}"
+        if param.c_type == "RmAlgebrasRatio":
+            lines.append(
+                f"    var {holder} = [RmAlgebrasRatio]("
+                f"repeating: RmAlgebrasRatio(), count: max({count_expr}, 1))"
+            )
+        elif param.c_type == "RmAlgebrasInterval":
+            lines.append(
+                f"    var {holder} = [RmAlgebrasInterval]("
+                f"repeating: RmAlgebrasInterval(), count: max({count_expr}, 1))"
+            )
+        else:
+            kind = swift_scalar(param.c_type)
+            lines.append(
+                f"    var {holder} = [{kind}](repeating: 0, count: max({count_expr}, 1))"
+            )
+        binds.append(f"{holder}.withUnsafeMutableBufferPointer {{ p{index} in")
+        args.append(f"p{index}.baseAddress")
+        if param.paired:
+            args.append(count_expr)
+        if param.c_type == "RmAlgebrasRatio":
+            produced.append((param.name, f"takeRatios({holder}, {count_expr})"))
+        elif param.c_type == "RmAlgebrasInterval":
+            produced.append((param.name, f"takeIntervals({holder}, {count_expr})"))
+        elif fixed is None:
+            produced.append((param.name, f"Array({holder}.prefix({count_expr}))"))
+        else:
+            produced.append((param.name, holder))
+        index += 1
+    lines.extend(alloc_detail())
+    args.append("detailP")
+    call = f"{func.c_name}({', '.join(args)})"
+    lines.extend(nest_call(binds, call))
+    lines.append("    try AlgebraError.throwIfNeeded(code, detailP.pointee)")
+    lines.extend(return_lines(result, produced))
+    lines.append("}")
+    lines.append("")
+    struct: tuple[str, list[str]] | None = None
+    if result.endswith("Result") and result not in {"UncertainResult"}:
+        fields = [(swift_ident(key), value_type(expr)) for key, expr in produced]
+        struct = (result, struct_lines(result, fields))
+    api = Api(name, inputs, result, func.c_name)
+    return lines, api, struct
+
+
+def value_type(expr: str) -> str:
+    """Guess a Swift type from a result expression. Used only for struct fields."""
+    if expr.startswith("takeRatios"):
+        return "[Ratio]"
+    if expr.startswith("takeIntervals"):
+        return "[Interval]"
+    if expr.startswith("Array") or expr.startswith("out"):
+        return "[Double]"
+    if expr.endswith(".pointee"):
+        return "Double"
+    return "Double"
+
+
+def struct_lines(name: str, fields: list[tuple[str, str]]) -> list[str]:
+    """Return a Sendable struct for several outputs."""
+    lines = [f"/// Parts of `{name}`.", f"public struct {name}: Sendable, Equatable {{"]
+    for ident, kind in fields:
+        lines.append(f"    public var {ident}: {kind}")
+    args = ", ".join(f"{ident}: {kind}" for ident, kind in fields)
+    lines.append("    /// Store the parts.")
+    lines.append(f"    public init({args}) {{")
+    for ident, _kind in fields:
+        lines.append(f"        self.{ident} = {ident}")
+    lines.append("    }")
+    lines.append("}")
+    lines.append("")
+    return lines
+
+
+def return_lines(result: str, produced: list[tuple[str, str]]) -> list[str]:
+    """Return the lines that build the Swift result."""
+    values = {name: expr for name, expr in produced}
+    if result == "BasisProduct":
+        sign = values.get("out_sign", values.get("sign", "0"))
+        index = values.get("out_index", values.get("index", "0"))
+        return [f"    return BasisProduct(sign: {sign}, index: Int({index}))"]
+    if result == "DivRem":
+        return [
+            "    return DivRem(quotient: "
+            + values.get("quotient", "[]")
+            + ", remainder: "
+            + values.get("remainder", "[]")
+            + ")"
+        ]
+    if result == "UncertainResult":
+        return [
+            "    return UncertainResult(value: "
+            + values.get("out", "[]")
+            + ", covariance: "
+            + values.get("cov_out", "[]")
+            + ")"
+        ]
+    if result == "Bool":
+        expr = produced[0][1]
+        return [f"    return {expr} != 0"]
+    if result.endswith("Result"):
+        args = ", ".join(f"{swift_ident(name)}: {expr}" for name, expr in produced)
+        return [f"    return {result}({args})"]
+    if not produced:
+        return []
+    expr = produced[0][1]
+    if result == "Int" and expr.endswith(".pointee"):
+        return [f"    return Int({expr})"]
+    if result.startswith("["):
+        return [f"    return {expr}"]
+    return [f"    return {expr}"]
