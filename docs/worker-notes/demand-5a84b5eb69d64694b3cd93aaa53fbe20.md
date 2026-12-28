@@ -1,3 +1,4 @@
 Plan: write tools/gen_php.py (headers -> declarations.h, wrappers, page table), php/gate.sh, tests, README. Mirror csharp/java approach.
 - 2026-12-28T02:10:13Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-5a84b5eb69d64694b3cd93aaa53fbe20.md.
 - 2026-12-28T02:11:16Z launcher: no commit for 61 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-5a84b5eb69d64694b3cd93aaa53fbe20.md.
+turn15: headers read (168 fns, ratio=int128 not in FFI). writing tools/gen_php.py then php/src runtime, gate.sh, tests, README
