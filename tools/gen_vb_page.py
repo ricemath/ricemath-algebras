@@ -77,7 +77,7 @@ def main() -> None:
             continue
         inputs = re.search(r"^\*\*Inputs:\*\*\n(?:- .*\n?)+", body, re.MULTILINE)
         res = re.search(r"^\*\*Result:\*\*[^\n]*", body, re.MULTILINE)
-        text = f"### {head}\n\n{plain.group(0).strip()}\n\n**Visual Basic:** `Algebras.{vb_signature(sig.group(1))[9:].replace('Sub ', '') if False else vb_signature(sig.group(1))}`\n"
+        text = f"### {head}\n\n{plain.group(0).strip()}\n\n**Visual Basic:** `{vb_signature(sig.group(1))}`\n"
         if inputs:
             text += "\n" + inputs.group(0).rstrip() + "\n"
         if res:
