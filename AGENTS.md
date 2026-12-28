@@ -136,3 +136,5 @@
 2. Build files and proof files go to `target/ada` (the external variable `RICEMATH_ADA_BUILD`). Nothing is built under `ada/`.
 3. A unit with float arithmetic or access values has `SPARK_Mode => Off` with a one-line reason comment. Other units use `On`.
 4. A lint exception is `pragma Warnings (Off, "<text>", Reason => "<why>")` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<why>")` on the smallest span, closed at once. Never switch a rule off in `ada/gnatcheck.rules` or a warning in the project file.
+
+- Kotlin, PHP, Swift and Visual Basic: the folders `kotlin/`, `php/`, `swift/` and `vb/` each have their package, tests, page and own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
