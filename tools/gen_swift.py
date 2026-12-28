@@ -132,19 +132,12 @@ def fail(text: str) -> NoReturn:
     raise ValueError(message)
 
 
-def camel(name: str) -> str:
-    """Turn snake_case into camelCase."""
-    parts = [part for part in name.split("_") if part]
-    if not parts:
-        return name
-    head = parts[0]
-    tail = "".join(part[:1].upper() + part[1:] for part in parts[1:])
-    return head + tail
-
-
 def swift_ident(name: str) -> str:
     """Return a Swift identifier that is not a keyword."""
-    ident = camel(name)
+    parts = [part for part in name.split("_") if part]
+    ident = name
+    if parts:
+        ident = parts[0] + "".join(part[:1].upper() + part[1:] for part in parts[1:])
     if ident in KEYWORDS:
         return ident + "Value"
     return ident
@@ -158,21 +151,6 @@ def stem_of(c_name: str) -> str:
     elif stem.startswith("division_"):
         stem = stem.removeprefix("division_")
     return stem.removesuffix("_f32")
-
-
-def rust_name(c_name: str) -> str:
-    """Return the Rust-style name used by the function page."""
-    return stem_of(c_name)
-
-
-def family_of(c_name: str) -> str:
-    """Group a float or uncertain form with its base function."""
-    stem = c_name.removeprefix("rm_algebras_").removesuffix("_f32")
-    if stem == "mul_u":
-        return "cd_mul"
-    if stem.endswith("_u"):
-        return stem[:-2]
-    return stem.replace("_float_in", "_in")
 
 
 def fixed_sizes() -> dict[tuple[str, str], int]:
@@ -391,18 +369,6 @@ def read_headers(root: pathlib.Path) -> list[Func]:
     if not found:
         fail("the C headers have no function")
     return found
-
-
-def unit_text(comment: str) -> str:
-    """Return the unit phrase from a C comment."""
-    for item in re.findall(r"\(([^)]+)\)", comment):
-        low = item.lower()
-        if "unit" in low or "radian" in low or "dimensionless" in low:
-            return item
-    match = re.search(r"units of [^.;]+", comment)
-    if match:
-        return match.group(0)
-    return "unitless"
 
 
 def swift_scalar(c_type: str) -> str:
@@ -1692,78 +1658,32 @@ def emit_mean(func: Func) -> tuple[list[str], Api, None]:
     return lines, api, None
 
 
-def emit_special_lists(func: Func) -> tuple[list[str], Api, None] | None:
-    """Emit a zero-divisor list, or None for another name."""
-    name = func.c_name
-    if name == "rm_algebras_two_term_zero_divisors":
-        return emit_pairs(func)
-    if name == "rm_algebras_two_term_zero_divisor_planes":
-        return emit_planes(func)
-    if name == "rm_algebras_two_term_zero_divisor_count":
-        return emit_plane_count(func)
-    return None
-
-
-def emit_special_each(func: Func) -> tuple[list[str], Api, None] | None:
-    """Emit an annihilator or an enumeration, or None for another name."""
-    name = func.c_name
-    if name == "rm_algebras_annihilator_in":
-        return emit_annihilator(func, floats=False)
-    if name == "rm_algebras_annihilator_float_in":
-        return emit_annihilator(func, floats=True)
-    if name == "rm_algebras_hurwitz_for_each":
-        return emit_each(func, hurwitz=True)
-    if name == "rm_algebras_octonion_for_each":
-        return emit_each(func, hurwitz=False)
-    return None
-
-
-def emit_special_bracket(func: Func) -> tuple[list[str], Api, None] | None:
-    """Emit a bracketing, or None for another name."""
-    name = func.c_name
-    if name in {
-        "rm_algebras_left_bracketing",
-        "rm_algebras_right_bracketing",
-        "rm_algebras_balanced_bracketing",
-    }:
-        return emit_bracketing(func)
-    if name == "rm_algebras_next_bracketing":
-        return emit_next(func)
-    return None
-
-
-def emit_special_ratio(func: Func) -> tuple[list[str], Api, None] | None:
-    """Emit a big fraction or an uncertain product, or None for another name."""
-    name = func.c_name
-    if name in {"rm_algebras_big_ratio_normalize", "rm_algebras_big_ratio_quotient"}:
-        return emit_big_ratio(func)
-    if name in {"rm_algebras_mul_u", "rm_algebras_div_left_u", "rm_algebras_div_right_u"}:
-        return emit_uncertain_product(func)
-    if name == "rm_algebras_evaluate_u":
-        return emit_evaluate_u(func)
-    return None
-
-
-def emit_special_mean(func: Func) -> tuple[list[str], Api, None] | None:
-    """Emit the mean rotation, or None for another name."""
-    if func.c_name == "rm_algebras_mean_rotation":
-        return emit_mean(func)
-    return None
-
-
 def emit_special(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | None]:
     """Emit one function whose buffers the default path cannot size."""
-    emitters = (
-        emit_special_lists,
-        emit_special_each,
-        emit_special_bracket,
-        emit_special_ratio,
-        emit_special_mean,
-    )
-    for emitter in emitters:
-        made = emitter(func)
-        if made is not None:
-            return made
+    p = "rm_algebras_"
+    table = {
+        "two_term_zero_divisors": emit_pairs,
+        "two_term_zero_divisor_planes": emit_planes,
+        "two_term_zero_divisor_count": emit_plane_count,
+        "annihilator_in": lambda f: emit_annihilator(f, floats=False),
+        "annihilator_float_in": lambda f: emit_annihilator(f, floats=True),
+        "hurwitz_for_each": lambda f: emit_each(f, hurwitz=True),
+        "octonion_for_each": lambda f: emit_each(f, hurwitz=False),
+        "left_bracketing": emit_bracketing,
+        "right_bracketing": emit_bracketing,
+        "balanced_bracketing": emit_bracketing,
+        "next_bracketing": emit_next,
+        "big_ratio_normalize": emit_big_ratio,
+        "big_ratio_quotient": emit_big_ratio,
+        "mul_u": emit_uncertain_product,
+        "div_left_u": emit_uncertain_product,
+        "div_right_u": emit_uncertain_product,
+        "evaluate_u": emit_evaluate_u,
+        "mean_rotation": emit_mean,
+    }
+    emitter = table.get(func.c_name.removeprefix(p))
+    if emitter is not None:
+        return emitter(func)
     fail(f"the special function has no emitter: {func.c_name}")
     return [], Api("", [], "", func.c_name), None
 
@@ -1925,7 +1845,9 @@ def table_rows(funcs: list[Func]) -> list[str]:
     groups: dict[str, list[Func]] = {}
     order: list[str] = []
     for func in funcs:
-        key = family_of(func.c_name)
+        stem = func.c_name.removeprefix("rm_algebras_").removesuffix("_f32")
+        key = stem[:-2] if stem.endswith("_u") else stem.replace("_float_in", "_in")
+        key = "cd_mul" if stem == "mul_u" else key
         if key not in groups:
             order.append(key)
             groups[key] = []
@@ -1943,7 +1865,7 @@ def table_rows(funcs: list[Func]) -> list[str]:
                 continue
             base = item
             break
-        label = rust_name(base.c_name).replace("|", "/")
+        label = stem_of(base.c_name).replace("|", "/")
         inputs = ", ".join(
             swift_ident(param.name)
             for param in base.params
@@ -1951,7 +1873,14 @@ def table_rows(funcs: list[Func]) -> list[str]:
         )
         if not inputs:
             inputs = "none"
-        unit = unit_text(base.comment).replace("|", "/")
+        words = ("unit", "radian", "dimensionless")
+        found = [
+            item
+            for item in re.findall(r"\(([^)]+)\)", base.comment)
+            if any(word in item.lower() for word in words)
+        ]
+        found += re.findall(r"units of [^.;]+", base.comment)
+        unit = (found + ["unitless"])[0].replace("|", "/")
         forms = ""
         stems = [item.c_name for item in members]
         if any(name.endswith(("_f32", "_float_in")) for name in stems):
