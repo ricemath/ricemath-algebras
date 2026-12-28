@@ -132,7 +132,7 @@ class Func:
     params: list[Param]
     comment: str
     header: str
-    fields: dict[str, str] = field(default_factory=dict)
+    detail: bool = True
 
 
 def fail(text: str) -> None:
@@ -163,12 +163,13 @@ def parse_header(name: str) -> list[Func]:
     )
     for m in pattern.finditer(text):
         before = text[: m.start()]
-        c = re.search(r"/\*(.*?)\*/\s*$", before, re.DOTALL)
+        c = re.search(r"/\*((?:(?!\*/).)*)\*/\s*$", before, re.DOTALL)
         comment = " ".join(c.group(1).split()).strip(" *") if c else ""
         body = m.group(3).strip()
         params = [] if body == "void" else [parse_param(p) for p in body.split(",")]
+        has_detail = any(p.name == "detail" for p in params)
         params = [p for p in params if p.name != "detail"]
-        found.append(Func(m.group(2), m.group(1).strip(), params, comment, name))
+        found.append(Func(m.group(2), m.group(1).strip(), params, comment, name, has_detail))
     return found
 
 
@@ -207,9 +208,10 @@ def declarations(funcs: list[Func]) -> str:
     for f in funcs:
         if any(p.ctype == "RmAlgebrasRatio" for p in f.params):
             continue
-        args = ", ".join(c_param(p) for p in f.params)
-        sep = ", " if args else ""
-        out.append(f"{f.ret} rm_algebras_{f.name}({args}{sep}RmAlgebrasErrorDetail *detail);")
+        args = [c_param(p) for p in f.params]
+        if f.detail:
+            args.append("RmAlgebrasErrorDetail *detail")
+        out.append(f"{f.ret} rm_algebras_{f.name}({', '.join(args) or 'void'});")
     return "\n".join(out).replace("* rm_", "*rm_") + "\n"
 
 
@@ -269,7 +271,8 @@ def fixed_expr(f: Func, p: Param, hw: set[str]) -> str | None:
         if p.name in HW_ELEMENT or (p.name == "out" and not scalar_out):
             return size
         return None
-    if any(q.name == "sig" or q.name == "gammas" for q in f.params):
+    sized = p.const or f.name.endswith("_u")
+    if sized and any(q.name in ("sig", "gammas") for q in f.params):
         return "$dim*$dim" if p.name.startswith("cov") else "$dim"
     return None
 
@@ -418,8 +421,8 @@ def read_expr(name: str, ctype: str, size: str | None, flag: bool) -> str:
 
 def return_type(f: Func, plan: Plan, flag: bool) -> str:
     """Return the PHP return type of a wrapper."""
-    if f.ret != "int32_t":
-        return "string"
+    if not f.detail:
+        return "string" if f.ret != "int32_t" else "int"
     if len(plan.outs) != 1:
         return "Outputs"
     _name, ctype, size = plan.outs[0]
@@ -442,11 +445,15 @@ def wrapper(f: Func, hw: set[str]) -> list[str]:
     head = [f"    /** {doc} */"]
     head.append(f"    public static function {camel(f.name)}({', '.join(php_params(f))}): {ret}")
     head.append("    {")
-    body = ["$f = Runtime::ffi();", "$d = $f->new('RmAlgebrasErrorDetail');", *plan.lines]
+    body = ["$f = Runtime::ffi();"]
+    if f.detail:
+        body.append("$d = $f->new('RmAlgebrasErrorDetail');")
+    body += plan.lines
     args = call_args(f, plan)
     sep = ", " if args else ""
-    if f.ret != "int32_t":
-        body.append(f"return Runtime::text($f->rm_algebras_{f.name}({args}{sep}FFI::addr($d)));")
+    if not f.detail:
+        call = f"$f->rm_algebras_{f.name}({args})"
+        body.append(f"return Runtime::text({call});" if ret == "string" else f"return {call};")
     else:
         body.append(f"Runtime::check($f->rm_algebras_{f.name}({args}{sep}FFI::addr($d)), $d);")
         body += return_lines(plan, ret, flag)
