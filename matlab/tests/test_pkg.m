@@ -15,7 +15,7 @@ function test_pkg(tarball, root)
     assert(strncmp(wrapper, root, numel(root)));
     assert(ricemath.algebras.dual_sqrt([4; 1]), [2; 0.25]);
     pkg('unload', 'ricemath-algebras');
-    pkg('uninstall', 'ricemath-algebras');
+    pkg('uninstall', '-local', 'ricemath-algebras');
 end
 
 %!function remove_package(root)
