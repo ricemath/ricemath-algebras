@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- MATLAB/Octave: package tests uninstall from the local package list and report failing test files.
 - CI: the GitHub check runs with corrected tool versions (a new image of the shared gate).
 - NuGet: the workflow `nuget.yml` builds and tests the package `RiceMath.Algebras` and uploads it as the artifact `nuget-package`; it publishes nothing and holds no key. It starts on a v* tag or a push to a `nuget/**` branch. The upload is done by `ricemath/ricemath-publish`. The package is not on nuget.org yet.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation and names the page to use now. The gate checks these pages.
