@@ -104,8 +104,8 @@ func quotientU[T float32 | float64](sig *Signature, a []T, ua Uncertainty[T], b 
 	if e != nil {
 		return e
 	}
-	if e := checkElement(sig, "b", b); e != nil {
-		return e
+	if err := checkElement(sig, "b", b); err != nil {
+		return err
 	}
 	cb, e := ub.toCov(n)
 	if e != nil {
