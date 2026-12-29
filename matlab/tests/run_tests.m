@@ -11,7 +11,7 @@ function failures = run_tests()
     for k = 1:numel(files)
         [~, name] = fileparts(files(k).name);
         [passed, total] = test(name, 'quiet');
-        if passed ~= total
+        if passed ~= total || total == 0
             fprintf('run_tests: failure(s) in %s.m\n', files(k).name);
         end
         failures = failures + (total - passed) + (total == 0);
