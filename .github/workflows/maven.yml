@@ -105,20 +105,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/src/main/resources/native
-      - name: Select Java 22 or later from the runner image
-        run: |
-          for v in 25 24 23 22; do
-            for a in X64 ARM64; do
-              var="JAVA_HOME_${v}_${a}"
-              if [ -n "${!var:-}" ]; then
-                echo "JAVA_HOME=${!var}" >> "$GITHUB_ENV"
-                echo "${!var}/bin" >> "$GITHUB_PATH"
-                exit 0
-              fi
-            done
-          done
-          echo "ERROR: the runner image has no Java 22 or later" >&2
-          exit 1
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar with the files of all platforms
         run: |
           java -version
@@ -178,6 +168,10 @@ jobs:
             echo "Version $VERSION is already on Maven Central; nothing to do."
             echo "SKIP=1" >> "$GITHUB_ENV"
           fi
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: env.SKIP != '1'
         with:
@@ -187,11 +181,6 @@ jobs:
       - name: Sign and publish to Maven Central
         if: env.SKIP != '1'
         run: |
-          for v in 25 24 23 22; do
-            var="JAVA_HOME_${v}_X64"
-            if [ -n "${!var:-}" ]; then export JAVA_HOME="${!var}"; break; fi
-          done
-          export PATH="$JAVA_HOME/bin:$PATH"
           echo "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
           mkdir -p "$HOME/.m2"
           printf '<settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>\n' > "$HOME/.m2/settings.xml"
