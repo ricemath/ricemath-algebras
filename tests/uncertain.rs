@@ -1,9 +1,11 @@
 //! Tests of the forms with a standard deviation in `uncertain`: analytic derivatives, a fixed-seed
 //! Monte Carlo run, the value bit for bit, and the errors.
 
-use ricemath_algebras::uncertain::{UError, dual_powf_u, from_axis_angle_u, slerp_u, split_from_polar_u};
-use ricemath_algebras::{Error, dual, rotation, split_complex};
 use num_core::measured::Measured;
+use ricemath_algebras::uncertain::{
+    UError, dual_powf_u, from_axis_angle_u, slerp_u, split_from_polar_u,
+};
+use ricemath_algebras::{Error, dual, rotation, split_complex};
 
 fn m(v: f64, s: f64) -> Measured<f64> {
     Measured::new(v, s).unwrap()
@@ -48,7 +50,10 @@ fn split_from_polar_u_zero_sigma_is_zero_and_bad_input_is_the_plain_error() {
     let r = split_from_polar_u(Measured::exact(2.0), Measured::exact(0.5)).unwrap();
     assert!(r.iter().all(|c| c.std_dev.to_bits() == 0));
     let e = split_from_polar_u(m(-1.0, 0.1), m(0.5, 0.1)).unwrap_err();
-    assert!(matches!(e, UError::Plain(Error::InvalidInput { .. })), "{e:?}");
+    assert!(
+        matches!(e, UError::Plain(Error::InvalidInput { .. })),
+        "{e:?}"
+    );
 }
 
 #[test]
@@ -116,13 +121,26 @@ fn slerp_u_matches_the_analytic_derivative_in_t() {
         assert_eq!(c.value.to_bits(), p.to_bits());
     }
     let h = t * theta / 2.0;
-    assert!(rel(r[0].std_dev, theta / 2.0 * h.sin() * st), "{}", r[0].std_dev);
-    assert!(rel(r[3].std_dev, theta / 2.0 * h.cos() * st), "{}", r[3].std_dev);
+    assert!(
+        rel(r[0].std_dev, theta / 2.0 * h.sin() * st),
+        "{}",
+        r[0].std_dev
+    );
+    assert!(
+        rel(r[3].std_dev, theta / 2.0 * h.cos() * st),
+        "{}",
+        r[3].std_dev
+    );
 }
 
 #[test]
 fn slerp_u_agrees_with_monte_carlo_for_uncertain_ends() {
-    let (a0, b0, t0, s) = ([1.0_f64, 0.0, 0.0, 0.0], [0.8_f64, 0.0, 0.6, 0.0], 0.3_f64, 0.01_f64);
+    let (a0, b0, t0, s) = (
+        [1.0_f64, 0.0, 0.0, 0.0],
+        [0.8_f64, 0.0, 0.6, 0.0],
+        0.3_f64,
+        0.01_f64,
+    );
     let r = slerp_u(&a0.map(|v| m(v, s)), &b0.map(|v| m(v, s)), m(t0, s)).unwrap();
     let mut rng = Rng(12345);
     let n = 20_000_u32;
@@ -140,7 +158,11 @@ fn slerp_u_agrees_with_monte_carlo_for_uncertain_ends() {
     for k in 0..4 {
         let mean = sum[k] / nf;
         let sd = (sq[k] / nf - mean * mean).sqrt();
-        assert!((sd - r[k].std_dev).abs() <= 0.05 * sd, "{k}: {sd} {}", r[k].std_dev);
+        assert!(
+            (sd - r[k].std_dev).abs() <= 0.05 * sd,
+            "{k}: {sd} {}",
+            r[k].std_dev
+        );
     }
 }
 

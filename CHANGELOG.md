@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Uncertainty: new module `uncertain` with `split_from_polar_u`, `dual_powf_u`, `from_axis_angle_u` and `slerp_u`: inputs `Measured<f64>`, results `Uncertain<f64>` (first order, slopes by checked central differences); the value is the plain result bit for bit. `automorphism_from_triple_float` has a written reason instead (`docs/number-forms-reasons.tsv`).
 - MATLAB/Octave: package tests uninstall from the local package list and report failing test files.
 - CI: the GitHub check runs with corrected tool versions (a new image of the shared gate).
 - NuGet: the workflow `nuget.yml` builds and tests the package `RiceMath.Algebras` and uploads it as the artifact `nuget-package`; it publishes nothing and holds no key. It starts on a v* tag or a push to a `nuget/**` branch. The upload is done by `ricemath/ricemath-publish`. The package is not on nuget.org yet.
