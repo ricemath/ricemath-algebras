@@ -1,18 +1,20 @@
 """Print the state of the GIL before and after the import of the package, one fresh process."""
 
+import importlib
 import json
 import sys
 
 
 def state() -> bool:
     """Return True when the GIL is on."""
-    return sys._is_gil_enabled()  # noqa: SLF001
+    check = getattr(sys, "_is_gil_enabled", None)
+    return True if check is None else bool(check())
 
 
 def main() -> None:
     """Print the two values as a JSON list."""
     before = state()
-    import pyrmathalgebras  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathalgebras")
 
     print(json.dumps([before, state()]))
 
