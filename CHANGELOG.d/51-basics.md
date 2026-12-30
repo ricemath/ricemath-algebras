@@ -1,0 +1,1 @@
+- Basics: tools/check_basics.py. Package, C pkg-config and SBOM gate steps in tools/gate.d/60-basics.sh; workflows get a parts list, a build proof and a PyPI publish job; the GIL probe has a test.
