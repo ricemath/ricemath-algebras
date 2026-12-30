@@ -78,6 +78,10 @@ fn join<const M: usize, const N: usize>(
 ///
 /// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#split_from_polar_u`
+///
 /// # See also
 ///
 /// [`split_complex::split_from_polar`], the plain function.
@@ -110,6 +114,10 @@ pub fn split_from_polar_u(
 /// # Usage
 ///
 /// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_powf_u`
 ///
 /// # See also
 ///
@@ -147,6 +155,10 @@ pub fn dual_powf_u(
 ///
 /// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
 ///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#from_axis_angle_u`
+///
 /// # See also
 ///
 /// [`rotation::from_axis_angle`], the plain function.
@@ -183,6 +195,10 @@ pub fn from_axis_angle_u(
 /// # Usage
 ///
 /// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#slerp_u`
 ///
 /// # See also
 ///

@@ -804,3 +804,19 @@ refs = [{work = "lemley2026", locator = "missing", read = "none", role = "algori
 ["large_multiplication_count"]
 kind = "definition"
 method = "docs/methods/large.md#large_multiplication_count"
+
+["split_from_polar_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#split_from_polar_u"
+
+["dual_powf_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_powf_u"
+
+["from_axis_angle_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#from_axis_angle_u"
+
+["slerp_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#slerp_u"
