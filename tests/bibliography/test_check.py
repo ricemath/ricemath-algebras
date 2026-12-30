@@ -176,6 +176,20 @@ class CheckTest(unittest.TestCase):
         run(self.root, "--write")
         assert (self.root / "src" / "m.rs").read_text(encoding="utf-8") == text
 
+    def test_check_writes_the_made_files_and_does_not_compare_them(self) -> None:
+        """Case: works.bib and the bibliography page are made, not compared."""
+        sample(self.root)
+        bib = self.root / "docs" / "bibliography" / "works.bib"
+        page = self.root / "docs" / "pages" / "bibliography.md"
+        bib.parent.mkdir(parents=True, exist_ok=True)
+        page.parent.mkdir(parents=True, exist_ok=True)
+        bib.write_text("old\n", encoding="utf-8")
+        page.unlink(missing_ok=True)
+        r = run(self.root, "--check")
+        assert r.returncode == 0, r.stderr
+        assert bib.read_text(encoding="utf-8") != "old\n"
+        assert page.is_file()
+
     def test_spec_citation_may_not_claim_more_than_register(self) -> None:
         """Case: spec citation may not claim more than register."""
         sample(

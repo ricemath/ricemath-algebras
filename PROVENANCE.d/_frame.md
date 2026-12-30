@@ -15,6 +15,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | nalgebra, quaternion, num-dual, clifford (Rust crates) | not read | MIT OR Apache-2.0 (as published) | documentation | named as other crates (PLAN.md, overlap note); their code was not read, called or copied |
 | Microsoft Learn, public Excel C API reference ([reference](https://learn.microsoft.com/en-us/office/client-developer/excel/excel-xll-sdk-api-function-reference)) | checked 2026-12-06 | [documentation licence](https://github.com/MicrosoftDocs/office-developer-client-docs/blob/main/LICENSE), CC BY 4.0; [Learn terms](https://learn.microsoft.com/en-us/legal/termsofuse) checked | public reference pages only; no SDK files | interface facts for own 64-bit Windows declarations: XLOPER12, registration, callbacks, coercion and memory release; no source code copied |
 | ricemath-oracles environment (fluids, ht, gsw, acoustics, miepython, scipy, mpmath, numpy) | as installed | permissive | values | not used: it has no package for these algebras |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions. The method details (the sign rule
 of the basis product from the top level down, the norm weights, the exponent scaling of the
