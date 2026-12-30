@@ -22,7 +22,10 @@ fn close(got: &[f64], want: &[f64], bound: f64) {
 fn derivations(module: &str, names: &[&str]) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     // Published crate packages omit the bibliography; mathematical checks still run.
-    if !root.join("docs/bibliography/functions.d/_frame.toml").is_file() {
+    if !root
+        .join("docs/bibliography/functions.d/_frame.toml")
+        .is_file()
+    {
         return;
     }
     let text = std::fs::read_to_string(root.join(format!("docs/methods/{module}.md"))).unwrap();
