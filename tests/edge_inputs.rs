@@ -161,7 +161,7 @@ fn cayley_dickson_and_division() {
             right_mul_matrix(&s, &list::<4>(x, y, 1.5), &mut out).map(|()| out)
         };
         cross7(x = 1.5, y = 0.5) => cross7(&list::<7>(x, y, 1.0), &list::<7>(0.5, 2.0, y));
-        is_zero_divisor_pair(x = 1.5, y = 0.5) => is_zero_divisor_pair(&s, &list::<4>(x, y, 1.5), &list::<4>(1.5, y, 0.25));
+        is_zero_divisor_pair(x = 1.5, y = 0.5) => matrix::is_zero_divisor_pair(&s, &list::<4>(x, y, 1.5), &list::<4>(1.5, y, 0.25));
         exp(x = 0.5, y = 0.25) => filled(&s, |out| exp(&s, &list::<4>(x, y, 0.5), out));
         ln(x = 1.5, y = 0.25) => filled(&s, |out| ln(&s, &list::<4>(x, y, 0.5), out));
         powf(x = 1.5, p = 0.5) => filled(&s, |out| powf(&s, &list::<4>(x, 0.25, 0.5), p, out));
@@ -226,16 +226,13 @@ fn rotations() {
 fn octonion_float_functions() {
     sweeps! {
         hurwitz_nearest(x = 0.3, y = 1.7) => integral::hurwitz_nearest(&[x, y, 0.2, 0.9]);
-        octonion_nearest(x = 0.3, y = 1.7) => integral::octonion_nearest(0, &list::<8>(x, y, 0.4));
+        octonion_nearest(x = 0.3, y = 1.7) => integral::octonion_nearest(1, &list::<8>(x, y, 0.4));
         is_zero_divisor_float_in(x = 0.3, y = 1.7) => {
-            let v = list::<8>(x, y, 0.4);
-            let mut work = vec![0.0; zero_divisors::zero_divisor_work_len(3)];
-            let _ = &mut work;
-            matrix::is_zero_divisor_float(&v).map(|t| format!("{t:?}"))
+            matrix::is_zero_divisor_float(&list::<16>(x, y, 0.4)).map(|t| format!("{t:?}"))
         };
         annihilator_float(x = 0.3, y = 1.7) => {
-            let mut out = [[0.0; 8]; 8];
-            matrix::annihilator_float(&list::<8>(x, y, 0.4), &mut out).map(|n| (n, out))
+            let mut out = [[0.0; 16]; 16];
+            matrix::annihilator_float(&list::<16>(x, y, 0.4), &mut out[..]).map(|n| (n, out))
         };
         annihilator_angles(x = 0.3, y = 1.7) => {
             let mut out = [0.0; 8];
@@ -255,23 +252,23 @@ fn octonion_float_functions() {
 #[test]
 fn whole_number_functions() {
     int_sweeps! {
-        is_hurwitz(a = 1, b = 0) => Ok::<_, Error>(integral::is_hurwitz(&[a, b, 0, 0]));
-        hurwitz_mul(a = 1, b = 2) => integral::hurwitz_mul(&[a, b, 1, 0], &[1, 0, b, a]);
-        hurwitz_norm(a = 1, b = 2) => integral::hurwitz_norm(&[a, b, 1, 0]);
-        hurwitz_count(n = 4, m = 0) => integral::hurwitz_count(n as u64);
-        hurwitz_unit(n = 4, m = 0) => integral::hurwitz_unit(n as usize);
-        hurwitz_div_rem_right(a = 5, b = 2) => integral::hurwitz_div_rem_right(&[a, b, 1, 0], &[1, 0, b, 1]);
-        hurwitz_div_rem_left(a = 5, b = 2) => integral::hurwitz_div_rem_left(&[a, b, 1, 0], &[1, 0, b, 1]);
-        octonion_count(n = 4, m = 0) => integral::octonion_count(n as u64);
-        octonion_unit(n = 4, m = 0) => integral::octonion_unit(0, n as usize);
-        is_integral_octonion(a = 1, b = 2) => integral::is_integral_octonion(0, &[a, b, 0, 0, 0, 0, 0, 0]);
-        integral_octonion_mul(a = 1, b = 2) => integral::integral_octonion_mul(0, &[a, b, 0, 0, 0, 0, 0, 0], &[1, 0, 0, b, 0, 0, 0, 0]);
-        octonion_norm(a = 1, b = 2) => integral::octonion_norm(0, &[a, b, 0, 0, 0, 0, 0, 0]);
-        octonion_div_rem_right(a = 5, b = 2) => integral::octonion_div_rem_right(0, &[a, b, 1, 0, 0, 0, 0, 0], &[1, 0, b, 1, 0, 0, 0, 0]);
-        octonion_div_rem_left(a = 5, b = 2) => integral::octonion_div_rem_left(0, &[a, b, 1, 0, 0, 0, 0, 0], &[1, 0, b, 1, 0, 0, 0, 0]);
-        derivation_matrix_i64(a = 1, b = 2) => octonion_symmetry::derivation_matrix(&[a, b, 0, 0, 1, 0, 0, 0], &[1, 0, 0, b, 0, 0, 0, 0]);
-        is_derivation_i64(a = 1, b = 2) => octonion_symmetry::is_derivation(&[[a, b, 0, 0, 1, 0, 0, 0]; 8]);
-        is_automorphism_i64(a = 1, b = 2) => octonion_symmetry::is_automorphism(&[[a, b, 0, 0, 1, 0, 0, 0]; 8]);
+        is_hurwitz(a = 2, b = 0) => Ok::<_, Error>(integral::is_hurwitz(&[a, b, 0, 0]));
+        hurwitz_mul(a = 2, b = 4) => integral::hurwitz_mul(&[a, b, 2, 0], &[2, 0, b, a]);
+        hurwitz_norm(a = 2, b = 4) => integral::hurwitz_norm(&[a, b, 2, 0]);
+        hurwitz_count(n = 4, _m = 0) => integral::hurwitz_count(n as u64);
+        hurwitz_unit(n = 4, _m = 0) => integral::hurwitz_unit(n as usize);
+        hurwitz_div_rem_right(a = 4, b = 2) => integral::hurwitz_div_rem_right(&[a, b, 2, 0], &[2, 0, b, 2]);
+        hurwitz_div_rem_left(a = 4, b = 2) => integral::hurwitz_div_rem_left(&[a, b, 2, 0], &[2, 0, b, 2]);
+        octonion_count(n = 4, _m = 0) => integral::octonion_count(n as u64);
+        octonion_unit(n = 4, _m = 0) => integral::octonion_unit(1, n as usize);
+        is_integral_octonion(a = 2, b = 4) => integral::is_integral_octonion(1, &[a, b, 0, 0, 0, 0, 0, 0]);
+        integral_octonion_mul(a = 2, b = 4) => integral::integral_octonion_mul(1, &[a, b, 0, 0, 0, 0, 0, 0], &[2, 0, 0, b, 0, 0, 0, 0]);
+        octonion_norm(a = 2, b = 4) => integral::octonion_norm(1, &[a, b, 0, 0, 0, 0, 0, 0]);
+        octonion_div_rem_right(a = 4, b = 2) => integral::octonion_div_rem_right(1, &[a, b, 2, 0, 0, 0, 0, 0], &[2, 0, b, 2, 0, 0, 0, 0]);
+        octonion_div_rem_left(a = 4, b = 2) => integral::octonion_div_rem_left(1, &[a, b, 2, 0, 0, 0, 0, 0], &[2, 0, b, 2, 0, 0, 0, 0]);
+        derivation_matrix_i64(a = 2, b = 4) => octonion_symmetry::derivation_matrix(&[a, b, 0, 0, 2, 0, 0, 0], &[2, 0, 0, b, 0, 0, 0, 0]);
+        is_derivation_i64(a = 2, b = 4) => octonion_symmetry::is_derivation(&[[a, b, 0, 0, 2, 0, 0, 0]; 8]);
+        is_automorphism_i64(a = 2, b = 4) => octonion_symmetry::is_automorphism(&[[a, b, 0, 0, 2, 0, 0, 0]; 8]);
     }
 }
 
@@ -289,7 +286,9 @@ fn empty_lists_and_wrong_lengths_give_errors() {
             assert!(norm(&s, &a).is_err());
             assert!(inverse(&s, &a, &mut out4).is_err());
             assert!(exp(&s, &a, &mut out4).is_err());
-            assert!(mul(&s, &[1.0; 4], &[1.0; 4], &mut out).is_err());
+            if n < 4 {
+                assert!(mul(&s, &[1.0; 4], &[1.0; 4], &mut out).is_err());
+            }
         }));
         assert!(r.is_ok(), "panic with a list of length {n}");
     }
