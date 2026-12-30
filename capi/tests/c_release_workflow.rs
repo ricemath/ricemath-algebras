@@ -53,7 +53,7 @@ fn valid_workflow(text: &str) -> bool {
         && release_steps.contains("sha256sum -c SHA256SUMS.txt")
         && release_steps.contains("gh release upload")
         && release_steps.contains("GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}")
-        && pins.len() == 7
+        && pins.len() == 9
         && pins.iter().all(|action| {
             action.split_once('@').is_some_and(|(_, rest)| {
                 rest.split_whitespace().next().is_some_and(|sha| {

@@ -105,7 +105,13 @@ fn readme_has_no_repository_work_text() {
 #[test]
 fn readme_sources_link_to_recorded_read_status() {
     // Given the Sources link, when its target is read, then citations state read status and locators.
-    let provenance = include_str!("../PROVENANCE.md");
+    let shown = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "PROVENANCE.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(shown.status.success(), "tools/parts.py --show failed");
+    let provenance = String::from_utf8(shown.stdout).unwrap();
     assert!(
         README.contains("https://github.com/ricemath/ricemath-algebras/blob/main/PROVENANCE.md")
     );

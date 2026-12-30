@@ -1,9 +1,11 @@
 """Bibliography register: check it and write the files made from it (standard library only).
 
+works.bib and the bibliography page are not in git: --check writes them and does not compare them.
+
 python3 -I tools/bibliography.py --check   fail when the register or a written file is wrong
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
                                            "# References" parts, the Sources lines of
-                                           docs/pages/functions.md and the README line
+                                           docs/pages/functions.md
 python3 -I tools/bibliography.py --list    print each public function name of src/
 
 The form is in docs/bibliography/README.md.
@@ -20,8 +22,7 @@ RANK = {"none": 0, "via": 1, "direct": 2}
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
-MARK_START = "<!-- bibliography:start -->"
-MARK_END = "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^{]*>)?\s*(?:where[^{]*)?\{")
 FREE_FN = re.compile(r"^pub (?:const )?(?:unsafe )?fn (\w+)")
 METHOD = re.compile(r"^    pub (?:const )?(?:unsafe )?fn (\w+)")
@@ -199,7 +200,7 @@ def check(reg: Register) -> list[str]:
     errs.extend(
         f"{p}: differs from `--write`; run python3 -I tools/bibliography.py --write"
         for p, text in sorted(outputs(reg).items())
-        if read_text(reg.root / p) != text
+        if p not in MADE and read_text(reg.root / p) != text
     )
     return errs
 
@@ -410,21 +411,6 @@ def counts(reg: Register) -> tuple[int, int]:
     return sum(reg.complete(n) for n in reg.public), len(reg.public)
 
 
-def readme_text(reg: Register) -> str:
-    """Return the README with the counts line."""
-    old = read_text(reg.root / "README.md")
-    if MARK_START not in old or MARK_END not in old:
-        return old
-    done, total = counts(reg)
-    line = (
-        f"Sources: {done} of {total} public functions show a complete source and method; "
-        "the others are listed in docs/missing-citations.txt. "
-        "See the [bibliography](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/bibliography.md)."
-    )
-    head, rest = old.split(MARK_START, 1)
-    return head + MARK_START + "\n" + line + "\n" + MARK_END + rest.split(MARK_END, 1)[1]
-
-
 def functions_page(reg: Register) -> str:
     """Return docs/pages/functions.md with one Sources line in each function section."""
     old = read_text(reg.root / "docs" / "pages" / "functions.md")
@@ -449,7 +435,6 @@ def outputs(reg: Register) -> dict[str, str]:
     out = {
         "docs/bibliography/works.bib": bib_text(reg),
         "docs/pages/bibliography.md": page_text(reg),
-        "README.md": readme_text(reg),
     }
     if (reg.root / "docs" / "pages" / "functions.md").is_file():
         out["docs/pages/functions.md"] = functions_page(reg)
@@ -476,6 +461,10 @@ def main(argv: list[str]) -> int:
                 (reg.root / p).parent.mkdir(parents=True, exist_ok=True)
                 (reg.root / p).write_text(text, encoding="utf-8")
     if args.check:
+        for p, text in outputs(reg).items():
+            if p in MADE and read_text(reg.root / p) != text:
+                (reg.root / p).parent.mkdir(parents=True, exist_ok=True)
+                (reg.root / p).write_text(text, encoding="utf-8")
         errs = check(reg)
         for e in errs:
             print(f"bibliography: {e}", file=sys.stderr)

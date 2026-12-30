@@ -1,0 +1,1 @@
+- Uncertainty: new module `uncertain` with `split_from_polar_u`, `dual_powf_u`, `from_axis_angle_u` and `slerp_u`: inputs `Measured<f64>`, results `Uncertain<f64>` (first order, slopes by checked central differences); the value is the plain result bit for bit. `automorphism_from_triple_float` has a written reason instead (`docs/number-forms-reasons.tsv`).

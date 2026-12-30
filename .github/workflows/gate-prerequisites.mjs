@@ -415,7 +415,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n      attestations: write$/m);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
   assert.match(workflow, /^  LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-algebras$/m);
   const steps = publish.split(/^      - /m).slice(1);
@@ -423,7 +423,7 @@ function checkReleaseWorkflow(workflow) {
   assert.equal(publishSteps.length, 1, 'one cargo publish step exists');
   assert.match(publishSteps[0], /^run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n$/);
   const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
-  assert.equal(actions.length, 5);
+  assert.equal(actions.length, 8);
   for (const action of actions) assert.match(action, /@[a-f0-9]{40} # \S+$/);
 }
 
