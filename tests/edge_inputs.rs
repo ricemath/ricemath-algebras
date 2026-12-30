@@ -318,6 +318,138 @@ fn counts_of_small_and_zero_arguments() {
     }
 }
 
+/// Four intervals: the first has the ends `x` and `y`, the others are fixed.
+fn ivs(x: f64, y: f64) -> Result<[interval::Interval<f64>; 4], Error> {
+    use interval::Interval;
+    Ok([
+        Interval::new(x, y)?,
+        Interval::new(0.25, 0.5)?,
+        Interval::new(1.0, 1.5)?,
+        Interval::new(0.5, 0.75)?,
+    ])
+}
+
+#[test]
+fn interval_expression_and_table_functions() {
+    let s = q();
+    let steps = [
+        expression::Step::Input(0),
+        expression::Step::Input(1),
+        expression::Step::Mul,
+    ];
+    let table = octonion_table::OctonionTable::DOUBLING;
+    sweeps! {
+        point(x = 1.5) => Ok::<_, Error>(interval::Interval::point(x));
+        lo(x = 1.0, y = 1.5) => interval::Interval::new(x, y).map(|i| i.lo());
+        hi(x = 1.0, y = 1.5) => interval::Interval::new(x, y).map(|i| i.hi());
+        width(x = 1.0, y = 1.5) => interval::Interval::new(x, y).map(|i| i.width());
+        mul_interval(x = 1.0, y = 1.5) => {
+            let mut out = [interval::Interval::point(0.0); 4];
+            interval::mul_interval(&s, &ivs(x, y)?, &ivs(1.0, 2.0)?, &mut out).map(|()| out)
+        };
+        inverse_interval(x = 1.0, y = 1.5) => {
+            let mut out = [interval::Interval::point(0.0); 4];
+            interval::inverse_interval(&s, &ivs(x, y)?, &mut out).map(|()| out)
+        };
+        norm_interval(x = 1.0, y = 1.5) => interval::norm_interval(&s, &ivs(x, y)?);
+        is_zero(x = 1.0, y = 1.5) => interval::is_zero(&s, &ivs(x, y)?);
+        evaluate(x = 1.5, y = 0.5) => {
+            let mut out = [0.0; 4];
+            expression::evaluate(&s, &steps, &[&list::<4>(x, y, 0.5)[..], &[1.0, 0.5, 0.25, 0.125]], &mut [0.0; 16], &mut out).map(|()| out)
+        };
+        evaluate_u_work_len(x = 1.5) => uncertainty::evaluate_u_work_len(&s, &steps, usize::from(x.is_finite()) + 1);
+        std_devs(x = 4.0, y = 9.0) => {
+            let mut out = [0.0; 2];
+            uncertainty::std_devs(&[x, 0.5, 0.5, y], 2, &mut out).map(|()| out)
+        };
+        split_octonion_mul_28(x = 1.5, y = 0.5) => {
+            let mut out = [0.0; 8];
+            fast::split_octonion_mul_28(&list::<8>(x, y, 0.5), &list::<8>(1.0, 0.5, y), &mut out).map(|()| out)
+        };
+        split_octonion_mul_28_counted(x = 1.5, y = 0.5) => {
+            let mut out = [0.0; 8];
+            fast::split_octonion_mul_28_counted(&list::<8>(x, y, 0.5), &list::<8>(1.0, 0.5, y), &mut out).map(|n| (n, out))
+        };
+        to_crate(x = 1.5, y = 0.5) => {
+            let mut out = [0.0; 8];
+            table.to_crate(&list::<8>(x, y, 0.5), &mut out).map(|()| out)
+        };
+        from_crate(x = 1.5, y = 0.5) => {
+            let mut out = [0.0; 8];
+            table.from_crate(&list::<8>(x, y, 0.5), &mut out).map(|()| out)
+        };
+        is_zero_divisor(x = 1.0, y = 0.5) => matrix::is_zero_divisor_float(&list::<16>(x, y, 0.0));
+    }
+}
+
+#[test]
+fn fractions_and_surds() {
+    int_sweeps! {
+        fraction(a = 6, b = -4) => exact::fraction(i128::from(a), i128::from(b));
+        fraction_inverse(a = 6, b = -4) => exact::fraction_inverse(exact::fraction(i128::from(a), i128::from(b))?);
+        sign(a = 6, b = -4) => Surd::<2>::new(exact::fraction(i128::from(a), 2)?, exact::fraction(i128::from(b), 3)?)?.sign();
+        product(i = 3, j = 5) => octonion_table::OctonionTable::DOUBLING.product(usize::try_from(i).unwrap_or(usize::MAX), usize::try_from(j).unwrap_or(usize::MAX));
+        basis_sign(i = 1, j = 2) => Ok::<_, Error>(cd::basis_sign(&[-1, -1], usize::try_from(i).unwrap_or(usize::MAX), usize::try_from(j).unwrap_or(usize::MAX)));
+    }
+}
+
+#[cfg(feature = "exact")]
+#[test]
+fn big_ratio_functions() {
+    sweeps! {
+        from_f64(x = 1.5) => BigRatio::from_f64(x).map(|r| (r.to_f64(), r.to_ratio().is_ok()));
+        quotient(x = 1.5, y = 0.5) => BigRatio::from_f64(x)?.quotient(&BigRatio::from_f64(y)?);
+    }
+    for n in [
+        "",
+        "-",
+        "x",
+        "1e5",
+        "0",
+        "99999999999999999999999999999999999999",
+    ] {
+        for d in ["", "0", "-0", "y", "7"] {
+            let r = catch_unwind(|| {
+                BigRatio::from_decimal(n, d)
+                    .map(|r| (r.numerator_decimal(), r.denominator_decimal()))
+            });
+            assert!(r.is_ok(), "panic in from_decimal({n:?}, {d:?})");
+        }
+    }
+    for v in [0, -1, 1, i64::MIN, i64::MAX] {
+        let r = catch_unwind(|| {
+            (
+                BigRatio::from_i64(v).to_f64(),
+                Algebraic::from_i64(v).coefficients().len(),
+            )
+        });
+        assert!(r.is_ok(), "panic in from_i64({v})");
+        let r = catch_unwind(|| {
+            BigRatio::from_ratio(exact::fraction(i128::from(v), 3).unwrap()).to_f64()
+        });
+        assert!(r.is_ok(), "panic in from_ratio({v})");
+    }
+}
+
+// not here: parse_expression: its argument is a text, not a number
+// not here: write_expression: its numbers are the step numbers of an expression; a text is the result
+// not here: annihilator: its argument is a list of whole numbers of the type ExactScalar, tested in tests/replay.rs
+// not here: is_zero_divisor_in: second form of the plain call is_zero_divisor
+// not here: zero_divisor_planes: no argument; the result is a table of constants
+// not here: levels: no argument that is a number; a getter of the signature
+// not here: gammas: no argument that is a number; a getter of the signature
+// not here: triples: no argument that is a number; a getter of the table
+// not here: validate: no argument that is a number; a check of the table
+// not here: numerator_decimal: no argument that is a number; a text is the result
+// not here: denominator_decimal: no argument that is a number; a text is the result
+// not here: to_f64: gives a rounded number from a BigRatio, covered with from_f64
+// not here: to_ratio: covered with from_f64
+// not here: from_decimal: its arguments are texts, tried in big_ratio_functions
+// not here: from_i64: whole numbers, tried in big_ratio_functions
+// not here: from_ratio: whole numbers, tried in big_ratio_functions
+// not here: coefficients: no argument that is a number; a getter
+// not here: dim: no argument that is a number; a getter of the signature
+// not here: new: a constructor; the sweeps of lo, hi and width call Interval::new with each special value
 // not here: annihilator_float_in: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: annihilator_in: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: associator_exact: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
