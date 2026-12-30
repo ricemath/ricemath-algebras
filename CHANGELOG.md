@@ -5,6 +5,7 @@ Each package has its own version. The Python and JavaScript packages follow the 
 
 ## Unreleased
 
+- Gate: a review that sets `SKYBUILD_REVIEW_BASE` runs only the gate steps of the languages its change touches (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step as before.
 - MATLAB/Octave: package tests uninstall from the local package list and report failing test files.
 - CI: the GitHub check runs with corrected tool versions (a new image of the shared gate).
 - NuGet: the workflow `nuget.yml` builds and tests the package `RiceMath.Algebras` and uploads it as the artifact `nuget-package`; it publishes nothing and holds no key. It starts on a v* tag or a push to a `nuget/**` branch. The upload is done by `ricemath/ricemath-publish`. The package is not on nuget.org yet.
