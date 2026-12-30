@@ -53,12 +53,22 @@ fn s() -> Signature {
     Signature::standard(4).unwrap()
 }
 
-const A4: [f64; 4] = [0.7310585786, -1.2345678901, 0.3183098862, 2.2360679775];
-const B4: [f64; 4] = [-0.4142135624, 0.5772156649, 1.6180339887, -0.6931471806];
+const A4: [f64; 4] = [
+    0.731_058_578_6,
+    -1.234_567_890_1,
+    0.318_300_886_2,
+    2.236_067_977_5,
+];
+const B4: [f64; 4] = [
+    -0.414_213_562_4,
+    0.577_215_664_9,
+    1.618_033_988_7,
+    -0.693_148_180_6,
+];
 const A8: [f64; 8] = [0.31, -0.77, 1.13, 0.29, -0.61, 0.43, 0.97, -0.17];
 const B8: [f64; 8] = [-0.53, 0.19, 0.83, -1.07, 0.41, 0.67, -0.23, 0.59];
 const C8: [f64; 8] = [0.11, 0.37, -0.89, 0.71, 0.13, -0.47, 0.53, 0.07];
-const D2: [f64; 2] = [0.8414709848, 0.5403023059];
+const D2: [f64; 2] = [0.841_470_984_8, 0.540_302_305_9];
 
 fn first_calls() -> Vec<(String, String)> {
     pins! {
@@ -104,36 +114,36 @@ fn dual_calls() -> Vec<(String, String)> {
         dual_tanh => dual_tanh(&D2);
         dual_atan => dual_atan(&D2);
         dual_sqrt => dual_sqrt(&D2);
-        dual_powf => dual_powf(&D2, 2.718281828);
-        dual_asin => dual::dual_asin(&[0.4472135955, 0.7071067812]);
-        dual_acos => dual::dual_acos(&[0.4472135955, 0.7071067812]);
+        dual_powf => dual_powf(&D2, 2.718_282_828);
+        dual_asin => dual::dual_asin(&[0.447_213_595_5, 0.707_107_781_2]);
+        dual_acos => dual::dual_acos(&[0.447_213_595_5, 0.707_107_781_2]);
         dual_asinh => dual::dual_asinh(&D2);
-        dual_acosh => dual::dual_acosh(&[1.4142135624, 0.5403023059]);
-        dual_atanh => dual::dual_atanh(&[0.4472135955, 0.7071067812]);
+        dual_acosh => dual::dual_acosh(&[1.414_214_562_4, 0.540_302_305_9]);
+        dual_atanh => dual::dual_atanh(&[0.447_213_595_5, 0.707_107_781_2]);
         dual_exp_m1 => dual::dual_exp_m1(&D2);
         dual_ln_1p => dual::dual_ln_1p(&D2);
-        split_polar => split_polar(&[2.2360679775, 1.4142135624]);
-        split_from_polar => split_from_polar(1.7320508076, 0.6931471806);
-        to_null_basis => to_null_basis(&[2.2360679775, 1.4142135624]);
-        from_null_basis => from_null_basis(&[2.2360679775, 1.4142135624]);
-        split_sqrt => split_complex::split_sqrt(&[2.2360679775, 1.4142135624]);
-        split_sin => split_complex::split_sin(&[2.2360679775, 1.4142135624]);
-        split_cos => split_complex::split_cos(&[2.2360679775, 1.4142135624]);
+        split_polar => split_polar(&[2.236_067_977_5, 1.414_214_562_4]);
+        split_from_polar => split_from_polar(1.732_050_807_6, 0.693_148_180_6);
+        to_null_basis => to_null_basis(&[2.236_067_977_5, 1.414_214_562_4]);
+        from_null_basis => from_null_basis(&[2.236_067_977_5, 1.414_214_562_4]);
+        split_sqrt => split_complex::split_sqrt(&[2.236_067_977_5, 1.414_214_562_4]);
+        split_sin => split_complex::split_sin(&[2.236_067_977_5, 1.414_214_562_4]);
+        split_cos => split_complex::split_cos(&[2.236_067_977_5, 1.414_214_562_4]);
         split_quaternion_to_matrix => split_quaternion_to_matrix(&A4);
         split_quaternion_from_matrix => split_quaternion_from_matrix(&A4);
         split_quaternion_kind => split_quaternion_kind(&A4);
         rotate => rotation::rotate(&[0.5, 0.5, 0.5, 0.5], &[1.1, 2.3, -3.7]);
-        rotation_to_matrix => rotation::rotation_to_matrix(&[0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334]);
-        rotation_from_matrix => rotation::rotation_from_matrix(&rotation::rotation_to_matrix(&[0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334]).unwrap());
-        from_axis_angle => rotation::from_axis_angle(&[0.0, 0.6, 0.8], 0.7853981634);
-        to_axis_angle => rotation::to_axis_angle(&[0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334]);
+        rotation_to_matrix => rotation::rotation_to_matrix(&[0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34]);
+        rotation_from_matrix => rotation::rotation_from_matrix(&rotation::rotation_to_matrix(&[0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34]).unwrap());
+        from_axis_angle => rotation::from_axis_angle(&[0.0, 0.6, 0.8], 0.785_399_163_4);
+        to_axis_angle => rotation::to_axis_angle(&[0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34]);
         from_rotation_vector => rotation::from_rotation_vector(&[0.31, -0.27, 0.19]);
-        to_rotation_vector => rotation::to_rotation_vector(&[0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334]);
+        to_rotation_vector => rotation::to_rotation_vector(&[0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34]);
         from_euler => rotation::from_euler(&[0.31, -0.27, 0.19], rotation::EulerOrder::Xyz);
-        to_euler => rotation::to_euler(&[0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334], rotation::EulerOrder::Xyz);
-        angle_between => rotation::angle_between(&[0.5, 0.5, 0.5, 0.5], &[0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334]);
-        slerp => rotation::slerp(&[0.5, 0.5, 0.5, 0.5], &[0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334], 0.37);
-        mean_rotation => rotation::mean_rotation(&[[0.5, 0.5, 0.5, 0.5], [0.18257418584, 0.36514837167, 0.54772255751, 0.73029674334]], &[0.3, 0.7]);
+        to_euler => rotation::to_euler(&[0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34], rotation::EulerOrder::Xyz);
+        angle_between => rotation::angle_between(&[0.5, 0.5, 0.5, 0.5], &[0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34]);
+        slerp => rotation::slerp(&[0.5, 0.5, 0.5, 0.5], &[0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34], 0.37);
+        mean_rotation => rotation::mean_rotation(&[[0.5, 0.5, 0.5, 0.5], [0.182_574_185_84, 0.365_148_371_67, 0.547_722_557_51, 0.730_296_743_34]], &[0.3, 0.7]);
         hurwitz_nearest => integral::hurwitz_nearest(&[0.31, 1.77, -0.23, 0.9]);
         octonion_nearest => integral::octonion_nearest(1, &A8);
         derivation_matrix => octonion_symmetry::derivation_matrix(&A8, &B8);
