@@ -24,25 +24,25 @@ const SPECIAL: [f64; 12] = [
 
 const SPECIAL_INT: [i64; 6] = [0, -1, 1, i64::MIN, i64::MAX, i64::MIN + 1];
 
-/// Runs the call; a panic gives the name of the function.
-fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
-    let result = catch_unwind(AssertUnwindSafe(call));
-    let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
+/// Runs the call; a panic gives the name of the function. `shown` is the input as text.
+fn check<R: Debug, E: Debug>(
+    name: &str,
+    shown: &str,
+    nan_in: bool,
+    call: impl FnOnce() -> Result<R, E>,
+) {
+    let Ok(result) = catch_unwind(AssertUnwindSafe(call)) else {
+        panic!("panic in {name}{shown}");
+    };
     if let Ok(value) = result {
-        assert!(
-            !a.iter().any(|x| x.is_nan()),
-            "{name}{a:?}: NaN was accepted"
-        );
+        assert!(!nan_in, "{name}{shown}: NaN was accepted");
         let text = format!("{value:?}");
-        assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
+        assert!(!text.contains("NaN"), "{name}{shown} gave {text}");
     }
 }
 
-/// A second form of `run` for a function whose documentation permits NaN as input or result. Each user of it
-/// names the reason in a comment.
-fn run_nan_ok<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
-    let result = catch_unwind(AssertUnwindSafe(call));
-    result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
+fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    check(name, &format!("{a:?}"), a.iter().any(|x| x.is_nan()), call);
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
@@ -80,8 +80,7 @@ fn sweep_int<const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
-                    let shown = a.map(|v| v as f64);
-                    run(name, &shown, || call(a));
+                    check(name, &format!("{a:?}"), false, || call(a));
                 }
             }
         }
@@ -267,10 +266,10 @@ fn whole_number_functions() {
         is_hurwitz(a = 2, b = 0) => Ok::<_, Error>(integral::is_hurwitz(&[a, b, 0, 0]));
         hurwitz_mul(a = 2, b = 4) => integral::hurwitz_mul(&[a, b, 2, 0], &[2, 0, b, a]);
         hurwitz_norm(a = 2, b = 4) => integral::hurwitz_norm(&[a, b, 2, 0]);
-        hurwitz_unit(n = 4, _m = 0) => integral::hurwitz_unit(n as usize);
+        hurwitz_unit(n = 4, _m = 0) => integral::hurwitz_unit(usize::try_from(n).unwrap_or(usize::MAX));
         hurwitz_div_rem_right(a = 4, b = 2) => integral::hurwitz_div_rem_right(&[a, b, 2, 0], &[2, 0, b, 2]);
         hurwitz_div_rem_left(a = 4, b = 2) => integral::hurwitz_div_rem_left(&[a, b, 2, 0], &[2, 0, b, 2]);
-        octonion_unit(n = 4, _m = 0) => integral::octonion_unit(1, n as usize);
+        octonion_unit(n = 4, _m = 0) => integral::octonion_unit(1, usize::try_from(n).unwrap_or(usize::MAX));
         is_integral_octonion(a = 2, b = 4) => integral::is_integral_octonion(1, &[a, b, 0, 0, 0, 0, 0, 0]);
         integral_octonion_mul(a = 2, b = 4) => integral::integral_octonion_mul(1, &[a, b, 0, 0, 0, 0, 0, 0], &[2, 0, 0, b, 0, 0, 0, 0]);
         octonion_norm(a = 2, b = 4) => integral::octonion_norm(1, &[a, b, 0, 0, 0, 0, 0, 0]);
