@@ -74,6 +74,14 @@ fn join<const M: usize, const N: usize>(
 ///
 /// Returns `[rho cosh(phi), rho sinh(phi)]` as [`split_complex::split_from_polar`] does.
 ///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # See also
+///
+/// [`split_complex::split_from_polar`], the plain function.
+///
 /// # Errors
 ///
 /// The errors of the plain function; `Uncertain` when a slope is not defined.
@@ -98,6 +106,14 @@ pub fn split_from_polar_u(
 }
 
 /// Dual number power `x^p` with standard deviations for `x[0]`, `x[1]` and `p`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # See also
+///
+/// [`dual::dual_powf`], the plain function.
 ///
 /// # Errors
 ///
@@ -127,6 +143,14 @@ pub fn dual_powf_u(
 ///
 /// The axis is normalized by the plain function; its three inputs vary one at a time.
 ///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # See also
+///
+/// [`rotation::from_axis_angle`], the plain function.
+///
 /// # Errors
 ///
 /// The errors of the plain function; `Uncertain` when a slope is not defined.
@@ -155,6 +179,14 @@ pub fn from_axis_angle_u(
 }
 
 /// Spherical interpolation of two rotations at `t`, with standard deviations.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # See also
+///
+/// [`rotation::slerp`], the plain function.
 ///
 /// # Errors
 ///
