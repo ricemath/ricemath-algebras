@@ -312,8 +312,9 @@ fn calls() -> String {
 fn the_plain_calls_and_their_bits_are_unchanged() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.tsv");
     if std::env::var_os("WRITE_PINS").is_some() {
+        let exact = cfg!(feature = "exact");
         assert!(
-            cfg!(feature = "exact"),
+            exact,
             "write the pins with `--features exact`"
         );
         std::fs::write(path, calls()).unwrap();
