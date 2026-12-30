@@ -189,13 +189,29 @@ fn int_calls() -> Vec<(String, String)> {
 
 fn more_calls() -> Vec<(String, String)> {
     let iv = |a: f64, b: f64| interval::Interval::new(a, b).unwrap();
-    let iv4 = [iv(0.31, 0.37), iv(-0.77, -0.71), iv(1.13, 1.19), iv(0.29, 0.31)];
-    let iw4 = [iv(-0.53, -0.5), iv(0.19, 0.23), iv(0.83, 0.89), iv(-1.07, -1.01)];
-    let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+    let iv4 = [
+        iv(0.31, 0.37),
+        iv(-0.77, -0.71),
+        iv(1.13, 1.19),
+        iv(0.29, 0.31),
+    ];
+    let iw4 = [
+        iv(-0.53, -0.5),
+        iv(0.19, 0.23),
+        iv(0.83, 0.89),
+        iv(-1.07, -1.01),
+    ];
+    let steps = [
+        expression::Step::Input(0),
+        expression::Step::Input(1),
+        expression::Step::Mul,
+    ];
     let table = octonion_table::OctonionTable::DOUBLING;
-    let surd = exact::Surd::<2>::new(exact::fraction(1, 2).unwrap(), exact::fraction(3, 5).unwrap()).unwrap();
-    let big = BigRatio::from_decimal("355", "113").unwrap();
-    let one = Algebraic::from_i64(3);
+    let surd = Surd::<2>::new(
+        exact::fraction(1, 2).unwrap(),
+        exact::fraction(3, 5).unwrap(),
+    )
+    .unwrap();
     let mut e = String::new();
     pins! {
         dim => q().dim();
@@ -215,7 +231,7 @@ fn more_calls() -> Vec<(String, String)> {
         is_zero => interval::is_zero(&q(), &iv4);
         evaluate => with(&[0.0; 4], |out| expression::evaluate(&q(), &steps, &[&A4[..], &B4[..]], &mut [0.0; 16], out));
         evaluate_u_work_len => uncertainty::evaluate_u_work_len(&q(), &steps, 2);
-        parse_expression => with(&[Step::Neg; 8], |out| expression::parse_expression("(a0 * a1) + a0", out));
+        parse_expression => with(&[expression::Step::Neg; 8], |out| expression::parse_expression("(a0 * a1) + a0", out));
         write_expression => expression::write_expression(&steps, &mut e).map(|()| e.clone());
         std_devs => with(&[0.0; 2], |out| uncertainty::std_devs(&[4.0, 0.5, 0.5, 9.0], 2, out));
         is_zero_divisor => matrix::is_zero_divisor(&[1_i64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
@@ -229,6 +245,17 @@ fn more_calls() -> Vec<(String, String)> {
         validate => table.validate();
         to_crate => with(&[0.0; 8], |out| table.to_crate(&A8, out));
         from_crate => with(&[0.0; 8], |out| table.from_crate(&A8, out));
+    }
+    .into_iter()
+    .map(|(c, r)| (c.to_string(), r))
+    .collect()
+}
+
+#[cfg(feature = "exact")]
+fn exact_calls() -> Vec<(String, String)> {
+    let big = BigRatio::from_decimal("355", "113").unwrap();
+    let one = Algebraic::from_i64(3);
+    pins! {
         from_i64 => BigRatio::from_i64(-12);
         from_ratio => BigRatio::from_ratio(exact::fraction(6, -4).unwrap());
         from_f64 => BigRatio::from_f64(0.731_058_578_6);
@@ -245,9 +272,36 @@ fn more_calls() -> Vec<(String, String)> {
     .collect()
 }
 
+#[cfg(not(feature = "exact"))]
+fn exact_calls() -> Vec<(String, String)> {
+    Vec::new()
+}
+
+/// The names of the calls that need the feature `exact`: without it their pins are not compared.
+const EXACT_ONLY: [&str; 10] = [
+    "from_i64",
+    "from_ratio",
+    "from_f64",
+    "from_decimal",
+    "numerator_decimal",
+    "denominator_decimal",
+    "to_f64",
+    "to_ratio",
+    "quotient",
+    "coefficients",
+];
+
 fn calls() -> String {
     let mut out = String::new();
-    for (call, result) in [first_calls(), dual_calls(), int_calls(), more_calls()].concat() {
+    for (call, result) in [
+        first_calls(),
+        dual_calls(),
+        int_calls(),
+        more_calls(),
+        exact_calls(),
+    ]
+    .concat()
+    {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");
     }
@@ -258,9 +312,24 @@ fn calls() -> String {
 fn the_plain_calls_and_their_bits_are_unchanged() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.tsv");
     if std::env::var_os("WRITE_PINS").is_some() {
+        assert!(
+            cfg!(feature = "exact"),
+            "write the pins with `--features exact`"
+        );
         std::fs::write(path, calls()).unwrap();
     }
-    let changed = changes(&std::fs::read_to_string(path).unwrap(), &calls());
+    let old = std::fs::read_to_string(path).unwrap();
+    let old: String = old
+        .lines()
+        .filter(|line| {
+            cfg!(feature = "exact")
+                || !EXACT_ONLY
+                    .iter()
+                    .any(|n| line.starts_with(&format!("{n} ")))
+        })
+        .map(|line| line.to_string() + "\n")
+        .collect();
+    let changed = changes(&old, &calls());
     assert!(changed.is_empty(), "{}", changed.join("\n"));
 }
 
