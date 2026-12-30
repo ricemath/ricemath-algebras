@@ -1,3 +1,4 @@
 - maven.yml: every job that uses Java (jar, publish) now runs actions/setup-java (temurin 25) and uses only its JAVA_HOME. The search over JAVA_HOME_* names is removed.
 - tests/workflow_programs.rs: new test of the workflows (`$LIB_` names defined, cpanm and pytest installed, setup-java for javac, java and mvn). It skips when .github/workflows is absent (crate file).
 - Audit of release.yml, npm.yml, wheels.yml, nuget.yml: no further fault found by the new test.
+- cpan.yml: cpanm now installs to a local lib and sets PERL5LIB in GITHUB_ENV (found by the new test).
