@@ -6,7 +6,7 @@ import sys
 
 def state() -> bool:
     """Return True when the GIL is on."""
-    return bool(sys._is_gil_enabled())  # noqa: SLF001
+    return sys._is_gil_enabled()  # noqa: SLF001
 
 
 def main() -> None:
