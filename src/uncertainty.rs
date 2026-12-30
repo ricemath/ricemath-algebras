@@ -194,7 +194,10 @@ pub fn std_devs<T: Float>(cov: &[T], n: usize, out: &mut [T]) -> Result<(), Erro
     if out.len() < n {
         return Err(invalid("out", "must hold n values"));
     }
-    if (0..n).any(|i| cov[i * n + i] != cov[i * n + i]) {
+    if (0..n).any(|i| {
+        cov.get(i * n + i)
+            .is_some_and(|v| v.partial_cmp(&T::ZERO).is_none())
+    }) {
         return Err(invalid("cov", "the variances must not be NaN"));
     }
     for (i, o) in out.iter_mut().take(n).enumerate() {
