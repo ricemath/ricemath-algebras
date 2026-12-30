@@ -1,0 +1,188 @@
+//! Forms with a standard deviation for functions of the structure modules (first order, independent inputs).
+//!
+//! ```text
+//! pub fn split_from_polar_u(rho, phi) -> Result<[Uncertain<f64>; 2], UError>
+//! pub fn dual_powf_u(x: &[Measured<f64>; 2], p) -> Result<[Uncertain<f64>; 2], UError>
+//! pub fn from_axis_angle_u(axis: &[Measured<f64>; 3], angle) -> Result<[Uncertain<f64>; 4], UError>
+//! pub fn slerp_u(a: &[Measured<f64>; 4], b: &[Measured<f64>; 4], t) -> Result<[Uncertain<f64>; 4], UError>
+//! ```
+//!
+//! Method: the rule `s^2 = sum (df/dx_i s_i)^2` for independent inputs. The slopes are central
+//! differences that are accepted only if both sides and two step widths agree (see the private
+//! module `numeric_slope`). The value of each result is the result of the plain function, bit for
+//! bit. A result with no single finite slope is an error, never a wrong number. The components of
+//! one result are not independent; only the standard deviation of each one is given.
+//!
+//! `automorphism_from_triple_float` has no form: `uncertain: matrix result, one number for each
+//! element without the correlations is misleading` (see `docs/number-forms-reasons.tsv`).
+//!
+//! Citation: first-order propagation of uncertainty; read: none; locator: missing.
+
+use crate::numeric_slope::std_devs;
+use crate::{Error, dual, rotation, split_complex};
+use num_core::measured::{Measured, Uncertain, UncertainError};
+
+/// The error of a `_u` form: the plain function failed, or the propagation failed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum UError {
+    /// The plain function gave this error at the values.
+    Plain(Error),
+    /// A standard deviation was bad, or a result has no single finite slope.
+    Uncertain(UncertainError),
+}
+
+impl From<Error> for UError {
+    fn from(e: Error) -> Self {
+        Self::Plain(e)
+    }
+}
+
+impl From<UncertainError> for UError {
+    fn from(e: UncertainError) -> Self {
+        Self::Uncertain(e)
+    }
+}
+
+/// Splits measured inputs into values and standard deviations.
+fn parts<const N: usize>(m: &[Measured<f64>; N]) -> ([f64; N], [f64; N]) {
+    (m.map(|v| v.value()), m.map(|v| v.std_dev()))
+}
+
+/// Joins the plain values, the standard deviations and the warning.
+fn join<const M: usize, const N: usize>(
+    f: impl Fn(&[f64; N]) -> Option<[f64; M]>,
+    plain: [f64; M],
+    names: &[&'static str; N],
+    x: &[f64; N],
+    u: &[f64; N],
+) -> Result<[Uncertain<f64>; M], UError> {
+    let (s, warning) = std_devs(f, names, x, u)?;
+    let mut k = 0;
+    Ok(plain.map(|value| {
+        let std_dev = s.get(k).copied().unwrap_or(0.0);
+        k += 1;
+        Uncertain {
+            value,
+            std_dev,
+            warning,
+        }
+    }))
+}
+
+/// Split-complex number from radius and rapidity, with standard deviations.
+///
+/// Returns `[rho cosh(phi), rho sinh(phi)]` as [`split_complex::split_from_polar`] does.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::split_from_polar_u;
+/// use ricemath_core::measured::Measured;
+/// let r = split_from_polar_u(Measured::new(2.0, 0.01)?, Measured::new(0.5, 0.01)?)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+pub fn split_from_polar_u(
+    rho: Measured<f64>,
+    phi: Measured<f64>,
+) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = split_complex::split_from_polar(rho.value(), phi.value())?;
+    let (x, u) = parts(&[rho, phi]);
+    let f = |v: &[f64; 2]| split_complex::split_from_polar(v[0], v[1]).ok();
+    join(f, plain, &["rho", "phi"], &x, &u)
+}
+
+/// Dual number power `x^p` with standard deviations for `x[0]`, `x[1]` and `p`.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_powf_u;
+/// use ricemath_core::measured::Measured;
+/// let x = [Measured::new(2.0, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_powf_u(&x, Measured::exact(3.0))?;
+/// assert!((r[0].std_dev - 0.12).abs() < 1e-6);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+pub fn dual_powf_u(
+    x: &[Measured<f64>; 2],
+    p: Measured<f64>,
+) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_powf(&[x[0].value(), x[1].value()], p.value())?;
+    let (v, u) = parts(&[x[0], x[1], p]);
+    let f = |v: &[f64; 3]| dual::dual_powf(&[v[0], v[1]], v[2]).ok();
+    join(f, plain, &["x0", "x1", "p"], &v, &u)
+}
+
+/// Unit quaternion of a rotation about an axis, with standard deviations.
+///
+/// The axis is normalized by the plain function; its three inputs vary one at a time.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::from_axis_angle_u;
+/// use ricemath_core::measured::Measured;
+/// let axis = [Measured::exact(0.0), Measured::exact(0.0), Measured::exact(1.0)];
+/// let q = from_axis_angle_u(&axis, Measured::new(1.0, 0.01)?)?;
+/// assert!(q[3].std_dev > 0.0);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+pub fn from_axis_angle_u(
+    axis: &[Measured<f64>; 3],
+    angle: Measured<f64>,
+) -> Result<[Uncertain<f64>; 4], UError> {
+    let plain = rotation::from_axis_angle(
+        &[axis[0].value(), axis[1].value(), axis[2].value()],
+        angle.value(),
+    )?;
+    let (x, u) = parts(&[axis[0], axis[1], axis[2], angle]);
+    let f = |v: &[f64; 4]| rotation::from_axis_angle(&[v[0], v[1], v[2]], v[3]).ok();
+    join(f, plain, &["axis0", "axis1", "axis2", "angle"], &x, &u)
+}
+
+/// Spherical interpolation of two rotations at `t`, with standard deviations.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined (for example
+/// when the two rotations are opposite).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::slerp_u;
+/// use ricemath_core::measured::Measured;
+/// let a = [1.0, 0.0, 0.0, 0.0].map(Measured::exact);
+/// let b = [0.0, 0.0, 0.0, 1.0].map(Measured::exact);
+/// let q = slerp_u(&a, &b, Measured::new(0.5, 0.01)?)?;
+/// assert!(q[0].std_dev > 0.0);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+pub fn slerp_u(
+    a: &[Measured<f64>; 4],
+    b: &[Measured<f64>; 4],
+    t: Measured<f64>,
+) -> Result<[Uncertain<f64>; 4], UError> {
+    let plain = rotation::slerp(&a.map(|m| m.value()), &b.map(|m| m.value()), t.value())?;
+    let all = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], t];
+    let (x, u) = parts(&all);
+    let f = |v: &[f64; 9]| {
+        rotation::slerp(&[v[0], v[1], v[2], v[3]], &[v[4], v[5], v[6], v[7]], v[8]).ok()
+    };
+    let names = ["a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "t"];
+    join(f, plain, &names, &x, &u)
+}
