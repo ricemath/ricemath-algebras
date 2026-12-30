@@ -110,3 +110,43 @@ two_term_zero_divisor_planes	not taken by the generator of the report yet: no ro
 version	gives a number or a text
 zero_divisor_from_octonions	not taken by the generator of the report yet: no rows in tools/oracle
 zero_divisor_work_len	not taken by the generator of the report yet: no rows in tools/oracle
+basis_sign	exact whole numbers: a sign, pinned bit for bit in tests/plain_api.rs
+coefficients	a getter: returns the stored coefficients, pinned in tests/plain_api.rs
+contains	a test of a point in an interval: gives a bool
+denominator_decimal	gives a text
+dim	a getter: gives a whole number
+evaluate	the result is a list of the same numbers as mul and add; compared in tests/function_page_examples.rs
+evaluate_u_work_len	gives a whole number
+fraction	exact whole numbers: compared bit for bit in tests/replay.rs
+fraction_inverse	exact whole numbers: compared bit for bit in tests/replay.rs
+from_crate	a change of basis with exact signs: pinned in tests/plain_api.rs
+from_decimal	gives an exact fraction from texts
+from_f64	gives an exact fraction: no rounding
+from_i64	exact whole numbers: no rounding
+from_ratio	exact whole numbers: no rounding
+gammas	a getter: gives the list of the signature
+hi	a getter: gives the stored end of the interval
+inverse_interval	enclosure with directed rounding: tested in tests/interval.rs
+is_zero	gives a three-way answer, not a number
+levels	a getter: gives a whole number
+lo	a getter: gives the stored end of the interval
+mul_interval	enclosure with directed rounding: tested in tests/interval.rs
+new	a constructor: checks its arguments, gives a value or an error
+norm_interval	enclosure with directed rounding: tested in tests/interval.rs
+numerator_decimal	gives a text
+parse_expression	gives a text parse: no number
+point	a constructor of an interval with equal ends
+product	exact whole numbers: a sign and an index
+quotient	exact fractions of any size: no rounding
+sign	exact: gives -1, 0 or 1
+split_octonion_mul_28	same numbers as split_octonion_mul with fewer products: tested in tests/fast.rs
+split_octonion_mul_28_counted	same numbers as split_octonion_mul_28 and a count of products
+standard	a constructor of a signature: gives a value or an error
+std_devs	a square root of the variances: no oracle row
+to_crate	a change of basis with exact signs: pinned in tests/plain_api.rs
+to_f64	one rounding of an exact fraction: pinned in tests/plain_api.rs
+to_ratio	exact fraction: no rounding
+triples	a getter: gives the seven triples of the table
+validate	gives a check result: no number
+width	a getter: gives the difference of the ends
+write_expression	gives a text
