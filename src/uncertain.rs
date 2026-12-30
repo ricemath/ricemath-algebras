@@ -82,10 +82,10 @@ fn join<const M: usize, const N: usize>(
 ///
 /// ```
 /// use ricemath_algebras::uncertain::split_from_polar_u;
-/// use ricemath_core::measured::Measured;
+/// use num_core::measured::Measured;
 /// let r = split_from_polar_u(Measured::new(2.0, 0.01)?, Measured::new(0.5, 0.01)?)?;
 /// assert!(r[0].std_dev > 0.0);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
 /// ```
 pub fn split_from_polar_u(
     rho: Measured<f64>,
@@ -107,11 +107,11 @@ pub fn split_from_polar_u(
 ///
 /// ```
 /// use ricemath_algebras::uncertain::dual_powf_u;
-/// use ricemath_core::measured::Measured;
+/// use num_core::measured::Measured;
 /// let x = [Measured::new(2.0, 0.01)?, Measured::exact(1.0)];
 /// let r = dual_powf_u(&x, Measured::exact(3.0))?;
 /// assert!((r[0].std_dev - 0.12).abs() < 1e-6);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
 /// ```
 pub fn dual_powf_u(
     x: &[Measured<f64>; 2],
@@ -135,11 +135,11 @@ pub fn dual_powf_u(
 ///
 /// ```
 /// use ricemath_algebras::uncertain::from_axis_angle_u;
-/// use ricemath_core::measured::Measured;
+/// use num_core::measured::Measured;
 /// let axis = [Measured::exact(0.0), Measured::exact(0.0), Measured::exact(1.0)];
 /// let q = from_axis_angle_u(&axis, Measured::new(1.0, 0.01)?)?;
 /// assert!(q[3].std_dev > 0.0);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
 /// ```
 pub fn from_axis_angle_u(
     axis: &[Measured<f64>; 3],
@@ -165,12 +165,12 @@ pub fn from_axis_angle_u(
 ///
 /// ```
 /// use ricemath_algebras::uncertain::slerp_u;
-/// use ricemath_core::measured::Measured;
+/// use num_core::measured::Measured;
 /// let a = [1.0, 0.0, 0.0, 0.0].map(Measured::exact);
 /// let b = [0.0, 0.0, 0.0, 1.0].map(Measured::exact);
 /// let q = slerp_u(&a, &b, Measured::new(0.5, 0.01)?)?;
 /// assert!(q[0].std_dev > 0.0);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
 /// ```
 pub fn slerp_u(
     a: &[Measured<f64>; 4],
