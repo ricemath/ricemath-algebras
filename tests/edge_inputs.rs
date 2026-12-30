@@ -339,7 +339,8 @@ fn interval_expression_and_table_functions() {
     ];
     let table = octonion_table::OctonionTable::DOUBLING;
     sweeps! {
-        point(x = 1.5) => Ok::<_, Error>(interval::Interval::point(x));
+        // `Interval::point` cannot fail (its type has no error); the next function that takes the interval checks it.
+        point(x = 1.5) => interval::norm_interval(&s, &[interval::Interval::point(x); 4]);
         lo(x = 1.0, y = 1.5) => interval::Interval::new(x, y).map(|i| i.lo());
         hi(x = 1.0, y = 1.5) => interval::Interval::new(x, y).map(|i| i.hi());
         width(x = 1.0, y = 1.5) => interval::Interval::new(x, y).map(|i| i.width());
