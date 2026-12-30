@@ -28,12 +28,14 @@ fn jobs(text: &str) -> Vec<(String, String)> {
 }
 
 fn code_lines(text: &str) -> Vec<&str> {
-    text.lines().filter(|l| !l.trim_start().starts_with('#')).collect()
+    text.lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .collect()
 }
 
 fn calls(text: &str, word: &str) -> bool {
     code_lines(text).iter().any(|l| {
-        let l = l.trim_start_matches(|c: char| c == ' ' || c == '-');
+        let l = l.trim_start_matches([' ', '-']);
         let l = l.strip_prefix("run:").unwrap_or(l).trim_start();
         l.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '-' || c == '.'))
             .any(|w| w == word)
@@ -49,11 +51,14 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     while i < b.len() {
         if b[i] == 'L' && text[text.char_indices().nth(i).unwrap().0..].starts_with("LIB_") {
             let mut j = i;
-            while j < b.len() && (b[j].is_ascii_uppercase() || b[j] == '_' || b[j].is_ascii_digit()) {
+            while j < b.len() && (b[j].is_ascii_uppercase() || b[j] == '_' || b[j].is_ascii_digit())
+            {
                 j += 1;
             }
             let name: String = b[i..j].iter().collect();
-            let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{name}:")));
+            let defined = text
+                .lines()
+                .any(|l| l.trim_start().starts_with(&format!("{name}:")));
             if !defined && !missing.contains(&name) {
                 missing.push(name);
             }
@@ -78,12 +83,18 @@ fn problems(file: &str, text: &str) -> Vec<String> {
             }
         }
         if calls(&body, "cpanm")
-            && !(body.contains("install -y cpanminus") && body.contains("PERL5LIB") && body.contains("GITHUB_ENV"))
+            && !(body.contains("install -y cpanminus")
+                && body.contains("PERL5LIB")
+                && body.contains("GITHUB_ENV"))
         {
-            p.push(format!("{file}: job {job} calls cpanm without install and PERL5LIB in GITHUB_ENV"));
+            p.push(format!(
+                "{file}: job {job} calls cpanm without install and PERL5LIB in GITHUB_ENV"
+            ));
         }
         if (calls(&body, "pytest") || body.contains("-m pytest")) && !body.contains("install") {
-            p.push(format!("{file}: job {job} calls pytest without an install step"));
+            p.push(format!(
+                "{file}: job {job} calls pytest without an install step"
+            ));
         }
         if body.contains("JAVA_HOME_") {
             p.push(format!("{file}: job {job} searches machine Java names"));
@@ -104,7 +115,10 @@ fn workflows_define_and_install_what_they_call() {
         let path = e.unwrap().path();
         if path.extension().is_some_and(|x| x == "yml") {
             let text = fs::read_to_string(&path).expect("read workflow");
-            all.extend(problems(&path.file_name().unwrap().to_string_lossy(), &text));
+            all.extend(problems(
+                &path.file_name().unwrap().to_string_lossy(),
+                &text,
+            ));
         }
     }
     assert!(all.is_empty(), "{}", all.join("\n"));
@@ -112,7 +126,8 @@ fn workflows_define_and_install_what_they_call() {
 
 #[test]
 fn undefined_lib_name_is_reported_with_its_name() {
-    let text = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
+    let text =
+        "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
     assert_eq!(undefined_lib_names(text), vec!["LIB_MISSING".to_string()]);
     assert!(problems("t.yml", text)[0].contains("LIB_MISSING"));
 }
