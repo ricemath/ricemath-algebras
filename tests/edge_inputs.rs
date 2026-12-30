@@ -1,0 +1,296 @@
+//! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
+//! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
+//! The name of a sweep is the name of the function in the C header, without its prefix.
+
+use core::fmt::Debug;
+use core::panic::AssertUnwindSafe;
+use ricemath_algebras::*;
+use std::panic::catch_unwind;
+
+const SPECIAL: [f64; 12] = [
+    f64::NAN,
+    f64::INFINITY,
+    f64::NEG_INFINITY,
+    0.0,
+    -0.0,
+    5.0e-324,
+    -5.0e-324,
+    f64::MIN_POSITIVE,
+    f64::MAX,
+    f64::MIN,
+    1.0,
+    -1.0,
+];
+
+const SPECIAL_INT: [i64; 6] = [0, -1, 1, i64::MIN, i64::MAX, i64::MIN + 1];
+
+/// Runs the call; a panic gives the name of the function.
+fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    let result = catch_unwind(AssertUnwindSafe(call));
+    let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
+    if let Ok(value) = result {
+        assert!(
+            !a.iter().any(|x| x.is_nan()),
+            "{name}{a:?}: NaN was accepted"
+        );
+        let text = format!("{value:?}");
+        assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
+    }
+}
+
+/// A second form of `run` for a function whose documentation permits NaN as input or result. Each user of it
+/// names the reason in a comment.
+fn run_nan_ok<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    let result = catch_unwind(AssertUnwindSafe(call));
+    result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
+}
+
+/// Puts each special value in each argument, alone and in two arguments at the same time.
+fn sweep<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [f64; N],
+    call: impl Fn([f64; N]) -> Result<R, E>,
+) {
+    assert!(call(good).is_ok(), "{name}: the good input fails");
+    for i in 0..N {
+        for j in i..N {
+            for x in SPECIAL {
+                for y in SPECIAL {
+                    let mut a = good;
+                    a[j] = y;
+                    a[i] = x;
+                    run(name, &a, || call(a));
+                }
+            }
+        }
+    }
+}
+
+/// The same for a function of whole numbers: 0, -1, 1 and the smallest and largest values.
+fn sweep_int<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [i64; N],
+    call: impl Fn([i64; N]) -> Result<R, E>,
+) {
+    assert!(call(good).is_ok(), "{name}: the good input fails");
+    for i in 0..N {
+        for j in i..N {
+            for x in SPECIAL_INT {
+                for y in SPECIAL_INT {
+                    let mut a = good;
+                    a[j] = y;
+                    a[i] = x;
+                    let shown = a.map(|v| v as f64);
+                    run(name, &shown, || call(a));
+                }
+            }
+        }
+    }
+}
+
+macro_rules! sweeps {
+    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
+        $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+    };
+}
+
+macro_rules! int_sweeps {
+    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
+        $(sweep_int(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+    };
+}
+
+fn q() -> Signature {
+    Signature::standard(2).unwrap()
+}
+
+fn o() -> Signature {
+    Signature::standard(3).unwrap()
+}
+
+/// A list of `n` numbers: the first two come from the arguments, the others are fixed.
+fn list<const N: usize>(x: f64, y: f64, rest: f64) -> [f64; N] {
+    let mut v = [rest; N];
+    v[0] = x;
+    v[1] = y;
+    v
+}
+
+fn filled(sig: &Signature, f: impl FnOnce(&mut [f64]) -> Result<(), Error>) -> Result<Vec<f64>, Error> {
+    let mut out = vec![0.0; sig.dim()];
+    f(&mut out).map(|()| out)
+}
+
+#[test]
+fn cayley_dickson_and_division() {
+    let s = q();
+    sweeps! {
+        cd_mul(x = 1.5, y = 0.5) => filled(&s, |out| mul(&s, &list::<4>(x, 0.5, 1.5), &list::<4>(1.5, y, 0.25), out));
+        cd_conj(x = 1.5, y = 0.5) => filled(&s, |out| conj(&s, &list::<4>(x, y, 1.5), out));
+        cd_norm(x = 1.5, y = 0.5) => norm(&s, &list::<4>(x, y, 1.5));
+        division_inverse(x = 1.5, y = 0.5) => filled(&s, |out| inverse(&s, &list::<4>(x, y, 1.5), out));
+        division_div_right(x = 1.5, y = 0.5) => filled(&s, |out| div_right(&s, &list::<4>(x, 0.5, 1.5), &list::<4>(1.5, y, 0.25), out));
+        division_div_left(x = 1.5, y = 0.5) => filled(&s, |out| div_left(&s, &list::<4>(x, 0.5, 1.5), &list::<4>(1.5, y, 0.25), out));
+        division_commutator(x = 1.5, y = 0.5) => filled(&s, |out| commutator(&s, &list::<4>(x, 0.5, 1.5), &list::<4>(1.5, y, 0.25), out));
+        division_associator(x = 1.5, y = 0.5) => {
+            let o = o();
+            let mut out = [0.0; 8];
+            associator(&o, &list::<8>(x, 0.5, 1.5), &list::<8>(1.5, y, 0.25), &list::<8>(0.5, 0.75, y), &mut out).map(|()| out)
+        };
+        division_moufang_left(x = 1.5, y = 0.5) => {
+            let o = o();
+            let mut out = [0.0; 8];
+            division::moufang_left(&o, &list::<8>(x, 0.5, 1.5), &list::<8>(1.5, y, 0.25), &list::<8>(0.5, 0.75, y), &mut out).map(|()| out)
+        };
+        division_moufang_right(x = 1.5, y = 0.5) => {
+            let o = o();
+            let mut out = [0.0; 8];
+            division::moufang_right(&o, &list::<8>(x, 0.5, 1.5), &list::<8>(1.5, y, 0.25), &list::<8>(0.5, 0.75, y), &mut out).map(|()| out)
+        };
+        division_moufang_middle(x = 1.5, y = 0.5) => {
+            let o = o();
+            let mut out = [0.0; 8];
+            division::moufang_middle(&o, &list::<8>(x, 0.5, 1.5), &list::<8>(1.5, y, 0.25), &list::<8>(0.5, 0.75, y), &mut out).map(|()| out)
+        };
+        left_mul_matrix(x = 1.5, y = 0.5) => {
+            let mut out = [0.0; 16];
+            left_mul_matrix(&s, &list::<4>(x, y, 1.5), &mut out).map(|()| out)
+        };
+        right_mul_matrix(x = 1.5, y = 0.5) => {
+            let mut out = [0.0; 16];
+            right_mul_matrix(&s, &list::<4>(x, y, 1.5), &mut out).map(|()| out)
+        };
+        cross7(x = 1.5, y = 0.5) => cross7(&list::<7>(x, y, 1.0), &list::<7>(0.5, 2.0, y));
+        is_zero_divisor_pair(x = 1.5, y = 0.5) => is_zero_divisor_pair(&s, &list::<4>(x, y, 1.5), &list::<4>(1.5, y, 0.25));
+        exp(x = 0.5, y = 0.25) => filled(&s, |out| exp(&s, &list::<4>(x, y, 0.5), out));
+        ln(x = 1.5, y = 0.25) => filled(&s, |out| ln(&s, &list::<4>(x, y, 0.5), out));
+        powf(x = 1.5, p = 0.5) => filled(&s, |out| powf(&s, &list::<4>(x, 0.25, 0.5), p, out));
+        sin(x = 0.5, y = 0.25) => filled(&s, |out| exp_log::sin(&s, &list::<4>(x, y, 0.5), out));
+        cos(x = 0.5, y = 0.25) => filled(&s, |out| exp_log::cos(&s, &list::<4>(x, y, 0.5), out));
+        sinh(x = 0.5, y = 0.25) => filled(&s, |out| exp_log::sinh(&s, &list::<4>(x, y, 0.5), out));
+        cosh(x = 0.5, y = 0.25) => filled(&s, |out| exp_log::cosh(&s, &list::<4>(x, y, 0.5), out));
+    }
+}
+
+#[test]
+fn dual_numbers_and_split_algebras() {
+    sweeps! {
+        dual_sin(x = 0.3, y = 1.1) => dual_sin(&[x, y]);
+        dual_cos(x = 0.3, y = 1.1) => dual_cos(&[x, y]);
+        dual_tan(x = 0.3, y = 1.1) => dual_tan(&[x, y]);
+        dual_sinh(x = 0.3, y = 1.1) => dual_sinh(&[x, y]);
+        dual_cosh(x = 0.3, y = 1.1) => dual_cosh(&[x, y]);
+        dual_tanh(x = 0.3, y = 1.1) => dual_tanh(&[x, y]);
+        dual_atan(x = 0.3, y = 1.1) => dual_atan(&[x, y]);
+        dual_sqrt(x = 0.3, y = 1.1) => dual_sqrt(&[x, y]);
+        dual_powf(x = 0.3, y = 1.1, p = 2.5) => dual_powf(&[x, y], p);
+        dual_asin(x = 0.3, y = 1.1) => dual::dual_asin(&[x, y]);
+        dual_acos(x = 0.3, y = 1.1) => dual::dual_acos(&[x, y]);
+        dual_asinh(x = 0.3, y = 1.1) => dual::dual_asinh(&[x, y]);
+        dual_acosh(x = 1.3, y = 1.1) => dual::dual_acosh(&[x, y]);
+        dual_atanh(x = 0.3, y = 1.1) => dual::dual_atanh(&[x, y]);
+        dual_exp_m1(x = 0.3, y = 1.1) => dual::dual_exp_m1(&[x, y]);
+        dual_ln_1p(x = 0.3, y = 1.1) => dual::dual_ln_1p(&[x, y]);
+        split_polar(x = 2.5, y = 1.5) => split_polar(&[x, y]);
+        split_from_polar(x = 2.5, y = 1.5) => split_from_polar(x, y);
+        to_null_basis(x = 2.5, y = 1.5) => to_null_basis(&[x, y]);
+        from_null_basis(x = 2.5, y = 1.5) => from_null_basis(&[x, y]);
+        split_sqrt(x = 2.5, y = 1.5) => split_complex::split_sqrt(&[x, y]);
+        split_sin(x = 2.5, y = 1.5) => split_complex::split_sin(&[x, y]);
+        split_cos(x = 2.5, y = 1.5) => split_complex::split_cos(&[x, y]);
+        split_quaternion_to_matrix(x = 2.5, y = 1.5) => split_quaternion_to_matrix(&[x, y, 0.5, 1.5]);
+        split_quaternion_from_matrix(x = 2.5, y = 1.5) => split_quaternion_from_matrix(&[x, y, 0.5, 1.5]);
+        split_quaternion_kind(x = 2.5, y = 1.5) => split_quaternion_kind(&[x, y, 0.5, 1.5]);
+    }
+}
+
+#[test]
+fn rotations() {
+    sweeps! {
+        rotate(x = 0.5, y = 0.5) => rotation::rotate(&[x, y, 0.5, 0.5], &[1.0, 2.0, 3.0]);
+        rotation_to_matrix(x = 0.5, y = 0.5) => rotation::rotation_to_matrix(&[x, y, 0.5, 0.5]);
+        rotation_from_matrix(x = 1.0, y = 0.0) => rotation::rotation_from_matrix(&[x, y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]);
+        from_axis_angle(x = 0.0, a = 0.7) => rotation::from_axis_angle(&[x, 0.0, 1.0], a);
+        to_axis_angle(x = 0.5, y = 0.5) => rotation::to_axis_angle(&[x, y, 0.5, 0.5]);
+        from_rotation_vector(x = 0.3, y = 0.2) => rotation::from_rotation_vector(&[x, y, 0.1]);
+        to_rotation_vector(x = 0.5, y = 0.5) => rotation::to_rotation_vector(&[x, y, 0.5, 0.5]);
+        from_euler(x = 0.3, y = 0.2) => rotation::from_euler(&[x, y, 0.1], rotation::EulerOrder::Xyz);
+        to_euler(x = 0.5, y = 0.5) => rotation::to_euler(&[x, y, 0.5, 0.5], rotation::EulerOrder::Xyz);
+        angle_between(x = 0.5, y = 0.5) => rotation::angle_between(&[x, y, 0.5, 0.5], &[0.5, 0.5, 0.5, 0.5]);
+        slerp(x = 0.5, t = 0.5) => rotation::slerp(&[x, 0.5, 0.5, 0.5], &[0.5, 0.5, 0.5, -0.5], t);
+        mean_rotation(x = 0.5, w = 1.0) => rotation::mean_rotation(&[[x, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, -0.5]], &[w, 1.0]);
+    }
+}
+
+#[test]
+fn octonion_float_functions() {
+    sweeps! {
+        hurwitz_nearest(x = 0.3, y = 1.7) => integral::hurwitz_nearest(&[x, y, 0.2, 0.9]);
+        octonion_nearest(x = 0.3, y = 1.7) => integral::octonion_nearest(0, &list::<8>(x, y, 0.4));
+        is_zero_divisor_float_in(x = 0.3, y = 1.7) => {
+            let v = list::<8>(x, y, 0.4);
+            let mut work = vec![0.0; zero_divisors::zero_divisor_work_len(3)];
+            let _ = &mut work;
+            matrix::is_zero_divisor_float(&v).map(|t| format!("{t:?}"))
+        };
+        annihilator_float(x = 0.3, y = 1.7) => {
+            let mut out = [[0.0; 8]; 8];
+            matrix::annihilator_float(&list::<8>(x, y, 0.4), &mut out).map(|n| (n, out))
+        };
+        annihilator_angles(x = 0.3, y = 1.7) => {
+            let mut out = [0.0; 8];
+            zero_divisors::annihilator_angles(&list::<8>(x, y, 0.4), &list::<8>(0.5, 0.25, 0.1), &mut out).map(|()| out)
+        };
+        zero_divisor_from_octonions(x = 0.3, y = 1.7) => {
+            let mut out = [0.0; 16];
+            zero_divisors::zero_divisor_from_octonions(&list::<8>(x, y, 0.4), &list::<8>(0.5, 0.25, 0.1), &mut out).map(|()| out)
+        };
+        derivation_matrix(x = 0.3, y = 1.7) => octonion_symmetry::derivation_matrix(&list::<8>(x, y, 0.4), &list::<8>(0.5, 0.25, 0.1));
+        is_derivation(x = 0.3, y = 1.7) => octonion_symmetry::is_derivation(&[list::<8>(x, y, 0.4); 8]);
+        is_automorphism(x = 0.3, y = 1.7) => octonion_symmetry::is_automorphism(&[list::<8>(x, y, 0.4); 8]);
+        triality_matrices(x = 0.3, y = 1.7) => octonion_symmetry::triality_matrices(&list::<8>(x, y, 0.4));
+    }
+}
+
+#[test]
+fn whole_number_functions() {
+    int_sweeps! {
+        is_hurwitz(a = 1, b = 0) => Ok::<_, Error>(integral::is_hurwitz(&[a, b, 0, 0]));
+        hurwitz_mul(a = 1, b = 2) => integral::hurwitz_mul(&[a, b, 1, 0], &[1, 0, b, a]);
+        hurwitz_norm(a = 1, b = 2) => integral::hurwitz_norm(&[a, b, 1, 0]);
+        hurwitz_count(n = 4, m = 0) => integral::hurwitz_count(n as u64);
+        hurwitz_unit(n = 4, m = 0) => integral::hurwitz_unit(n as usize);
+        hurwitz_div_rem_right(a = 5, b = 2) => integral::hurwitz_div_rem_right(&[a, b, 1, 0], &[1, 0, b, 1]);
+        hurwitz_div_rem_left(a = 5, b = 2) => integral::hurwitz_div_rem_left(&[a, b, 1, 0], &[1, 0, b, 1]);
+        octonion_count(n = 4, m = 0) => integral::octonion_count(n as u64);
+        octonion_unit(n = 4, m = 0) => integral::octonion_unit(0, n as usize);
+        is_integral_octonion(a = 1, b = 2) => integral::is_integral_octonion(0, &[a, b, 0, 0, 0, 0, 0, 0]);
+        integral_octonion_mul(a = 1, b = 2) => integral::integral_octonion_mul(0, &[a, b, 0, 0, 0, 0, 0, 0], &[1, 0, 0, b, 0, 0, 0, 0]);
+        octonion_norm(a = 1, b = 2) => integral::octonion_norm(0, &[a, b, 0, 0, 0, 0, 0, 0]);
+        octonion_div_rem_right(a = 5, b = 2) => integral::octonion_div_rem_right(0, &[a, b, 1, 0, 0, 0, 0, 0], &[1, 0, b, 1, 0, 0, 0, 0]);
+        octonion_div_rem_left(a = 5, b = 2) => integral::octonion_div_rem_left(0, &[a, b, 1, 0, 0, 0, 0, 0], &[1, 0, b, 1, 0, 0, 0, 0]);
+        derivation_matrix_i64(a = 1, b = 2) => octonion_symmetry::derivation_matrix(&[a, b, 0, 0, 1, 0, 0, 0], &[1, 0, 0, b, 0, 0, 0, 0]);
+        is_derivation_i64(a = 1, b = 2) => octonion_symmetry::is_derivation(&[[a, b, 0, 0, 1, 0, 0, 0]; 8]);
+        is_automorphism_i64(a = 1, b = 2) => octonion_symmetry::is_automorphism(&[[a, b, 0, 0, 1, 0, 0, 0]; 8]);
+    }
+}
+
+#[test]
+fn empty_lists_and_wrong_lengths_give_errors() {
+    let s = q();
+    for n in [0usize, 1, 3, 5, 8] {
+        let a = vec![1.0; n];
+        let mut out = vec![0.0; n];
+        let mut out4 = [0.0; 4];
+        let r = catch_unwind(AssertUnwindSafe(|| {
+            assert!(mul(&s, &a, &[1.0; 4], &mut out4).is_err());
+            assert!(mul(&s, &[1.0; 4], &a, &mut out4).is_err());
+            assert!(conj(&s, &a, &mut out4).is_err());
+            assert!(norm(&s, &a).is_err());
+            assert!(inverse(&s, &a, &mut out4).is_err());
+            assert!(exp(&s, &a, &mut out4).is_err());
+            assert!(mul(&s, &[1.0; 4], &[1.0; 4], &mut out).is_err());
+        }));
+        assert!(r.is_ok(), "panic with a list of length {n}");
+    }
+}
