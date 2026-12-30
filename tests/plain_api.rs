@@ -187,9 +187,67 @@ fn int_calls() -> Vec<(String, String)> {
     .collect()
 }
 
+fn more_calls() -> Vec<(String, String)> {
+    let iv = |a: f64, b: f64| interval::Interval::new(a, b).unwrap();
+    let iv4 = [iv(0.31, 0.37), iv(-0.77, -0.71), iv(1.13, 1.19), iv(0.29, 0.31)];
+    let iw4 = [iv(-0.53, -0.5), iv(0.19, 0.23), iv(0.83, 0.89), iv(-1.07, -1.01)];
+    let steps = [Step::Input(0), Step::Input(1), Step::Mul];
+    let table = octonion_table::OctonionTable::DOUBLING;
+    let surd = exact::Surd::<2>::new(exact::fraction(1, 2).unwrap(), exact::fraction(3, 5).unwrap()).unwrap();
+    let big = BigRatio::from_decimal("355", "113").unwrap();
+    let one = Algebraic::from_i64(3);
+    let mut e = String::new();
+    pins! {
+        dim => q().dim();
+        levels => q().levels();
+        gammas => q().gammas().to_vec();
+        basis_sign => cd::basis_sign(&[-1, -1], 1, 2);
+        fraction => exact::fraction(6, -4);
+        fraction_inverse => exact::fraction_inverse(exact::fraction(6, -4).unwrap());
+        sign => surd.sign();
+        point => interval::Interval::point(0.731_058_578_6);
+        lo => iv(0.25, 0.75).lo();
+        hi => iv(0.25, 0.75).hi();
+        width => iv(0.25, 0.75).width();
+        mul_interval => with(&[iv(0.0, 0.0); 4], |out| interval::mul_interval(&q(), &iv4, &iw4, out));
+        inverse_interval => with(&[iv(0.0, 0.0); 4], |out| interval::inverse_interval(&q(), &iv4, out));
+        norm_interval => interval::norm_interval(&q(), &iv4);
+        is_zero => interval::is_zero(&q(), &iv4);
+        evaluate => with(&[0.0; 4], |out| expression::evaluate(&q(), &steps, &[&A4[..], &B4[..]], &mut [0.0; 16], out));
+        evaluate_u_work_len => uncertainty::evaluate_u_work_len(&q(), &steps, 2);
+        parse_expression => with(&[Step::Neg; 8], |out| expression::parse_expression("(a0 * a1) + a0", out));
+        write_expression => expression::write_expression(&steps, &mut e).map(|()| e.clone());
+        std_devs => with(&[0.0; 2], |out| uncertainty::std_devs(&[4.0, 0.5, 0.5, 9.0], 2, out));
+        is_zero_divisor => matrix::is_zero_divisor(&[1_i64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        is_zero_divisor_float => matrix::is_zero_divisor_float(&[0.3_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        annihilator => with(&[[0_i64; 16]; 84], |out| matrix::annihilator(&[1_i64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], out));
+        zero_divisor_planes => matrix::zero_divisor_planes();
+        split_octonion_mul_28 => with(&[0.0; 8], |out| fast::split_octonion_mul_28(&A8, &B8, out));
+        split_octonion_mul_28_counted => with(&[0.0; 8], |out| fast::split_octonion_mul_28_counted(&A8, &B8, out));
+        triples => *table.triples();
+        product => table.product(3, 5);
+        validate => table.validate();
+        to_crate => with(&[0.0; 8], |out| table.to_crate(&A8, out));
+        from_crate => with(&[0.0; 8], |out| table.from_crate(&A8, out));
+        from_i64 => BigRatio::from_i64(-12);
+        from_ratio => BigRatio::from_ratio(exact::fraction(6, -4).unwrap());
+        from_f64 => BigRatio::from_f64(0.731_058_578_6);
+        from_decimal => BigRatio::from_decimal("355", "113");
+        numerator_decimal => big.numerator_decimal();
+        denominator_decimal => big.denominator_decimal();
+        to_f64 => big.to_f64();
+        to_ratio => big.to_ratio();
+        quotient => big.quotient(&BigRatio::from_i64(7));
+        coefficients => one.coefficients().to_vec();
+    }
+    .into_iter()
+    .map(|(c, r)| (c.to_string(), r))
+    .collect()
+}
+
 fn calls() -> String {
     let mut out = String::new();
-    for (call, result) in [first_calls(), dual_calls(), int_calls()].concat() {
+    for (call, result) in [first_calls(), dual_calls(), int_calls(), more_calls()].concat() {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");
     }
