@@ -108,7 +108,7 @@ jobs:
       - name: Select Java 22 or later from the runner image
         run: |
           for v in 25 24 23 22; do
-            for a in X64 ARM64; do
+            for a in X64 ARM64 x86_64 arm64; do
               var="JAVA_HOME_${v}_${a}"
               if [ -n "${!var:-}" ]; then
                 echo "JAVA_HOME=${!var}" >> "$GITHUB_ENV"
