@@ -116,7 +116,10 @@ fn list<const N: usize>(x: f64, y: f64, rest: f64) -> [f64; N] {
     v
 }
 
-fn filled(sig: &Signature, f: impl FnOnce(&mut [f64]) -> Result<(), Error>) -> Result<Vec<f64>, Error> {
+fn filled(
+    sig: &Signature,
+    f: impl FnOnce(&mut [f64]) -> Result<(), Error>,
+) -> Result<Vec<f64>, Error> {
     let mut out = vec![0.0; sig.dim()];
     f(&mut out).map(|()| out)
 }
@@ -306,10 +309,12 @@ fn empty_lists_and_wrong_lengths_give_errors() {
 fn counts_of_small_and_zero_arguments() {
     for n in [0_u64, 1, 2, 3, 12, 1000] {
         let name = format!("hurwitz_count({n})");
-        let h = catch_unwind(|| integral::hurwitz_count(n)).unwrap_or_else(|_| panic!("panic in {name}"));
+        let h = catch_unwind(|| integral::hurwitz_count(n))
+            .unwrap_or_else(|_| panic!("panic in {name}"));
         assert_eq!(h.is_err(), n == 0, "{name}");
         let name = format!("octonion_count({n})");
-        let o = catch_unwind(|| integral::octonion_count(n)).unwrap_or_else(|_| panic!("panic in {name}"));
+        let o = catch_unwind(|| integral::octonion_count(n))
+            .unwrap_or_else(|_| panic!("panic in {name}"));
         assert_eq!(o.is_err(), n == 0, "{name}");
     }
 }
