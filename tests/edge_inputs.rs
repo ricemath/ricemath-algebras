@@ -234,13 +234,22 @@ fn octonion_float_functions() {
             let mut out = [[0.0; 16]; 16];
             matrix::annihilator_float(&list::<16>(x, y, 0.4), &mut out[..]).map(|n| (n, out))
         };
-        annihilator_angles(x = 0.3, y = 1.7) => {
-            let mut out = [0.0; 8];
-            zero_divisors::annihilator_angles(&list::<8>(x, y, 0.4), &list::<8>(0.5, 0.25, 0.1), &mut out).map(|()| out)
+        annihilator_angles(x = 0.0, y = 0.0) => {
+            let mut v = [0.0; 16];
+            v[1] = 1.0;
+            v[10] = 1.0;
+            v[3] = x;
+            let mut u = v;
+            u[5] = y;
+            let mut out = [0.0; 4];
+            zero_divisors::annihilator_angles(&v, &u, &mut out).map(|()| out)
         };
-        zero_divisor_from_octonions(x = 0.3, y = 1.7) => {
+        zero_divisor_from_octonions(x = 1.0, y = 1.0) => {
             let mut out = [0.0; 16];
-            zero_divisors::zero_divisor_from_octonions(&list::<8>(x, y, 0.4), &list::<8>(0.5, 0.25, 0.1), &mut out).map(|()| out)
+            let (mut a, mut b) = ([0.0; 7], [0.0; 7]);
+            a[0] = x;
+            b[1] = y;
+            zero_divisors::zero_divisor_from_octonions(&a, &b, &mut out).map(|()| out)
         };
         derivation_matrix(x = 0.3, y = 1.7) => octonion_symmetry::derivation_matrix(&list::<8>(x, y, 0.4), &list::<8>(0.5, 0.25, 0.1));
         is_derivation(x = 0.3, y = 1.7) => octonion_symmetry::is_derivation(&[list::<8>(x, y, 0.4); 8]);
@@ -255,11 +264,9 @@ fn whole_number_functions() {
         is_hurwitz(a = 2, b = 0) => Ok::<_, Error>(integral::is_hurwitz(&[a, b, 0, 0]));
         hurwitz_mul(a = 2, b = 4) => integral::hurwitz_mul(&[a, b, 2, 0], &[2, 0, b, a]);
         hurwitz_norm(a = 2, b = 4) => integral::hurwitz_norm(&[a, b, 2, 0]);
-        hurwitz_count(n = 4, _m = 0) => integral::hurwitz_count(n as u64);
         hurwitz_unit(n = 4, _m = 0) => integral::hurwitz_unit(n as usize);
         hurwitz_div_rem_right(a = 4, b = 2) => integral::hurwitz_div_rem_right(&[a, b, 2, 0], &[2, 0, b, 2]);
         hurwitz_div_rem_left(a = 4, b = 2) => integral::hurwitz_div_rem_left(&[a, b, 2, 0], &[2, 0, b, 2]);
-        octonion_count(n = 4, _m = 0) => integral::octonion_count(n as u64);
         octonion_unit(n = 4, _m = 0) => integral::octonion_unit(1, n as usize);
         is_integral_octonion(a = 2, b = 4) => integral::is_integral_octonion(1, &[a, b, 0, 0, 0, 0, 0, 0]);
         integral_octonion_mul(a = 2, b = 4) => integral::integral_octonion_mul(1, &[a, b, 0, 0, 0, 0, 0, 0], &[2, 0, 0, b, 0, 0, 0, 0]);
@@ -291,5 +298,18 @@ fn empty_lists_and_wrong_lengths_give_errors() {
             }
         }));
         assert!(r.is_ok(), "panic with a list of length {n}");
+    }
+}
+
+/// The two counts take time proportional to `n` (see their documentation), so `n` stays small here.
+#[test]
+fn counts_of_small_and_zero_arguments() {
+    for n in [0_u64, 1, 2, 3, 12, 1000] {
+        let name = format!("hurwitz_count({n})");
+        let h = catch_unwind(|| integral::hurwitz_count(n)).unwrap_or_else(|_| panic!("panic in {name}"));
+        assert_eq!(h.is_err(), n == 0, "{name}");
+        let name = format!("octonion_count({n})");
+        let o = catch_unwind(|| integral::octonion_count(n)).unwrap_or_else(|_| panic!("panic in {name}"));
+        assert_eq!(o.is_err(), n == 0, "{name}");
     }
 }
