@@ -59,6 +59,10 @@ if ! command -v gprbuild >/dev/null 2>&1; then
   false
 fi
 # Probe the AUnit project itself: the test project fails in gprls when its build folders do not exist yet.
+if ! command -v gprls >/dev/null 2>&1; then
+  echo "MISSING TOOL: gprls" >&2
+  exit 1
+fi
 if ! gprls -P aunit >/dev/null 2>&1; then
   echo "MISSING TOOL: AUnit (aunit.gpr)" >&2
   false

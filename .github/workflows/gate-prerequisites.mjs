@@ -9,12 +9,19 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic',
-  'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran',
+  'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
+  'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker',
+  'prove', 'python3', 'ruff', 'rustup', 'rustc', 'staticcheck', 'tsc', 'maturin', 'pyright',
+  'java', 'javac', 'javadoc', 'dotnet', 'R', 'Rscript', 'gprbuild', 'gprls', 'gnatformat',
+  'gnatcheck', 'gnatprove', 'kotlinc', 'php', 'swift', 'eslint', 'prettier', 'wine',
+  'x86_64-w64-mingw32-gcc', 'pkg-config', 'bash', 'sh', 'git', 'awk', 'basename', 'cat',
+  'chmod', 'cmp', 'cp', 'cut', 'diff', 'dirname', 'env', 'find', 'grep', 'head', 'ln',
+  'make', 'mkdir', 'mktemp', 'nice', 'readlink', 'sed', 'sort', 'tail', 'tar', 'tee', 'uname',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const modules = ['Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'testthat',
+  'codetools', 'AUnit (aunit.gpr)', 'PHP ffi', '@types/node', 'typescript-eslint'];
 
 function runGate(options = {}) {
   const temp = mkdtempSync(join(tmpdir(), 'algebras-gate-'));
@@ -27,14 +34,26 @@ function runGate(options = {}) {
       mkdirSync(workflows, { recursive: true });
       writeFileSync(join(workflows, 'ci.yml'), options.workflow);
     }
-    copyFileSync(join(root, 'tools/gate.sh'), join(temp, 'tools/gate.sh'));
-    symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+    // Run only the actual prerequisite and workflow blocks, never builds or the full gate.
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const prefix = gate.slice(0, gate.indexOf('python3 -I tools/parts.py --write'));
+    const start = gate.indexOf('step "workflow actions are pinned by full commit hash"');
+    const end = gate.indexOf('\nstep ', start + 5);
+    writeFileSync(join(temp, 'tools/gate.sh'), `${prefix}\n${gate.slice(start, end)}\ncargo sentinel\n`);
+    writeFileSync(join(temp, 'Cargo.toml'), 'rust-version = "1.87"\n');
+    for (const module of ['@types/node', 'typescript-eslint']) {
+      if (module !== options.missingModule) mkdirSync(join(temp, 'js/node_modules', module), { recursive: true });
+    }
     for (const tool of tools) {
       if (tool === options.missingTool || options.missingTools?.includes(tool)) continue;
+      if (['dirname', 'sed', 'grep'].includes(tool)) {
+        symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
+        continue;
+      }
       let body = 'exit 0';
       if (tool === 'cargo') {
         body = `
-if [[ "\${ALLOW_COMPONENTS:-}" == 1 && "$2" == --version ]]; then
+if [[ "$2" == --version ]]; then
   if [[ "$1" == "\${MISSING_COMPONENT:-}" ]]; then exit 8; fi
   exit 0
 fi
@@ -44,13 +63,20 @@ exit 73`;
         body = "printf 'cobc (GnuCOBOL) 3.2.0\\n'";
       } else if (tool === 'rustup') {
         body = `
+if [[ "$1" == which ]]; then [[ \"\${MISSING_MODULE:-}\" != 'Rust toolchain 1.87' ]]; exit; fi
 [[ "$*" == 'target list --installed' ]] || exit 8
 [[ "\${BROKEN_RUSTUP:-}" != 1 ]] || exit 9
 printf '%s\\n' ${targets.filter((target) => target !== options.missingTarget).join(' ')}`;
-      } else if (tool === 'perl' && options.missingModule === 'Test2::V0') {
-        body = 'exit 8';
-      } else if (tool === 'python3' && options.missingModule === 'pytest') {
-        body = 'exit 8';
+      } else if (tool === 'perl') {
+        body = '[[ "${MISSING_MODULE:-}" != "Test2::V0" ]]';
+      } else if (tool === 'python3') {
+        body = '[[ "$*" != "-c import ${MISSING_MODULE:-}" ]]';
+      } else if (tool === 'Rscript') {
+        body = '[[ "$*" != *"requireNamespace(\'${MISSING_MODULE:-}\'"* ]]';
+      } else if (tool === 'gprls') {
+        body = '[[ "${MISSING_MODULE:-}" != "AUnit (aunit.gpr)" ]]';
+      } else if (tool === 'php') {
+        body = '[[ "${MISSING_MODULE:-}" != "PHP ffi" ]]';
       }
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
@@ -61,6 +87,8 @@ printf '%s\\n' ${targets.filter((target) => target !== options.missingTarget).jo
         BROKEN_RUSTUP: options.brokenRustup ? '1' : '',
         ALLOW_COMPONENTS: options.allowComponents ? '1' : '',
         MISSING_COMPONENT: options.missingComponent ?? '',
+        MISSING_MODULE: options.missingModule ?? '',
+        RICEMATH_JS_TOOLS: join(temp, 'js'),
       },
       encoding: 'utf8', timeout: 5000,
     });
@@ -72,14 +100,14 @@ printf '%s\\n' ${targets.filter((target) => target !== options.missingTarget).jo
 function assertFailure(result, message, allowCargo = false) {
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   if (!allowCargo) assert.doesNotMatch(result.stdout + result.stderr, /unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
-    assertFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+    assertFailure(runGate({ missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 test('Given several absent tools, when prerequisites run, then every missing tool is named', () => {
@@ -94,23 +122,22 @@ test('Given several absent tools, when prerequisites run, then every missing too
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, () => {
     assertFailure(runGate({ missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      `MISSING TOOL: ${target}`);
   });
 }
 test('rustup listing failure is explicit', () => {
-  assertFailure(runGate({ brokenRustup: true }), 'cannot list installed Rust targets');
+  assertFailure(runGate({ brokenRustup: true }), 'MISSING TOOL: rustup target list');
 });
-for (const module of ['Test2::V0', 'pytest']) {
+for (const module of [...modules, 'Rust toolchain 1.87']) {
   test(`missing module ${module} fails before cargo`, () => {
-    const language = module === 'pytest' ? 'Python' : 'Perl';
-    assertFailure(runGate({ missingModule: module }), `required ${language} module ${module} is missing`);
+    assertFailure(runGate({ missingModule: module }), `MISSING TOOL: ${module}`);
   });
 }
 for (const component of ['fmt', 'clippy']) {
   test(`missing ${component} component fails explicitly`, () => {
-    const name = component === 'fmt' ? 'rustfmt' : 'clippy';
+    const name = component;
     assertFailure(runGate({ allowComponents: true, missingComponent: component }),
-      `required Rust component ${name} is not installed`);
+      `MISSING TOOL: cargo ${name}`);
   });
 }
 test('unpinned workflow action fails', () => {
@@ -137,29 +164,11 @@ test('the complete gate parses as Bash', () => {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
 });
-test('only repository-file and required Excel and XLL skip paths remain', () => {
-  const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|command -v cc|rustup target list.*grep/);
-  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.deepEqual(skips, [
-    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
-    'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
-    'if [ -z "$TS_FILES" ]; then echo "SKIPPED: no wasm JavaScript files for TypeScript checking"',
-    'else echo "SKIPPED: setuptools or wheel is not installed"; fi',
-    'else echo "SKIPPED: node or excel/tools/addin.mjs missing"; fi',
-    '  else echo "SKIPPED: @types/node missing (Excel test types)"; fi',
-    'else echo "SKIPPED: tsc missing"; fi',
-    'else echo "SKIPPED: eslint or typescript-eslint missing"; fi',
-    'else echo "SKIPPED: prettier missing"; fi',
-    'else echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"; fi',
-    'else echo "SKIPPED: node or wasm32-unknown-unknown target missing"; fi',
-    'else echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"; fi',
-    '  if ! command -v "$XLL_CC" >/dev/null; then echo "SKIPPED: XLL compiler $XLL_CC missing"; return 1; fi',
-    '  if ! grep -qx "$XLL_TARGET" <<< "$installed"; then echo "SKIPPED: XLL Rust target $XLL_TARGET missing"; return 1; fi',
-    '  else echo "SKIPPED: XLL clang-tidy missing"; fi',
-    '  else echo "SKIPPED: XLL cppcheck missing"; fi',
-    '  else echo "SKIPPED: XLL wine missing"; fi',
-  ]);
+test('Given the gate scripts, when searched, then no missing-tool skip remains', () => {
+  for (const path of ['tools/gate.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh',
+    'swift/gate.sh', 'vb/gate.sh']) {
+    assert.doesNotMatch(readFileSync(join(root, path), 'utf8'), /SKIPPED|NOT RUN/);
+  }
 });
 
 function runReleaseCheck(edit = () => {}) {
@@ -305,9 +314,9 @@ test('Given runner setup, when read, then it installs no tool, language or targe
   }
 });
 
-// Exercise the actual XLL gate block without installing optional Windows tools.
+// Exercise the actual XLL gate block with isolated tools.
 for (const missing of ['compiler', 'target', 'wine']) {
-  test(`Given no XLL ${missing}, when the gate block runs, then it skips and ends green`, () => {
+  test(`Given no XLL ${missing}, when the gate block runs, then it fails and names the prerequisite`, () => {
     const temp = mkdtempSync(join(tmpdir(), 'algebras-xll-'));
     try {
       const bin = join(temp, 'bin');
@@ -328,17 +337,15 @@ for (const missing of ['compiler', 'target', 'wine']) {
       const start = gate.indexOf('\nXLL_CC=');
       assert.ok(start >= 0, 'XLL gate block exists');
       const result = spawnSync('/bin/bash', ['-c',
-        `set -euo pipefail\nJ="-j 2"\nstep() { printf '\n== %s\n' "$*"; }\n${gate.slice(start)}`], {
+        `set -euo pipefail\nJ="-j 2"\nstep() { printf '\n== %s\n' "$*"; }\nmissing_tool() { echo \"MISSING TOOL: $*\" >&2; }\n${gate.slice(start, gate.indexOf('step \"Kotlin package tests\"'))}`], {
         cwd: temp, env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
       });
       assert.ifError(result.error);
-      assert.equal(result.status, 0, result.stdout + result.stderr);
-      const reason = { compiler: 'compiler x86_64-w64-mingw32-gcc',
-        target: 'Rust target x86_64-pc-windows-gnu', wine: 'wine' }[missing];
-      assert.equal(result.stdout.split(`SKIPPED: XLL ${reason} missing`).length - 1,
-        missing === 'wine' ? 1 : 4, result.stdout);
-      assert.equal((result.stdout.match(/== XLL:/g) ?? []).length, 4);
-      assert.ok(result.stdout.endsWith('GATE GREEN\n'), result.stdout);
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      const reason = { compiler: 'x86_64-w64-mingw32-gcc',
+        target: 'x86_64-pc-windows-gnu', wine: 'wine' }[missing];
+      assert.ok(result.stderr.includes(`MISSING TOOL: ${reason}`), result.stderr);
+      assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }

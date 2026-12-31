@@ -40,7 +40,7 @@ require_tools() {
       missing=1
     fi
   done
-  if command -v rustup >/dev/null 2>&1; then
+  if command -v rustup >/dev/null 2>&1 && command -v grep >/dev/null 2>&1 && command -v sed >/dev/null 2>&1; then
     if installed=$(rustup target list --installed); then
       for tool in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
         if ! grep -qx "$tool" <<< "$installed"; then missing_tool "$tool"; missing=1; fi

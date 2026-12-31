@@ -30,23 +30,22 @@ function run(available = [], failing = '', noAunit = false, extra = '', testStat
   }
 }
 
-test('Given no Ada tools, when the Ada gate runs, then the build and checks skip and the AUnit step fails naming gprbuild', () => {
-  const result = run();
-  assert.ifError(result.error);
-  assert.notEqual(result.status, 0);
-  assert.deepEqual(result.stdout.match(/^SKIPPED: .*$/gm), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck', 'SKIPPED: gnatprove',
-  ]);
-  assert.match(result.stderr, /gate: ERROR: gprbuild is missing/);
-  assert.doesNotMatch(result.stdout, /SKIPPED: aunit|GATE GREEN/);
-});
+for (const tool of tools) {
+  test(`Given no ${tool}, when the Ada gate runs, then it fails naming the tool`, () => {
+    const result = run(tools.filter((name) => name !== tool));
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+    assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+  });
+}
 
-test('Given gprbuild but no AUnit project, when the Ada gate runs, then the AUnit step fails naming AUnit', () => {
-  const result = run(['gprbuild'].concat([]), '', true);
+test('Given no AUnit project, when the Ada gate runs, then it fails naming AUnit', () => {
+  const result = run(tools, '', true);
   assert.ifError(result.error);
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /gate: ERROR: AUnit \(aunit\.gpr\) is missing/);
-  assert.doesNotMatch(result.stdout, /SKIPPED: aunit|GATE GREEN/);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /MISSING TOOL: AUnit \(aunit\.gpr\)/);
+  assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
 });
 
 test('Given the Ada gate, when it starts, then GPR_PROJECT_PATH has the three folders and the old value', () => {
