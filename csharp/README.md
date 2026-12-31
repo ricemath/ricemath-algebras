@@ -466,7 +466,7 @@ The C library has no callback, so the assembly has no delegate parameter.
 **C#:** `string BigRatioNormalize(string x)`
 
 **Inputs:**
-- `x`: Decimal text p/q or p; no embedded zero byte.
+- `x`: Decimal text p/q or p, with positive denominator; no embedded zero byte.
 
 **Result:** The reduced fraction p/q.
 

@@ -97,7 +97,7 @@ public static unsafe partial class Algebras
     }
 
     /// <summary>Reduces a decimal fraction of arbitrary size.</summary>
-    /// <param name="x">Decimal text p/q or p; no embedded zero byte.</param>
+    /// <param name="x">Decimal text p/q or p, with positive denominator; no embedded zero byte.</param>
     /// <returns>The reduced fraction p/q.</returns>
     public static string BigRatioNormalize(string x)
     {
