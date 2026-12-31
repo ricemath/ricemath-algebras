@@ -64,7 +64,7 @@ static XLOPER12 *gap_bracket(double factors, int op, XLOPER12 *input) {
 static XLOPER12 *gap_interval(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y, XLOPER12 *z, int op) {
     int8_t sig[6]; size_t levels = 0; size_t flat_count = 0; size_t steps_n = 0;
     RmAlgebrasInterval a[2048] = {{0, 0}}; RmAlgebrasInterval b[64]; RmAlgebrasInterval c[64]; RmAlgebrasInterval out[64] = {{0, 0}};
-    double flat[4096]; int32_t steps[4096];
+    double flat[4096];
     if (!signature(s, sig, &levels)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const size_t dim = (size_t)1 << levels; int32_t code = 0;
     if (op < 2 && !intervals(x, a, dim)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
@@ -82,6 +82,7 @@ static XLOPER12 *gap_interval(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y, XLOPER12 *z
     const size_t count = flat_count / 2;
     for (size_t i = 0; i < count; ++i) { a[i].lo = flat[2 * i]; a[i].hi = flat[2 * i + 1]; }
     if (op == 2) {
+        int32_t steps[4096];
         if (!gap_steps(x, steps, &steps_n)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
         code = rm_algebras_evaluate_interval(sig, levels, steps, steps_n, a, count, count / dim, out, dim, NULL);
     } else { code = rm_algebras_product_all_orders_interval(sig, levels, a, count, count / dim, out, dim, NULL); }

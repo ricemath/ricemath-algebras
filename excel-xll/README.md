@@ -14,6 +14,7 @@ one text cell with semicolon-separated fractions. Signed 128-bit numerators and
 denominators retain every digit; input text is limited to 2000 characters.
 Exact outputs spill as a row of text fractions, with positive denominators.
 `BRACKETING_COUNT` also returns text so counts above 2^53 remain exact.
+`BRACKETING_LENGTH` accepts factor counts up to 2^52 so its numeric output is exact.
 
 Euler orders are 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx,
 8 yxy, 9 yzy, 10 zxz and 11 zyz. `TO_EULER` returns three angles in radians,
