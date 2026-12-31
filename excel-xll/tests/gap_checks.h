@@ -1,9 +1,11 @@
 /* Given worksheet arguments, compare the new bindings with C and existing pinned data. */
-static void gap_pinned_result(const char *name, const XLOPER12 *out, size_t count, char *p) {
+static void gap_pinned_result(const char *name, const XLOPER12 *out, size_t count, const char *p) {
     if (strcmp(name, "version") == 0) {
-        char *end = strrchr(p, '"');
-        if (*p != '"' || end == p) { check(0); return; }
-        *end = '\0'; check(text_equals(out, p + 1)); return;
+        const char *end = strrchr(p, '"');
+        if (*p != '"' || end == p || end == NULL) { check(0); return; }
+        const size_t length = (size_t)(end - p - 1); char version[64] = {0};
+        if (length >= sizeof(version)) { check(0); return; }
+        memcpy(version, p + 1, length); check(text_equals(out, version)); return;
     }
     double expected[9] = {0}; size_t n = 0;
     while (*p != '\0' && n < 9) {
