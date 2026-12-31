@@ -9,21 +9,36 @@ Run with python3 -I tools/gen_number_forms.py:
 from __future__ import annotations
 
 import sys
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
 JOINED = ROOT / "docs/number-forms.tsv"
 HEAD = "function\tf64\tf32\tuncertain\tratio\tinteger\tformula\texample\treason\n"
+FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
+# Keep this signature matcher in sync with the function declarations: the generic
+# portion accepts nested parenthesized bounds such as `F: Fn(f64) -> f64`.
+FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE)
 
 
 def modules() -> list[str]:
-    """Return Rust module paths that contain public functions."""
-    return [
+    """Return module paths that contain at least one public function."""
+    found = [
         p.relative_to(ROOT / "src").with_suffix("").as_posix()
         for p in sorted((ROOT / "src").rglob("*.rs"))
         if p.parent.name != "generated" and p.stem not in {"lib", "number"}
     ]
+    return [module for module in found if has_public_function(module)]
+
+
+def has_public_function(module: str) -> bool:
+    """Check for public declarations while excluding generated number forms."""
+    source = (ROOT / f"src/{module}.rs").read_text(encoding="utf-8")
+    source = source.split("#[cfg(test)]", 1)[0]
+    source = re.sub(r"//[^\n]*", "", source)
+    names = {match[1] for match in FUNCTION.finditer(source)}
+    return any(not FORM.search(name) for name in names)
 
 
 def expected_list(module: str) -> str:
