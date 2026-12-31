@@ -19,7 +19,9 @@ HEAD = "function\tf64\tf32\tuncertain\tratio\tinteger\tformula\texample\treason\
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
 # Keep this signature matcher in sync with the function declarations: the generic
 # portion accepts nested parenthesized bounds such as `F: Fn(f64) -> f64`.
-FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE)
+FUNCTION = re.compile(
+    r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE
+)
 
 
 def modules() -> list[str]:
@@ -57,30 +59,44 @@ def joined(listed: list[str]) -> str:
         path = LISTS / f"{module}.tsv"
         if path.is_file():
             lines = path.read_text(encoding="utf-8").splitlines()[1:]
-            out += "".join(f"{module}\t{line}\n" for line in lines if not line.startswith("#"))
+            out += "".join(
+                f"{module}\t{line}\n" for line in lines if not line.startswith("#")
+            )
     return out
 
 
 def check(*, complete: bool) -> None:
     """Check lists and joined output; an unlisted module is allowed unless complete."""
     listed = (
-        sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
+        sorted(
+            p.relative_to(LISTS).with_suffix("").as_posix()
+            for p in LISTS.rglob("*.tsv")
+        )
         if LISTS.is_dir()
         else []
     )
     missing = [module for module in modules() if module not in listed]
     if complete and missing:
         raise SystemExit(
-            "\n".join(f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing)
+            "\n".join(
+                f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing
+            )
         )
     if JOINED.is_file():
         names = {
-            line.split("\t", 1)[0] for line in JOINED.read_text(encoding="utf-8").splitlines()[1:]
+            line.split("\t", 1)[0]
+            for line in JOINED.read_text(encoding="utf-8").splitlines()[1:]
         }
-        if JOINED.read_text(encoding="utf-8") != joined([m for m in listed if m in names]):
-            message = "docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join"
+        if JOINED.read_text(encoding="utf-8") != joined(
+            [m for m in listed if m in names]
+        ):
+            message = (
+                "docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join"
+            )
             raise SystemExit(message)
-    print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
+    print(
+        f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}"
+    )
 
 
 def main() -> None:
@@ -94,7 +110,8 @@ def main() -> None:
     elif args == ["--join"]:
         LISTS.mkdir(parents=True, exist_ok=True)
         listed = sorted(
-            p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")
+            p.relative_to(LISTS).with_suffix("").as_posix()
+            for p in LISTS.rglob("*.tsv")
         )
         JOINED.write_text(joined(listed), encoding="utf-8")
     elif args in (["--check"], ["--check", "--complete"], ["--complete", "--check"]):
