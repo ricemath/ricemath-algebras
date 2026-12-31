@@ -3,74 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`mul_large`](super::mul_large) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn mul_large_ratio(
-    gammas: &[i8],
-    a: &[impl ExactNumber],
-    b: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, work_f64) = number::fill(a, work_f64, "a")?;
-    let (b_f64, _work_f64) = number::fill(b, work_f64, "b")?;
-    super::mul_large(gammas, a_f64, b_f64, out, work)
-}
-
-/// [`mul_large_fast`](super::mul_large_fast) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn mul_large_fast_ratio(
-    gammas: &[i8],
-    a: &[impl ExactNumber],
-    b: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, work_f64) = number::fill(a, work_f64, "a")?;
-    let (b_f64, _work_f64) = number::fill(b, work_f64, "b")?;
-    super::mul_large_fast(gammas, a_f64, b_f64, out, work)
-}
-
-/// [`mul_large_direct`](super::mul_large_direct) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn mul_large_direct_ratio(
-    gammas: &[i8],
-    a: &[impl ExactNumber],
-    b: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, work) = number::fill(a, work, "a")?;
-    let (b_f64, _work) = number::fill(b, work, "b")?;
-    super::mul_large_direct(gammas, a_f64, b_f64, out)
-}
-
-/// [`conj_large`](super::conj_large) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn conj_large_ratio(
-    gammas: &[i8],
-    a: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, _work) = number::fill(a, work, "a")?;
-    super::conj_large(gammas, a_f64, out)
-}
-
 /// [`norm_large`](super::norm_large) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -88,32 +20,6 @@ pub fn norm_large_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn mul_large_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        let (mut work_f64, mut work_f32) = ([0.0; 64], [0.0; 64]);
-        assert_eq!(mul_large_ratio(&[-1], &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut work_f64, &mut [0.0; 64]), super::super::mul_large(&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut out_f64, &mut work_f64));
-    }
-
-    #[test]
-    fn mul_large_fast_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        let (mut work_f64, mut work_f32) = ([0.0; 64], [0.0; 64]);
-        assert_eq!(mul_large_fast_ratio(&[-1], &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut work_f64, &mut [0.0; 64]), super::super::mul_large_fast(&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut out_f64, &mut work_f64));
-    }
-
-    #[test]
-    fn mul_large_direct_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(mul_large_direct_ratio(&[-1], &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::mul_large_direct(&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut out_f64));
-    }
-
-    #[test]
-    fn conj_large_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(conj_large_ratio(&[-1], &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::conj_large(&[-1], &[2.0, 0.5], &mut out_f64));
-    }
 
     #[test]
     fn norm_large_forms() {

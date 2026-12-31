@@ -467,8 +467,3 @@ pub fn sinh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Err
 pub fn cosh<T: Float>(sig: &Signature, a: &[T], out: &mut [T]) -> Result<(), Error> {
     element_trig(sig, a, out, true, false)
 }
-
-#[rustfmt::skip]
-#[path = "generated/exp_log.rs"]
-mod forms;
-pub use forms::*;

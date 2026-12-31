@@ -48,18 +48,22 @@ fn plain_functions() -> BTreeSet<String> {
         })
     };
     // Generated forms inherit the pins and fixture coverage of the plain function.
-    let generated: BTreeSet<String> = fs::read_dir(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"),
-    )
-    .into_iter()
-    .flatten()
-    .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
-    .flat_map(|source| {
-        source.lines().filter_map(|line| {
-            line.strip_prefix("pub fn ")?.split_once('(').map(|(name, _)| name.to_owned())
-        }).collect::<Vec<_>>()
-    })
-    .collect();
+    let generated: BTreeSet<String> =
+        fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .into_iter()
+            .flatten()
+            .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
+            .flat_map(|source| {
+                source
+                    .lines()
+                    .filter_map(|line| {
+                        line.strip_prefix("pub fn ")?
+                            .split_once('(')
+                            .map(|(name, _)| name.to_owned())
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .collect();
     all.iter()
         .filter(|name| !second(name) && !generated.contains(**name))
         .map(ToString::to_string)

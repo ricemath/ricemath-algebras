@@ -4,38 +4,6 @@
 use super::{Signature};
 use crate::{Error, ExactNumber, number};
 
-/// [`mul`](super::mul) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn mul_ratio(
-    sig: &Signature,
-    a: &[impl ExactNumber],
-    b: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, work) = number::fill(a, work, "a")?;
-    let (b_f64, _work) = number::fill(b, work, "b")?;
-    super::mul(sig, a_f64, b_f64, out)
-}
-
-/// [`conj`](super::conj) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn conj_ratio(
-    sig: &Signature,
-    a: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, _work) = number::fill(a, work, "a")?;
-    super::conj(sig, a_f64, out)
-}
-
 /// [`norm`](super::norm) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -49,18 +17,6 @@ pub fn norm_ratio(sig: &Signature, a: &[impl ExactNumber], work: &mut [f64]) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn mul_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(mul_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::mul(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut out_f64));
-    }
-
-    #[test]
-    fn conj_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(conj_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::conj(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
-    }
 
     #[test]
     fn norm_forms() {

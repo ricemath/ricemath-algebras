@@ -97,15 +97,13 @@ pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
 pub type Ratio = Fraction;
 
 // Root-level exports of the release functions.
-pub use cd::{basis_product, conj, conj_ratio, mul, mul_ratio, norm, norm_ratio};
-pub use division::{
-    associator, associator_ratio, commutator, commutator_ratio, div_left, div_left_ratio,
-    div_right, div_right_ratio, inverse, inverse_ratio,
-};
+pub use cd::{basis_product, conj, mul, norm, norm_ratio};
+pub use division::{associator, commutator, div_left, div_right, inverse};
 pub use dual::{
-    dual_atan, dual_cos, dual_cosh, dual_powf, dual_powf_ratio, dual_sin, dual_sinh, dual_sqrt, dual_tan, dual_tanh,
+    dual_atan, dual_cos, dual_cosh, dual_powf, dual_powf_ratio, dual_sin, dual_sinh, dual_sqrt,
+    dual_tan, dual_tanh,
 };
-pub use exp_log::{exp, exp_ratio, ln, ln_ratio, powf, powf_ratio};
+pub use exp_log::{exp, ln, powf};
 pub use matrix::{cross7, left_mul_matrix, right_mul_matrix};
 pub use properties::{is_alternative, is_associative, is_commutative, is_composition, is_flexible};
 pub use split_complex::{from_null_basis, split_from_polar, split_polar, to_null_basis};

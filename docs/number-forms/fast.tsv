@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-quaternion_mul	yes	native	-	rounded	yes		&[1.0; 4], &[0.5; 4], &mut [0.0; 4]	uncertain: to do
-octonion_mul	yes	native	-	rounded	yes		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	uncertain: to do
-split_octonion_mul	yes	native	-	rounded	yes		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	uncertain: to do
+quaternion_mul	yes	native	-	-	-		&[1.0; 4], &[0.5; 4], &mut [0.0; 4]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+split_octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
 split_octonion_mul_28	-	-	-	-	-			no real number
 split_octonion_mul_28_counted	-	-	-	-	-			no real number

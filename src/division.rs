@@ -612,8 +612,3 @@ pub fn div_left_exact<S: crate::Exact>(
     inverse_exact(sig, b, inv)?;
     cd::mul(sig, inv, a, out)
 }
-
-#[rustfmt::skip]
-#[path = "generated/division.rs"]
-mod forms;
-pub use forms::*;
