@@ -2656,7 +2656,11 @@ fmt.Println(len(w), d)
 
 **Call:** `func BracketingLength(n int) (int, error)`
 
-**Inputs:** `n` is a dimensionless positive factor count.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | 1 | Number of factors | Positive; result fits int |
 
 **Result:** `2*n - 1`, without allocating a bracketing.
 
@@ -2733,7 +2737,12 @@ true false
 
 **Call:** `func IntervalInverse(sig *Signature, a []Interval) ([]Interval, error)`
 
-**Inputs:** `sig` selects the algebra; `a` has exactly `sig.Dim()` intervals with finite ends, lower end first. All numbers have unit 1.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sig` | `*Signature` | 1 | Algebra to use | Non-nil; 0 to 6 doublings |
+| `a` | `[]Interval` | 1 | Coefficient bounds | Exactly sig.Dim() intervals; finite, ordered ends |
 
 **Result:** A new slice of intervals enclosing the inverse.
 
