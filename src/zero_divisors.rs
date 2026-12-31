@@ -796,3 +796,8 @@ pub fn zero_divisor_from_octonions<T: Float>(a: &[T], b: &[T], out: &mut [T]) ->
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/zero_divisors.rs"]
+mod forms;
+pub use forms::*;

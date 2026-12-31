@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+split_quaternion_to_matrix	yes	native	-	-	-			?
+split_quaternion_from_matrix	yes	native	-	-	-			?
+split_quaternion_kind	yes	native	-	-	-			?

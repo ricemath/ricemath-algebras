@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+split_polar	yes	native	-	-	-			?
+split_from_polar	yes	native	yes	rounded	yes		3.0_f64, 0.0	
+to_null_basis	yes	native	-	-	-			?
+from_null_basis	yes	native	-	-	-			?
+split_sqrt	yes	native	-	-	-			?
+split_sin	yes	native	-	-	-			?
+split_cos	yes	native	-	-	-			?

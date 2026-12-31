@@ -1,0 +1,15 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rotate	yes	native	yes	-	-			?
+rotation_to_matrix	yes	native	-	-	-			?
+rotation_from_matrix	yes	native	-	-	-			?
+from_axis_angle	yes	native	yes	rounded	yes		&[0.0_f64, 0.0, 1.0], 0.5	
+to_axis_angle	yes	native	-	-	-			?
+from_rotation_vector	yes	native	-	-	-			?
+to_rotation_vector	yes	native	-	-	-			?
+from_euler	yes	native	-	-	-			?
+to_euler	yes	native	-	-	-			?
+angle_between	yes	native	-	-	-			?
+slerp	yes	native	yes	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0], 0.5	
+mean_rotation	yes	native	-	rounded	yes		&[[1.0_f64, 0.0, 0.0, 0.0]], &[1.0]	?
+compose_u	yes	native	-	-	-			?
+inverse_rotation_u	yes	native	-	-	-			?
