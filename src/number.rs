@@ -218,6 +218,8 @@ mod tests {
         assert_eq!(of(i128::MAX, 1).checked_add(of(1, 1)), None);
         assert!(exact(None).is_err());
         agrees(Ok(of(1, 3)), 1.0 / 3.0);
+        // The pair (1, 3) and the fraction 1/3 are the same number.
+        assert_eq!((1_i64, 3_i64).to_fraction(), Some(of(1, 3)));
     }
 
     #[test]
