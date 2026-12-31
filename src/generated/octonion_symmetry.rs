@@ -21,8 +21,8 @@ mod tests {
 
     #[test]
     fn automorphism_from_triple_float_forms() {
-        assert_eq!(automorphism_from_triple_float_ratio(&[e(1), e(2), e(4)], (1, 1_000_000_000_000)), super::super::automorphism_from_triple_float(&[e(1), e(2), e(4)], 1.0e-12));
-        let big = automorphism_from_triple_float_ratio(&[e(1), e(2), e(4)], 9_007_199_254_740_993_i64);
+        assert_eq!(automorphism_from_triple_float_ratio(&[[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]], (1, 1_000_000_000_000)), super::super::automorphism_from_triple_float(&[[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]], 1.0e-12));
+        let big = automorphism_from_triple_float_ratio(&[[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]], 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("tol")));
     }
 }

@@ -50,36 +50,6 @@ pub fn is_zero_divisor_pair_ratio(
     super::is_zero_divisor_pair(sig, a_f64, b_f64)
 }
 
-/// [`zero_divisor_quartic`](super::zero_divisor_quartic) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn zero_divisor_quartic_ratio(v: &[impl ExactNumber], work: &mut [f64]) -> Result<f64, Error> {
-    let (v_f64, _work) = number::fill(v, work, "v")?;
-    super::zero_divisor_quartic(v_f64)
-}
-
-/// [`left_determinant`](super::left_determinant) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn left_determinant_ratio(v: &[impl ExactNumber], work: &mut [f64]) -> Result<f64, Error> {
-    let (v_f64, _work) = number::fill(v, work, "v")?;
-    super::left_determinant(v_f64)
-}
-
-/// [`is_zero_divisor`](super::is_zero_divisor) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn is_zero_divisor_ratio(v: &[impl ExactNumber], work: &mut [f64]) -> Result<bool, Error> {
-    let (v_f64, _work) = number::fill(v, work, "v")?;
-    super::is_zero_divisor(v_f64)
-}
-
 /// [`is_zero_divisor_float`](super::is_zero_divisor_float) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -91,20 +61,6 @@ pub fn is_zero_divisor_float_ratio(
 ) -> Result<ZeroDivisorTest, Error> {
     let (v_f64, _work) = number::fill(v, work, "v")?;
     super::is_zero_divisor_float(v_f64)
-}
-
-/// [`annihilator`](super::annihilator) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn annihilator_ratio(
-    v: &[impl ExactNumber],
-    out: &mut [[f64; DIM]],
-    work: &mut [f64],
-) -> Result<usize, Error> {
-    let (v_f64, _work) = number::fill(v, work, "v")?;
-    super::annihilator(v_f64, out)
 }
 
 /// [`annihilator_float`](super::annihilator_float) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -125,4 +81,40 @@ pub fn annihilator_float_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn left_mul_matrix_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(left_mul_matrix_ratio(&crate::Signature::COMPLEX, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::left_mul_matrix(&crate::Signature::COMPLEX, &[1.0, 2.0], &mut out_f64));
+        let big = left_mul_matrix_ratio(&crate::Signature::COMPLEX, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn right_mul_matrix_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(right_mul_matrix_ratio(&crate::Signature::DUAL, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::right_mul_matrix(&crate::Signature::DUAL, &[1.0, 2.0], &mut out_f64));
+        let big = right_mul_matrix_ratio(&crate::Signature::DUAL, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn is_zero_divisor_pair_forms() {
+        assert_eq!(is_zero_divisor_pair_ratio(&crate::Signature::COMPLEX, &[1_i64, 0_i64], &[0_i64, 1_i64], &mut [0.0; 64]), super::super::is_zero_divisor_pair(&crate::Signature::COMPLEX, &[1.0, 0.0], &[0.0, 1.0]));
+        let big = is_zero_divisor_pair_ratio(&crate::Signature::COMPLEX, &[9_007_199_254_740_993_i64, 0_i64], &[0_i64, 1_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn is_zero_divisor_float_forms() {
+        assert_eq!(is_zero_divisor_float_ratio(&[0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [0.0; 64]), super::super::is_zero_divisor_float(&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]));
+        let big = is_zero_divisor_float_ratio(&[9_007_199_254_740_993_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("v")));
+    }
+
+    #[test]
+    fn annihilator_float_forms() {
+        assert_eq!(annihilator_float_ratio(&[0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [[0.0; 16]; 4], &mut [0.0; 64]), super::super::annihilator_float(&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [[0.0; 16]; 4]));
+        let big = annihilator_float_ratio(&[9_007_199_254_740_993_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [[0.0; 16]; 4], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("v")));
+    }
 }

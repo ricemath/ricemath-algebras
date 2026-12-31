@@ -22,4 +22,11 @@ pub fn std_devs_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn std_devs_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(std_devs_ratio(&[4_i64, 0_i64, 0_i64, 9_i64], 2, &mut out_f64, &mut [0.0; 64]), super::super::std_devs(&[4.0, 0.0, 0.0, 9.0], 2, &mut out_f64));
+        let big = std_devs_ratio(&[9_007_199_254_740_993_i64, 0_i64, 0_i64, 9_i64], 2, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("cov")));
+    }
 }

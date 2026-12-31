@@ -4,39 +4,6 @@
 use super::{Side, Signature, ZeroDivisorTest};
 use crate::{Error, ExactNumber, number};
 
-/// [`is_zero_divisor_in`](super::is_zero_divisor_in) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn is_zero_divisor_in_ratio(
-    sig: &Signature,
-    side: Side,
-    v: &[impl ExactNumber],
-    work: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<bool, Error> {
-    let (v_f64, _work_f64) = number::fill(v, work_f64, "v")?;
-    super::is_zero_divisor_in(sig, side, v_f64, work)
-}
-
-/// [`annihilator_in`](super::annihilator_in) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn annihilator_in_ratio(
-    sig: &Signature,
-    side: Side,
-    v: &[impl ExactNumber],
-    work: &mut [f64],
-    out: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<usize, Error> {
-    let (v_f64, _work_f64) = number::fill(v, work_f64, "v")?;
-    super::annihilator_in(sig, side, v_f64, work, out)
-}
-
 /// [`is_zero_divisor_float_in`](super::is_zero_divisor_float_in) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -106,4 +73,36 @@ pub fn zero_divisor_from_octonions_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn is_zero_divisor_float_in_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(is_zero_divisor_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Left, &[1_i64, 0_i64], &mut work_f64, &mut [0.0; 64]), super::super::is_zero_divisor_float_in(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Left, &[1.0, 0.0], &mut work_f64));
+        let big = is_zero_divisor_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Left, &[9_007_199_254_740_993_i64, 0_i64], &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("v")));
+    }
+
+    #[test]
+    fn annihilator_float_in_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(annihilator_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Right, &[0_i64, 0_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::annihilator_float_in(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Right, &[0.0, 0.0], &mut work_f64, &mut out_f64));
+        let big = annihilator_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Right, &[9_007_199_254_740_993_i64, 0_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("v")));
+    }
+
+    #[test]
+    fn annihilator_angles_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(annihilator_angles_ratio(&[0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &[0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), super::super::annihilator_angles(&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut out_f64));
+        let big = annihilator_angles_ratio(&[9_007_199_254_740_993_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &[0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("v")));
+    }
+
+    #[test]
+    fn zero_divisor_from_octonions_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 16], [0.0; 16]);
+        assert_eq!(zero_divisor_from_octonions_ratio(&[1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &[0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), super::super::zero_divisor_from_octonions(&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut out_f64));
+        let big = zero_divisor_from_octonions_ratio(&[9_007_199_254_740_993_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &[0_i64, 1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }
