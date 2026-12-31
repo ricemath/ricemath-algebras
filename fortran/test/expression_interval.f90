@@ -14,7 +14,7 @@ program expression_interval
   character(len=1024) :: dir, data_dir
   character(len=16384) :: line, f(7), args(3), text
   integer :: sig(6), nf, na
-  real(c_double) :: a(2, 64), b(2, 64), c(2, 64), out(2, 64), inputs(2, 128), want(64)
+  real(c_double) :: a(2, 64), b(2, 64), c(2, 64), out(2, 64), inputs(2, 192), want(64)
   real(c_double) :: lo, hi, bad(3, 2), empty(2, 0), sentinel(2, 64)
 
   ! Given n factors, the walk visits distinct trees once and terminates at the left tree.
@@ -89,6 +89,21 @@ program expression_interval
     case ('associator')
       call rm_associator_interval(sig(:lev), a(:, :dim), b(:, :dim), c(:, :dim), out(:, :dim), err)
       call enclosed('associator replay')
+      inputs(:, :dim) = a(:, :dim)
+      inputs(:, dim + 1:2 * dim) = b(:, :dim)
+      inputs(:, 2 * dim + 1:3 * dim) = c(:, :dim)
+      call rm_product_all_orders_interval(sig(:lev), inputs(:, :3 * dim), 3, out(:, :dim), err)
+      call check(err%code == RM_OK, 'three-factor all orders')
+      call rm_right_bracketing(3, word(:5), written, err)
+      call check(err%code == RM_OK, 'three-factor right tree')
+      call rm_evaluate_interval(sig(:lev), word(:5), inputs(:, :3 * dim), 3, b(:, :dim), err)
+      call check(err%code == RM_OK .and. all(out(1, :dim) <= b(1, :dim)) &
+        .and. all(b(2, :dim) <= out(2, :dim)), 'all orders encloses right product')
+      call rm_left_bracketing(3, word(:5), written, err)
+      call check(err%code == RM_OK, 'three-factor left tree')
+      call rm_evaluate_interval(sig(:lev), word(:5), inputs(:, :3 * dim), 3, c(:, :dim), err)
+      call check(err%code == RM_OK .and. all(out(1, :dim) <= c(1, :dim)) &
+        .and. all(c(2, :dim) <= out(2, :dim)), 'all orders encloses left product')
     case ('mul')
       inputs(:, :dim) = a(:, :dim)
       inputs(:, dim + 1:2 * dim) = b(:, :dim)
@@ -148,6 +163,8 @@ program expression_interval
   call check(err%kind == RM_INVALID_INPUT .and. length == 71, 'zero length')
   call rm_bracketing_length(-1, length, err)
   call check(err%kind == RM_INVALID_INPUT .and. length == 71, 'negative length')
+  call rm_bracketing_length(huge(n), length, err)
+  call check(err%kind == RM_NO_VALUE .and. length == 71, 'length conversion overflow')
   count = 71
   call rm_bracketing_count(0, count, err)
   call check(err%kind == RM_NO_VALUE .and. count == 71, 'zero count')
@@ -184,6 +201,16 @@ program expression_interval
   call unchanged('evaluate shape')
   call rm_product_all_orders_interval([-1], bad, 1, out(:, :2), err)
   call unchanged('orders shape')
+  call rm_conj_interval([-1], a(:, :2), bad, err)
+  call check(err%kind == RM_INVALID_INPUT .and. all(bad == 0), 'conj output shape')
+  call rm_associator_interval([-1], a(:, :2), b(:, :2), bad, out(:, :2), err)
+  call unchanged('associator third shape')
+  call rm_evaluate_interval([-1], [0_c_int32_t], a(:, :2), 2, out(:, :2), err)
+  call unchanged('evaluate count mismatch')
+  call rm_product_all_orders_interval([-1], a(:, :2), 2, out(:, :2), err)
+  call unchanged('orders count mismatch')
+  call rm_evaluate_interval([-1], word(:0), a(:, :2), 1, out(:, :2), err)
+  call unchanged('empty expression')
   call rm_evaluate_interval([-1], [-1_c_int32_t], a(:, :2), 1, out(:, :2), err)
   call unchanged('evaluate invalid steps')
   call rm_evaluate_interval([-1], [0_c_int32_t], a(:, :2), -1, out(:, :2), err)
