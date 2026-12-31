@@ -1,0 +1,1 @@
+- Lint: tools/lint.sh lints the languages other than Rust and Python (changed ones, or --all); gate step in tools/gate.d/62-lint.sh with a test that uses a false linter.
