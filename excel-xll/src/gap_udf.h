@@ -37,6 +37,7 @@ static XLOPER12 *gap_bracket(double factors, int op, XLOPER12 *input) {
     int32_t word[4096] = {0}; double out[4097] = {0}; size_t n = 0; size_t written = 0; int32_t more = 0;
     if (!finite(factors) || factors < 0 || factors > 9007199254740991.0 || floor(factors) != factors) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     int32_t code = 0;
+    if (op == 0 && factors > 4503599627370496.0) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     if (op == 0) { code = rm_algebras_bracketing_length((size_t)factors, &written, NULL); return number(code, (double)written); }
     if (op == 1) {
         uint64_t count = 0; char text[32]; code = rm_algebras_bracketing_count((size_t)factors, &count, NULL);

@@ -1,27 +1,30 @@
-/* Given worksheet arguments, compare the new bindings with C and existing pinned data.
- * Each group runs within one second after the DLL has loaded. */
+/* Given worksheet arguments, compare the new bindings with C and existing pinned data. */
+static void gap_pinned_result(const char *name, const XLOPER12 *out, size_t count, char *p) {
+    if (strcmp(name, "version") == 0) {
+        char *end = strrchr(p, '"');
+        if (*p != '"' || end == p) { check(0); return; }
+        *end = '\0'; check(text_equals(out, p + 1)); return;
+    }
+    double expected[9] = {0}; size_t n = 0;
+    while (*p != '\0' && n < 9) {
+        char *end = NULL; const double v = strtod(p, &end);
+        if (end != p) { expected[n] = v; ++n; p = end; } else { ++p; }
+    }
+    if (strcmp(name, "to_euler") == 0 && n == 3) { expected[n] = 0; ++n; }
+    check(n == count && same_result(out, expected, count, 0));
+}
 static void gap_pin(const char *name, const XLOPER12 *out, size_t count) {
     FILE *file = fopen("tests/data/plain_api.tsv", "r"); check(file != NULL); if (file == NULL) { return; }
     char line[8192]; int found = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         const size_t len = strlen(name);
         if (strncmp(line, name, len) != 0 || line[len] != ' ') { continue; }
-        char *p = strchr(line, '\t'); if (p == NULL) { break; } ++p; found = 1;
-        if (strcmp(name, "version") == 0) {
-            char *end = strrchr(p, '"'); if (*p == '"' && end != p) { *end = '\0'; check(text_equals(out, p + 1)); } else { check(0); }
-            break;
-        }
-        double expected[9] = {0}; size_t n = 0;
-        while (*p != '\0' && n < 9) {
-            char *end = NULL; const double v = strtod(p, &end);
-            if (end != p) { expected[n] = v; ++n; p = end; } else { ++p; }
-        }
-        if (strcmp(name, "to_euler") == 0 && n == 3) { expected[n] = 0; ++n; }
-        check(n == count && same_result(out, expected, count, 0)); break;
+        char *p = strchr(line, '\t'); if (p == NULL) { break; }
+        found = 1; gap_pinned_result(name, out, count, p + 1); break;
     }
     check(found); (void)fclose(file);
 }
-#define GAP_LOAD(type, name) type name = (type)(void (*)(void))udf_address(dll, "xll_" #name); if (name == NULL) { return; }
+#define GAP_LOAD(type, name) type name = (type)(void (*)(void))udf_address(dll, "xll_" #name); if ((name) == NULL) { return; }
 static void gap_reals(HMODULE dll) {
     const double g[] = {-1, -1}; const int8_t sig[] = {-1, -1};
     const double a[] = {0.7310585786, -1.2345678901, 0.3183008862, 2.2360679775};
