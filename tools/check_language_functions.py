@@ -204,6 +204,8 @@ def gap_files_self_test() -> None:
         write_gaps(path, both, [])
         assert read_gaps(path) == both, "two languages must retain the same function"
         assert {p.name for p in path.iterdir()} == {"ada.txt", "go.txt"}
+        for file in path.iterdir():
+            assert file.read_text(encoding="utf-8") == GAP_HEADER + "mul\n"
         other = path / "go.txt"
         before, modified = other.read_bytes(), other.stat().st_mtime_ns
         lost = {("go", "mul"), ("ada", "norm")}
@@ -218,6 +220,17 @@ def gap_files_self_test() -> None:
         assert not (path / "ada.txt").exists(), "removed language files must stay absent"
         write_gaps(path, {("go", "mul")}, [("go", "mul", "different API")])
         assert not other.exists(), "excepted functions must leave the gap register"
+        # Given multiple gaps, completing one rewrites only that language in sorted order.
+        partial = path.parent / "partial"
+        write_gaps(partial, both | {("ada", "norm"), ("ada", "conj")}, [])
+        other_before = (partial / "go.txt").read_bytes()
+        write_gaps(partial, both | {("ada", "conj")}, [])
+        assert (partial / "ada.txt").read_text(encoding="utf-8") == GAP_HEADER + "conj\nmul\n"
+        assert (partial / "go.txt").read_bytes() == other_before
+        write_gaps(partial, both | {("ada", "norm"), ("ada", "conj")}, [])
+        assert ("ada", "norm") not in read_gaps(partial), "existing lists cannot grow"
+        assert check(set(), [("go", "mul", "later")], []), "placeholder reasons stay invalid"
+        assert check(set(), [("go", "mul", "different API")], []), "unused exceptions stay invalid"
         wrong = path / "unknown.txt"
         wrong.write_text("mul\n", encoding="utf-8")
         for operation in (lambda: read_gaps(path), lambda: write_gaps(path, both, [])):
