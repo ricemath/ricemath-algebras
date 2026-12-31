@@ -37,6 +37,9 @@ def public_functions(root: pathlib.Path) -> dict[str, set[str]]:
     """Return each public function name of src/ with the file stems that define it."""
     found: dict[str, set[str]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the citation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         typ = None
         for line in read_text(path).splitlines():
             if line.startswith("#[cfg(test)]"):
@@ -440,6 +443,9 @@ def outputs(reg: Register) -> dict[str, str]:
         out["docs/pages/functions.md"] = functions_page(reg)
     for stem in sorted({reg.module_of(n) for n in reg.funcs} - {""}):
         for path in sorted((reg.root / "src").rglob(f"{stem}.rs")):
+            # Generated forms inherit rustdoc from the generator.
+            if "generated" in path.relative_to(reg.root / "src").parts:
+                continue
             out[str(path.relative_to(reg.root))] = edit_docs(read_text(path), reg, stem)
     return out
 

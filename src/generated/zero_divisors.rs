@@ -76,8 +76,8 @@ mod tests {
     #[test]
     fn is_zero_divisor_float_in_forms() {
         let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(is_zero_divisor_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Left, &[1_i64, 0_i64], &mut work_f64, &mut [0.0; 64]), super::super::is_zero_divisor_float_in(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Left, &[1.0, 0.0], &mut work_f64));
-        let big = is_zero_divisor_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Left, &[9_007_199_254_740_993_i64, 0_i64], &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(is_zero_divisor_float_in_ratio(&Signature::COMPLEX, Side::Left, &[1_i64, 0_i64], &mut work_f64, &mut [0.0; 64]), super::super::is_zero_divisor_float_in(&Signature::COMPLEX, Side::Left, &[1.0, 0.0], &mut work_f64));
+        let big = is_zero_divisor_float_in_ratio(&Signature::COMPLEX, Side::Left, &[9_007_199_254_740_993_i64, 0_i64], &mut work_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("v")));
     }
 
@@ -85,8 +85,8 @@ mod tests {
     fn annihilator_float_in_forms() {
         let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
         let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(annihilator_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Right, &[0_i64, 0_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::annihilator_float_in(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Right, &[0.0, 0.0], &mut work_f64, &mut out_f64));
-        let big = annihilator_float_in_ratio(&crate::Signature::COMPLEX, crate::zero_divisors::Side::Right, &[9_007_199_254_740_993_i64, 0_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(annihilator_float_in_ratio(&Signature::COMPLEX, Side::Right, &[0_i64, 0_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::annihilator_float_in(&Signature::COMPLEX, Side::Right, &[0.0, 0.0], &mut work_f64, &mut out_f64));
+        let big = annihilator_float_in_ratio(&Signature::COMPLEX, Side::Right, &[9_007_199_254_740_993_i64, 0_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("v")));
     }
 

@@ -220,7 +220,13 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
 
 def run(root: pathlib.Path) -> list[str]:
     """Check the repository under root."""
-    names = root_functions((root / "src/lib.rs").read_text())
+    # Generated forms share the page of their plain function.
+    generated = {
+        name for path in (root / "src/generated").glob("*.rs")
+        for _, name in PUB_FN.findall(path.read_text())
+    }
+    names = [name for name in root_functions((root / "src/lib.rs").read_text())
+             if name not in generated]
     fpath = root / "docs/pages/functions.md"
     if not fpath.exists():
         return ["docs/pages/functions.md is missing"]

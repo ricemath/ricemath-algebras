@@ -84,23 +84,23 @@ mod tests {
     #[test]
     fn left_mul_matrix_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(left_mul_matrix_ratio(&crate::Signature::COMPLEX, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::left_mul_matrix(&crate::Signature::COMPLEX, &[1.0, 2.0], &mut out_f64));
-        let big = left_mul_matrix_ratio(&crate::Signature::COMPLEX, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(left_mul_matrix_ratio(&Signature::COMPLEX, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::left_mul_matrix(&Signature::COMPLEX, &[1.0, 2.0], &mut out_f64));
+        let big = left_mul_matrix_ratio(&Signature::COMPLEX, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a")));
     }
 
     #[test]
     fn right_mul_matrix_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(right_mul_matrix_ratio(&crate::Signature::DUAL, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::right_mul_matrix(&crate::Signature::DUAL, &[1.0, 2.0], &mut out_f64));
-        let big = right_mul_matrix_ratio(&crate::Signature::DUAL, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(right_mul_matrix_ratio(&Signature::DUAL, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::right_mul_matrix(&Signature::DUAL, &[1.0, 2.0], &mut out_f64));
+        let big = right_mul_matrix_ratio(&Signature::DUAL, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a")));
     }
 
     #[test]
     fn is_zero_divisor_pair_forms() {
-        assert_eq!(is_zero_divisor_pair_ratio(&crate::Signature::COMPLEX, &[1_i64, 0_i64], &[0_i64, 1_i64], &mut [0.0; 64]), super::super::is_zero_divisor_pair(&crate::Signature::COMPLEX, &[1.0, 0.0], &[0.0, 1.0]));
-        let big = is_zero_divisor_pair_ratio(&crate::Signature::COMPLEX, &[9_007_199_254_740_993_i64, 0_i64], &[0_i64, 1_i64], &mut [0.0; 64]);
+        assert_eq!(is_zero_divisor_pair_ratio(&Signature::COMPLEX, &[1_i64, 0_i64], &[0_i64, 1_i64], &mut [0.0; 64]), super::super::is_zero_divisor_pair(&Signature::COMPLEX, &[1.0, 0.0], &[0.0, 1.0]));
+        let big = is_zero_divisor_pair_ratio(&Signature::COMPLEX, &[9_007_199_254_740_993_i64, 0_i64], &[0_i64, 1_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a")));
     }
 
