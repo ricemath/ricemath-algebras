@@ -9,8 +9,9 @@ use Math::BigRat                    ();
 use Math::BigInt                    ();
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
 use Math::RiceMath::Algebras::Cd    qw(basis_product);
-our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(surd ratio ratio_inverse mul_exact conj_exact norm_exact inverse_exact div_right_exact
+our $VERSION = 'v0.1.2';
+our @EXPORT_OK
+    = qw(surd ratio ratio_inverse mul_exact conj_exact norm_exact inverse_exact div_right_exact
     div_left_exact associator_exact);
 
 # A quadratic coefficient a + b*sqrt(d) is a Surd object. The overloads give exact

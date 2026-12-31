@@ -25,7 +25,8 @@ use Math::RiceMath::Algebras::SplitComplex qw(split_polar split_from_polar to_nu
     from_null_basis split_sqrt split_sin split_cos);
 use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_to_matrix
     split_quaternion_from_matrix split_quaternion_kind);
-use Math::RiceMath::Algebras::Exact qw(surd ratio ratio_inverse mul_exact conj_exact norm_exact inverse_exact
+use Math::RiceMath::Algebras::Exact
+    qw(surd ratio ratio_inverse mul_exact conj_exact norm_exact inverse_exact
     div_right_exact div_left_exact associator_exact);
 use Math::RiceMath::Algebras::Big
     qw(big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient);
