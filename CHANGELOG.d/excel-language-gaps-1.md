@@ -1,0 +1,1 @@
+- Excel: 17 functions of LIB-LNG-06 are in docs/language-coverage.md with a reason; they leave tools/language_gaps/excel.txt.
