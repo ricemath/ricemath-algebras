@@ -18,7 +18,7 @@ It runs on the desktop and server JVM with Java 22 or later. It does not run on 
 
 ## Install
 
-Install the Java package used by this Kotlin wrapper:
+Install the Java package used by this Kotlin wrapper, version 0.1.2:
 
 Maven:
 
@@ -47,8 +47,6 @@ javac --release 22 -d out/java java/src/main/java/com/ricemath/algebras/*.java
 kotlinc -jvm-target 22 -cp out/java -d out/kotlin \
   kotlin/src/main/kotlin/com/ricemath/algebras/kotlin/*.kt
 ```
-
-The first `kotlin` code fence is a shell command. Keep it before the first Kotlin example so the page check compiles the correct block.
 
 Put `out/java` and `out/kotlin` on your class path, with the Kotlin standard library `kotlin-stdlib.jar`.
 Run your program with `--enable-native-access=ALL-UNNAMED`.
