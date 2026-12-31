@@ -1917,7 +1917,6 @@ These functions of the C library have no Kotlin function. Reason for each:
 ### Unreleased
 
 - The Kotlin package is a layer over the Java package. It has a function for each Java method.
-- The package is not on a package index. Build it from the source folder.
 
 
 ---

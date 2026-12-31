@@ -75,47 +75,38 @@ fn perl_page_names_the_cpan_install_command() {
 }
 
 #[test]
-fn csharp_and_java_pages_give_source_steps_before_the_registry_command() {
-    for (page, until, registry, cmd, steps) in [
-        (
-            "csharp/README.md",
-            "Until then, build it from the source",
-            "When the package is on NuGet, this command installs it:",
-            "dotnet add package RiceMath.Algebras",
-            [
-                "cargo build --release -p ricemath-algebras-capi",
-                "dotnet build csharp/src/RiceMath.Algebras.csproj",
-                "reference csharp/src/RiceMath.Algebras.csproj",
-                "RICEMATH_ALGEBRAS_LIB",
-            ],
-        ),
-        (
-            "java/README.md",
-            "Until then, build it from the source",
-            "When the package is on Maven Central, this command installs it:",
-            "<artifactId>ricemath-algebras</artifactId>",
-            [
-                "cargo build --release -p ricemath-algebras-capi",
-                "javac --release 22",
-                "jar --create",
-                "ricemath.algebras.lib",
-            ],
-        ),
+fn csharp_and_java_pages_put_install_commands_before_source_steps() {
+    let csharp = read("csharp/README.md");
+    let csharp_install = csharp.find("dotnet add package RiceMath.Algebras --version 0.1.2")
+        .expect("C# install command");
+    let csharp_fallback = csharp.find("If the registry does not have this version")
+        .expect("C# source fallback");
+    assert!(csharp_install < csharp_fallback);
+    for step in [
+        "cargo build --release -p ricemath-algebras-capi",
+        "dotnet build csharp/src/RiceMath.Algebras.csproj",
+        "RICEMATH_ALGEBRAS_LIB",
     ] {
-        let text = read(page);
-        let u = text
-            .find(until)
-            .unwrap_or_else(|| panic!("{page}: no source steps"));
-        let r = text
-            .find(registry)
-            .unwrap_or_else(|| panic!("{page}: no registry sentence"));
-        let c = text.find(cmd).unwrap();
-        assert!(u < r && r < c, "{page}: order");
-        for s in steps {
-            assert!(text[u..r].contains(s), "{page}: step {s}");
-        }
+        assert!(csharp[csharp_fallback..].contains(step), "C# missing {step}");
+    }
+
+    let java = read("java/README.md");
+    let java_install = java.find("<artifactId>ricemath-algebras</artifactId>")
+        .expect("Maven install command");
+    let java_fallback = java.find("If the registry does not have this version")
+        .expect("Java source fallback");
+    assert!(java_install < java_fallback);
+    for step in [
+        "implementation(\"com.ricemath:ricemath-algebras:0.1.2\")",
+        "cargo build --release -p ricemath-algebras-capi",
+        "javac --release 22",
+        "jar --create",
+        "ricemath.algebras.lib",
+    ] {
+        assert!(java[java_install..].contains(step), "Java missing {step}");
     }
     assert!(Path::new("csharp/src/RiceMath.Algebras.csproj").exists());
+    assert!(read("csharp/src/RiceMath.Algebras.csproj").contains("<Authors>Kevin J. Rice</Authors>"));
 }
 
 #[test]
