@@ -36,7 +36,7 @@ export RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so"
 
 The environment variable `RICEMATH_ALGEBRAS_LIB` names the C library file. On macOS the file is `libricemath_algebras_capi.dylib`. On Windows it is `ricemath_algebras_capi.dll`.
 
-The workflow `.github/workflows/nuget.yml` builds and tests the package and uploads it as the artifact `nuget-package`. That is a build, not a release: the package is not on NuGet yet.
+The workflow `.github/workflows/nuget.yml` builds and tests the package and uploads it as the artifact `nuget-package`. That workflow builds and tests the package, then uploads the package as the `nuget-package` artifact.
 
 Then the package carries the C library `ricemath_algebras_capi`, so no library must be installed.
 It has the library in `runtimes/<platform>/native/` for these platforms:

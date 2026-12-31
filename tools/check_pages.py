@@ -41,6 +41,10 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 PREP = "<!-- package: in preparation -->"
 BANNED = [
     "factory-progress",
@@ -186,6 +190,14 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
     if MARK not in text:
         return []
     errors: list[str] = []
+    for line in text.splitlines():
+        # These rows document platform-specific Python builds with no ready wheel.
+        if label == "python/README.md" and line.startswith(
+            ("| Other systems with Rust", "| Free-threaded Python")
+        ):
+            continue
+        if REGISTRY_ABSENCE.search(line):
+            errors.append(f"{label}: registry availability claim {line.strip()!r}")
     if LANGUAGES not in text and ADA_LANGUAGES not in text:
         errors.append(f"{label}: the Languages line is missing")
     if FOOTER not in text:
@@ -277,8 +289,18 @@ def self_test() -> int:
         "banned text": good + "\nSee PLAN.md.\n",
         "missing languages": good.replace(LANGUAGES, ""),
         "missing release notes": good.replace("## Release notes", "## News"),
+        "registry absence claim": good.replace(
+            "## Release notes", "The package is not on NuGet yet.\n\n## Release notes"
+        ),
     }
     failed = [k for k, t in bad.items() if not check_page("p.md", t, paras)]
+    registry_error = check_page(
+        "example/README.md",
+        good.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes"),
+        paras,
+    )
+    if not registry_error or "example/README.md" not in registry_error[0]:
+        failed.append("registry absence check did not name page")
     ok = {
         "good page rejected": good,
         "Ada page link rejected": good.replace(LANGUAGES, ADA_LANGUAGES),
