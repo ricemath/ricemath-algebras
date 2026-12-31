@@ -244,7 +244,8 @@ end
 %! assert(ricemath.algebras.from_rotation_vector(vec), q, 1e-13);
 %! m = ricemath.algebras.rotation_to_matrix(q);
 %! assert(ricemath.algebras.rotation_from_matrix(m), q, 1e-13);
-%! assert(ricemath.algebras.mean_rotation([q, q], [1, 3]), q, 1e-13);
+%! mean = ricemath.algebras.mean_rotation([q, q], [1, 3]);
+%! assert(min(norm(mean - q), norm(mean + q)) < 1e-13);
 %! [out, err] = ricemath.algebras.from_euler([0; 0; 0], 12);
 %! assert(isempty(out));
 %! assert(err.kind_name, 'invalid_input');
@@ -276,9 +277,9 @@ end
 %! assert(err.kind_name, 'invalid_input');
 
 %!test
-%! % Given the bracketings of 4 factors, when next_bracketing runs from the first one, then it
-%! % visits the Catalan number of different valid words and then reports no more.
-%! word = ricemath.algebras.left_bracketing(4);
+%! % Given the bracketings of 4 factors, when next_bracketing runs from the right bracketing, then
+%! % it visits the Catalan number of different words and ends at the left bracketing.
+%! word = ricemath.algebras.right_bracketing(4);
 %! seen = {mat2str(word)};
 %! more = 1;
 %! while more
@@ -288,6 +289,7 @@ end
 %!   end
 %! end
 %! assert(numel(unique(seen)), ricemath.algebras.bracketing_count(4));
+%! assert(word, ricemath.algebras.left_bracketing(4));
 
 %!test
 %! % Given interval elements, when the bound functions run, then each result holds the point
