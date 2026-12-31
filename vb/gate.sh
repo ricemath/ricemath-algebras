@@ -4,10 +4,10 @@
 # Output goes to target/vb.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 fail() { echo "vb/gate.sh: $*" >&2; exit 1; }
-command -v cargo >/dev/null 2>&1 || fail "required tool cargo is not installed"
-command -v python3 >/dev/null 2>&1 || fail "required tool python3 is not installed"
+command -v cargo >/dev/null 2>&1 || fail "MISSING TOOL: cargo"
+command -v python3 >/dev/null 2>&1 || fail "MISSING TOOL: python3"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 
 cargo build --release --offline --locked -p ricemath-algebras-capi

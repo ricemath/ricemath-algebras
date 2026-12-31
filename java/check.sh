@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=target/java
 for tool in javac java javadoc; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "java/check.sh: required tool $tool is not installed" >&2; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
 done
 lib=""
 for ext in so dylib dll; do
