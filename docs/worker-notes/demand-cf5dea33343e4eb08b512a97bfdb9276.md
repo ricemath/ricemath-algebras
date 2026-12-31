@@ -5,3 +5,4 @@ I will run focused Perl and coverage checks; the full gate is reserved for facto
 Confirmed the conversion import test fails on the base. Implemented the six rotation operations from the existing mathematical definitions and added checked sizing and rational inversion.
 Documented the established Perl names and the new functions, and regenerated the language gaps. Rotation replay checks now cover all Euler orders and inverse conversions.
 The first rotation replay found a comparison against an unnormalized source quaternion; comparing reconstructed matrices fixes the test. Added reciprocal fixture replays and boundary tests for bracketing sizes. mw-test selected no Perl tests, so focused Perl validation uses prove.
+The three affected replay suites pass (1,237 assertions). Perl lint found variable naming and cascading test branches; corrected both without adding exceptions.

@@ -240,18 +240,18 @@ sub to_euler {
         ? _hypot3( [ $m->( $i, $j ), $m->( $i, $k ), 0 ] )
         : _hypot3( [ $m->( $i, $i ), $m->( $j, $i ), 0 ] );
     my $lock = $measure <= 16 * 2**-52;
-    my ( $a, $b, $c );
-    $b = $repeated ? atan2( $measure, $m->( $i, $i ) ) : atan2( -$m->( $k, $i ), $measure );
-    if    ($lock) { ( $a, $c ) = ( atan2( -$m->( $j, $k ), $m->( $j, $j ) ), 0 ) }
+    my ( $first, $middle, $last );
+    $middle = $repeated ? atan2( $measure, $m->( $i, $i ) ) : atan2( -$m->( $k, $i ), $measure );
+    if    ($lock) { ( $first, $last ) = ( atan2( -$m->( $j, $k ), $m->( $j, $j ) ), 0 ) }
     elsif ($repeated) {
-        ( $a, $c )
+        ( $first, $last )
             = ( atan2( $m->( $i, $j ), $m->( $i, $k ) ), atan2( $m->( $j, $i ), -$m->( $k, $i ) ) );
     }
     else {
-        ( $a, $c )
+        ( $first, $last )
             = ( atan2( $m->( $k, $j ), $m->( $k, $k ) ), atan2( $m->( $j, $i ), $m->( $i, $i ) ) );
     }
-    return ( [ map { $odd ? -$_ : $_ } $a, $b, $c ], $lock ? 1 : 0 );
+    return ( [ map { $odd ? -$_ : $_ } $first, $middle, $last ], $lock ? 1 : 0 );
 }
 
 # Jacobi rotations of the symmetric weighted quaternion outer-product matrix.

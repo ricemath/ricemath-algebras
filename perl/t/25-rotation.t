@@ -73,19 +73,19 @@ for my $r ( @{ read_table('rotation.tsv') } ) {
         ok( in_bound( from_euler( $angles, $order ), $want, 1 ), "to_euler $order" );
         ok( !$lock, "$order fixture is away from lock" );
     }
-    elsif ( $f eq 'rotation_to_matrix' ) {
+    if ( $f eq 'rotation_to_matrix' ) {
         ok( in_bound( rotation_to_matrix( rotation_from_matrix($want) ), $want, 0 ),
             'matrix fixture inverse' );
     }
-    elsif ( $f eq 'from_axis_angle' ) {
+    if ( $f eq 'from_axis_angle' ) {
         my ( $axis, $angle ) = to_axis_angle($want);
         ok( in_bound( from_axis_angle( $axis, $angle ), $want, 1 ), 'axis fixture inverse' );
     }
-    elsif ( $f eq 'from_rotation_vector' ) {
+    if ( $f eq 'from_rotation_vector' ) {
         ok( in_bound( from_rotation_vector( to_rotation_vector($want) ), $want, 1 ),
             'vector fixture inverse' );
     }
-    elsif ( $f eq 'mean_rotation' ) {
+    if ( $f eq 'mean_rotation' ) {
         my ( $a, $b, $weights ) = map { list($_) } split /[|]/xms, $r->{args};
         ok( in_bound( mean_rotation( [ $a, $b ], $weights ), $want, 1 ), 'mean fixture' );
     }
