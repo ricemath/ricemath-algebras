@@ -56,6 +56,13 @@ is
    --  The operators raise Ratio_Error where a Checked_ procedure gives an
    --  error.
 
+   procedure Big_Ratio_Normalize
+     (X     : String;
+      Item  : out Ada.Strings.Unbounded.Unbounded_String;
+      Error : out Errors.Error);
+   --  The fraction X (text "p/q" or "p") in lowest terms as "p/q".
+   --  Invalid_Input names x.
+
    procedure Big_Ratio_Quotient
      (X, Y  : String;
       Item  : out Ada.Strings.Unbounded.Unbounded_String;

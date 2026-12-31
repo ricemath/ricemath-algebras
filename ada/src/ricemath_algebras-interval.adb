@@ -479,6 +479,19 @@ package body Ricemath_Algebras.Interval is
       end loop;
    end Add_Sub_Step;
 
+   procedure Interval_Inverse
+     (Sig  : Signature;
+      A    : Bounds_Array;
+      Item : in out Bounds_Array;
+      Err  : out Error)
+   is
+      use Ricemath_Algebras.Expression;
+      Steps : constant Step_Array :=
+        [(Kind => Input, Input_No => 0), (Kind => Inv, Input_No => 0)];
+   begin
+      Interval_Evaluate (Sig, Steps, 1, A, Item, Err);
+   end Interval_Inverse;
+
    procedure Interval_Evaluate
      (Sig         : Signature;
       Steps       : Ricemath_Algebras.Expression.Step_Array;
