@@ -55,13 +55,8 @@ def main() -> int:
     root = pathlib.Path(__file__).resolve().parents[2]
     failed = False
     for path in sorted((root / "src").rglob("*.rs")):
-<<<<<<< HEAD
         # The generator supplies documentation for the derived forms.
         if path.is_relative_to(root / "src/generated"):
-=======
-        # Generated forms use the documentation of the plain function.
-        if "generated" in path.relative_to(root / "src").parts:
->>>>>>> 1067aceda0e6cc214981b488601582a101a68ccb
             continue
         for line_no, name, missing in check(path):
             failed = True
