@@ -55,4 +55,27 @@ pub fn split_octonion_mul_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn quaternion_mul_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(quaternion_mul_ratio(&[1_i64, 1_i64, 1_i64, 1_i64], &[(1, 2), (1, 2), (1, 2), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::quaternion_mul(&[1.0, 1.0, 1.0, 1.0], &[0.5, 0.5, 0.5, 0.5], &mut out_f64));
+        let big = quaternion_mul_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64], &[(1, 2), (1, 2), (1, 2), (1, 2)], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn octonion_mul_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(octonion_mul_ratio(&[1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], &[(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::octonion_mul(&[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], &[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], &mut out_f64));
+        let big = octonion_mul_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], &[(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2)], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn split_octonion_mul_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(split_octonion_mul_ratio(&[1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], &[(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::split_octonion_mul(&[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], &[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], &mut out_f64));
+        let big = split_octonion_mul_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], &[(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2)], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }

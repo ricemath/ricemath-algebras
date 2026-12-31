@@ -146,23 +146,55 @@ pub fn moufang_middle_ratio(
     super::moufang_middle(sig, x_f64, y_f64, z_f64, out)
 }
 
-/// [`inverse_exact`](super::inverse_exact) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn inverse_exact_ratio(
-    sig: &Signature,
-    a: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, _work) = number::fill(a, work, "a")?;
-    super::inverse_exact(sig, a_f64, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    #[test]
+    fn inverse_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(inverse_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::inverse(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn div_right_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(div_right_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::div_right(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn div_left_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(div_left_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::div_left(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn commutator_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(commutator_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::commutator(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn associator_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(associator_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &[(1, 2), (1, 1)], &mut out_f64, &mut [0.0; 64]), super::super::associator(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut out_f64));
+    }
+
+    #[test]
+    fn moufang_left_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(moufang_left_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &[(1, 2), (1, 1)], &mut out_f64, &mut [0.0; 64]), super::super::moufang_left(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut out_f64));
+    }
+
+    #[test]
+    fn moufang_right_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(moufang_right_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &[(1, 2), (1, 1)], &mut out_f64, &mut [0.0; 64]), super::super::moufang_right(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut out_f64));
+    }
+
+    #[test]
+    fn moufang_middle_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(moufang_middle_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &[(1, 2), (1, 1)], &mut out_f64, &mut [0.0; 64]), super::super::moufang_middle(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut out_f64));
+    }
 }

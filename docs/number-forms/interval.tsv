@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mul_interval	yes	native	-	-	-			?
-conj_interval	yes	native	-	-	-			?
-norm_interval	yes	native	-	-	-			?
-inverse_interval	yes	native	-	-	-			?
-associator_interval	yes	native	-	-	-			?
-evaluate_interval	yes	native	-	-	-			?
-product_all_orders_interval	yes	native	-	-	-			?
-is_zero	yes	native	-	-	-			?
+mul_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+conj_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+norm_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+inverse_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+associator_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+evaluate_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+product_all_orders_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+is_zero	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty

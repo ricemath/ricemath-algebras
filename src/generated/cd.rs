@@ -50,4 +50,20 @@ pub fn norm_ratio(sig: &Signature, a: &[impl ExactNumber], work: &mut [f64]) -> 
 mod tests {
     use super::*;
 
+    #[test]
+    fn mul_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(mul_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::mul(&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn conj_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(conj_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::conj(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn norm_forms() {
+        assert_eq!(norm_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut [0.0; 64]), super::super::norm(&Signature::COMPLEX, &[2.0, 0.5]));
+    }
 }

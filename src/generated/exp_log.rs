@@ -114,4 +114,45 @@ pub fn cosh_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn exp_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(exp_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::exp(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn ln_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(ln_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::ln(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn powf_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(powf_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], 2_i64, &mut out_f64, &mut [0.0; 64]), super::super::powf(&Signature::COMPLEX, &[2.0, 0.5], 2.0, &mut out_f64));
+    }
+
+    #[test]
+    fn sin_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(sin_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::sin(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn cos_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(cos_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::cos(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn sinh_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(sinh_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::sinh(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn cosh_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(cosh_ratio(&Signature::COMPLEX, &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::cosh(&Signature::COMPLEX, &[2.0, 0.5], &mut out_f64));
+    }
 }

@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 basis_product	-	-	-	-	-			no real number
 basis_sign	-	-	-	-	-			no real number
-mul	yes	native	yes	rounded	yes		?	
-conj	yes	native	-	rounded	yes		?	?
-norm	yes	native	yes	rounded	yes		?	
+mul	yes	native	yes	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	
+conj	yes	native	-	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	uncertain: to do
+norm	yes	native	yes	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5]	

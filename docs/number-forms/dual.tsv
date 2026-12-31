@@ -1,17 +1,17 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-dual_sin	yes	native	-	-	-			?
-dual_cos	yes	native	-	-	-			?
-dual_tan	yes	native	-	-	-			?
-dual_sinh	yes	native	-	-	-			?
-dual_cosh	yes	native	-	-	-			?
-dual_tanh	yes	native	-	-	-			?
-dual_atan	yes	native	-	-	-			?
-dual_sqrt	yes	native	-	-	-			?
+dual_sin	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_cos	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_tan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_sinh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_cosh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_tanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_atan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_sqrt	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
 dual_powf	yes	native	yes	rounded	yes		&[4.0_f64, 1.0], 2.0	
-dual_asin	yes	native	-	-	-			?
-dual_acos	yes	native	-	-	-			?
-dual_asinh	yes	native	-	-	-			?
-dual_acosh	yes	native	-	-	-			?
-dual_atanh	yes	native	-	-	-			?
-dual_exp_m1	yes	native	-	-	-			?
-dual_ln_1p	yes	native	-	-	-			?
+dual_asin	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_acos	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_asinh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_acosh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_atanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_exp_m1	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_ln_1p	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do

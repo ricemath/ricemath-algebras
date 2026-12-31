@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-exp	yes	native	yes	rounded	yes		?	
-ln	yes	native	yes	rounded	yes		?	
-powf	yes	native	-	rounded	yes		?	?
-sin	yes	native	-	rounded	yes		?	?
-cos	yes	native	-	rounded	yes		?	?
-sinh	yes	native	-	rounded	yes		?	?
-cosh	yes	native	-	rounded	yes		?	?
+exp	yes	native	yes	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	
+ln	yes	native	yes	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	
+powf	yes	native	-	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], 2.0, &mut [0.0; 2]	uncertain: to do
+sin	yes	native	-	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	uncertain: to do
+cos	yes	native	-	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	uncertain: to do
+sinh	yes	native	-	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	uncertain: to do
+cosh	yes	native	-	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	uncertain: to do

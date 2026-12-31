@@ -89,4 +89,34 @@ pub fn norm_large_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn mul_large_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut work_f64, mut work_f32) = ([0.0; 64], [0.0; 64]);
+        assert_eq!(mul_large_ratio(&[-1], &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut work_f64, &mut [0.0; 64]), super::super::mul_large(&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut out_f64, &mut work_f64));
+    }
+
+    #[test]
+    fn mul_large_fast_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut work_f64, mut work_f32) = ([0.0; 64], [0.0; 64]);
+        assert_eq!(mul_large_fast_ratio(&[-1], &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut work_f64, &mut [0.0; 64]), super::super::mul_large_fast(&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut out_f64, &mut work_f64));
+    }
+
+    #[test]
+    fn mul_large_direct_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(mul_large_direct_ratio(&[-1], &[(2, 1), (1, 2)], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::mul_large_direct(&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn conj_large_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(conj_large_ratio(&[-1], &[(2, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::conj_large(&[-1], &[2.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn norm_large_forms() {
+        assert_eq!(norm_large_ratio(&[-1], &[(2, 1), (1, 2)], &mut [0.0; 64]), super::super::norm_large(&[-1], &[2.0, 0.5]));
+    }
 }
