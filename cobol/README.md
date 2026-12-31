@@ -1032,7 +1032,7 @@ above do: `CALL "<name>" USING ... BY REFERENCE RM-DETAIL RETURNING RC`. The tes
 
 ### division_moufang_left
 
-**In plain words:** Gives the two sides of the (x * y) * (z * x) check of the left Moufang law for three elements as one difference. A result near 0 means the law holds.
+**In plain words:** Gives the difference of the two sides of the left Moufang law for three elements. A result near 0 means the law holds.
 
 **COBOL call:** `CALL "rm_algebras_division_moufang_left"`
 
@@ -1047,7 +1047,7 @@ above do: `CALL "<name>" USING ... BY REFERENCE RM-DETAIL RETURNING RC`. The tes
 
 ### division_moufang_middle
 
-**In plain words:** Gives the two sides of the middle Moufang law for three elements as one difference. A result near 0 means the law holds.
+**In plain words:** Gives the difference of the two sides of the middle Moufang law for three elements. A result near 0 means the law holds.
 
 **COBOL call:** `CALL "rm_algebras_division_moufang_middle"`
 
@@ -1062,7 +1062,7 @@ above do: `CALL "<name>" USING ... BY REFERENCE RM-DETAIL RETURNING RC`. The tes
 
 ### division_moufang_right
 
-**In plain words:** Gives the two sides of the right Moufang law for three elements as one difference. A result near 0 means the law holds.
+**In plain words:** Gives the difference of the two sides of the right Moufang law for three elements. A result near 0 means the law holds.
 
 **COBOL call:** `CALL "rm_algebras_division_moufang_right"`
 
@@ -1217,7 +1217,7 @@ above do: `CALL "<name>" USING ... BY REFERENCE RM-DETAIL RETURNING RC`. The tes
 
 ### two_term_zero_divisors
 
-**In plain words:** Lists the pairs of basis blocks whose sum or difference form zero divisors.
+**In plain words:** Lists the two-term zero divisors of an algebra, each as a row of 6 signed numbers.
 
 **COBOL call:** `CALL "rm_algebras_two_term_zero_divisors"`
 
