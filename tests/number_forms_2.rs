@@ -47,7 +47,7 @@ fn given_exact_inputs_when_ratio_forms_run_then_results_match_plain_bits() -> Re
         rotation::from_axis_angle(&axis, 0.5)?.map(f64::to_bits)
     );
     assert_eq!(
-        rotation::slerp_ratio(&q, &[0.0, 1.0, 0.0, 0.0], (1_i32, 2_i32))?.map(f64::to_bits),
+        rotation::slerp_ratio(&q, &[0.0, 1.0, 0.0, 0.0], (1_i64, 2_i64))?.map(f64::to_bits),
         rotation::slerp(&q, &[0.0, 1.0, 0.0, 0.0], 0.5)?.map(f64::to_bits)
     );
     let quaternions = [q, [0.0, 1.0, 0.0, 0.0]];
