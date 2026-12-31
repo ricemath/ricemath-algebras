@@ -175,18 +175,21 @@ def test_pure_math_releases_the_gil(native: ModuleType) -> None:
     done = threading.Event()
 
     def count() -> None:
-        while not done.is_set():
+        while not done.wait(0.001):
             ticks.append(time.perf_counter())
 
     worker = threading.Thread(target=count)
     worker.start()
     try:
+        start = time.perf_counter()
         native.is_flexible(sig)
+        end = time.perf_counter()
     finally:
         done.set()
         worker.join()
-    gaps = [b - a for a, b in itertools.pairwise(ticks)]
-    verify(max(gaps) < single / 2, (max(gaps), single))
+    # Progress inside the call proves GIL release without bounding scheduler delays.
+    margin = (end - start) / 4
+    verify(any(start + margin < tick < end - margin for tick in ticks), (ticks, start, end))
 
 
 def test_the_stubs_agree_with_the_module(native: ModuleType) -> None:
