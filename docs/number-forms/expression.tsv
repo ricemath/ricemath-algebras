@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+check_expression	-	-	-	-	-			no real number
+evaluate	-	-	yes	-	-			no real number
+left_bracketing	-	-	-	-	-			no real number
+right_bracketing	-	-	-	-	-			no real number
+balanced_bracketing	-	-	-	-	-			no real number
+bracketing_count	-	-	-	-	-			no real number
+next_bracketing	-	-	-	-	-			no real number
+write_expression	-	-	-	-	-			no real number
+parse_expression	-	-	-	-	-			no real number

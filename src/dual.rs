@@ -712,6 +712,11 @@ pub fn dual_ln_1p<T: Float>(x: &[T; 2]) -> Result<[T; 2], Error> {
     pair(real(a.ln_1p())?, quot(b, d)?)
 }
 
+#[rustfmt::skip]
+#[path = "generated/dual.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{pair, positive};

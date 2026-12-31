@@ -1716,6 +1716,11 @@ def plain_map(text: str, lib: str) -> dict[str, str]:
     names: list[str] = []
     for body in re.findall(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL):
         names.extend(item for item in re.findall(r"\w+", body) if item[0].islower())
+    # Generated forms use the documentation of their plain function.
+    generated = set()
+    for path in (ROOT / "src/generated").glob("*.rs"):
+        generated.update(re.findall(r"^pub fn (\w+)", path.read_text(), re.MULTILINE))
+    names = [name for name in names if name not in generated]
     parts = re.split(r"^(#{1,6}) +(.+)$", text, flags=re.MULTILINE)
     sections: dict[str, str] = {}
     for index in range(1, len(parts) - 2, 3):
