@@ -7,7 +7,8 @@ use File::Basename qw(dirname);
 use File::Spec;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Fixture                  qw(read_table);
-use Math::RiceMath::Algebras qw(rotate rotation_to_matrix from_axis_angle from_rotation_vector);
+use Math::RiceMath::Algebras qw(rotate rotation_to_matrix from_axis_angle from_rotation_vector
+    from_euler to_euler to_axis_angle to_rotation_vector rotation_from_matrix mean_rotation);
 
 my $eps = 2.220446049250313e-16;
 
