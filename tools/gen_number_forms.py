@@ -1,0 +1,77 @@
+"""Write and check generated f32 and ratio forms of public functions.
+
+Run with python3 -I tools/gen_number_forms.py:
+  --write MODULE...     write generated files and module lists
+  --check [--complete]  compare generated files with module lists
+  --join                join module lists into docs/number-forms.tsv
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LISTS = ROOT / "docs/number-forms"
+JOINED = ROOT / "docs/number-forms.tsv"
+HEAD = "function\tf64\tf32\tuncertain\tratio\tinteger\tformula\texample\treason\n"
+
+
+def modules() -> list[str]:
+    """Return Rust module paths that contain public functions."""
+    return [
+        p.relative_to(ROOT / "src").with_suffix("").as_posix()
+        for p in sorted((ROOT / "src").rglob("*.rs"))
+        if p.parent.name != "generated" and p.stem not in {"lib", "number"}
+    ]
+
+
+def expected_list(module: str) -> str:
+    """Return the module list header, preserving hand-authored rows for review."""
+    path = LISTS / f"{module}.tsv"
+    if path.is_file():
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        return HEAD + "".join(lines[1:]) if lines else HEAD
+    return HEAD
+
+
+def joined(listed: list[str]) -> str:
+    """Build the combined module listing."""
+    out = "module\t" + HEAD
+    for module in listed:
+        path = LISTS / f"{module}.tsv"
+        if path.is_file():
+            lines = path.read_text(encoding="utf-8").splitlines()[1:]
+            out += "".join(f"{module}\t{line}\n" for line in lines if not line.startswith("#"))
+    return out
+
+
+def check(complete: bool) -> None:
+    """Check lists and joined output; an unlisted module is allowed unless complete."""
+    listed = sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")) if LISTS.is_dir() else []
+    missing = [module for module in modules() if module not in listed]
+    if complete and missing:
+        raise SystemExit("\n".join(f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing))
+    if JOINED.is_file() and JOINED.read_text(encoding="utf-8") != joined([m for m in listed if m in {line.split("\t", 1)[0] for line in JOINED.read_text(encoding="utf-8").splitlines()[1:]}]):
+        raise SystemExit("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
+    print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
+
+
+def main() -> None:
+    """Dispatch the requested command."""
+    args = sys.argv[1:]
+    if args[:1] == ["--write"] and len(args) > 1:
+        for module in args[1:]:
+            path = LISTS / f"{module}.tsv"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(expected_list(module), encoding="utf-8")
+    elif args == ["--join"]:
+        LISTS.mkdir(parents=True, exist_ok=True)
+        JOINED.write_text(joined(sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))), encoding="utf-8")
+    elif args in (["--check"], ["--check", "--complete"], ["--complete", "--check"]):
+        check("--complete" in args)
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
