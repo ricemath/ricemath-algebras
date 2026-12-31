@@ -2650,6 +2650,29 @@ fmt.Println(len(w), d)
 7 3
 ```
 
+### BracketingLength
+
+**In plain words:** Tells you how many steps a product of `n` factors needs.
+
+**Call:** `func BracketingLength(n int) (int, error)`
+
+**Inputs:** `n` is a dimensionless positive factor count.
+
+**Result:** `2*n - 1`, without allocating a bracketing.
+
+**Errors:** `n` below 1 gives `ErrInvalidInput`; a length that cannot fit `int` gives `ErrNoValue`.
+
+**Method:** Checks the count and computes `n + (n - 1)`.
+
+**Example:**
+```go
+length, err := algebras.BracketingLength(4)
+fmt.Println(length, err)
+```
+```text
+7 <nil>
+```
+
 ### BracketingCount
 
 **In plain words:** Counts the bracketings of `n` factors (the Catalan number `C(n-1)`).
@@ -2702,6 +2725,33 @@ fmt.Println(more, again)
 ```
 ```text
 true false
+```
+
+### IntervalInverse
+
+**In plain words:** Gives bounds for the inverse of an element whose coefficients have bounds.
+
+**Call:** `func IntervalInverse(sig *Signature, a []Interval) ([]Interval, error)`
+
+**Inputs:** `sig` selects the algebra; `a` has exactly `sig.Dim()` intervals with finite ends, lower end first. All numbers have unit 1.
+
+**Result:** A new slice of intervals enclosing the inverse.
+
+**Errors:** Invalid intervals or the wrong length give `ErrInvalidInput`. A norm interval containing zero or a nonfinite arithmetic result gives `ErrNoValue`.
+
+**Method:** Divides the conjugate intervals by the norm interval, rounding each operation outwards.
+
+**Example:**
+```go
+sig := new(algebras.Signature)
+out, err := algebras.IntervalInverse(sig, []algebras.Interval{{Lo: 4, Hi: 4}})
+if err != nil {
+	panic(err)
+}
+fmt.Println(out[0].Lo <= 0.25 && out[0].Hi >= 0.25)
+```
+```text
+true
 ```
 
 ### IntervalConj
