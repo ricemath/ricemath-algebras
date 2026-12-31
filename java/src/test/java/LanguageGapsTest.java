@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Replay and edge checks for the Java expression, interval, fraction and rotation bindings. */
@@ -82,7 +81,7 @@ public final class LanguageGapsTest {
         double[] expectedRatio = numbers(rows.get("fraction"));
         Check.that(fraction[0].equals(BigInteger.valueOf((long) expectedRatio[0]))
                 && fraction[1].equals(BigInteger.valueOf((long) expectedRatio[1])), "ratio_new replay");
-        Check.that(Algebras.bigRatioNormalize("6/-4").equals(fraction[0] + "/" + fraction[1]), "big ratio replay");
+        Check.that(Algebras.bigRatioNormalize("-6/4").equals(fraction[0] + "/" + fraction[1]), "big ratio replay");
         String huge = "12345678901234567890123456789012345678901234567890";
         Check.that(Algebras.bigRatioNormalize(huge + "/" + huge).equals("1/1"), "big ratio exceeds i128");
 
@@ -119,7 +118,7 @@ public final class LanguageGapsTest {
         Check.that(!Algebras.nextBracketing(word) && Arrays.equals(last, word), "last word unchanged");
         encloses(Algebras.evaluateInterval(Q, Algebras.balancedBracketing(4), factors), product, "balanced replay");
         encloses(Algebras.productAllOrdersInterval(Q, factors), product, "four-factor bound");
-        Check.that(Algebras.bracketingCount(38).bitLength() == 64, "unsigned Catalan count preserved");
+        Check.that(Algebras.bracketingCount(37).bitLength() == 64, "unsigned Catalan count preserved");
 
         String[] orders = {"xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz"};
         int replayed = 0;
@@ -154,7 +153,7 @@ public final class LanguageGapsTest {
         rejects(invalid, () -> Algebras.bigRatioNormalize("bad"), "big invalid text");
         rejects(invalid, () -> Algebras.bracketingLength(0), "zero length");
         rejects(ErrorKind.NO_VALUE, () -> Algebras.bracketingCount(0), "zero count");
-        rejects(ErrorKind.NO_VALUE, () -> Algebras.bracketingCount(39), "Catalan overflow");
+        rejects(ErrorKind.NO_VALUE, () -> Algebras.bracketingCount(38), "Catalan overflow");
         rejects(invalid, () -> Algebras.leftBracketing(0), "left zero");
         rejects(invalid, () -> Algebras.rightBracketing(0), "right zero");
         rejects(invalid, () -> Algebras.balancedBracketing(0), "balanced zero");

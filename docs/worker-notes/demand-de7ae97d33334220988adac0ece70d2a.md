@@ -5,3 +5,4 @@ Existing Java binding lacks all 22 names; native header supplies every required 
 - 2026-12-31T23:28:34Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-de7ae97d33334220988adac0ece70d2a.md, java/src/test/java/CoverageTest.java.
 CoverageTest failed for exactly the 22 requested methods before implementation. Added native wrappers with checked shapes and full Euler gimbal output; next add replay and edge tests.
 - 2026-12-31T23:30:06Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-de7ae97d33334220988adac0ece70d2a.md, java/src/main/java/com/ricemath/algebras/Algebras.java, java/src/test/java/CoverageTest.java.
+Focused Java run reached new replay tests; big-fraction text requires a positive denominator. Adjusted that input while retaining signed-denominator coverage through ratioNew.
