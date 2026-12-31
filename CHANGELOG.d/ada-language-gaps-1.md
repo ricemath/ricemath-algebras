@@ -1,0 +1,1 @@
+- Ada: added Interval_Inverse, Bracketing_Length and Big_Ratio_Normalize; other functions of the algebras header are in docs/language-coverage.md under their Ada names.
