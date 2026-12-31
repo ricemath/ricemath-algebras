@@ -65,16 +65,18 @@ func CheckExpression(steps []Step, inputCount int) (int, error) {
 	return peak, nil
 }
 
-func bracketLen(n int) (int, error) {
-	if n <= 0 {
-		return 0, &InvalidInputError{Name: "n", Reason: "at least one factor is needed"}
+// BracketingLength returns the number of postfix steps for n factors (2n-1).
+// A nonpositive count or a length that cannot fit int gives InvalidInputError.
+func BracketingLength(n int) (int, error) {
+	if n <= 0 || n > int(^uint(0)>>1)/2+1 {
+		return 0, &InvalidInputError{Name: "n", Reason: "positive factor count with a length that fits int required"}
 	}
-	return 2*n - 1, nil
+	return n + (n - 1), nil
 }
 
 // LeftBracketing returns ((x0*x1)*x2)*... of n factors (2n-1 steps). n below 1 gives InvalidInputError.
 func LeftBracketing(n int) ([]Step, error) {
-	l, e := bracketLen(n)
+	l, e := BracketingLength(n)
 	if e != nil {
 		return nil, e
 	}
@@ -94,7 +96,7 @@ func LeftBracketing(n int) ([]Step, error) {
 
 // RightBracketing returns x0*(x1*(x2*...)) of n factors (2n-1 steps). n below 1 gives InvalidInputError.
 func RightBracketing(n int) ([]Step, error) {
-	l, e := bracketLen(n)
+	l, e := BracketingLength(n)
 	if e != nil {
 		return nil, e
 	}
@@ -124,7 +126,7 @@ func fillBalanced(first, n int, out []Step, pos int) int {
 // BalancedBracketing returns the bracketing that splits the factors in halves (the left half gets n/2)
 // at every level. n below 1 gives InvalidInputError.
 func BalancedBracketing(n int) ([]Step, error) {
-	l, e := bracketLen(n)
+	l, e := BracketingLength(n)
 	if e != nil {
 		return nil, e
 	}
