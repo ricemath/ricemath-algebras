@@ -38,6 +38,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
 #include "udf_exact.h"
 #include "udf_oct.h"
 #include "udf_unc.h"
+#include "udf_gaps.h"
 #undef UDF
     };
     for (size_t row = 0; row < sizeof(expected) / sizeof(expected[0]); ++row) {
