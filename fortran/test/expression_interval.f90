@@ -7,7 +7,7 @@ program expression_interval
   use ricemath_algebras_hyper
   implicit none
   type(rm_error) :: err
-  integer :: n, length, written, stack, seen, u, ios, rows, i, j, dim, lev, sep
+  integer :: n, length, written, stack, seen, u, ios, rows, j, dim, lev, sep
   integer(c_int64_t) :: count
   integer(c_int32_t) :: word(15), left(15), saved(15), balanced(15)
   logical :: more
