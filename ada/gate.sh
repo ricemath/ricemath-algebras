@@ -19,13 +19,15 @@ step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -j2 -p -q -P ada/ricemath_algebras.gpr "$ADA_X"
 else
-  echo "SKIPPED: gprbuild"
+  echo "MISSING TOOL: gprbuild" >&2
+  exit 1
 fi
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
 else
-  echo "SKIPPED: gnatformat"
+  echo "MISSING TOOL: gnatformat" >&2
+  exit 1
 fi
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if command -v gnatcheck >/dev/null 2>&1; then
@@ -41,22 +43,28 @@ if command -v gnatcheck >/dev/null 2>&1; then
     exit "$gc_status"
   fi
 else
-  echo "SKIPPED: gnatcheck"
+  echo "MISSING TOOL: gnatcheck" >&2
+  exit 1
 fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   gnatprove -j2 -P ada/ricemath_algebras.gpr "$ADA_X" --level=2 --mode=silver --warnings=error
 else
-  echo "SKIPPED: gnatprove"
+  echo "MISSING TOOL: gnatprove" >&2
+  exit 1
 fi
 step "Ada: AUnit tests (Float and Long_Float)"
 if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "gate: ERROR: gprbuild is missing; the AUnit tests need it" >&2
+  echo "MISSING TOOL: gprbuild" >&2
   false
 fi
 # Probe the AUnit project itself: the test project fails in gprls when its build folders do not exist yet.
+if ! command -v gprls >/dev/null 2>&1; then
+  echo "MISSING TOOL: gprls" >&2
+  exit 1
+fi
 if ! gprls -P aunit >/dev/null 2>&1; then
-  echo "gate: ERROR: AUnit (aunit.gpr) is missing; the AUnit tests need it" >&2
+  echo "MISSING TOOL: AUnit (aunit.gpr)" >&2
   false
 fi
 # -f builds again even when only a switch changed; run from the repository root, where the fixtures are.
