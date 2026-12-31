@@ -120,7 +120,11 @@ def root_functions(lib: str) -> list[str]:
         r"^pub use [\w:]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL
     ):
         names.extend(i for i in re.findall(r"\w+", body) if i[0].islower())
-    return names
+    # Generated forms use the documentation of their plain functions.
+    generated = set()
+    for path in (pathlib.Path(__file__).resolve().parent.parent / "src/generated").glob("*.rs"):
+        generated.update(re.findall(r"^pub fn (\w+)", path.read_text(), re.MULTILINE))
+    return [name for name in names if name not in generated]
 
 
 def sections(text: str) -> dict[str, str]:

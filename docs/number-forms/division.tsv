@@ -1,0 +1,12 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+inverse	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+div_right	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+div_left	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+commutator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+associator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+moufang_left	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+moufang_right	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+moufang_middle	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+inverse_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+div_right_exact	-	-	-	-	-			no real number
+div_left_exact	-	-	-	-	-			no real number
