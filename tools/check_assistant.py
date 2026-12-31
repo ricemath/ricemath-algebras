@@ -54,7 +54,8 @@ def words(value: object) -> list[str]:
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -72,6 +73,8 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    if hasattr(value, "tolist"):
+        return simple(value.tolist())
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -92,9 +95,14 @@ def same(a: object, b: object) -> bool:
 
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
-    kinds = typing.get_type_hints(function)
-    arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    namespace = vars(importlib.import_module(function.__module__)) | {"Sequence": typing.Sequence}
+    kinds = typing.get_type_hints(function, globalns=namespace)
+    arguments = copy.deepcopy(entry["example"]["arguments"])
+    arguments = {k: build(kinds.get(k), v) for k, v in arguments.items()}
+    result = function(**arguments)
+    if "out" in arguments:
+        return {"return": simple(result), "out": simple(arguments["out"])}
+    return simple(result)
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
