@@ -55,6 +55,7 @@ mod big;
 pub mod exact_scalar;
 pub mod expression;
 mod number;
+mod numeric_slope;
 mod scalar;
 mod signature;
 
@@ -75,6 +76,7 @@ pub mod properties;
 pub mod rotation;
 pub mod split_complex;
 pub mod split_quaternion;
+pub mod uncertain;
 pub mod uncertainty;
 pub mod zero_divisors;
 
