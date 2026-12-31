@@ -59,9 +59,13 @@ def main() -> None:
         comment, signature, name = match.groups()
         if name.lower() in documented:
             continue
-        summary = re.search(r"<summary>(.*?)</summary>", comment).group(1)
+        summary_match = re.search(r"<summary>(.*?)</summary>", comment)
+        assert summary_match is not None, name
+        summary = summary_match.group(1)
         params = re.findall(r'<param name="(.*?)">(.*?)</param>', comment)
-        result = re.search(r"<returns>(.*?)</returns>", comment).group(1)
+        result_match = re.search(r"<returns>(.*?)</returns>", comment)
+        assert result_match is not None, name
+        result = result_match.group(1)
         body = f"\n**In plain words:** {summary}\n\n**C#:** `{signature}`\n\n**Inputs:**\n"
         body += "\n".join(f"- `{p}`: {text}" for p, text in params)
         body += f"\n\n**Result:** {result}\n\n**It fails when:** the library rejects an input. The method throws `AlgebrasException`.\n"
