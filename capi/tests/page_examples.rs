@@ -50,8 +50,7 @@ fn blocks(page: &str, marker: &str) -> Vec<(String, String)> {
 
 fn static_library() -> PathBuf {
     let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root().join("target"));
+        .map_or_else(|| root().join("target"), PathBuf::from);
     for profile in ["release", "debug"] {
         let lib = target.join(profile).join("libricemath_algebras_capi.a");
         if lib.exists() {
