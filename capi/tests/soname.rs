@@ -8,10 +8,12 @@ use std::process::Command;
 const SHORT_NAME: &str = "libricemath_algebras_capi.so";
 
 fn shared_library() -> PathBuf {
-    // Given the build of this crate, when the test runs, then the shared library is in the target folder.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let debug = root.join("target/debug").join(SHORT_NAME);
-    let release = root.join("target/release").join(SHORT_NAME);
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    let debug = target.join("debug").join(SHORT_NAME);
+    let release = target.join("release").join(SHORT_NAME);
     if debug.exists() { debug } else { release }
 }
 
@@ -37,6 +39,19 @@ fn shared_library_has_short_soname() {
     // Given a Linux build of the shared library, when readelf reads its dynamic section,
     // then the SONAME is libricemath_algebras_capi.so.
     let lib = shared_library();
+    if cfg!(target_env = "musl") && !lib.exists() {
+        let target = std::env::var_os("CARGO_TARGET_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"));
+        let static_lib = ["release", "debug"]
+            .into_iter()
+            .map(|profile| target.join(profile).join("libricemath_algebras_capi.a"))
+            .any(|path| path.exists());
+        if static_lib {
+            println!("musl target has the static C library but no shared library");
+            return;
+        }
+    }
     assert!(
         lib.exists(),
         "run `cargo build -p ricemath-algebras-capi --offline` first: {}",
@@ -56,6 +71,19 @@ fn program_linked_with_full_path_needs_only_short_name() {
     // Given a small C program, when it is linked with the full path of the shared library,
     // then its NEEDED list has the short name and not the path.
     let lib = shared_library();
+    if cfg!(target_env = "musl") && !lib.exists() {
+        let target = std::env::var_os("CARGO_TARGET_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"));
+        let static_lib = ["release", "debug"]
+            .into_iter()
+            .map(|profile| target.join(profile).join("libricemath_algebras_capi.a"))
+            .any(|path| path.exists());
+        if static_lib {
+            println!("musl target has the static C library but no shared library");
+            return;
+        }
+    }
     assert!(
         lib.exists(),
         "run `cargo build -p ricemath-algebras-capi --offline` first: {}",
