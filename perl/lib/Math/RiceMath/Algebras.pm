@@ -25,7 +25,7 @@ use Math::RiceMath::Algebras::SplitComplex qw(split_polar split_from_polar to_nu
     from_null_basis split_sqrt split_sin split_cos);
 use Math::RiceMath::Algebras::SplitQuaternion qw(split_quaternion_to_matrix
     split_quaternion_from_matrix split_quaternion_kind);
-use Math::RiceMath::Algebras::Exact qw(surd ratio mul_exact conj_exact norm_exact inverse_exact
+use Math::RiceMath::Algebras::Exact qw(surd ratio ratio_inverse mul_exact conj_exact norm_exact inverse_exact
     div_right_exact div_left_exact associator_exact);
 use Math::RiceMath::Algebras::Big
     qw(big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient);
@@ -35,7 +35,8 @@ use Math::RiceMath::Algebras::Uncertainty
     qw(mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u
     std_devs evaluate_u);
 use Math::RiceMath::Algebras::Rotation qw(rotate rotation_to_matrix from_axis_angle
-    from_rotation_vector angle_between slerp);
+    from_rotation_vector angle_between slerp
+    from_euler to_euler to_axis_angle to_rotation_vector rotation_from_matrix mean_rotation);
 use Math::RiceMath::Algebras::Symmetry qw(derivation_matrix is_derivation derivation_defect
     is_automorphism automorphism_defect derivation_basis automorphism_from_triple
     automorphism_from_triple_float exp_derivation triality_matrices triality_identity_holds);
@@ -58,11 +59,12 @@ our @EXPORT_OK = qw(invalid no_value fit scalar_type Signature basis_product mul
     two_term_zero_divisors is_zero_divisor_pair is_commutative is_associative is_alternative
     is_flexible is_composition split_polar split_from_polar to_null_basis from_null_basis
     split_sqrt split_sin split_cos split_quaternion_to_matrix split_quaternion_from_matrix
-    split_quaternion_kind surd ratio mul_exact conj_exact norm_exact inverse_exact div_right_exact
+    split_quaternion_kind surd ratio ratio_inverse mul_exact conj_exact norm_exact inverse_exact div_right_exact
     div_left_exact associator_exact big_ratio big_ratio_from_f64 big_ratio_to_f64 big_ratio_quotient
     zero_divisor_quartic left_determinant is_zero_divisor is_zero_divisor_float annihilator
     annihilator_float zero_divisor_planes rotate rotation_to_matrix from_axis_angle
-    from_rotation_vector angle_between slerp mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs evaluate_u
+    from_rotation_vector angle_between slerp
+    from_euler to_euler to_axis_angle to_rotation_vector rotation_from_matrix mean_rotation mul_u norm_u inverse_u div_right_u div_left_u exp_u ln_u std_devs evaluate_u
     derivation_matrix is_derivation derivation_defect is_automorphism automorphism_defect
     derivation_basis automorphism_from_triple automorphism_from_triple_float exp_derivation
     triality_matrices triality_identity_holds is_zero_divisor_in annihilator_in

@@ -12,7 +12,7 @@ use Math::RiceMath::Algebras::Division ();
 use Math::RiceMath::Algebras::Exact    ();
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(expression_check expression_evaluate expression_parse expression_write
-    left_bracketing right_bracketing balanced_bracketing bracketing_count next_bracketing);
+    left_bracketing right_bracketing balanced_bracketing bracketing_count next_bracketing bracketing_length);
 
 # A step is 'x<k>' (push input k), 'mul', 'add', 'sub' (pop b, pop a, push a op b), or
 # 'neg', 'conj', 'inv' (replace the top).
@@ -162,6 +162,15 @@ sub _count {
 }
 
 # The Catalan number C(n-1), or undef when it does not fit in 64 bits.
+sub bracketing_length {
+    my ($n) = @_;
+    invalid( 'n', 'must be a positive integer' )->throw
+        if !defined $n || $n !~ /\A[0-9]+\z/xms || $n < 1;
+    my $length = Math::BigInt->new("$n") * 2 - 1;
+    fit(undef) if $length > Math::BigInt->new('18446744073709551615');
+    return $length->bstr;
+}
+
 sub bracketing_count {
     my ($n) = @_;
     return if !defined $n || $n !~ /\A[0-9]+\z/xms || $n < 1;
