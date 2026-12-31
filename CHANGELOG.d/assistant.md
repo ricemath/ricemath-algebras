@@ -1,1 +1,2 @@
 - Add assistant descriptions for the Python functions, checked examples, forty natural-language search questions, and an installed package resource with wheel checks.
+- Check the assistant resource alongside the C library in wheel metadata and installed wheel files.
