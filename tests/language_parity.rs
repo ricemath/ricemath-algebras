@@ -94,7 +94,7 @@ fn same_function_completed_in_two_languages_merges_without_conflict() {
     git(&root, &["add", "tools"]);
     git(&root, &["commit", "--quiet", "-m", "Go has mul"]);
     git(&root, &["merge", "--quiet", "--no-edit", &first]);
-    assert!(git(&root, &["ls-files", "--unmerged"]).is_empty());
+    assert_eq!(git(&root, &["ls-files", "--unmerged"]), "");
     assert!(!gaps.join("ada.txt").exists());
     assert!(!gaps.join("go.txt").exists());
     fs::remove_dir_all(root).expect("remove disposable test repository");
