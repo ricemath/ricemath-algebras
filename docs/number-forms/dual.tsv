@@ -7,7 +7,7 @@ dual_cosh	yes	native	-	-	-			ratio: fixed arrays are not converted by the genera
 dual_tanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
 dual_atan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
 dual_sqrt	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual_powf	yes	native	yes	rounded	yes		&[4.0_f64, 1.0], 2.0	
+dual_powf	yes	native	yes	rounded	yes		&[4.0_f64, 1.0], 2.0	ratio: only the exponent is converted; the fixed array keeps f64
 dual_asin	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
 dual_acos	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
 dual_asinh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do

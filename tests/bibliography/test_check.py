@@ -115,6 +115,7 @@ class CheckTest(unittest.TestCase):
         generated.parent.mkdir()
         generated.write_text("pub fn one_ratio() {}\npub fn one_f32() {}\n", encoding="utf-8")
         assert run(self.root, "--check").returncode == 0
+        assert "src/generated/m.rs" not in TOOL.outputs(TOOL.Register(self.root))
         (self.root / "src/handwritten.rs").write_text("pub fn one_ratio() {}\n", encoding="utf-8")
         self.fails("one_ratio: no entry")
 

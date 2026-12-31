@@ -443,6 +443,9 @@ def outputs(reg: Register) -> dict[str, str]:
         out["docs/pages/functions.md"] = functions_page(reg)
     for stem in sorted({reg.module_of(n) for n in reg.funcs} - {""}):
         for path in sorted((reg.root / "src").rglob(f"{stem}.rs")):
+            # Only the number-form generator writes generated documentation.
+            if "generated" in path.relative_to(reg.root / "src").parts:
+                continue
             out[str(path.relative_to(reg.root))] = edit_docs(read_text(path), reg, stem)
     return out
 
