@@ -16,7 +16,11 @@ fn shared_library() -> PathBuf {
 
 fn target_dir() -> PathBuf {
     std::env::var_os("CARGO_TARGET_DIR").map_or_else(
-        || Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        || {
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join("target")
+        },
         PathBuf::from,
     )
 }
@@ -24,7 +28,11 @@ fn target_dir() -> PathBuf {
 fn has_static_library() -> bool {
     ["release", "debug"]
         .into_iter()
-        .map(|profile| target_dir().join(profile).join("libricemath_algebras_capi.a"))
+        .map(|profile| {
+            target_dir()
+                .join(profile)
+                .join("libricemath_algebras_capi.a")
+        })
         .any(|path| path.exists())
 }
 
