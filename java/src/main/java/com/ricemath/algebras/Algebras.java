@@ -2822,7 +2822,7 @@ public final class Algebras {
      * @throws AlgebrasException when an input is invalid or an inverse does not exist
      */
     public static double[] evaluateInterval(byte[] sig, int[] steps, double[][][] inputs) {
-        return expressionInterval("evaluate_interval", sig, steps, inputs);
+        return expressionInterval("evaluate_interval", sig, java.util.Objects.requireNonNull(steps, "steps"), inputs);
     }
 
     /**
