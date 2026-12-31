@@ -229,8 +229,8 @@ def gap_files_self_test() -> None:
         assert (partial / "go.txt").read_bytes() == other_before
         write_gaps(partial, both | {("ada", "norm"), ("ada", "conj")}, [])
         assert ("ada", "norm") not in read_gaps(partial), "existing lists cannot grow"
-        assert check(set(), [("go", "mul", "later")], []), "placeholder reasons stay invalid"
-        assert check(set(), [("go", "mul", "different API")], []), "unused exceptions stay invalid"
+        assert check(set(), [("go", "mul", "later")], set()), "placeholder reasons stay invalid"
+        assert check(set(), [("go", "mul", "different API")], set()), "unused exceptions stay invalid"
         wrong = path / "unknown.txt"
         wrong.write_text("mul\n", encoding="utf-8")
         for operation in (lambda: read_gaps(path), lambda: write_gaps(path, both, [])):
