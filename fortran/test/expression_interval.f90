@@ -169,8 +169,10 @@ program expression_interval
   call rm_check_expression([0_c_int32_t], -1, stack, err)
   call check(err%kind == RM_INVALID_INPUT .and. stack == 71, 'negative input count')
   more = .true.
+  word(1) = -1
+  saved = word
   call rm_next_bracketing(word(:1), more, err)
-  call check(err%kind == RM_INVALID_INPUT .and. more .and. all(word == 71), 'bad next tree')
+  call check(err%kind == RM_INVALID_INPUT .and. more .and. all(word == saved), 'bad next tree')
   out = -777
   sentinel = out
   bad = 0
