@@ -2,3 +2,4 @@ Java language-gap task: inspect existing names and replay coverage for the 22 re
 Add missing Java implementations only where no equivalent exists; document equivalent names.
 Run Java replay tests and language-gap checks; the full gate is reserved for the factory.
 Existing Java binding lacks all 22 names; native header supplies every required operation. CodeGraph index is empty, so source inspection uses direct reads.
+- 2026-12-31T23:28:34Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-de7ae97d33334220988adac0ece70d2a.md, java/src/test/java/CoverageTest.java.
