@@ -1,1 +1,2 @@
 - Add number-form lists for matrix, octonion symmetry, properties, rotation, split-complex, split-quaternion, uncertainty and zero-divisor functions, with generated ratio wrappers and explicit reasons for unsupported forms.
+- Exclude generated number forms from the README root-function index check using the packaged generated sources.
