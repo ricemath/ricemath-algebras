@@ -42,7 +42,7 @@ end
 %! % Given every new function of the exact gateway, when the coverage test runs, then each one has
 %! % a wrapper in ricemath.algebras and the document names it.
 %! names = ricemath_algebras_exact_mex('functions');
-%! assert(numel(names), 87);
+%! assert(numel(names), 105);
 %! doc = fileread(fullfile(pwd(), 'docs', 'matlab.md'));
 %! for k = 1:numel(names)
 %!   assert(~isempty(which(['ricemath.algebras.', names{k}])), names{k});
@@ -202,3 +202,110 @@ end
 %!   actual = strtrim(evalc(found{k}{1}));
 %!   assert(strcmp(actual, strtrim(found{k}{2})), 'example %d differs', k);
 %! end
+
+%!test
+%! % Given the rotation rows of rotation.tsv, when the conversions are replayed, then each float is
+%! % within the bound (a quaternion may have either sign).
+%! orders = {'xyz', 'xzy', 'yxz', 'yzx', 'zxy', 'zyx', 'xyx', 'xzx', 'yxy', 'yzy', 'zxz', 'zyz'};
+%! checked = 0;
+%! rows = fixture_rows('rotation.tsv');
+%! for k = 1:numel(rows)
+%!   r = rows{k};
+%!   numbers = @(s) str2double(strsplit(s, ';')).';
+%!   args = cellfun(numbers, strsplit(r{2}, '|'), 'UniformOutput', false);
+%!   if strcmp(r{1}, 'from_rotation_vector')
+%!     got = ricemath.algebras.from_rotation_vector(args{1});
+%!   elseif strncmp(r{1}, 'from_euler_', 11)
+%!     got = ricemath.algebras.from_euler(args{1}, find(strcmp(orders, r{1}(12:end))) - 1);
+%!   elseif strcmp(r{1}, 'mean_rotation')
+%!     got = ricemath.algebras.mean_rotation([args{1}, args{2}], args{3});
+%!   else
+%!     continue
+%!   end
+%!   want = str2double(strsplit(r{3}, ';')).';
+%!   scale = str2double(strsplit(r{5}, ';')).';
+%!   bound = str2double(r{6}) * eps * scale;
+%!   assert(all(abs(got - want) <= bound) || all(abs(got + want) <= bound), r{1});
+%!   checked = checked + 1;
+%! end
+%! assert(checked > 20);
+
+%!test
+%! % Given a quaternion, when it goes to axis and angle, rotation vector, Euler angles and a matrix
+%! % and back, then it is the same rotation, and a bad Euler order is an invalid input.
+%! q = ricemath.algebras.from_euler([0.3; 0.7; -1.2], 0);
+%! [angles, gimbal] = ricemath.algebras.to_euler(q, 0);
+%! assert(angles, [0.3; 0.7; -1.2], 1e-13);
+%! assert(gimbal, 0);
+%! [axis, angle] = ricemath.algebras.to_axis_angle(q);
+%! assert(ricemath.algebras.from_axis_angle(axis, angle), q, 1e-13);
+%! vec = ricemath.algebras.to_rotation_vector(q);
+%! assert(vec, axis * angle, 1e-13);
+%! assert(ricemath.algebras.from_rotation_vector(vec), q, 1e-13);
+%! m = ricemath.algebras.rotation_to_matrix(q);
+%! assert(ricemath.algebras.rotation_from_matrix(m), q, 1e-13);
+%! assert(ricemath.algebras.mean_rotation([q, q], [1, 3]), q, 1e-13);
+%! [out, err] = ricemath.algebras.from_euler([0; 0; 0], 12);
+%! assert(isempty(out));
+%! assert(err.kind_name, 'invalid_input');
+
+%!test
+%! % Given the bracketing functions, when run for n factors, then the step codes are valid, the
+%! % length is 2n - 1 and the count is the Catalan number computed by its recurrence.
+%! catalan = zeros(1, 8);
+%! catalan(1) = 1;
+%! for n = 2:8
+%!   catalan(n) = sum(catalan(1:n - 1) .* catalan(n - 1:-1:1));
+%! end
+%! for n = 1:8
+%!   assert(ricemath.algebras.bracketing_length(n), 2 * n - 1);
+%!   assert(ricemath.algebras.bracketing_count(n), catalan(n));
+%!   for name = {'left_bracketing', 'right_bracketing', 'balanced_bracketing'}
+%!     steps = ricemath.algebras.(name{1})(n);
+%!     assert(numel(steps), 2 * n - 1);
+%!     assert(ricemath.algebras.check_expression(steps, n) >= 1);
+%!   end
+%! end
+%! assert(ricemath.algebras.left_bracketing(3), [0; 1; -1; 2; -1]);
+%! assert(ricemath.algebras.right_bracketing(3), [0; 1; 2; -1; -1]);
+%! [out, err] = ricemath.algebras.bracketing_count(0);
+%! assert(isempty(out));
+%! assert(err.kind_name, 'no_value');
+%! [out, err] = ricemath.algebras.check_expression([0; -1], 1);
+%! assert(isempty(out));
+%! assert(err.kind_name, 'invalid_input');
+
+%!test
+%! % Given the bracketings of 4 factors, when next_bracketing runs from the first one, then it
+%! % visits the Catalan number of different valid words and then reports no more.
+%! word = ricemath.algebras.left_bracketing(4);
+%! seen = {mat2str(word)};
+%! more = 1;
+%! while more
+%!   [word, more] = ricemath.algebras.next_bracketing(word);
+%!   if more
+%!     seen{end + 1} = mat2str(word);
+%!   end
+%! end
+%! assert(numel(unique(seen)), ricemath.algebras.bracketing_count(4));
+
+%!test
+%! % Given interval elements, when the bound functions run, then each result holds the point
+%! % result of the plain functions.
+%! a = [1 0; 1.5 0.25];
+%! b = [0.5 -1; 0.75 -0.5];
+%! c = [2 1; 2 1];
+%! pa = [1.25; 0.1];
+%! pb = [0.6; -0.7];
+%! pc = [2; 1];
+%! holds = @(box, pt) all(box(1, :).' <= pt + 8 * eps) && all(box(2, :).' >= pt - 8 * eps);
+%! assert(holds(ricemath.algebras.conj_interval(-1, a), ricemath.algebras.cd_conj(-1, pa)));
+%! left = ricemath.algebras.cd_mul(-1, ricemath.algebras.cd_mul(-1, pa, pb), pc);
+%! right = ricemath.algebras.cd_mul(-1, pa, ricemath.algebras.cd_mul(-1, pb, pc));
+%! assert(holds(ricemath.algebras.associator_interval(-1, a, b, c), left - right));
+%! steps = [0; 1; -1; 2; -1];
+%! assert(holds(ricemath.algebras.evaluate_interval(-1, steps, [a, b, c], 3), left));
+%! box = ricemath.algebras.product_all_orders_interval(-1, [a, b, c], 3);
+%! assert(holds(box, left) && holds(box, right));
+%! [out, err] = ricemath.algebras.evaluate_interval(-1, [0; -6], [[-1; 1], [0; 0]], 1);
+%! assert(isempty(out));

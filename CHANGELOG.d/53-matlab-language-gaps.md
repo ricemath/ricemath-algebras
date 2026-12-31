@@ -1,0 +1,1 @@
+- MATLAB: the 18 functions of the C header that the folder did not have (the bracketings, the interval conjugate, associator, evaluation and all-orders bound, and the rotation conversions with Euler angles and the mean rotation) are in `ricemath.algebras`, with replay tests.
