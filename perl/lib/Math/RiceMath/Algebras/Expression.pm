@@ -161,7 +161,7 @@ sub _count {
     return;
 }
 
-# The Catalan number C(n-1), or undef when it does not fit in 64 bits.
+# The unsigned 64-bit word size, checked before doubling the factor count.
 sub bracketing_length {
     my ($n) = @_;
     invalid( 'n', 'must be a positive integer' )->throw
@@ -171,6 +171,7 @@ sub bracketing_length {
     return $length->bstr;
 }
 
+# The Catalan number C(n-1), or undef when it does not fit in 64 bits.
 sub bracketing_count {
     my ($n) = @_;
     return if !defined $n || $n !~ /\A[0-9]+\z/xms || $n < 1;

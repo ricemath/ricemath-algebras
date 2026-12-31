@@ -6,3 +6,4 @@ Confirmed the conversion import test fails on the base. Implemented the six rota
 Documented the established Perl names and the new functions, and regenerated the language gaps. Rotation replay checks now cover all Euler orders and inverse conversions.
 The first rotation replay found a comparison against an unnormalized source quaternion; comparing reconstructed matrices fixes the test. Added reciprocal fixture replays and boundary tests for bracketing sizes. mw-test selected no Perl tests, so focused Perl validation uses prove.
 The three affected replay suites pass (1,237 assertions). Perl lint found variable naming and cascading test branches; corrected both without adding exceptions.
+Coverage checks pass and confirm precisely 39 -> 14 gaps with no additions. The focused Rust language-parity test passes. The complete Perl run exposed its explicit export expectation, which now includes the seven new main-package exports.
