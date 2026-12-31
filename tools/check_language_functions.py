@@ -10,6 +10,9 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 
 import re
 import struct
+import shutil
+import subprocess
+import tempfile
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -169,6 +172,88 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+
+def gap_files_self_test() -> None:
+    """Given gaps in two languages, check isolated writes and strict input validation."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "tools/language_gaps"
+        both = {("ada", "mul"), ("go", "mul")}
+        write_gaps(path, both, [])
+        assert read_gaps(path) == both, "two languages must retain the same function"
+        assert {p.name for p in path.iterdir()} == {"ada.txt", "go.txt"}
+        other = path / "go.txt"
+        before, modified = other.read_bytes(), other.stat().st_mtime_ns
+        lost = {("go", "mul"), ("ada", "norm")}
+        assert "ada: mul is there: run --write" in check(lost, [], read_gaps(path))
+        write_gaps(path, lost, [])
+        assert not (path / "ada.txt").exists(), "empty language files must be removed"
+        assert other.read_bytes() == before, "other languages must keep their bytes"
+        assert other.stat().st_mtime_ns == modified, "unchanged files must not be written"
+        assert read_gaps(path) == {("go", "mul")}, "--write must never add a line"
+        assert "ada: norm is absent" in check(lost, [], read_gaps(path))
+        write_gaps(path, both, [])
+        assert not (path / "ada.txt").exists(), "removed language files must stay absent"
+        write_gaps(path, {("go", "mul")}, [("go", "mul", "different API")])
+        assert not other.exists(), "excepted functions must leave the gap register"
+        wrong = path / "unknown.txt"
+        wrong.write_text("mul\n", encoding="utf-8")
+        for operation in (lambda: read_gaps(path), lambda: write_gaps(path, both, [])):
+            try:
+                operation()
+            except ValueError as error:
+                assert "unknown.txt" in str(error)
+            else:
+                raise AssertionError("unknown language files must be rejected")
+        wrong.unlink()
+        old = path.with_suffix(".txt")
+        old.write_text("mul: ada go\n", encoding="utf-8")
+        for operation in (lambda: read_gaps(path), lambda: write_gaps(path, both, [])):
+            try:
+                operation()
+            except ValueError as error:
+                assert "git rm" in str(error) and "--write" in str(error)
+            else:
+                raise AssertionError("the old register must be rejected")
+
+
+def gap_merge_self_test() -> None:
+    """Given separate language files, removing the same function merges without a conflict."""
+    git = shutil.which("git")
+    if git is None:
+        print("skip: gap merge self-test: git is absent")
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+
+        def run(*args: str) -> str:
+            """Run git only in the disposable test repository."""
+            result = subprocess.run(
+                [git, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                cwd=root, capture_output=True, text=True, check=True, timeout=10,
+            )
+            return result.stdout.strip()
+
+        run("init", "--quiet")
+        path = root / "tools/language_gaps"
+        both = {("ada", "mul"), ("go", "mul")}
+        write_gaps(path, both, [])
+        run("add", "tools")
+        run("commit", "--quiet", "-m", "Two languages lack mul")
+        initial = run("rev-parse", "HEAD")
+        write_gaps(path, {("go", "mul")}, [])
+        run("add", "tools")
+        run("commit", "--quiet", "-m", "Ada has mul")
+        first = run("rev-parse", "HEAD")
+        run("checkout", "--quiet", "--detach", initial)
+        write_gaps(path, {("ada", "mul")}, [])
+        run("add", "tools")
+        run("commit", "--quiet", "-m", "Go has mul")
+        run("merge", "--quiet", "--no-edit", first)
+        assert not run("ls-files", "--unmerged"), "language changes must merge cleanly"
+        assert not read_gaps(path), "both completed functions must stay removed"
+
+
 def elf_symbols(data: bytes) -> set[str]:
     """Return the names of the defined dynamic symbols of a little-endian ELF64 file."""
     if data[:5] != b"\x7fELF\x02" or data[5] != 1:
@@ -209,6 +294,8 @@ def main() -> None:
         errors = exports(ROOT, sys.argv[2])
     elif mode == "--self-test":
         errors = self_test(all_names, have)
+        gap_files_self_test()
+        gap_merge_self_test()
     else:
         lost = absent(all_names, have)
         if mode == "--write":
