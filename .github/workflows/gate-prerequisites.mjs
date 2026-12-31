@@ -1,7 +1,7 @@
 // Gate prerequisites fail before builds, using an isolated tool PATH.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, readFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, readdirSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,7 @@ const tools = [
   'gnatcheck', 'gnatprove', 'kotlinc', 'php', 'swift', 'eslint', 'prettier', 'wine',
   'x86_64-w64-mingw32-gcc', 'pkg-config', 'bash', 'sh', 'git', 'awk', 'basename', 'cat',
   'chmod', 'cmp', 'cp', 'cut', 'diff', 'dirname', 'env', 'find', 'grep', 'head', 'ln',
-  'make', 'mkdir', 'mktemp', 'nice', 'readlink', 'sed', 'sort', 'tail', 'tar', 'tee', 'uname',
+  'make', 'mkdir', 'mktemp', 'nice', 'readlink', 'rm', 'gzip', 'sed', 'sort', 'tail', 'tar', 'tee', 'uname',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const modules = ['Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'testthat',
@@ -166,7 +166,9 @@ test('the complete gate parses as Bash', () => {
 });
 test('Given the gate scripts, when searched, then no missing-tool skip remains', () => {
   for (const path of ['tools/gate.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh',
-    'swift/gate.sh', 'vb/gate.sh']) {
+    'swift/gate.sh', 'vb/gate.sh', 'java/check.sh', 'csharp/check.sh', 'csharp/pack.sh',
+    ...readdirSync(join(root, 'tools/gate.d')).filter((name) => name.endsWith('.sh'))
+      .map((name) => `tools/gate.d/${name}`)]) {
     assert.doesNotMatch(readFileSync(join(root, path), 'utf8'), /SKIPPED|NOT RUN/);
   }
 });

@@ -91,7 +91,7 @@ require_tools c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofm
   java javac javadoc dotnet R Rscript gprbuild gprls gnatformat gnatcheck gnatprove \
   kotlinc php swift eslint prettier wine x86_64-w64-mingw32-gcc pkg-config \
   bash sh git awk basename cat chmod cmp cp cut diff dirname env find grep head ln \
-  make mkdir mktemp nice readlink sed sort tail tar tee uname
+  make mkdir mktemp nice readlink rm gzip sed sort tail tar tee uname
 cobc_re='GnuCOBOL\) [3-9]\.'
 [[ "$(cobc --version 2>&1)" =~ $cobc_re ]] || fail "required tool cobc must be GnuCOBOL 3 or later"
 
