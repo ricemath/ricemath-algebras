@@ -17,20 +17,7 @@ It needs no JNI and no other package.
 
 ## Install
 
-Until then, build it from the source. The package is not on Maven Central yet. Run these steps:
-
-```sh
-git clone https://github.com/ricemath/ricemath-algebras
-cd ricemath-algebras
-cargo build --release -p ricemath-algebras-capi
-mkdir -p out
-javac --release 22 -d out java/src/main/java/com/ricemath/algebras/*.java
-jar --create --file ricemath-algebras.jar -C out .
-```
-
-Put `ricemath-algebras.jar` on your class path. Give the path of the C library with the system property `ricemath.algebras.lib`, for example `-Dricemath.algebras.lib=$PWD/target/release/libricemath_algebras_capi.so`.
-
-When the package is on Maven Central, this command installs it:
+Install, version 0.1.2:
 
 Maven:
 
@@ -48,7 +35,20 @@ Gradle (Kotlin or Groovy):
 implementation("com.ricemath:ricemath-algebras:0.1.2")
 ```
 
-The published jar will hold the C library for each platform.
+If the registry does not have this version, build it from the source:
+
+```sh
+git clone https://github.com/ricemath/ricemath-algebras
+cd ricemath-algebras
+cargo build --release -p ricemath-algebras-capi
+mkdir -p out
+javac --release 22 -d out java/src/main/java/com/ricemath/algebras/*.java
+jar --create --file ricemath-algebras.jar -C out .
+```
+
+Put `ricemath-algebras.jar` on your class path. Give the path of the C library with the system property `ricemath.algebras.lib`, for example `-Dricemath.algebras.lib=$PWD/target/release/libricemath_algebras_capi.so`.
+
+The jar holds the C library for each platform.
 Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64,
 macos-aarch64 and windows-x86_64. On another platform the error names the platform and the system
 property `ricemath.algebras.lib`, with which you give the path of a library that you built.
