@@ -1,0 +1,1 @@
+- Tools: tools/check_language_functions.py compares each language folder with the C header and the header with the exported names of the C library; tools/language_gaps.txt lists the functions that are not written yet (it only becomes shorter); docs/language-coverage.md has the exceptions. Gate step 61.
