@@ -77,9 +77,11 @@ fn perl_page_names_the_cpan_install_command() {
 #[test]
 fn csharp_and_java_pages_put_install_commands_before_source_steps() {
     let csharp = read("csharp/README.md");
-    let csharp_install = csharp.find("dotnet add package RiceMath.Algebras --version 0.1.2")
+    let csharp_install = csharp
+        .find("dotnet add package RiceMath.Algebras --version 0.1.2")
         .expect("C# install command");
-    let csharp_fallback = csharp.find("If the registry does not have this version")
+    let csharp_fallback = csharp
+        .find("If the registry does not have this version")
         .expect("C# source fallback");
     assert!(csharp_install < csharp_fallback);
     for step in [
@@ -87,13 +89,18 @@ fn csharp_and_java_pages_put_install_commands_before_source_steps() {
         "dotnet build csharp/src/RiceMath.Algebras.csproj",
         "RICEMATH_ALGEBRAS_LIB",
     ] {
-        assert!(csharp[csharp_fallback..].contains(step), "C# missing {step}");
+        assert!(
+            csharp[csharp_fallback..].contains(step),
+            "C# missing {step}"
+        );
     }
 
     let java = read("java/README.md");
-    let java_install = java.find("<artifactId>ricemath-algebras</artifactId>")
+    let java_install = java
+        .find("<artifactId>ricemath-algebras</artifactId>")
         .expect("Maven install command");
-    let java_fallback = java.find("If the registry does not have this version")
+    let java_fallback = java
+        .find("If the registry does not have this version")
         .expect("Java source fallback");
     assert!(java_install < java_fallback);
     for step in [
@@ -106,7 +113,9 @@ fn csharp_and_java_pages_put_install_commands_before_source_steps() {
         assert!(java[java_install..].contains(step), "Java missing {step}");
     }
     assert!(Path::new("csharp/src/RiceMath.Algebras.csproj").exists());
-    assert!(read("csharp/src/RiceMath.Algebras.csproj").contains("<Authors>Kevin J. Rice</Authors>"));
+    assert!(
+        read("csharp/src/RiceMath.Algebras.csproj").contains("<Authors>Kevin J. Rice</Authors>")
+    );
 }
 
 #[test]
