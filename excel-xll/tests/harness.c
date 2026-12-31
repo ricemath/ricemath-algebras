@@ -13,7 +13,7 @@
 #include <wchar.h>
 #include <string.h>
 static unsigned failures, registrations, frees;
-static unsigned seen[128];
+static unsigned seen[160];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *x, const char *s) {
     const size_t n = strlen(s);
@@ -86,8 +86,8 @@ int main(int argc, char **argv) {
     Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     check(open != NULL && close != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 124);
-    for (size_t i = 0; i < 124; ++i) { check(seen[i] == 1); }
+    check(registrations == 156);
+    for (size_t i = 0; i < 156; ++i) { check(seen[i] == 1); }
     check(xll_samples(dll));
     check(xll_replay(dll, argv[2]));
     check(xll_exact(dll));
