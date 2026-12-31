@@ -360,8 +360,6 @@ Read `note` with the deviations:
 
 **In plain words:** Builds a split-complex number from a radius and a rapidity. It is the reverse of `split_polar`.
 
-Not in this language: split_from_polar_ratio
-
 ### split_polar
 
 **In plain words:** Turns a split-complex number into a radius and a boost size (rapidity). You need it to read how far and how fast something moves.

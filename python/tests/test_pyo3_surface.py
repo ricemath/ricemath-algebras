@@ -189,7 +189,7 @@ def test_pure_math_releases_the_gil(native: ModuleType) -> None:
         worker.join()
     # Progress inside the call proves GIL release without bounding scheduler delays.
     margin = (end - start) / 4
-    verify(any(start + margin < tick < end - margin for tick in ticks), (ticks, start, end))
+    verify(any(start + margin < tick < end - margin for tick in ticks), (len(ticks), start, end))
 
 
 def test_the_stubs_agree_with_the_module(native: ModuleType) -> None:
