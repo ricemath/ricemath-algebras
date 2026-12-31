@@ -8,6 +8,7 @@
 //! (exact; an overflow is an error, never a wrapped value) and `f32`/`f64` (a result that is not
 //! finite is an error). [`Fraction`] and [`Surd`] supply checked exact fractions and quadratic
 //! coefficients; [`division::inverse_exact`], [`division::div_right_exact`] and [`division::div_left_exact`] preserve exactness.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! The crate provides products, algebra properties, division, elementary functions, split
 //! coordinates and multiplication matrices. All 58 functions are available through their modules;
@@ -53,6 +54,7 @@ extern crate alloc;
 mod big;
 pub mod exact_scalar;
 pub mod expression;
+mod number;
 mod numeric_slope;
 mod scalar;
 mod signature;
@@ -83,6 +85,7 @@ pub use big::{Algebraic, BigRatio, NumberField};
 pub use error::Error;
 pub use exact::{Exact, Fraction, Surd};
 pub use exact_scalar::ExactScalar;
+pub use number::ExactNumber;
 pub use scalar::{Float, Scalar};
 pub use signature::{MAX_DIM, MAX_LEVELS, Signature};
 
