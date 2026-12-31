@@ -764,6 +764,11 @@ pub fn large_multiplication_count(gammas: &[i8]) -> Result<u64, Error> {
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/large.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;
