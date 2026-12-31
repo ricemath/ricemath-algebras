@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.." || exit 1
 for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin"; do
     PATH="$PATH:$place"
 done
-export PATH LC_ALL=C.UTF-8
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH PERL5LIB LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
@@ -51,9 +52,7 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    gnatcheck -q -P ada/ricemath_algebras.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 }
 
 lint_r() {
@@ -108,7 +107,7 @@ lint_matlab() {
 lint_excel() {
     type_check excel || return 1
     if [ -f excel/eslint.config.mjs ]; then
-        (cd excel && node "$JS/eslint/bin/eslint.js" --config eslint.config.mjs --max-warnings 0 src tests)
+        node "$JS/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
     fi
 }
 
