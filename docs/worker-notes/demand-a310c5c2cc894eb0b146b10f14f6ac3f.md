@@ -1,0 +1,1 @@
+Review retained gate findings for install-text task. Read project guidance and inspect failing Kotlin/Java page generation plus changelog wording check. Fix only allowed docs/tools files, then run focused gate checks and relevant language checks.
