@@ -254,7 +254,8 @@ def gap_merge_self_test() -> None:
         def run(*args: str) -> str:
             """Run git only in the disposable test repository."""
             command = [
-                git,
+                "/usr/bin/env",
+                "git",
                 "-c",
                 "user.name=Test",
                 "-c",
@@ -266,7 +267,7 @@ def gap_merge_self_test() -> None:
                 *args,
             ]
             result = subprocess.run(
-                command,
+                args=command,
                 cwd=root,
                 capture_output=True,
                 text=True,
