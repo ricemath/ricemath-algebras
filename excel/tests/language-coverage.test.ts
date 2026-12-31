@@ -28,7 +28,9 @@ await test("Given the 17 Excel gaps, when coverage is read, then each has one re
   const coverage = read("docs/language-coverage.md");
   const gaps = new Set(read("tools/language_gaps/excel.txt").split("\n"));
   for (const name of taskNames) {
-    const rows = coverage.split("\n").filter((line): boolean => line.startsWith(`| excel | ${name} |`));
+    const rows = coverage
+      .split("\n")
+      .filter((line): boolean => line.startsWith(`| excel | ${name} |`));
     assert.equal(rows.length, 1, name);
     assert.doesNotMatch(rows[0] ?? "", /later|not yet|to do/i, name);
     assert.ok(!gaps.has(name), name);
@@ -41,7 +43,9 @@ await test("Given specialized products, when coverage names their alias, then it
     ["quaternion_mul", "{-1,-1}"],
     ["split_octonion_mul", "{-1,-1,1}"],
   ]) {
-    const row = coverage.split("\n").find((line): boolean => line.startsWith(`| excel | ${name} |`));
+    const row = coverage
+      .split("\n")
+      .find((line): boolean => line.startsWith(`| excel | ${name} |`));
     assert.ok(row?.includes(`the name is ALGEBRAS.MUL with signature ${signature}`), name);
   }
 });

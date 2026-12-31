@@ -1,1 +1,1 @@
-- Excel: 17 functions of LIB-LNG-06 are in docs/language-coverage.md with a reason; they leave tools/language_gaps/excel.txt.
+- Excel: account for 17 C-header functions with two signature-specific ALGEBRAS.MUL aliases and 15 wasm export exclusions; check the coverage reasons and replay both product signatures.
