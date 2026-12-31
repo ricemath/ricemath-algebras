@@ -42,7 +42,11 @@ fn shared_library_has_short_soname() {
     if cfg!(target_env = "musl") && !lib.exists() {
         let target = std::env::var_os("CARGO_TARGET_DIR")
             .map(PathBuf::from)
-            .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"));
+            .unwrap_or_else(|| {
+                Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("..")
+                    .join("target")
+            });
         let static_lib = ["release", "debug"]
             .into_iter()
             .map(|profile| target.join(profile).join("libricemath_algebras_capi.a"))
@@ -74,7 +78,11 @@ fn program_linked_with_full_path_needs_only_short_name() {
     if cfg!(target_env = "musl") && !lib.exists() {
         let target = std::env::var_os("CARGO_TARGET_DIR")
             .map(PathBuf::from)
-            .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"));
+            .unwrap_or_else(|| {
+                Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("..")
+                    .join("target")
+            });
         let static_lib = ["release", "debug"]
             .into_iter()
             .map(|profile| target.join(profile).join("libricemath_algebras_capi.a"))
