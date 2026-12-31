@@ -1,0 +1,152 @@
+# function	reason: a function that is not in docs/validation-report.json
+angle_between	not taken by the generator of the report yet: no rows in tools/oracle
+annihilator_angles	not taken by the generator of the report yet: no rows in tools/oracle
+annihilator_float_in	not taken by the generator of the report yet: no rows in tools/oracle
+annihilator_in	not taken by the generator of the report yet: no rows in tools/oracle
+associator_exact	exact fractions: no float error to measure
+associator_interval	not taken by the generator of the report yet: no rows in tools/oracle
+automorphism_defect	not taken by the generator of the report yet: no rows in tools/oracle
+automorphism_from_triple	not taken by the generator of the report yet: no rows in tools/oracle
+automorphism_from_triple_float	not taken by the generator of the report yet: no rows in tools/oracle
+automorphism_from_triple_i64	exact whole numbers: no float error to measure
+balanced_bracketing	gives a list of steps or a count: no float error to measure
+big_ratio_normalize	exact fractions: no float error to measure
+big_ratio_quotient	exact fractions: no float error to measure
+bracketing_count	gives a list of steps or a count: no float error to measure
+bracketing_length	gives a list of steps or a count: no float error to measure
+cd_conj	not taken by the generator of the report yet: no rows in tools/oracle
+cd_mul	not taken by the generator of the report yet: no rows in tools/oracle
+cd_norm	not taken by the generator of the report yet: no rows in tools/oracle
+check_expression	gives a list of steps or a count: no float error to measure
+compose_u	not taken by the generator of the report yet: no rows in tools/oracle
+conj_interval	not taken by the generator of the report yet: no rows in tools/oracle
+conj_large	not taken by the generator of the report yet: no rows in tools/oracle
+derivation_basis	not taken by the generator of the report yet: no rows in tools/oracle
+derivation_basis_i64	exact whole numbers: no float error to measure
+derivation_defect	not taken by the generator of the report yet: no rows in tools/oracle
+derivation_matrix	not taken by the generator of the report yet: no rows in tools/oracle
+derivation_matrix_i64	exact whole numbers: no float error to measure
+div_left_u	not taken by the generator of the report yet: no rows in tools/oracle
+div_right_u	not taken by the generator of the report yet: no rows in tools/oracle
+division_associator	not taken by the generator of the report yet: no rows in tools/oracle
+division_commutator	not taken by the generator of the report yet: no rows in tools/oracle
+division_div_left	not taken by the generator of the report yet: no rows in tools/oracle
+division_div_right	not taken by the generator of the report yet: no rows in tools/oracle
+division_inverse	not taken by the generator of the report yet: no rows in tools/oracle
+division_moufang_left	not taken by the generator of the report yet: no rows in tools/oracle
+division_moufang_middle	not taken by the generator of the report yet: no rows in tools/oracle
+division_moufang_right	not taken by the generator of the report yet: no rows in tools/oracle
+error_kind	gives a number or a text
+error_kind_name	gives a number or a text
+evaluate_interval	not taken by the generator of the report yet: no rows in tools/oracle
+evaluate_u	not taken by the generator of the report yet: no rows in tools/oracle
+exact_conj	exact fractions: no float error to measure
+exact_mul	exact fractions: no float error to measure
+exact_norm	exact fractions: no float error to measure
+exp_derivation	not taken by the generator of the report yet: no rows in tools/oracle
+from_axis_angle	not taken by the generator of the report yet: no rows in tools/oracle
+from_euler	not taken by the generator of the report yet: no rows in tools/oracle
+from_rotation_vector	not taken by the generator of the report yet: no rows in tools/oracle
+hurwitz_count	exact whole numbers: no float error to measure
+hurwitz_div_rem_left	exact whole numbers: no float error to measure
+hurwitz_div_rem_right	exact whole numbers: no float error to measure
+hurwitz_for_each	exact whole numbers: no float error to measure
+hurwitz_mul	exact whole numbers: no float error to measure
+hurwitz_nearest	exact whole numbers: no float error to measure
+hurwitz_norm	exact whole numbers: no float error to measure
+hurwitz_unit	exact whole numbers: no float error to measure
+integral_octonion_mul	exact whole numbers: no float error to measure
+interval_inverse	not taken by the generator of the report yet: no rows in tools/oracle
+interval_mul	not taken by the generator of the report yet: no rows in tools/oracle
+interval_norm	not taken by the generator of the report yet: no rows in tools/oracle
+inverse_rotation_u	not taken by the generator of the report yet: no rows in tools/oracle
+is_automorphism	not taken by the generator of the report yet: no rows in tools/oracle
+is_automorphism_i64	exact whole numbers: no float error to measure
+is_derivation	not taken by the generator of the report yet: no rows in tools/oracle
+is_derivation_i64	exact whole numbers: no float error to measure
+is_hurwitz	exact whole numbers: no float error to measure
+is_integral_octonion	exact whole numbers: no float error to measure
+is_zero_divisor_float_in	not taken by the generator of the report yet: no rows in tools/oracle
+is_zero_divisor_in	not taken by the generator of the report yet: no rows in tools/oracle
+large_fast_multiplication_count	not taken by the generator of the report yet: no rows in tools/oracle
+large_multiplication_count	not taken by the generator of the report yet: no rows in tools/oracle
+large_work_len	not taken by the generator of the report yet: no rows in tools/oracle
+left_bracketing	gives a list of steps or a count: no float error to measure
+mean_rotation	not taken by the generator of the report yet: no rows in tools/oracle
+mul_large	not taken by the generator of the report yet: no rows in tools/oracle
+mul_large_direct	not taken by the generator of the report yet: no rows in tools/oracle
+mul_large_fast	not taken by the generator of the report yet: no rows in tools/oracle
+mul_u	not taken by the generator of the report yet: no rows in tools/oracle
+next_bracketing	gives a list of steps or a count: no float error to measure
+norm_large	not taken by the generator of the report yet: no rows in tools/oracle
+octonion_count	exact whole numbers: no float error to measure
+octonion_div_rem_left	exact whole numbers: no float error to measure
+octonion_div_rem_right	exact whole numbers: no float error to measure
+octonion_for_each	exact whole numbers: no float error to measure
+octonion_mul	not taken by the generator of the report yet: no rows in tools/oracle
+octonion_nearest	exact whole numbers: no float error to measure
+octonion_norm	exact whole numbers: no float error to measure
+octonion_table_product	exact whole numbers: no float error to measure
+octonion_unit	exact whole numbers: no float error to measure
+product_all_orders_interval	not taken by the generator of the report yet: no rows in tools/oracle
+quaternion_mul	not taken by the generator of the report yet: no rows in tools/oracle
+ratio_inverse	exact fractions: no float error to measure
+ratio_new	exact fractions: no float error to measure
+right_bracketing	gives a list of steps or a count: no float error to measure
+rotate	not taken by the generator of the report yet: no rows in tools/oracle
+rotation_from_matrix	not taken by the generator of the report yet: no rows in tools/oracle
+rotation_to_matrix	not taken by the generator of the report yet: no rows in tools/oracle
+slerp	not taken by the generator of the report yet: no rows in tools/oracle
+split_octonion_mul	exact whole numbers: no float error to measure
+to_axis_angle	not taken by the generator of the report yet: no rows in tools/oracle
+to_euler	not taken by the generator of the report yet: no rows in tools/oracle
+to_rotation_vector	not taken by the generator of the report yet: no rows in tools/oracle
+triality_identity_holds	not taken by the generator of the report yet: no rows in tools/oracle
+triality_identity_holds_i64	exact whole numbers: no float error to measure
+triality_matrices	not taken by the generator of the report yet: no rows in tools/oracle
+triality_matrices_i64	exact whole numbers: no float error to measure
+two_term_zero_divisor_count	not taken by the generator of the report yet: no rows in tools/oracle
+two_term_zero_divisor_planes	not taken by the generator of the report yet: no rows in tools/oracle
+version	gives a number or a text
+zero_divisor_from_octonions	not taken by the generator of the report yet: no rows in tools/oracle
+zero_divisor_work_len	not taken by the generator of the report yet: no rows in tools/oracle
+basis_sign	exact whole numbers: a sign, pinned bit for bit in tests/plain_api.rs
+coefficients	a getter: returns the stored coefficients, pinned in tests/plain_api.rs
+contains	a test of a point in an interval: gives a bool
+denominator_decimal	gives a text
+dim	a getter: gives a whole number
+evaluate	the result is a list of the same numbers as mul and add; compared in tests/function_page_examples.rs
+evaluate_u_work_len	gives a whole number
+fraction	exact whole numbers: compared bit for bit in tests/replay.rs
+fraction_inverse	exact whole numbers: compared bit for bit in tests/replay.rs
+from_crate	a change of basis with exact signs: pinned in tests/plain_api.rs
+from_decimal	gives an exact fraction from texts
+from_f64	gives an exact fraction: no rounding
+from_i64	exact whole numbers: no rounding
+from_ratio	exact whole numbers: no rounding
+gammas	a getter: gives the list of the signature
+hi	a getter: gives the stored end of the interval
+inverse_interval	enclosure with directed rounding: tested in tests/interval.rs
+is_zero	gives a three-way answer, not a number
+levels	a getter: gives a whole number
+lo	a getter: gives the stored end of the interval
+mul_interval	enclosure with directed rounding: tested in tests/interval.rs
+new	a constructor: checks its arguments, gives a value or an error
+norm_interval	enclosure with directed rounding: tested in tests/interval.rs
+numerator_decimal	gives a text
+parse_expression	gives a text parse: no number
+point	a constructor of an interval with equal ends
+product	exact whole numbers: a sign and an index
+quotient	exact fractions of any size: no rounding
+sign	exact: gives -1, 0 or 1
+split_octonion_mul_28	same numbers as split_octonion_mul with fewer products: tested in tests/fast.rs
+split_octonion_mul_28_counted	same numbers as split_octonion_mul_28 and a count of products
+standard	a constructor of a signature: gives a value or an error
+std_devs	a square root of the variances: no oracle row
+to_crate	a change of basis with exact signs: pinned in tests/plain_api.rs
+to_f64	one rounding of an exact fraction: pinned in tests/plain_api.rs
+to_ratio	exact fraction: no rounding
+triples	a getter: gives the seven triples of the table
+validate	gives a check result: no number
+width	a getter: gives the difference of the ends
+write_expression	gives a text

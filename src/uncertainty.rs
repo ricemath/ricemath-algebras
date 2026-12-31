@@ -188,11 +188,17 @@ fn store_cov<T: Float>(c: &[f64], r: usize, cov: &mut [T]) -> Result<(), Error> 
 ///
 /// [`std_devs`] gives the standard uncertainties of a covariance matrix.
 pub fn std_devs<T: Float>(cov: &[T], n: usize, out: &mut [T]) -> Result<(), Error> {
-    if cov.len() < n * n {
+    if n.checked_mul(n).is_none_or(|m| cov.len() < m) {
         return Err(invalid("cov", "must hold n * n values"));
     }
     if out.len() < n {
         return Err(invalid("out", "must hold n values"));
+    }
+    if (0..n).any(|i| {
+        cov.get(i * n + i)
+            .is_some_and(|v| v.partial_cmp(&T::ZERO).is_none())
+    }) {
+        return Err(invalid("cov", "the variances must not be NaN"));
     }
     for (i, o) in out.iter_mut().take(n).enumerate() {
         let v = cov.get(i * n + i).copied().unwrap_or(T::ZERO);

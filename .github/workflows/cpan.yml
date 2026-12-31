@@ -20,7 +20,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          sudo cpanm --notest Test2::V0
+          cpanm --notest --local-lib "$HOME/perl5" Test2::V0
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Build the standalone tarball
         working-directory: perl
         run: |
@@ -57,7 +59,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          sudo cpanm --notest CPAN::Uploader
+          cpanm --notest --local-lib "$HOME/perl5" CPAN::Uploader
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Tag and tarball version check
         env:
           REF_NAME: ${{ github.ref_name }}
