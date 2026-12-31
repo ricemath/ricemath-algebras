@@ -1,0 +1,1 @@
+- Plan: write tools/gen_number_forms.py from the task text (heredoc parts, expand tabs), check --check, add gate step, AGENTS.md section, CHANGELOG line, run focused checks only.
