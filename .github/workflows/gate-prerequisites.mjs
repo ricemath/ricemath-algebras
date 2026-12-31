@@ -30,7 +30,7 @@ function runGate(options = {}) {
     copyFileSync(join(root, 'tools/gate.sh'), join(temp, 'tools/gate.sh'));
     symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
     for (const tool of tools) {
-      if (tool === options.missingTool) continue;
+      if (tool === options.missingTool || options.missingTools?.includes(tool)) continue;
       let body = 'exit 0';
       if (tool === 'cargo') {
         body = `
@@ -82,6 +82,15 @@ for (const tool of tools) {
     assertFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
   });
 }
+test('Given several absent tools, when prerequisites run, then every missing tool is named', () => {
+  const result = runGate({ missingTools: ['gcc', 'node', 'ruff'] });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  for (const name of ['gcc', 'node', 'ruff']) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${name}`), result.stderr);
+  }
+});
+
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, () => {
     assertFailure(runGate({ missingTarget: target }),
