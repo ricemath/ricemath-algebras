@@ -105,6 +105,14 @@ public final class LanguageGapsTest {
         double[][] unit = points(new double[] {1, 0, 0, 0});
         double[][][] factors = {a, b, unit, unit};
         Check.that(Algebras.bracketingLength(4) == 7, "bracketing length");
+        Check.that(Algebras.checkExpression(Algebras.leftBracketing(4), 4) == 2, "left stack depth");
+        Check.that(Algebras.checkExpression(Algebras.rightBracketing(4), 4) == 4, "right stack depth");
+        Check.that(Algebras.checkExpression(Algebras.balancedBracketing(4), 4) == 3, "balanced stack depth");
+        for (int[] single : new int[][] {Algebras.leftBracketing(1), Algebras.rightBracketing(1), Algebras.balancedBracketing(1)}) {
+            Check.that(Arrays.equals(single, new int[] {0}), "singleton bracketing");
+            Check.that(!Algebras.nextBracketing(single), "singleton has no successor");
+        }
+        Check.that(Algebras.bracketingCount(1).equals(BigInteger.ONE), "singleton count");
         int[] word = Algebras.rightBracketing(4);
         Set<String> seen = new HashSet<>();
         do {
@@ -142,6 +150,14 @@ public final class LanguageGapsTest {
         Check.that(Algebras.toEuler(Algebras.fromEuler(new double[] {0, Math.PI / 2, 0}, 0), 0).gimbal(), "gimbal flag retained");
         close(Algebras.fromRotationVector(new double[3]), new double[] {1, 0, 0, 0}, "zero rotation vector");
         close(Algebras.toRotationVector(new double[] {1, 0, 0, 0}), new double[3], "identity vector");
+        rejects(ErrorKind.INVALID_INPUT, () -> Algebras.fromRotationVector(new double[] {Double.NaN, 0, 0}), "nonfinite rotation vector");
+        rejects(ErrorKind.INVALID_INPUT, () -> Algebras.fromEuler(new double[] {0, Double.POSITIVE_INFINITY, 0}, 0), "nonfinite Euler angle");
+        try {
+            Algebras.evaluateInterval(Q, null, pair);
+            Check.that(false, "null steps must reject before native call");
+        } catch (NullPointerException expected) {
+            Check.that(true, "null steps rejected");
+        }
         errors(a, pair);
     }
 

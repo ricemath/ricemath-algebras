@@ -7,3 +7,4 @@ CoverageTest failed for exactly the 22 requested methods before implementation. 
 - 2026-12-31T23:30:06Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-de7ae97d33334220988adac0ece70d2a.md, java/src/main/java/com/ricemath/algebras/Algebras.java, java/src/test/java/CoverageTest.java.
 Focused Java run reached new replay tests; big-fraction text requires a positive denominator. Adjusted that input while retaining signed-denominator coverage through ratioNew.
 Java replay and edge checks pass (463 checks); language writer and checker pass with all 22 gaps removed. Added argument/result documentation and changelog; running full Java-specific checks and page validation.
+All nine Java test programs and strict compiler/Javadoc checks passed. Page validator caught a banned documentation word; corrected it. Added singleton and exact stack-depth checks before final rerun.
