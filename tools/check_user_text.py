@@ -35,6 +35,9 @@ RULES = [
      "task name: remove it from the text"),
     (re.compile(r"\b(?:Row|task) `?ALGEBRAS-"),
      "`Row` or `task` before a task name: remove the words"),
+    (re.compile(r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+                re.IGNORECASE),
+     "registry absence: say the install command and the build steps, not that the package is absent"),
 ]
 
 
@@ -127,6 +130,9 @@ def self_test() -> int:
         ("doc comment without marker passes", ["plan row"], "doc", False),
         ("citation source fails", ["  source: ALGEBRAS-OCT-X-Y-Z"], "cite", True),
         ("row key passes", ["row: ALGEBRAS-OCT-X-Y-Z"], "cite", False),
+        ("registry absence fails", ["The package is not on NuGet yet."], "md", True),
+        ("registry absence, not yet on PyPI, fails", ["Not yet on PyPI."], "md", True),
+        ("install command passes", ["dotnet add package RiceMath.Algebras --version 0.1.2"], "md", False),
     ]
     for name, lines, mode, hits in cases:
         _expect(failures, name, lines, mode, hits=hits)
