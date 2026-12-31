@@ -1402,4 +1402,219 @@ public object Algebras {
     @JvmStatic
     public fun largeMultiplicationCount(gammas: ByteArray): Long =
         JavaAlgebras.largeMultiplicationCount(gammas)
+
+    /**
+     * Normalizes a fraction with signed 128-bit parts.
+     * @param num the numerator
+     * @param den the denominator
+     * @return numerator and positive denominator in lowest terms
+     */
+    @JvmStatic
+    public fun ratioNew(num: BigInteger, den: BigInteger): Array<BigInteger> =
+        JavaAlgebras.ratioNew(num, den)
+
+    /**
+     * Normalizes an arbitrarily large fraction given as decimal text.
+     * @param x text p/q or p
+     * @return the fraction in lowest terms, as p/q
+     */
+    @JvmStatic
+    public fun bigRatioNormalize(x: String): String =
+        JavaAlgebras.bigRatioNormalize(x)
+
+    /**
+     * Gives the number of postfix steps for n factors.
+     * @param n the positive factor count
+     * @return 2n - 1
+     */
+    @JvmStatic
+    public fun bracketingLength(n: Long): Long =
+        JavaAlgebras.bracketingLength(n)
+
+    /**
+     * Counts all bracketings of n factors.
+     * @param n the positive factor count
+     * @return the unsigned 64-bit Catalan number, represented exactly
+     */
+    @JvmStatic
+    public fun bracketingCount(n: Long): BigInteger =
+        JavaAlgebras.bracketingCount(n)
+
+    /**
+     * Checks postfix steps and gives their maximum stack size.
+     * A nonnegative code selects an input; -1 multiply, -2 add, -3 subtract,
+     * -4 negate, -5 conjugate, -6 inverse.
+     * @param steps the postfix codes
+     * @param inputCount the number of available inputs
+     * @return the stack size in elements
+     */
+    @JvmStatic
+    public fun checkExpression(steps: IntArray, inputCount: Long): Long =
+        JavaAlgebras.checkExpression(steps, inputCount)
+
+    /**
+     * Makes the left-associated product of n factors.
+     * @param n the positive factor count
+     * @return the postfix codes, with -1 for multiplication
+     */
+    @JvmStatic
+    public fun leftBracketing(n: Long): IntArray =
+        JavaAlgebras.leftBracketing(n)
+
+    /**
+     * Makes the right-associated product of n factors.
+     * @param n the positive factor count
+     * @return the postfix codes, with -1 for multiplication
+     */
+    @JvmStatic
+    public fun rightBracketing(n: Long): IntArray =
+        JavaAlgebras.rightBracketing(n)
+
+    /**
+     * Makes a balanced product of n factors.
+     * @param n the positive factor count
+     * @return the postfix codes, with -1 for multiplication
+     */
+    @JvmStatic
+    public fun balancedBracketing(n: Long): IntArray =
+        JavaAlgebras.balancedBracketing(n)
+
+    /**
+     * Replaces a bracketing by its successor, leaving the last one unchanged.
+     * @param word the postfix codes, updated only after a successful call
+     * @return true if a successor was written
+     */
+    @JvmStatic
+    public fun nextBracketing(word: IntArray): Boolean =
+        JavaAlgebras.nextBracketing(word)
+
+    /**
+     * Gives an interval enclosure of the inverse.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param a the coefficient intervals, each a pair (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     */
+    @JvmStatic
+    public fun intervalInverse(sig: ByteArray, a: Array<DoubleArray>): DoubleArray =
+        JavaAlgebras.intervalInverse(sig, a)
+
+    /**
+     * Conjugates an interval element.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param a the coefficient intervals, each a pair (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     */
+    @JvmStatic
+    public fun conjInterval(sig: ByteArray, a: Array<DoubleArray>): DoubleArray =
+        JavaAlgebras.conjInterval(sig, a)
+
+    /**
+     * Encloses the associator (ab)c - a(bc).
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param a the first element as coefficient pairs (lo, hi)
+     * @param b the second element as coefficient pairs (lo, hi)
+     * @param c the third element as coefficient pairs (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     */
+    @JvmStatic
+    public fun associatorInterval(sig: ByteArray, a: Array<DoubleArray>, b: Array<DoubleArray>, c: Array<DoubleArray>): DoubleArray =
+        JavaAlgebras.associatorInterval(sig, a, b, c)
+
+    /**
+     * Evaluates postfix steps over interval elements.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param steps the postfix codes described by [#checkExpression]
+     * @param inputs the elements, each a list of coefficient pairs (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     */
+    @JvmStatic
+    public fun evaluateInterval(sig: ByteArray, steps: IntArray, inputs: Array<Array<DoubleArray>>): DoubleArray =
+        JavaAlgebras.evaluateInterval(sig, steps, inputs)
+
+    /**
+     * Encloses the product under every bracketing.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param factors the elements, each a list of coefficient pairs (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     */
+    @JvmStatic
+    public fun productAllOrdersInterval(sig: ByteArray, factors: Array<Array<DoubleArray>>): DoubleArray =
+        JavaAlgebras.productAllOrdersInterval(sig, factors)
+
+    /**
+     * Multiplies two quaternions with the fast native product.
+     * @param a the first quaternion (w, x, y, z)
+     * @param b the second quaternion (w, x, y, z)
+     * @return the four product coefficients
+     */
+    @JvmStatic
+    public fun quaternionMul(a: DoubleArray, b: DoubleArray): DoubleArray =
+        JavaAlgebras.quaternionMul(a, b)
+
+    /**
+     * Converts a rotation matrix to a quaternion.
+     * @param matrix the nine entries, row by row
+     * @return the quaternion (w, x, y, z)
+     */
+    @JvmStatic
+    public fun rotationFromMatrix(matrix: DoubleArray): DoubleArray =
+        JavaAlgebras.rotationFromMatrix(matrix)
+
+    /**
+     * Converts a quaternion to an axis and angle.
+     * @param q the quaternion (w, x, y, z)
+     * @return axis x, y, z followed by angle in radians
+     */
+    @JvmStatic
+    public fun toAxisAngle(q: DoubleArray): DoubleArray =
+        JavaAlgebras.toAxisAngle(q)
+
+    /**
+     * Converts a rotation vector to a quaternion.
+     * @param vector the three components, with length equal to angle in radians
+     * @return the quaternion (w, x, y, z)
+     */
+    @JvmStatic
+    public fun fromRotationVector(vector: DoubleArray): DoubleArray =
+        JavaAlgebras.fromRotationVector(vector)
+
+    /**
+     * Converts a quaternion to a rotation vector.
+     * @param q the quaternion (w, x, y, z)
+     * @return three components with length equal to angle in radians
+     */
+    @JvmStatic
+    public fun toRotationVector(q: DoubleArray): DoubleArray =
+        JavaAlgebras.toRotationVector(q)
+
+    /**
+     * Converts three Euler angles to a quaternion.
+     * @param angles the three angles in radians
+     * @param order 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx,
+     *              6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz
+     * @return the quaternion (w, x, y, z)
+     */
+    @JvmStatic
+    public fun fromEuler(angles: DoubleArray, order: Int): DoubleArray =
+        JavaAlgebras.fromEuler(angles, order)
+
+    /**
+     * Converts a quaternion to Euler angles, retaining the gimbal-lock flag.
+     * @param q the quaternion (w, x, y, z)
+     * @param order the order code described by [#fromEuler]
+     * @return the angles and the gimbal-lock flag
+     */
+    @JvmStatic
+    public fun toEuler(q: DoubleArray, order: Int): EulerAngles =
+        JavaAlgebras.toEuler(q, order).let { EulerAngles(it.angles(), it.gimbal()) }
+
+    /**
+     * Gives the weighted mean of rotations.
+     * @param quaternions the rotations, each (w, x, y, z), at most 64
+     * @param weights one weight per rotation
+     * @return the mean quaternion (w, x, y, z)
+     */
+    @JvmStatic
+    public fun meanRotation(quaternions: Array<DoubleArray>, weights: DoubleArray): DoubleArray =
+        JavaAlgebras.meanRotation(quaternions, weights)
 }

@@ -43,6 +43,7 @@ SIMPLE = {
     "BasisProduct": "BasisProduct",
     "DivRem": "DivRem",
     "ExpDerivation": "ExpDerivation",
+    "EulerAngles": "EulerAngles",
 }
 KEYWORDS = {"in", "is", "fun", "val", "var", "object", "when", "as", "typeof"}
 METHOD = re.compile(
@@ -73,6 +74,14 @@ public data class DivRem(val quotient: LongArray, val remainder: LongArray)
  * @property defect how far the matrix is from an automorphism, 0 for an exact one
  */
 public data class ExpDerivation(val matrix: DoubleArray, val defect: Double)
+
+/**
+ * The angles and singularity flag of an Euler rotation conversion.
+ *
+ * @property angles the three angles in radians, in the requested order
+ * @property gimbal true at gimbal lock, where the third angle is set to zero
+ */
+public data class EulerAngles(val angles: DoubleArray, val gimbal: Boolean)
 
 /**
  * The sign and the index of the product of two basis elements.
@@ -167,6 +176,8 @@ def call_text(m: Method, params: str) -> str:
         return f"{java}.let {{ DivRem(it.quotient(), it.remainder()) }}"
     if m.ret == "ExpDerivation":
         return f"{java}.let {{ ExpDerivation(it.matrix(), it.defect()) }}"
+    if m.ret == "EulerAngles":
+        return f"{java}.let {{ EulerAngles(it.angles(), it.gimbal()) }}"
     if m.ret == "BasisProduct":
         return f"{java}.let {{ BasisProduct(it.sign(), it.index()) }}"
     if m.ret == "java.util.Optional<Boolean>":
