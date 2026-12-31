@@ -86,6 +86,12 @@ The process does not stop on an error.
 
 ## Results with a standard deviation
 
+`toEuler(q, order)` returns `EulerAngles`: `angles` holds three angles in radians and
+`gimbal` is true at gimbal lock. The order codes match `fromEuler`: 0 through 5 are
+XYZ, XZY, YXZ, YZX, ZXY and ZYX; 6 through 11 are XYX, XZX, YXY, YZY, ZXZ and ZYZ.
+At gimbal lock the third angle is zero. The Kotlin replay tests check all twelve orders
+against the rotation fixtures and check the gimbal flag.
+
 Some functions take a covariance matrix for each input and give back a value with its covariance matrix.
 These are `mulU`, `divRightU`, `divLeftU`, `evaluateU`, `rotateU`, `composeU` and `inverseRotationU`.
 Each gives an `Uncertain` with two fields:
