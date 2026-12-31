@@ -195,6 +195,7 @@ static void exact_large(HMODULE dll) {
     const double cd2 = (double)cnt2; check(same_result(cmul(&rg), &cd2, 1, 0));
     check(is_error(cmul(&rbg)));
 }
+#include "gap_checks.h"
 int xll_exact(HMODULE dll) {
-    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); exact_uncertain(dll); exact_large(dll); return failures == 0;
+    failures = 0; exact_rotations(dll); exact_intervals(dll); exact_text(dll); exact_new_functions(dll); exact_uncertain(dll); exact_large(dll); gap_reals(dll); gap_rotations(dll); gap_expressions(dll); gap_intervals(dll); gap_exact_numbers(dll); return failures == 0;
 }

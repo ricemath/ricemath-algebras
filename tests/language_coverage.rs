@@ -48,7 +48,7 @@ fn missing(
 
 fn xll_names() -> BTreeSet<String> {
     let mut names = BTreeSet::new();
-    for file in ["udf_list.h", "udf_exact.h", "udf_oct.h", "udf_unc.h"] {
+    for file in ["udf_list.h", "udf_exact.h", "udf_oct.h", "udf_unc.h", "udf_gaps.h"] {
         for line in read(&format!("excel-xll/src/{file}")).lines() {
             if let Some(rest) = line.strip_prefix("UDF(") {
                 if let Some(end) = rest.find(',') {
@@ -61,7 +61,39 @@ fn xll_names() -> BTreeSet<String> {
 }
 
 /// Functions of the task that the XLL must have (each is in a UDF list), and the exceptions with reasons.
-const XLL_REQUIRED: [&str; 14] = [
+const XLL_REQUIRED: [&str; 46] = [
+    "cd_mul",
+    "cd_norm",
+    "division_inverse",
+    "division_div_left",
+    "division_div_right",
+    "version",
+    "rotation_from_matrix",
+    "from_rotation_vector",
+    "to_rotation_vector",
+    "to_axis_angle",
+    "from_euler",
+    "to_euler",
+    "mean_rotation",
+    "bracketing_length",
+    "bracketing_count",
+    "left_bracketing",
+    "right_bracketing",
+    "balanced_bracketing",
+    "check_expression",
+    "next_bracketing",
+    "conj_interval",
+    "associator_interval",
+    "evaluate_interval",
+    "product_all_orders_interval",
+    "ratio_new",
+    "ratio_inverse",
+    "inverse_exact",
+    "div_left_exact",
+    "div_right_exact",
+    "associator_exact",
+    "zero_divisor_quartic",
+    "left_determinant",
     "cd_conj",
     "division_associator",
     "division_commutator",
@@ -77,11 +109,7 @@ const XLL_REQUIRED: [&str; 14] = [
     "inverse_rotation_u",
     "mul_u",
 ];
-const XLL_EXCEPTIONS: [(&str, &str); 4] = [
-    (
-        "ratio_inverse",
-        "an exact fraction has 128-bit parts; an Excel number has 53 bits. Use big_ratio_quotient with the text 1 as x.",
-    ),
+const XLL_EXCEPTIONS: [(&str, &str); 2] = [
     (
         "error_kind",
         "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!.",
@@ -89,10 +117,6 @@ const XLL_EXCEPTIONS: [(&str, &str); 4] = [
     (
         "error_kind_name",
         "an Excel cell shows an error value, not a code; the UDFs return #NUM! or #VALUE!.",
-    ),
-    (
-        "version",
-        "the add-in shows its version in the add-in list; no cell needs it.",
     ),
 ];
 
