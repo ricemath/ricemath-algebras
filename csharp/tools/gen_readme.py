@@ -17,7 +17,9 @@ def signatures() -> dict[str, str]:
     found: dict[str, str] = {}
     for name in sorted(p.name for p in (ROOT / "csharp/src").glob("Algebras*.cs")):
         text = (ROOT / "csharp/src" / name).read_text()
-        for m in re.finditer(r"^    public static (.+?\b(\w+)\(.*\))(?: =>)?$", text, re.MULTILINE):
+        for m in re.finditer(
+            r"^    public static (.+?\b(\w+)\(.*\))(?: =>)?$", text, re.MULTILINE
+        ):
             found[m.group(2).lower()] = m.group(1)
     return found
 
@@ -40,7 +42,9 @@ def main() -> None:
         found = re.search(r"(\w+)\(", sig)
         assert found is not None, sig
         name = found.group(1)
-        body = re.sub(r"^\*\*Java:\*\* .*$", f"**C#:** `{sig}`", body, flags=re.MULTILINE)
+        body = re.sub(
+            r"^\*\*Java:\*\* .*$", f"**C#:** `{sig}`", body, flags=re.MULTILINE
+        )
         if key == "version":
             body = re.sub(
                 r"^\*\*In plain words:\*\*.*$",
@@ -66,7 +70,9 @@ def main() -> None:
         result_match = re.search(r"<returns>(.*?)</returns>", comment)
         assert result_match is not None, name
         result = result_match.group(1)
-        body = f"\n**In plain words:** {summary}\n\n**C#:** `{signature}`\n\n**Inputs:**\n"
+        body = (
+            f"\n**In plain words:** {summary}\n\n**C#:** `{signature}`\n\n**Inputs:**\n"
+        )
         body += "\n".join(f"- `{p}`: {text}" for p, text in params)
         body += f"\n\n**Result:** {result}\n\n**It fails when:** the library rejects an input. The method throws `AlgebrasException`.\n"
         out.append((name, body))
