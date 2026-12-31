@@ -10,8 +10,8 @@ R3 no allow lint attribute (also in cfg_attr) in .rs files; each expect attribut
    no noqa comment in .py files.
 R4 per file, the lint names in expect attributes plus the C and Go exception markers, counted,
    equal tools/lint/baseline.txt.
-R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; when ruff
-   is on PATH, the (file, code) pairs that ruff finds equal the pairs of that table.
+R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; ruff must
+   be on PATH, and its (file, code) pairs equal the pairs of that table.
 R6 --self-test: a copy passes, and each forbidden configuration or exception change fails.
 
 Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else prints
@@ -255,9 +255,10 @@ async def ruff_output(cmd: list[str], root: pathlib.Path) -> tuple[str, str]:
 
 
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
-    """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
+    """Return the (file, code) pairs of ruff over tools/ and tests/, or report missing ruff."""
     ruff = shutil.which("ruff")
     if ruff is None:
+        faults.append("MISSING TOOL: ruff")
         return None
     targets = [str(p.relative_to(root)) for p in files(root, {".py"})
                if p.relative_to(root).parts[0] in {"tools", "tests"}]
@@ -276,7 +277,7 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
 
 
 def rule_5(root: pathlib.Path, faults: list[str]) -> None:
-    """Check the ruff baseline file and, with ruff, its pairs."""
+    """Check the ruff baseline file and its pairs using required ruff."""
     text = (root / "tools" / "lint" / "ruff-baseline.toml").read_text(encoding="utf-8")
     lines = meaningful(text)
     if lines[:2] != ['extend = "ruff.toml"', "[lint.extend-per-file-ignores]"]:

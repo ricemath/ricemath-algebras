@@ -2,8 +2,8 @@
 # Build the C library, test the Swift package and compare the example with the page.
 set -euo pipefail
 command -v swift >/dev/null 2>&1 || {
-  echo "SKIPPED: Swift: swift is not installed, nothing was tested"
-  exit 0
+  echo "MISSING TOOL: swift" >&2
+  exit 1
 }
 cd "$(dirname "$0")/.."
 
