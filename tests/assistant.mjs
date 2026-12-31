@@ -23,6 +23,11 @@ test('Given the package, when its resource is opened, then it equals the documen
   run(['-c', `
 from importlib.resources import files
 from pathlib import Path
+import os
+import pyrmathalgebras as package
+if os.environ.get("ASSISTANT_PYTHON"):
+    assert package._backend == "pyo3"
+    assert "site-packages" in Path(package.__file__).parts
 actual = files("pyrmathalgebras").joinpath("assistant.json").read_bytes()
 assert actual == Path("docs/assistant/functions.json").read_bytes()
 print("assistant resource: equal")

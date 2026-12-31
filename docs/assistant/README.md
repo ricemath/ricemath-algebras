@@ -11,8 +11,9 @@ The parameter tables and examples come from `python/README.md`. The later integr
 zero-divisor, symmetry, large-dimension and rotation additions use `docs/python.md`,
 `docs/pages/functions.md` and the corresponding pages under `docs/methods/` and `spec/`.
 Sources follow `docs/bibliography/functions.toml`: `definition` denotes a defining rule,
-`derivation` denotes a repository method, and a work key denotes a read source of the method.
-These labels do not turn unread references into read sources or close missing citations.
+`derivation` denotes a repository method, and a work key denotes a registered reference for the method.
+A reference key does not assert that the work was read. These labels do not turn unread
+references into read sources or close missing citations.
 The bibliography register retains the full citation status. No external source was added.
 
 All algebra examples use pure numbers (unit `1`). Rotation angles use radians (`rad`).
