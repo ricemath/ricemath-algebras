@@ -32,6 +32,21 @@ fn readme_indexes_every_root_function() {
     // Given root function exports, when reading the index, then each has one row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
+    // Generated forms share their plain function's documentation, including in the crate package.
+    let generated: String = std::fs::read_dir(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"),
+    )
+    .expect("generated source folder")
+    .map(|entry| {
+        std::fs::read_to_string(entry.expect("generated source entry").path())
+            .expect("generated source text")
+    })
+    .collect();
+    let generated_names: std::collections::BTreeSet<&str> = generated
+        .lines()
+        .filter_map(|line| line.strip_prefix("pub fn "))
+        .filter_map(|declaration| declaration.split(['(', '<']).next())
+        .collect();
     for statement in root.split("pub use ").skip(1) {
         let Some((export, _)) = statement.split_once(';') else {
             continue;
@@ -47,8 +62,14 @@ fn readme_indexes_every_root_function() {
         };
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             // Type and trait re-exports belong to the coefficient documentation.
-            if name.chars().next().is_some_and(char::is_lowercase) {
-                assert_eq!(readme.matches(&format!("| `{name}` | ")).count(), 1);
+            if name.chars().next().is_some_and(char::is_lowercase)
+                && !generated_names.contains(name)
+            {
+                assert_eq!(
+                    readme.matches(&format!("| `{name}` | ")).count(),
+                    1,
+                    "root function missing or repeated in README index: {name}"
+                );
             }
         }
     }
