@@ -1,0 +1,3 @@
+- Added number-form lists for cd, division, dual, exact, exact_scalar, exp_log, expression, fast, integral, interval and large, with examples and reasons for unavailable forms.
+- Added checked ratio and integer inputs for element norms and the dual-power exponent; kept native generic f32 APIs and existing function results.
+- Made documentation, citation and public-name readers inherit coverage from plain functions for generated forms, with regression coverage for handwritten citation requirements.

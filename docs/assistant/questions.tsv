@@ -1,0 +1,40 @@
+What is the product of two complex numbers?	mul
+What keeps the real component and flips every imaginary sign?	conj
+What is the squared magnitude of this quaternion?	norm
+How do I find the reciprocal of a multicomponent number?	inverse
+How much does changing the order of two factors change their product?	commutator
+How much does changing parentheses around three factors change the result?	associator
+What is the natural log of a quaternion?	ln
+How do I take a fractional power of a complex number?	powf
+What are the sine value and slope together?	dual_sin
+Can I get the square root and its derivative in one call?	dual_sqrt
+What is the radius and rapidity of a space time boost?	split_polar
+How do I convert light cone coordinates back to a split number?	from_null_basis
+What real matrix represents a split quaternion?	split_quaternion_to_matrix
+What split quaternion represents a real matrix?	split_quaternion_from_matrix
+How do I take the cross product in seven dimensions?	cross7
+Can I move parentheses anywhere in this algebra?	is_associative
+Can I swap the order of any two factors in this algebra?	is_commutative
+How can I simplify a fraction with huge integers?	big_ratio_normalize
+How do I divide two fractions without rounding?	big_ratio_quotient
+How can I bound a product for every possible grouping of its factors?	product_all_orders_interval
+How can I bound the reciprocal of an interval element?	interval_inverse
+How many different ways can I parenthesize a product?	bracketing_count
+How do I group a product as a balanced tree?	balanced_bracketing
+How do I calculate a product and propagate its covariance?	mul_std_dev
+How can I evaluate a formula and propagate its uncertainty?	evaluate_std_dev
+How do I turn a point in three dimensions using a quaternion?	rotate
+How do I find a rotation halfway between two orientations?	slerp
+What is the smallest angle between two orientations?	angle_between
+How do I get a quaternion from yaw pitch and roll?	from_euler
+How can I round a point to the nearest Hurwitz quaternion?	hurwitz_nearest
+How many integral octonions have a specified norm?	octonion_count
+How do I divide Hurwitz quaternions with a remainder on the right?	hurwitz_div_rem_right
+Which nonzero elements multiply a given integer vector to zero?	annihilator_in
+Can two nonzero elements have product zero?	is_zero_divisor_pair
+How do I build a singular sedenion from two imaginary octonions?	zero_divisor_from_octonions
+What matrices span the infinitesimal symmetries of octonions?	derivation_basis
+How much does this matrix fail to preserve octonion products?	automorphism_defect
+How do I exponentiate a generator into an octonion symmetry?	exp_derivation
+How can I multiply elements with thousands of coefficients quickly?	mul_large_fast
+How much scratch space is needed for a large dimension product?	large_work_len

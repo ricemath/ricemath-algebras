@@ -88,7 +88,9 @@ def targets() -> list[tuple[Path, str]]:
     """Return (path, mode) for every file that a user reads."""
     files = _doc_files()
     files += [(path, "cite") for path in sorted((ROOT / "spec").glob("*.yaml"))]
-    files += [(path, "doc") for path in sorted((ROOT / "src").rglob("*.rs"))]
+    # Generated forms inherit the documentation of the plain function.
+    files += [(path, "doc") for path in sorted((ROOT / "src").rglob("*.rs"))
+              if "generated" not in path.relative_to(ROOT / "src").parts]
     return files
 
 
