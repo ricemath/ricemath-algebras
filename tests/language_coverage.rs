@@ -48,7 +48,13 @@ fn missing(
 
 fn xll_names() -> BTreeSet<String> {
     let mut names = BTreeSet::new();
-    for file in ["udf_list.h", "udf_exact.h", "udf_oct.h", "udf_unc.h", "udf_gaps.h"] {
+    for file in [
+        "udf_list.h",
+        "udf_exact.h",
+        "udf_oct.h",
+        "udf_unc.h",
+        "udf_gaps.h",
+    ] {
         for line in read(&format!("excel-xll/src/{file}")).lines() {
             if let Some(rest) = line.strip_prefix("UDF(") {
                 if let Some(end) = rest.find(',') {

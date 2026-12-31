@@ -69,6 +69,11 @@ static void gap_rotations(HMODULE dll) {
     check(is_error(from_rotation_vector(&rq))); check(is_error(to_rotation_vector(&rv)));
     check(is_error(from_euler(&rv, 0.5))); check(is_error(to_euler(&rq, 12)));
     check(is_error(mean_rotation(&rq, &rw)));
+    const double gimbal_q[] = {0.5, 0.5, 0.5, -0.5};
+    rq = range(gimbal_q, 4, sq); int32_t lock = 0;
+    check(rm_algebras_to_euler(gimbal_q, 0, out, &lock, NULL) == 0); out[3] = lock;
+    check(same_result(to_euler(&rq, 0), out, 4, 0));
+
 }
 static void gap_expressions(HMODULE dll) {
     typedef XLOPER12 *(WINAPI *Count)(double);
@@ -93,7 +98,7 @@ static void gap_expressions(HMODULE dll) {
         for (size_t j = 0; j < written; ++j) { flat[j + 1] = word[j]; }
         check(same_result(next_bracketing(&rw), flat, written + 1, 0));
     }
-    check(is_error(bracketing_length(0))); check(is_error(bracketing_count(0)));
+    check(is_error(bracketing_length(9007199254740991.0))); check(is_error(bracketing_length(0))); check(is_error(bracketing_count(0)));
     check(is_error(left_bracketing(2049))); check(is_error(right_bracketing(-1))); check(is_error(balanced_bracketing(0.5)));
     const double bad[] = {-1}; XLOPER12 cell[1]; XLOPER12 rb = range(bad, 1, cell);
     check(is_error(check_expression(&rb, 1))); check(is_error(next_bracketing(&rb)));
@@ -117,6 +122,10 @@ static void gap_intervals(HMODULE dll) {
     check(same_result(evaluate_interval(&rg, &rc, &ra), flat, 4, 0)); check(is_error(evaluate_interval(&rg, &rg, &ra)));
     check(rm_algebras_product_all_orders_interval(sig, 1, a, 4, 2, out, 2, NULL) == 0); interval_flat(out, 2, flat);
     check(same_result(product_all_orders_interval(&rg, &ra), flat, 4, 0)); check(is_error(product_all_orders_interval(&rg, &rg)));
+    const double zero[] = {0, 0, 0, 0}; const double inverse[] = {0, -6};
+    ra = range(zero, 4, sa); rc = range(inverse, 2, sc); check(is_error(evaluate_interval(&rg, &rc, &ra)));
+    const double reversed[] = {2, 1, 0, 0}; ra = range(reversed, 4, sa); check(is_error(conj_interval(&rg, &ra)));
+
 }
 static void gap_fraction_result(const XLOPER12 *got, const RmAlgebrasRatio *expected, size_t count) {
     check(got != NULL);
@@ -157,6 +166,11 @@ static void gap_exact_numbers(HMODULE dll) {
     text_cell(&x, "170141183460469231731687303715884105728", sx); check(is_error(ratio_new(&x)));
     text_cell(&x, "-170141183460469231731687303715884105729", sx); check(is_error(ratio_new(&x)));
     text_cell(&x, "1/0", sx); check(is_error(ratio_new(&x)));
+    text_cell(&x, "1/170141183460469231731687303715884105728", sx); check(is_error(ratio_new(&x)));
+    text_cell(&x, "1/3;2/9;0", sx); check(is_error(inverse_exact(&rg, &x)));
+    text_cell(&x, "0;0", sx); check(is_error(inverse_exact(&rg, &x)));
+    check(is_error(div_left_exact(&rg, &y, &x))); check(is_error(div_right_exact(&rg, &y, &x)));
+
     text_cell(&x, "0", sx); check(is_error(ratio_inverse(&x)));
 #undef GAP_FRACTIONS
 }
