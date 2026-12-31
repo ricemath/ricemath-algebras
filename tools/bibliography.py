@@ -37,6 +37,9 @@ def public_functions(root: pathlib.Path) -> dict[str, set[str]]:
     """Return each public function name of src/ with the file stems that define it."""
     found: dict[str, set[str]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the citation of the plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         typ = None
         for line in read_text(path).splitlines():
             if line.startswith("#[cfg(test)]"):

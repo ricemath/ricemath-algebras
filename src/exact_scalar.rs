@@ -310,8 +310,3 @@ pub fn associator_exact<S: ExactScalar>(
 pub(crate) fn zero_norm() -> Error {
     no_value("the norm is zero")
 }
-
-#[rustfmt::skip]
-#[path = "generated/exact_scalar.rs"]
-mod forms;
-pub use forms::*;
