@@ -4,7 +4,9 @@
 #include <limits.h>
 static XLOPER12 *gap_rotation(XLOPER12 *input, double order, int op) {
     double a[9]; double out[4] = {0}; size_t n = 0; int32_t gimbal = 0;
-    const size_t need = op == 0 ? 9 : (op == 1 || op == 4 ? 3 : 4);
+    size_t need = 4;
+    if (op == 0) { need = 9; }
+    if (op == 1 || op == 4) { need = 3; }
     if (!slice(input, a, need, &n) || n != need || !finite(order) || order < 0 || order > 11 || floor(order) != order) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     int32_t code = 0; size_t count = 4;
     switch (op) {
@@ -39,7 +41,7 @@ static XLOPER12 *gap_bracket(double factors, int op, XLOPER12 *input) {
     if (op == 1) {
         uint64_t count = 0; char text[32]; code = rm_algebras_bracketing_count((size_t)factors, &count, NULL);
         const int length = snprintf(text, sizeof(text), "%llu", (unsigned long long)count);
-        return text_result(code, text, length > 0 ? (size_t)length + 1 : 0);
+        return text_result(code, text, (size_t)length + 1);
     }
     if (op >= 5) {
         if (!gap_steps(input, word, &n)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
@@ -47,9 +49,11 @@ static XLOPER12 *gap_bracket(double factors, int op, XLOPER12 *input) {
         code = rm_algebras_next_bracketing(word, n, &more, NULL); written = n; out[0] = more;
     } else {
         if (factors > 2048) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
-        if (op == 2) { code = rm_algebras_left_bracketing((size_t)factors, word, 4096, &written, NULL); }
-        else if (op == 3) { code = rm_algebras_right_bracketing((size_t)factors, word, 4096, &written, NULL); }
-        else { code = rm_algebras_balanced_bracketing((size_t)factors, word, 4096, &written, NULL); }
+        switch (op) {
+            case 2: code = rm_algebras_left_bracketing((size_t)factors, word, 4096, &written, NULL); break;
+            case 3: code = rm_algebras_right_bracketing((size_t)factors, word, 4096, &written, NULL); break;
+            default: code = rm_algebras_balanced_bracketing((size_t)factors, word, 4096, &written, NULL); break;
+        }
     }
     if (code != 0) { return failure(code); }
     const size_t offset = op == 6 ? 1 : 0;
@@ -62,23 +66,24 @@ static XLOPER12 *gap_interval(XLOPER12 *s, XLOPER12 *x, XLOPER12 *y, XLOPER12 *z
     double flat[4096]; int32_t steps[4096];
     if (!signature(s, sig, &levels)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
     const size_t dim = (size_t)1 << levels; int32_t code = 0;
-    if (op < 2) {
-        if (!intervals(x, a, dim)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
-        if (op == 0) { code = rm_algebras_conj_interval(sig, levels, a, dim, out, dim, NULL); }
-        else {
-            if (!intervals(y, b, dim) || !intervals(z, c, dim)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
-            code = rm_algebras_associator_interval(sig, levels, a, dim, b, dim, c, dim, out, dim, NULL);
-        }
-    } else {
-        XLOPER12 *values = op == 2 ? y : x;
-        if (!slice(values, flat, 4096, &flat_count) || flat_count % (2 * dim) != 0) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
-        const size_t count = flat_count / 2;
-        for (size_t i = 0; i < count; ++i) { a[i].lo = flat[2 * i]; a[i].hi = flat[2 * i + 1]; }
-        if (op == 2) {
-            if (!gap_steps(x, steps, &steps_n)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
-            code = rm_algebras_evaluate_interval(sig, levels, steps, steps_n, a, count, count / dim, out, dim, NULL);
-        } else { code = rm_algebras_product_all_orders_interval(sig, levels, a, count, count / dim, out, dim, NULL); }
+    if (op < 2 && !intervals(x, a, dim)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    if (op == 0) {
+        code = rm_algebras_conj_interval(sig, levels, a, dim, out, dim, NULL);
+        return interval_row(code, out, dim);
     }
+    if (op == 1) {
+        if (!intervals(y, b, dim) || !intervals(z, c, dim)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+        code = rm_algebras_associator_interval(sig, levels, a, dim, b, dim, c, dim, out, dim, NULL);
+        return interval_row(code, out, dim);
+    }
+    XLOPER12 *values = op == 2 ? y : x;
+    if (!slice(values, flat, 4096, &flat_count) || flat_count % (2 * dim) != 0) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+    const size_t count = flat_count / 2;
+    for (size_t i = 0; i < count; ++i) { a[i].lo = flat[2 * i]; a[i].hi = flat[2 * i + 1]; }
+    if (op == 2) {
+        if (!gap_steps(x, steps, &steps_n)) { return failure(RM_ALGEBRAS_INVALID_INPUT); }
+        code = rm_algebras_evaluate_interval(sig, levels, steps, steps_n, a, count, count / dim, out, dim, NULL);
+    } else { code = rm_algebras_product_all_orders_interval(sig, levels, a, count, count / dim, out, dim, NULL); }
     return interval_row(code, out, dim);
 }
 /* Accumulate negatively to accept the most negative signed 128-bit integer. */

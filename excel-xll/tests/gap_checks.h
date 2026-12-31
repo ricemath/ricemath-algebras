@@ -115,18 +115,23 @@ static void gap_intervals(HMODULE dll) {
     check(rm_algebras_product_all_orders_interval(sig, 1, a, 4, 2, out, 2, NULL) == 0); interval_flat(out, 2, flat);
     check(same_result(product_all_orders_interval(&rg, &ra), flat, 4, 0)); check(is_error(product_all_orders_interval(&rg, &rg)));
 }
+static void gap_fraction_result(const XLOPER12 *got, const RmAlgebrasRatio *expected, size_t count) {
+    check(got != NULL);
+    if (got == NULL) { return; }
+    check(got->xltype == xltypeMulti && got->val.array.columns == (int32_t)count);
+    if (got->xltype != xltypeMulti || got->val.array.columns != (int32_t)count) { return; }
+    for (size_t j = 0; j < count; ++j) {
+        char text[96]; (void)snprintf(text, sizeof(text), "%lld/%lld", (long long)expected[j].num, (long long)expected[j].den);
+        check(text_equals(&got->val.array.lparray[j], text));
+    }
+}
 static void gap_exact_numbers(HMODULE dll) {
     const double g[] = {-1}; const int8_t sig[] = {-1}; const RmAlgebrasRatio a[] = {{1, 3}, {2, 9}}; RmAlgebrasRatio out[16] = {{0, 1}};
     XLOPER12 sg[1]; XLOPER12 rg = range(g, 1, sg); XLOPER12 x = {0}; XLOPER12 y = {0}; XCHAR sx[512]; XCHAR sy[512];
     GAP_LOAD(Udf1, ratio_new) GAP_LOAD(Udf1, ratio_inverse) GAP_LOAD(Udf2, inverse_exact)
     GAP_LOAD(Udf3, div_left_exact) GAP_LOAD(Udf3, div_right_exact) GAP_LOAD(Udf4, associator_exact)
     GAP_LOAD(Udf1, zero_divisor_quartic) GAP_LOAD(Udf1, left_determinant)
-#define GAP_FRACTIONS(call, count) do { const XLOPER12 *got = (call); \
-    check(got != NULL && got->xltype == xltypeMulti && got->val.array.columns == (int32_t)(count)); \
-    if (got != NULL && got->xltype == xltypeMulti && got->val.array.columns == (int32_t)(count)) { \
-        for (size_t j = 0; j < (count); ++j) { char text[96]; \
-            (void)snprintf(text, sizeof(text), "%lld/%lld", (long long)out[j].num, (long long)out[j].den); \
-            check(text_equals(&got->val.array.lparray[j], text)); } } } while (0)
+#define GAP_FRACTIONS(call, count) gap_fraction_result(call, out, count)
     text_cell(&x, "1/3", sx); check(rm_algebras_ratio_new(a, out, NULL) == 0); GAP_FRACTIONS(ratio_new(&x), 1);
     check(rm_algebras_ratio_inverse(a, out, NULL) == 0); GAP_FRACTIONS(ratio_inverse(&x), 1);
     text_cell(&x, "1/3;2/9", sx); text_cell(&y, "1/3;2/9", sy);
