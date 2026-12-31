@@ -33,15 +33,14 @@ fn readme_indexes_every_root_function() {
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
     // Generated forms share their plain function's documentation, including in the crate package.
-    let generated: String = std::fs::read_dir(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"),
-    )
-    .expect("generated source folder")
-    .map(|entry| {
-        std::fs::read_to_string(entry.expect("generated source entry").path())
-            .expect("generated source text")
-    })
-    .collect();
+    let generated: String =
+        std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .expect("generated source folder")
+            .map(|entry| {
+                std::fs::read_to_string(entry.expect("generated source entry").path())
+                    .expect("generated source text")
+            })
+            .collect();
     let generated_names: std::collections::BTreeSet<&str> = generated
         .lines()
         .filter_map(|line| line.strip_prefix("pub fn "))
