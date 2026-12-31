@@ -21,7 +21,7 @@ static void gap_pin(const char *name, const XLOPER12 *out, size_t count) {
     while (fgets(line, sizeof(line), file) != NULL) {
         const size_t len = strlen(name);
         if (strncmp(line, name, len) != 0 || line[len] != ' ') { continue; }
-        char *p = strchr(line, '\t'); if (p == NULL) { break; }
+        const char *p = strchr(line, '\t'); if (p == NULL) { break; }
         found = 1; gap_pinned_result(name, out, count, p + 1); break;
     }
     check(found); (void)fclose(file);
