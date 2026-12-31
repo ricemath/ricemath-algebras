@@ -1,15 +1,15 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-rotate	yes	native	yes	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients
-rotation_to_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-rotation_from_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
+rotate	yes	native	yes	-	-			ratio: generator does not convert fixed arrays or matrix aliases
+rotation_to_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation_from_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
 from_axis_angle	yes	native	yes	rounded	yes		&[0.0_f64, 0.0, 1.0], 0.5	
-to_axis_angle	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-from_rotation_vector	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-to_rotation_vector	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-from_euler	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-to_euler	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-angle_between	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
+to_axis_angle	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+from_rotation_vector	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+to_rotation_vector	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+from_euler	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+to_euler	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+angle_between	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
 slerp	yes	native	yes	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0], 0.5	
 mean_rotation	yes	native	-	rounded	yes		&[[1.0_f64, 0.0, 0.0, 0.0]], &[1.0]	uncertain: to do
-compose_u	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: already takes covariance and returns propagated covariance
-inverse_rotation_u	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: already takes covariance and returns propagated covariance
+compose_u	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: already takes covariance and returns propagated covariance
+inverse_rotation_u	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: already takes covariance and returns propagated covariance

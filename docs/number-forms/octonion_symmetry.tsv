@@ -1,12 +1,12 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-derivation_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-is_derivation	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: a discrete predicate or classification has no covariance result
-derivation_defect	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-is_automorphism	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: a discrete predicate or classification has no covariance result
-automorphism_defect	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-derivation_basis	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-automorphism_from_triple	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
+derivation_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+is_derivation	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: a discrete predicate or classification has no covariance result
+derivation_defect	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+is_automorphism	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: a discrete predicate or classification has no covariance result
+automorphism_defect	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+derivation_basis	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+automorphism_from_triple	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
 automorphism_from_triple_float	yes	native	-	rounded	yes		&[[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]], 1e-12	uncertain: to do
-exp_derivation	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-triality_matrices	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
-triality_identity_holds	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: a discrete predicate or classification has no covariance result
+exp_derivation	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+triality_matrices	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+triality_identity_holds	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: a discrete predicate or classification has no covariance result
