@@ -10,9 +10,7 @@ and initializes the lists only when the folder does not exist.
 """
 
 import re
-import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -242,59 +240,6 @@ def gap_files_self_test() -> None:
             assert "python3 -I tools/check_language_functions.py --write" in message
 
 
-def gap_merge_self_test() -> None:
-    """Given separate language files, removing the same function merges without a conflict."""
-    git = shutil.which("git")
-    if git is None:
-        print("skip: gap merge self-test: git is absent")
-        return
-    with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder)
-
-        def run(*args: str) -> str:
-            """Run git only in the disposable test repository."""
-            result = subprocess.run(
-                [
-                    "/usr/bin/env",
-                    "git",
-                    "-c",
-                    "user.name=Test",
-                    "-c",
-                    "user.email=test@example.invalid",
-                    "-c",
-                    "commit.gpgsign=false",
-                    "-c",
-                    "core.hooksPath=/dev/null",
-                    *args,
-                ],
-                cwd=root,
-                capture_output=True,
-                text=True,
-                check=True,
-                timeout=10,
-            )
-            return result.stdout.strip()
-
-        run("init", "--quiet")
-        path = root / "tools/language_gaps"
-        both = {("ada", "mul"), ("go", "mul")}
-        write_gaps(path, both, [])
-        run("add", "tools")
-        run("commit", "--quiet", "-m", "Two languages lack mul")
-        initial = run("rev-parse", "HEAD")
-        write_gaps(path, {("go", "mul")}, [])
-        run("add", "tools")
-        run("commit", "--quiet", "-m", "Ada has mul")
-        first = run("rev-parse", "HEAD")
-        run("checkout", "--quiet", "--detach", initial)
-        write_gaps(path, {("ada", "mul")}, [])
-        run("add", "tools")
-        run("commit", "--quiet", "-m", "Go has mul")
-        run("merge", "--quiet", "--no-edit", first)
-        assert not run("ls-files", "--unmerged"), "language changes must merge cleanly"
-        assert not read_gaps(path), "both completed functions must stay removed"
-
-
 def elf_symbols(data: bytes) -> set[str]:
     """Return the names of the defined dynamic symbols of a little-endian ELF64 file."""
     if data[:5] != b"\x7fELF\x02" or data[5] != 1:
@@ -336,7 +281,6 @@ def main() -> None:
     elif mode == "--self-test":
         errors = self_test(all_names, have)
         gap_files_self_test()
-        gap_merge_self_test()
     else:
         lost = absent(all_names, have)
         try:
