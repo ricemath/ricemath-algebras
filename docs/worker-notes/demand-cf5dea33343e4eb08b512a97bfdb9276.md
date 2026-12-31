@@ -8,3 +8,4 @@ The first rotation replay found a comparison against an unnormalized source quat
 The three affected replay suites pass (1,237 assertions). Perl lint found variable naming and cascading test branches; corrected both without adding exceptions.
 Coverage checks pass and confirm precisely 39 -> 14 gaps with no additions. The focused Rust language-parity test passes. The complete Perl run exposed its explicit export expectation, which now includes the seven new main-package exports.
 The distribution export test and rotation replay are being rerun after their corrections; all changed Perl sources also receive syntax, POD, formatting and lint checks.
+All changed Perl files pass perlcritic, syntax, POD and formatting checks. The corrected distribution-export and rotation tests pass together (271 assertions). The standalone CPAN archive replay is running without repository files.
