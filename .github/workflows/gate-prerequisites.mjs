@@ -111,10 +111,10 @@ for (const tool of tools) {
   });
 }
 test('Given several absent tools, when prerequisites run, then every missing tool is named', () => {
-  const result = runGate({ missingTools: ['gcc', 'node', 'ruff'] });
+  const result = runGate({ missingTools: ['gcc', 'node', 'ruff'], missingModule: 'wheel' });
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  for (const name of ['gcc', 'node', 'ruff']) {
+  for (const name of ['gcc', 'node', 'ruff', 'wheel']) {
     assert.ok(result.stderr.includes(`MISSING TOOL: ${name}`), result.stderr);
   }
 });
@@ -315,7 +315,7 @@ test('Given runner setup, when read, then it installs no tool, language or targe
 });
 
 // Exercise the actual XLL gate block with isolated tools.
-for (const missing of ['compiler', 'target', 'wine']) {
+for (const missing of ['compiler', 'target', 'clang-tidy', 'cppcheck', 'wine']) {
   test(`Given no XLL ${missing}, when the gate block runs, then it fails and names the prerequisite`, () => {
     const temp = mkdtempSync(join(tmpdir(), 'algebras-xll-'));
     try {
@@ -324,12 +324,13 @@ for (const missing of ['compiler', 'target', 'wine']) {
       for (const tool of ['grep', 'sed', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
       const mocks = {
         rustup: missing === 'target' ? 'exit 0' : "echo x86_64-pc-windows-gnu",
-        cargo: missing === 'wine' ? 'echo native-static-libs: -lkernel32' : 'exit 73',
+        cargo: 'echo native-static-libs: -lkernel32',
         'x86_64-w64-mingw32-gcc': 'case " $* " in *" -static-libgcc "*) exit 0;; *) echo "XLL must link libgcc statically" >&2; exit 74;; esac',
         'clang-tidy': 'exit 0',
         cppcheck: 'exit 0',
       };
       if (missing === 'compiler') delete mocks['x86_64-w64-mingw32-gcc'];
+      delete mocks[missing];
       for (const [tool, body] of Object.entries(mocks)) {
         writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
       }
@@ -343,7 +344,7 @@ for (const missing of ['compiler', 'target', 'wine']) {
       assert.ifError(result.error);
       assert.equal(result.status, 1, result.stdout + result.stderr);
       const reason = { compiler: 'x86_64-w64-mingw32-gcc',
-        target: 'x86_64-pc-windows-gnu', wine: 'wine' }[missing];
+        target: 'x86_64-pc-windows-gnu', 'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', wine: 'wine' }[missing];
       assert.ok(result.stderr.includes(`MISSING TOOL: ${reason}`), result.stderr);
       assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
     } finally {
@@ -473,3 +474,38 @@ for (const [name, edit] of [
     assert.throws(() => checkReleaseWorkflow(changed), assert.AssertionError);
   });
 }
+
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'],
+  ['vb', 'dotnet'], ['java', 'javac'], ['csharp', 'dotnet']]) {
+  test(`Given no ${tool}, when ${folder} checks start, then they fail with MISSING TOOL`, () => {
+    const temp = mkdtempSync(join(tmpdir(), 'algebras-language-tool-'));
+    try {
+      symlinkSync('/usr/bin/dirname', join(temp, 'dirname'));
+      const file = ['java', 'csharp'].includes(folder) ? 'check.sh' : 'gate.sh';
+      const result = spawnSync('/bin/bash', [join(root, folder, file)], {
+        env: { PATH: temp, HOME: temp }, encoding: 'utf8', timeout: 2000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+      assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+}
+
+test('Given no Ruff, when the lint checker probes it, then a missing-tool fault is recorded', () => {
+  const result = spawnSync('python3', ['-I', '-c', `
+import pathlib
+import runpy
+from unittest.mock import patch
+checker = runpy.run_path('tools/lint/check_lints.py')
+faults = []
+with patch('shutil.which', return_value=None):
+    checker['ruff_pairs'](pathlib.Path('.'), faults)
+assert faults == ['MISSING TOOL: ruff'], faults
+`], { cwd: root, encoding: 'utf8', timeout: 2000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
