@@ -683,6 +683,58 @@ internal static class LanguageGaps
             check(!Algebras.NextBracketing(word) && last.SequenceEqual(word), "last bracketing unchanged");
         }
 
+        // Replay the generated rows for every remaining entry point, including postfix step codes.
+        int[] next = [0, 1, 2, -1, -1];
+        check(Algebras.NextBracketing(next), "next bracketing replay advances");
+        var ratio = Algebras.RatioNew(6, -4);
+        var replay = new Dictionary<string, double[]>
+        {
+            ["bracketing_length"] = [(double)Algebras.BracketingLength(4)],
+            ["bracketing_count"] = [Algebras.BracketingCount(4)],
+            ["check_expression"] = [(double)Algebras.CheckExpression([0, 1, -1], 2)],
+            ["left_bracketing"] = Algebras.LeftBracketing(4).Select(x => (double)x).ToArray(),
+            ["right_bracketing"] = Algebras.RightBracketing(4).Select(x => (double)x).ToArray(),
+            ["balanced_bracketing"] = Algebras.BalancedBracketing(4).Select(x => (double)x).ToArray(),
+            ["next_bracketing"] = next.Select(x => (double)x).ToArray(),
+            ["conj_interval"] = conj.SelectMany(x => new[] { x.Lo, x.Hi }).ToArray(),
+            ["inverse_interval"] = inverse.SelectMany(x => new[] { x.Lo, x.Hi }).ToArray(),
+            ["associator_interval"] = assoc.SelectMany(x => new[] { x.Lo, x.Hi }).ToArray(),
+            ["evaluate_interval"] = evaluated.SelectMany(x => new[] { x.Lo, x.Hi }).ToArray(),
+            ["product_all_orders_interval"] = Algebras.ProductAllOrdersInterval(sig, [.. a, .. b], 2).SelectMany(x => new[] { x.Lo, x.Hi }).ToArray(),
+            ["ratio_new"] = [(double)ratio.Num, (double)ratio.Den],
+        };
+        var replayed = 0;
+        foreach (var line in File.ReadLines(Path.Combine(repo, "tests/data/plain_api.tsv")))
+        {
+            var fields = line.Split('\t');
+            var name = fields[0].Split(' ')[0];
+            if (name == "big_ratio_normalize")
+            {
+                check(fields[1] == "Ok(\"" + Algebras.BigRatioNormalize("-6/4") + "\")", "big ratio normalize replay");
+                replayed++;
+                continue;
+            }
+
+            if (!replay.TryGetValue(name, out var got))
+            {
+                continue;
+            }
+
+            double[] want;
+            if (name is "left_bracketing" or "right_bracketing" or "balanced_bracketing" or "next_bracketing")
+            {
+                want = Regex.Matches(fields[1], @"Input\((\d+)\)|Mul").Select(m => m.Value == "Mul" ? -1.0 : double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToArray();
+            }
+            else
+            {
+                want = Regex.Matches(fields[1], @"[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?").Select(m => double.Parse(m.Value, CultureInfo.InvariantCulture)).ToArray();
+            }
+
+            check(got.Length == want.Length && got.Zip(want).All(p => Math.Abs(p.First - p.Second) < 1e-13), "gap plain replay " + name);
+            replayed++;
+        }
+
+        check(replayed == replay.Count + 1, "all expression and ratio replay rows found");
         var normalized = Algebras.RatioNew(6, -4);
         check(normalized == new Ratio(-3, 2), "ratio sign and reduction");
         check(Algebras.BigRatioNormalize("-6/4") == "-3/2", "big ratio sign and reduction");
