@@ -56,7 +56,7 @@ def main() -> int:
     failed = False
     for path in sorted((root / "src").rglob("*.rs")):
         # The generator supplies documentation for the derived forms.
-        if "generated" in path.relative_to(root / "src").parts:
+        if path.is_relative_to(root / "src/generated"):
             continue
         for line_no, name, missing in check(path):
             failed = True

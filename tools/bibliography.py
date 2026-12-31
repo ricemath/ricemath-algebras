@@ -38,7 +38,7 @@ def public_functions(root: pathlib.Path) -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
         # Generated forms inherit the citation of their plain function.
-        if "generated" in path.relative_to(root / "src").parts:
+        if path.is_relative_to(root / "src/generated"):
             continue
         typ = None
         for line in read_text(path).splitlines():
@@ -444,7 +444,7 @@ def outputs(reg: Register) -> dict[str, str]:
     for stem in sorted({reg.module_of(n) for n in reg.funcs} - {""}):
         for path in sorted((reg.root / "src").rglob(f"{stem}.rs")):
             # Generated forms inherit rustdoc from the generator.
-            if "generated" in path.relative_to(reg.root / "src").parts:
+            if path.is_relative_to(reg.root / "src/generated"):
                 continue
             out[str(path.relative_to(reg.root))] = edit_docs(read_text(path), reg, stem)
     return out
