@@ -104,6 +104,7 @@ def test_the_wheel_holds_both_layers() -> None:
         r"pyrmathalgebras/_native_pyo3(\.abi3)?\.(so|pyd)",
         r"pyrmathalgebras/_native\.py",
         r"pyrmathalgebras/_functions\.py",
+        r"pyrmathalgebras/assistant\.json",
         r"pyrmathalgebras/_lib/(lib)?ricemath_algebras_capi\.(so|dylib|dll)",
     ):
         verify(any(re.fullmatch(pattern, f) for f in files), (pattern, files))
@@ -143,7 +144,13 @@ def test_the_pyproject_builds_with_maturin() -> None:
     same(maturin["bindings"], "pyo3")
     same(maturin["module-name"], NAME)
     same(maturin["python-packages"], ["pyrmathalgebras"])
-    same(maturin["include"], [{"path": "pyrmathalgebras/_lib/*", "format": "wheel"}])
+    same(
+        maturin["include"],
+        [
+            {"path": "pyrmathalgebras/_lib/*", "format": "wheel"},
+            {"path": "pyrmathalgebras/assistant.json", "format": ["sdist", "wheel"]},
+        ],
+    )
     crate = tomllib.loads((ROOT / "python" / maturin["manifest-path"]).read_text())
     same(crate["features"]["default"], ["abi3"])
     same(crate["features"]["abi3"], ["pyo3/abi3-py311"])

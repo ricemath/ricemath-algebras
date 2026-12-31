@@ -52,7 +52,10 @@ python-packages = ["pyrmathalgebras"]
 # The free-threaded build uses --no-default-features --features free-threaded.
 locked = true
 # The C library of capi/, copied in before the build (git ignores it in the source tree).
-include = [{ path = "pyrmathalgebras/_lib/*", format = "wheel" }]
+include = [
+  { path = "pyrmathalgebras/_lib/*", format = "wheel" },
+  { path = "pyrmathalgebras/assistant.json", format = ["sdist", "wheel"] },
+]
 exclude = [
   "tests/**",
   "examples/**",
