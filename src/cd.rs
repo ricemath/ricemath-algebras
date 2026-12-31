@@ -374,6 +374,11 @@ pub fn norm<S: Scalar>(sig: &Signature, a: &[S]) -> Result<S, Error> {
     Ok(acc)
 }
 
+#[rustfmt::skip]
+#[path = "generated/cd.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{basis_product, conj, mul, norm, sign};

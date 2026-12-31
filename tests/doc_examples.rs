@@ -32,6 +32,23 @@ fn readme_indexes_every_root_function() {
     // Given root function exports, when reading the index, then each has one row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
+    // Generated forms use the README entry of their plain function.
+    let generated: std::collections::BTreeSet<String> =
+        std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .into_iter()
+            .flatten()
+            .filter_map(|file| std::fs::read_to_string(file.ok()?.path()).ok())
+            .flat_map(|source| {
+                source
+                    .lines()
+                    .filter_map(|line| {
+                        line.strip_prefix("pub fn ")?
+                            .split_once('(')
+                            .map(|(name, _)| name.to_owned())
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .collect();
     for statement in root.split("pub use ").skip(1) {
         let Some((export, _)) = statement.split_once(';') else {
             continue;
@@ -47,7 +64,7 @@ fn readme_indexes_every_root_function() {
         };
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             // Type and trait re-exports belong to the coefficient documentation.
-            if name.chars().next().is_some_and(char::is_lowercase) {
+            if name.chars().next().is_some_and(char::is_lowercase) && !generated.contains(name) {
                 assert_eq!(readme.matches(&format!("| `{name}` | ")).count(), 1);
             }
         }
