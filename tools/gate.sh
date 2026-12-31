@@ -25,12 +25,6 @@ missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; }
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || { missing_tool "$1"; exit 1; }
 }
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || { missing_tool 'rustup target list'; exit 1; }
-  if ! grep -qx "$1" <<< "$installed"; then missing_tool "$1"; exit 1; fi
-}
-
 # Report every unavailable prerequisite before any build or shortened gate starts.
 require_tools() {
   local tool installed msrv component module missing=0
