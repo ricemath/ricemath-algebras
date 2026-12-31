@@ -575,6 +575,8 @@ threads.ForEach(t => t.Join());
     }
 }
 
+LanguageGaps.Run(repo, Check);
+
 foreach (var failure in failures.Take(20))
 {
     Console.Error.WriteLine("FAIL: " + failure);
