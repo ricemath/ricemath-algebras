@@ -198,12 +198,11 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
 
 def check_registry_claims(label: str, text: str) -> list[str]:
     """Find registry absence claims, except documented Python wheel rows."""
-    errors = []
-    for line in text.splitlines():
-        # These rows document platform-specific Python builds with no ready wheel.
-        if is_registry_claim(line) and not is_python_wheel_row(label, line):
-            errors.append(f"{label}: registry availability claim {line.strip()!r}")
-    return errors
+    return [
+        f"{label}: registry availability claim {line.strip()!r}"
+        for line in text.splitlines()
+        if is_registry_claim(line) and not is_python_wheel_row(label, line)
+    ]
 
 
 def is_registry_claim(line: str) -> bool:
