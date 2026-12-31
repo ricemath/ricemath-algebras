@@ -121,6 +121,7 @@ jobs:
               if command -v git >/dev/null 2>&1; then git config --global --add safe.directory /w; fi
               export CARGO_TARGET_DIR=/tmp/target
               cargo fetch --locked
+              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
               cargo test --release --locked --workspace --exclude "$LIB_CRATE"
               # The package a user downloads; the copy of the core crate in the unpacked folder is only for this test.
               cargo package --locked --no-verify --allow-dirty --config "$LIB_CORE_PATCH"
@@ -132,7 +133,6 @@ jobs:
               mkdir -p "$1vendor/generated"
               cp -R vendor/generated/num-core "$1vendor/generated/num-core"
               (cd "$1" && cargo test --release --config "$LIB_CORE_PATCH")
-              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
   emulated:
