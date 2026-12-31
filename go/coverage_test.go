@@ -23,6 +23,9 @@ func goCoverage() map[string]string {
 		"hurwitz_nearest_exact": "HurwitzNearestExact", "octonion_nearest_exact": "OctonionNearestExact",
 		"associator_interval": "IntervalAssociator",
 		"big_ratio_normalize": "NewBigRatio",
+		"big_ratio_quotient": "BigRatio.ExactDiv",
+		"hurwitz_for_each": "HurwitzForEach",
+		"octonion_for_each": "OctonionForEach",
 		"bracketing_length": "BracketingLength",
 		"cd_conj": "Conj",
 		"cd_mul": "Mul",
@@ -58,8 +61,12 @@ func goExportedFunctions(t *testing.T) map[string]bool {
 			continue
 		}
 		for _, d := range must(parser.ParseFile(token.NewFileSet(), file, nil, 0)).Decls {
-			if fn, ok := d.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.IsExported() {
-				found[fn.Name.Name] = true
+			if fn, ok := d.(*ast.FuncDecl); ok && fn.Name.IsExported() {
+				if fn.Recv == nil {
+					found[fn.Name.Name] = true
+				} else if receiver, ok := fn.Recv.List[0].Type.(*ast.Ident); ok {
+					found[receiver.Name+"."+fn.Name.Name] = true
+				}
 			}
 		}
 	}

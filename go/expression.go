@@ -66,10 +66,13 @@ func CheckExpression(steps []Step, inputCount int) (int, error) {
 }
 
 // BracketingLength returns the number of postfix steps for n factors (2n-1).
-// A nonpositive count or a length that cannot fit int gives InvalidInputError.
+// A nonpositive count gives InvalidInputError; a length that cannot fit int gives ErrNoValue.
 func BracketingLength(n int) (int, error) {
-	if n <= 0 || n > int(^uint(0)>>1)/2+1 {
-		return 0, &InvalidInputError{Name: "n", Reason: "positive factor count with a length that fits int required"}
+	if n <= 0 {
+		return 0, &InvalidInputError{Name: "n", Reason: "at least one factor is needed"}
+	}
+	if n > int(^uint(0)>>1)/2+1 {
+		return 0, &NoValueError{Reason: "length overflow"}
 	}
 	return n + (n - 1), nil
 }
