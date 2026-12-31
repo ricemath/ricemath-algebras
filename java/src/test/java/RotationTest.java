@@ -92,6 +92,7 @@ public final class RotationTest {
         Check.that(kind(() -> Algebras.bigRatioQuotient("1", "0")) == ErrorKind.NO_VALUE, "big_ratio_quotient: zero divisor");
         Check.that(kind(() -> Algebras.ratioInverse(BigInteger.ZERO, BigInteger.ONE)) == ErrorKind.NO_VALUE, "ratio_inverse: zero");
         Check.that(kind(() -> Algebras.tableProduct(0, 8, 0)) == ErrorKind.INVALID_INPUT, "table_product: index");
+        LanguageGapsTest.run();
         Check.finish("RotationTest");
     }
 }
