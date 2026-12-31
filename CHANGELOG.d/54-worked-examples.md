@@ -1,0 +1,1 @@
+- Worked examples page: new file docs/pages/examples.md with three examples (complex product, dual slope, complex inverse) that the examples_page test runs.
