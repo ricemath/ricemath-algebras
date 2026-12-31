@@ -189,15 +189,38 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
     """Check one page; return the errors. A page without the user-page line is skipped."""
     if MARK not in text:
         return []
-    errors: list[str] = []
+    errors = check_registry_claims(label, text)
+    errors += check_page_header(label, text)
+    if label.endswith(NO_RELEASE_NOTES) or PREP in text:
+        return errors
+    return errors + check_page_functions(label, text, paras)
+
+
+def check_registry_claims(label: str, text: str) -> list[str]:
+    """Find registry absence claims, except documented Python wheel rows."""
+    errors = []
     for line in text.splitlines():
         # These rows document platform-specific Python builds with no ready wheel.
-        if label == "python/README.md" and line.startswith(
-            ("| Other systems with Rust", "| Free-threaded Python")
-        ):
-            continue
-        if REGISTRY_ABSENCE.search(line):
+        if is_registry_claim(line) and not is_python_wheel_row(label, line):
             errors.append(f"{label}: registry availability claim {line.strip()!r}")
+    return errors
+
+
+def is_registry_claim(line: str) -> bool:
+    """Return whether line claims a package is absent from a registry."""
+    return REGISTRY_ABSENCE.search(line) is not None
+
+
+def is_python_wheel_row(label: str, line: str) -> bool:
+    """Keep the documented platform-specific Python wheel exceptions."""
+    return label == "python/README.md" and line.startswith(
+        ("| Other systems with Rust", "| Free-threaded Python")
+    )
+
+
+def check_page_header(label: str, text: str) -> list[str]:
+    """Check shared page headings and user-facing text rules."""
+    errors = []
     if LANGUAGES not in text and ADA_LANGUAGES not in text:
         errors.append(f"{label}: the Languages line is missing")
     if FOOTER not in text:
@@ -206,8 +229,11 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
         errors.append(f"{label}: ## Release notes is missing")
     head, _, _ = text.partition("\n## Technical notes")
     errors += [f"{label}: banned text {w!r}" for w in BANNED if w in head]
-    if label.endswith(NO_RELEASE_NOTES) or PREP in text:
-        return errors
+    return errors
+
+
+def check_page_functions(label: str, text: str, paras: dict[str, str]) -> list[str]:
+    """Check function documentation and language omissions on a page."""
     left_out = {
         norm(n.removeprefix("New") if n.startswith("New") else n)
         for m in NOT_IN.finditer(text)
@@ -217,6 +243,18 @@ def check_page(label: str, text: str, paras: dict[str, str]) -> list[str]:
         k[3:] if k.startswith("new") and k[3:] in paras else k: v
         for k, v in sections(text).items()
     }
+    return check_documented_functions(label, text, paras, secs, left_out)
+
+
+def check_documented_functions(
+    label: str,
+    text: str,
+    paras: dict[str, str],
+    secs: dict[str, str],
+    left_out: set[str],
+) -> list[str]:
+    """Compare available function paragraphs with page sections."""
+    errors = []
     for key, para in paras.items():
         if key in secs:
             if para not in text:
@@ -277,6 +315,17 @@ def prep_faults(good: str, body: str, paras: dict[str, str]) -> list[str]:
 
 def self_test() -> int:
     """Check that each fault is found and a good page passes."""
+    failed = page_self_test()
+    failed += module_self_test()
+    if failed:
+        print("self-test failed:", ", ".join(failed))
+        return 1
+    print("check_pages self-test ok")
+    return 0
+
+
+def page_self_test() -> list[str]:
+    """Check user-page failures and valid exceptions."""
     para = "**In plain words:** Tells you the size."
     p2 = "**In plain words:** Tells you the length."
     paras = {"norm": para, "rafterlength": p2}
@@ -313,6 +362,12 @@ def self_test() -> int:
     }
     failed += [k for k, t in ok.items() if check_page("p.md", t, paras)]
     failed += prep_faults(good, body, paras)
+    return failed
+
+
+def module_self_test() -> list[str]:
+    """Check module-documentation failures."""
+    failed = []
     if len(check_functions("### norm\n\nno plain words\n", ["norm", "mul"])[0]) != 2:
         failed.append("functions.md faults")
     page = "### Thing\n\n| `go()` | Goes. |\n\n### run_it\n\ntext\n"
@@ -331,11 +386,7 @@ def self_test() -> int:
         failed.append("only list misses a name")
     if len(check_module(page, src, "m.rs", ["gone"])) != 1:
         failed.append("only list accepts an unknown name")
-    if failed:
-        print("self-test failed:", ", ".join(failed))
-        return 1
-    print("check_pages self-test ok")
-    return 0
+    return failed
 
 
 def main() -> int:
