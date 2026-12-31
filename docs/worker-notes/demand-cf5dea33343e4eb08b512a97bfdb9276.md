@@ -1,3 +1,4 @@
 I will compare the 25 requested C-header names with the existing Perl API and replay coverage.
 I will document established Perl names, implement any genuine gaps, and regenerate only the Perl gap list.
 I will run focused Perl and coverage checks; the full gate is reserved for factory validation.
+- 2026-12-31T23:45:08Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-cf5dea33343e4eb08b512a97bfdb9276.md.
