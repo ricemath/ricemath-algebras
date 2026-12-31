@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-left_mul_matrix	yes	native	-	rounded	yes		&Signature::COMPLEX, &[1.0, 2.0], &mut [0.0; 4]	uncertain: to do
-right_mul_matrix	yes	native	-	rounded	yes		&Signature::DUAL, &[1.0, 2.0], &mut [0.0; 4]	uncertain: to do
+left_mul_matrix	yes	native	-	-	-		&Signature::COMPLEX, &[1.0, 2.0], &mut [0.0; 4]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+right_mul_matrix	yes	native	-	-	-		&Signature::DUAL, &[1.0, 2.0], &mut [0.0; 4]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
 cross7	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; use native generic coefficients; uncertain: to do
 two_term_zero_divisors	-	-	-	-	-			no real number
 is_zero_divisor_pair	yes	native	-	rounded	yes		&Signature::COMPLEX, &[1.0, 0.0], &[0.0, 1.0]	uncertain: a discrete predicate or classification has no covariance result

@@ -4,36 +4,6 @@
 use super::{DIM, Signature, ZeroDivisorTest};
 use crate::{Error, ExactNumber, number};
 
-/// [`left_mul_matrix`](super::left_mul_matrix) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn left_mul_matrix_ratio(
-    sig: &Signature,
-    a: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, _work) = number::fill(a, work, "a")?;
-    super::left_mul_matrix(sig, a_f64, out)
-}
-
-/// [`right_mul_matrix`](super::right_mul_matrix) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn right_mul_matrix_ratio(
-    sig: &Signature,
-    a: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, _work) = number::fill(a, work, "a")?;
-    super::right_mul_matrix(sig, a_f64, out)
-}
-
 /// [`is_zero_divisor_pair`](super::is_zero_divisor_pair) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -80,22 +50,6 @@ pub fn annihilator_float_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn left_mul_matrix_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(left_mul_matrix_ratio(&Signature::COMPLEX, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::left_mul_matrix(&Signature::COMPLEX, &[1.0, 2.0], &mut out_f64));
-        let big = left_mul_matrix_ratio(&Signature::COMPLEX, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("a")));
-    }
-
-    #[test]
-    fn right_mul_matrix_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(right_mul_matrix_ratio(&Signature::DUAL, &[1_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), super::super::right_mul_matrix(&Signature::DUAL, &[1.0, 2.0], &mut out_f64));
-        let big = right_mul_matrix_ratio(&Signature::DUAL, &[9_007_199_254_740_993_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("a")));
-    }
 
     #[test]
     fn is_zero_divisor_pair_forms() {
