@@ -477,13 +477,13 @@ for (const [name, edit] of [
   });
 }
 
-for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'],
-  ['vb', 'dotnet'], ['java', 'javac'], ['csharp', 'dotnet']]) {
-  test(`Given no ${tool}, when ${folder} checks start, then they fail with MISSING TOOL`, () => {
+for (const [folder, tool, script] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'],
+  ['vb', 'dotnet'], ['java', 'javac'], ['csharp', 'dotnet'], ['csharp', 'dotnet', 'pack.sh']]) {
+  test(`Given no ${tool}, when ${folder}/${script ?? 'checks'} starts, then it fails with MISSING TOOL`, () => {
     const temp = mkdtempSync(join(tmpdir(), 'algebras-language-tool-'));
     try {
       symlinkSync('/usr/bin/dirname', join(temp, 'dirname'));
-      const file = ['java', 'csharp'].includes(folder) ? 'check.sh' : 'gate.sh';
+      const file = script ?? (['java', 'csharp'].includes(folder) ? 'check.sh' : 'gate.sh');
       const result = spawnSync('/bin/bash', [join(root, folder, file)], {
         env: { PATH: temp, HOME: temp }, encoding: 'utf8', timeout: 2000,
       });
