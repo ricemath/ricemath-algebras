@@ -7,7 +7,7 @@ program expression_interval
   use ricemath_algebras_hyper
   implicit none
   type(rm_error) :: err
-  integer :: n, length, written, stack, seen, u, ios, rows, j, dim, lev, sep
+  integer :: n, length, written, stack, seen, u, ios, rows, i, j, dim, lev, sep
   integer(c_int64_t) :: count
   integer(c_int32_t) :: word(15), left(15), saved(15), balanced(15)
   logical :: more
@@ -30,6 +30,15 @@ program expression_interval
     call check(err%code == RM_OK .and. written == length, 'left_bracketing')
     call rm_balanced_bracketing(n, balanced(:length), written, err)
     call check(err%code == RM_OK .and. written == length, 'balanced_bracketing')
+    call check(word(1) == 0 .and. left(1) == 0, 'first input is zero')
+    do i = 2, n
+      call check(word(i) == i - 1, 'right tree input order')
+      call check(left(2 * i - 2) == i - 1 .and. left(2 * i - 1) == -1, 'left tree shape')
+    end do
+    if (n > 1) call check(all(word(n + 1:length) == -1), 'right tree shape')
+    if (n == 4) then
+      call check(all(balanced(:length) == [0, 1, -1, 2, 3, -1, -1]), 'balanced four factors')
+    end if
     call rm_check_expression(balanced(:length), n, stack, err)
     call check(err%code == RM_OK .and. stack >= 1 .and. stack <= n, 'balanced expression')
     seen = 0
