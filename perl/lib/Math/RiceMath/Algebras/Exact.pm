@@ -210,6 +210,8 @@ Math::RiceMath::Algebras::Exact - exact and checked Exact functions
 
 Exact arithmetic over the field of numbers a + b sqrt(D). C<surd>, C<ratio>, C<mul_exact>, C<conj_exact>, C<norm_exact>, C<inverse_exact>, C<div_right_exact>, C<div_left_exact> and C<associator_exact> use C<Math::BigRat>. Results are exact; no rounding occurs. Invalid inputs throw C<InvalidInput>; a zero norm throws C<NoValue>.
 
+C<ratio_inverse($ratio)> returns a new exact reciprocal and throws C<NoValue> for zero.
+
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>.

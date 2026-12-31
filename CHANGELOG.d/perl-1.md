@@ -1,0 +1,1 @@
+- Complete 25 Perl C-header coverage entries through established API names, checked rotation conversions and means, rational inversion, and bracketing length.

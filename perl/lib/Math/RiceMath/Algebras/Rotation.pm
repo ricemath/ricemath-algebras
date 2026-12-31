@@ -308,6 +308,8 @@ Math::RiceMath::Algebras::Rotation - Rotations by unit quaternions in pure Perl
 
 Rotations of 3-vectors by unit quaternions in the order w x y z. C<rotate> turns a vector. C<rotation_to_matrix> gives the row-major matrix. C<from_axis_angle> and C<from_rotation_vector> build a quaternion. C<angle_between> gives the shortest angle of two rotations. C<slerp> interpolates between them. Angles are in radians.
 
+C<rotation_from_matrix>, C<to_axis_angle>, C<to_rotation_vector>, C<from_euler>, C<to_euler> and C<mean_rotation> complete the checked rotation conversions. See the main package POD for arguments, Euler orders and return values.
+
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>.

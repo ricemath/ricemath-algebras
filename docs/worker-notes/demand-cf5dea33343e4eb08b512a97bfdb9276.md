@@ -3,3 +3,4 @@ I will document established Perl names, implement any genuine gaps, and regenera
 I will run focused Perl and coverage checks; the full gate is reserved for factory validation.
 - 2026-12-31T23:45:08Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-cf5dea33343e4eb08b512a97bfdb9276.md.
 Confirmed the conversion import test fails on the base. Implemented the six rotation operations from the existing mathematical definitions and added checked sizing and rational inversion.
+Documented the established Perl names and the new functions, and regenerated the language gaps. Rotation replay checks now cover all Euler orders and inverse conversions.

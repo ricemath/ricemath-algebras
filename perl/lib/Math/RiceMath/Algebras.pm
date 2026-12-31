@@ -608,6 +608,34 @@ Counts the real multiplications of the fast product. B<Call:> C<large_fast_multi
 
 Counts the real multiplications that mul_large uses. B<Call:> C<large_multiplication_count(gammas)> B<Returns:> An integer. B<Errors:> Bad gammas (not 1 to 12 values of -1 or 1) or a wrong length or nonfinite input (C<InvalidInput>); overflow (C<NoValue>).
 
+=head2 ratio_inverse
+
+B<Call:> C<ratio_inverse($ratio)>. Returns a new exact reciprocal without changing the input. A zero ratio throws C<NoValue>.
+
+=head2 rotation_from_matrix
+
+B<Call:> C<rotation_from_matrix(\@matrix)>. Returns a unit quaternion from nine row-major matrix entries. Rejects nonfinite entries, nonorthogonal rows and determinants other than one.
+
+=head2 from_euler
+
+B<Call:> C<from_euler(\@angles, $order)>. Returns a unit quaternion for three finite angles in radians about fixed axes. C<order> is one of xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz, ignoring case.
+
+=head2 to_euler
+
+B<Call:> C<to_euler(\@q, $order)>. Returns C<(\@angles, $gimbal_lock)>. Uses the same fixed-axis orders as C<from_euler>. At lock the third angle is zero. Rejects zero or nonfinite quaternions.
+
+=head2 to_axis_angle
+
+B<Call:> C<to_axis_angle(\@q)>. Returns C<(\@axis, $angle)> with a unit axis and a shortest angle in radians. Identity uses axis (1,0,0) and angle zero. Rejects zero or nonfinite quaternions.
+
+=head2 to_rotation_vector
+
+B<Call:> C<to_rotation_vector(\@q)>. Returns the unit axis times the shortest angle in radians. Rejects zero or nonfinite quaternions.
+
+=head2 mean_rotation
+
+B<Call:> C<mean_rotation(\@quaternions, \@weights)>. Returns the largest eigenvector of the weighted quaternion outer-product matrix. Inputs are a nonempty array of quaternion arrays and one finite nonnegative weight per quaternion with positive sum. Weights are scaled before accumulation. Quaternion signs do not matter. Tied largest eigenvalues give a deterministic result.
+
 =head1 ERRORS
 
 Errors are objects derived from L<Math::RiceMath::Algebras::Error>. Catch a call with C<eval>. Copy C<$@> at once. Use C<ref> and C<isa> to check its class. Pass on errors you do not expect. C<Math::RiceMath::Algebras::Error::InvalidInput> stores C<name> and C<reason> fields. It reports a wrong length, a short output array, a nonfinite float input or an unknown scalar kind. C<name()> gives the argument name. C<kind()> returns C<InvalidInput>. C<message()> returns C<invalid input NAME: REASON>. C<Math::RiceMath::Algebras::Error::NoValue> stores a C<reason> field. It reports overflow, a nonfinite intermediate result or a value outside a function's real domain. A zero norm prevents inversion. C<kind()> returns C<NoValue>. C<message()> returns C<no value: REASON>. Both classes inherit C<new(%fields)> and C<throw(%fields)>. A class call to C<throw> constructs an object and dies with it. An object call dies with that object. Printing either object uses C<message>. The reason is a stored field; there is no C<reason()> accessor. A checked step can overflow even when a different order of steps would fit.
