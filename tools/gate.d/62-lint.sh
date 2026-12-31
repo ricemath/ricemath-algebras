@@ -27,7 +27,7 @@ echo 'let x;' > "$LINT_TMP/repo/wasm/a.js"
   case "$out" in *"lint: capi has findings"*) ;; *) echo "lint test: finding must name capi"; exit 1 ;; esac
   rc=0
   mkdir -p "$LINT_TMP/bare"
-  for t in git sort cut grep mktemp rm dirname sh; do ln -sf "$(command -v $t)" "$LINT_TMP/bare/$t"; done
+  for t in git sort cut grep mktemp rm dirname sh cat; do ln -sf "$(command -v $t)" "$LINT_TMP/bare/$t"; done
   PATH="$LINT_TMP/bare" sh tools/lint.sh wasm >/dev/null 2>&1 || rc=$?
   [ "$rc" != 0 ] || { echo "lint test: a missing tool must fail"; exit 1; }
 )
