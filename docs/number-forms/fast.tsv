@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+quaternion_mul	yes	native	-	rounded	yes		?	?
+octonion_mul	yes	native	-	rounded	yes		?	?
+split_octonion_mul	yes	native	-	rounded	yes		?	?
+split_octonion_mul_28	-	-	-	-	-			no real number
+split_octonion_mul_28_counted	-	-	-	-	-			no real number

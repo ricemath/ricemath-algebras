@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+large_work_len	-	-	-	-	-			no real number
+mul_large	yes	native	-	rounded	yes		?	?
+mul_large_fast	yes	native	-	rounded	yes		?	?
+mul_large_direct	yes	native	-	rounded	yes		?	?
+conj_large	yes	native	-	rounded	yes		?	?
+norm_large	yes	native	-	rounded	yes		?	?
+large_fast_multiplication_count	-	-	-	-	-			no real number
+large_multiplication_count	-	-	-	-	-			no real number

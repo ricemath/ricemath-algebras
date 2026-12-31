@@ -573,3 +573,8 @@ pub fn split_octonion_mul_28_counted<S: Halve>(
     split_octonion_fast_core(a, b, out, &mut cx)?;
     Ok(cx)
 }
+
+#[rustfmt::skip]
+#[path = "generated/fast.rs"]
+mod forms;
+pub use forms::*;

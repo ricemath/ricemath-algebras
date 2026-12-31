@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+exp	yes	native	yes	rounded	yes		?	
+ln	yes	native	yes	rounded	yes		?	
+powf	yes	native	-	rounded	yes		?	?
+sin	yes	native	-	rounded	yes		?	?
+cos	yes	native	-	rounded	yes		?	?
+sinh	yes	native	-	rounded	yes		?	?
+cosh	yes	native	-	rounded	yes		?	?

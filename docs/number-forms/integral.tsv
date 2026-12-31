@@ -1,0 +1,21 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+is_hurwitz	-	-	-	-	-			no real number
+is_integral_octonion	-	-	-	-	-			no real number
+hurwitz_mul	-	-	-	-	-			no real number
+hurwitz_norm	-	-	-	-	-			no real number
+integral_octonion_mul	-	-	-	-	-			no real number
+octonion_norm	-	-	-	-	-			no real number
+hurwitz_count	-	-	-	-	-			no real number
+octonion_count	-	-	-	-	-			no real number
+hurwitz_for_each	yes	-	-	-	-			?
+octonion_for_each	yes	-	-	-	-			?
+hurwitz_unit	-	-	-	-	-			no real number
+octonion_unit	-	-	-	-	-			no real number
+hurwitz_nearest	yes	-	-	-	-			?
+hurwitz_nearest_exact	-	-	-	-	-			no real number
+octonion_nearest	yes	-	-	-	-			?
+octonion_nearest_exact	-	-	-	-	-			no real number
+hurwitz_div_rem_right	-	-	-	-	-			no real number
+hurwitz_div_rem_left	-	-	-	-	-			no real number
+octonion_div_rem_right	-	-	-	-	-			no real number
+octonion_div_rem_left	-	-	-	-	-			no real number

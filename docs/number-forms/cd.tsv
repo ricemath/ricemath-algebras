@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+basis_product	-	-	-	-	-			no real number
+basis_sign	-	-	-	-	-			no real number
+mul	yes	native	yes	rounded	yes		?	
+conj	yes	native	-	rounded	yes		?	?
+norm	yes	native	yes	rounded	yes		?	
