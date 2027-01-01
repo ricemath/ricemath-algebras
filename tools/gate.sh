@@ -726,7 +726,7 @@ PY_WHEEL_LICENSES
   (
     cd target/wheel-run
     unset RICEMATH_ALGEBRAS_LIB PYTHONPATH
-    W_WHERE=$("$W_VENV/bin/python" -c 'import pyrmathalgebras as p, pyrmathalgebras._native_pyo3 as n; assert p._backend == "pyo3" and p.mul is n.mul, p._backend; print(n.__file__)')
+    W_WHERE=$("$W_VENV/bin/python" -c 'import inspect, pyrmathalgebras as p, pyrmathalgebras._native_pyo3 as n; assert p._backend == "pyo3" and inspect.unwrap(p.mul) is n.mul, p._backend; print(n.__file__)')
     case "$W_WHERE" in "$W_VENV"/*) ;; *) fail "pyrmathalgebras._native_pyo3 was not imported from the wheel: $W_WHERE" ;; esac
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_ALGEBRAS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" PYRMATHALGEBRAS_WHEEL=1 \
       "$W_VENV/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"

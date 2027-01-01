@@ -3770,9 +3770,44 @@ True
 Inputs are sequences of numbers.
 Coefficients use Python `float`: IEEE 754 binary64.
 This is a 64-bit number format with about 15 to 17 significant decimal digits.
-Integer inputs are converted to floats; they do not select exact integer arithmetic.
+A function keeps one name. It looks at the types of its real arguments and picks the form:
+
+- All `float`: the plain form, with the same result as before.
+- `numpy.float32` in all of them: the `f32` form. numpy is not imported by this package.
+- `int` or `fractions.Fraction` in all of them: the ratio form. The library reads each value as a fraction.
+- An `int` beside a `float`: the plain form. An `int` above 2^53 is an error, because a float cannot hold it.
+- A `bool` is refused with a `TypeError`.
+
+```python
+from fractions import Fraction
+
+import numpy as np
+from pyrmathalgebras import norm
+
+print(norm([-1], [3.0, 4.0]))
+print(repr(norm([-1], [np.float32(3), np.float32(4)])))
+print(norm([-1], [3, 4]))
+print(norm([-1], [Fraction(3, 2), 4]))
+```
+
+Output:
+
+```text
+25.0
+np.float32(25.0)
+25.0
+18.25
+```
+
+A value above the range of `f32` or a ratio with a denominator of 0 is an error.
+Results that a form gives in a buffer are flat tuples of numbers, in the order of the C buffer.
+A function that has no form here is named in the table of `docs/number-forms.tsv` and has one of these reasons:
+
+- the C function takes a structure, a callback, a text or a count that needs a copy;
+- the C library has no function of this form;
+- the Python package has no function with this name.
+
 Finite means that a number is neither NaN nor infinity.
-Python does not expose binary32 (`f32`) functions.
 The tables use dimensionless coefficients (unit `1`) unless an angle is required.
 For ordinary sine, cosine and tangent, use radians, not degrees.
 Inverse circular functions return angles in radians.

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import MutableSequence, Sequence
 from fractions import Fraction as _Fraction
-from typing import TypeAlias
+from typing import SupportsFloat, TypeAlias
 
 from ._errors import AlgebrasError as AlgebrasError
 from ._errors import ErrorKind as ErrorKind
@@ -13,7 +13,7 @@ from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _G: TypeAlias = Sequence[int]
-_V: TypeAlias = Sequence[float]
+_V: TypeAlias = Sequence[SupportsFloat | _Fraction]
 _O: TypeAlias = MutableSequence[float]
 _Result: TypeAlias = tuple[tuple[float, ...], tuple[float, ...]] | tuple[float, ...]
 __version__: str
