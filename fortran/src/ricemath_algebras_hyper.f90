@@ -22,6 +22,18 @@ module ricemath_algebras_hyper
   public :: rm_zero_divisor_quartic, rm_left_determinant
   public :: rm_div_right_u, rm_div_left_u, rm_evaluate_u
 
+  public :: rm_bracketing_length
+  public :: rm_check_expression
+  public :: rm_left_bracketing
+  public :: rm_right_bracketing
+  public :: rm_balanced_bracketing
+  public :: rm_bracketing_count
+  public :: rm_next_bracketing
+  public :: rm_conj_interval
+  public :: rm_associator_interval
+  public :: rm_evaluate_interval
+  public :: rm_product_all_orders_interval
+
   interface
     integer(c_int32_t) function c_f_ratio(op, num, den, onum, oden, detail) bind(c, name='rm_f_ratio')
       import
@@ -286,6 +298,111 @@ module ricemath_algebras_hyper
       real(c_double), intent(in) :: inputs(*), covs(*)
       integer(c_size_t), value :: count
       real(c_double), intent(inout) :: out(*), cov(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_bracketing_length(n, out, detail) &
+      bind(c, name='rm_algebras_bracketing_length')
+      import
+      integer(c_size_t), value :: n
+      integer(c_size_t), intent(inout) :: out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_bracketing_count(n, out, detail) &
+      bind(c, name='rm_algebras_bracketing_count')
+      import
+      integer(c_size_t), value :: n
+      integer(c_int64_t), intent(inout) :: out
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_left_bracketing(n, out, n_out, written, detail) &
+      bind(c, name='rm_algebras_left_bracketing')
+      import
+      integer(c_size_t), value :: n, n_out
+      integer(c_int32_t), intent(inout) :: out(*)
+      integer(c_size_t), intent(inout) :: written
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_right_bracketing(n, out, n_out, written, detail) &
+      bind(c, name='rm_algebras_right_bracketing')
+      import
+      integer(c_size_t), value :: n, n_out
+      integer(c_int32_t), intent(inout) :: out(*)
+      integer(c_size_t), intent(inout) :: written
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_balanced_bracketing(n, out, n_out, written, detail) &
+      bind(c, name='rm_algebras_balanced_bracketing')
+      import
+      integer(c_size_t), value :: n, n_out
+      integer(c_int32_t), intent(inout) :: out(*)
+      integer(c_size_t), intent(inout) :: written
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_check_expression(steps, n_steps, input_count, stack, detail) &
+      bind(c, name='rm_algebras_check_expression')
+      import
+      integer(c_int32_t), intent(in) :: steps(*)
+      integer(c_size_t), value :: n_steps, input_count
+      integer(c_size_t), intent(inout) :: stack
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_next_bracketing(word, n_word, more, detail) &
+      bind(c, name='rm_algebras_next_bracketing')
+      import
+      integer(c_int32_t), intent(inout) :: word(*)
+      integer(c_size_t), value :: n_word
+      integer(c_int32_t), intent(inout) :: more
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_conj_interval(sig, n_sig, a, n_a, out, n_out, detail) &
+      bind(c, name='rm_algebras_conj_interval')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig, n_out
+      real(c_double), intent(in) :: a(*)
+      integer(c_size_t), value :: n_a
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_associator_interval(sig, n_sig, a, n_a, b, n_b, c, n_c, out, &
+      n_out, detail) &
+      bind(c, name='rm_algebras_associator_interval')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig, n_out
+      real(c_double), intent(in) :: a(*)
+      integer(c_size_t), value :: n_a
+      real(c_double), intent(in) :: b(*)
+      integer(c_size_t), value :: n_b
+      real(c_double), intent(in) :: c(*)
+      integer(c_size_t), value :: n_c
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_evaluate_interval(sig, n_sig, steps, n_steps, inputs, n_inputs, &
+      input_count, out, n_out, detail) &
+      bind(c, name='rm_algebras_evaluate_interval')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig, n_out
+      integer(c_int32_t), intent(in) :: steps(*)
+      integer(c_size_t), value :: n_steps
+      real(c_double), intent(in) :: inputs(*)
+      integer(c_size_t), value :: n_inputs
+      integer(c_size_t), value :: input_count
+      real(c_double), intent(inout) :: out(*)
+      type(c_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_product_all_orders_interval(sig, n_sig, factors, n_factors, &
+      factor_count, out, n_out, detail) &
+      bind(c, name='rm_algebras_product_all_orders_interval')
+      import
+      integer(c_int8_t), intent(in) :: sig(*)
+      integer(c_size_t), value :: n_sig, n_out
+      real(c_double), intent(in) :: factors(*)
+      integer(c_size_t), value :: n_factors
+      integer(c_size_t), value :: factor_count
+      real(c_double), intent(inout) :: out(*)
       type(c_detail), intent(inout) :: detail
     end function
   end interface
@@ -865,6 +982,232 @@ contains
       out = outr
       cov = transpose(reshape(cr, [n, n]))
     end if
+  end subroutine
+
+  !> Number of step codes for n factors; the default-integer output must fit.
+  subroutine rm_bracketing_length(n, out, err)
+    integer, intent(in) :: n
+    integer, intent(inout) :: out
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_size_t) :: result
+    if (n < 0) then
+      call bad_size(err, 'n', 1, 'the factor count must be positive')
+      return
+    end if
+    result = 0
+    call finish(c_bracketing_length(int(n, c_size_t), result, detail), detail, err)
+    if (err%code /= RM_OK) return
+    if (result > int(huge(out), c_size_t)) then
+      err%code = RM_NO_VALUE
+      err%kind = RM_NO_VALUE
+      err%reason = 'the step count does not fit a default integer'
+      return
+    end if
+    out = int(result)
+  end subroutine
+
+  !> The C uint64_t count as a 64-bit bit pattern; a negative result has bit 63 set.
+  subroutine rm_bracketing_count(n, out, err)
+    integer, intent(in) :: n
+    integer(c_int64_t), intent(inout) :: out
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (n < 0) then
+      call bad_size(err, 'n', 1, 'the factor count must be nonnegative')
+      return
+    end if
+    call finish(c_bracketing_count(int(n, c_size_t), out, detail), detail, err)
+  end subroutine
+
+  !> Validate postfix step codes; stack is the maximum number of live elements.
+  subroutine rm_check_expression(steps, input_count, stack, err)
+    integer(c_int32_t), intent(in) :: steps(:)
+    integer, intent(in) :: input_count
+    integer, intent(inout) :: stack
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_size_t) :: result
+    if (input_count < 0) then
+      call bad_size(err, 'input_count', 3, 'the input count must be nonnegative')
+      return
+    end if
+    result = 0
+    call finish(c_check_expression(steps, size(steps, kind=c_size_t), &
+      int(input_count, c_size_t), result, detail), detail, err)
+    if (err%code == RM_OK) stack = int(result)
+  end subroutine
+
+  !> Write the left product tree as postfix step codes; written changes on success.
+  subroutine rm_left_bracketing(n, out, written, err)
+    integer, intent(in) :: n
+    integer(c_int32_t), intent(inout) :: out(:)
+    integer, intent(inout) :: written
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_size_t) :: result
+    if (n < 0) then
+      call bad_size(err, 'n', 1, 'the factor count must be positive')
+      return
+    end if
+    result = 0
+    call finish(c_left_bracketing(int(n, c_size_t), out, size(out, kind=c_size_t), &
+      result, detail), detail, err)
+    if (err%code == RM_OK) written = int(result)
+  end subroutine
+
+  !> Write the right product tree as postfix step codes; written changes on success.
+  subroutine rm_right_bracketing(n, out, written, err)
+    integer, intent(in) :: n
+    integer(c_int32_t), intent(inout) :: out(:)
+    integer, intent(inout) :: written
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_size_t) :: result
+    if (n < 0) then
+      call bad_size(err, 'n', 1, 'the factor count must be positive')
+      return
+    end if
+    result = 0
+    call finish(c_right_bracketing(int(n, c_size_t), out, size(out, kind=c_size_t), &
+      result, detail), detail, err)
+    if (err%code == RM_OK) written = int(result)
+  end subroutine
+
+  !> Write the balanced product tree as postfix step codes; written changes on success.
+  subroutine rm_balanced_bracketing(n, out, written, err)
+    integer, intent(in) :: n
+    integer(c_int32_t), intent(inout) :: out(:)
+    integer, intent(inout) :: written
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_size_t) :: result
+    if (n < 0) then
+      call bad_size(err, 'n', 1, 'the factor count must be positive')
+      return
+    end if
+    result = 0
+    call finish(c_balanced_bracketing(int(n, c_size_t), out, size(out, kind=c_size_t), &
+      result, detail), detail, err)
+    if (err%code == RM_OK) written = int(result)
+  end subroutine
+
+  !> Advance one tree; more is false at the final tree, which stays unchanged.
+  subroutine rm_next_bracketing(word, more, err)
+    integer(c_int32_t), intent(inout) :: word(:)
+    logical, intent(inout) :: more
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    integer(c_int32_t) :: result
+    result = 0
+    call finish(c_next_bracketing(word, size(word, kind=c_size_t), result, detail), detail, err)
+    if (err%code == RM_OK) more = result /= 0
+  end subroutine
+
+  !> Conj interval; interval arrays have shape (2, n).
+  subroutine rm_conj_interval(sig, a, out, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:, :)
+    real(c_double), intent(inout) :: out(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(a, 1) /= 2) then
+      call bad_size(err, 'a', 2, 'an interval list has the shape (2, n)')
+      return
+    end if
+    if (size(out, 1) /= 2) then
+      call bad_size(err, 'out', 3, 'an interval list has the shape (2, n)')
+      return
+    end if
+    call finish(c_conj_interval(gammas(sig), size(sig, kind=c_size_t), &
+      a, size(a, 2, kind=c_size_t), &
+      out, size(out, 2, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Associator interval; interval arrays have shape (2, n).
+  subroutine rm_associator_interval(sig, a, b, c, out, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: a(:, :)
+    real(c_double), intent(in) :: b(:, :)
+    real(c_double), intent(in) :: c(:, :)
+    real(c_double), intent(inout) :: out(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(a, 1) /= 2) then
+      call bad_size(err, 'a', 2, 'an interval list has the shape (2, n)')
+      return
+    end if
+    if (size(b, 1) /= 2) then
+      call bad_size(err, 'b', 3, 'an interval list has the shape (2, n)')
+      return
+    end if
+    if (size(c, 1) /= 2) then
+      call bad_size(err, 'c', 4, 'an interval list has the shape (2, n)')
+      return
+    end if
+    if (size(out, 1) /= 2) then
+      call bad_size(err, 'out', 5, 'an interval list has the shape (2, n)')
+      return
+    end if
+    call finish(c_associator_interval(gammas(sig), size(sig, kind=c_size_t), &
+      a, size(a, 2, kind=c_size_t), &
+      b, size(b, 2, kind=c_size_t), &
+      c, size(c, 2, kind=c_size_t), &
+      out, size(out, 2, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Evaluate interval; interval arrays have shape (2, n).
+  subroutine rm_evaluate_interval(sig, steps, inputs, input_count, out, err)
+    integer, intent(in) :: sig(:)
+    integer(c_int32_t), intent(in) :: steps(:)
+    real(c_double), intent(in) :: inputs(:, :)
+    integer, intent(in) :: input_count
+    real(c_double), intent(inout) :: out(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(inputs, 1) /= 2) then
+      call bad_size(err, 'inputs', 4, 'an interval list has the shape (2, n)')
+      return
+    end if
+    if (input_count < 0) then
+      call bad_size(err, 'input_count', 5, 'the count must be nonnegative')
+      return
+    end if
+    if (size(out, 1) /= 2) then
+      call bad_size(err, 'out', 6, 'an interval list has the shape (2, n)')
+      return
+    end if
+    call finish(c_evaluate_interval(gammas(sig), size(sig, kind=c_size_t), &
+      steps, size(steps, kind=c_size_t), &
+      inputs, size(inputs, 2, kind=c_size_t), &
+      int(input_count, c_size_t), &
+      out, size(out, 2, kind=c_size_t), detail), detail, err)
+  end subroutine
+
+  !> Product all orders interval; interval arrays have shape (2, n).
+  subroutine rm_product_all_orders_interval(sig, factors, factor_count, out, err)
+    integer, intent(in) :: sig(:)
+    real(c_double), intent(in) :: factors(:, :)
+    integer, intent(in) :: factor_count
+    real(c_double), intent(inout) :: out(:, :)
+    type(rm_error), intent(out) :: err
+    type(c_detail) :: detail
+    if (size(factors, 1) /= 2) then
+      call bad_size(err, 'factors', 2, 'an interval list has the shape (2, n)')
+      return
+    end if
+    if (factor_count < 0) then
+      call bad_size(err, 'factor_count', 3, 'the count must be nonnegative')
+      return
+    end if
+    if (size(out, 1) /= 2) then
+      call bad_size(err, 'out', 4, 'an interval list has the shape (2, n)')
+      return
+    end if
+    call finish(c_product_all_orders_interval(gammas(sig), size(sig, kind=c_size_t), &
+      factors, size(factors, 2, kind=c_size_t), &
+      int(factor_count, c_size_t), &
+      out, size(out, 2, kind=c_size_t), detail), detail, err)
   end subroutine
 
 end module
