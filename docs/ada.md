@@ -2,7 +2,11 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-algebras/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-algebras/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-algebras/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-algebras/blob/main/vb/README.md)
 This native Ada 2022 library works with complex numbers, quaternions, octonions, split numbers and dual numbers. It computes products, inverses, elementary functions and slopes. A signature selects up to six doublings, or 64 coefficients.
 ## Install
-The Ada crate is `ricemath_algebras`, version 0.1.2. It is not in the Alire index yet, so `alr with ricemath_algebras` alone fails. Use a copy of this repository: clone `https://github.com/ricemath/ricemath-algebras`, then run in your application folder:
+The Ada crate is `ricemath_algebras`, version 0.1.2. Install it with:
+```sh
+alr with ricemath_algebras
+```
+If the registry does not have this version, build it from the source. Clone `https://github.com/ricemath/ricemath-algebras`, then run in your application folder:
 ```sh
 alr with ricemath_algebras --use=<path of the copy>/ada
 ```

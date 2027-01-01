@@ -18,7 +18,25 @@ It runs on the desktop and server JVM with Java 22 or later. It does not run on 
 
 ## Install
 
-The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`:
+Install the Java package used by this Kotlin wrapper, version 0.1.2:
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-algebras</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Kotlin or Groovy):
+
+```sh
+implementation("com.ricemath:ricemath-algebras:0.1.2")
+```
+
+If the registry does not have this version, build it from the source folder with `javac` and `kotlinc`:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-algebras
@@ -1973,7 +1991,6 @@ These functions of the C library have no Kotlin function. Reason for each:
 ### Unreleased
 
 - The Kotlin package is a layer over the Java package. It has a function for each Java method.
-- The package is not on a package index. Build it from the source folder.
 
 
 ---

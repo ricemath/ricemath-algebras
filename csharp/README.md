@@ -17,7 +17,13 @@ F# and Visual Basic programs use the same assembly.
 
 ## Install
 
-Until then, build it from the source. The package is not on NuGet yet. Run these steps:
+Install:
+
+```sh
+dotnet add package RiceMath.Algebras --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-algebras
@@ -30,13 +36,7 @@ export RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so"
 
 The environment variable `RICEMATH_ALGEBRAS_LIB` names the C library file. On macOS the file is `libricemath_algebras_capi.dylib`. On Windows it is `ricemath_algebras_capi.dll`.
 
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Algebras
-```
-
-The workflow `.github/workflows/nuget.yml` builds and tests the package and uploads it as the artifact `nuget-package`. That is a build, not a release: the package is not on NuGet yet.
+The workflow `.github/workflows/nuget.yml` builds and tests the package, then uploads it as the `nuget-package` artifact.
 
 Then the package carries the C library `ricemath_algebras_capi`, so no library must be installed.
 It has the library in `runtimes/<platform>/native/` for these platforms:
