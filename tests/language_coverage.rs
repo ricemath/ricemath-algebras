@@ -52,9 +52,7 @@ fn deferred_number_form(header: &BTreeSet<String>, name: &str, coverage: &str) -
         name.strip_suffix(ending)
             .is_some_and(|plain| header.contains(plain))
     }) && coverage.lines().any(|line| {
-        line == format!(
-            "| cobol | {name} | the forms of this language come with its own task |"
-        )
+        line == format!("| cobol | {name} | the forms of this language come with its own task |")
     })
 }
 
@@ -65,9 +63,7 @@ fn cobol_number_form_exception_needs_plain_function_and_documented_reason() {
         .into_iter()
         .collect();
     for name in ["cd_norm_f32", "cd_norm_ratio", "cd_norm_i64"] {
-        let row = format!(
-            "| cobol | {name} | the forms of this language come with its own task |"
-        );
+        let row = format!("| cobol | {name} | the forms of this language come with its own task |");
         assert!(deferred_number_form(&header, name, &row));
         assert!(!deferred_number_form(&header, name, ""));
         assert!(!deferred_number_form(&BTreeSet::new(), name, &row));
