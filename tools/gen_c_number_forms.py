@@ -431,7 +431,7 @@ def examples(name: str, params: list[Param], form: str, example: str) -> str:
 def unsupported_reason(name: str | None, params: list[Param]) -> str:
     """Explain the exact layout constraint of an indexed function."""
     if name is None:
-        return "The present C binding has no entry point for this Rust function."
+        return "The C binding has no flat numeric-buffer entry point under this Rust name."
     structured = [p[1] for p in params if p[1] not in RUST]
     if structured:
         return f"The C structure `{structured[0]}` needs its own typed adapter."
@@ -505,7 +505,8 @@ The `_f32` forms take and return `float`; `rm_algebras_cd_norm_f32` on `[2, 0]` 
 They calculate through the plain function and check the result before narrowing to float.
 The `_ratio` forms take `rm_ratio { num, den }` for each real input.
 A denominator of zero is an error.
-The index currently marks all available ratio results as rounded: these outputs remain `double`.
+The index currently marks the available ratio forms as rounded.
+Real results stay `double`; property flags and counts keep their original integer types.
 For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
 The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:
 `rm_algebras_cd_norm_i64` on `[2, 0]` returns `4.0`.

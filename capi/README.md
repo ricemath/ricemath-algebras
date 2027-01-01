@@ -8,7 +8,8 @@ The `_f32` forms take and return `float`; `rm_algebras_cd_norm_f32` on `[2, 0]` 
 They calculate through the plain function and check the result before narrowing to float.
 The `_ratio` forms take `rm_ratio { num, den }` for each real input.
 A denominator of zero is an error.
-The index currently marks all available ratio results as rounded: these outputs remain `double`.
+The index currently marks the available ratio forms as rounded.
+Real results stay `double`; property flags and counts keep their original integer types.
 For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
 The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:
 `rm_algebras_cd_norm_i64` on `[2, 0]` returns `4.0`.
@@ -43,31 +44,31 @@ Forms marked `-` in the shared index are absent here too. The remaining layout e
 | Function | Form | Reason |
 | --- | --- | --- |
 | `division::inverse_exact` | `f32` | The C structure `RmAlgebrasRatio` needs its own typed adapter. |
-| `exact_scalar::mul_exact` | `f32` | The present C binding has no entry point for this Rust function. |
-| `exact_scalar::conj_exact` | `f32` | The present C binding has no entry point for this Rust function. |
-| `exact_scalar::norm_exact` | `f32` | The present C binding has no entry point for this Rust function. |
+| `exact_scalar::mul_exact` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `exact_scalar::conj_exact` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `exact_scalar::norm_exact` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
 | `exact_scalar::associator_exact` | `f32` | The C structure `RmAlgebrasRatio` needs its own typed adapter. |
-| `interval::mul_interval` | `f32` | The present C binding has no entry point for this Rust function. |
+| `interval::mul_interval` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
 | `interval::conj_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
-| `interval::norm_interval` | `f32` | The present C binding has no entry point for this Rust function. |
-| `interval::inverse_interval` | `f32` | The present C binding has no entry point for this Rust function. |
+| `interval::norm_interval` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `interval::inverse_interval` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
 | `interval::associator_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
 | `interval::evaluate_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
 | `interval::product_all_orders_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
-| `interval::is_zero` | `f32` | The present C binding has no entry point for this Rust function. |
+| `interval::is_zero` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
 | `large::mul_large` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
 | `large::mul_large_fast` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
-| `matrix::is_zero_divisor_float` | `f32` | The present C binding has no entry point for this Rust function. |
-| `matrix::is_zero_divisor_float` | `ratio` | The present C binding has no entry point for this Rust function. |
-| `matrix::is_zero_divisor_float` | `i64` | The present C binding has no entry point for this Rust function. |
-| `matrix::annihilator_float` | `f32` | The present C binding has no entry point for this Rust function. |
-| `matrix::annihilator_float` | `ratio` | The present C binding has no entry point for this Rust function. |
-| `matrix::annihilator_float` | `i64` | The present C binding has no entry point for this Rust function. |
+| `matrix::is_zero_divisor_float` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `matrix::is_zero_divisor_float` | `ratio` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `matrix::is_zero_divisor_float` | `i64` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `matrix::annihilator_float` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `matrix::annihilator_float` | `ratio` | The C binding has no flat numeric-buffer entry point under this Rust name. |
+| `matrix::annihilator_float` | `i64` | The C binding has no flat numeric-buffer entry point under this Rust name. |
 | `octonion_symmetry::exp_derivation` | `f32` | The C fixed-array input has no declared length or registered buffer layout. |
 | `rotation::to_axis_angle` | `f32` | The C fixed-array input has no declared length or registered buffer layout. |
 | `rotation::mean_rotation` | `f32` | The C fixed-array input has no declared length or registered buffer layout. |
 | `rotation::mean_rotation` | `ratio` | The C fixed-array input has no declared length or registered buffer layout. |
 | `rotation::mean_rotation` | `i64` | The C fixed-array input has no declared length or registered buffer layout. |
-| `uncertainty::std_devs` | `f32` | The present C binding has no entry point for this Rust function. |
+| `uncertainty::std_devs` | `f32` | The C binding has no flat numeric-buffer entry point under this Rust name. |
 | `zero_divisors::is_zero_divisor_float_in` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
 | `zero_divisors::annihilator_float_in` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
