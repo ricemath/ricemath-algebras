@@ -1,0 +1,1 @@
+- Tools: split the gap register into tools/language_gaps/LANGUAGE.txt so independent languages can finish the same function without merge conflicts; preserve all 331 language/function pairs and keep the lists shrinking. Add isolated-write, rejected-input and merge self-tests and document conflict recovery.
