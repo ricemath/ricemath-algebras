@@ -8,3 +8,4 @@ The native and ctypes surface plus number-form suite passed (101 tests). All gen
 Expanded source checks passed: 110 tests, two wheel-only skips. The wheel builds offline; fresh-environment installation and replay now test the pyo3 backend with form dispatch enabled.
 Pyright reports 100% type completeness. Task-file Ruff and Refurb are clean; the native-wrapper regression test is included in the 110 passing source tests.
 Fresh-wheel form tests exposed mismatched exception identities: wrappers raised ctypes errors while public errors were pyo3 classes (three failures). I will translate wrapper errors to the active backend while preserving all detail fields, then repeat source and wheel tests.
+The new exception regression failed before the fix and passed after it; source tests now pass 112 tests with two wheel-only skips. Extracted backend error translation into a small helper to meet Ruff complexity limits.

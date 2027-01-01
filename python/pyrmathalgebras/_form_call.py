@@ -205,6 +205,27 @@ def render(outputs: list, form: str, bound: dict) -> object:
     return results[0] if len(results) == 1 else tuple(results)
 
 
+def _backend_errors(
+    plain: Callable[..., object], invoke: Callable[..., object]
+) -> Callable[..., object]:
+    """Preserve the active backend's public exception classes and every error detail."""
+
+    @functools.wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return invoke(*args, **kwargs)
+        except AlgebrasError as error:
+            backend = sys.modules.get(plain.__module__)
+            error_type = getattr(backend, type(error).__name__, type(error))
+            if error_type is type(error):
+                raise
+            translated = error_type(*error.args)
+            vars(translated).update(vars(error))
+            raise translated from error
+
+    return call
+
+
 def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
     """Wrap the plain function `name` so that it picks the form from the argument types."""
     cname, forms, spec = FORMS[name]
@@ -248,19 +269,7 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
         outputs, _ = _native_call(cname, form, params, bound, probe)
         return render(outputs, form, bound)
 
-    @functools.wraps(plain)
-    def call(*args: object, **kwargs: object) -> object:
-        try:
-            return invoke(*args, **kwargs)
-        except AlgebrasError as error:
-            backend = sys.modules.get(plain.__module__)
-            error_type = getattr(backend, type(error).__name__, type(error))
-            if error_type is type(error):
-                raise
-            translated = error_type(*error.args)
-            vars(translated).update(vars(error))
-            raise translated from error
-
+    call = _backend_errors(plain, invoke)
     call.__annotations__ = {
         key: (
             Sequence[Real]
