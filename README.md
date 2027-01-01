@@ -2798,14 +2798,9 @@ true
 
 ## Number types
 
-- `Scalar` supports checked `i64`, `f32` and `f64`. `Float` supports `f32` and `f64`. Division, elementary functions and conversions that need halves use `Float`.
-- Calculations use the caller type, including the `libm` `f32` functions.
-- `ln` converts `core::f64::consts::LN_2` to the caller type before it multiplies. `powf` has the same step.
-- Choose the float precision with typed inputs such as `[0.0_f32; 2]` or `[0.0_f64; 2]`.
-- Dual arrays store `[a, b]`. The result is `[f(a), b f'(a)]`. Use `b = 1` to get the derivative itself.
-- Element slices must have exactly `sig.dim()` coefficients. Output slices must hold at least that many values, or `n*n` values for multiplication matrices.
-- `Signature` supports up to `MAX_LEVELS = 6` doublings (`MAX_DIM = 64`). Each gamma is in `{-1, 0, 1}`.
-- The crate allocates nothing and forbids unsafe code. It uses `libm` through `Float` for elementary functions.
+For a function with generated number forms, `name` takes `f64`; `name_f32` takes `f32` and rounds once after its calculation; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when the `ratio` column says `exact`; otherwise each ratio is converted once to `f64`. An integer that `f64` cannot represent exactly, such as `9_007_199_254_740_993_i64`, is an error instead of being rounded. The complete list is in `docs/number-forms.tsv`.
+
+For example, `norm(&Signature::COMPLEX, &[3.0_f64, 4.0])` gives `25.0`; `split_from_polar_f32(3.0_f32, 0.0_f32)` gives `[3.0, 0.0]`; `norm_u` with input `[3.0]` and standard deviation `[0.0]` gives `9.0`; and `norm_ratio(&Signature::COMPLEX, &[3_i32, 4_i32], &mut [0.0; 2])` gives `25.0`.
 
 ## Accuracy
 

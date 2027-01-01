@@ -35,6 +35,8 @@ This library does exact and error-tracked arithmetic with quaternions, octonions
 - The <abbr title="a short list of -1, 0 and 1 that picks the algebra">signature</abbr> picks the algebra, for example `Signature::OCTONION`.
 - Each <abbr title="one step that makes an algebra twice as big">doubling</abbr> gives twice as many parts.
 
+**Number types.** For a generated form, `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its `ratio` entry says `exact`; otherwise it converts each ratio once to `f64`. An integer that `f64` cannot represent exactly is an error. For example, the norm of `[3, 4]` is `25` with `norm`, `norm_f32`-style inputs, measured inputs with zero uncertainty, and `norm_ratio`. The complete list is in `docs/number-forms.tsv`.
+
 **What you can do with it:**
 
 - Multiply two turns of 3D space and get one turn that does both: [mul](#mul) with the quaternion algebra.
