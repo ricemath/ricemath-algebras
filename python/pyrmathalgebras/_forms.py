@@ -3,8 +3,8 @@
 
 # function: (C name without prefix, forms, parameters `name:kind`)
 # kinds: S int8 array, A real array, F<n> real array of n, R real,
-# O<n> output array of n,
-# OL output array as long as the first real array, B flag output
+# O<n> output array of n, OL output array as long as the output of the plain function,
+# B flag output
 FORMS = {
     "angle_between": (
         "angle_between",

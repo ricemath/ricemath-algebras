@@ -132,7 +132,7 @@ def test_skipped_reasons_are_on_the_page() -> None:
 @pytest.mark.parametrize("name", sorted(_forms.FORMS))
 def test_f32_form_matches_plain(name: str) -> None:
     """Given the list example, when numpy.float32 is given, then the result is the plain one."""
-    cname, forms, spec = _forms.FORMS[name]
+    forms, spec = _forms.FORMS[name][1:]
     if "f32" not in forms.split():
         pytest.skip("no f32 form")
     function = getattr(ra, name)
@@ -141,7 +141,7 @@ def test_f32_form_matches_plain(name: str) -> None:
     plain = run(function, args, out)
     single = [
         [np.float32(v) for v in a]
-        if isinstance(a, list) and a != [-1] and a != [0]
+        if isinstance(a, list) and a not in ([-1], [0])
         else (np.float32(a) if isinstance(a, float) else a)
         for a in args
     ]
@@ -157,9 +157,9 @@ def test_ratio_form_matches_plain(name: str) -> None:
     args = example(name, spec)
     out = fixed_out(spec, args)
     exact = [
-        [Fraction(v) for v in a]
-        if isinstance(a, list) and a != [-1] and a != [0]
-        else (Fraction(a) if isinstance(a, float) else a)
+        [Fraction(v).limit_denominator(10**12) for v in a]
+        if isinstance(a, list) and a not in ([-1], [0])
+        else (Fraction(a).limit_denominator(10**12) if isinstance(a, float) else a)
         for a in args
     ]
     assert close(run(function, exact, out), run(function, args, out))
