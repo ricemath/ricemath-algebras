@@ -4,3 +4,5 @@ Reproduce the buffer-protocol regression and the wheel backend assertion, then f
 Run focused Python tests and affected lint/generator checks; the factory runs the full gate.
 Resolved the gate-part conflict, retained both generators, and updated wheel checks to unwrap dispatch before verifying the native backend; added raw-buffer identity regression cases.
 C library release build passed. Ruff and lint baseline checks passed. mw-test selected cargo for Python files and failed before tests; running the named pytest tests directly instead.
+Python/WASM generators and shell syntax passed. Preparing fixture replay and building a fresh wheel to validate the revised native-backend assertions; focused Python tests are still building their native module.
+Focused regression and number-form tests passed: 95 passed in 42.69s, including the retained buffer-protocol failure. Workspace rustfmt/clippy, language coverage, and Rust/C/Python/WASM generator checks passed.
