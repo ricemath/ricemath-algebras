@@ -16,7 +16,8 @@ fn repair_documentation_is_accounted_for() {
             .find(|line| line.starts_with(&format!("| `{prefix}` |")))
             .unwrap();
         assert!(!row.contains("SKIPPED"), "{row}");
-        assert!(row.contains('`'), "missing evidence {prefix}");
+        let evidence = row.split('|').nth(3).unwrap().trim();
+        assert!(evidence.len() > 20, "missing evidence {prefix}");
     }
     assert!(report.contains("F5 —"));
     assert!(report.contains("F6 —"));
