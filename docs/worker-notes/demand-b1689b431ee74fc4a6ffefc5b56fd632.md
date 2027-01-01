@@ -6,3 +6,4 @@ Resolved the gate-part conflict, retained both generators, and updated wheel che
 C library release build passed. Ruff and lint baseline checks passed. mw-test selected cargo for Python files and failed before tests; running the named pytest tests directly instead.
 Python/WASM generators and shell syntax passed. Preparing fixture replay and building a fresh wheel to validate the revised native-backend assertions; focused Python tests are still building their native module.
 Focused regression and number-form tests passed: 95 passed in 42.69s, including the retained buffer-protocol failure. Workspace rustfmt/clippy, language coverage, and Rust/C/Python/WASM generator checks passed.
+The complete pyo3 surface/error selection passed (13 tests); fixture output generation completed. Source-package replay, wheel build, and focused gate integration tests are running.
