@@ -268,6 +268,7 @@ PLACEHOLDER-TEXT
 | `productAllOrdersInterval` | `rm_algebras_product_all_orders_interval` | sig: the gamma values, at most six values from -1, 0, 1; factors: the elements, each a list of coefficient pairs (lo, hi) | interleaved bounds (lo, hi) of every output coefficient | Double |
 | `quaternionMul` | `rm_algebras_quaternion_mul` | a: the first quaternion (w, x, y, z); b: the second quaternion (w, x, y, z) | the four product coefficients | Double |
 | `ratioInverse` | `rm_algebras_ratio_inverse` | num: the numerator; den: the denominator | the numerator and the denominator of the inverse, in lowest terms | Double |
+| `ratioNew` | `rm_algebras_ratio_new` | num: the numerator; den: the denominator | numerator and positive denominator in lowest terms | Double |
 | `rightBracketing` | `rm_algebras_right_bracketing` | n: the positive factor count | the postfix codes, with -1 for multiplication | Double |
 | `rightMulMatrix` | `rm_algebras_right_mul_matrix` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the matrix, row by row, 4^n numbers | Double |
 | `rotate` | `rm_algebras_rotate` | q: the quaternion (w, x, y, z): 4 numbers; v: the vector: 3 numbers | the rotated vector, 3 numbers | Double |
