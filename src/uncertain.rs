@@ -330,7 +330,7 @@ pub fn conj_u(
     a: &[Measured<f64>],
     out: &mut [Uncertain<f64>],
 ) -> Result<(), UError> {
-    let values: Vec<f64> = a.iter().map(|m| m.value()).collect();
+    let values: Vec<f64> = a.iter().map(Measured::value).collect();
     let mut plain = vec![0.0_f64; out.len()];
     crate::cd::conj(sig, &values, &mut plain)?;
     for ((o, p), m) in out.iter_mut().zip(&plain).zip(a) {
