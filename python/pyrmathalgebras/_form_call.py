@@ -226,7 +226,7 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
             spare = {n: convert(v, EXACT_F64, n) if n in real else v for n, v in bound.items()}
             try:
                 got = plain(**spare)
-            except Exception:  # noqa: BLE001 - the form reports its own error
+            except (ArithmeticError, TypeError, ValueError, OSError):
                 got = None
             first = next(n for n in real if n in bound)
             return len(_flat(got if got is not None else bound[first]))
