@@ -1,0 +1,2 @@
+- Add C# methods for the remaining 22 C header functions: bracketings, interval expressions, fraction normalization and rotation conversions, with replay and edge-input tests.
+- Restore the complete Languages navigation in the C# README template and regenerate the page.

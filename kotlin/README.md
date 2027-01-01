@@ -18,7 +18,25 @@ It runs on the desktop and server JVM with Java 22 or later. It does not run on 
 
 ## Install
 
-The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`:
+Install the Java package used by this Kotlin wrapper, version 0.1.2:
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-algebras</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Kotlin or Groovy):
+
+```sh
+implementation("com.ricemath:ricemath-algebras:0.1.2")
+```
+
+If the registry does not have this version, build it from the source folder with `javac` and `kotlinc`:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-algebras
@@ -84,6 +102,14 @@ The functions `argumentPosition()`, `field()` and `reason()` say which argument 
 The functions `expected()`, `found()`, `index()`, `expectedValue()` and `foundValue()` give numbers when the library has them.
 The process does not stop on an error.
 
+## Euler rotations
+
+`toEuler(q, order)` returns `EulerAngles`: `angles` holds three angles in radians and
+`gimbal` is true at gimbal lock. The order codes match `fromEuler`: 0 through 5 are
+XYZ, XZY, YXZ, YZX, ZXY and ZYX; 6 through 11 are XYX, XZX, YXY, YZY, ZXZ and ZYZ.
+At gimbal lock the third angle is zero. The Kotlin replay tests check all twelve orders
+against the rotation test data and check the gimbal flag.
+
 ## Results with a standard deviation
 
 Some functions take a covariance matrix for each input and give back a value with its covariance matrix.
@@ -126,15 +152,22 @@ PLACEHOLDER-TEXT
 | `annihilatorIn` | `rm_algebras_annihilator_in` | sig: the gamma values of the algebra: at most 6 values, each -1, 0 or 1; side: the side: "left" or "right"; v: the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates) | the basis vectors of the annihilator, one per row | Double |
 | `associator` | `rm_algebras_division_associator` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; b: an element, 2^n numbers; c: an element, 2^n numbers | the associator (a b) c - a (b c) | Double |
 | `associatorExact` | `rm_algebras_associator_exact` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element: 2^n fractions; b: an element: 2^n fractions; c: an element: 2^n fractions | 2^n fractions (unit: product of the three units) | Double |
+| `associatorInterval` | `rm_algebras_associator_interval` | sig: the gamma values, at most six values from -1, 0, 1; a: the first element as coefficient pairs (lo, hi); b: the second element as coefficient pairs (lo, hi); c: the third element as coefficient pairs (lo, hi) | interleaved bounds (lo, hi) of every output coefficient | Double |
 | `automorphismDefect` | `rm_algebras_automorphism_defect` | m: the matrix of 8 by 8: 64 numbers row by row | the defect, 0 for an exact automorphism | Double |
 | `automorphismFromTriple` | `rm_algebras_automorphism_from_triple` | u: the triple: 24 real numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
 | `automorphismFromTripleFloat` | `rm_algebras_automorphism_from_triple_float` | u: the triple: 24 numbers; tol: the tolerance, above 0 | the matrix of 8 by 8, 64 numbers row by row | Double |
 | `automorphismFromTripleI64` | `rm_algebras_automorphism_from_triple_i64` | u: the triple: 24 whole numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
+| `balancedBracketing` | `rm_algebras_balanced_bracketing` | n: the positive factor count | the postfix codes, with -1 for multiplication | Double |
 | `basisProduct` | `rm_algebras_basis_product` | gammas: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); i: the index of the first basis element; j: the index of the second basis element | the sign and the index of the product | Double |
+| `bigRatioNormalize` | `rm_algebras_big_ratio_normalize` | x: text p/q or p | the fraction in lowest terms, as p/q | Double |
 | `bigRatioQuotient` | `rm_algebras_big_ratio_quotient` | x: the dividend, text "p/q" or "p"; y: the divisor, text "p/q" or "p" | the quotient in lowest terms, text "p/q" or "p" | Double |
+| `bracketingCount` | `rm_algebras_bracketing_count` | n: the positive factor count | the unsigned 64-bit Catalan number, represented exactly | Double |
+| `bracketingLength` | `rm_algebras_bracketing_length` | n: the positive factor count | 2n - 1 | Double |
+| `checkExpression` | `rm_algebras_check_expression` | steps: the postfix codes; inputCount: the number of available inputs | the stack size in elements | Double |
 | `commutator` | `rm_algebras_division_commutator` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; b: an element, 2^n numbers | the commutator a b - b a | Double |
 | `composeU` | `rm_algebras_compose_u` | a: a quaternion (w, x, y, z): 4 numbers; ca: the covariance of a, 9 numbers row by row; b: a quaternion (w, x, y, z): 4 numbers; cb: the covariance of b, 9 numbers row by row | the quaternion (4 numbers) and its covariance (9 numbers) | Double |
 | `conj` | `rm_algebras_cd_conj` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the conjugate of a | Double |
+| `conjInterval` | `rm_algebras_conj_interval` | sig: the gamma values, at most six values from -1, 0, 1; a: the coefficient intervals, each a pair (lo, hi) | interleaved bounds (lo, hi) of every output coefficient | Double |
 | `conjLarge` | `rm_algebras_conj_large` | gammas: 1 to 12 gamma values, each -1 or +1; a: the element (2^n numbers) | the conjugate element | Double, Float |
 | `cos` | `rm_algebras_cos` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the cosine | Double |
 | `cosh` | `rm_algebras_cosh` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the hyperbolic cosine | Double |
@@ -166,11 +199,14 @@ PLACEHOLDER-TEXT
 | `dualSqrt` | `rm_algebras_dual_sqrt` | x: the value and its seeded derivative, 2 numbers | the square root: the value and its derivative | Double |
 | `dualTan` | `rm_algebras_dual_tan` | x: the value and its seeded derivative, 2 numbers | the tangent: the value and its derivative | Double |
 | `dualTanh` | `rm_algebras_dual_tanh` | x: the value and its seeded derivative, 2 numbers | the hyperbolic tangent: the value and its derivative | Double |
+| `evaluateInterval` | `rm_algebras_evaluate_interval` | sig: the gamma values, at most six values from -1, 0, 1; steps: the postfix codes described by `#checkExpression`; inputs: the elements, each a list of coefficient pairs (lo, hi) | interleaved bounds (lo, hi) of every output coefficient | Double |
 | `evaluateU` | `rm_algebras_evaluate_u` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); steps: the steps; inputs: the inputs, each 2^n numbers; covs: the covariance of each input, each 4^n numbers, row by row | the value (2^n numbers) and its covariance (4^n numbers) | Double |
 | `exp` | `rm_algebras_exp` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the exponential | Double |
 | `expDerivation` | `rm_algebras_exp_derivation` | d: the derivation matrix of 8 by 8: 64 numbers row by row | the matrix and its defect | Double |
 | `fromAxisAngle` | `rm_algebras_from_axis_angle` | axis: the axis: 3 numbers; angle: the angle in radians | the quaternion (w, x, y, z), 4 numbers | Double |
+| `fromEuler` | `rm_algebras_from_euler` | angles: the three angles in radians; order: 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx,              6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz | the quaternion (w, x, y, z) | Double |
 | `fromNullBasis` | `rm_algebras_from_null_basis` | p: 2 numbers | the split-complex number | Double |
+| `fromRotationVector` | `rm_algebras_from_rotation_vector` | vector: the three components, with length equal to angle in radians | the quaternion (w, x, y, z) | Double |
 | `hurwitzCount` | `rm_algebras_hurwitz_count` | n: the norm, a whole number from 0 | the number of elements | Double |
 | `hurwitzDivRemLeft` | `rm_algebras_hurwitz_div_rem_left` | a: the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1); b: the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1) | the quotient and the remainder | Double |
 | `hurwitzDivRemRight` | `rm_algebras_hurwitz_div_rem_right` | a: the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1); b: the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1) | the quotient and the remainder | Double |
@@ -181,6 +217,7 @@ PLACEHOLDER-TEXT
 | `hurwitzNorm` | `rm_algebras_hurwitz_norm` | a: the 4 doubled coordinates of the element (the value 1/2 is the number 1) | the norm | Double |
 | `hurwitzUnit` | `rm_algebras_hurwitz_unit` | index: the index of the unit, from 0 | the unit | Double |
 | `integralOctonionMul` | `rm_algebras_integral_octonion_mul` | order: the order of the integral octonions (a whole number, checked by the library); a: the first factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1); b: the second factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1) | the product, in the same form | Double |
+| `intervalInverse` | `rm_algebras_interval_inverse` | sig: the gamma values, at most six values from -1, 0, 1; a: the coefficient intervals, each a pair (lo, hi) | interleaved bounds (lo, hi) of every output coefficient | Double |
 | `intervalMul` | `rm_algebras_interval_mul` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element: 2^n intervals, each (lo, hi); b: an element: 2^n intervals, each (lo, hi) | the intervals of the product as 2 * 2^n numbers (lo, hi, lo, hi, ...) | Double |
 | `intervalNorm` | `rm_algebras_interval_norm` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element: 2^n intervals, each (lo, hi) | the interval (lo, hi) of the norm | Double |
 | `inverse` | `rm_algebras_division_inverse` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the inverse of a | Double |
@@ -203,9 +240,11 @@ PLACEHOLDER-TEXT
 | `largeFastMultiplicationCount` | `rm_algebras_large_fast_multiplication_count` | gammas: 1 to 12 gamma values, each -1 or +1 | the multiplication count | Double |
 | `largeMultiplicationCount` | `rm_algebras_large_multiplication_count` | gammas: 1 to 12 gamma values, each -1 or +1 | the multiplication count | Double |
 | `largeWorkLen` | `rm_algebras_large_work_len` | n: the algebra dimension (a power of 2 from 2 to 4096) | the required work-buffer length, or 0 if n is not valid | Double |
+| `leftBracketing` | `rm_algebras_left_bracketing` | n: the positive factor count | the postfix codes, with -1 for multiplication | Double |
 | `leftDeterminant` | `rm_algebras_left_determinant` | v: the sedenion: 16 fractions | the determinant | Double |
 | `leftMulMatrix` | `rm_algebras_left_mul_matrix` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the matrix, row by row, 4^n numbers | Double |
 | `ln` | `rm_algebras_ln` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the principal logarithm | Double |
+| `meanRotation` | `rm_algebras_mean_rotation` | quaternions: the rotations, each (w, x, y, z), at most 64; weights: one weight per rotation | the mean quaternion (w, x, y, z) | Double |
 | `moufangLeft` | `rm_algebras_division_moufang_left` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); x: an element, 2^n numbers; y: an element, 2^n numbers; z: an element, 2^n numbers | the left Moufang defect | Double |
 | `moufangMiddle` | `rm_algebras_division_moufang_middle` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); x: an element, 2^n numbers; y: an element, 2^n numbers; z: an element, 2^n numbers | the middle Moufang defect | Double |
 | `moufangRight` | `rm_algebras_division_moufang_right` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); x: an element, 2^n numbers; y: an element, 2^n numbers; z: an element, 2^n numbers | the right Moufang defect | Double |
@@ -214,6 +253,7 @@ PLACEHOLDER-TEXT
 | `mulLargeDirect` | `rm_algebras_mul_large_direct` | gammas: 1 to 12 gamma values, each -1 or +1; a: the first element (2^n numbers); b: the second element (2^n numbers) | the product element | Double, Float |
 | `mulLargeFast` | `rm_algebras_mul_large_fast` | gammas: 1 to 12 gamma values, each -1 or +1; a: the first element (2^n numbers); b: the second element (2^n numbers) | the product element | Double, Float |
 | `mulU` | `rm_algebras_mul_u` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; covA: the covariance of a, (2^n)^2 numbers; b: an element, 2^n numbers; covB: the covariance of b, (2^n)^2 numbers | the product (2^n numbers) and its covariance ((2^n)^2 numbers) | Double |
+| `nextBracketing` | `rm_algebras_next_bracketing` | word: the postfix codes, updated only after a successful call | true if a successor was written | Double |
 | `norm` | `rm_algebras_cd_norm` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element | the norm (unitless) | Double |
 | `normLarge` | `rm_algebras_norm_large` | gammas: 1 to 12 gamma values, each -1 or +1; a: the element (2^n numbers) | the norm | Double, Float |
 | `octonionCount` | `rm_algebras_octonion_count` | n: the norm, a whole number from 0 | the number of elements | Double |
@@ -225,10 +265,15 @@ PLACEHOLDER-TEXT
 | `octonionNorm` | `rm_algebras_octonion_norm` | order: the order of the integral octonions (a whole number, checked by the library); a: the 8 doubled coordinates of the element (the value 1/2 is the number 1) | the norm | Double |
 | `octonionUnit` | `rm_algebras_octonion_unit` | order: the order of the integral octonions (a whole number, checked by the library); index: the index of the unit, from 0 | the unit | Double |
 | `powf` | `rm_algebras_powf` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; p: the real power | a to the real power p | Double |
+| `productAllOrdersInterval` | `rm_algebras_product_all_orders_interval` | sig: the gamma values, at most six values from -1, 0, 1; factors: the elements, each a list of coefficient pairs (lo, hi) | interleaved bounds (lo, hi) of every output coefficient | Double |
+| `quaternionMul` | `rm_algebras_quaternion_mul` | a: the first quaternion (w, x, y, z); b: the second quaternion (w, x, y, z) | the four product coefficients | Double |
 | `ratioInverse` | `rm_algebras_ratio_inverse` | num: the numerator; den: the denominator | the numerator and the denominator of the inverse, in lowest terms | Double |
+| `ratioNew` | `rm_algebras_ratio_new` | num: the numerator; den: the denominator | numerator and positive denominator in lowest terms | Double |
+| `rightBracketing` | `rm_algebras_right_bracketing` | n: the positive factor count | the postfix codes, with -1 for multiplication | Double |
 | `rightMulMatrix` | `rm_algebras_right_mul_matrix` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the matrix, row by row, 4^n numbers | Double |
 | `rotate` | `rm_algebras_rotate` | q: the quaternion (w, x, y, z): 4 numbers; v: the vector: 3 numbers | the rotated vector, 3 numbers | Double |
 | `rotateU` | `rm_algebras_rotate_u` | q: the quaternion (w, x, y, z): 4 numbers; cq: the covariance of the quaternion, 9 numbers row by row; v: the vector: 3 numbers; cv: the covariance of the vector, 9 numbers row by row | the vector (3 numbers) and its covariance (9 numbers) | Double |
+| `rotationFromMatrix` | `rm_algebras_rotation_from_matrix` | matrix: the nine entries, row by row | the quaternion (w, x, y, z) | Double |
 | `rotationToMatrix` | `rm_algebras_rotation_to_matrix` | q: the quaternion (w, x, y, z): 4 numbers | the matrix of 3 by 3, 9 numbers row by row | Double |
 | `sin` | `rm_algebras_sin` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the sine | Double |
 | `sinh` | `rm_algebras_sinh` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the hyperbolic sine | Double |
@@ -243,7 +288,10 @@ PLACEHOLDER-TEXT
 | `splitSin` | `rm_algebras_split_sin` | z: 2 numbers | the sine | Double |
 | `splitSqrt` | `rm_algebras_split_sqrt` | z: 2 numbers | the square root | Double |
 | `tableProduct` | `rm_algebras_octonion_table_product` | table: 0 for the doubling table, 1 for the cycling table; i: the first index, 0 to 7; j: the second index, 0 to 7 | the sign (-1 or 1) and the index of the product | Double |
+| `toAxisAngle` | `rm_algebras_to_axis_angle` | q: the quaternion (w, x, y, z) | axis x, y, z followed by angle in radians | Double |
+| `toEuler` | `rm_algebras_to_euler` | q: the quaternion (w, x, y, z); order: the order code described by `#fromEuler` | the angles and the gimbal-lock flag | Double |
 | `toNullBasis` | `rm_algebras_to_null_basis` | z: 2 numbers | the null-basis coordinates | Double |
+| `toRotationVector` | `rm_algebras_to_rotation_vector` | q: the quaternion (w, x, y, z) | three components with length equal to angle in radians | Double |
 | `trialityIdentityHolds` | `rm_algebras_triality_identity_holds` | u: the triple: 24 real numbers; x: the first octonion: 8 real numbers; y: the second octonion: 8 real numbers | true when the identity holds | Double |
 | `trialityIdentityHoldsI64` | `rm_algebras_triality_identity_holds_i64` | u: the triple: 24 whole numbers; x: the first octonion: 8 whole numbers; y: the second octonion: 8 whole numbers | true when the identity holds | Double |
 | `trialityMatrices` | `rm_algebras_triality_matrices` | u: the triple: 24 real numbers | 3 matrices, each 64 numbers row by row | Double |
@@ -353,32 +401,10 @@ These functions of the C library have no Kotlin function. Reason for each:
 - `rm_algebras_split_quaternion_kind_f32`: the forms of this language come with its own task
 - `rm_algebras_annihilator_angles_f32`: the forms of this language come with its own task
 - `rm_algebras_zero_divisor_from_octonions_f32`: the forms of this language come with its own task
-- `rm_algebras_ratio_new`: The Java package has no method for this function.
 - `rm_algebras_exact_mul`: The Java package has no method for this function.
 - `rm_algebras_exact_conj`: The Java package has no method for this function.
 - `rm_algebras_exact_norm`: The Java package has no method for this function.
-- `rm_algebras_big_ratio_normalize`: The Java package has no method for this function.
-- `rm_algebras_interval_inverse`: The Java package has no method for this function.
-- `rm_algebras_bracketing_length`: The Java package has no method for this function.
-- `rm_algebras_check_expression`: The Java package has no method for this function.
-- `rm_algebras_left_bracketing`: The Java package has no method for this function.
-- `rm_algebras_right_bracketing`: The Java package has no method for this function.
-- `rm_algebras_balanced_bracketing`: The Java package has no method for this function.
-- `rm_algebras_bracketing_count`: The Java package has no method for this function.
-- `rm_algebras_next_bracketing`: The Java package has no method for this function.
-- `rm_algebras_conj_interval`: The Java package has no method for this function.
-- `rm_algebras_associator_interval`: The Java package has no method for this function.
-- `rm_algebras_evaluate_interval`: The Java package has no method for this function.
-- `rm_algebras_product_all_orders_interval`: The Java package has no method for this function.
-- `rm_algebras_quaternion_mul`: The Java package has no method for this function.
 - `rm_algebras_octonion_mul`: The Java package has no method for this function.
-- `rm_algebras_rotation_from_matrix`: The Java package has no method for this function.
-- `rm_algebras_to_axis_angle`: The Java package has no method for this function.
-- `rm_algebras_from_rotation_vector`: The Java package has no method for this function.
-- `rm_algebras_to_rotation_vector`: The Java package has no method for this function.
-- `rm_algebras_from_euler`: The Java package has no method for this function.
-- `rm_algebras_to_euler`: The Java package has no method for this function.
-- `rm_algebras_mean_rotation`: The Java package has no method for this function.
 
 ### angleBetween
 
@@ -450,6 +476,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 ### associatorExact
 
 
+### associatorInterval
+
+
 ### automorphismDefect
 
 **In plain words:** Gives how far a matrix is from a automorphism of the octonions.
@@ -507,6 +536,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
 
+### balancedBracketing
+
+
 ### basisProduct
 
 **In plain words:** Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
@@ -523,7 +555,19 @@ These functions of the C library have no Kotlin function. Reason for each:
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
 
+### bigRatioNormalize
+
+
 ### bigRatioQuotient
+
+
+### bracketingCount
+
+
+### bracketingLength
+
+
+### checkExpression
 
 
 ### commutator
@@ -558,6 +602,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 **Result:** The conjugate of a.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+
+### conjInterval
 
 
 ### conjLarge
@@ -943,6 +990,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
 
+### evaluateInterval
+
+
 ### evaluateU
 
 
@@ -978,6 +1028,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 ### fromAxisAngle
 
 
+### fromEuler
+
+
 ### fromNullBasis
 
 **In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
@@ -990,6 +1043,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 **Result:** The split-complex number.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+
+### fromRotationVector
 
 
 ### hurwitzCount
@@ -1136,6 +1192,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 **Result:** The product, in the same form.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+
+### intervalInverse
 
 
 ### intervalMul
@@ -1377,6 +1436,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 ### largeWorkLen
 
 
+### leftBracketing
+
+
 ### leftDeterminant
 
 
@@ -1408,6 +1470,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 **Result:** The principal logarithm.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+
+### meanRotation
 
 
 ### moufangLeft
@@ -1487,6 +1552,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 
 
 ### mulU
+
+
+### nextBracketing
 
 
 ### norm
@@ -1645,7 +1713,19 @@ These functions of the C library have no Kotlin function. Reason for each:
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
 
+### productAllOrdersInterval
+
+
+### quaternionMul
+
+
 ### ratioInverse
+
+
+### ratioNew
+
+
+### rightBracketing
 
 
 ### rightMulMatrix
@@ -1667,6 +1747,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 
 
 ### rotateU
+
+
+### rotationFromMatrix
 
 
 ### rotationToMatrix
@@ -1824,6 +1907,12 @@ These functions of the C library have no Kotlin function. Reason for each:
 ### tableProduct
 
 
+### toAxisAngle
+
+
+### toEuler
+
+
 ### toNullBasis
 
 **In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
@@ -1836,6 +1925,9 @@ These functions of the C library have no Kotlin function. Reason for each:
 **Result:** The null-basis coordinates.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+
+### toRotationVector
 
 
 ### trialityIdentityHolds
@@ -1990,7 +2082,6 @@ These functions of the C library have no Kotlin function. Reason for each:
 ### Unreleased
 
 - The Kotlin package is a layer over the Java package. It has a function for each Java method.
-- The package is not on a package index. Build it from the source folder.
 
 
 ---

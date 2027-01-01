@@ -1,24 +1,6 @@
 # Functions of the C header that this language does not have yet. Write them; add no line.
-associator_interval
-balanced_bracketing
-bracketing_count
-bracketing_length
-check_expression
-conj_interval
 conj_large_f32
-evaluate_interval
-from_euler
-from_rotation_vector
-left_bracketing
-mean_rotation
 mul_large_direct_f32
 mul_large_f32
 mul_large_fast_f32
-next_bracketing
 norm_large_f32
-product_all_orders_interval
-right_bracketing
-rotation_from_matrix
-to_axis_angle
-to_euler
-to_rotation_vector
