@@ -1,0 +1,55 @@
+["conj_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#conj_u"
+
+["dual_sin_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_sin_u"
+
+["dual_cos_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_cos_u"
+
+["dual_sinh_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_sinh_u"
+
+["dual_cosh_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_cosh_u"
+
+["dual_atan_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_atan_u"
+
+["dual_sqrt_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_sqrt_u"
+
+["dual_asin_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_asin_u"
+
+["dual_acos_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_acos_u"
+
+["dual_asinh_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_asinh_u"
+
+["dual_acosh_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_acosh_u"
+
+["dual_atanh_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_atanh_u"
+
+["dual_exp_m1_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_exp_m1_u"
+
+["dual_ln_1p_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_ln_1p_u"
