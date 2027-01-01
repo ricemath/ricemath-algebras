@@ -1,0 +1,1 @@
+- Added 32 Excel XLL worksheet functions for real division, rotation conversions, interval expressions, exact fractions and version queries, with replay and boundary checks.

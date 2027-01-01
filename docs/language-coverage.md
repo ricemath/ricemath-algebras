@@ -14,6 +14,30 @@ finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | associator_interval | the name is IntervalAssociator |
+| go | big_ratio_normalize | the name is NewBigRatio |
+| go | big_ratio_quotient | the name is BigRatio.ExactDiv |
+| go | cd_conj | the name is Conj |
+| go | cd_mul | the name is Mul |
+| go | cd_norm | the name is Norm |
+| go | conj_interval | the name is IntervalConj |
+| go | div_rem_left | the name is HurwitzDivRemLeft and OctonionDivRemLeft |
+| go | div_rem_right | the name is HurwitzDivRemRight and OctonionDivRemRight |
+| go | division_associator | the name is Associator |
+| go | division_commutator | the name is Commutator |
+| go | division_div_left | the name is DivLeft |
+| go | division_div_right | the name is DivRight |
+| go | division_inverse | the name is Inverse |
+| go | division_moufang_left | the name is MoufangLeft |
+| go | division_moufang_middle | the name is MoufangMiddle |
+| go | division_moufang_right | the name is MoufangRight |
+| go | evaluate_interval | the name is IntervalEvaluate |
+| go | for_each | the name is HurwitzForEach and OctonionForEach |
+| go | nearest_exact | the name is HurwitzNearestExact and OctonionNearestExact |
+| go | product_all_orders_interval | the name is IntervalProductAllOrders |
+| go | ratio_inverse | the name is FractionInverse |
+| go | ratio_new | the name is NewRatio |
+| go | table_product | the name is OctonionTableProduct |
 | perl | big_ratio_normalize | the name is Math::RiceMath::Algebras::big_ratio |
 | perl | cd_conj | the name is Math::RiceMath::Algebras::conj |
 | perl | cd_mul | the name is Math::RiceMath::Algebras::mul |

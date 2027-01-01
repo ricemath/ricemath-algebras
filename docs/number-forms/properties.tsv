@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+is_commutative	-	-	-	-	-			no real number
+is_associative	-	-	-	-	-			no real number
+is_alternative	-	-	-	-	-			no real number
+is_flexible	-	-	-	-	-			no real number
+is_composition	-	-	-	-	-			no real number

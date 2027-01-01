@@ -13,7 +13,7 @@
 #include <wchar.h>
 #include <string.h>
 static unsigned failures, registrations, frees;
-static unsigned seen[128];
+static unsigned seen[160];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *x, const char *s) {
     const size_t n = strlen(s);
@@ -38,6 +38,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
 #include "udf_exact.h"
 #include "udf_oct.h"
 #include "udf_unc.h"
+#include "udf_gaps.h"
 #undef UDF
     };
     for (size_t row = 0; row < sizeof(expected) / sizeof(expected[0]); ++row) {
@@ -86,8 +87,8 @@ int main(int argc, char **argv) {
     Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     check(open != NULL && close != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 124);
-    for (size_t i = 0; i < 124; ++i) { check(seen[i] == 1); }
+    check(registrations == 156);
+    for (size_t i = 0; i < 156; ++i) { check(seen[i] == 1); }
     check(xll_samples(dll));
     check(xll_replay(dll, argv[2]));
     check(xll_exact(dll));
