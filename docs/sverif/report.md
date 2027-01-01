@@ -149,6 +149,10 @@ requiring any oracle package in the gate. The full gate is reserved for factory
 validation. Focused validation on the repair:
 
 - `cargo test --offline --locked -j 2 --test integral --test interval --test expression --test big --test algebraic --test large --test fast_split28 --test octonion_symmetry --test uncertainty --test rotation --features exact`: 76 tests passed.
+- `cargo test --offline --locked -j 2 --test sverif`: 39 tests passed, 0 ignored.
+- `cargo test --offline --locked -j 2 --test sverif --features exact`: 39 tests passed, 0 ignored.
+- `cargo test --offline --locked -j 2 --test sverif --no-default-features --features exact`: 39 tests passed, 0 ignored.
+- `cargo clippy --offline --locked -j 2 --test sverif --features exact -- -D warnings`: passed; C hyper_more clippy also passed.
 - `cargo test --offline --locked -j 2 --test exact --features exact`: 10 tests passed.
 - `cargo test --offline --locked -j 2 -p ricemath-algebras-capi --test hyper_more --test exact_more`: 9 tests passed.
 - `python3 -I tools/check_fixtures.py`: all 30 files match MANIFEST.
