@@ -12,10 +12,9 @@ import sys
 from collections import Counter
 from fractions import Fraction
 from types import ModuleType
-from typing import Any
+from typing import Any, SupportsAbs
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -632,7 +631,7 @@ def added_points() -> list[str]:
 
 
 def covariance_budget(
-    rows: list[str], name: str, x: float, value: mpf, cov: mpf
+    rows: list[str], name: str, x: float, value: SupportsAbs[Any], cov: SupportsAbs[Any]
 ) -> None:
     """Record central-difference error for the two numerically differentiated APIs."""
     if name not in {"exp_u", "ln_u"}:
