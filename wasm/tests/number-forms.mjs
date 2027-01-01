@@ -70,6 +70,7 @@ const ratioPlain = (v) => typeof v === 'bigint' ? Number(v) : Number(v.num) / Nu
 const index = readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t'));
 const wrapper = readFileSync(new URL('../js/algebras.js', import.meta.url), 'utf8');
 const exceptions = readFileSync(new URL('../../docs/number-forms-wasm.md', import.meta.url), 'utf8');
+assert.ok(page.includes(exceptions.slice(exceptions.indexOf('| Function |')).trim()), 'README names each wire exception');
 const apiBindings = new Map();
 for (const [table] of Object.entries(groups)) {
   const body = wrapper.match(new RegExp(`const ${table} = \\[([\\s\\S]*?)\n\\];`))[1];
