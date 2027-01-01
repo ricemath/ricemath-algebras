@@ -15,7 +15,7 @@ from unittest import TestCase
 
 import pyrmathalgebras as ctypes_layer
 import pytest
-from pyrmathalgebras import _errors, _functions, _large, _oct
+from pyrmathalgebras import _errors, _form_call, _functions, _large, _oct
 from test_pyo3_errors import build
 
 verify = TestCase().assertTrue
@@ -139,6 +139,8 @@ def test_slice_inputs_use_the_buffer_protocol(native: ModuleType) -> None:
             mine = outcome(getattr(native, name), arguments)
             same(mine, outcome(getattr(ctypes_layer, name), arguments), (name, form))
             same(mine[0], "ok")
+            wrapped = _form_call.dispatch(name, getattr(native, name))
+            same(mine, outcome(wrapped, arguments), ("wrapped", name, form))
         pair = array("d", values[:2])
         for name in ("dual_sin", "split_polar", "to_null_basis"):
             mine = outcome(getattr(native, name), [memoryview(pair)])
