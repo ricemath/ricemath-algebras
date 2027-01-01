@@ -839,3 +839,8 @@ pub fn triality_identity_holds<S: Scalar>(
     let rhs = omul(&omul(u, x)?, &omul(y, u)?)?;
     Ok(lhs == rhs)
 }
+
+#[rustfmt::skip]
+#[path = "generated/octonion_symmetry.rs"]
+mod forms;
+pub use forms::*;

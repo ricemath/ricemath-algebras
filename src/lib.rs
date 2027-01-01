@@ -106,7 +106,9 @@ pub use dual::{
 pub use exp_log::{exp, ln, powf};
 pub use matrix::{cross7, left_mul_matrix, right_mul_matrix};
 pub use properties::{is_alternative, is_associative, is_commutative, is_composition, is_flexible};
-pub use split_complex::{from_null_basis, split_from_polar, split_polar, to_null_basis};
+pub use split_complex::{
+    from_null_basis, split_from_polar, split_from_polar_ratio, split_polar, to_null_basis,
+};
 pub use split_quaternion::{
     split_quaternion_from_matrix, split_quaternion_kind, split_quaternion_to_matrix,
 };

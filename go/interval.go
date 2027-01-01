@@ -248,6 +248,24 @@ func ivInvCore(d *ivEval, sig *Signature, a []Interval) ([]Interval, error) {
 	return c, nil
 }
 
+// IntervalInverse encloses conjugate(a)/norm(a), using outward rounding.
+// Invalid intervals or dimensions give InvalidInputError; a norm containing zero
+// or a nonfinite arithmetic result gives ErrNoValue.
+func IntervalInverse(sig *Signature, a []Interval) ([]Interval, error) {
+	if err := ivCheck(sig, "a", a); err != nil {
+		return nil, err
+	}
+	d := &ivEval{}
+	out, err := ivInvCore(d, sig, a)
+	if err != nil {
+		return nil, err
+	}
+	if d.err != nil {
+		return nil, d.err
+	}
+	return out, nil
+}
+
 // IntervalConj returns the conjugate of a: the first component is kept and the others are negated.
 // a needs the dimension of sig and valid intervals, else InvalidInputError.
 func IntervalConj(sig *Signature, a []Interval) ([]Interval, error) {

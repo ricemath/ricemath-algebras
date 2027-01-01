@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+split_polar	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_from_polar	yes	native	yes	rounded	yes		3.0_f64, 0.0	
+to_null_basis	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+from_null_basis	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_sqrt	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_sin	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_cos	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do

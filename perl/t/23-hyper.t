@@ -7,8 +7,9 @@ use Test2::V0;
 use File::Basename qw(dirname);
 use File::Spec;
 use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
-use Fixture                  qw(read_table);
-use Math::RiceMath::Algebras qw(Signature surd ratio mul_exact inverse_exact div_right_exact
+use Fixture qw(read_table);
+use Math::RiceMath::Algebras
+    qw(Signature surd ratio ratio_inverse mul_exact inverse_exact div_right_exact
     div_left_exact big_ratio big_ratio_from_f64 big_ratio_to_f64 zero_divisor_quartic
     left_determinant is_zero_divisor is_zero_divisor_float annihilator annihilator_float
     zero_divisor_planes mul);
@@ -86,6 +87,20 @@ for my $r ( @{ read_table('big.tsv') } ) {
 like( dies { surd( 4, 1, 1 ) }->message, qr/square-free/xms, 'a square radicand is invalid' );
 is( big_ratio_to_f64( big_ratio( 1,               '1' . '0' x 400 ) ), 0, 'underflow gives zero' );
 is( big_ratio_to_f64( big_ratio( '1' . '0' x 400, 1 ) ), 9**9**9, 'overflow gives infinity' );
+
+# Given generated rational operands, when inverted, then the exact reciprocal preserves its input.
+my $inverses = 0;
+for my $r ( @{ read_table('big.tsv') } ) {
+    next if $r->{kind} ne 'fdiv';
+    my $value  = ratio( $r->{b} );
+    my $before = "$value";
+    is( ( $value * ratio_inverse($value) ) . q{}, '1',     'fixture rational inverse' );
+    is( "$value",                                 $before, 'inverse leaves input unchanged' );
+    $inverses++;
+}
+ok( $inverses > 0, 'rational inverse fixtures replayed' );
+is( ( dies { ratio_inverse( ratio('0') ) } )->kind, 'NoValue', 'zero reciprocal' );
+ok( dies { ratio_inverse('NaN') }, 'invalid reciprocal input' );
 
 done_testing;
 
