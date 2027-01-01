@@ -631,7 +631,7 @@ def added_points() -> list[str]:
 
 
 def covariance_budget(
-    rows: list[str], name: str, x: float, value: Any, cov: Any
+    rows: list[str], name: str, x: float, value: mp.mpf, cov: mp.mpf
 ) -> None:
     """Record central-difference error for the two numerically differentiated APIs."""
     if name not in {"exp_u", "ln_u"}:

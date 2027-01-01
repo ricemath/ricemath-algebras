@@ -44,6 +44,19 @@ All README task groups have a page. For input ranges, error cases and measured a
 - `split_complex`: `split_polar`, `split_from_polar`, `to_null_basis`, `from_null_basis`, `split_sqrt`, `split_sin`, `split_cos`.
 - `split_quaternion`: `split_quaternion_to_matrix`, `split_quaternion_from_matrix`, `split_quaternion_kind`.
 
+The added modules have these API and method guides:
+
+- `rotation`: [quaternion rotations and small-angle covariance](../rotation.md).
+- `integral`: [integral quaternions and octonions](../methods/integral.md).
+- `uncertainty`: [first-order covariance propagation](../methods/uncertainty.md).
+- `interval`: [guaranteed interval bounds](../methods/interval.md).
+- `expression`: [expression parsing and bracketings](../methods/expression.md).
+- `big`: [fractions](../methods/big.md) and [algebraic numbers](../methods/algebraic.md), with the `exact` feature.
+- `large`: [products beyond dimension 64](../methods/large.md).
+- `fast`: [specialized multiplication](../methods/fast.md).
+- `octonion_symmetry`: [automorphisms, derivations and triality](../methods/octonion_symmetry.md).
+- `zero_divisors`: [zero-divisor tests and work buffers](../methods/zero_divisors.md).
+
 All Float algorithms evaluate in the caller type, including libm calls. No published f64
 approximation coefficient set is identified in these formulas; no blanket f64 promotion rule
 applies. `ln` converts the binary64 LN_2 constant before caller-type arithmetic.

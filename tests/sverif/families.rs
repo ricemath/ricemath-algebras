@@ -304,7 +304,7 @@ fn scratch_lengths_are_sufficient_and_necessary() {
     let n = uncertainty::evaluate_u_work_len(&sig, &steps, 1).unwrap();
     let mut work = vec![0.0; n];
     let u = [uncertainty::Uncertainty::StdDev(&[0.0; 2])];
-    let (mut out, mut cov, mut stack) = ([0.0; 2], [0.0; 4], [0.0; 4]);
+    let (mut out, mut cov, mut stack) = ([0.0_f64; 2], [0.0_f64; 4], [0.0_f64; 4]);
     assert!(matches!(
         uncertainty::evaluate_u(
             &sig,
