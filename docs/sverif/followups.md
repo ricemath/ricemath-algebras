@@ -95,3 +95,11 @@ error. The repaired package is checked with `cargo test --offline --locked -j 2
 --test sverif` using a PATH containing only Cargo, rustc and linker tools. The
 repository checks run with `cargo test --offline --locked -j 2 --test
 repository_links`; both regression tests must pass there.
+
+Focused package-repair results: the repository targets pass 37 verifier tests and
+5 repository tests, including both moved regressions. The unpacked repaired
+archive passes all 37 verifier tests with the restricted PATH above (0 ignored).
+The pre-repair archive fails compilation at the missing `followups.md` include.
+`cargo fmt --all --check`, `python3 -I tools/lint/check_lints.py` and
+`python3 -I tools/parts.py --check` pass. Full-gate acceptance remains the factory
+check described above.
