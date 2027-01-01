@@ -2,6 +2,7 @@
 
 import argparse
 import cmath
+import datetime
 import importlib.util
 import math
 import pathlib
@@ -30,8 +31,14 @@ def load(name: str) -> ModuleType:
 
 def key(row: list[str], cast: type) -> tuple:
     """Compare input tuples after rounding, including signature and argument boundaries."""
+    def component(value: str) -> tuple:
+        try:
+            return ("number", float(cast(value)))
+        except ValueError:
+            return ("text", value)
+
     args = (
-        tuple(tuple(float(cast(v)) for v in a.split(";")) for a in row[3].split("|"))
+        tuple(tuple(component(v) for v in a.split(";")) for a in row[3].split("|"))
         if row[3] != "-"
         else ()
     )
@@ -573,7 +580,7 @@ def _matrix(q: list[Any]) -> list[Any]:
 def main() -> None:
     """Write only fresh rows, with bounds inherited from the original generators."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
+    parser.add_argument("--date", default=datetime.date.today().isoformat())
     parser.add_argument("--upstream-src", type=pathlib.Path)
     parser.add_argument(
         "--added-only",
@@ -581,6 +588,8 @@ def main() -> None:
         help="keep the rows of the earlier check and replace only the rows of type added",
     )
     args = parser.parse_args()
+    if args.upstream_src is not None:
+        parser.error("PROVENANCE.md permits upstream documentation and values, not source code")
     if args.added_only:
         destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
         old = destination.read_text().splitlines()
@@ -597,7 +606,7 @@ def main() -> None:
     gf = load("gen_fixtures")
     lines = [
         (
-            f"# generator: tools/sverif/fresh_points.py 2.0 {args.date} "
+            f"# generator: tools/sverif/fresh_points.py 4.0 {args.date} "
             f"Python {platform.python_version()} mpmath {gf.mpmath.__version__} "
             f"numpy {gf.np.__version__} scipy {gf.scipy.__version__} sympy {gf.sympy.__version__}"
         ),
@@ -667,6 +676,7 @@ def main() -> None:
                 existing.add(identity)
                 lines.append(separate("\t".join([dtype, *row])))
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    lines.extend(added_points())
     destination.write_text("\n".join(lines) + "\n")
 
 
