@@ -200,6 +200,7 @@ def declarations(funcs: list[Func]) -> str:
         "    char field[32];",
         "    char reason[128];",
         "} RmAlgebrasErrorDetail;",
+        "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;",
         "typedef struct RmAlgebrasInterval {",
         "    double lo;",
         "    double hi;",
@@ -235,6 +236,10 @@ def camel(name: str) -> str:
 
 def skip_reason(f: Func) -> str | None:
     """Return the reason that a function has no wrapper, or None."""
+    if f.name.endswith(("_f32", "_ratio", "_i64")) and (
+        f"rm_algebras_{f.name.rsplit('_', 1)[0]}(" in (INCLUDE / f.header).read_text()
+    ):
+        return "the forms of this language come with its own task"
     if any(p.ctype == "RmAlgebrasRatio" for p in f.params):
         return RATIO_REASON
     return SKIP.get(f.name)

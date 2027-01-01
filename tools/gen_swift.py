@@ -359,6 +359,10 @@ def read_headers(root: pathlib.Path) -> list[Func]:
                 if blank or line in {"{", "}"}:
                     sticky = ""
                 continue
+            if match.group(1).endswith(("_f32", "_ratio", "_i64")) and (
+                match.group(1).rsplit("_", 1)[0] + "(" in (root / rel).read_text()
+            ):
+                continue
             returns_text = line.startswith("const char")
             found.append(
                 Func(match.group(1), absorb(split_args(match.group(2))), returns_text, sticky)
@@ -1037,9 +1041,7 @@ def emit_default(func: Func) -> tuple[list[str], Api, tuple[str, list[str]] | No
         if needs and not sized and (func.c_name, item.name) not in FIXED:
             fail(f"{func.c_name} parameter {item.name} has no length")
     outputs = [
-        param
-        for param in func.params
-        if param.pointer and not param.const and not param.hidden
+        param for param in func.params if param.pointer and not param.const and not param.hidden
     ]
     inputs = input_params(func)
     name = swift_ident(stem_of(func.c_name))
@@ -1105,9 +1107,7 @@ def plain_return(result: str, produced: list[tuple[str, str, str]]) -> list[str]
     if result == "Bool":
         return [f"    return {produced[0][1]} != 0"]
     if result.endswith("Result"):
-        args = ", ".join(
-            f"{swift_ident(name)}: {expr}" for name, expr, _kind in produced
-        )
+        args = ", ".join(f"{swift_ident(name)}: {expr}" for name, expr, _kind in produced)
         return [f"    return {result}({args})"]
     if not produced:
         return []
@@ -1208,9 +1208,7 @@ def emit_zero_divisors(func: Func) -> tuple[list[str], Api, None]:
             "}",
             "",
         ]
-        api = Api(
-            "twoTermZeroDivisorCount", [("levels", "Int")], "ElementPlaneCount", func.c_name
-        )
+        api = Api("twoTermZeroDivisorCount", [("levels", "Int")], "ElementPlaneCount", func.c_name)
     return lines, api, None
 
 
@@ -1762,9 +1760,7 @@ def table_rows(funcs: list[Func]) -> list[str]:
             break
         label = stem_of(base.c_name).replace("|", "/")
         inputs = ", ".join(
-            swift_ident(param.name)
-            for param in base.params
-            if is_public_input(param)
+            swift_ident(param.name) for param in base.params if is_public_input(param)
         )
         if not inputs:
             inputs = "none"
@@ -1784,9 +1780,7 @@ def table_rows(funcs: list[Func]) -> list[str]:
             forms += " The uncertain form uses this line."
         if "bulk" in label or "batch" in label:
             forms += " This is a bulk or batch call."
-        rows.append(
-            f"| `{label}` | {inputs} ({unit}) | result ({unit}).{forms} |"
-        )
+        rows.append(f"| `{label}` | {inputs} ({unit}) | result ({unit}).{forms} |")
     return rows
 
 
@@ -1915,7 +1909,18 @@ def render(root: pathlib.Path) -> dict[pathlib.Path, str]:
         (root / "src/lib.rs").read_text(),
         (root / "docs/pages/functions.md").read_text(),
     )
+    headers = "".join((root / rel).read_text() for rel in HEADERS)
+    names = [m.group(1) for line in headers.splitlines() if (m := FUNC_LINE.match(line))]
+    skipped = [
+        name
+        for name in names
+        if name.endswith(("_f32", "_ratio", "_i64")) and name.rsplit("_", 1)[0] + "(" in headers
+    ]
     return {
+        pathlib.Path("swift/not-in-this-package.tsv"): "# function\treason\n"
+        + "".join(
+            name + "\tthe forms of this language come with its own task\n" for name in skipped
+        ),
         SUPPORT: "\n".join(support_lines()) + "\n",
         FUNCTIONS: build_functions(funcs),
         PAGE: page,

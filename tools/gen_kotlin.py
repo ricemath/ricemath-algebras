@@ -226,7 +226,12 @@ def tsv_text(wrapped: set[str]) -> str:
     for c_name in header_names():
         if java_name(c_name) not in wrapped:
             short = c_name.removeprefix("rm_algebras_")
-            rows.append(f"{c_name}\t{REASONS.get(short, DEFAULT_REASON)}")
+            reason = REASONS.get(short, DEFAULT_REASON)
+            if short.endswith(("_f32", "_ratio", "_i64")) and (
+                c_name.rsplit("_", 1)[0] in header_names()
+            ):
+                reason = "the forms of this language come with its own task"
+            rows.append(f"{c_name}\t{reason}")
     return "\n".join(rows) + "\n"
 
 
@@ -243,9 +248,7 @@ def java_sections() -> dict[str, str]:
 
 def signature(m: Method) -> str:
     """Return the Kotlin signature of a wrapper as one line."""
-    args = ", ".join(
-        f"{'side' if p == 'side0' else p}: {kotlin_type(k)}" for k, p in m.params
-    )
+    args = ", ".join(f"{'side' if p == 'side0' else p}: {kotlin_type(k)}" for k, p in m.params)
     return f"{m.name}({args}): {result_type(m)}"
 
 

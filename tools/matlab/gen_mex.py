@@ -134,6 +134,11 @@ def parse(text: str) -> tuple[list[Func], list[SliceFunc], list[tuple[str, str]]
     bound, sliced, skipped = [], [], []
     for doc, cname, params in DECL.findall(text):
         name = cname[len(PREFIX) :]
+        if name.endswith(("_f32", "_ratio", "_i64")) and (
+            PREFIX + name.rsplit("_", 1)[0] + "(" in text
+        ):
+            skipped.append((name, "the forms of this language come with its own task"))
+            continue
         if name in FIXED:
             continue
         func = Func(name, cname, doc)

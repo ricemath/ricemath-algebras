@@ -18,68 +18,32 @@ Forms marked `-` in the shared index are absent here too. The remaining layout e
 
 | Function | Form | Reason |
 | --- | --- | --- |
-| `division::inverse_exact` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `exact_scalar::mul_exact` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `exact_scalar::conj_exact` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `exact_scalar::norm_exact` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `exact_scalar::associator_exact` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::mul_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::conj_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::norm_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::inverse_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::associator_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::evaluate_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::product_all_orders_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `interval::is_zero` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `large::mul_large` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `large::mul_large_fast` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `matrix::is_zero_divisor_float` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `matrix::is_zero_divisor_float` | `ratio` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `matrix::is_zero_divisor_float` | `i64` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `matrix::annihilator_float` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `matrix::annihilator_float` | `ratio` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `matrix::annihilator_float` | `i64` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::derivation_matrix` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::is_derivation` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::derivation_defect` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::is_automorphism` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::automorphism_defect` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::automorphism_from_triple` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::automorphism_from_triple_float` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::automorphism_from_triple_float` | `ratio` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::automorphism_from_triple_float` | `i64` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::exp_derivation` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::triality_matrices` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `octonion_symmetry::triality_identity_holds` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::rotate` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::rotation_to_matrix` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::rotation_from_matrix` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::from_axis_angle` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::from_axis_angle` | `ratio` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::from_axis_angle` | `i64` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::to_axis_angle` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::from_rotation_vector` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::to_rotation_vector` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::from_euler` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::to_euler` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::angle_between` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::slerp` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::slerp` | `ratio` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::slerp` | `i64` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::mean_rotation` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::mean_rotation` | `ratio` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::mean_rotation` | `i64` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::compose_u` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `rotation::inverse_rotation_u` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_complex::split_polar` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_complex::to_null_basis` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_complex::from_null_basis` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_complex::split_sqrt` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_complex::split_sin` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_complex::split_cos` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_quaternion::split_quaternion_to_matrix` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_quaternion::split_quaternion_from_matrix` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `split_quaternion::split_quaternion_kind` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `uncertainty::std_devs` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `zero_divisors::is_zero_divisor_float_in` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
-| `zero_divisors::annihilator_float_in` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
+| `division::inverse_exact` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `exact_scalar::mul_exact` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `exact_scalar::conj_exact` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `exact_scalar::norm_exact` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `exact_scalar::associator_exact` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::mul_interval` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::conj_interval` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::norm_interval` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::inverse_interval` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::associator_interval` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::evaluate_interval` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::product_all_orders_interval` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `interval::is_zero` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `large::mul_large` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `large::mul_large_fast` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `matrix::is_zero_divisor_float` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `matrix::is_zero_divisor_float` | `ratio` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `matrix::is_zero_divisor_float` | `i64` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `matrix::annihilator_float` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `matrix::annihilator_float` | `ratio` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `matrix::annihilator_float` | `i64` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `octonion_symmetry::exp_derivation` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `rotation::to_axis_angle` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `rotation::mean_rotation` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `rotation::mean_rotation` | `ratio` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `rotation::mean_rotation` | `i64` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `uncertainty::std_devs` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `zero_divisors::is_zero_divisor_float_in` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |
+| `zero_divisors::annihilator_float_in` | `f32` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |

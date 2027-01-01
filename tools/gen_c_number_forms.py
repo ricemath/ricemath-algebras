@@ -2,6 +2,8 @@
 
 import csv
 import re
+import runpy
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -18,10 +20,11 @@ RUST = {
     "size_t": "usize",
     "RmAlgebrasErrorDetail": "RmAlgebrasErrorDetail",
 }
-FIXED = {"cross7": 7, "to_matrix": 4, "from_matrix": 4}
+Param = tuple[str, str, bool, bool]
+FIXED = runpy.run_path(str(ROOT / "tools/gen_swift.py"))["FIXED"]
 
 
-def declarations():
+def declarations() -> tuple[dict[str, list[Param]], str]:
     """Read the existing declarations, without generated number forms."""
     text = "".join(
         p.read_text().split("/* @generated number forms */")[0]
@@ -43,17 +46,17 @@ def declarations():
     return found, text
 
 
-def length(name, params, var):
+def length(name: str, params: list[Param], var: str) -> str:
     """Return the explicit length or the fixed width of a C buffer."""
     names = {p[0] for p in params}
     if var + "_len" in names:
         return var + "_len"
     if var.startswith("out"):
-        return str(FIXED.get(name.removeprefix(PREFIX), 1))
-    return str(FIXED.get(name.removeprefix(PREFIX), 2))
+        return str(FIXED.get((name, var), 1))
+    return str(FIXED[name, var])
 
 
-def rust_type(p, form):
+def rust_type(p: Param, form: str) -> str:
     """Translate a supported declaration to its Rust boundary type."""
     _, typ, ptr, const = p
     scalar = (
@@ -68,7 +71,7 @@ def rust_type(p, form):
     return ("*const " if const else "*mut ") + scalar if ptr else scalar
 
 
-def wrapper(name, params, form):
+def wrapper(name: str, params: list[Param], form: str) -> str:
     """Emit a complete exported function, including transactional output conversion."""
     signature = ", ".join(f"{p[0]}: {rust_type(p, form)}" for p in params)
     lines = [
@@ -197,7 +200,7 @@ fn convert(num: i64, den: i64, field: &'static str) -> Result<f64, super::Fault>
 """
 
 
-def build():
+def build() -> tuple[str, str, str]:
     """Generate only indexed forms supported by the current C parameter layout."""
     decls, text = declarations()
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
@@ -223,7 +226,7 @@ def build():
         supported = supported and all(
             not (p[1] == "double" and p[2] and p[0] + "_len" not in {x[0] for x in params})
             or p[0] == "out"
-            or name.removeprefix(PREFIX) in FIXED
+            or (name, p[0]) in FIXED
             for p in params
         )
         for form, column in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
@@ -231,7 +234,7 @@ def build():
                 continue
             if not supported:
                 notes.append(
-                    f"| `{row['module']}::{row['function']}` | `{form}` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |"
+                    f"| `{row['module']}::{row['function']}` | `{form}` | The C entry uses a structure, a dynamic workspace, or has no plain entry point; this layout cannot use the numeric buffer adapter. |"
                 )
                 continue
             if name + "_" + form + "(" in text:
@@ -245,6 +248,7 @@ def build():
                 for c, rust in RUST.items():
                     typ = re.sub(r"\b" + rust + r"\b", c, typ)
                 args.append(f"{typ} {ptr}{p[0]}")
+            header.append(f"/* Number form of {name}. */")
             header.append(f"int32_t {name}_{form}({', '.join(args)});")
     page = (
         """## Number types
@@ -272,11 +276,11 @@ Forms marked `-` in the shared index are absent here too. The remaining layout e
     return code, "\n".join(header) + "\n", page
 
 
-def main():
+def main() -> None:
     """Write or check deterministic generated files and the page section."""
     code, header, page = build()
     result = subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        [shutil.which("rustfmt") or "", "--edition", "2024", "--emit", "stdout"],
         input=code,
         text=True,
         capture_output=True,
