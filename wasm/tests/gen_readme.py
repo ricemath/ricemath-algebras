@@ -15,6 +15,9 @@ import tempfile
 from types import SimpleNamespace
 
 ROOT = pathlib.Path(sys.argv[1]).resolve()
+NUMBER_EXCEPTIONS = "| Function |" + (ROOT / "docs/number-forms-wasm.md").read_text().split(
+    "| Function |", 1
+)[1]
 cp = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/check_pages.py")))
 
 fx = (ROOT / "docs/pages/functions.md").read_text()
@@ -906,7 +909,8 @@ def plain_for(f: dict) -> str:
 def run_blocks(blocks: list[str], wasm: pathlib.Path) -> list[str]:
     """Run each code block under Node with the built module and return the printed output."""
     d = pathlib.Path(tempfile.mkdtemp())
-    shutil.copy(ROOT / "wasm/js/algebras.js", d / "algebras.js")
+    for name in ("algebras.js", "number-forms.js", "number-forms.d.ts", "number-adapter.js"):
+        shutil.copy(ROOT / "wasm/js" / name, d / name)
     shutil.copy(wasm, d / "algebras.wasm")
     shutil.copy(ROOT / "wasm/js/algebras.d.ts", d / "algebras.d.ts")
     (d / "package.json").write_text('{"type":"module"}\n')
@@ -1143,7 +1147,7 @@ const input: Numbers = new Float64Array([0.5, 1]);
 const result: Dual = m.f64.dualSin(input);
 console.log(result.value, result.derivative);
 """
-load_out, call_out, type_out = run_blocks(
+load_out, call_out, _ = run_blocks(
     [LOAD_EX, CALL_EX, TYPE_EX], ROOT / "target/wasm/ricemath_algebras_wasm.wasm"
 )
 out += f"""### `load`
@@ -1245,30 +1249,58 @@ Prints:
 
 ## Number types
 
-- `Numbers` is declared as `ReadonlyArray<number> | ArrayLike<number>`. At runtime, pass arrays \
-(including `readonly number[]`) or numeric typed arrays. A plain object with only numeric keys \
-and `length` is not accepted.
-- `Element` is `ReadonlyArray<number>`. All element results are frozen copies.
-- Every number is a JavaScript number (a 64-bit float). The package has no single-precision \
-(32-bit) functions and no 64-bit integer functions.
-- A dual number is `[value, slope]` as input and `{{ value, derivative }}` as result.
-- An element has exactly as many numbers as the algebra has parts: `2 ** sig.length`, at most 64.
-- TypeScript types: `Numbers` (an array or typed array of numbers) for inputs; `Element` (a \
-read-only array of numbers), `Dual`, `BasisProduct` and `ZeroDivisors` for results.
-- NaN and infinity are not valid inputs.
+Plain functions take JavaScript `number` values. The `F32` ending rounds every real input
+with `Math.fround` and rounds each real result to single precision. Arithmetic uses the
+existing WebAssembly function. Signatures, orders and other integer controls keep their types.
+A result or input outside the finite single-precision range is an error.
 
-This complete TypeScript program uses the packaged declarations. All the JavaScript examples \
-above also use the TypeScript API.
+The `Ratio` ending accepts a `bigint` or `{{ num, den }}` with bigint parts for each real
+input. Lists may mix these two forms. Both parts must fit a signed 64-bit integer;
+a zero denominator is an error. These forms currently have rounded results, returned in
+the same shape as the plain function. An integer such as `2n ** 53n + 1n` that cannot be
+represented exactly by the number wire is an error. An exact ratio result, when present
+in the shared index, requires a ratio output adapter; none are marked exact today.
+Use bigint inputs to the Ratio form for integer arithmetic inputs; no separate I64
+ending is needed. No library allocation is introduced: the wrapper converts JavaScript
+arrays before calling the existing numeric wire.
 
-```ts
-{TYPE_EX.rstrip()}
+```js
+console.log(m.f64.cdNorm([-1], [2, 0.5]));
+console.log(m.f64.cdNormF32([-1], [2, 0.5]));
+console.log(m.f64.cdNormRatio([-1], [2n, {{ num: 1n, den: 2n }}]));
+console.log(m.f64.cdNormRatio([-1], [2n, 0n]));
 ```
 
 Prints:
 
 ```text
-{type_out}
+4.25
+4.25
+4.25
+4
 ```
+
+```ts
+import {{ load }} from '@ricemath/algebras';
+import type {{ RatioInputs }} from '@ricemath/algebras';
+const m = await load();
+const input: RatioInputs = [2n, {{ num: 1n, den: 2n }}];
+console.log(m.f64.cdNormRatio([-1], input), m.f64.cdNormF32([-1], [2, 0.5]));
+```
+
+Prints:
+
+```text
+4.25 4.25
+```
+
+`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays;
+`RatioInputs` accepts arrays of
+`RatioInput`. Element results are frozen copies. Dual inputs are `[value, slope]`;
+results are `{{ value, derivative }}`. NaN and infinity are invalid.
+Forms marked `-` in the shared index are absent. The additional exceptions are:
+
+{NUMBER_EXCEPTIONS}
 
 ## Accuracy
 
