@@ -31,6 +31,8 @@ Forms marked `-` in the shared index are absent here too. The remaining layout e
 | `interval::evaluate_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
 | `interval::product_all_orders_interval` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
 | `interval::is_zero` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
+| `large::mul_large` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
+| `large::mul_large_fast` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
 | `matrix::is_zero_divisor_float` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
 | `matrix::is_zero_divisor_float` | `ratio` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
 | `matrix::is_zero_divisor_float` | `i64` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
@@ -79,3 +81,5 @@ Forms marked `-` in the shared index are absent here too. The remaining layout e
 | `split_quaternion::split_quaternion_from_matrix` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
 | `split_quaternion::split_quaternion_kind` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
 | `uncertainty::std_devs` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
+| `zero_divisors::is_zero_divisor_float_in` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |
+| `zero_divisors::annihilator_float_in` | `f32` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |

@@ -210,8 +210,6 @@ int32_t rm_algebras_derivation_basis_f32(float *out, RmAlgebrasErrorDetail *deta
 int32_t rm_algebras_split_from_polar_f32(float rho, float phi, float *out, RmAlgebrasErrorDetail *detail);
 int32_t rm_algebras_split_from_polar_ratio(rm_ratio rho, rm_ratio phi, double *out, RmAlgebrasErrorDetail *detail);
 int32_t rm_algebras_split_from_polar_i64(int64_t rho, int64_t phi, double *out, RmAlgebrasErrorDetail *detail);
-int32_t rm_algebras_is_zero_divisor_float_in_f32(const int8_t *sig, size_t sig_len, int32_t side_code, const float *v, size_t v_len, float *work, size_t work_len, int32_t *out, RmAlgebrasErrorDetail *detail);
-int32_t rm_algebras_annihilator_float_in_f32(const int8_t *sig, size_t sig_len, int32_t side_code, const float *v, size_t v_len, float *work, size_t work_len, float *out, size_t out_len, size_t *out_count, RmAlgebrasErrorDetail *detail);
 int32_t rm_algebras_annihilator_angles_f32(const float *v, size_t v_len, const float *u, size_t u_len, float *out, size_t out_len, RmAlgebrasErrorDetail *detail);
 int32_t rm_algebras_zero_divisor_from_octonions_f32(const float *a, size_t a_len, const float *b, size_t b_len, float *out, size_t out_len, RmAlgebrasErrorDetail *detail);
 #ifdef __cplusplus

@@ -15,10 +15,9 @@ FIXED = {"cross7": 7, "to_matrix": 4, "from_matrix": 4}
 
 def declarations():
     """Read the existing declarations, without generated number forms."""
-    text = "".join(p.read_text() for p in (ROOT / "capi/include").glob("*.h"))
-    text = text.split("/* @generated number forms */")[0] if False else text
+    text = "".join(p.read_text().split("/* @generated number forms */")[0] for p in (ROOT / "capi/include").glob("*.h"))
     found = {}
-    for name, args in re.findall(r"^int32_t (rm_algebras_\w+)\(([^;]*)\);", text, re.M):
+    for name, args in re.findall(r"^int32_t (rm_algebras_\w+)\(([^;]*)\);", text, re.MULTILINE):
         if name.endswith(("_ratio", "_i64")) or (name.endswith("_f32") and name[:-4] in text):
             continue
         params = []
@@ -39,7 +38,7 @@ def length(name, params, var):
     if var + "_len" in names:
         return var + "_len"
     if var.startswith("out"):
-        return "1"
+        return str(FIXED.get(name.removeprefix(PREFIX), 1))
     return str(FIXED.get(name.removeprefix(PREFIX), 2))
 
 
@@ -71,26 +70,26 @@ def wrapper(name, params, form):
             args.append(var + "_wide")
         else:
             count = length(name, params, var)
-            lines += [f'        let {var}_count = {count};', f'        if {var}_count > 4096 {{ return Err(failure("{var}", "buffer exceeds the bounded conversion workspace")); }}', f'        let mut {var}_wide = [0.0_f64; 4096];']
+            lines += [f"        let {var}_slots = {count};", f'        if {var}_slots > 4096 {{ return Err(failure("{var}", "buffer exceeds the bounded conversion workspace")); }}', f"        let mut {var}_wide = [0.0_f64; 4096];"]
             if const:
-                lines += ["        // SAFETY: pointer validity and length are the caller's contract; null was checked.", f"        let {var}_input = unsafe {{ core::slice::from_raw_parts({var}, {var}_count) }};", f"        for (dst, src) in {var}_wide.iter_mut().zip({var}_input) {{"]
+                lines += ["        // SAFETY: pointer validity and length are the caller's contract; null was checked.", f"        let {var}_input = unsafe {{ core::slice::from_raw_parts({var}, {var}_slots) }};", f"        for (dst, src) in {var}_wide.iter_mut().zip({var}_input) {{"]
                 conv = "f64::from(*src)" if form == "f32" else f'convert(src.num, src.den, "{var}")?' if form == "ratio" else f'convert(*src, 1, "{var}")?'
                 lines += [f"            *dst = {conv};", "        }"]
             else:
                 outputs.append((var, count))
             args.append(f"{var}_wide.as_{'ptr' if const else 'mut_ptr'}()")
-    lines += ["        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();", "        // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.", f"        let code = unsafe {{ super::{name}({', '.join(args)}) }};", "        if code != 0 { return Ok((code, inner_detail)); }"]
+    lines += ["        let mut inner_detail = RmAlgebrasErrorDetail::zero();", "        // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.", f"        let code = unsafe {{ super::{name}({', '.join(args)}) }};", "        if code != 0 { return Ok((code, inner_detail)); }"]
     for var, _ in outputs:
         if form == "f32":
-            lines += [f"        for value in {var}_wide.iter().take({var}_count) {{", f'            if !(*value as f32).is_finite() {{ return Err(failure("{var}", "result exceeds f32 range")); }}', "        }"]
+            lines += [f"        for value in {var}_wide.iter().take({var}_slots) {{", f'            if !(*value as f32).is_finite() {{ return Err(failure("{var}", "result exceeds f32 range")); }}', "        }"]
     for var, _ in outputs:
         cast = " as f32" if form == "f32" else ""
-        lines += ["        // SAFETY: output validity follows from the caller's contract; all conversions passed.", f"        let target = unsafe {{ core::slice::from_raw_parts_mut({var}, {var}_count) }};", f"        for (dst, value) in target.iter_mut().zip({var}_wide) {{ *dst = value{cast}; }}"]
+        lines += ["        // SAFETY: output validity follows from the caller's contract; all conversions passed.", f"        let target = unsafe {{ core::slice::from_raw_parts_mut({var}, {var}_slots) }};", f"        for (dst, value) in target.iter_mut().zip({var}_wide) {{ *dst = value{cast}; }}"]
     lines += ["        Ok((0, inner_detail))", "    })();", "    match result {", "        Ok((code, value)) => {", "            if !detail.is_null() {", "                // SAFETY: detail is non-null and valid for one write by the caller's contract.", "                unsafe { detail.write(value); }", "            }", "            code", "        }", "        // SAFETY: detail is null or valid for one write by the caller's contract.", "        Err(fault) => unsafe { super::finish(Err(fault), detail) },", "    }", "}"]
     return "\n".join(lines) + "\n"
 
 
-HELPERS = '''//! @generated by tools/gen_c_number_forms.py. Do not edit.
+HELPERS = """//! @generated by tools/gen_c_number_forms.py. Do not edit.
 use super::RmAlgebrasErrorDetail;
 /// A signed fraction. A zero denominator is invalid.
 #[repr(C)]
@@ -118,7 +117,7 @@ fn convert(num: i64, den: i64, field: &'static str) -> Result<f64, super::Fault>
     }
     (num, den).to_f64().ok_or_else(|| failure(field, "invalid ratio"))
 }
-'''
+"""
 
 
 def build():
@@ -130,7 +129,7 @@ def build():
         candidates = [PREFIX + row["module"] + "_" + row["function"], PREFIX + row["function"]]
         name = next((n for n in candidates if n in decls), None)
         params = decls.get(name, [])
-        supported = name and any(p[1] == "double" for p in params) and all(p[1] in RUST for p in params)
+        supported = name and any(p[1] == "double" for p in params) and all(p[1] in RUST for p in params) and not any(p[0] in ("work", "out_count") for p in params)
         # Fixed C arrays and structures without a length need an explicit layout adapter.
         supported = supported and all(not (p[1] == "double" and p[2] and p[0] + "_len" not in {x[0] for x in params}) or p[0] == "out" or name.removeprefix(PREFIX) in FIXED for p in params)
         for form, column in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):

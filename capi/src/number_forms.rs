@@ -65,8 +65,8 @@ pub unsafe extern "C" fn rm_algebras_cd_mul_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -74,12 +74,12 @@ pub unsafe extern "C" fn rm_algebras_cd_mul_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -87,19 +87,19 @@ pub unsafe extern "C" fn rm_algebras_cd_mul_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cd_mul(
@@ -117,13 +117,13 @@ pub unsafe extern "C" fn rm_algebras_cd_mul_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -168,8 +168,8 @@ pub unsafe extern "C" fn rm_algebras_cd_conj_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -177,19 +177,19 @@ pub unsafe extern "C" fn rm_algebras_cd_conj_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cd_conj(
@@ -205,13 +205,13 @@ pub unsafe extern "C" fn rm_algebras_cd_conj_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -255,8 +255,8 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -264,19 +264,19 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cd_norm(
@@ -291,13 +291,13 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -341,8 +341,8 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_ratio(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -350,19 +350,19 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_ratio(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = convert(src.num, src.den, "a")?;
         }
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cd_norm(
@@ -378,7 +378,7 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_ratio(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
         }
@@ -422,8 +422,8 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_i64(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -431,19 +431,19 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_i64(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = convert(*src, 1, "a")?;
         }
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cd_norm(
@@ -459,7 +459,7 @@ pub unsafe extern "C" fn rm_algebras_cd_norm_i64(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
         }
@@ -504,8 +504,8 @@ pub unsafe extern "C" fn rm_algebras_division_inverse_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -513,19 +513,19 @@ pub unsafe extern "C" fn rm_algebras_division_inverse_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_inverse(
@@ -541,13 +541,13 @@ pub unsafe extern "C" fn rm_algebras_division_inverse_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -595,8 +595,8 @@ pub unsafe extern "C" fn rm_algebras_division_div_right_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -604,12 +604,12 @@ pub unsafe extern "C" fn rm_algebras_division_div_right_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -617,19 +617,19 @@ pub unsafe extern "C" fn rm_algebras_division_div_right_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_div_right(
@@ -647,13 +647,13 @@ pub unsafe extern "C" fn rm_algebras_division_div_right_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -701,8 +701,8 @@ pub unsafe extern "C" fn rm_algebras_division_div_left_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -710,12 +710,12 @@ pub unsafe extern "C" fn rm_algebras_division_div_left_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -723,19 +723,19 @@ pub unsafe extern "C" fn rm_algebras_division_div_left_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_div_left(
@@ -753,13 +753,13 @@ pub unsafe extern "C" fn rm_algebras_division_div_left_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -807,8 +807,8 @@ pub unsafe extern "C" fn rm_algebras_division_commutator_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -816,12 +816,12 @@ pub unsafe extern "C" fn rm_algebras_division_commutator_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -829,19 +829,19 @@ pub unsafe extern "C" fn rm_algebras_division_commutator_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_commutator(
@@ -859,13 +859,13 @@ pub unsafe extern "C" fn rm_algebras_division_commutator_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -916,8 +916,8 @@ pub unsafe extern "C" fn rm_algebras_division_associator_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -925,12 +925,12 @@ pub unsafe extern "C" fn rm_algebras_division_associator_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -938,12 +938,12 @@ pub unsafe extern "C" fn rm_algebras_division_associator_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let c_count = c_len;
-        if c_count > 4096 {
+        let c_slots = c_len;
+        if c_slots > 4096 {
             return Err(failure(
                 "c",
                 "buffer exceeds the bounded conversion workspace",
@@ -951,19 +951,19 @@ pub unsafe extern "C" fn rm_algebras_division_associator_f32(
         }
         let mut c_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let c_input = unsafe { core::slice::from_raw_parts(c, c_count) };
+        let c_input = unsafe { core::slice::from_raw_parts(c, c_slots) };
         for (dst, src) in c_wide.iter_mut().zip(c_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_associator(
@@ -983,13 +983,13 @@ pub unsafe extern "C" fn rm_algebras_division_associator_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1040,8 +1040,8 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_left_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1049,12 +1049,12 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_left_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let y_count = y_len;
-        if y_count > 4096 {
+        let y_slots = y_len;
+        if y_slots > 4096 {
             return Err(failure(
                 "y",
                 "buffer exceeds the bounded conversion workspace",
@@ -1062,12 +1062,12 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_left_f32(
         }
         let mut y_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let y_input = unsafe { core::slice::from_raw_parts(y, y_count) };
+        let y_input = unsafe { core::slice::from_raw_parts(y, y_slots) };
         for (dst, src) in y_wide.iter_mut().zip(y_input) {
             *dst = f64::from(*src);
         }
-        let z_count = z_len;
-        if z_count > 4096 {
+        let z_slots = z_len;
+        if z_slots > 4096 {
             return Err(failure(
                 "z",
                 "buffer exceeds the bounded conversion workspace",
@@ -1075,19 +1075,19 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_left_f32(
         }
         let mut z_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let z_input = unsafe { core::slice::from_raw_parts(z, z_count) };
+        let z_input = unsafe { core::slice::from_raw_parts(z, z_slots) };
         for (dst, src) in z_wide.iter_mut().zip(z_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_moufang_left(
@@ -1107,13 +1107,13 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_left_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1164,8 +1164,8 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_right_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1173,12 +1173,12 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_right_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let y_count = y_len;
-        if y_count > 4096 {
+        let y_slots = y_len;
+        if y_slots > 4096 {
             return Err(failure(
                 "y",
                 "buffer exceeds the bounded conversion workspace",
@@ -1186,12 +1186,12 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_right_f32(
         }
         let mut y_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let y_input = unsafe { core::slice::from_raw_parts(y, y_count) };
+        let y_input = unsafe { core::slice::from_raw_parts(y, y_slots) };
         for (dst, src) in y_wide.iter_mut().zip(y_input) {
             *dst = f64::from(*src);
         }
-        let z_count = z_len;
-        if z_count > 4096 {
+        let z_slots = z_len;
+        if z_slots > 4096 {
             return Err(failure(
                 "z",
                 "buffer exceeds the bounded conversion workspace",
@@ -1199,19 +1199,19 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_right_f32(
         }
         let mut z_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let z_input = unsafe { core::slice::from_raw_parts(z, z_count) };
+        let z_input = unsafe { core::slice::from_raw_parts(z, z_slots) };
         for (dst, src) in z_wide.iter_mut().zip(z_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_moufang_right(
@@ -1231,13 +1231,13 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_right_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1288,8 +1288,8 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_middle_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1297,12 +1297,12 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_middle_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let y_count = y_len;
-        if y_count > 4096 {
+        let y_slots = y_len;
+        if y_slots > 4096 {
             return Err(failure(
                 "y",
                 "buffer exceeds the bounded conversion workspace",
@@ -1310,12 +1310,12 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_middle_f32(
         }
         let mut y_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let y_input = unsafe { core::slice::from_raw_parts(y, y_count) };
+        let y_input = unsafe { core::slice::from_raw_parts(y, y_slots) };
         for (dst, src) in y_wide.iter_mut().zip(y_input) {
             *dst = f64::from(*src);
         }
-        let z_count = z_len;
-        if z_count > 4096 {
+        let z_slots = z_len;
+        if z_slots > 4096 {
             return Err(failure(
                 "z",
                 "buffer exceeds the bounded conversion workspace",
@@ -1323,19 +1323,19 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_middle_f32(
         }
         let mut z_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let z_input = unsafe { core::slice::from_raw_parts(z, z_count) };
+        let z_input = unsafe { core::slice::from_raw_parts(z, z_slots) };
         for (dst, src) in z_wide.iter_mut().zip(z_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_division_moufang_middle(
@@ -1355,13 +1355,13 @@ pub unsafe extern "C" fn rm_algebras_division_moufang_middle_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1400,8 +1400,8 @@ pub unsafe extern "C" fn rm_algebras_dual_sin_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1409,19 +1409,19 @@ pub unsafe extern "C" fn rm_algebras_dual_sin_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_sin(
@@ -1435,13 +1435,13 @@ pub unsafe extern "C" fn rm_algebras_dual_sin_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1480,8 +1480,8 @@ pub unsafe extern "C" fn rm_algebras_dual_cos_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1489,19 +1489,19 @@ pub unsafe extern "C" fn rm_algebras_dual_cos_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_cos(
@@ -1515,13 +1515,13 @@ pub unsafe extern "C" fn rm_algebras_dual_cos_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1560,8 +1560,8 @@ pub unsafe extern "C" fn rm_algebras_dual_tan_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1569,19 +1569,19 @@ pub unsafe extern "C" fn rm_algebras_dual_tan_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_tan(
@@ -1595,13 +1595,13 @@ pub unsafe extern "C" fn rm_algebras_dual_tan_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1640,8 +1640,8 @@ pub unsafe extern "C" fn rm_algebras_dual_sinh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1649,19 +1649,19 @@ pub unsafe extern "C" fn rm_algebras_dual_sinh_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_sinh(
@@ -1675,13 +1675,13 @@ pub unsafe extern "C" fn rm_algebras_dual_sinh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1720,8 +1720,8 @@ pub unsafe extern "C" fn rm_algebras_dual_cosh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1729,19 +1729,19 @@ pub unsafe extern "C" fn rm_algebras_dual_cosh_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_cosh(
@@ -1755,13 +1755,13 @@ pub unsafe extern "C" fn rm_algebras_dual_cosh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1800,8 +1800,8 @@ pub unsafe extern "C" fn rm_algebras_dual_tanh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1809,19 +1809,19 @@ pub unsafe extern "C" fn rm_algebras_dual_tanh_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_tanh(
@@ -1835,13 +1835,13 @@ pub unsafe extern "C" fn rm_algebras_dual_tanh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1880,8 +1880,8 @@ pub unsafe extern "C" fn rm_algebras_dual_atan_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1889,19 +1889,19 @@ pub unsafe extern "C" fn rm_algebras_dual_atan_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_atan(
@@ -1915,13 +1915,13 @@ pub unsafe extern "C" fn rm_algebras_dual_atan_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -1960,8 +1960,8 @@ pub unsafe extern "C" fn rm_algebras_dual_sqrt_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -1969,19 +1969,19 @@ pub unsafe extern "C" fn rm_algebras_dual_sqrt_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_sqrt(
@@ -1995,13 +1995,13 @@ pub unsafe extern "C" fn rm_algebras_dual_sqrt_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2041,8 +2041,8 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2050,20 +2050,20 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
         let p_wide = f64::from(p);
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_powf(
@@ -2078,13 +2078,13 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2124,8 +2124,8 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_ratio(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2133,20 +2133,20 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_ratio(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = convert(src.num, src.den, "x")?;
         }
         let p_wide = convert(p.num, p.den, "p")?;
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_powf(
@@ -2162,7 +2162,7 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_ratio(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
         }
@@ -2202,8 +2202,8 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_i64(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2211,20 +2211,20 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_i64(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = convert(*src, 1, "x")?;
         }
         let p_wide = convert(p, 1, "p")?;
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_powf(
@@ -2240,7 +2240,7 @@ pub unsafe extern "C" fn rm_algebras_dual_powf_i64(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
         }
@@ -2279,8 +2279,8 @@ pub unsafe extern "C" fn rm_algebras_dual_asin_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2288,19 +2288,19 @@ pub unsafe extern "C" fn rm_algebras_dual_asin_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_asin(
@@ -2314,13 +2314,13 @@ pub unsafe extern "C" fn rm_algebras_dual_asin_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2359,8 +2359,8 @@ pub unsafe extern "C" fn rm_algebras_dual_acos_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2368,19 +2368,19 @@ pub unsafe extern "C" fn rm_algebras_dual_acos_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_acos(
@@ -2394,13 +2394,13 @@ pub unsafe extern "C" fn rm_algebras_dual_acos_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2439,8 +2439,8 @@ pub unsafe extern "C" fn rm_algebras_dual_asinh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2448,19 +2448,19 @@ pub unsafe extern "C" fn rm_algebras_dual_asinh_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_asinh(
@@ -2474,13 +2474,13 @@ pub unsafe extern "C" fn rm_algebras_dual_asinh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2519,8 +2519,8 @@ pub unsafe extern "C" fn rm_algebras_dual_acosh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2528,19 +2528,19 @@ pub unsafe extern "C" fn rm_algebras_dual_acosh_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_acosh(
@@ -2554,13 +2554,13 @@ pub unsafe extern "C" fn rm_algebras_dual_acosh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2599,8 +2599,8 @@ pub unsafe extern "C" fn rm_algebras_dual_atanh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2608,19 +2608,19 @@ pub unsafe extern "C" fn rm_algebras_dual_atanh_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_atanh(
@@ -2634,13 +2634,13 @@ pub unsafe extern "C" fn rm_algebras_dual_atanh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2679,8 +2679,8 @@ pub unsafe extern "C" fn rm_algebras_dual_exp_m1_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2688,19 +2688,19 @@ pub unsafe extern "C" fn rm_algebras_dual_exp_m1_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_exp_m1(
@@ -2714,13 +2714,13 @@ pub unsafe extern "C" fn rm_algebras_dual_exp_m1_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2759,8 +2759,8 @@ pub unsafe extern "C" fn rm_algebras_dual_ln_1p_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let x_count = x_len;
-        if x_count > 4096 {
+        let x_slots = x_len;
+        if x_slots > 4096 {
             return Err(failure(
                 "x",
                 "buffer exceeds the bounded conversion workspace",
@@ -2768,19 +2768,19 @@ pub unsafe extern "C" fn rm_algebras_dual_ln_1p_f32(
         }
         let mut x_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let x_input = unsafe { core::slice::from_raw_parts(x, x_count) };
+        let x_input = unsafe { core::slice::from_raw_parts(x, x_slots) };
         for (dst, src) in x_wide.iter_mut().zip(x_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_dual_ln_1p(
@@ -2794,13 +2794,13 @@ pub unsafe extern "C" fn rm_algebras_dual_ln_1p_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2845,8 +2845,8 @@ pub unsafe extern "C" fn rm_algebras_exp_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -2854,19 +2854,19 @@ pub unsafe extern "C" fn rm_algebras_exp_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_exp(
@@ -2882,13 +2882,13 @@ pub unsafe extern "C" fn rm_algebras_exp_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -2933,8 +2933,8 @@ pub unsafe extern "C" fn rm_algebras_ln_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -2942,19 +2942,19 @@ pub unsafe extern "C" fn rm_algebras_ln_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_ln(
@@ -2970,13 +2970,13 @@ pub unsafe extern "C" fn rm_algebras_ln_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3022,8 +3022,8 @@ pub unsafe extern "C" fn rm_algebras_powf_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3031,20 +3031,20 @@ pub unsafe extern "C" fn rm_algebras_powf_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
         let p_wide = f64::from(p);
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_powf(
@@ -3061,13 +3061,13 @@ pub unsafe extern "C" fn rm_algebras_powf_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3112,8 +3112,8 @@ pub unsafe extern "C" fn rm_algebras_sin_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3121,19 +3121,19 @@ pub unsafe extern "C" fn rm_algebras_sin_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_sin(
@@ -3149,13 +3149,13 @@ pub unsafe extern "C" fn rm_algebras_sin_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3200,8 +3200,8 @@ pub unsafe extern "C" fn rm_algebras_cos_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3209,19 +3209,19 @@ pub unsafe extern "C" fn rm_algebras_cos_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cos(
@@ -3237,13 +3237,13 @@ pub unsafe extern "C" fn rm_algebras_cos_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3288,8 +3288,8 @@ pub unsafe extern "C" fn rm_algebras_sinh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3297,19 +3297,19 @@ pub unsafe extern "C" fn rm_algebras_sinh_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_sinh(
@@ -3325,13 +3325,13 @@ pub unsafe extern "C" fn rm_algebras_sinh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3376,8 +3376,8 @@ pub unsafe extern "C" fn rm_algebras_cosh_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3385,19 +3385,19 @@ pub unsafe extern "C" fn rm_algebras_cosh_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cosh(
@@ -3413,13 +3413,13 @@ pub unsafe extern "C" fn rm_algebras_cosh_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3464,8 +3464,8 @@ pub unsafe extern "C" fn rm_algebras_quaternion_mul_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3473,12 +3473,12 @@ pub unsafe extern "C" fn rm_algebras_quaternion_mul_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -3486,19 +3486,19 @@ pub unsafe extern "C" fn rm_algebras_quaternion_mul_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_quaternion_mul(
@@ -3514,13 +3514,13 @@ pub unsafe extern "C" fn rm_algebras_quaternion_mul_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3565,8 +3565,8 @@ pub unsafe extern "C" fn rm_algebras_octonion_mul_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3574,12 +3574,12 @@ pub unsafe extern "C" fn rm_algebras_octonion_mul_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -3587,19 +3587,19 @@ pub unsafe extern "C" fn rm_algebras_octonion_mul_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_octonion_mul(
@@ -3615,13 +3615,13 @@ pub unsafe extern "C" fn rm_algebras_octonion_mul_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3666,8 +3666,8 @@ pub unsafe extern "C" fn rm_algebras_split_octonion_mul_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3675,12 +3675,12 @@ pub unsafe extern "C" fn rm_algebras_split_octonion_mul_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -3688,19 +3688,19 @@ pub unsafe extern "C" fn rm_algebras_split_octonion_mul_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_split_octonion_mul(
@@ -3716,13 +3716,13 @@ pub unsafe extern "C" fn rm_algebras_split_octonion_mul_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -3766,8 +3766,8 @@ pub unsafe extern "C" fn rm_algebras_norm_large_ratio(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3775,19 +3775,19 @@ pub unsafe extern "C" fn rm_algebras_norm_large_ratio(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = convert(src.num, src.den, "a")?;
         }
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_norm_large(
@@ -3803,7 +3803,7 @@ pub unsafe extern "C" fn rm_algebras_norm_large_ratio(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
         }
@@ -3847,8 +3847,8 @@ pub unsafe extern "C" fn rm_algebras_norm_large_i64(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3856,19 +3856,19 @@ pub unsafe extern "C" fn rm_algebras_norm_large_i64(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = convert(*src, 1, "a")?;
         }
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_norm_large(
@@ -3884,7 +3884,7 @@ pub unsafe extern "C" fn rm_algebras_norm_large_i64(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
         }
@@ -3929,8 +3929,8 @@ pub unsafe extern "C" fn rm_algebras_left_mul_matrix_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -3938,19 +3938,19 @@ pub unsafe extern "C" fn rm_algebras_left_mul_matrix_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_left_mul_matrix(
@@ -3966,13 +3966,13 @@ pub unsafe extern "C" fn rm_algebras_left_mul_matrix_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -4017,8 +4017,8 @@ pub unsafe extern "C" fn rm_algebras_right_mul_matrix_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -4026,19 +4026,19 @@ pub unsafe extern "C" fn rm_algebras_right_mul_matrix_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_right_mul_matrix(
@@ -4054,13 +4054,13 @@ pub unsafe extern "C" fn rm_algebras_right_mul_matrix_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -4102,8 +4102,8 @@ pub unsafe extern "C" fn rm_algebras_cross7_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let u_count = 7;
-        if u_count > 4096 {
+        let u_slots = 7;
+        if u_slots > 4096 {
             return Err(failure(
                 "u",
                 "buffer exceeds the bounded conversion workspace",
@@ -4111,12 +4111,12 @@ pub unsafe extern "C" fn rm_algebras_cross7_f32(
         }
         let mut u_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let u_input = unsafe { core::slice::from_raw_parts(u, u_count) };
+        let u_input = unsafe { core::slice::from_raw_parts(u, u_slots) };
         for (dst, src) in u_wide.iter_mut().zip(u_input) {
             *dst = f64::from(*src);
         }
-        let v_count = 7;
-        if v_count > 4096 {
+        let v_slots = 7;
+        if v_slots > 4096 {
             return Err(failure(
                 "v",
                 "buffer exceeds the bounded conversion workspace",
@@ -4124,19 +4124,19 @@ pub unsafe extern "C" fn rm_algebras_cross7_f32(
         }
         let mut v_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let v_input = unsafe { core::slice::from_raw_parts(v, v_count) };
+        let v_input = unsafe { core::slice::from_raw_parts(v, v_slots) };
         for (dst, src) in v_wide.iter_mut().zip(v_input) {
             *dst = f64::from(*src);
         }
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 7;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_cross7(
@@ -4149,13 +4149,13 @@ pub unsafe extern "C" fn rm_algebras_cross7_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -4202,8 +4202,8 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -4211,12 +4211,12 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -4224,11 +4224,11 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_is_zero_divisor_pair(
@@ -4288,8 +4288,8 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_ratio(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -4297,12 +4297,12 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_ratio(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = convert(src.num, src.den, "a")?;
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -4310,11 +4310,11 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_ratio(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = convert(src.num, src.den, "b")?;
         }
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_is_zero_divisor_pair(
@@ -4374,8 +4374,8 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_i64(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -4383,12 +4383,12 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_i64(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = convert(*src, 1, "a")?;
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -4396,11 +4396,11 @@ pub unsafe extern "C" fn rm_algebras_is_zero_divisor_pair_i64(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = convert(*src, 1, "b")?;
         }
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_is_zero_divisor_pair(
@@ -4449,15 +4449,15 @@ pub unsafe extern "C" fn rm_algebras_derivation_basis_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_derivation_basis(out_wide.as_mut_ptr(), &raw mut inner_detail)
@@ -4465,13 +4465,13 @@ pub unsafe extern "C" fn rm_algebras_derivation_basis_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -4511,15 +4511,15 @@ pub unsafe extern "C" fn rm_algebras_split_from_polar_f32(
         }
         let rho_wide = f64::from(rho);
         let phi_wide = f64::from(phi);
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_split_from_polar(
@@ -4532,13 +4532,13 @@ pub unsafe extern "C" fn rm_algebras_split_from_polar_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -4578,15 +4578,15 @@ pub unsafe extern "C" fn rm_algebras_split_from_polar_ratio(
         }
         let rho_wide = convert(rho.num, rho.den, "rho")?;
         let phi_wide = convert(phi.num, phi.den, "phi")?;
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_split_from_polar(
@@ -4600,7 +4600,7 @@ pub unsafe extern "C" fn rm_algebras_split_from_polar_ratio(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
         }
@@ -4640,15 +4640,15 @@ pub unsafe extern "C" fn rm_algebras_split_from_polar_i64(
         }
         let rho_wide = convert(rho, 1, "rho")?;
         let phi_wide = convert(phi, 1, "phi")?;
-        let out_count = 1;
-        if out_count > 4096 {
+        let out_slots = 1;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_split_from_polar(
@@ -4662,218 +4662,9 @@ pub unsafe extern "C" fn rm_algebras_split_from_polar_i64(
             return Ok((code, inner_detail));
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value;
-        }
-        Ok((0, inner_detail))
-    })();
-    match result {
-        Ok((code, value)) => {
-            if !detail.is_null() {
-                // SAFETY: detail is non-null and valid for one write by the caller's contract.
-                unsafe {
-                    detail.write(value);
-                }
-            }
-            code
-        }
-        // SAFETY: detail is null or valid for one write by the caller's contract.
-        Err(fault) => unsafe { super::finish(Err(fault), detail) },
-    }
-}
-/// `rm_algebras_is_zero_divisor_float_in` with `f32` inputs; rounded ratio results stay double.
-///
-/// # Safety
-/// Pointers must be valid for their declared lengths; detail may be null.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_algebras_is_zero_divisor_float_in_f32(
-    sig: *const i8,
-    sig_len: usize,
-    side_code: i32,
-    v: *const f32,
-    v_len: usize,
-    work: *mut f32,
-    work_len: usize,
-    out: *mut i32,
-    detail: *mut RmAlgebrasErrorDetail,
-) -> i32 {
-    let result = (|| {
-        let checks = [
-            (sig.is_null(), "sig"),
-            (v.is_null(), "v"),
-            (work.is_null(), "work"),
-            (out.is_null(), "out"),
-        ];
-        for (position, (null, field)) in checks.into_iter().enumerate() {
-            if null {
-                return Err(super::Fault::null(position, field));
-            }
-        }
-        let v_count = v_len;
-        if v_count > 4096 {
-            return Err(failure(
-                "v",
-                "buffer exceeds the bounded conversion workspace",
-            ));
-        }
-        let mut v_wide = [0.0_f64; 4096];
-        // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let v_input = unsafe { core::slice::from_raw_parts(v, v_count) };
-        for (dst, src) in v_wide.iter_mut().zip(v_input) {
-            *dst = f64::from(*src);
-        }
-        let work_count = work_len;
-        if work_count > 4096 {
-            return Err(failure(
-                "work",
-                "buffer exceeds the bounded conversion workspace",
-            ));
-        }
-        let mut work_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
-        // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
-        let code = unsafe {
-            super::rm_algebras_is_zero_divisor_float_in(
-                sig,
-                sig_len,
-                side_code,
-                v_wide.as_ptr(),
-                v_len,
-                work_wide.as_mut_ptr(),
-                work_len,
-                out,
-                &raw mut inner_detail,
-            )
-        };
-        if code != 0 {
-            return Ok((code, inner_detail));
-        }
-        for value in work_wide.iter().take(work_count) {
-            if !(*value as f32).is_finite() {
-                return Err(failure("work", "result exceeds f32 range"));
-            }
-        }
-        // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(work, work_count) };
-        for (dst, value) in target.iter_mut().zip(work_wide) {
-            *dst = value as f32;
-        }
-        Ok((0, inner_detail))
-    })();
-    match result {
-        Ok((code, value)) => {
-            if !detail.is_null() {
-                // SAFETY: detail is non-null and valid for one write by the caller's contract.
-                unsafe {
-                    detail.write(value);
-                }
-            }
-            code
-        }
-        // SAFETY: detail is null or valid for one write by the caller's contract.
-        Err(fault) => unsafe { super::finish(Err(fault), detail) },
-    }
-}
-/// `rm_algebras_annihilator_float_in` with `f32` inputs; rounded ratio results stay double.
-///
-/// # Safety
-/// Pointers must be valid for their declared lengths; detail may be null.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_algebras_annihilator_float_in_f32(
-    sig: *const i8,
-    sig_len: usize,
-    side_code: i32,
-    v: *const f32,
-    v_len: usize,
-    work: *mut f32,
-    work_len: usize,
-    out: *mut f32,
-    out_len: usize,
-    out_count: *mut usize,
-    detail: *mut RmAlgebrasErrorDetail,
-) -> i32 {
-    let result = (|| {
-        let checks = [
-            (sig.is_null(), "sig"),
-            (v.is_null(), "v"),
-            (work.is_null(), "work"),
-            (out.is_null(), "out"),
-            (out_count.is_null(), "out_count"),
-        ];
-        for (position, (null, field)) in checks.into_iter().enumerate() {
-            if null {
-                return Err(super::Fault::null(position, field));
-            }
-        }
-        let v_count = v_len;
-        if v_count > 4096 {
-            return Err(failure(
-                "v",
-                "buffer exceeds the bounded conversion workspace",
-            ));
-        }
-        let mut v_wide = [0.0_f64; 4096];
-        // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let v_input = unsafe { core::slice::from_raw_parts(v, v_count) };
-        for (dst, src) in v_wide.iter_mut().zip(v_input) {
-            *dst = f64::from(*src);
-        }
-        let work_count = work_len;
-        if work_count > 4096 {
-            return Err(failure(
-                "work",
-                "buffer exceeds the bounded conversion workspace",
-            ));
-        }
-        let mut work_wide = [0.0_f64; 4096];
-        let out_count = out_len;
-        if out_count > 4096 {
-            return Err(failure(
-                "out",
-                "buffer exceeds the bounded conversion workspace",
-            ));
-        }
-        let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
-        // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
-        let code = unsafe {
-            super::rm_algebras_annihilator_float_in(
-                sig,
-                sig_len,
-                side_code,
-                v_wide.as_ptr(),
-                v_len,
-                work_wide.as_mut_ptr(),
-                work_len,
-                out_wide.as_mut_ptr(),
-                out_len,
-                out_count,
-                &raw mut inner_detail,
-            )
-        };
-        if code != 0 {
-            return Ok((code, inner_detail));
-        }
-        for value in work_wide.iter().take(work_count) {
-            if !(*value as f32).is_finite() {
-                return Err(failure("work", "result exceeds f32 range"));
-            }
-        }
-        for value in out_wide.iter().take(out_count) {
-            if !(*value as f32).is_finite() {
-                return Err(failure("out", "result exceeds f32 range"));
-            }
-        }
-        // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(work, work_count) };
-        for (dst, value) in target.iter_mut().zip(work_wide) {
-            *dst = value as f32;
-        }
-        // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
-        for (dst, value) in target.iter_mut().zip(out_wide) {
-            *dst = value as f32;
         }
         Ok((0, inner_detail))
     })();
@@ -4916,8 +4707,8 @@ pub unsafe extern "C" fn rm_algebras_annihilator_angles_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let v_count = v_len;
-        if v_count > 4096 {
+        let v_slots = v_len;
+        if v_slots > 4096 {
             return Err(failure(
                 "v",
                 "buffer exceeds the bounded conversion workspace",
@@ -4925,12 +4716,12 @@ pub unsafe extern "C" fn rm_algebras_annihilator_angles_f32(
         }
         let mut v_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let v_input = unsafe { core::slice::from_raw_parts(v, v_count) };
+        let v_input = unsafe { core::slice::from_raw_parts(v, v_slots) };
         for (dst, src) in v_wide.iter_mut().zip(v_input) {
             *dst = f64::from(*src);
         }
-        let u_count = u_len;
-        if u_count > 4096 {
+        let u_slots = u_len;
+        if u_slots > 4096 {
             return Err(failure(
                 "u",
                 "buffer exceeds the bounded conversion workspace",
@@ -4938,19 +4729,19 @@ pub unsafe extern "C" fn rm_algebras_annihilator_angles_f32(
         }
         let mut u_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let u_input = unsafe { core::slice::from_raw_parts(u, u_count) };
+        let u_input = unsafe { core::slice::from_raw_parts(u, u_slots) };
         for (dst, src) in u_wide.iter_mut().zip(u_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_annihilator_angles(
@@ -4966,13 +4757,13 @@ pub unsafe extern "C" fn rm_algebras_annihilator_angles_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
@@ -5017,8 +4808,8 @@ pub unsafe extern "C" fn rm_algebras_zero_divisor_from_octonions_f32(
                 return Err(super::Fault::null(position, field));
             }
         }
-        let a_count = a_len;
-        if a_count > 4096 {
+        let a_slots = a_len;
+        if a_slots > 4096 {
             return Err(failure(
                 "a",
                 "buffer exceeds the bounded conversion workspace",
@@ -5026,12 +4817,12 @@ pub unsafe extern "C" fn rm_algebras_zero_divisor_from_octonions_f32(
         }
         let mut a_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let a_input = unsafe { core::slice::from_raw_parts(a, a_count) };
+        let a_input = unsafe { core::slice::from_raw_parts(a, a_slots) };
         for (dst, src) in a_wide.iter_mut().zip(a_input) {
             *dst = f64::from(*src);
         }
-        let b_count = b_len;
-        if b_count > 4096 {
+        let b_slots = b_len;
+        if b_slots > 4096 {
             return Err(failure(
                 "b",
                 "buffer exceeds the bounded conversion workspace",
@@ -5039,19 +4830,19 @@ pub unsafe extern "C" fn rm_algebras_zero_divisor_from_octonions_f32(
         }
         let mut b_wide = [0.0_f64; 4096];
         // SAFETY: pointer validity and length are the caller's contract; null was checked.
-        let b_input = unsafe { core::slice::from_raw_parts(b, b_count) };
+        let b_input = unsafe { core::slice::from_raw_parts(b, b_slots) };
         for (dst, src) in b_wide.iter_mut().zip(b_input) {
             *dst = f64::from(*src);
         }
-        let out_count = out_len;
-        if out_count > 4096 {
+        let out_slots = out_len;
+        if out_slots > 4096 {
             return Err(failure(
                 "out",
                 "buffer exceeds the bounded conversion workspace",
             ));
         }
         let mut out_wide = [0.0_f64; 4096];
-        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();
+        let mut inner_detail = RmAlgebrasErrorDetail::zero();
         // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.
         let code = unsafe {
             super::rm_algebras_zero_divisor_from_octonions(
@@ -5067,13 +4858,13 @@ pub unsafe extern "C" fn rm_algebras_zero_divisor_from_octonions_f32(
         if code != 0 {
             return Ok((code, inner_detail));
         }
-        for value in out_wide.iter().take(out_count) {
+        for value in out_wide.iter().take(out_slots) {
             if !(*value as f32).is_finite() {
                 return Err(failure("out", "result exceeds f32 range"));
             }
         }
         // SAFETY: output validity follows from the caller's contract; all conversions passed.
-        let target = unsafe { core::slice::from_raw_parts_mut(out, out_count) };
+        let target = unsafe { core::slice::from_raw_parts_mut(out, out_slots) };
         for (dst, value) in target.iter_mut().zip(out_wide) {
             *dst = value as f32;
         }
