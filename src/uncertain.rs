@@ -234,3 +234,59 @@ pub fn slerp_u(
     let names = ["a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "t"];
     join(f, plain, &names, &x, &u)
 }
+
+/// Defines one `dual_*_u` form: the plain function gives the value, central differences the slopes.
+macro_rules! dual_unary_u {
+    ($($name:ident => $plain:ident, $x0:expr;)*) => {$(
+        #[doc = concat!("Dual number `", stringify!($plain), "` with standard deviations for both components of `x`.")]
+        ///
+        /// # Usage
+        ///
+        /// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+        ///
+        /// # References
+        ///
+        #[doc = concat!("- method: `docs/methods/uncertain.md#", stringify!($name), "`")]
+        ///
+        /// # See also
+        ///
+        #[doc = concat!("[`dual::", stringify!($plain), "`], the plain function.")]
+        ///
+        /// # Errors
+        ///
+        /// The errors of the plain function; `Uncertain` when a slope is not defined.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_algebras::uncertain::", stringify!($name), ";")]
+        /// use num_core::measured::Measured;
+        #[doc = concat!("let x = [Measured::new(", $x0, ", 0.01)?, Measured::exact(1.0)];")]
+        #[doc = concat!("let r = ", stringify!($name), "(&x)?;")]
+        /// assert!(r[0].std_dev > 0.0);
+        /// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+        /// ```
+        pub fn $name(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+            let plain = dual::$plain(&[x[0].value(), x[1].value()])?;
+            let (v, u) = parts(&[x[0], x[1]]);
+            let f = |v: &[f64; 2]| dual::$plain(v).ok();
+            join(f, plain, &["x0", "x1"], &v, &u)
+        }
+    )*};
+}
+
+dual_unary_u! {
+    dual_sin_u => dual_sin, 0.5;
+    dual_cos_u => dual_cos, 0.5;
+    dual_sinh_u => dual_sinh, 0.5;
+    dual_cosh_u => dual_cosh, 0.5;
+    dual_atan_u => dual_atan, 0.5;
+    dual_sqrt_u => dual_sqrt, 2.0;
+    dual_asin_u => dual_asin, 0.5;
+    dual_acos_u => dual_acos, 0.5;
+    dual_asinh_u => dual_asinh, 0.5;
+    dual_acosh_u => dual_acosh, 2.0;
+    dual_atanh_u => dual_atanh, 0.5;
+    dual_exp_m1_u => dual_exp_m1, 0.5;
+    dual_ln_1p_u => dual_ln_1p, 0.5;
+}

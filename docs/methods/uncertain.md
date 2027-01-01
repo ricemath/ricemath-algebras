@@ -49,3 +49,159 @@ The value of each form is the result of the plain function, bit for bit.
 **Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
 
 **Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_sin_u
+
+**What it calculates:** the dual `dual_sin` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_sin` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_cos_u
+
+**What it calculates:** the dual `dual_cos` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_cos` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_sinh_u
+
+**What it calculates:** the dual `dual_sinh` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_sinh` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_cosh_u
+
+**What it calculates:** the dual `dual_cosh` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_cosh` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_atan_u
+
+**What it calculates:** the dual `dual_atan` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_atan` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_sqrt_u
+
+**What it calculates:** the dual `dual_sqrt` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_sqrt` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_asin_u
+
+**What it calculates:** the dual `dual_asin` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_asin` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_acos_u
+
+**What it calculates:** the dual `dual_acos` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_acos` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_asinh_u
+
+**What it calculates:** the dual `dual_asinh` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_asinh` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_acosh_u
+
+**What it calculates:** the dual `dual_acosh` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_acosh` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_atanh_u
+
+**What it calculates:** the dual `dual_atanh` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_atanh` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_exp_m1_u
+
+**What it calculates:** the dual `dual_exp_m1` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_exp_m1` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## dual_ln_1p_u
+
+**What it calculates:** the dual `dual_ln_1p` and the standard deviation of each component.
+
+**Equation:** slopes of the plain function by central difference.
+
+**Steps the code does:** calls the plain function `dual_ln_1p` for the value; `numeric_slope::std_devs` varies one input at a time and combines the parts with `hypot`.
+
+**Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
+
+**Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
