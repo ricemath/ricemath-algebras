@@ -205,6 +205,35 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def scope_step_errors(text: str) -> list[str]:
+    """Given scoped changes, check retained Rust steps, repository checks and gate parts."""
+    errors = []
+    rust, omitted = shorten(text, {"rust"})
+    for title, _ in sections(text):
+        if title and CORE.match(title) and title in omitted:
+            errors.append(f"tests-only: Rust step left out: {title}")
+        if title and language(title) is not None and title not in omitted:
+            errors.append(f"tests-only: binding step retained: {title}")
+    if not valid(rust):
+        errors.append("tests-only: invalid shell")
+    sample = ('step "cargo test"\ntrue\n'
+              'step "PHP package tests"\ntrue\n'
+              'step "Go: tests"\ntrue\n'
+              'step "user pages: repository checks"\ntrue\n'
+              "printf '\\nGATE GREEN\\n'\n")
+    for selected in ({"php"}, set()):
+        short, omitted = shorten(sample, selected)
+        if "user pages: repository checks" in omitted:
+            errors.append("repository check left out")
+        if "cargo test" not in omitted or "Go: tests" not in omitted:
+            errors.append("unaffected language step retained")
+        if ("PHP package tests" not in omitted) != ("php" in selected):
+            errors.append("PHP selection differs from changed files")
+        if not valid(short):
+            errors.append("documentation/language scope: invalid shell")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -212,13 +241,28 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
             ([], None),
+            (["tests/gate_scope.rs"], {"rust"}),
+            (["tests/fixtures/exact.tsv"], {"rust"}),
+            (["php/src/a.php", "README.md", "AGENTS.md"], {"php"}),
+            (["docs/guide/example.md"], set()),
+            (["tools/gate.d/64-wasm-number-forms.sh"], {"wasm", "excel", "sheets"}),
+            (["tools/gate.d/99-php-check.sh"], {"php"}),
+            (["tools/gate.d/99-shared-check.sh"], None),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/ruff.toml"], {"python"}),
+            (["tools/lint/clippy.toml"], {"rust"}),
+            (["php/src/a.php", "capi/src/lib.rs"], None),
+            (["php/src/a.php", "unknown.file"], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
+    errors.extend(scope_step_errors(text))
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
