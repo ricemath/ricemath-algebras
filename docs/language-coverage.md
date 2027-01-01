@@ -291,6 +291,37 @@ finished functions.
 | csharp | triality_identity_holds_f32 | the forms of this language come with its own task |
 | csharp | triality_matrices_f32 | the forms of this language come with its own task |
 | csharp | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
+| ada | associator_interval | the name is Interval.Interval_Associator |
+| ada | automorphism_from_triple_float | the name is Octonion_Symmetry_Float.Symmetry.Automorphism_From_Triple |
+| ada | cd_conj | the name is Cd.Conj |
+| ada | cd_mul | the name is Cd.Mul |
+| ada | cd_norm | the name is Cd.Norm |
+| ada | conj_interval | the name is Interval.Interval_Conj |
+| ada | conj_large | the name is Large.Conj |
+| ada | division_associator | the name is Division.Associator |
+| ada | division_commutator | the name is Division.Commutator |
+| ada | division_div_left | the name is Division.Div_Left |
+| ada | division_div_right | the name is Division.Div_Right |
+| ada | division_inverse | the name is Division.Inverse |
+| ada | division_moufang_left | the name is Division.Moufang_Left |
+| ada | division_moufang_middle | the name is Division.Moufang_Middle |
+| ada | division_moufang_right | the name is Division.Moufang_Right |
+| ada | evaluate_interval | the name is Interval.Interval_Evaluate |
+| ada | large_fast_multiplication_count | the name is Large.Fast_Multiplication_Count |
+| ada | large_multiplication_count | the name is Large.Multiplication_Count |
+| ada | mul_large | the name is Large.Mul |
+| ada | mul_large_direct | the name is Large.Mul_Direct |
+| ada | mul_large_fast | the name is Large.Mul_Fast |
+| ada | norm_large | the name is Large.Norm |
+| ada | product_all_orders_interval | the name is Interval.Interval_Product_All_Orders |
+| ada | quaternion_mul | the name is Cd.Mul with the signature Signatures.Quaternion |
+| ada | ratio_inverse | the name is Exact.Inverse |
+| ada | ratio_new | the name is Exact.New_Ratio |
+| ada | split_octonion_mul | the name is Cd.Mul with the signature Signatures.Split_Octonion |
+| ada | split_quaternion_from_matrix | the name is Split_Quaternion.From_Matrix |
+| ada | split_quaternion_kind | the name is Split_Quaternion.Kind |
+| ada | split_quaternion_to_matrix | the name is Split_Quaternion.To_Matrix |
+| ada | zero_divisor_work_len | the name is Zero_Divisors.Work_Len |
 | excel | angle_between | the add-in calls only the wasm module and the module exports no angle function; a quaternion pair needs the module export first |
 | excel | angle_between_f32 | the forms of this language come with its own task |
 | excel | annihilator_angles_f32 | the forms of this language come with its own task |

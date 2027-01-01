@@ -46,6 +46,15 @@ is
       Item    : in out Bounds_Array;
       Err     : out Error);
 
+   --  The inverse of A: the conjugate divided by the norm interval. Item
+   --  needs the length of A. Invalid_Input names a or out; No_Value when the
+   --  norm interval holds 0 or on overflow.
+   procedure Interval_Inverse
+     (Sig  : Signature;
+      A    : Bounds_Array;
+      Item : in out Bounds_Array;
+      Err  : out Error);
+
    --  Evaluates the postfix expression Steps. Inputs holds the input
    --  elements one after the other (Input_Count times Dim (Sig) intervals).
    --  The result holds the value for every choice of elements inside the
