@@ -3779,14 +3779,24 @@ A function keeps one name. It looks at the types of its real arguments and picks
 - A `bool` is refused with a `TypeError`.
 
 ```python
-import numpy as np
 from fractions import Fraction
+
+import numpy as np
 from pyrmathalgebras import norm
 
-norm([-1], [3.0, 4.0])  # 25.0
-norm([-1], [np.float32(3), np.float32(4)])  # np.float32(25.0)
-norm([-1], [3, 4])  # 25.0
-norm([-1], [Fraction(3, 2), 4])  # 18.25
+print(norm([-1], [3.0, 4.0]))
+print(repr(norm([-1], [np.float32(3), np.float32(4)])))
+print(norm([-1], [3, 4]))
+print(norm([-1], [Fraction(3, 2), 4]))
+```
+
+Output:
+
+```text
+25.0
+np.float32(25.0)
+25.0
+18.25
 ```
 
 A value above the range of `f32` or a ratio with a denominator of 0 is an error.
