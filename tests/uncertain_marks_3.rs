@@ -30,7 +30,9 @@ const FUNCTIONS: [(&str, &str); 19] = [
 
 #[test]
 fn no_function_of_the_task_has_a_to_do_reason() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let root = PathBuf::from(
+        std::env::var_os("CARGO_MANIFEST_DIR").expect("Cargo provides the repository root"),
+    );
     let dir = root.join("docs/number-forms");
     if !dir.is_dir() {
         eprintln!("docs/number-forms/ is absent: nothing to check");

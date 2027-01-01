@@ -120,3 +120,24 @@ fn large_forms_reject_short_buffers_bad_signatures_and_nonfinite_inputs() {
     assert!(uncertain::norm_large_u(&[-1], &bad, &mut work).is_err());
     assert!(uncertain::conj_large_u(&[-1], &bad, &mut out, &mut work).is_err());
 }
+
+#[test]
+fn propagation_overflow_is_an_error_and_zero_norm_has_zero_first_order_deviation() {
+    let huge = [measured(1.0, f64::MAX); 2];
+    assert!(uncertain::dual_tan_u(&huge).is_err());
+    assert!(uncertain::norm_large_u(&[-1], &huge, &mut [0.0; 2]).is_err());
+    let zero = [measured(0.0, 0.01); 2];
+    let r = uncertain::norm_large_u(&[-1], &zero, &mut [0.0; 2]).unwrap();
+    assert_eq!(r.value.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    let exact = [Measured::exact(-0.0); 2];
+    let mut out = [Uncertain {
+        value: 0.0,
+        std_dev: 0.0,
+        warning: None,
+    }; 2];
+    uncertain::conj_large_u(&[-1], &exact, &mut out, &mut [0.0; 4]).unwrap();
+    assert_eq!(out[0].value.to_bits(), (-0.0_f64).to_bits());
+    assert_eq!(out[1].value.to_bits(), 0.0_f64.to_bits());
+    assert!(out.iter().all(|r| r.std_dev.to_bits() == 0.0_f64.to_bits()));
+}
