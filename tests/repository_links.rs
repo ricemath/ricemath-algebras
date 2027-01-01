@@ -1,5 +1,6 @@
-//! Repository test: the local links of the README and the guides. It reads files that are not in the
-//! crate package, so `Cargo.toml` leaves it out of the package; tools/gate.sh runs it.
+//! Repository checks for local documentation links, audit records and oracle-generator regressions.
+//! These need files and tools outside the crate package, so `Cargo.toml` excludes this target;
+//! tools/gate.sh runs it in the repository.
 
 #[test]
 fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
