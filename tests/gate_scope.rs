@@ -2,6 +2,9 @@
 //! steps of the languages a review does not touch. The crate package has no tools/ folder, so
 //! the test passes with a message when python3 or the script is not there.
 
+#[cfg(test)]
+mod common;
+
 use std::path::Path;
 use std::process::Command;
 
