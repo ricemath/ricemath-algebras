@@ -9,7 +9,7 @@ use Math::RiceMath::Algebras::Interval
     product_all_orders_interval evaluate_interval is_zero_interval norm_interval);
 use Math::RiceMath::Algebras::Expression
     qw(expression_check expression_evaluate expression_write expression_parse left_bracketing
-    right_bracketing bracketing_count);
+    right_bracketing bracketing_count bracketing_length);
 use Math::RiceMath::Algebras::Fast          qw(quaternion_mul octonion_mul);
 use Math::RiceMath::Algebras::OctonionTable qw(octonion_table_cycling octonion_table_product);
 
@@ -111,6 +111,14 @@ sub points {
     my @prod = octonion_table_product( $t, 1, 2 );
     ok( @prod, 'octonion_table_product gives a result' );
 }
+
+# Given factor counts, when sized, then the checked postfix word length is returned.
+for my $n ( 1, 2, 3, 64 ) { is( bracketing_length($n), 2 * $n - 1, "length $n" ) }
+ok( dies { bracketing_length(0) },                     'zero factors' );
+ok( dies { bracketing_length(-1) },                    'negative factors' );
+ok( dies { bracketing_length('1.5') },                 'fractional factors' );
+ok( dies { bracketing_length('9223372036854775808') }, 'intermediate length overflow' );
+is( bracketing_length('9223372036854775807'), '18446744073709551613', 'largest factor count' );
 
 done_testing;
 
