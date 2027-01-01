@@ -51,9 +51,17 @@ fn deferred_number_form(header: &BTreeSet<String>, name: &str, coverage: &str) -
     ["_f32", "_ratio", "_i64"].iter().any(|ending| {
         name.strip_suffix(ending)
             .is_some_and(|plain| header.contains(plain))
-    }) && coverage.lines().any(|line| {
-        line == format!("| cobol | {name} | the forms of this language come with its own task |")
-    })
+    }) && [Some(name), name.strip_prefix("octonion_")]
+        .into_iter()
+        .flatten()
+        .any(|documented| {
+            // The shared checker also removes the octonion header's module prefix.
+            coverage.lines().any(|line| {
+                line == format!(
+                    "| cobol | {documented} | the forms of this language come with its own task |"
+                )
+            })
+        })
 }
 
 #[test]
@@ -79,6 +87,17 @@ fn cobol_number_form_exception_needs_plain_function_and_documented_reason() {
     assert!(!deferred_number_form(&header, "cd_norm_unknown", row));
     let row = "| cobol | unknown_i64 | the forms of this language come with its own task |";
     assert!(!deferred_number_form(&header, "unknown_i64", row));
+    let header = ["octonion_mul", "octonion_mul_f32"]
+        .map(str::to_string)
+        .into_iter()
+        .collect();
+    let row = "| cobol | mul_f32 | the forms of this language come with its own task |";
+    assert!(deferred_number_form(&header, "octonion_mul_f32", row));
+    assert!(!deferred_number_form(
+        &BTreeSet::new(),
+        "octonion_mul_f32",
+        row
+    ));
 }
 
 fn xll_names() -> BTreeSet<String> {
