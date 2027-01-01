@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 exp	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
 ln	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
-powf	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], 2.0, &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-sin	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-cos	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-sinh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-cosh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+powf	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], 2.0, &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+sin	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+cos	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+sinh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+cosh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller

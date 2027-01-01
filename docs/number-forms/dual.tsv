@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 dual_sin	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual_cos	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
-dual_tan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_tan	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual_sinh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual_cosh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
-dual_tanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual_tanh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual_atan	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual_sqrt	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual_powf	yes	native	yes	rounded	yes		&[4.0_f64, 1.0], 2.0	ratio: only the exponent is converted; the fixed array keeps f64

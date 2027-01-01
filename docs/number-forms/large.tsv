@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 large_work_len	-	-	-	-	-			no real number
-mul_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-mul_large_fast	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-mul_large_direct	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-conj_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-norm_large	yes	native	-	rounded	yes		&[-1], &[2.0, 0.5]	uncertain: to do
+mul_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+mul_large_fast	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+mul_large_direct	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+conj_large	yes	native	yes	-	-		&[-1], &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+norm_large	yes	native	yes	rounded	yes		&[-1], &[2.0, 0.5]	
 large_fast_multiplication_count	-	-	-	-	-			no real number
 large_multiplication_count	-	-	-	-	-			no real number

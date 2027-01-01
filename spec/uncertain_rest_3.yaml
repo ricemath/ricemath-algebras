@@ -1,0 +1,20 @@
+# Analytic forms for independent measured inputs.
+name: uncertain_rest_3
+module: uncertain
+status: implemented
+row: ALGEBRAS-UNCERTAIN-REST-3
+functions: [dual_tan_u, dual_tanh_u, conj_large_u, norm_large_u]
+summary: "plain values with first-order marginal standard deviations"
+formula: "s_y^2 = sum_i (df/dx_i s_i)^2; dual Jacobian rows (f', 0), (b f'', f')"
+range_note: "plain function domains; finite propagated deviations; large forms require caller workspace"
+validation:
+  - route: O
+    what: "analytic first and second derivatives of tan and tanh; signed quadratic norm and conjugation"
+    test: tests/uncertain_rest_3.rs
+  - route: X
+    what: "none: route O and P provide independent analytic checks"
+    test: tests/uncertain_rest_3.rs
+  - route: P
+    what: "plain values match bit for bit; zero deviations, large dimensions, split signatures and invalid buffers"
+    test: tests/uncertain_rest_3.rs
+types: [f64]

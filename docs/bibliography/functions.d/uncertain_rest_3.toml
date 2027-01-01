@@ -1,0 +1,16 @@
+["dual_tan_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_tan_u"
+
+["dual_tanh_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#dual_tanh_u"
+
+["conj_large_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#conj_large_u"
+
+["norm_large_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#norm_large_u"
+

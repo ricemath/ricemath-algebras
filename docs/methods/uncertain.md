@@ -217,3 +217,51 @@ The value of each form is the result of the plain function, bit for bit.
 **Range and errors:** the errors of the plain function for the sizes.
 
 **Derivation:** First-order propagation: the slopes are exactly +1 or -1, so var(y_i)=s_i^2.
+
+## dual_tan_u
+
+**What it calculates:** `dual_tan` with a marginal standard deviation for independent measured inputs.
+
+**Equation:** f' = 1 + tan(a)^2; f'' = 2 tan(a) f'.
+
+**Steps the code does:** obtains the value from the plain function, then combines analytic derivative contributions with `hypot`. Large forms use caller workspace for the real inputs.
+
+**Range and errors:** the errors of the plain function, buffer size errors, and checked propagation overflow.
+
+**Derivation:** The first-order Taylor expansion gives var(y) = sum_i (df/dx_i s_i)^2. For a dual function the Jacobian rows are (f', 0) and (b f'', f'). For conjugation each marginal deviation is unchanged; norm weights have magnitude one, so their signs vanish in the variance. No external source text was read; locator: missing.
+
+## dual_tanh_u
+
+**What it calculates:** `dual_tanh` with a marginal standard deviation for independent measured inputs.
+
+**Equation:** f' = sech(a)^2; f'' = -2 tanh(a) f'.
+
+**Steps the code does:** obtains the value from the plain function, then combines analytic derivative contributions with `hypot`. Large forms use caller workspace for the real inputs.
+
+**Range and errors:** the errors of the plain function, buffer size errors, and checked propagation overflow.
+
+**Derivation:** The first-order Taylor expansion gives var(y) = sum_i (df/dx_i s_i)^2. For a dual function the Jacobian rows are (f', 0) and (b f'', f'). For conjugation each marginal deviation is unchanged; norm weights have magnitude one, so their signs vanish in the variance. No external source text was read; locator: missing.
+
+## conj_large_u
+
+**What it calculates:** `conj_large` with a marginal standard deviation for independent measured inputs.
+
+**Equation:** each coefficient has derivative +1 or -1.
+
+**Steps the code does:** obtains the value from the plain function, then combines analytic derivative contributions with `hypot`. Large forms use caller workspace for the real inputs.
+
+**Range and errors:** the errors of the plain function, buffer size errors, and checked propagation overflow.
+
+**Derivation:** The first-order Taylor expansion gives var(y) = sum_i (df/dx_i s_i)^2. For a dual function the Jacobian rows are (f', 0) and (b f'', f'). For conjugation each marginal deviation is unchanged; norm weights have magnitude one, so their signs vanish in the variance. No external source text was read; locator: missing.
+
+## norm_large_u
+
+**What it calculates:** `norm_large` with a marginal standard deviation for independent measured inputs.
+
+**Equation:** the derivative in coefficient i is 2 w_i a_i.
+
+**Steps the code does:** obtains the value from the plain function, then combines analytic derivative contributions with `hypot`. Large forms use caller workspace for the real inputs.
+
+**Range and errors:** the errors of the plain function, buffer size errors, and checked propagation overflow.
+
+**Derivation:** The first-order Taylor expansion gives var(y) = sum_i (df/dx_i s_i)^2. For a dual function the Jacobian rows are (f', 0) and (b f'', f'). For conjugation each marginal deviation is unchanged; norm weights have magnitude one, so their signs vanish in the variance. No external source text was read; locator: missing.

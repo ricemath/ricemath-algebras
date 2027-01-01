@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mul_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
-conj_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
-norm_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
-associator_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+mul_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
+conj_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
+norm_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
+associator_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
