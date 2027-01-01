@@ -1041,26 +1041,26 @@ finished functions.
 | r | triality_identity_holds_f32 | the forms of this language come with its own task |
 | r | triality_matrices_f32 | the forms of this language come with its own task |
 | r | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
-| wasm | angle_between_f32 | the forms of this language come with its own task |
-| wasm | automorphism_from_triple_float_i64 | the forms of this language come with its own task |
-| wasm | cd_norm_i64 | the forms of this language come with its own task |
-| wasm | compose_u_f32 | the forms of this language come with its own task |
-| wasm | dual_powf_i64 | the forms of this language come with its own task |
-| wasm | from_axis_angle_f32 | the forms of this language come with its own task |
-| wasm | from_axis_angle_i64 | the forms of this language come with its own task |
-| wasm | from_axis_angle_ratio | the forms of this language come with its own task |
-| wasm | inverse_rotation_u_f32 | the forms of this language come with its own task |
-| wasm | is_zero_divisor_pair_i64 | the forms of this language come with its own task |
-| wasm | mul_f32 | the forms of this language come with its own task |
-| wasm | norm_large_i64 | the forms of this language come with its own task |
-| wasm | quaternion_mul_f32 | the forms of this language come with its own task |
-| wasm | rotate_f32 | the forms of this language come with its own task |
-| wasm | rotation_to_matrix_f32 | the forms of this language come with its own task |
-| wasm | slerp_f32 | the forms of this language come with its own task |
-| wasm | slerp_i64 | the forms of this language come with its own task |
-| wasm | slerp_ratio | the forms of this language come with its own task |
-| wasm | split_from_polar_i64 | the forms of this language come with its own task |
-| wasm | split_octonion_mul_f32 | the forms of this language come with its own task |
+| wasm | angle_between_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | automorphism_from_triple_float_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | cd_norm_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | compose_u_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | dual_powf_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | from_axis_angle_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | from_axis_angle_i64 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | from_axis_angle_ratio | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | inverse_rotation_u_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | is_zero_divisor_pair_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | mul_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | norm_large_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | quaternion_mul_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | rotate_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | rotation_to_matrix_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | slerp_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | slerp_i64 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | slerp_ratio | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | split_from_polar_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | split_octonion_mul_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
 | perl | big_ratio_normalize | the name is Math::RiceMath::Algebras::big_ratio |
 | perl | cd_conj | the name is Math::RiceMath::Algebras::conj |
 | perl | cd_mul | the name is Math::RiceMath::Algebras::mul |

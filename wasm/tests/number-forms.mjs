@@ -37,8 +37,9 @@ for (const match of page.matchAll(/```js\n([\s\S]*?)```/g)) {
 const unit = (n, i = 0) => Array.from({ length: n }, (_, k) => Number(k === i));
 const identity = Array.from({ length: 64 }, (_, k) => Number(k % 9 === 0));
 const triple = [...unit(8, 1), ...unit(8, 2), ...unit(8, 4)];
+const angleRow = readFileSync(new URL('../../tests/fixtures/annihilator_angles.tsv', import.meta.url), 'utf8').split('\n').find((l) => l && !l.startsWith('#') && !l.startsWith('case')).split('\t');
 const extra = {
-  annihilatorAngles: [unit(16, 1), unit(16, 2)],
+  annihilatorAngles: [angleRow[1].split(';').map(Number), angleRow[2].split(';').map(Number)],
   zeroDivisorFromOctonions: [unit(7), unit(7, 1)],
   derivationMatrix: [unit(8, 1), unit(8, 2)],
   isDerivation: [Array(64).fill(0)], isAutomorphism: [identity],

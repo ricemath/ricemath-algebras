@@ -56,9 +56,7 @@ def methods_for(row: dict[str, str], member: str, info: tuple) -> tuple[list, li
     return methods, forms
 
 
-def group(
-    table: str, js: str, dts: str, rows: list, decls: dict
-) -> tuple[dict, str, set]:
+def group(table: str, js: str, dts: str, rows: list, decls: dict) -> tuple[dict, str, set]:
     """Generate metadata and methods for one wire group."""
     block = re.search(r"const " + table + r" = \[(.*?)\n\];", js, re.DOTALL)[1]
     metadata, methods, covered = {}, [], set()
