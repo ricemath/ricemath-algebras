@@ -52,8 +52,6 @@ def _tagged(value: Loose) -> list[tuple[str, object]]:
     if hasattr(value, "dtype") and hasattr(value, "ravel"):
         tag = "f32" if str(value.dtype) == "float32" else "f64"
         return [(tag, item) for item in value.ravel().tolist()]
-    if _is_buffer(value):
-        return [("f64", 0.0)]  # a raw buffer goes to the plain function unchanged
     if isinstance(value, Sequence) and not isinstance(value, str | bytes):
         return [pair for item in value for pair in _tagged(item)]
     if isinstance(value, bool) or type(value).__name__ == "bool_":
@@ -173,7 +171,14 @@ def _native_call(
 
 def choose(bound: dict, real: list[str]) -> str:
     """Pick plain, f32 or ratio from the types of the real arguments."""
-    tags = {tag for n in real if n in bound for tag, _ in _tagged(bound[n])}
+    tags = {
+        tag
+        for n in real
+        if n in bound
+        for tag, _ in (
+            [("f64", 0.0)] if _is_buffer(bound[n]) else _tagged(bound[n])  # raw buffer: plain
+        )
+    }
     if "f64" in tags or not tags:
         return "plain"
     if "f32" in tags and tags <= {"f32", "int"}:
