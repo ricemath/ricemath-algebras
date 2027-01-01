@@ -12,7 +12,7 @@ use Math::RiceMath::Algebras::Division ();
 use Math::RiceMath::Algebras::Exact    ();
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(expression_check expression_evaluate expression_parse expression_write
-    left_bracketing right_bracketing balanced_bracketing bracketing_count next_bracketing);
+    left_bracketing right_bracketing balanced_bracketing bracketing_count next_bracketing bracketing_length);
 
 # A step is 'x<k>' (push input k), 'mul', 'add', 'sub' (pop b, pop a, push a op b), or
 # 'neg', 'conj', 'inv' (replace the top).
@@ -159,6 +159,16 @@ sub _count {
     invalid( 'n', 'must be a whole number from 1 to 64' )->throw
         if !defined $n || $n !~ /\A[0-9]+\z/xms || $n < 1 || $n > 64;
     return;
+}
+
+# The unsigned 64-bit word size, checked before doubling the factor count.
+sub bracketing_length {
+    my ($n) = @_;
+    invalid( 'n', 'must be a positive integer' )->throw
+        if !defined $n || $n !~ /\A[0-9]+\z/xms || $n < 1;
+    my $length = Math::BigInt->new("$n") * 2 - 1;
+    fit(undef) if $length >= Math::BigInt->new('18446744073709551615');
+    return $length->bstr;
 }
 
 # The Catalan number C(n-1), or undef when it does not fit in 64 bits.
@@ -313,6 +323,8 @@ Math::RiceMath::Algebras::Expression - expressions that keep their brackets
 =head1 DESCRIPTION
 
 From the octonions on, C<(ab)c> and C<a(bc)> differ, so an expression is a list of steps in postfix order. A step is C<x0>, C<x1> ... (push that input), C<mul>, C<add>, C<sub> (pop b, pop a, push the result) or C<neg>, C<conj>, C<inv> (replace the top). C<expression_check(\@steps[,$inputs])> returns the stack depth. C<expression_evaluate($sig,\@steps,\@inputs,\@out[,$type])> evaluates it; inputs of C<Math::BigRat> or C<surd> objects give exact results, other inputs use the scalar type (default f64). C<expression_parse($text)> reads C<x0>, C<(a*b)>, C<a+b>, C<a-b>, C<-a>, C<conj(a)> and C<inv(a)>; C<*> binds tighter than C<+> and C<->, and C<x0*x1*x2> is an error that asks for brackets. C<expression_write(\@steps)> brackets each operand that is a binary operation. C<left_bracketing($n)>, C<right_bracketing($n)> and C<balanced_bracketing($n)> return the steps of a product of n factors; C<next_bracketing(\@word)> changes the word to the next bracketing (right to left, in lexicographic order) and returns 1, or returns 0 at the last. C<bracketing_count($n)> is the Catalan number C(n-1) as a string, or undef when it exceeds 64 bits. A bad step throws C<InvalidInput> named C<steps> with the position in the reason.
+
+C<bracketing_length($n)> returns the checked unsigned 64-bit step count C<2*n-1>. It rejects zero, noninteger counts and overflow.
 
 =head1 AUTHOR
 

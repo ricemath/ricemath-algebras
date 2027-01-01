@@ -4,9 +4,13 @@ Each language package should have the same functions as the C header. When a fun
 language, it is in tools/language_gaps/LANGUAGE.txt until someone writes it.
 Each file starts with a comment and lists function names in sorted order. A language with no gaps
 has no file; the folder has no `.d` suffix and is not joined by tools/parts.py. A function that a
+<<<<<<< HEAD
 language cannot have, or has with another name, is in the table below with the reason.
 The table records existing names, technical exceptions, and number forms whose
 language bindings have separate tasks.
+=======
+language cannot have, or has with another name, is in the table below with the reason. The table records established names and technical exceptions.
+>>>>>>> e996ca107d56bc7ded0f15139bf9a87d0b4a8604
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
@@ -671,6 +675,7 @@ finished functions.
 | go | split_sin_f32 | the forms of this language come with its own task |
 | go | split_sqrt_f32 | the forms of this language come with its own task |
 | go | table_product | the name is OctonionTableProduct |
+<<<<<<< HEAD
 | go | to_euler_f32 | the forms of this language come with its own task |
 | go | to_null_basis_f32 | the forms of this language come with its own task |
 | go | to_rotation_vector_f32 | the forms of this language come with its own task |
@@ -1132,3 +1137,22 @@ finished functions.
 | wasm | triality_identity_holds_f32 | the forms of this language come with its own task |
 | wasm | triality_matrices_f32 | the forms of this language come with its own task |
 | wasm | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
+=======
+| perl | big_ratio_normalize | the name is Math::RiceMath::Algebras::big_ratio |
+| perl | cd_conj | the name is Math::RiceMath::Algebras::conj |
+| perl | cd_mul | the name is Math::RiceMath::Algebras::mul |
+| perl | cd_norm | the name is Math::RiceMath::Algebras::norm |
+| perl | check_expression | the name is Math::RiceMath::Algebras::Expression::expression_check |
+| perl | division_associator | the name is Math::RiceMath::Algebras::associator |
+| perl | division_commutator | the name is Math::RiceMath::Algebras::commutator |
+| perl | division_div_left | the name is Math::RiceMath::Algebras::div_left |
+| perl | division_div_right | the name is Math::RiceMath::Algebras::div_right |
+| perl | division_inverse | the name is Math::RiceMath::Algebras::inverse |
+| perl | division_moufang_left | the name is Math::RiceMath::Algebras::moufang_left |
+| perl | division_moufang_middle | the name is Math::RiceMath::Algebras::moufang_middle |
+| perl | division_moufang_right | the name is Math::RiceMath::Algebras::moufang_right |
+| perl | interval_inverse | the name is Math::RiceMath::Algebras::Interval::inverse_interval |
+| perl | interval_mul | the name is Math::RiceMath::Algebras::Interval::mul_interval |
+| perl | interval_norm | the name is Math::RiceMath::Algebras::Interval::norm_interval |
+| perl | ratio_new | the name is Math::RiceMath::Algebras::ratio |
+>>>>>>> e996ca107d56bc7ded0f15139bf9a87d0b4a8604
