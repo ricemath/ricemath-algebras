@@ -239,7 +239,6 @@ the inherited report because it had no current finding table, before this update
 - `python3 -I tools/check_fixtures.py`: 30 files match MANIFEST.
 - `python3 -I tools/bibliography.py --check`: passes, 167 of 221 complete.
 - `python3 -I tools/lint/check_lints.py`: passes, 1 inherited baseline exception.
-
 - `cargo test --offline --locked -j 2 --test repository_links --test split_quaternion --test exp_log --test split_complex`:
   35 passed (6 repository, 11 split-quaternion, 8 exp/log, 10 split-complex).
 - `cargo test --offline --locked -j 2 --test sverif --test repository_links --no-default-features --features exact`:

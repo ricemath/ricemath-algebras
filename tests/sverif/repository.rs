@@ -59,6 +59,7 @@ fn repair_documentation_is_accounted_for() {
 #[test]
 fn final_grade_matches_open_findings() {
     let report = include_str!("../../docs/sverif/report.md");
+    let followups = include_str!("../../docs/sverif/followups.md");
     let mut lowest = "A";
     let mut findings = 0;
     for row in report.lines().filter(|line| {
@@ -71,7 +72,10 @@ fn final_grade_matches_open_findings() {
         let grade = columns[2];
         assert!(["A", "B", "C", "D", "F"].contains(&grade), "{row}");
         match columns[3] {
-            "open" | "limit" => lowest = lowest.max(grade),
+            "open" | "limit" => {
+                lowest = lowest.max(grade);
+                assert!(followups.contains(columns[1]), "missing followup: {row}");
+            }
             "closed" => {
                 assert!(columns[4].contains('`'), "missing command: {row}");
                 assert!(columns[4].contains("passed"), "missing result: {row}");
