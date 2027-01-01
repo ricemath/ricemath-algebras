@@ -21,7 +21,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def load(name: str) -> ModuleType:
     """Import an oracle without invoking its file-writing entry point."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / "tools/oracle" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(
+        name, ROOT / "tools/oracle" / f"{name}.py"
+    )
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -32,6 +34,7 @@ def load(name: str) -> ModuleType:
 
 def key(row: list[str], cast: type) -> tuple:
     """Compare input tuples after rounding, including signature and argument boundaries."""
+
     def component(value: str) -> tuple:
         try:
             return ("number", float(cast(value)))
@@ -88,7 +91,12 @@ def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
         for fn in ("split_sqrt", "split_sin", "split_cos"):
             av = vf.ft(3) + a if fn == "split_sqrt" else a
             o = sf.stable(fn, mp.mpf(float(av)), mp.mpf(float(b)), mp, mp.mpf)
-            vf.value(gf.Row(fn, str(index), "-", [[av, b]]), o=o, scale=gf.scales_rel(vf, o), k=16)
+            vf.value(
+                gf.Row(fn, str(index), "-", [[av, b]]),
+                o=o,
+                scale=gf.scales_rel(vf, o),
+                k=16,
+            )
         g = [-1, -1, -1]
         vectors = [[rnd.randrange(-4, 5) for _ in range(8)] for _ in range(3)]
         for fn, o in mf.defects(mf.mul_o, g, *vectors).items():
@@ -113,7 +121,10 @@ def supplements(gf: ModuleType, dtype: str) -> list[list[str]]:
         u, v = [[rnd.randrange(-3, 4) for _ in range(7)] for _ in range(2)]
         o = gf.fo.cross7(u, v)
         vf.value(
-            gf.Row("cross7", str(index), "-", [u, v]), o=o, scale=[max(1, abs(t)) for t in o], k=16
+            gf.Row("cross7", str(index), "-", [u, v]),
+            o=o,
+            scale=[max(1, abs(t)) for t in o],
+            k=16,
         )
         product = zd.vector_product(tuple(g), a0, b0)
         vf.value(
@@ -188,14 +199,18 @@ def separate(line: str) -> str:
     dtype, name, case, sig, packed, *outputs = line.split("\t")
     args = packed.split("|") if packed != "-" else []
     fields = dict(zip(input_names(name, len(args)), args, strict=True))
-    return "\t".join([dtype, name, case, sig, *[fields.get(n, "-") for n in INPUTS], *outputs])
+    return "\t".join(
+        [dtype, name, case, sig, *[fields.get(n, "-") for n in INPUTS], *outputs]
+    )
 
 
 def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
     """Fresh independent quaternion X, split X, subnormal and q-transition values."""
     vf, mp = gf.Values(dtype), gf.mpmath
     for seed in range(3):
-        a = [mp.mpf(float(vf.ft(t))) for t in (1.375 + seed / 8, 0.1875, -0.3125, 0.4375)]
+        a = [
+            mp.mpf(float(vf.ft(t))) for t in (1.375 + seed / 8, 0.1875, -0.3125, 0.4375)
+        ]
         b = [mp.mpf(float(vf.ft(t))) for t in (0.625, -0.375, 0.125, 0.25)]
         q = gf.sympy.Quaternion(*[gf.sympy.Rational(float(t)) for t in a])
         qb = gf.sympy.Quaternion(*[gf.sympy.Rational(float(t)) for t in b])
@@ -215,7 +230,9 @@ def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
             ),
         ):
             xs = (
-                [float(t.evalf(30)) for t in (x.a, x.b, x.c, x.d)] if name != "norm" else [float(x)]
+                [float(t.evalf(30)) for t in (x.a, x.b, x.c, x.d)]
+                if name != "norm"
+                else [float(x)]
             )
             if name == "mul":
                 scale, k = gf.absmul([-1, -1], a, b), 16
@@ -233,7 +250,11 @@ def verification_points(gf: ModuleType, dtype: str) -> list[list[str]]:
                 )
                 scale, k = [max(abs(t), factor) for t in o], 16
             vf.value(
-                gf.Row(name, f"quaternion_x_{seed}", "2:-1,-1", args), o=o, x=xs, scale=scale, k=k
+                gf.Row(name, f"quaternion_x_{seed}", "2:-1,-1", args),
+                o=o,
+                x=xs,
+                scale=scale,
+                k=k,
             )
     split_x(gf, vf)
     regime_points(gf, vf)
@@ -254,7 +275,11 @@ def split_x(gf: ModuleType, vf: ModuleType) -> None:
             plus, minus = f(complex(float(a + b))), f(complex(float(a - b)))
             x = [(plus.real + minus.real) / 2, (plus.real - minus.real) / 2]
             vf.value(
-                gf.Row(name, "null_x", "-", [[a, b]]), o=o, x=x, scale=gf.scales_rel(vf, o), k=16
+                gf.Row(name, "null_x", "-", [[a, b]]),
+                o=o,
+                x=x,
+                scale=gf.scales_rel(vf, o),
+                k=16,
             )
 
 
@@ -273,7 +298,11 @@ def regime_points(gf: ModuleType, vf: ModuleType) -> None:
                     scale = gf.exp_scale(g, a, o)
                 elif name in {"ln", "powf"}:
                     log = gf.fo.ln_o(g, a)
-                    o = log if name == "ln" else gf.fo.exp_o(g, [t * mp.mpf("1.375") for t in log])
+                    o = (
+                        log
+                        if name == "ln"
+                        else gf.fo.exp_o(g, [t * mp.mpf("1.375") for t in log])
+                    )
                     if name == "powf":
                         args.append([mp.mpf("1.375")])
                         factor = max(abs(t) for t in o) * (
@@ -286,7 +315,10 @@ def regime_points(gf: ModuleType, vf: ModuleType) -> None:
                     o = et.closed(name, g, a, mp)
                     scale = [max(1, abs(t)) for t in o]
                 vf.value(
-                    gf.Row(name, "regime_subnormal", gf.sig_field(g), args), o=o, scale=scale, k=16
+                    gf.Row(name, "regime_subnormal", gf.sig_field(g), args),
+                    o=o,
+                    scale=scale,
+                    k=16,
                 )
 
 
@@ -308,7 +340,11 @@ def mixed_transition_points(gf: ModuleType, vf: ModuleType) -> None:
                 scale = gf.exp_scale(g, a, o)
             elif name in {"ln", "powf"}:
                 log = gf.fo.ln_o(g, a)
-                o = log if name == "ln" else gf.fo.exp_o(g, [t * mp.mpf("1.375") for t in log])
+                o = (
+                    log
+                    if name == "ln"
+                    else gf.fo.exp_o(g, [t * mp.mpf("1.375") for t in log])
+                )
                 if name == "powf":
                     args.append([mp.mpf("1.375")])
                     factor = max(abs(t) for t in o) * (
@@ -321,7 +357,10 @@ def mixed_transition_points(gf: ModuleType, vf: ModuleType) -> None:
                 o = et.closed(name, g, a, mp)
                 scale = [max(1, abs(t)) for t in o]
             vf.value(
-                gf.Row(name, "mixed_q_transition", gf.sig_field(g), args), o=o, scale=scale, k=16
+                gf.Row(name, "mixed_q_transition", gf.sig_field(g), args),
+                o=o,
+                scale=scale,
+                k=16,
             )
 
 
@@ -492,7 +531,18 @@ def _emit(
     row["scale"] = ";".join(repr(float(max(1, abs(x)))) for x in o)
     row["k"] = "256"
     row["route_x"] = "-"
-    names = ["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "route_x"]
+    names = [
+        "type",
+        "function",
+        "case",
+        "sig",
+        *INPUTS,
+        "error",
+        "o",
+        "scale",
+        "k",
+        "route_x",
+    ]
     rows.append("\t".join(row.get(c, "-") for c in names))
 
 
@@ -508,13 +558,19 @@ def _angle_rows(rnd: random.Random, rows: list[str], ang: float) -> None:
     un = _unit([mp.mpf(x) for x in axis])
     if ang < math.pi:
         _emit(rows, "to_axis_angle", "range", {"a": _fmt(qn)}, [*un, ang])
-        _emit(rows, "to_rotation_vector", "range", {"a": _fmt(qn)}, [x * ang for x in un])
+        _emit(
+            rows, "to_rotation_vector", "range", {"a": _fmt(qn)}, [x * ang for x in un]
+        )
     r = [float(x) for x in _vec(rnd, 3, -1, 1)]
     v = _vec(rnd, 3)
     qq = [mp.mpf(x) for x in qn]
-    w = _qmul(_qmul(qq, [mp.mpf(0)] + [mp.mpf(x) for x in v]), [qq[0], -qq[1], -qq[2], -qq[3]])
+    w = _qmul(
+        _qmul(qq, [mp.mpf(0)] + [mp.mpf(x) for x in v]), [qq[0], -qq[1], -qq[2], -qq[3]]
+    )
     n2 = sum(x * x for x in qq)
-    _emit(rows, "rotate", "range", {"a": _fmt(qn), "b": _fmt(v)}, [x / n2 for x in w[1:]])
+    _emit(
+        rows, "rotate", "range", {"a": _fmt(qn), "b": _fmt(v)}, [x / n2 for x in w[1:]]
+    )
     _emit(rows, "rotation_to_matrix", "range", {"a": _fmt(qn)}, _matrix(qq))
     t = mp.sqrt(sum(mp.mpf(x) ** 2 for x in r))
     _emit(rows, "from_rotation_vector", "range", {"a": _fmt(r)}, _axis_q(r, t))
@@ -527,7 +583,13 @@ def _pair_rows(rnd: random.Random, rows: list[str]) -> None:
     if d < 0:
         b = [-x for x in b]
         d = -d
-    _emit(rows, "angle_between", "range", {"a": _fmt(a), "b": _fmt(b)}, [2 * mp.acos(min(d, 1))])
+    _emit(
+        rows,
+        "angle_between",
+        "range",
+        {"a": _fmt(a), "b": _fmt(b)},
+        [2 * mp.acos(min(d, 1))],
+    )
     ww = mp.acos(d)
     s = mp.sin(ww)
     for t in (0.0, 0.25, 0.5, 1.0):
@@ -578,8 +640,20 @@ def family_points() -> list[str]:
     rows: list[str] = []
     rnd = _Seeded(734019)
     with mp.workdps(50):
-        for order in ("xyz", "xzy", "yxz", "yzx", "zxy", "zyx",
-                      "xyx", "xzx", "yxy", "yzy", "zxz", "zyz"):
+        for order in (
+            "xyz",
+            "xzy",
+            "yxz",
+            "yzx",
+            "zxy",
+            "zyx",
+            "xyx",
+            "xzx",
+            "yxy",
+            "yzy",
+            "zxz",
+            "zyz",
+        ):
             angles = [rnd.uniform(-1, 1), rnd.uniform(0.2, 1.2), rnd.uniform(-1, 1)]
             q = [mp.mpf(1), mp.mpf(0), mp.mpf(0), mp.mpf(0)]
             for letter, angle in zip(order, angles, strict=True):
@@ -591,14 +665,25 @@ def family_points() -> list[str]:
             b = [rnd.randrange(1, 7) for _ in range(4)]
             for name in ("exact_mul", "interval_mul"):
                 _emit(rows, name, str(i), {"a": _fmt(a), "b": _fmt(b)}, _qmul(a, b))
-            da, db = [[2*x for x in v] for v in (a, b)]
-            _emit(rows, "hurwitz_mul", str(i), {"a": _fmt(da), "b": _fmt(db)},
-                  [x // 2 for x in _qmul(da, db)])
+            da, db = [[2 * x for x in v] for v in (a, b)]
+            _emit(
+                rows,
+                "hurwitz_mul",
+                str(i),
+                {"a": _fmt(da), "b": _fmt(db)},
+                [x // 2 for x in _qmul(da, db)],
+            )
             x, y = rnd.uniform(0.5, 2), rnd.uniform(0.5, 2)
             variance = mp.mpf("0.015625")
-            functions = {"mul_u": lambda t, y=y: t*y, "div_right_u": lambda t, y=y: t/y,
-                         "div_left_u": lambda t, y=y: t/y, "inverse_u": lambda t: 1/t,
-                         "norm_u": lambda t: t*t, "exp_u": mp.exp, "ln_u": mp.log}
+            functions = {
+                "mul_u": lambda t, y=y: t * y,
+                "div_right_u": lambda t, y=y: t / y,
+                "div_left_u": lambda t, y=y: t / y,
+                "inverse_u": lambda t: 1 / t,
+                "norm_u": lambda t: t * t,
+                "exp_u": mp.exp,
+                "ln_u": mp.log,
+            }
             for name, f in functions.items():
                 value = f(mp.mpf(x))
                 cov = mp.diff(f, mp.mpf(x)) ** 2 * variance
@@ -608,18 +693,30 @@ def family_points() -> list[str]:
             mat = mp.matrix(4)
             for r in range(4):
                 for c in range(4):
-                    mat[r, c] = mp.mpf(q1[r])*q1[c] + 2*mp.mpf(q2[r])*q2[c]
+                    mat[r, c] = mp.mpf(q1[r]) * q1[c] + 2 * mp.mpf(q2[r]) * q2[c]
             _, eigenvectors = mp.eigsy(mat)
-            _emit(rows, "mean_rotation", str(i), {"a": _fmt(q1), "b": _fmt(q2)},
-                  [eigenvectors[r, 3] for r in range(4)])
+            _emit(
+                rows,
+                "mean_rotation",
+                str(i),
+                {"a": _fmt(q1), "b": _fmt(q2)},
+                [eigenvectors[r, 3] for r in range(4)],
+            )
             f = Fraction(rnd.randrange(20, 90), rnd.randrange(3, 20))
             g = Fraction(rnd.randrange(20, 90), rnd.randrange(3, 20))
-            h = f/g
-            _emit(rows, "big_quotient", str(i),
-                  {"a": _fmt([f.numerator, f.denominator]),
-                   "b": _fmt([g.numerator, g.denominator])}, [h.numerator, h.denominator])
+            h = f / g
+            _emit(
+                rows,
+                "big_quotient",
+                str(i),
+                {
+                    "a": _fmt([f.numerator, f.denominator]),
+                    "b": _fmt([g.numerator, g.denominator]),
+                },
+                [h.numerator, h.denominator],
+            )
         for n in range(1, 9):
-            count = math.comb(2*(n-1), n-1) // n
+            count = math.comb(2 * (n - 1), n - 1) // n
             _emit(rows, "expression_count", str(n), {"a": str(n)}, [count])
     return [line.replace("added\t", "family\t", 1) for line in rows]
 
@@ -628,9 +725,15 @@ def _matrix(q: list[Any]) -> list[Any]:
     n = sum(x * x for x in q)
     w, x, y, z = (a for a in q)
     return [
-        (w * w + x * x - y * y - z * z) / n, 2 * (x * y - w * z) / n, 2 * (x * z + w * y) / n,
-        2 * (x * y + w * z) / n, (w * w - x * x + y * y - z * z) / n, 2 * (y * z - w * x) / n,
-        2 * (x * z - w * y) / n, 2 * (y * z + w * x) / n, (w * w - x * x - y * y + z * z) / n,
+        (w * w + x * x - y * y - z * z) / n,
+        2 * (x * y - w * z) / n,
+        2 * (x * z + w * y) / n,
+        2 * (x * y + w * z) / n,
+        (w * w - x * x + y * y - z * z) / n,
+        2 * (y * z - w * x) / n,
+        2 * (x * z - w * y) / n,
+        2 * (y * z + w * x) / n,
+        (w * w - x * x - y * y + z * z) / n,
     ]
 
 
@@ -646,11 +749,15 @@ def main() -> None:
     )
     args = parser.parse_args()
     if args.upstream_src is not None:
-        parser.error("PROVENANCE.md permits upstream documentation and values, not source code")
+        parser.error(
+            "PROVENANCE.md permits upstream documentation and values, not source code"
+        )
     if args.added_only:
         destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
         old = destination.read_text().splitlines()
-        kept = [line for line in old[1:] if not line.startswith(("added\t", "family\t"))]
+        kept = [
+            line for line in old[1:] if not line.startswith(("added\t", "family\t"))
+        ]
         head = (
             f"# generator: tools/sverif/fresh_points.py 3.0 {args.date} "
             f"Python {platform.python_version()} mpmath {mp.__version__} "
@@ -666,7 +773,18 @@ def main() -> None:
             f"numpy {gf.np.__version__} scipy {gf.scipy.__version__} sympy {gf.sympy.__version__}"
         ),
         "\t".join(
-            ["type", "function", "case", "sig", *INPUTS, "error", "o", "scale", "k", "route_x"]
+            [
+                "type",
+                "function",
+                "case",
+                "sig",
+                *INPUTS,
+                "error",
+                "o",
+                "scale",
+                "k",
+                "route_x",
+            ]
         ),
     ]
     lines.insert(

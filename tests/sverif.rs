@@ -786,7 +786,8 @@ fn finite_extremes<T: Float>() {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     let mut seen = std::collections::BTreeSet::new();
     for r in &table.rows {
-        if r[0] == "added" || !seen.insert(&r[1]) || r[1] == "basis_product" {
+        if !matches!(r[0].as_str(), "f64" | "f32") || !seen.insert(&r[1]) || r[1] == "basis_product"
+        {
             continue;
         }
         let s = common::sig(&r[3]);
@@ -1340,7 +1341,11 @@ assert key(a, float) != key(b, float)
         .args(["-I", "-c", code])
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[path = "sverif/families.rs"]
