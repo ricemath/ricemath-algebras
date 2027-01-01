@@ -3793,7 +3793,7 @@ A value above the range of `f32` or a ratio with a denominator of 0 is an error.
 Results that a form gives in a buffer are flat tuples of numbers, in the order of the C buffer.
 A function that has no form here is named in the table of `docs/number-forms.tsv` and has one of these reasons:
 
-- the C function takes a structure, a callback, a text or a count that needs an allocation;
+- the C function takes a structure, a callback, a text or a count that needs a copy;
 - the C library has no function of this form;
 - the Python package has no function with this name.
 

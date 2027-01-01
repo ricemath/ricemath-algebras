@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "python/pyrmathalgebras/_forms.py"
 PKG = ROOT / "python/pyrmathalgebras"
 PREFIX = "rm_algebras_"
-REASON_SHAPE = "the C function takes a structure, a callback, a text or a count that needs an allocation"
+REASON_SHAPE = "the C function takes a structure, a callback, a text or a count that needs a copy"
 REASON_C = "the C library has no function of this form"
 REASON_NAME = "the Python package has no function with this name"
 
@@ -110,9 +110,18 @@ def build() -> str:
         "# OL output array as long as the first real array, B flag output",
         "FORMS = {",
     ]
-    lines += [f"    {k!r}: {table[k]!r}," for k in sorted(table)]
-    lines += ["}", "", "# module.function: the reason that the forms of the list are not here", "SKIPPED = {"]
-    lines += [f"    {k!r}: {skipped[k]!r}," for k in sorted(skipped)]
+    for k in sorted(table):
+        lines += [f'    "{k}": (']
+        lines += [f'        "{part}",' for part in table[k]]
+        lines += ["    ),"]
+    names = {REASON_SHAPE: "SHAPE", REASON_NAME: "NAME", REASON_C: "NO_C_FORM"}
+    head = ["}", ""]
+    for reason, const in names.items():
+        head += [f'{const} = "{reason}"']
+    head += ["", "# module.function: the reason that the forms of the list are not here", "SKIPPED = {"]
+    lines = lines[:5] + lines[5:]
+    lines += head
+    lines += [f'    "{k}": {names[skipped[k]]},' for k in sorted(skipped)]
     lines += ["}", ""]
     return "\n".join(lines)
 
@@ -125,7 +134,7 @@ def main(argv: list[str]) -> int:
         return 0
     if argv == ["--check"]:
         if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT.relative_to(ROOT)} is out of date: run tools/gen_python_number_forms.py --write")
+            print(f"{OUT.relative_to(ROOT)} is out of date: run this tool with --write")
             return 1
         return 0
     print(__doc__)

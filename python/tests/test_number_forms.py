@@ -29,8 +29,12 @@ def example(name: str, spec: str) -> list:
     text = BY_NAME[name]["example"]
     if text:
         args = []
-        text = re.sub(r"\[([-\d.e_a-z]+); (\d+)\]", lambda m: "[" + ", ".join([m[1]] * int(m[2])) + "]", text)
-        for part in re.findall(r"&mut \[[^\]]*\]|&\[\[[^;]*?\]\]|&Signature::\w+|&\[[^\]]*\]|[-\d.e_a-z]+", text):
+        text = re.sub(
+            r"\[([-\d.e_a-z]+); (\d+)\]", lambda m: "[" + ", ".join([m[1]] * int(m[2])) + "]", text
+        )
+        for part in re.findall(
+            r"&mut \[[^\]]*\]|&\[\[[^;]*?\]\]|&Signature::\w+|&\[[^\]]*\]|[-\d.e_a-z]+", text
+        ):
             if part.startswith("&mut") or part == "()":
                 continue
             if part.startswith("&Signature::"):
@@ -60,7 +64,9 @@ def fixed_out(spec: str, args: list) -> list | None:
     for token in spec.split():
         _, kind = token.split(":")
         if kind[0] == "O":
-            first = next((a for a in args if isinstance(a, list) and not all(v == int(v) for v in a)), [0, 0])
+            first = next(
+                (a for a in args if isinstance(a, list) and not all(v == int(v) for v in a)), [0, 0]
+            )
             return [0.0] * (len(first) if kind == "OL" else int(kind[1:]))
     return None
 
@@ -102,9 +108,11 @@ def test_coverage_list_is_covered() -> None:
                 continue
             entry = _forms.FORMS.get(row["function"])
             key = f"{row['module']}.{row['function']}"
-            assert (entry is not None and form in entry[1].split()) or key in _forms.SKIPPED or f"{key}.{form}" in _forms.SKIPPED, (
-                f"{key}: form {form} is not here and not skipped"
-            )
+            assert (
+                (entry is not None and form in entry[1].split())
+                or key in _forms.SKIPPED
+                or f"{key}.{form}" in _forms.SKIPPED
+            ), f"{key}: form {form} is not here and not skipped"
 
 
 def test_skipped_reasons_are_on_the_page() -> None:
@@ -125,8 +133,9 @@ def test_f32_form_matches_plain(name: str) -> None:
     out = fixed_out(spec, args)
     plain = run(function, args, out)
     single = [
-        [np.float32(v) for v in a] if isinstance(a, list) and a != [-1] and a != [0] else
-        (np.float32(a) if isinstance(a, float) else a)
+        [np.float32(v) for v in a]
+        if isinstance(a, list) and a != [-1] and a != [0]
+        else (np.float32(a) if isinstance(a, float) else a)
         for a in args
     ]
     result = run(function, single, out)
@@ -141,8 +150,9 @@ def test_ratio_form_matches_plain(name: str) -> None:
     args = example(name, spec)
     out = fixed_out(spec, args)
     exact = [
-        [Fraction(v) for v in a] if isinstance(a, list) and a != [-1] and a != [0] else
-        (Fraction(a) if isinstance(a, float) else a)
+        [Fraction(v) for v in a]
+        if isinstance(a, list) and a != [-1] and a != [0]
+        else (Fraction(a) if isinstance(a, float) else a)
         for a in args
     ]
     assert close(run(function, exact, out), run(function, args, out))
@@ -163,7 +173,7 @@ def test_exact_small_integers_work() -> None:
 
 def test_denominator_zero_is_an_error() -> None:
     """Given the ratio 1/0, when the C ratio form gets it, then the status is not OK."""
-    bad = (_form_call._Ratio * 2)(_form_call._Ratio(1, 0), _form_call._Ratio(1, 1))
+    bad = (_form_call.Ratio * 2)(_form_call.Ratio(1, 0), _form_call.Ratio(1, 1))
     sig = (ct.c_int8 * 1)(-1)
     out, detail = ct.c_double(), ErrorDetail()
     status = LIB.rm_algebras_cd_norm_ratio(sig, 1, bad, 2, ct.byref(out), ct.byref(detail))
@@ -175,7 +185,7 @@ def test_value_above_f32_range_is_an_error() -> None:
     with pytest.raises(ra.InvalidInputError):
         ra.norm([-1], [np.float32(1.0), 10**39])
     with pytest.raises(ra.InvalidInputError):
-        _form_call._real(1e39, "f32", "a")
+        _form_call.real_for(1e39, "f32", "a")
 
 
 def test_bool_is_refused() -> None:
