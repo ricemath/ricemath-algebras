@@ -757,7 +757,7 @@ pub fn dual_ln_1p_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UErro
 
 /// Conjugate of a Cayley-Dickson element with standard deviations.
 ///
-/// The map is linear: the value is the result of [`cd::conj`] and each standard deviation is the
+/// The map is linear: the value is the result of [`crate::cd::conj`] and each standard deviation is the
 /// input standard deviation of the same coefficient.
 ///
 /// Precision: the linear map preserves the plain result bit for bit and copies
@@ -773,7 +773,7 @@ pub fn dual_ln_1p_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UErro
 ///
 /// # See also
 ///
-/// [`cd::conj`], the plain function.
+/// [`crate::cd::conj`], the plain function.
 ///
 /// # Errors
 ///
