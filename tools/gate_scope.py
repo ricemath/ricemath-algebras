@@ -70,13 +70,14 @@ def owner(name: str) -> str | None:
     ):
         return "rust" if name.startswith("tests/") else LINT_OWNERS[Path(name).name]
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        found = {
-            lang
+        found = sorted(
+            (len(stem), lang)
             for lang, (_, _, stems) in LANGUAGES.items()
-            if any(re.search(rf"(?:^|[-_.]){stem}(?:[-_.]|$)", Path(name).name)
-                   for stem in stems)
-        }
-        return found.pop() if len(found) == 1 else None
+            for stem in stems
+            if re.search(rf"(?:^|[-_.]){stem}(?:[-_.]|$)", Path(name).name)
+        )
+        # Prefer excel-xll to its shorter excel and xll names.
+        return found[-1][1] if found else None
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -104,6 +105,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title == "Python lint v1":
+        return None  # This step reads tools/ and tests/ throughout the repository.
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
