@@ -172,14 +172,14 @@ def java_name(c_name: str) -> str:
 def call_text(m: Method, params: str) -> str:
     """Return the Kotlin expression of the body of a wrapper."""
     java = f"JavaAlgebras.{m.name}({params})"
-    if m.ret == "DivRem":
-        return f"{java}.let {{ DivRem(it.quotient(), it.remainder()) }}"
-    if m.ret == "ExpDerivation":
-        return f"{java}.let {{ ExpDerivation(it.matrix(), it.defect()) }}"
-    if m.ret == "EulerAngles":
-        return f"{java}.let {{ EulerAngles(it.angles(), it.gimbal()) }}"
-    if m.ret == "BasisProduct":
-        return f"{java}.let {{ BasisProduct(it.sign(), it.index()) }}"
+    record_fields = {
+        "DivRem": "it.quotient(), it.remainder()",
+        "ExpDerivation": "it.matrix(), it.defect()",
+        "EulerAngles": "it.angles(), it.gimbal()",
+        "BasisProduct": "it.sign(), it.index()",
+    }
+    if m.ret in record_fields:
+        return f"{java}.let {{ {m.ret}({record_fields[m.ret]}) }}"
     if m.ret == "java.util.Optional<Boolean>":
         return f"{java}.orElse(null)"
     if m.name.endswith("U") and m.ret == "double[][]":
