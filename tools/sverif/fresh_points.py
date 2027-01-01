@@ -791,9 +791,10 @@ def main() -> None:
             line for line in old[1:] if not line.startswith(("added\t", "family\t"))
         ]
         head = (
-            f"# generator: tools/sverif/fresh_points.py 3.0 {args.date} "
+            f"# generator: tools/sverif/fresh_points.py 4.0 {args.date} "
             f"Python {platform.python_version()} mpmath {mp.__version__} "
-            "(rows of type added: mpmath 50 digits; other rows: generator 2.0 of 2026-12-06)"
+            "(added/family: mpmath 50 digits or exact integers; "
+            "core rows: generator 2.0 of 2026-12-06)"
         )
         destination.write_text("\n".join([head, *kept, *added_points()]) + "\n")
         return

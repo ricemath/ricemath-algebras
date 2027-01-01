@@ -152,10 +152,11 @@ fn covariance_row(name: &str, a: &[f64], b: &[f64], expected: &[f64], scales: &[
             uncertainty::mul_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov).unwrap();
         }
         "div_right_u" => {
-            uncertainty::div_right_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov).unwrap()
+            uncertainty::div_right_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov)
+                .unwrap();
         }
         "div_left_u" => {
-            uncertainty::div_left_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov).unwrap()
+            uncertainty::div_left_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov).unwrap();
         }
         "inverse_u" => {
             uncertainty::inverse_u(&Signature::REAL, a, &u, &mut out, &mut cov).unwrap();
@@ -193,7 +194,7 @@ fn independent_family_values() {
         match name {
             "euler_all" | "mean_rotation" => rotation_row(name, &r[2], &a, &b, &expected),
             "hurwitz_mul" | "exact_mul" | "interval_mul" | "big_quotient" | "expression_count" => {
-                exact_row(name, &a, &b, &expected)
+                exact_row(name, &a, &b, &expected);
             }
             _ => covariance_row(name, &a, &b, &expected, &input(&t, r, "scale")),
         }
