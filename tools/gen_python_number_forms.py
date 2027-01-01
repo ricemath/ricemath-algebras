@@ -36,7 +36,7 @@ def python_names() -> set[str]:
     dual = re.search(r'DUAL_NAMES = "([^"]*)"', text)
     names |= {"dual_" + n for n in dual.group(1).split()} if dual else set()
     names |= {
-        "is_" + n for n in ["commutative", "associative", "alternative", "flexible", "composition"]
+        "is_" + n for n in ("commutative", "associative", "alternative", "flexible", "composition")
     }
     return names
 
