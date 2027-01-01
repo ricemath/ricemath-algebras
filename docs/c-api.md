@@ -3104,7 +3104,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 The plain functions take `double`. For example, the norm of complex `[2, 0]` is `4`.
 The `_f32` forms take and return `float`; `rm_algebras_cd_norm_f32` on `[2, 0]` returns `4.0f`.
 They calculate through the plain function and check the result before narrowing to float.
-The `_ratio` forms take `rm_ratio { num, den }` for each real input. A denominator of zero is an error.
+The `_ratio` forms take `rm_ratio { num, den }` for each real input.
+A denominator of zero is an error.
 The index currently marks all available ratio results as rounded: these outputs remain `double`.
 For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
 The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:

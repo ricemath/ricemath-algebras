@@ -3490,10 +3490,10 @@ pub unsafe extern "C" fn rm_algebras_angle_between_f32(
             (b.is_null(), 1, "b"),
             (out.is_null(), 2, "out"),
         ])?;
-        let a_slots = count(3, "a")?;
+        let a_slots = count(4, "a")?;
         // SAFETY: the caller guarantees the checked pointer's declared length.
         let a_wide = unsafe { load(a, a_slots, "a") }?;
-        let b_slots = count(3, "b")?;
+        let b_slots = count(4, "b")?;
         // SAFETY: the caller guarantees the checked pointer's declared length.
         let b_wide = unsafe { load(b, b_slots, "b") }?;
         let out_slots = count(1, "out")?;
@@ -4373,19 +4373,15 @@ pub unsafe extern "C" fn rm_algebras_zero_divisor_from_octonions_f32(
 #[cfg(test)]
 mod examples {
     use super::*;
+    const RM_ALGEBRAS_CD_MUL_F32_A: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_CD_MUL_F32_B: [f64; 2] = [1.0, 0.5];
     #[test]
     fn rm_algebras_cd_mul_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_CD_MUL_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_CD_MUL_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4423,14 +4419,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_CD_CONJ_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_cd_conj_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_CD_CONJ_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4464,14 +4458,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_CD_NORM_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_cd_norm_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_CD_NORM_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 1];
         let mut out_result = [0.0_f32; 1];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4575,14 +4567,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_INVERSE_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_division_inverse_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_DIVISION_INVERSE_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4616,19 +4606,15 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_DIV_RIGHT_F32_A: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_DIV_RIGHT_F32_B: [f64; 2] = [1.0, 0.5];
     #[test]
     fn rm_algebras_division_div_right_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_DIVISION_DIV_RIGHT_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_DIVISION_DIV_RIGHT_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4666,19 +4652,15 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_DIV_LEFT_F32_A: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_DIV_LEFT_F32_B: [f64; 2] = [1.0, 0.5];
     #[test]
     fn rm_algebras_division_div_left_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_DIVISION_DIV_LEFT_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_DIVISION_DIV_LEFT_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4716,19 +4698,15 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_COMMUTATOR_F32_A: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_COMMUTATOR_F32_B: [f64; 2] = [1.0, 0.5];
     #[test]
     fn rm_algebras_division_commutator_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_DIVISION_COMMUTATOR_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_DIVISION_COMMUTATOR_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4766,24 +4744,18 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_ASSOCIATOR_F32_A: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_ASSOCIATOR_F32_B: [f64; 2] = [1.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_ASSOCIATOR_F32_C: [f64; 2] = [0.5, 1.0];
     #[test]
     fn rm_algebras_division_associator_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let c_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
-        let c_plain = [
-            f64::from(<f32 as Float>::from_f64(0.5)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let a_input = RM_ALGEBRAS_DIVISION_ASSOCIATOR_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_DIVISION_ASSOCIATOR_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
+        let c_input = RM_ALGEBRAS_DIVISION_ASSOCIATOR_F32_C.map(<f32 as Float>::from_f64);
+        let c_plain = c_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4825,24 +4797,18 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_MOUFANG_LEFT_F32_X: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_MOUFANG_LEFT_F32_Y: [f64; 2] = [1.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_MOUFANG_LEFT_F32_Z: [f64; 2] = [0.5, 1.0];
     #[test]
     fn rm_algebras_division_moufang_left_f32_example() {
         let sig_data = [-1_i8];
-        let x_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let y_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let y_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let z_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(0.5)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DIVISION_MOUFANG_LEFT_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
+        let y_input = RM_ALGEBRAS_DIVISION_MOUFANG_LEFT_F32_Y.map(<f32 as Float>::from_f64);
+        let y_plain = y_input.map(f64::from);
+        let z_input = RM_ALGEBRAS_DIVISION_MOUFANG_LEFT_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4884,24 +4850,18 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_MOUFANG_RIGHT_F32_X: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_MOUFANG_RIGHT_F32_Y: [f64; 2] = [1.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_MOUFANG_RIGHT_F32_Z: [f64; 2] = [0.5, 1.0];
     #[test]
     fn rm_algebras_division_moufang_right_f32_example() {
         let sig_data = [-1_i8];
-        let x_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let y_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let y_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let z_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(0.5)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DIVISION_MOUFANG_RIGHT_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
+        let y_input = RM_ALGEBRAS_DIVISION_MOUFANG_RIGHT_F32_Y.map(<f32 as Float>::from_f64);
+        let y_plain = y_input.map(f64::from);
+        let z_input = RM_ALGEBRAS_DIVISION_MOUFANG_RIGHT_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -4943,24 +4903,18 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DIVISION_MOUFANG_MIDDLE_F32_X: [f64; 2] = [2.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_MOUFANG_MIDDLE_F32_Y: [f64; 2] = [1.0, 0.5];
+    const RM_ALGEBRAS_DIVISION_MOUFANG_MIDDLE_F32_Z: [f64; 2] = [0.5, 1.0];
     #[test]
     fn rm_algebras_division_moufang_middle_f32_example() {
         let sig_data = [-1_i8];
-        let x_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let y_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
-        let y_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
-        let z_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(0.5)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DIVISION_MOUFANG_MIDDLE_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
+        let y_input = RM_ALGEBRAS_DIVISION_MOUFANG_MIDDLE_F32_Y.map(<f32 as Float>::from_f64);
+        let y_plain = y_input.map(f64::from);
+        let z_input = RM_ALGEBRAS_DIVISION_MOUFANG_MIDDLE_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5002,13 +4956,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_SIN_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_sin_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_SIN_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5038,13 +4990,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_COS_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_cos_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_COS_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5074,13 +5024,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_TAN_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_tan_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_TAN_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5110,13 +5058,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_SINH_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_sinh_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_SINH_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5146,13 +5092,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_COSH_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_cosh_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_COSH_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5182,13 +5126,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_TANH_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_tanh_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_TANH_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5218,13 +5160,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_ATAN_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_atan_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_ATAN_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5254,13 +5194,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_SQRT_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_sqrt_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_SQRT_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5290,13 +5228,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_POWF_F32_X: [f64; 2] = [4.0, 1.0];
     #[test]
     fn rm_algebras_dual_powf_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(4.0), <f32 as Float>::from_f64(1.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(4.0)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_POWF_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5398,13 +5334,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_ASIN_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_asin_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_ASIN_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5434,13 +5368,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_ACOS_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_acos_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_ACOS_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5470,13 +5402,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_ASINH_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_asinh_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_ASINH_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5506,13 +5436,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_ACOSH_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_acosh_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_ACOSH_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5542,13 +5470,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_ATANH_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_atanh_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_ATANH_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5578,13 +5504,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_EXP_M1_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_exp_m1_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_EXP_M1_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5614,13 +5538,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_DUAL_LN_1P_F32_X: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_dual_ln_1p_f32_example() {
-        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let x_input = RM_ALGEBRAS_DUAL_LN_1P_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5650,14 +5572,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_EXP_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_exp_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_EXP_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5691,14 +5611,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_LN_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_ln_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_LN_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5732,14 +5650,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_POWF_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_powf_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_POWF_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5775,14 +5691,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SIN_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_sin_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_SIN_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5816,14 +5730,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_COS_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_cos_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_COS_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5857,14 +5769,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SINH_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_sinh_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_SINH_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5898,14 +5808,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_COSH_F32_A: [f64; 2] = [2.0, 0.5];
     #[test]
     fn rm_algebras_cosh_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(2.0)),
-            f64::from(<f32 as Float>::from_f64(0.5)),
-        ];
+        let a_input = RM_ALGEBRAS_COSH_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5939,18 +5847,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_QUATERNION_MUL_F32_A: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_QUATERNION_MUL_F32_B: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_quaternion_mul_f32_example() {
-        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let a_input = RM_ALGEBRAS_QUATERNION_MUL_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_QUATERNION_MUL_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -5984,18 +5888,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_OCTONION_MUL_F32_A: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_OCTONION_MUL_F32_B: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_octonion_mul_f32_example() {
-        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let a_input = RM_ALGEBRAS_OCTONION_MUL_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_OCTONION_MUL_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6029,18 +5929,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_A: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_B: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_split_octonion_mul_f32_example() {
-        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let a_input = RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6146,14 +6042,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_LEFT_MUL_MATRIX_F32_A: [f64; 2] = [1.0, 2.0];
     #[test]
     fn rm_algebras_left_mul_matrix_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(2.0)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(2.0)),
-        ];
+        let a_input = RM_ALGEBRAS_LEFT_MUL_MATRIX_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6187,14 +6081,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_RIGHT_MUL_MATRIX_F32_A: [f64; 2] = [1.0, 2.0];
     #[test]
     fn rm_algebras_right_mul_matrix_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(2.0)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(2.0)),
-        ];
+        let a_input = RM_ALGEBRAS_RIGHT_MUL_MATRIX_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6228,44 +6120,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_CROSS7_F32_U: [f64; 7] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_CROSS7_F32_V: [f64; 7] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_cross7_f32_example() {
-        let u_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let u_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let v_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let v_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let u_input = RM_ALGEBRAS_CROSS7_F32_U.map(<f32 as Float>::from_f64);
+        let u_plain = u_input.map(f64::from);
+        let v_input = RM_ALGEBRAS_CROSS7_F32_V.map(<f32 as Float>::from_f64);
+        let v_plain = v_input.map(f64::from);
         let mut out_plain = [0.0_f64; 7];
         let mut out_result = [0.0_f32; 7];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6293,19 +6155,15 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_IS_ZERO_DIVISOR_PAIR_F32_A: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_IS_ZERO_DIVISOR_PAIR_F32_B: [f64; 2] = [0.0, 1.0];
     #[test]
     fn rm_algebras_is_zero_divisor_pair_f32_example() {
         let sig_data = [-1_i8];
-        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let a_input = RM_ALGEBRAS_IS_ZERO_DIVISOR_PAIR_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_IS_ZERO_DIVISOR_PAIR_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = 0_i32;
         let mut out_result = 0_i32;
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6413,48 +6271,14 @@ mod examples {
         assert_eq!(got, expected);
         if got == 0 {}
     }
+    const RM_ALGEBRAS_DERIVATION_MATRIX_F32_A: [f64; 8] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_DERIVATION_MATRIX_F32_B: [f64; 8] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_derivation_matrix_f32_example() {
-        let a_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let a_input = RM_ALGEBRAS_DERIVATION_MATRIX_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_DERIVATION_MATRIX_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 64];
         let mut out_result = [0.0_f32; 64];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6482,140 +6306,16 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_IS_DERIVATION_F32_M: [f64; 64] = [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ];
     #[test]
     fn rm_algebras_is_derivation_f32_example() {
-        let m_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let m_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let m_input = RM_ALGEBRAS_IS_DERIVATION_F32_M.map(<f32 as Float>::from_f64);
+        let m_plain = m_input.map(f64::from);
         let mut out_plain = 0_i32;
         let mut out_result = 0_i32;
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6637,140 +6337,16 @@ mod examples {
         assert_eq!(got, expected);
         if got == 0 {}
     }
+    const RM_ALGEBRAS_DERIVATION_DEFECT_F32_M: [f64; 64] = [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ];
     #[test]
     fn rm_algebras_derivation_defect_f32_example() {
-        let m_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let m_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let m_input = RM_ALGEBRAS_DERIVATION_DEFECT_F32_M.map(<f32 as Float>::from_f64);
+        let m_plain = m_input.map(f64::from);
         let mut out_plain = [0.0_f64; 1];
         let mut out_result = [0.0_f32; 1];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6796,140 +6372,16 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_IS_AUTOMORPHISM_F32_M: [f64; 64] = [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ];
     #[test]
     fn rm_algebras_is_automorphism_f32_example() {
-        let m_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let m_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let m_input = RM_ALGEBRAS_IS_AUTOMORPHISM_F32_M.map(<f32 as Float>::from_f64);
+        let m_plain = m_input.map(f64::from);
         let mut out_plain = 0_i32;
         let mut out_result = 0_i32;
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6951,140 +6403,16 @@ mod examples {
         assert_eq!(got, expected);
         if got == 0 {}
     }
+    const RM_ALGEBRAS_AUTOMORPHISM_DEFECT_F32_M: [f64; 64] = [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ];
     #[test]
     fn rm_algebras_automorphism_defect_f32_example() {
-        let m_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let m_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let m_input = RM_ALGEBRAS_AUTOMORPHISM_DEFECT_F32_M.map(<f32 as Float>::from_f64);
+        let m_plain = m_input.map(f64::from);
         let mut out_plain = [0.0_f64; 1];
         let mut out_result = [0.0_f32; 1];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7132,60 +6460,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_AUTOMORPHISM_FROM_TRIPLE_F32_U: [f64; 24] = [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ];
     #[test]
     fn rm_algebras_automorphism_from_triple_f32_example() {
-        let u_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let u_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let u_input = RM_ALGEBRAS_AUTOMORPHISM_FROM_TRIPLE_F32_U.map(<f32 as Float>::from_f64);
+        let u_plain = u_input.map(f64::from);
         let mut out_plain = [0.0_f64; 64];
         let mut out_result = [0.0_f32; 64];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7211,60 +6493,15 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_AUTOMORPHISM_FROM_TRIPLE_FLOAT_F32_U: [f64; 24] = [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ];
     #[test]
     fn rm_algebras_automorphism_from_triple_float_f32_example() {
-        let u_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let u_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let u_input =
+            RM_ALGEBRAS_AUTOMORPHISM_FROM_TRIPLE_FLOAT_F32_U.map(<f32 as Float>::from_f64);
+        let u_plain = u_input.map(f64::from);
         let mut out_plain = [0.0_f64; 64];
         let mut out_result = [0.0_f32; 64];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7387,28 +6624,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_TRIALITY_MATRICES_F32_U: [f64; 8] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_triality_matrices_f32_example() {
-        let u_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let u_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let u_input = RM_ALGEBRAS_TRIALITY_MATRICES_F32_U.map(<f32 as Float>::from_f64);
+        let u_plain = u_input.map(f64::from);
         let mut out_plain = [0.0_f64; 192];
         let mut out_result = [0.0_f32; 192];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7434,68 +6654,20 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_TRIALITY_IDENTITY_HOLDS_F32_U: [f64; 8] =
+        [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_TRIALITY_IDENTITY_HOLDS_F32_X: [f64; 8] =
+        [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_TRIALITY_IDENTITY_HOLDS_F32_Y: [f64; 8] =
+        [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_triality_identity_holds_f32_example() {
-        let u_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let u_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let x_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let x_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let y_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let y_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let u_input = RM_ALGEBRAS_TRIALITY_IDENTITY_HOLDS_F32_U.map(<f32 as Float>::from_f64);
+        let u_plain = u_input.map(f64::from);
+        let x_input = RM_ALGEBRAS_TRIALITY_IDENTITY_HOLDS_F32_X.map(<f32 as Float>::from_f64);
+        let x_plain = x_input.map(f64::from);
+        let y_input = RM_ALGEBRAS_TRIALITY_IDENTITY_HOLDS_F32_Y.map(<f32 as Float>::from_f64);
+        let y_plain = y_input.map(f64::from);
         let mut out_plain = 0_i32;
         let mut out_result = 0_i32;
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7521,30 +6693,14 @@ mod examples {
         assert_eq!(got, expected);
         if got == 0 {}
     }
+    const RM_ALGEBRAS_ROTATE_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_ROTATE_F32_V: [f64; 3] = [1.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_rotate_f32_example() {
-        let q_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let q_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let v_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let v_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let q_input = RM_ALGEBRAS_ROTATE_F32_Q.map(<f32 as Float>::from_f64);
+        let q_plain = q_input.map(f64::from);
+        let v_input = RM_ALGEBRAS_ROTATE_F32_V.map(<f32 as Float>::from_f64);
+        let v_plain = v_input.map(f64::from);
         let mut out_plain = [0.0_f64; 3];
         let mut out_result = [0.0_f32; 3];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7572,20 +6728,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_ROTATION_TO_MATRIX_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_rotation_to_matrix_f32_example() {
-        let q_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let q_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let q_input = RM_ALGEBRAS_ROTATION_TO_MATRIX_F32_Q.map(<f32 as Float>::from_f64);
+        let q_plain = q_input.map(f64::from);
         let mut out_plain = [0.0_f64; 9];
         let mut out_result = [0.0_f32; 9];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7611,30 +6758,13 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_ROTATION_FROM_MATRIX_F32_MATRIX: [f64; 9] =
+        [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_rotation_from_matrix_f32_example() {
-        let matrix_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let matrix_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let matrix_input =
+            RM_ALGEBRAS_ROTATION_FROM_MATRIX_F32_MATRIX.map(<f32 as Float>::from_f64);
+        let matrix_plain = matrix_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7660,18 +6790,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_FROM_AXIS_ANGLE_F32_AXIS: [f64; 3] = [0.0, 0.0, 1.0];
     #[test]
     fn rm_algebras_from_axis_angle_f32_example() {
-        let axis_input = [
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(1.0),
-        ];
-        let axis_plain = [
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let axis_input = RM_ALGEBRAS_FROM_AXIS_ANGLE_F32_AXIS.map(<f32 as Float>::from_f64);
+        let axis_plain = axis_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7765,18 +6888,12 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_FROM_ROTATION_VECTOR_F32_VECTOR: [f64; 3] = [1.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_from_rotation_vector_f32_example() {
-        let vector_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let vector_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let vector_input =
+            RM_ALGEBRAS_FROM_ROTATION_VECTOR_F32_VECTOR.map(<f32 as Float>::from_f64);
+        let vector_plain = vector_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7802,20 +6919,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_TO_ROTATION_VECTOR_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_to_rotation_vector_f32_example() {
-        let q_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let q_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let q_input = RM_ALGEBRAS_TO_ROTATION_VECTOR_F32_Q.map(<f32 as Float>::from_f64);
+        let q_plain = q_input.map(f64::from);
         let mut out_plain = [0.0_f64; 3];
         let mut out_result = [0.0_f32; 3];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7841,18 +6949,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_FROM_EULER_F32_ANGLES: [f64; 3] = [1.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_from_euler_f32_example() {
-        let angles_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let angles_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let angles_input = RM_ALGEBRAS_FROM_EULER_F32_ANGLES.map(<f32 as Float>::from_f64);
+        let angles_plain = angles_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7880,20 +6981,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_TO_EULER_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_to_euler_f32_example() {
-        let q_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let q_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let q_input = RM_ALGEBRAS_TO_EULER_F32_Q.map(<f32 as Float>::from_f64);
+        let q_plain = q_input.map(f64::from);
         let mut angles_plain = [0.0_f64; 3];
         let mut angles_result = [0.0_f32; 3];
         let mut gimbal_plain = 0_i32;
@@ -7925,28 +7017,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_ANGLE_BETWEEN_F32_A: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_ANGLE_BETWEEN_F32_B: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_angle_between_f32_example() {
-        let a_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let a_input = RM_ALGEBRAS_ANGLE_BETWEEN_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_ANGLE_BETWEEN_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 1];
         let mut out_result = [0.0_f32; 1];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -7974,32 +7052,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SLERP_F32_A: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_SLERP_F32_B: [f64; 4] = [0.0, 1.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_slerp_f32_example() {
-        let a_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let a_input = RM_ALGEBRAS_SLERP_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_SLERP_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8109,76 +7169,20 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_COMPOSE_U_F32_A: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_COMPOSE_U_F32_CA: [f64; 9] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_COMPOSE_U_F32_B: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_COMPOSE_U_F32_CB: [f64; 9] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_compose_u_f32_example() {
-        let a_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let ca_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let ca_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let cb_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let cb_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let a_input = RM_ALGEBRAS_COMPOSE_U_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let left_covariance_input = RM_ALGEBRAS_COMPOSE_U_F32_CA.map(<f32 as Float>::from_f64);
+        let left_covariance_plain = left_covariance_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_COMPOSE_U_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
+        let right_covariance_input = RM_ALGEBRAS_COMPOSE_U_F32_CB.map(<f32 as Float>::from_f64);
+        let right_covariance_plain = right_covariance_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         let mut cov_out_plain = [0.0_f64; 9];
@@ -8187,9 +7191,9 @@ mod examples {
         let expected = unsafe {
             super::super::rm_algebras_compose_u(
                 a_plain.as_ptr(),
-                ca_plain.as_ptr(),
+                left_covariance_plain.as_ptr(),
                 b_plain.as_ptr(),
-                cb_plain.as_ptr(),
+                right_covariance_plain.as_ptr(),
                 out_plain.as_mut_ptr(),
                 cov_out_plain.as_mut_ptr(),
                 core::ptr::null_mut(),
@@ -8199,9 +7203,9 @@ mod examples {
         let got = unsafe {
             rm_algebras_compose_u_f32(
                 a_input.as_ptr(),
-                ca_input.as_ptr(),
+                left_covariance_input.as_ptr(),
                 b_input.as_ptr(),
-                cb_input.as_ptr(),
+                right_covariance_input.as_ptr(),
                 out_result.as_mut_ptr(),
                 cov_out_result.as_mut_ptr(),
                 core::ptr::null_mut(),
@@ -8217,42 +7221,15 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_INVERSE_ROTATION_U_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
+    const RM_ALGEBRAS_INVERSE_ROTATION_U_F32_CQ: [f64; 9] =
+        [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_inverse_rotation_u_f32_example() {
-        let q_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let q_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let cq_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let cq_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let q_input = RM_ALGEBRAS_INVERSE_ROTATION_U_F32_Q.map(<f32 as Float>::from_f64);
+        let q_plain = q_input.map(f64::from);
+        let cq_input = RM_ALGEBRAS_INVERSE_ROTATION_U_F32_CQ.map(<f32 as Float>::from_f64);
+        let cq_plain = cq_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         let mut cov_out_plain = [0.0_f64; 9];
@@ -8287,13 +7264,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_POLAR_F32_Z: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_split_polar_f32_example() {
-        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let z_input = RM_ALGEBRAS_SPLIT_POLAR_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8406,13 +7381,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_TO_NULL_BASIS_F32_Z: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_to_null_basis_f32_example() {
-        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let z_input = RM_ALGEBRAS_TO_NULL_BASIS_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8438,13 +7411,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_FROM_NULL_BASIS_F32_P: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_from_null_basis_f32_example() {
-        let p_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let p_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let p_input = RM_ALGEBRAS_FROM_NULL_BASIS_F32_P.map(<f32 as Float>::from_f64);
+        let p_plain = p_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8470,13 +7441,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_SQRT_F32_Z: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_split_sqrt_f32_example() {
-        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let z_input = RM_ALGEBRAS_SPLIT_SQRT_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8502,13 +7471,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_SIN_F32_Z: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_split_sin_f32_example() {
-        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let z_input = RM_ALGEBRAS_SPLIT_SIN_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8534,13 +7501,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_COS_F32_Z: [f64; 2] = [1.0, 0.0];
     #[test]
     fn rm_algebras_split_cos_f32_example() {
-        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let z_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let z_input = RM_ALGEBRAS_SPLIT_COS_F32_Z.map(<f32 as Float>::from_f64);
+        let z_plain = z_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8566,20 +7531,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_QUATERNION_TO_MATRIX_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_split_quaternion_to_matrix_f32_example() {
-        let q_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let q_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let q_input = RM_ALGEBRAS_SPLIT_QUATERNION_TO_MATRIX_F32_Q.map(<f32 as Float>::from_f64);
+        let q_plain = q_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8605,20 +7561,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_QUATERNION_FROM_MATRIX_F32_M: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_split_quaternion_from_matrix_f32_example() {
-        let m_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let m_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let m_input = RM_ALGEBRAS_SPLIT_QUATERNION_FROM_MATRIX_F32_M.map(<f32 as Float>::from_f64);
+        let m_plain = m_input.map(f64::from);
         let mut out_plain = [0.0_f64; 4];
         let mut out_result = [0.0_f32; 4];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8644,20 +7591,11 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_SPLIT_QUATERNION_KIND_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     #[test]
     fn rm_algebras_split_quaternion_kind_f32_example() {
-        let q_input = [
-            <f32 as Float>::from_f64(1.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-            <f32 as Float>::from_f64(0.0),
-        ];
-        let q_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
+        let q_input = RM_ALGEBRAS_SPLIT_QUATERNION_KIND_F32_Q.map(<f32 as Float>::from_f64);
+        let q_plain = q_input.map(f64::from);
         let mut out_plain = 0_i8;
         let mut out_result = 0_i8;
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8679,18 +7617,14 @@ mod examples {
         assert_eq!(got, expected);
         if got == 0 {}
     }
+    const RM_ALGEBRAS_ANNIHILATOR_ANGLES_F32_V: [f64; 2] = [0.0, 1.0];
+    const RM_ALGEBRAS_ANNIHILATOR_ANGLES_F32_U: [f64; 2] = [0.0, 1.0];
     #[test]
     fn rm_algebras_annihilator_angles_f32_example() {
-        let v_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
-        let v_plain = [
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
-        let u_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
-        let u_plain = [
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let v_input = RM_ALGEBRAS_ANNIHILATOR_ANGLES_F32_V.map(<f32 as Float>::from_f64);
+        let v_plain = v_input.map(f64::from);
+        let u_input = RM_ALGEBRAS_ANNIHILATOR_ANGLES_F32_U.map(<f32 as Float>::from_f64);
+        let u_plain = u_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -8724,18 +7658,14 @@ mod examples {
             }
         }
     }
+    const RM_ALGEBRAS_ZERO_DIVISOR_FROM_OCTONIONS_F32_A: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_ZERO_DIVISOR_FROM_OCTONIONS_F32_B: [f64; 2] = [0.0, 1.0];
     #[test]
     fn rm_algebras_zero_divisor_from_octonions_f32_example() {
-        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
-        let a_plain = [
-            f64::from(<f32 as Float>::from_f64(1.0)),
-            f64::from(<f32 as Float>::from_f64(0.0)),
-        ];
-        let b_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
-        let b_plain = [
-            f64::from(<f32 as Float>::from_f64(0.0)),
-            f64::from(<f32 as Float>::from_f64(1.0)),
-        ];
+        let a_input = RM_ALGEBRAS_ZERO_DIVISOR_FROM_OCTONIONS_F32_A.map(<f32 as Float>::from_f64);
+        let a_plain = a_input.map(f64::from);
+        let b_input = RM_ALGEBRAS_ZERO_DIVISOR_FROM_OCTONIONS_F32_B.map(<f32 as Float>::from_f64);
+        let b_plain = b_input.map(f64::from);
         let mut out_plain = [0.0_f64; 2];
         let mut out_result = [0.0_f32; 2];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.

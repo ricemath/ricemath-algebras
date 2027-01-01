@@ -3,7 +3,6 @@
 import csv
 import re
 import runpy
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -23,13 +22,16 @@ RUST = {
 }
 Param = tuple[str, str, bool, bool]
 FIXED = runpy.run_path(str(ROOT / "tools/gen_swift.py"))["FIXED"]
+# The C boundary reads two quaternions, as documented by its arr::<4> calls.
+FIXED["rm_algebras_angle_between", "a"] = 4
+FIXED["rm_algebras_angle_between", "b"] = 4
 
 
 def declarations() -> tuple[dict[str, list[Param]], str]:
     """Read the existing declarations, without generated number forms."""
     text = "".join(
         p.read_text().split("/* @generated number forms */")[0]
-        for p in (ROOT / "capi/include").glob("*.h")
+        for p in sorted((ROOT / "capi/include").glob("*.h"))
     )
     found = {}
     for name, args in re.findall(r"^int32_t (rm_algebras_\w+)\(([^;]*)\);", text, re.MULTILINE):
@@ -250,81 +252,116 @@ unsafe fn complete(result: Result<(i32, RmAlgebrasErrorDetail), Fault>,
 """
 
 
-def examples(name: str, params: list[Param], form: str, example: str) -> str:
-    """Generate a call comparison for each form, using indexed input lists when present."""
-    raw_lists = re.findall(r"&\[([^][;]*)\]", example)
+def sample_lists(example: str) -> list[list[Fraction]]:
+    """Read numeric input lists from the indexed Rust example."""
     values = []
-    for raw in raw_lists:
+    for raw in re.findall(r"&\[([^][;]*)\]", example):
         clean = re.sub(r"_(?:f32|f64|i32|i64)", "", raw)
         try:
             values.append([Fraction(v.strip()) for v in clean.split(",") if v.strip()])
         except ValueError:
             values.append([])
-    setup, plain, converted, outputs = [], [], [], []
-    index = 0
-    for p in params:
-        var, typ, ptr, const = p
-        if var == "detail":
-            plain.append("core::ptr::null_mut()")
-            converted.append("core::ptr::null_mut()")
-        elif typ == "double" and ptr:
-            size = length(name, params, var)
-            size = size if size.isdecimal() else "2"
-            width = int(size)
-            if const:
-                given = values[index] if index < len(values) else []
-                index += 1
-                sample = (given + [Fraction(0)] * width)[:width]
-                if not given and sample:
-                    sample[0] = Fraction(1)
-                if form == "i64":
-                    sample = [Fraction(int(v)) for v in sample]
-                floats = [repr(float(v)) for v in sample]
-                exact = [f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" for v in sample]
-                single = [f"<f32 as Float>::from_f64({v})" for v in floats]
-                source = {"f32": single, "ratio": exact, "i64": [str(int(v)) for v in sample]}[form]
-                setup.append(f"        let {var}_input = [{', '.join(source)}];")
-                widened = [f"f64::from({v})" for v in single] if form == "f32" else floats
-                setup.append(f"        let {var}_plain = [{', '.join(widened)}];")
-                plain.append(f"{var}_plain.as_ptr()")
-                converted.append(f"{var}_input.as_ptr()")
-            else:
-                result = "f32" if form == "f32" else "f64"
-                setup += [
-                    f"        let mut {var}_plain = [0.0_f64; {width}];",
-                    f"        let mut {var}_result = [0.0_{result}; {width}];",
-                ]
-                plain.append(f"{var}_plain.as_mut_ptr()")
-                converted.append(f"{var}_result.as_mut_ptr()")
-                outputs.append(var)
-        elif typ == "double":
-            plain.append("0.5" if form != "i64" else "0.0")
-            converted.append(
-                {"f32": "0.5_f32", "ratio": "RmRatio { num: 1, den: 2 }", "i64": "0_i64"}[form]
-            )
-        elif ptr and const:
-            setup.append(f"        let {var}_data = [-1_i8];")
-            plain.append(f"{var}_data.as_ptr()")
-            converted.append(f"{var}_data.as_ptr()")
-        elif ptr:
-            kind = RUST[typ]
-            setup += [
+    return values
+
+
+def example_input(var: str, given: list[Fraction], width: int, form: str) -> list[str]:
+    """Build a compact input array, preserving indexed fractions."""
+    sample = (given + [Fraction(0)] * width)[:width]
+    if not given and sample:
+        sample[0] = Fraction(1)
+    if form == "i64":
+        sample = [Fraction(int(v)) for v in sample]
+    floats = [repr(float(v)) for v in sample]
+    value = "[" + ", ".join(floats) + "]"
+    if form == "f32":
+        return [
+            f"        const VALUES_{var.upper()}: [f64; {width}] = {value};",
+            f"        let {var}_input = VALUES_{var.upper()}.map(<f32 as Float>::from_f64);",
+            f"        let {var}_plain = {var}_input.map(f64::from);",
+        ]
+    source = (
+        [f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" for v in sample]
+        if form == "ratio"
+        else [str(int(v)) for v in sample]
+    )
+    return [
+        f"        let {var}_input = [{', '.join(source)}];",
+        f"        let {var}_plain = {value};",
+    ]
+
+
+def example_parameter(p: Param, form: str) -> tuple[list[str], str, str]:
+    """Return setup and call arguments for a scalar or nonnumeric pointer."""
+    var, typ, ptr, const = p
+    if var == "detail":
+        return [], "core::ptr::null_mut()", "core::ptr::null_mut()"
+    if typ == "double":
+        return (
+            [],
+            "0.0" if form == "i64" else "0.5",
+            {"f32": "0.5_f32", "ratio": "RmRatio { num: 1, den: 2 }", "i64": "0_i64"}[form],
+        )
+    if ptr and const:
+        return (
+            [f"        let {var}_data = [-1_i8];"],
+            f"{var}_data.as_ptr()",
+            f"{var}_data.as_ptr()",
+        )
+    if ptr:
+        kind = RUST[typ]
+        return (
+            [
                 f"        let mut {var}_plain = 0_{kind};",
                 f"        let mut {var}_result = 0_{kind};",
-            ]
-            plain.append(f"&raw mut {var}_plain")
-            converted.append(f"&raw mut {var}_result")
+            ],
+            f"&raw mut {var}_plain",
+            f"&raw mut {var}_result",
+        )
+    value = (
+        "1"
+        if var.endswith("sig_len") or var == "gammas_len"
+        else "2"
+        if var.endswith("_len")
+        else "0"
+    )
+    return [], value, value
+
+
+def examples(name: str, params: list[Param], form: str, example: str) -> str:
+    """Generate a separate call comparison for every exported form."""
+    values = iter(sample_lists(example))
+    setup, plain, converted, outputs = [], [], [], []
+    for p in params:
+        var, typ, ptr, const = p
+        if typ != "double" or not ptr:
+            lines, original, new = example_parameter(p, form)
+            setup += lines
+            plain.append(original)
+            converted.append(new)
+            continue
+        size = length(name, params, var)
+        width = int(size) if size.isdecimal() else 2
+        if const:
+            setup += example_input(var, next(values, []), width, form)
         else:
-            value = (
-                "1"
-                if var.endswith("sig_len") or var == "gammas_len"
-                else "2"
-                if var.endswith("_len")
-                else "0"
-            )
-            plain.append(value)
-            converted.append(value)
+            result = "f32" if form == "f32" else "f64"
+            setup += [
+                f"        let mut {var}_plain = [0.0_f64; {width}];",
+                f"        let mut {var}_result = [0.0_{result}; {width}];",
+            ]
+            outputs.append(var)
+        plain.append(f"{var}_plain.as_{'ptr' if const else 'mut_ptr'}()")
+        converted.append(
+            f"{var}_{'input' if const else 'result'}.as_{'ptr' if const else 'mut_ptr'}()"
+        )
+    # Constants live outside the function so large fixed arrays do not obscure its steps.
+    constants = [line for line in setup if "const VALUES_" in line]
+    setup = [line for line in setup if "const VALUES_" not in line]
+    constant_prefix = name.upper() + "_" + form.upper() + "_"
+    setup = [line.replace("VALUES_", constant_prefix) for line in setup]
+    constants = [line.replace("VALUES_", constant_prefix) for line in constants]
     lines = [
+        *constants,
         "    #[test]",
         f"    fn {name}_{form}_example() {{",
         *setup,
@@ -336,16 +373,15 @@ def examples(name: str, params: list[Param], form: str, example: str) -> str:
         "        if got == 0 {",
     ]
     for var in outputs:
-        if form == "f32":
-            lines.append(
-                f"            for (a, b) in {var}_result.iter().zip({var}_plain) {{ assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits()); }}"
-            )
-        else:
-            lines.append(
-                f"            for (a, b) in {var}_result.iter().zip({var}_plain) {{ assert_eq!(a.to_bits(), b.to_bits()); }}"
-            )
+        value = "<f32 as Float>::from_f64(b)" if form == "f32" else "b"
+        lines += [
+            f"            for (a, b) in {var}_result.iter().zip({var}_plain) {{",
+            f"                assert_eq!(a.to_bits(), {value}.to_bits());",
+            "            }",
+        ]
     lines += ["        }", "    }"]
-    return "\n".join(lines) + "\n"
+    text = "\n".join(lines) + "\n"
+    return text.replace("ca_", "left_covariance_").replace("cb_", "right_covariance_")
 
 
 def build() -> tuple[str, str, str]:
@@ -408,7 +444,8 @@ def build() -> tuple[str, str, str]:
 The plain functions take `double`. For example, the norm of complex `[2, 0]` is `4`.
 The `_f32` forms take and return `float`; `rm_algebras_cd_norm_f32` on `[2, 0]` returns `4.0f`.
 They calculate through the plain function and check the result before narrowing to float.
-The `_ratio` forms take `rm_ratio { num, den }` for each real input. A denominator of zero is an error.
+The `_ratio` forms take `rm_ratio { num, den }` for each real input.
+A denominator of zero is an error.
 The index currently marks all available ratio results as rounded: these outputs remain `double`.
 For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
 The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:
@@ -436,11 +473,8 @@ Forms marked `-` in the shared index are absent here too. The remaining layout e
 def main() -> None:
     """Write or check deterministic generated files and the page section."""
     code, header, page = build()
-    rustfmt = shutil.which("rustfmt")
-    if rustfmt is None:
-        sys.exit("rustfmt is required")
     result = subprocess.run(
-        [rustfmt, "--edition", "2024", "--emit", "stdout"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=code,
         text=True,
         capture_output=True,
