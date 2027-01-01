@@ -2314,7 +2314,7 @@ Prints:
 4
 ```
 
-`Numbers` accepts arrays and numeric typed arrays; `RatioInputs` accepts arrays of
+`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays; `RatioInputs` accepts arrays of
 `RatioInput`. Element results are frozen copies. Dual inputs are `[value, slope]`;
 results are `{ value, derivative }`. NaN and infinity are invalid.
 Forms marked `-` in the shared index are absent. The additional exceptions are:

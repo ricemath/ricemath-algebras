@@ -1277,43 +1277,12 @@ Prints:
 4
 ```
 
-`Numbers` accepts arrays and numeric typed arrays; `RatioInputs` accepts arrays of
+`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays; `RatioInputs` accepts arrays of
 `RatioInput`. Element results are frozen copies. Dual inputs are `[value, slope]`;
 results are `{{ value, derivative }}`. NaN and infinity are invalid.
 Forms marked `-` in the shared index are absent. The additional exceptions are:
 
-| Function | Form | Reason |
-| --- | --- | --- |
-| `division::inverse_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
-| `exact_scalar::mul_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
-| `exact_scalar::conj_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
-| `exact_scalar::norm_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
-| `exact_scalar::associator_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
-| `fast::quaternion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `fast::octonion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `fast::split_octonion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `interval::mul_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `interval::conj_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `interval::norm_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `interval::inverse_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `interval::associator_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `interval::evaluate_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `interval::product_all_orders_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `interval::is_zero` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
-| `matrix::is_zero_divisor_float` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `matrix::is_zero_divisor_float` | `ratio` | This function has no member in the present JavaScript wire tables. |
-| `matrix::annihilator_float` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `matrix::annihilator_float` | `ratio` | This function has no member in the present JavaScript wire tables. |
-| `rotation::rotate` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `rotation::rotation_to_matrix` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `rotation::from_axis_angle` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `rotation::from_axis_angle` | `ratio` | This function has no member in the present JavaScript wire tables. |
-| `rotation::angle_between` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `rotation::slerp` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `rotation::slerp` | `ratio` | This function has no member in the present JavaScript wire tables. |
-| `rotation::compose_u` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `rotation::inverse_rotation_u` | `f32` | This function has no member in the present JavaScript wire tables. |
-| `uncertainty::std_devs` | `f32` | This function has no member in the present JavaScript wire tables. |
+{(ROOT / 'docs/number-forms-wasm.md').read_text().split('| Function |', 1)[1].join(['| Function |', ''])}
 
 ## Accuracy
 

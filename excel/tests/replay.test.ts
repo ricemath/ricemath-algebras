@@ -143,7 +143,9 @@ await test("Given native results, when every bound fixture runs, then bits or Ex
   setEngine(wasm);
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   // Numeric forms use bigint or single precision; Office custom functions accept double cells.
-  for (const [index, member] of Object.keys(wasm.f64).filter((member): boolean => !/(F32|Ratio)$/.test(member)).entries()) {
+  for (const [index, member] of Object.keys(wasm.f64)
+    .filter((member): boolean => !/(F32|Ratio)$/.test(member))
+    .entries()) {
     const name = wasm.functionNames[index]?.replace(/^rm_algebras_(cd_|division_)?/, "");
     assert.ok(name);
     requireBinding(member, name, bound);
