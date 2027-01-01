@@ -1,2 +1,2 @@
 - Ada: added Interval_Inverse, Bracketing_Length and Big_Ratio_Normalize; other functions of the algebras header are in docs/language-coverage.md under their Ada names.
-- Document the Ada `Exact.Big_Ratio_Normalize` call, limits, errors and example on the Ada library page.
+- Document the Ada `Big_Ratio_Normalize`, `Bracketing_Length` and `Interval_Inverse` calls, limits, errors and examples on the Ada library page.
