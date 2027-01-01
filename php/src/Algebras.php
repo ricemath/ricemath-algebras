@@ -1251,6 +1251,23 @@ final class Algebras
         return Runtime::read($o_out, $n_out, 'double');
     }
 
+    /** The C function rm_algebras_mul_large_f32. */
+    public static function mulLargeF32(array $gammas, array $a, array $b): array
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $dim = 1 << count($gammas);
+        $c_gammas = Runtime::vec('int8_t', $gammas, 'gammas', 0, null);
+        $c_a = Runtime::vec('float', $a, 'a', 1, null);
+        $c_b = Runtime::vec('float', $b, 'b', 2, null);
+        $n_out = count($a);
+        $o_out = Runtime::buf('float', $n_out);
+        $n_work = self::largeWorkLen(count($a))+1;
+        $o_work = Runtime::buf('float', $n_work);
+        Runtime::check($f->rm_algebras_mul_large_f32($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, $o_work, $n_work, FFI::addr($d)), $d);
+        return Runtime::read($o_out, $n_out, 'float');
+    }
+
     /** The C function rm_algebras_mul_large_fast. */
     public static function mulLargeFast(array $gammas, array $a, array $b): array
     {
@@ -1268,6 +1285,23 @@ final class Algebras
         return Runtime::read($o_out, $n_out, 'double');
     }
 
+    /** The C function rm_algebras_mul_large_fast_f32. */
+    public static function mulLargeFastF32(array $gammas, array $a, array $b): array
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $dim = 1 << count($gammas);
+        $c_gammas = Runtime::vec('int8_t', $gammas, 'gammas', 0, null);
+        $c_a = Runtime::vec('float', $a, 'a', 1, null);
+        $c_b = Runtime::vec('float', $b, 'b', 2, null);
+        $n_out = count($a);
+        $o_out = Runtime::buf('float', $n_out);
+        $n_work = self::largeWorkLen(count($a))+1;
+        $o_work = Runtime::buf('float', $n_work);
+        Runtime::check($f->rm_algebras_mul_large_fast_f32($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, $o_work, $n_work, FFI::addr($d)), $d);
+        return Runtime::read($o_out, $n_out, 'float');
+    }
+
     /** The C function rm_algebras_mul_large_direct. */
     public static function mulLargeDirect(array $gammas, array $a, array $b): array
     {
@@ -1281,6 +1315,21 @@ final class Algebras
         $o_out = Runtime::buf('double', $n_out);
         Runtime::check($f->rm_algebras_mul_large_direct($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, FFI::addr($d)), $d);
         return Runtime::read($o_out, $n_out, 'double');
+    }
+
+    /** The C function rm_algebras_mul_large_direct_f32. */
+    public static function mulLargeDirectF32(array $gammas, array $a, array $b): array
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $dim = 1 << count($gammas);
+        $c_gammas = Runtime::vec('int8_t', $gammas, 'gammas', 0, null);
+        $c_a = Runtime::vec('float', $a, 'a', 1, null);
+        $c_b = Runtime::vec('float', $b, 'b', 2, null);
+        $n_out = count($a);
+        $o_out = Runtime::buf('float', $n_out);
+        Runtime::check($f->rm_algebras_mul_large_direct_f32($c_gammas, count($gammas), $c_a, count($a), $c_b, count($b), $o_out, $n_out, FFI::addr($d)), $d);
+        return Runtime::read($o_out, $n_out, 'float');
     }
 
     /** The C function rm_algebras_conj_large. */
@@ -1297,6 +1346,20 @@ final class Algebras
         return Runtime::read($o_out, $n_out, 'double');
     }
 
+    /** The C function rm_algebras_conj_large_f32. */
+    public static function conjLargeF32(array $gammas, array $a): array
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $dim = 1 << count($gammas);
+        $c_gammas = Runtime::vec('int8_t', $gammas, 'gammas', 0, null);
+        $c_a = Runtime::vec('float', $a, 'a', 1, null);
+        $n_out = count($a);
+        $o_out = Runtime::buf('float', $n_out);
+        Runtime::check($f->rm_algebras_conj_large_f32($c_gammas, count($gammas), $c_a, count($a), $o_out, $n_out, FFI::addr($d)), $d);
+        return Runtime::read($o_out, $n_out, 'float');
+    }
+
     /** The C function rm_algebras_norm_large. */
     public static function normLarge(array $gammas, array $a): float
     {
@@ -1307,6 +1370,19 @@ final class Algebras
         $c_a = Runtime::vec('double', $a, 'a', 1, null);
         $o_out = Runtime::buf('double', 1);
         Runtime::check($f->rm_algebras_norm_large($c_gammas, count($gammas), $c_a, count($a), $o_out, FFI::addr($d)), $d);
+        return $o_out[0];
+    }
+
+    /** The C function rm_algebras_norm_large_f32. */
+    public static function normLargeF32(array $gammas, array $a): float
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $dim = 1 << count($gammas);
+        $c_gammas = Runtime::vec('int8_t', $gammas, 'gammas', 0, null);
+        $c_a = Runtime::vec('float', $a, 'a', 1, null);
+        $o_out = Runtime::buf('float', 1);
+        Runtime::check($f->rm_algebras_norm_large_f32($c_gammas, count($gammas), $c_a, count($a), $o_out, FFI::addr($d)), $d);
         return $o_out[0];
     }
 
@@ -1714,6 +1790,85 @@ final class Algebras
         $o_out = Runtime::buf('int32_t', 1);
         Runtime::check($f->rm_algebras_triality_identity_holds($c_u, $c_x, $c_y, $o_out, FFI::addr($d)), $d);
         return $o_out[0] !== 0;
+    }
+
+    /** The C function rm_algebras_derivation_matrix_i64. */
+    public static function derivationMatrixI64(array $a, array $b): int
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $c_a = Runtime::vec('int64_t', $a, 'a', 0, null);
+        $c_b = Runtime::vec('int64_t', $b, 'b', 1, null);
+        $o_out = Runtime::buf('int64_t', 1);
+        Runtime::check($f->rm_algebras_derivation_matrix_i64($c_a, $c_b, $o_out, FFI::addr($d)), $d);
+        return $o_out[0];
+    }
+
+    /** The C function rm_algebras_is_derivation_i64. */
+    public static function isDerivationI64(array $m): bool
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $c_m = Runtime::vec('int64_t', $m, 'm', 0, null);
+        $o_out = Runtime::buf('int32_t', 1);
+        Runtime::check($f->rm_algebras_is_derivation_i64($c_m, $o_out, FFI::addr($d)), $d);
+        return $o_out[0] !== 0;
+    }
+
+    /** The C function rm_algebras_is_automorphism_i64. */
+    public static function isAutomorphismI64(array $m): bool
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $c_m = Runtime::vec('int64_t', $m, 'm', 0, null);
+        $o_out = Runtime::buf('int32_t', 1);
+        Runtime::check($f->rm_algebras_is_automorphism_i64($c_m, $o_out, FFI::addr($d)), $d);
+        return $o_out[0] !== 0;
+    }
+
+    /** The C function rm_algebras_derivation_basis_i64. */
+    public static function derivationBasisI64(): int
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $o_out = Runtime::buf('int64_t', 1);
+        Runtime::check($f->rm_algebras_derivation_basis_i64($o_out, FFI::addr($d)), $d);
+        return $o_out[0];
+    }
+
+    /** The C function rm_algebras_automorphism_from_triple_i64. */
+    public static function automorphismFromTripleI64(array $u): int
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $c_u = Runtime::vec('int64_t', $u, 'u', 0, null);
+        $o_out = Runtime::buf('int64_t', 1);
+        Runtime::check($f->rm_algebras_automorphism_from_triple_i64($c_u, $o_out, FFI::addr($d)), $d);
+        return $o_out[0];
+    }
+
+    /** The C function rm_algebras_triality_matrices_i64. */
+    public static function trialityMatricesI64(array $u): int
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $c_u = Runtime::vec('int64_t', $u, 'u', 0, null);
+        $o_out = Runtime::buf('int64_t', 1);
+        Runtime::check($f->rm_algebras_triality_matrices_i64($c_u, $o_out, FFI::addr($d)), $d);
+        return $o_out[0];
+    }
+
+    /** The C function rm_algebras_triality_identity_holds_i64. */
+    public static function trialityIdentityHoldsI64(array $u, array $x, array $y): int
+    {
+        $f = Runtime::ffi();
+        $d = $f->new('RmAlgebrasErrorDetail');
+        $c_u = Runtime::vec('int64_t', $u, 'u', 0, null);
+        $c_x = Runtime::vec('int64_t', $x, 'x', 1, null);
+        $c_y = Runtime::vec('int64_t', $y, 'y', 2, null);
+        $o_out = Runtime::buf('int32_t', 1);
+        Runtime::check($f->rm_algebras_triality_identity_holds_i64($c_u, $c_x, $c_y, $o_out, FFI::addr($d)), $d);
+        return $o_out[0];
     }
 
     /** The C function rm_algebras_derivation_defect. */

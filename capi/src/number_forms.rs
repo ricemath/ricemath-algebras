@@ -3700,15 +3700,15 @@ pub unsafe extern "C" fn rm_algebras_compose_u_f32(
         let a_slots = count(4, "a")?;
         // SAFETY: the caller guarantees the checked pointer's declared length.
         let a_wide = unsafe { load(a, a_slots, "a") }?;
-        let ca_slots = count(9, "ca")?;
+        let left_count = count(9, "ca")?;
         // SAFETY: the caller guarantees the checked pointer's declared length.
-        let ca_wide = unsafe { load(ca, ca_slots, "ca") }?;
+        let left_covariance = unsafe { load(ca, left_count, "ca") }?;
         let b_slots = count(4, "b")?;
         // SAFETY: the caller guarantees the checked pointer's declared length.
         let b_wide = unsafe { load(b, b_slots, "b") }?;
-        let cb_slots = count(9, "cb")?;
+        let right_count = count(9, "cb")?;
         // SAFETY: the caller guarantees the checked pointer's declared length.
-        let cb_wide = unsafe { load(cb, cb_slots, "cb") }?;
+        let right_covariance = unsafe { load(cb, right_count, "cb") }?;
         let out_slots = count(4, "out")?;
         let mut out_wide = [0.0_f64; CAPACITY];
         let cov_out_slots = count(9, "cov_out")?;
@@ -3718,9 +3718,9 @@ pub unsafe extern "C" fn rm_algebras_compose_u_f32(
         let code = unsafe {
             super::rm_algebras_compose_u(
                 a_wide.as_ptr(),
-                ca_wide.as_ptr(),
+                left_covariance.as_ptr(),
                 b_wide.as_ptr(),
-                cb_wide.as_ptr(),
+                right_covariance.as_ptr(),
                 out_wide.as_mut_ptr(),
                 cov_out_wide.as_mut_ptr(),
                 &raw mut inner_detail,

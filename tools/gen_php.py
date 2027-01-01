@@ -236,10 +236,7 @@ def camel(name: str) -> str:
 
 def skip_reason(f: Func) -> str | None:
     """Return the reason that a function has no wrapper, or None."""
-    if f.name.endswith(("_f32", "_ratio", "_i64")) and (
-        f"rm_algebras_{f.name.rsplit('_', 1)[0]}("
-        in "".join((INCLUDE / h).read_text() for h in HEADERS)
-    ):
+    if f"rm_algebras_{f.name}(" in (INCLUDE / "number_forms.inc").read_text():
         return "the forms of this language come with its own task"
     if any(p.ctype == "RmAlgebrasRatio" for p in f.params):
         return RATIO_REASON

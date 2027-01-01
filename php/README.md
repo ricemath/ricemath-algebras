@@ -226,10 +226,15 @@ Each line has the method, its inputs, its result and its unit. Each function of 
 | `octonionTableProduct` | `$table, $i, $j` | `Outputs` | none |
 | `largeWorkLen` | `$n` | `int` | none |
 | `mulLarge` | `$gammas, $a, $b` | `array` | none |
+| `mulLargeF32` | `$gammas, $a, $b` | `array` | none |
 | `mulLargeFast` | `$gammas, $a, $b` | `array` | none |
+| `mulLargeFastF32` | `$gammas, $a, $b` | `array` | none |
 | `mulLargeDirect` | `$gammas, $a, $b` | `array` | none |
+| `mulLargeDirectF32` | `$gammas, $a, $b` | `array` | none |
 | `conjLarge` | `$gammas, $a` | `array` | none |
+| `conjLargeF32` | `$gammas, $a` | `array` | none |
 | `normLarge` | `$gammas, $a` | `float` | none |
+| `normLargeF32` | `$gammas, $a` | `float` | none |
 | `largeFastMultiplicationCount` | `$gammas` | `int` | none |
 | `largeMultiplicationCount` | `$gammas` | `int` | none |
 | `isHurwitz` | `$x` | `bool` | none |
@@ -263,6 +268,13 @@ Each line has the method, its inputs, its result and its unit. Each function of 
 | `automorphismFromTriple` | `$u` | `array` | none |
 | `trialityMatrices` | `$u` | `array` | none |
 | `trialityIdentityHolds` | `$u, $x, $y` | `bool` | none |
+| `derivationMatrixI64` | `$a, $b` | `int` | none |
+| `isDerivationI64` | `$m` | `bool` | none |
+| `isAutomorphismI64` | `$m` | `bool` | none |
+| `derivationBasisI64` | `none` | `int` | none |
+| `automorphismFromTripleI64` | `$u` | `int` | none |
+| `trialityMatricesI64` | `$u` | `int` | none |
+| `trialityIdentityHoldsI64` | `$u, $x, $y` | `int` | none |
 | `derivationDefect` | `$m` | `float` | none |
 | `automorphismDefect` | `$m` | `float` | none |
 | `automorphismFromTripleFloat` | `$u, $tol` | `array` | none |

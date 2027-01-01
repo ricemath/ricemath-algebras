@@ -182,11 +182,11 @@ Read `note` with the deviations:
 | `evaluate_u` | sig, steps, inputs, covs, inputCount (unitless) | result (unitless). The uncertain form uses this line. |
 | `octonion_table_product` | table, i, j (unitless) | result (unitless). |
 | `large_work_len` | n (unitless) | result (unitless). |
-| `mul_large` | gammas, a, b (unitless) | result (unitless). |
-| `mul_large_fast` | gammas, a, b (unitless) | result (unitless). |
-| `mul_large_direct` | gammas, a, b (unitless) | result (unitless). |
-| `conj_large` | gammas, a (unitless) | result (unitless). |
-| `norm_large` | gammas, a (unitless) | result (unitless). |
+| `mul_large` | gammas, a, b (unitless) | result (unitless). The float form uses this line. |
+| `mul_large_fast` | gammas, a, b (unitless) | result (unitless). The float form uses this line. |
+| `mul_large_direct` | gammas, a, b (unitless) | result (unitless). The float form uses this line. |
+| `conj_large` | gammas, a (unitless) | result (unitless). The float form uses this line. |
+| `norm_large` | gammas, a (unitless) | result (unitless). The float form uses this line. |
 | `large_fast_multiplication_count` | gammas (unitless) | result (unitless). |
 | `large_multiplication_count` | gammas (unitless) | result (unitless). |
 | `is_hurwitz` | x (unitless) | result (unitless). |
@@ -223,6 +223,13 @@ Read `note` with the deviations:
 | `automorphism_from_triple` | u (unitless) | result (unitless). |
 | `triality_matrices` | u (unitless) | result (unitless). |
 | `triality_identity_holds` | u, x, y (unitless) | result (unitless). |
+| `derivation_matrix_i64` | a, b (unitless) | result (unitless). |
+| `is_derivation_i64` | m (unitless) | result (unitless). |
+| `is_automorphism_i64` | m (unitless) | result (unitless). |
+| `derivation_basis_i64` | none (unitless) | result (unitless). |
+| `automorphism_from_triple_i64` | u (unitless) | result (unitless). |
+| `triality_matrices_i64` | u (unitless) | result (unitless). |
+| `triality_identity_holds_i64` | u, x, y (unitless) | result (unitless). |
 | `derivation_defect` | m (unitless) | result (unitless). |
 | `automorphism_defect` | m (unitless) | result (unitless). |
 | `automorphism_from_triple_float` | u, tol (unitless) | result (unitless). |

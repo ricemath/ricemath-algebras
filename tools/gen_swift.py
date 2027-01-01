@@ -359,10 +359,7 @@ def read_headers(root: pathlib.Path) -> list[Func]:
                 if blank or line in {"{", "}"}:
                     sticky = ""
                 continue
-            if match.group(1).endswith(("_f32", "_ratio", "_i64")) and (
-                match.group(1).rsplit("_", 1)[0] + "("
-                in "".join((root / h).read_text() for h in HEADERS)
-            ):
+            if match.group(1) + "(" in (root / "capi/include/number_forms.inc").read_text():
                 continue
             returns_text = line.startswith("const char")
             found.append(
@@ -1912,11 +1909,8 @@ def render(root: pathlib.Path) -> dict[pathlib.Path, str]:
     )
     headers = "".join((root / rel).read_text() for rel in HEADERS)
     names = [m.group(1) for line in headers.splitlines() if (m := FUNC_LINE.match(line))]
-    skipped = [
-        name
-        for name in names
-        if name.endswith(("_f32", "_ratio", "_i64")) and name.rsplit("_", 1)[0] + "(" in headers
-    ]
+    generated = (root / "capi/include/number_forms.inc").read_text()
+    skipped = [name for name in names if name + "(" in generated]
     return {
         pathlib.Path("swift/not-in-this-package.tsv"): "# function\treason\n"
         + "".join(

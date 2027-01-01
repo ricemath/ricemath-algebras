@@ -227,9 +227,7 @@ def tsv_text(wrapped: set[str]) -> str:
         if java_name(c_name) not in wrapped:
             short = c_name.removeprefix("rm_algebras_")
             reason = REASONS.get(short, DEFAULT_REASON)
-            if short.endswith(("_f32", "_ratio", "_i64")) and (
-                c_name.rsplit("_", 1)[0] in header_names()
-            ):
+            if c_name + "(" in (ROOT / "capi/include/number_forms.inc").read_text():
                 reason = "the forms of this language come with its own task"
             rows.append(f"{c_name}\t{reason}")
     return "\n".join(rows) + "\n"
