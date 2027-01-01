@@ -1,5 +1,7 @@
 // JavaScript wrapper of the algebras WebAssembly module. ES module for Node 22 and browsers.
-// The wrapper computes nothing: every number comes from the module. See docs/wasm.md.
+// Numeric forms check and convert inputs; arithmetic runs in the module. See docs/wasm.md.
+import { NUMBER_FORMS } from './number-forms.js';
+import { installNumberForms } from './number-adapter.js';
 
 /** Status codes: the C kinds and the call status of the module. */
 export const STATUS = Object.freeze({
@@ -387,6 +389,11 @@ class Precision {
         },
       });
     }
+    const group = table === TABLE ? 'TABLE' : table === OCTONION_TABLE ? 'OCTONION_TABLE'
+      : table === DIVISION_TABLE ? 'DIVISION_TABLE' : table === BRACKET_TABLE ? 'BRACKET_TABLE' : 'LARGE_TABLE';
+    installNumberForms(this, group, NUMBER_FORMS, (field, reason) => {
+      throw new AlgebrasError(STATUS.NO_VALUE, 'no_value', field, reason);
+    });
   }
 
   /**
