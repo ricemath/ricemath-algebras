@@ -2,3 +2,4 @@ I will inspect the existing number-form index and C generator before implementin
 I will preserve existing signatures, fixtures, and error handling, and generate new wrappers rather than hand-writing each.
 I will update downstream header coverage exclusions only where needed and run focused checks; the full gate is reserved for merge tests.
 - 2027-01-01T02:29:03Z launcher: no commit for 65 s; 126 s elapsed. Files changed so far: docs/worker-notes/demand-e844bea84f044d4eb23eedab3e885dd9.md.
+Implemented the initial generated C boundary with checked integer/ratio conversion and bounded stack buffers; next I will compile and add regression coverage.
