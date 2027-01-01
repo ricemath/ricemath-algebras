@@ -1,0 +1,196 @@
+"""Generate C number forms and coverage notes from the shared number-form index."""
+
+import csv
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PREFIX = "rm_algebras_"
+REASON = "the forms of this language come with its own task"
+RUST = {"double": "f64", "float": "f32", "int8_t": "i8", "int32_t": "i32", "int64_t": "i64", "size_t": "usize", "RmAlgebrasErrorDetail": "RmAlgebrasErrorDetail"}
+FIXED = {"cross7": 7, "to_matrix": 4, "from_matrix": 4}
+
+
+def declarations():
+    """Read the existing declarations, without generated number forms."""
+    text = "".join(p.read_text() for p in (ROOT / "capi/include").glob("*.h"))
+    text = text.split("/* @generated number forms */")[0] if False else text
+    found = {}
+    for name, args in re.findall(r"^int32_t (rm_algebras_\w+)\(([^;]*)\);", text, re.M):
+        if name.endswith(("_ratio", "_i64")) or (name.endswith("_f32") and name[:-4] in text):
+            continue
+        params = []
+        for arg in args.split(","):
+            m = re.fullmatch(r"\s*(const )?(\w+)\s*(\*)?\s*(\w+)\s*", arg)
+            if not m:
+                break
+            const, typ, ptr, var = m.groups()
+            params.append((var, typ, bool(ptr), bool(const)))
+        else:
+            found[name] = params
+    return found, text
+
+
+def length(name, params, var):
+    """Return the explicit length or the fixed width of a C buffer."""
+    names = {p[0] for p in params}
+    if var + "_len" in names:
+        return var + "_len"
+    if var.startswith("out"):
+        return "1"
+    return str(FIXED.get(name.removeprefix(PREFIX), 2))
+
+
+def rust_type(p, form):
+    """Translate a supported declaration to its Rust boundary type."""
+    _, typ, ptr, const = p
+    scalar = {"f32": "f32", "ratio": "RmRatio", "i64": "i64"}[form] if typ == "double" and const else RUST[typ]
+    if typ == "double" and not ptr:
+        scalar = {"f32": "f32", "ratio": "RmRatio", "i64": "i64"}[form]
+    if typ == "double" and ptr and not const and form == "f32":
+        scalar = "f32"
+    return ("*const " if const else "*mut ") + scalar if ptr else scalar
+
+
+def wrapper(name, params, form):
+    """Emit a complete exported function, including transactional output conversion."""
+    signature = ", ".join(f"{p[0]}: {rust_type(p, form)}" for p in params)
+    lines = [f"/// `{name}` with `{form}` inputs; rounded ratio results stay double.", "///", "/// # Safety", "/// Pointers must be valid for their declared lengths; detail may be null.", "#[unsafe(no_mangle)]", f'pub unsafe extern "C" fn {name}_{form}({signature}) -> i32 {{', "    let result = (|| {", "        let checks = [" + ", ".join(f'({v}.is_null(), "{v}")' for v, _, ptr, _ in params if ptr and v != "detail") + "];", "        for (position, (null, field)) in checks.into_iter().enumerate() {", "            if null { return Err(super::Fault::null(position, field)); }", "        }"]
+    args, outputs = [], []
+    for p in params:
+        var, typ, ptr, const = p
+        if var == "detail":
+            args.append("&raw mut inner_detail")
+        elif typ != "double":
+            args.append(var)
+        elif not ptr:
+            conv = f"f64::from({var})" if form == "f32" else f'convert({var}.num, {var}.den, "{var}")?' if form == "ratio" else f'convert({var}, 1, "{var}")?'
+            lines.append(f"        let {var}_wide = {conv};")
+            args.append(var + "_wide")
+        else:
+            count = length(name, params, var)
+            lines += [f'        let {var}_count = {count};', f'        if {var}_count > 4096 {{ return Err(failure("{var}", "buffer exceeds the bounded conversion workspace")); }}', f'        let mut {var}_wide = [0.0_f64; 4096];']
+            if const:
+                lines += ["        // SAFETY: pointer validity and length are the caller's contract; null was checked.", f"        let {var}_input = unsafe {{ core::slice::from_raw_parts({var}, {var}_count) }};", f"        for (dst, src) in {var}_wide.iter_mut().zip({var}_input) {{"]
+                conv = "f64::from(*src)" if form == "f32" else f'convert(src.num, src.den, "{var}")?' if form == "ratio" else f'convert(*src, 1, "{var}")?'
+                lines += [f"            *dst = {conv};", "        }"]
+            else:
+                outputs.append((var, count))
+            args.append(f"{var}_wide.as_{'ptr' if const else 'mut_ptr'}()")
+    lines += ["        let mut inner_detail = super::RmAlgebrasErrorDetail::zero();", "        // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.", f"        let code = unsafe {{ super::{name}({', '.join(args)}) }};", "        if code != 0 { return Ok((code, inner_detail)); }"]
+    for var, _ in outputs:
+        if form == "f32":
+            lines += [f"        for value in {var}_wide.iter().take({var}_count) {{", f'            if !(*value as f32).is_finite() {{ return Err(failure("{var}", "result exceeds f32 range")); }}', "        }"]
+    for var, _ in outputs:
+        cast = " as f32" if form == "f32" else ""
+        lines += ["        // SAFETY: output validity follows from the caller's contract; all conversions passed.", f"        let target = unsafe {{ core::slice::from_raw_parts_mut({var}, {var}_count) }};", f"        for (dst, value) in target.iter_mut().zip({var}_wide) {{ *dst = value{cast}; }}"]
+    lines += ["        Ok((0, inner_detail))", "    })();", "    match result {", "        Ok((code, value)) => {", "            if !detail.is_null() {", "                // SAFETY: detail is non-null and valid for one write by the caller's contract.", "                unsafe { detail.write(value); }", "            }", "            code", "        }", "        // SAFETY: detail is null or valid for one write by the caller's contract.", "        Err(fault) => unsafe { super::finish(Err(fault), detail) },", "    }", "}"]
+    return "\n".join(lines) + "\n"
+
+
+HELPERS = '''//! @generated by tools/gen_c_number_forms.py. Do not edit.
+use super::RmAlgebrasErrorDetail;
+/// A signed fraction. A zero denominator is invalid.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmRatio {
+    /// Numerator.
+    pub num: i64,
+    /// Denominator.
+    pub den: i64,
+}
+fn failure(field: &'static str, reason: &'static str) -> super::Fault {
+    super::Fault { code: super::RM_ALGEBRAS_NO_VALUE, field, reason }
+}
+fn convert(num: i64, den: i64, field: &'static str) -> Result<f64, super::Fault> {
+    use ricemath_algebras::ExactNumber;
+    if den == 0 { return Err(failure(field, "zero denominator")); }
+    let numerator = i128::from(num);
+    let denominator = i128::from(den);
+    if numerator % denominator == 0 {
+        let whole = numerator / denominator;
+        let size = whole.unsigned_abs();
+        if 128 - size.leading_zeros() > 53 + size.trailing_zeros() {
+            return Err(failure(field, "integer is not exactly representable in f64"));
+        }
+    }
+    (num, den).to_f64().ok_or_else(|| failure(field, "invalid ratio"))
+}
+'''
+
+
+def build():
+    """Generate only indexed forms supported by the current C parameter layout."""
+    decls, text = declarations()
+    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
+    code, header, notes = HELPERS, ["/* @generated number forms */", "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"], []
+    for row in rows:
+        candidates = [PREFIX + row["module"] + "_" + row["function"], PREFIX + row["function"]]
+        name = next((n for n in candidates if n in decls), None)
+        params = decls.get(name, [])
+        supported = name and any(p[1] == "double" for p in params) and all(p[1] in RUST for p in params)
+        # Fixed C arrays and structures without a length need an explicit layout adapter.
+        supported = supported and all(not (p[1] == "double" and p[2] and p[0] + "_len" not in {x[0] for x in params}) or p[0] == "out" or name.removeprefix(PREFIX) in FIXED for p in params)
+        for form, column in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
+            if row[column] == "-":
+                continue
+            if not supported:
+                notes.append(f'| `{row["module"]}::{row["function"]}` | `{form}` | The present C layout needs a structure or fixed-array adapter, or has no C entry point. |')
+                continue
+            if name + "_" + form + "(" in text:
+                continue
+            code += wrapper(name, params, form)
+            args = []
+            for p in params:
+                typ = rust_type(p, form).replace("*const ", "const ").replace("*mut ", "")
+                ptr = "*" if p[2] else ""
+                typ = typ.replace("RmRatio", "rm_ratio")
+                for c, rust in RUST.items():
+                    typ = re.sub(r"\b" + rust + r"\b", c, typ)
+                args.append(f"{typ} {ptr}{p[0]}")
+            header.append(f"int32_t {name}_{form}({', '.join(args)});")
+    page = """## Number types
+
+The plain functions take `double`. For example, the norm of complex `[2, 0]` is `4`.
+The `_f32` forms take and return `float`; `rm_algebras_cd_norm_f32` on `[2, 0]` returns `4.0f`.
+They calculate through the plain function and check the result before narrowing to float.
+The `_ratio` forms take `rm_ratio { num, den }` for each real input. A denominator of zero is an error.
+The index currently marks all available ratio results as rounded: these outputs remain `double`.
+For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
+The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:
+`rm_algebras_cd_norm_i64` on `[2, 0]` returns `4.0`.
+C silently converts an integer to double, including integers above 2^53; these forms check the integer
+before conversion. The integer 2^53 + 1 is an error. Every `int32_t` fits an `_i64` input without loss.
+Caller-owned buffers need no allocation. Conversion buffers hold at most 4096 components per argument;
+a larger buffer is refused. A result outside the finite float range is an error and leaves outputs unchanged.
+Forms marked `-` in the shared index are absent here too. The remaining layout exceptions are below.
+
+| Function | Form | Reason |
+| --- | --- | --- |
+""" + "\n".join(notes) + "\n"
+    return code, "\n".join(header) + "\n", page
+
+
+def main():
+    """Write or check deterministic generated files and the page section."""
+    code, header, page = build()
+    result = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=code, text=True, capture_output=True, check=True)
+    outputs = {ROOT / "capi/src/number_forms.rs": result.stdout, ROOT / "capi/include/number_forms.inc": header, ROOT / "capi/README.md": "# C library\n\n" + page}
+    path = ROOT / "docs/c-api.md"
+    text = path.read_text().split("<!-- number types: begin -->")[0].rstrip()
+    outputs[path] = text + "\n\n<!-- number types: begin -->\n" + page + "<!-- number types: end -->\n"
+    bad = []
+    for path, value in outputs.items():
+        if "--check" in sys.argv:
+            if not path.exists() or path.read_text() != value:
+                bad.append(str(path.relative_to(ROOT)))
+        else:
+            path.write_text(value)
+    if bad:
+        sys.exit("not current: " + ", ".join(bad))
+
+
+if __name__ == "__main__":
+    main()

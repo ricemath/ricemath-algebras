@@ -330,7 +330,7 @@ def build() -> str:
     body = [*constants(text), *structs(text)]
     body.extend(block for _, block in items)
     cleaned = "\n".join(line for chunk in body for line in chunk.split("\n") if line.strip())
-    return PREAMBLE + cleaned + "\n" + POSTAMBLE
+    return PREAMBLE + cleaned + "\n" + (ROOT / "capi/include/number_forms.inc").read_text() + POSTAMBLE
 
 
 def main(argv: list[str]) -> int:
