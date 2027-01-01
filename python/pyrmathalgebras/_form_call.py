@@ -42,11 +42,18 @@ def _refuse(field: str, reason: str) -> InvalidInputError:
     return InvalidInputError(1, detail)
 
 
+def _is_buffer(value: Loose) -> bool:
+    """Tell a raw buffer (bytes, bytearray, memoryview, array.array) from a list of numbers."""
+    return isinstance(value, bytes | bytearray | memoryview) or type(value).__name__ == "array"
+
+
 def _tagged(value: Loose) -> list[tuple[str, object]]:
     """Flatten one real argument to (tag, value) pairs; the tag is f32, f64, int or frac."""
     if hasattr(value, "dtype") and hasattr(value, "ravel"):
         tag = "f32" if str(value.dtype) == "float32" else "f64"
         return [(tag, item) for item in value.ravel().tolist()]
+    if _is_buffer(value):
+        return [("f64", 0.0)]  # a raw buffer goes to the plain function unchanged
     if isinstance(value, Sequence) and not isinstance(value, str | bytes):
         return [pair for item in value for pair in _tagged(item)]
     if isinstance(value, bool) or type(value).__name__ == "bool_":
@@ -74,6 +81,8 @@ def convert(value: Loose, limit: int, field: str) -> object:
             return float(item)
         return float(item)
 
+    if _is_buffer(value):
+        return value
     if isinstance(value, Sequence) and not isinstance(value, str | bytes):
         return [convert(item, limit, field) for item in value]
     if hasattr(value, "dtype") and hasattr(value, "tolist"):
