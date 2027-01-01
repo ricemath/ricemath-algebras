@@ -1,0 +1,2 @@
+- Add an exact-decimal Rust source checker with in-memory lexical and annotation regression tests, and run it from the gate.
+- Protect 31 unchanged handwritten Rust source files; document the seven existing refused literals in two excluded files and require new function source paths in the scope.
