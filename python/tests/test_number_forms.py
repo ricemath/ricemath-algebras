@@ -15,7 +15,7 @@ from typing import Any
 
 import pyrmathalgebras as ra
 import pytest
-from pyrmathalgebras import _form_call, _forms
+from pyrmathalgebras import _errors, _form_call, _forms
 from pyrmathalgebras._native import LIB, ErrorDetail
 
 Loose = Any  # a result of any kind
@@ -196,7 +196,7 @@ def test_value_above_f32_range_is_an_error() -> None:
     """Given a value above the range of f32, when the f32 form gets it, then it is an error."""
     with pytest.raises(ra.InvalidInputError):
         ra.norm([-1], [np.float32(1.0), 10**39])
-    with pytest.raises(ra.InvalidInputError):
+    with pytest.raises(_errors.InvalidInputError):
         _form_call.real_for(1e39, "f32", "a")
 
 
