@@ -1,6 +1,9 @@
 //! Checks that the 20 functions of ALGEBRAS-UNCERTAIN-REST-2 have no `to do` mark in their list.
 #![cfg(test)]
 
+#[cfg(test)]
+mod common;
+
 use std::path::PathBuf;
 
 const FUNCTIONS: [(&str, &str); 20] = [

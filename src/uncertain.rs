@@ -760,6 +760,9 @@ pub fn dual_ln_1p_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UErro
 /// The map is linear: the value is the result of [`cd::conj`] and each standard deviation is the
 /// input standard deviation of the same coefficient.
 ///
+/// Precision: the linear map preserves the plain result bit for bit and copies
+/// standard deviations exactly.
+///
 /// # Usage
 ///
 /// Pass each coefficient as a `Measured<f64>`; `out` has `sig.dim()` places.

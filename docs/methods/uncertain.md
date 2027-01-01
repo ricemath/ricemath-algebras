@@ -212,7 +212,7 @@ The value of each form is the result of the plain function, bit for bit.
 
 **Equation:** conj(a)_0 = a_0 and conj(a)_i = -a_i; the map is linear with slopes +1 and -1.
 
-**Steps the code does:** calls the plain function `conj` for the value; copies the standard deviation of each input coefficient.
+**Steps the code does:** checks the input and output sizes, copies the scalar coefficient, negates each vector coefficient, and copies each input standard deviation. This is the same linear map as `cd::conj`, without a work buffer.
 
 **Range and errors:** the errors of the plain function for the sizes.
 

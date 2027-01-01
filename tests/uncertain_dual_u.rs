@@ -1,6 +1,9 @@
 //! Tests of the `dual_*_u` forms: value bit for bit, standard deviation against the analytic slope.
 #![cfg(test)]
 
+#[cfg(test)]
+mod common;
+
 use num_core::measured::Measured;
 use ricemath_algebras::{dual, uncertain};
 

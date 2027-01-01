@@ -6,3 +6,4 @@ Reproduced the bibliography failure; allocation code is already repaired. Added 
 Registration exposed macro-generated forms hidden from the public-function scanner. Expanded the 13 forms into explicit functions with identical bodies and examples so all existing checks can inspect them.
 Bibliography registration and its 14 checker tests pass; specs and language coverage pass. Correcting mw-test invocation to use its built-in cargo flags before rerunning focused Rust tests.
 All static checks pass so far, including lint baseline and format. mw-test misinterprets Rust target arguments; using the equivalent focused offline cargo command to obtain actual test evidence.
+Focused Rust suite passed: 79 tests including no-allocation, uncertainty values/slopes, marks and user docs. Workspace clippy passed. Added a function index table and corrected the conjugation method description.

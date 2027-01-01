@@ -2783,6 +2783,26 @@ true
 - **Example:** `zero_divisor_planes().len()` gives `42`. Import the function from `ricemath_algebras::zero_divisors`.
 - **Method:** Tests the two signs of each coordinate pair with the exact quartic.
 
+Forms in `uncertain` take independent measured coefficients and return each result
+coefficient with its standard deviation. Result coefficients can be correlated.
+
+| Form | Plain function |
+|---|---|
+| `conj_u` | `conj` |
+| `dual_acos_u` | `dual_acos` |
+| `dual_acosh_u` | `dual_acosh` |
+| `dual_asin_u` | `dual_asin` |
+| `dual_asinh_u` | `dual_asinh` |
+| `dual_atan_u` | `dual_atan` |
+| `dual_atanh_u` | `dual_atanh` |
+| `dual_cos_u` | `dual_cos` |
+| `dual_cosh_u` | `dual_cosh` |
+| `dual_exp_m1_u` | `dual_exp_m1` |
+| `dual_ln_1p_u` | `dual_ln_1p` |
+| `dual_sin_u` | `dual_sin` |
+| `dual_sinh_u` | `dual_sinh` |
+| `dual_sqrt_u` | `dual_sqrt` |
+
 ## Errors
 
 `Error` is a non-exhaustive enum with two variants:
