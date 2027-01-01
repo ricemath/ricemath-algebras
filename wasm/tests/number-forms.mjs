@@ -1,4 +1,5 @@
 // Number forms cover the shared index and reject lossy integer conversion.
+import { EXAMPLES } from './number-examples.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NUMBER_FORMS } from '../js/number-forms.js';
@@ -58,11 +59,33 @@ const roundResult = (v) => typeof v === 'number' ? Math.fround(v) : Array.isArra
     ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, roundResult(x)])) : v;
 const asRatio = (v) => Number.isInteger(v) ? BigInt(v) : { num: BigInt(Math.round(v * 1e12)), den: 1000000000000n };
 const ratioPlain = (v) => typeof v === 'bigint' ? Number(v) : Number(v.num) / Number(v.den);
+const index = readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t'));
+const wrapper = readFileSync(new URL('../js/algebras.js', import.meta.url), 'utf8');
+const exceptions = readFileSync(new URL('../../docs/number-forms-wasm.md', import.meta.url), 'utf8');
+const apiBindings = new Map();
+for (const [table] of Object.entries(groups)) {
+  const body = wrapper.match(new RegExp(`const ${table} = \\[([\\s\\S]*?)\n\\];`))[1];
+  for (const [, member, name] of body.matchAll(/\['(\w+)', '(\w+)'/g)) apiBindings.set(`${table}:${member}`, name);
+}
+for (const [module, fn, , f32, , ratio] of index) {
+  const keys = [...apiBindings].filter(([, name]) => name === `${module}_${fn}` || name === fn).map(([key]) => key);
+  for (const [form, availability] of [['F32', f32], ['Ratio', ratio]]) {
+    const present = keys.some((key) => NUMBER_FORMS[key]?.[1].includes(form));
+    if (availability === '-') assert.equal(present, false, `${module}::${fn} has no ${form}`);
+    else assert.ok(present || exceptions.includes(`| \`${module}::${fn}\` | \`${form === 'F32' ? 'f32' : 'ratio'}\` |`), `missing form and reason: ${module}::${fn} ${form}`);
+  }
+}
+let indexed = 0;
 let checked = 0;
 for (const [key, [indices, forms]] of Object.entries(NUMBER_FORMS)) {
   const [table, member] = key.split(':');
   const api = m[groups[table]];
-  const args = samples.get(key) ?? extra[member];
+  const name = apiBindings.get(key);
+  const row = index.find(([module, fn]) => name === `${module}_${fn}` || name === fn);
+  const example = EXAMPLES[`${row[0]}::${row[1]}`];
+  const fallback = samples.get(key) ?? extra[member];
+  const args = example?.length === fallback?.length ? example : fallback;
+  if (args === example) indexed += 1;
   assert.ok(args, `missing example for ${key}`);
   for (const form of forms) {
     assert.equal(typeof api[member + form], 'function', key + form);
@@ -74,4 +97,4 @@ for (const [key, [indices, forms]] of Object.entries(NUMBER_FORMS)) {
     checked += 1;
   }
 }
-console.log(`number forms: ${checked} generated calls agree with plain functions`);
+console.log(`number forms: ${checked} generated calls agree with plain functions (${indexed} indexed examples)`);

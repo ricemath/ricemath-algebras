@@ -270,7 +270,7 @@ const BRACKET_TABLE = [
 ];
 
 // Products of elements with 2 to 4096 parts (module `large`). Lists have a length slot; gammas
-// are -1 or +1, level 1 first. Only f64 numbers are offered.
+// are -1 or +1, level 1 first. Generated forms convert the real coefficient buffers.
 const LARGE_TABLE = [
   ['largeWorkLen', 'large_work_len', 'n:N', 's'],
   ['mulLarge', 'mul_large', 'gammas:L,a:L,b:L', 'e'],
