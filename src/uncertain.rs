@@ -330,12 +330,27 @@ pub fn conj_u(
     a: &[Measured<f64>],
     out: &mut [Uncertain<f64>],
 ) -> Result<(), UError> {
-    let values: Vec<f64> = a.iter().map(Measured::value).collect();
-    let mut plain = vec![0.0_f64; out.len()];
-    crate::cd::conj(sig, &values, &mut plain)?;
-    for ((o, p), m) in out.iter_mut().zip(&plain).zip(a) {
+    // Same checks as `cd::conj`, made here so that no buffer is needed.
+    if a.len() != sig.dim() {
+        return Err(crate::error::invalid(
+            "a",
+            "the length must be the dimension of the signature",
+        )
+        .into());
+    }
+    if a.iter().any(|m| !m.value().is_finite()) {
+        return Err(crate::error::invalid("a", "a coefficient is NaN or infinite").into());
+    }
+    if out.len() < a.len() {
+        return Err(crate::error::invalid(
+            "out",
+            "must hold at least the dimension of the signature",
+        )
+        .into());
+    }
+    for (i, (o, m)) in out.iter_mut().zip(a).enumerate() {
         *o = Uncertain {
-            value: *p,
+            value: if i == 0 { m.value() } else { -m.value() },
             std_dev: m.std_dev(),
             warning: None,
         };
