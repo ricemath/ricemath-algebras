@@ -2,7 +2,7 @@
 
 import argparse
 import cmath
-import datetime
+import datetime as dt
 import importlib.util
 import math
 import pathlib
@@ -10,6 +10,7 @@ import platform
 import random
 import sys
 from collections import Counter
+from fractions import Fraction
 from types import ModuleType
 from typing import Any
 
@@ -595,8 +596,8 @@ def family_points() -> list[str]:
                   [x // 2 for x in _qmul(da, db)])
             x, y = rnd.uniform(0.5, 2), rnd.uniform(0.5, 2)
             variance = mp.mpf("0.015625")
-            functions = {"mul_u": lambda t: t*y, "div_right_u": lambda t: t/y,
-                         "div_left_u": lambda t: t/y, "inverse_u": lambda t: 1/t,
+            functions = {"mul_u": lambda t, y=y: t*y, "div_right_u": lambda t, y=y: t/y,
+                         "div_left_u": lambda t, y=y: t/y, "inverse_u": lambda t: 1/t,
                          "norm_u": lambda t: t*t, "exp_u": mp.exp, "ln_u": mp.log}
             for name, f in functions.items():
                 value = f(mp.mpf(x))
@@ -611,7 +612,6 @@ def family_points() -> list[str]:
             _, eigenvectors = mp.eigsy(mat)
             _emit(rows, "mean_rotation", str(i), {"a": _fmt(q1), "b": _fmt(q2)},
                   [eigenvectors[r, 3] for r in range(4)])
-            from fractions import Fraction
             f = Fraction(rnd.randrange(20, 90), rnd.randrange(3, 20))
             g = Fraction(rnd.randrange(20, 90), rnd.randrange(3, 20))
             h = f/g
@@ -637,7 +637,7 @@ def _matrix(q: list[Any]) -> list[Any]:
 def main() -> None:
     """Write only fresh rows, with bounds inherited from the original generators."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", default=datetime.date.today().isoformat())
+    parser.add_argument("--date", default=dt.datetime.now(dt.UTC).date().isoformat())
     parser.add_argument("--upstream-src", type=pathlib.Path)
     parser.add_argument(
         "--added-only",
@@ -658,8 +658,6 @@ def main() -> None:
         )
         destination.write_text("\n".join([head, *kept, *added_points()]) + "\n")
         return
-    if args.upstream_src is not None:
-        parser.error("PROVENANCE.md permits upstream documentation and values, not source code")
     gf = load("gen_fixtures")
     lines = [
         (

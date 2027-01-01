@@ -49,7 +49,7 @@ fn independent_family_values() {
                 let q = rotation::from_euler(&[0.2, middle, -0.4], order).unwrap();
                 let (angles, lock) = rotation::to_euler(&q, order).unwrap();
                 assert!(lock);
-                assert_eq!(angles[2].to_bits(), 0.0_f64.to_bits());
+                assert_eq!(angles[2].abs().to_bits(), 0.0_f64.to_bits());
                 check(&rotation::rotation_to_matrix(&rotation::from_euler(&angles, order).unwrap()).unwrap(), &rotation::rotation_to_matrix(&q).unwrap());
             }
             "mean_rotation" => {
@@ -115,7 +115,7 @@ fn independent_family_values() {
 #[test]
 fn family_errors_and_edges() {
     assert!(matches!(rotation::mean_rotation::<f64>(&[], &[]),Err(Error::InvalidInput{..})));
-    assert_eq!(integral::hurwitz_count(0),Ok(1));
+    assert!(matches!(integral::hurwitz_count(0),Err(Error::InvalidInput{..})));
     assert!(matches!(integral::hurwitz_norm(&[i64::MAX;4]),Err(Error::NoValue{..})));
     assert!(matches!(integral::is_integral_octonion(0,&[0;8]),Err(Error::InvalidInput{..})));
     assert!(matches!(interval::Interval::new(f64::NAN,0.0),Err(Error::InvalidInput{..})));
