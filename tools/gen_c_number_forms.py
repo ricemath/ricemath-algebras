@@ -406,6 +406,20 @@ def examples(name: str, params: list[Param], form: str, example: str) -> str:
     return text.replace("ca_", "left_covariance_").replace("cb_", "right_covariance_")
 
 
+def unsupported_reason(name: str | None, params: list[Param]) -> str:
+    """Explain the exact layout constraint of an indexed function."""
+    if name is None:
+        return "The present C binding has no entry point for this Rust function."
+    structured = [p[1] for p in params if p[1] not in RUST]
+    if structured:
+        return f"The C structure `{structured[0]}` needs its own typed adapter."
+    if not any(p[1] == "double" for p in params):
+        return "The C entry uses exact or interval values rather than real scalar buffers."
+    if any(p[0] in ("work", "out_count") for p in params):
+        return "The caller workspace or variable result needs a separate workspace adapter."
+    return "The C fixed-array input has no declared length or registered buffer layout."
+
+
 def build() -> tuple[str, str, str]:
     """Generate only indexed forms supported by the current C parameter layout."""
     decls, text = declarations()
@@ -440,11 +454,8 @@ def build() -> tuple[str, str, str]:
             if row[column] == "-":
                 continue
             if not supported:
-                notes.append(
-                    f"| `{row['module']}::{row['function']}` | `{form}` | The C entry "
-                    f"uses a structure, a dynamic workspace, or has no plain entry "
-                    f"point; this layout cannot use the numeric buffer adapter. |"
-                )
+                why = unsupported_reason(name, params)
+                notes.append(f"| `{row['module']}::{row['function']}` | `{form}` | {why} |")
                 continue
             if name + "_" + form + "(" in text:
                 continue

@@ -168,3 +168,23 @@ fn padded_output_tail_is_preserved() {
         [2.0_f32.to_bits(), (-0.5_f32).to_bits(), 17.0_f32.to_bits()]
     );
 }
+
+#[test]
+fn largest_conversion_workspace_accepts_the_native_large_dimension() {
+    let sig = [-1_i8; 12];
+    let mut input = [RmRatio { num: 0, den: 1 }; 4096];
+    input[0] = RmRatio { num: 1, den: 1 };
+    let mut out = 17.0_f64;
+    assert_eq!(
+        call!(rm_algebras_norm_large_ratio(
+            sig.as_ptr(),
+            12,
+            input.as_ptr(),
+            4096,
+            &raw mut out,
+            null_mut()
+        )),
+        0
+    );
+    assert_eq!(out.to_bits(), 1.0_f64.to_bits());
+}
