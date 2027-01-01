@@ -7,3 +7,4 @@ mw-test routes this Rust project to cargo and rejects Python paths; using the ex
 The native and ctypes surface plus number-form suite passed (101 tests). All generator checks, lint baseline, Rust formatting, and workspace Clippy passed. Broader Refurb reports only unchanged legacy files; task files are clean. Fixture replay and wheel tests are next.
 Expanded source checks passed: 110 tests, two wheel-only skips. The wheel builds offline; fresh-environment installation and replay now test the pyo3 backend with form dispatch enabled.
 Pyright reports 100% type completeness. Task-file Ruff and Refurb are clean; the native-wrapper regression test is included in the 110 passing source tests.
+Fresh-wheel form tests exposed mismatched exception identities: wrappers raised ctypes errors while public errors were pyo3 classes (three failures). I will translate wrapper errors to the active backend while preserving all detail fields, then repeat source and wheel tests.
