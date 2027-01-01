@@ -60,7 +60,11 @@ fn final_grade_matches_open_findings() {
     let report = include_str!("../../docs/sverif/report.md");
     let mut lowest = "A";
     let mut findings = 0;
-    for row in report.lines().filter(|line| line.starts_with("| F")) {
+    for row in report.lines().filter(|line| {
+        line.strip_prefix("| ")
+            .and_then(|tail| tail.as_bytes().get(1))
+            .is_some_and(u8::is_ascii_digit)
+    }) {
         let columns: Vec<_> = row.split('|').map(str::trim).collect();
         assert_eq!(columns.len(), 7, "{row}");
         let grade = columns[2];

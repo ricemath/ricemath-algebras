@@ -230,7 +230,7 @@ the inherited report because it had no current finding table, before this update
 - `cargo test --offline --locked -j 2 --test sverif --features exact`:
   37 passed, including every numerical family and novelty check, on regenerated data.
 - `cargo test --offline --locked -j 2 --test integral --test interval --test expression --test big --test algebraic --test large --test fast_split28 --test octonion_symmetry --test uncertainty --test rotation --test exact --features exact`:
-  results recorded after execution below.
+  86 passed across 11 targets, 0 failed, 0 ignored.
 - `cargo test --offline --locked -j 2 -p ricemath-algebras-capi --test hyper_more --test exact_more --test replay`:
   19 passed, including fresh independent Hurwitz parity and the per-pointer matrix.
 - `cargo test --offline --locked -j 2 --lib measured_count_equals_formula_and_fast_equals_direct`:

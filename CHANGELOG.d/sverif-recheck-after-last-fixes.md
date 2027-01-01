@@ -1,0 +1,1 @@
+- Independently recheck the verification repairs: full oracle regeneration closes F6, retain grade B for incomplete checks and source limits, correct the multiplication-count evidence, and test final-grade consistency.
