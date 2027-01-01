@@ -63,6 +63,36 @@ export const NUMBER_FORMS = {
       "F32"
     ]
   ],
+  "TABLE:divisionMoufangLeft": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      "F32"
+    ]
+  ],
+  "TABLE:divisionMoufangRight": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      "F32"
+    ]
+  ],
+  "TABLE:divisionMoufangMiddle": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      "F32"
+    ]
+  ],
   "TABLE:cdNorm": [
     [
       1
@@ -435,6 +465,12 @@ export const NUMBER_FORMS = {
       "F32"
     ]
   ],
+  "TABLE:derivationBasis": [
+    [],
+    [
+      "F32"
+    ]
+  ],
   "TABLE:automorphismFromTriple": [
     [
       0
@@ -608,6 +644,12 @@ export const NUMBER_FORMS = {
     [
       0
     ],
+    [
+      "F32"
+    ]
+  ],
+  "OCTONION_TABLE:derivationBasis": [
+    [],
     [
       "F32"
     ]

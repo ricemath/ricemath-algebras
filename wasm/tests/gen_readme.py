@@ -906,7 +906,8 @@ def plain_for(f: dict) -> str:
 def run_blocks(blocks: list[str], wasm: pathlib.Path) -> list[str]:
     """Run each code block under Node with the built module and return the printed output."""
     d = pathlib.Path(tempfile.mkdtemp())
-    shutil.copy(ROOT / "wasm/js/algebras.js", d / "algebras.js")
+    for name in ("algebras.js", "number-forms.js", "number-forms.d.ts", "number-adapter.js"):
+        shutil.copy(ROOT / "wasm/js" / name, d / name)
     shutil.copy(wasm, d / "algebras.wasm")
     shutil.copy(ROOT / "wasm/js/algebras.d.ts", d / "algebras.d.ts")
     (d / "package.json").write_text('{"type":"module"}\n')

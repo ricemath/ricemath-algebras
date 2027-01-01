@@ -2,41 +2,37 @@
 
 # JavaScript number-form exceptions
 
-Forms marked `-` in docs/number-forms.tsv are absent. These signatures need an additional wire adapter:
+Forms marked `-` in docs/number-forms.tsv are absent. The remaining signatures have these wire constraints:
 
 | Function | Form | Reason |
 | --- | --- | --- |
-| `division::moufang_left` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `division::moufang_right` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `division::moufang_middle` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `division::inverse_exact` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `exact_scalar::mul_exact` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `exact_scalar::conj_exact` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `exact_scalar::norm_exact` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `exact_scalar::associator_exact` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `fast::quaternion_mul` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `fast::octonion_mul` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `fast::split_octonion_mul` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::mul_interval` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::conj_interval` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::norm_interval` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::inverse_interval` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::associator_interval` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::evaluate_interval` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::product_all_orders_interval` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `interval::is_zero` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `matrix::is_zero_divisor_float` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `matrix::is_zero_divisor_float` | `ratio` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `matrix::annihilator_float` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `matrix::annihilator_float` | `ratio` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `octonion_symmetry::derivation_basis` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::rotate` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::rotation_to_matrix` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::from_axis_angle` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::from_axis_angle` | `ratio` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::angle_between` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::slerp` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::slerp` | `ratio` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::compose_u` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `rotation::inverse_rotation_u` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
-| `uncertainty::std_devs` | `f32` | The present wire binding has no real scalar or numeric buffer adapter for this signature. |
+| `division::inverse_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::mul_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::conj_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::norm_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::associator_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `fast::quaternion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `fast::octonion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `fast::split_octonion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `interval::mul_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::conj_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::norm_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::inverse_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::associator_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::evaluate_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::product_all_orders_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::is_zero` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `matrix::is_zero_divisor_float` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `matrix::is_zero_divisor_float` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `matrix::annihilator_float` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `matrix::annihilator_float` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `rotation::rotate` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::rotation_to_matrix` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::from_axis_angle` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::from_axis_angle` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `rotation::angle_between` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::slerp` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::slerp` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `rotation::compose_u` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::inverse_rotation_u` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `uncertainty::std_devs` | `f32` | This function has no member in the present JavaScript wire tables. |

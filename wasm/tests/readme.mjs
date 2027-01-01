@@ -45,7 +45,9 @@ const examples = (text) =>
 const run = (code) => {
   const dir = mkdtempSync(join(tmpdir(), 'readme-example-'));
   try {
-    copyFileSync(join(jsDir, 'algebras.js'), join(dir, 'algebras.js'));
+    for (const f of ['algebras.js', 'number-forms.js', 'number-forms.d.ts', 'number-adapter.js']) {
+      copyFileSync(join(jsDir, f), join(dir, f));
+    }
     copyFileSync(join(jsDir, 'algebras.d.ts'), join(dir, 'algebras.d.ts'));
     copyFileSync(wasmPath, join(dir, 'algebras.wasm'));
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}\n');
@@ -83,7 +85,9 @@ test('each public function has its own section with all the parts, in order', as
   const dir = mkdtempSync(join(tmpdir(), 'readme-names-'));
   let names;
   try {
-    copyFileSync(join(jsDir, 'algebras.js'), join(dir, 'algebras.js'));
+    for (const f of ['algebras.js', 'number-forms.js', 'number-forms.d.ts', 'number-adapter.js']) {
+      copyFileSync(join(jsDir, f), join(dir, f));
+    }
     copyFileSync(join(jsDir, 'algebras.d.ts'), join(dir, 'algebras.d.ts'));
     copyFileSync(wasmPath, join(dir, 'algebras.wasm'));
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}\n');

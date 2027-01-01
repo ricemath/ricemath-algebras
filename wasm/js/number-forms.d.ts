@@ -10,6 +10,9 @@ export interface NumberFunctions {
   divisionDivLeftF32(sig: Numbers, a: Numbers, b: Numbers): Element;
   divisionCommutatorF32(sig: Numbers, a: Numbers, b: Numbers): Element;
   divisionAssociatorF32(sig: Numbers, a: Numbers, b: Numbers, c: Numbers): Element;
+  divisionMoufangLeftF32(sig: Numbers, a: Numbers, b: Numbers, c: Numbers): Element;
+  divisionMoufangRightF32(sig: Numbers, a: Numbers, b: Numbers, c: Numbers): Element;
+  divisionMoufangMiddleF32(sig: Numbers, a: Numbers, b: Numbers, c: Numbers): Element;
   cdNormF32(sig: Numbers, a: Numbers): number;
   cdNormRatio(sig: Numbers, a: RatioInputs): number;
   dualSinF32(x: Numbers): Dual;
@@ -59,6 +62,7 @@ export interface NumberFunctions {
   derivationMatrixF32(a: Numbers, b: Numbers): Element;
   isDerivationF32(m: Numbers): boolean;
   isAutomorphismF32(m: Numbers): boolean;
+  derivationBasisF32(): Element;
   automorphismFromTripleF32(u: Numbers): Element;
   trialityMatricesF32(u: Numbers): Element;
   trialityIdentityHoldsF32(u: Numbers, x: Numbers, y: Numbers): boolean;
@@ -84,6 +88,7 @@ export interface NumberOctonionFunctions {
   derivationMatrixF32(a: Numbers, b: Numbers): Element;
   isDerivationF32(m: Numbers): boolean;
   isAutomorphismF32(m: Numbers): boolean;
+  derivationBasisF32(): Element;
   automorphismFromTripleF32(u: Numbers): Element;
   trialityMatricesF32(u: Numbers): Element;
   trialityIdentityHoldsF32(u: Numbers, x: Numbers, y: Numbers): boolean;
