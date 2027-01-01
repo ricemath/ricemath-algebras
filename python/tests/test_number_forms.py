@@ -30,13 +30,14 @@ def example(name: str, spec: str) -> list:
     if text:
         args = []
         text = re.sub(r"\[([-\d.e_a-z]+); (\d+)\]", lambda m: "[" + ", ".join([m[1]] * int(m[2])) + "]", text)
-        for part in re.findall(r"&mut \[[^\]]*\]|&Signature::\w+|&\[[^\]]*\]|[-\d.e_a-z]+", text):
+        for part in re.findall(r"&mut \[[^\]]*\]|&\[\[[^;]*?\]\]|&Signature::\w+|&\[[^\]]*\]|[-\d.e_a-z]+", text):
             if part.startswith("&mut") or part == "()":
                 continue
             if part.startswith("&Signature::"):
                 args.append(SIGNATURES[part.rsplit("::", 1)[1]])
             elif part.startswith("&["):
-                args.append([float(v.replace("_f64", "")) for v in part[2:-1].split(",")])
+                cells = part.replace("[", " ").replace("]", " ").replace("&", " ").split(",")
+                args.append([float(v.replace("_f64", "")) for v in cells if v.strip()])
             else:
                 args.append(float(part.replace("_f64", "")))
         return args

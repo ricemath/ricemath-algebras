@@ -1,0 +1,1 @@
+- Python: one name now picks the plain, f32 or ratio form from the argument types; the forms come from a generated table.

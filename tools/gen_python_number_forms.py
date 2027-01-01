@@ -88,7 +88,7 @@ def build() -> str:
         )
         key = f"{row['module']}.{function}"
         pyname = function
-        if cname is None or pyname not in public:
+        if cname is None or pyname not in public or function.endswith("_u"):
             skipped[key] = REASON_NAME
             continue
         text = spec(PREFIX + cname, decls[PREFIX + cname], fixed)
