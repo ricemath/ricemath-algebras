@@ -68,9 +68,10 @@ LINT_OWNERS = {
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
-END = re.compile(
-    r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)"
+ARRAY_SETUP = re.compile(
+    r"(?m)^[A-Za-z_]\w*=\(\)\nwhile [^\n]*; do [^\n]*; done < <\(\n[^\n]*\n\)\n*$"
 )
+END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
 def owner(name: str) -> str | None:
@@ -80,15 +81,11 @@ def owner(name: str) -> str | None:
     ):
         return "rust" if name.startswith("tests/") else LINT_OWNERS[Path(name).name]
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        aliases = {
-            stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems
-        }
+        aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
         pattern = "|".join(sorted(aliases, key=len, reverse=True))
         found = {
             aliases[match[1]]
-            for match in re.finditer(
-                rf"(?:^|[-_.])({pattern})(?=[-_.]|$)", Path(name).name
-            )
+            for match in re.finditer(rf"(?:^|[-_.])({pattern})(?=[-_.]|$)", Path(name).name)
         }
         return found.pop() if len(found) == 1 else None
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -123,9 +120,7 @@ def language(title: str) -> str | None:
     if title == "Python lint v1":
         return None  # This step reads tools/ and tests/ throughout the repository.
     found = [
-        k
-        for k, (words, _, _) in LANGUAGES.items()
-        if re.match(rf"(?:{words})(?![\w+#])", title)
+        k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
     listed = re.match(r"[^:(]*(,| and )[^:(]*:", title) and not title.startswith(
         "MATLAB and Octave"
@@ -156,6 +151,9 @@ def sections(text: str) -> list[tuple[str, str]]:
 
 def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
+    array = ARRAY_SETUP.search(body)
+    if title and array and valid(body[: array.start()]) and valid(array[0]):
+        return [(title, body[: array.start()]), ("", array[0])]
     lines = body.splitlines(keepends=True)
     at = len(lines)
     while at > 1 and SETUP.match(lines[at - 1]):
@@ -169,9 +167,7 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
     variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
-    functions = re.findall(
-        r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE
-    )
+    functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
     return {*variables, *functions}
 
 
@@ -182,8 +178,10 @@ def uses(later: str, name: str) -> bool:
         later,
         re.MULTILINE,
     )
-    again = re.search(rf"^\s*(?:export\s+)?{name}(?:=|\s*\(\)).*$", later, re.MULTILINE)
-    return bool(use and not (again and again.end() < use.start()))
+    again = re.search(rf"^\s*(?:export\s+)?{name}(?:=|\s*\(\))[^\n]*", later, re.MULTILINE)
+    # A later use in an error handler follows the new assignment, not the old value.
+    reset = again.start() + len(re.split(r"\|\||;", again[0], maxsplit=1)[0]) if again else 0
+    return bool(use and not (again and reset <= use.start()))
 
 
 def folders(body: str) -> set[str]:
@@ -199,10 +197,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (
-            language(title) not in {None, *langs}
-            or ("rust" not in langs and CORE.match(title))
-        )
+        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -210,9 +205,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     out -= {i for i in out if PATH.search(parts[i][1])}
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
-        later = "".join(
-            body for k, (_, body) in enumerate(parts) if k > i and k not in out
-        )
+        later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
         shared = folders(body) & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
@@ -304,11 +297,7 @@ def scope_step_errors(text: str) -> list[str]:
 
 def scope_part_errors() -> list[str]:
     """Given gate parts, check scoped loops print only shared and selected part paths."""
-    loop = (
-        "for part in tools/gate.d/[0-9][0-9]-*.sh; do\n"
-        '    printf "%s\\n" "$part"\n'
-        "done\n"
-    )
+    loop = 'for part in tools/gate.d/[0-9][0-9]-*.sh; do\n    printf "%s\\n" "$part"\ndone\n'
     errors = []
     parts = sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh"))
     for selected in ({"php"}, {"wasm"}, {"rust"}, set()):
@@ -360,6 +349,10 @@ def self_test() -> int:
     ]
     errors.extend(scope_step_errors(text))
     errors.extend(scope_part_errors())
+    if uses('out=$(true) || echo "$out"\n', "out"):
+        errors.append("an assignment before an error handler must reset a temporary")
+    if not uses('out="$out"\n', "out"):
+        errors.append("a self-referencing assignment must retain its prerequisite")
     for lang, (_, folders, _) in LANGUAGES.items():
         selected = kept([folders[0] + "example"])
         if selected is None or lang not in selected:
@@ -390,11 +383,7 @@ def main() -> int:
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
-    print(
-        "\n".join(
-            f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out
-        )
-    )
+    print("\n".join(f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out))
     return 0
 
 
