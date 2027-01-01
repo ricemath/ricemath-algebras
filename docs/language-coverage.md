@@ -5,8 +5,10 @@ language, it is in tools/language_gaps/LANGUAGE.txt until someone writes it.
 Each file starts with a comment and lists function names in sorted order. A language with no gaps
 has no file; the folder has no `.d` suffix and is not joined by tools/parts.py. A function that a
 language cannot have, or has with another name, is in the table below with the reason.
-The table records existing names, technical exceptions, and number forms whose
+The table records established names, technical exceptions, and number forms whose
 language bindings have separate tasks.
+The Excel Office.js add-in delegates arithmetic to the wasm wrapper. Its export exclusions below
+describe that boundary; they do not imply that a worksheet cannot display a vector or a matrix.
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
@@ -289,6 +291,7 @@ finished functions.
 | csharp | triality_identity_holds_f32 | the forms of this language come with its own task |
 | csharp | triality_matrices_f32 | the forms of this language come with its own task |
 | csharp | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
+| excel | angle_between | the add-in calls only the wasm module and the module exports no angle function; a quaternion pair needs the module export first |
 | excel | angle_between_f32 | the forms of this language come with its own task |
 | excel | annihilator_angles_f32 | the forms of this language come with its own task |
 | excel | automorphism_defect_f32 | the forms of this language come with its own task |
@@ -296,6 +299,9 @@ finished functions.
 | excel | automorphism_from_triple_float_f32 | the forms of this language come with its own task |
 | excel | automorphism_from_triple_float_i64 | the forms of this language come with its own task |
 | excel | automorphism_from_triple_float_ratio | the forms of this language come with its own task |
+| excel | big_ratio_normalize | the wasm wrapper exports no big ratio type; its numeric wire and the add-in's number ranges cannot preserve arbitrary-size integers exactly |
+| excel | big_ratio_quotient | the wasm wrapper exports no big ratio type; its numeric wire and the add-in's number ranges cannot preserve arbitrary-size integers exactly |
+| excel | bracketing_length | the wasm module exports no length function for bracketings; the add-in calls only the wasm module |
 | excel | cd_conj_f32 | the forms of this language come with its own task |
 | excel | cd_mul_f32 | the forms of this language come with its own task |
 | excel | cd_norm_f32 | the forms of this language come with its own task |
@@ -335,12 +341,16 @@ finished functions.
 | excel | dual_tan_f32 | the forms of this language come with its own task |
 | excel | dual_tanh_f32 | the forms of this language come with its own task |
 | excel | exp_f32 | the forms of this language come with its own task |
+| excel | from_axis_angle | the wasm module exports no axis-angle constructor; the add-in calls only the wasm module |
 | excel | from_axis_angle_f32 | the forms of this language come with its own task |
 | excel | from_axis_angle_i64 | the forms of this language come with its own task |
 | excel | from_axis_angle_ratio | the forms of this language come with its own task |
 | excel | from_euler_f32 | the forms of this language come with its own task |
 | excel | from_null_basis_f32 | the forms of this language come with its own task |
 | excel | from_rotation_vector_f32 | the forms of this language come with its own task |
+| excel | interval_inverse | the wasm wrapper exports no direct interval inverse; its bracket group accepts paired bounds for expression evaluation, not interval division |
+| excel | interval_mul | the wasm wrapper exports no direct interval product; the add-in evaluates interval products through evaluate_interval and its expression steps |
+| excel | interval_norm | the wasm wrapper exports no direct interval norm; its bracket group accepts paired bounds for expression evaluation, not a norm operation |
 | excel | inverse_rotation_u_f32 | the forms of this language come with its own task |
 | excel | is_automorphism_f32 | the forms of this language come with its own task |
 | excel | is_derivation_f32 | the forms of this language come with its own task |
@@ -353,13 +363,20 @@ finished functions.
 | excel | norm_large_i64 | the forms of this language come with its own task |
 | excel | norm_large_ratio | the forms of this language come with its own task |
 | excel | powf_f32 | the forms of this language come with its own task |
+| excel | quaternion_mul | the name is ALGEBRAS.MUL with signature {-1,-1}; the TypeScript export is mul |
 | excel | quaternion_mul_f32 | the forms of this language come with its own task |
+| excel | ratio_inverse | the wasm wrapper exports no scalar ratio type; the add-in's f64 number ranges cannot preserve every 128-bit numerator and denominator exactly |
+| excel | ratio_new | the wasm wrapper exports no scalar ratio type; the add-in's f64 number ranges cannot preserve every 128-bit numerator and denominator exactly |
 | excel | right_mul_matrix_f32 | the forms of this language come with its own task |
+| excel | rotate | the wasm module exports no vector rotation; the add-in calls only the wasm module |
 | excel | rotate_f32 | the forms of this language come with its own task |
+| excel | rotate_u | the wasm module exports no uncertain vector rotation; the add-in calls only the wasm module |
 | excel | rotation_from_matrix_f32 | the forms of this language come with its own task |
+| excel | rotation_to_matrix | the wasm module exports no rotation-to-matrix function; the add-in calls only the wasm module |
 | excel | rotation_to_matrix_f32 | the forms of this language come with its own task |
 | excel | sin_f32 | the forms of this language come with its own task |
 | excel | sinh_f32 | the forms of this language come with its own task |
+| excel | slerp | the wasm module exports no interpolation function; the add-in calls only the wasm module |
 | excel | slerp_f32 | the forms of this language come with its own task |
 | excel | slerp_i64 | the forms of this language come with its own task |
 | excel | slerp_ratio | the forms of this language come with its own task |
@@ -367,6 +384,7 @@ finished functions.
 | excel | split_from_polar_f32 | the forms of this language come with its own task |
 | excel | split_from_polar_i64 | the forms of this language come with its own task |
 | excel | split_from_polar_ratio | the forms of this language come with its own task |
+| excel | split_octonion_mul | the name is ALGEBRAS.MUL with signature {-1,-1,1}; the TypeScript export is mul |
 | excel | split_octonion_mul_f32 | the forms of this language come with its own task |
 | excel | split_polar_f32 | the forms of this language come with its own task |
 | excel | split_quaternion_from_matrix_f32 | the forms of this language come with its own task |
@@ -374,6 +392,7 @@ finished functions.
 | excel | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
 | excel | split_sin_f32 | the forms of this language come with its own task |
 | excel | split_sqrt_f32 | the forms of this language come with its own task |
+| excel | table_product | the wasm wrapper exports no octonion table-product function; the add-in calls only the wasm wrapper |
 | excel | to_euler_f32 | the forms of this language come with its own task |
 | excel | to_null_basis_f32 | the forms of this language come with its own task |
 | excel | to_rotation_vector_f32 | the forms of this language come with its own task |
