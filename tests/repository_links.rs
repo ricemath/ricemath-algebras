@@ -32,3 +32,9 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod common;
+
+#[path = "sverif/repository.rs"]
+mod sverif_repository;
