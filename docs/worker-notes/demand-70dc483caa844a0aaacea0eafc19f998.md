@@ -3,3 +3,4 @@ Read repository rules and inspect the allocation regression and bibliography reg
 Preserve the existing mathematical implementation unless focused checks find a defect.
 Run only focused checks; the factory owns the full gate run.
 Reproduced the bibliography failure; allocation code is already repaired. Added register entries for all 14 new forms using their existing derivations.
+Registration exposed macro-generated forms hidden from the public-function scanner. Expanded the 13 forms into explicit functions with identical bodies and examples so all existing checks can inspect them.
