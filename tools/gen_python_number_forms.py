@@ -23,6 +23,7 @@ OUT = ROOT / "python/pyrmathalgebras/_forms.py"
 PKG = ROOT / "python/pyrmathalgebras"
 PREFIX = "rm_algebras_"
 REASON_SHAPE = "the C function takes a structure, a callback, a text or a count that needs an allocation"
+REASON_C = "the C library has no function of this form"
 REASON_NAME = "the Python package has no function with this name"
 
 
@@ -94,6 +95,9 @@ def build() -> str:
             skipped[key] = REASON_SHAPE
             continue
         have = sorted(f for f in want if f in forms.get(cname, ()))
+        for form in want:
+            if form not in have:
+                skipped[f"{key}.{form}"] = REASON_C
         if have:
             table[function] = (cname, " ".join(have), text)
     lines = [
