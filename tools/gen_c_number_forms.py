@@ -11,7 +11,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_algebras_"
-REASON = "the forms of this language come with its own task"
 RUST = {
     "double": "f64",
     "float": "f32",
@@ -468,7 +467,7 @@ def build() -> tuple[str, str, str]:
             )
         candidates = [PREFIX + row["module"] + "_" + row["function"], PREFIX + row["function"]]
         name = next((n for n in candidates if n in decls), None)
-        params = decls.get(name, [])
+        params = decls[name] if name is not None else []
         supported = (
             name
             and any(p[1] == "double" for p in params)
@@ -485,7 +484,7 @@ def build() -> tuple[str, str, str]:
         for form, column in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
             if row[column] == "-":
                 continue
-            if not supported:
+            if not supported or name is None:
                 why = unsupported_reason(name, params)
                 notes.append(f"| `{row['module']}::{row['function']}` | `{form}` | {why} |")
                 continue
@@ -501,8 +500,12 @@ def build() -> tuple[str, str, str]:
                 for c, rust in RUST.items():
                     typ = re.sub(r"\b" + rust + r"\b", c, typ)
                 args.append(f"{typ} {ptr}{p[0]}")
-            header.append(f"/* Number form of {name}. */")
-            header.append(f"int32_t {name}_{form}({', '.join(args)});")
+            header.extend(
+                (
+                    f"/* Number form of {name}. */",
+                    f"int32_t {name}_{form}({', '.join(args)});",
+                )
+            )
     page = (
         """## Number types
 
