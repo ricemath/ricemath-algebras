@@ -21,9 +21,9 @@ finished functions.
 | excel | big_ratio_quotient | the wasm wrapper exports no big ratio type; its numeric wire and the add-in's number ranges cannot preserve arbitrary-size integers exactly |
 | excel | bracketing_length | the wasm module exports no length function for bracketings; the add-in calls only the wasm module |
 | excel | from_axis_angle | the wasm module exports no axis-angle constructor; the add-in calls only the wasm module |
-| excel | interval_inverse | the wasm module exports no scalar interval type; the add-in has interval work only through the evaluate_interval step list |
-| excel | interval_mul | the wasm module exports no scalar interval type; the add-in has interval work only through the evaluate_interval step list |
-| excel | interval_norm | the wasm module exports no scalar interval type; the add-in has interval work only through the evaluate_interval step list |
+| excel | interval_inverse | the wasm wrapper exports no direct interval inverse; its bracket group accepts paired bounds for expression evaluation, not interval division |
+| excel | interval_mul | the wasm wrapper exports no direct interval product; the add-in evaluates interval products through evaluate_interval and its expression steps |
+| excel | interval_norm | the wasm wrapper exports no direct interval norm; its bracket group accepts paired bounds for expression evaluation, not a norm operation |
 | excel | quaternion_mul | the name is ALGEBRAS.MUL with signature {-1,-1}; the TypeScript export is mul |
 | excel | ratio_inverse | the wasm wrapper exports no scalar ratio type; the add-in's f64 number ranges cannot preserve every 128-bit numerator and denominator exactly |
 | excel | ratio_new | the wasm wrapper exports no scalar ratio type; the add-in's f64 number ranges cannot preserve every 128-bit numerator and denominator exactly |

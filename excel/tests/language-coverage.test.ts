@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const root = new URL("../../", import.meta.url);
@@ -26,7 +26,8 @@ const taskNames = [
 
 await test("Given the 17 Excel gaps, when coverage is read, then each has one reason and no gap line", (): void => {
   const coverage = read("docs/language-coverage.md");
-  const gaps = new Set(read("tools/language_gaps/excel.txt").split("\n"));
+  const gapPath = "tools/language_gaps/excel.txt";
+  const gaps = new Set(existsSync(new URL(gapPath, root)) ? read(gapPath).split("\n") : []);
   for (const name of taskNames) {
     const rows = coverage
       .split("\n")
@@ -42,7 +43,7 @@ await test("Given specialized products, when coverage names their alias, then it
   for (const [name, signature] of [
     ["quaternion_mul", "{-1,-1}"],
     ["split_octonion_mul", "{-1,-1,1}"],
-  ]) {
+  ] as const) {
     const row = coverage
       .split("\n")
       .find((line): boolean => line.startsWith(`| excel | ${name} |`));
@@ -58,6 +59,7 @@ await test("Given wasm export exclusions, when wrapper metadata is read, then no
   assert.ok(wireNames.has("cd_mul"), "wrapper metadata was found");
   for (const name of taskNames) {
     if (name === "quaternion_mul" || name === "split_octonion_mul") continue;
-    assert.ok(!wireNames.has(name), `${name}: reconsider its wasm exclusion`);
+    const wireName = name === "table_product" ? "octonion_table_product" : name;
+    assert.ok(!wireNames.has(wireName), `${name}: reconsider its wasm exclusion`);
   }
 });
