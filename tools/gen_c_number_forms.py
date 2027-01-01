@@ -539,23 +539,27 @@ def main() -> None:
         + page,
     }
     path = ROOT / "docs/c-api.md"
-    text = re.sub(
-        r"<!-- number types: begin -->.*?<!-- number types: end -->\n?",
-        "",
-        path.read_text(),
-        flags=re.DOTALL,
-    )
-    section = "<!-- number types: begin -->\n" + page + "<!-- number types: end -->\n\n"
-    outputs[path] = (
-        re.sub(
-            r"^## Number types\n.*?(?=^## |\Z)",
+    text = path.read_text()
+    section = "<!-- number types: begin -->\n" + page + "<!-- number types: end -->"
+    if "<!-- number types: begin -->" in text:
+        text = re.sub(
+            r"<!-- number types: begin -->.*?<!-- number types: end -->",
             lambda _match: section,
             text,
             count=1,
+            flags=re.DOTALL,
+        )
+    elif "## Number types\n" in text:
+        text = re.sub(
+            r"^## Number types\n.*?(?=^## |\Z)",
+            lambda _match: section + "\n\n",
+            text,
+            count=1,
             flags=re.MULTILINE | re.DOTALL,
-        ).rstrip()
-        + "\n"
-    )
+        )
+    else:
+        text = text.replace("## Accuracy\n", section + "\n\n## Accuracy\n", 1)
+    outputs[path] = text.rstrip() + "\n"
     bad = []
     for path, value in outputs.items():
         if "--check" in sys.argv:

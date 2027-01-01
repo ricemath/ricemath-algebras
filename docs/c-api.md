@@ -3005,6 +3005,79 @@ error, or allocated error text. Threads can call independently with their own
 output and detail storage; callers synchronize access to shared writable buffers.
 
 
+<!-- number types: begin -->
+## Number types
+
+The plain functions take `double`. For example, the norm of complex `[2, 0]` is `4`.
+The `_f32` forms take and return `float`; `rm_algebras_cd_norm_f32` on `[2, 0]` returns `4.0f`.
+They calculate through the plain function and check the result before narrowing to float.
+The `_ratio` forms take `rm_ratio { num, den }` for each real input.
+A denominator of zero is an error.
+The index currently marks all available ratio results as rounded: these outputs remain `double`.
+For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
+The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:
+`rm_algebras_cd_norm_i64` on `[2, 0]` returns `4.0`.
+C silently converts an integer to double, including integers above 2^53;
+these forms check the integer
+before conversion. The integer 2^53 + 1 is an error.
+Every `int32_t` fits an `_i64` input without loss.
+Caller-owned buffers need no allocation. Conversion buffers hold at most 4096
+components per argument;
+a larger buffer is refused. A result outside the finite float range is an error
+and leaves outputs unchanged.
+<!-- example -->
+```c
+int8_t signature[] = {-1};
+float single_input[] = {2.0f, 0.5f};
+rm_ratio ratio_input[] = {{2, 1}, {1, 2}};
+int64_t integer_input[] = {2, 0};
+float single_norm = 0.0f;
+double ratio_norm = 0.0, integer_norm = 0.0;
+if (rm_algebras_cd_norm_f32(signature, 1, single_input, 2, &single_norm, NULL) ||
+    rm_algebras_cd_norm_ratio(signature, 1, ratio_input, 2, &ratio_norm, NULL) ||
+    rm_algebras_cd_norm_i64(signature, 1, integer_input, 2, &integer_norm, NULL)) abort();
+printf("f32=%.2f ratio=%.2f i64=%.2f\n", (double)single_norm, ratio_norm, integer_norm);
+```
+
+```text
+f32=4.25 ratio=4.25 i64=4.00
+```
+
+Forms marked `-` in the shared index are absent here too. The remaining layout exceptions are below.
+
+| Function | Form | Reason |
+| --- | --- | --- |
+| `division::inverse_exact` | `f32` | The C structure `RmAlgebrasRatio` needs its own typed adapter. |
+| `exact_scalar::mul_exact` | `f32` | The present C binding has no entry point for this Rust function. |
+| `exact_scalar::conj_exact` | `f32` | The present C binding has no entry point for this Rust function. |
+| `exact_scalar::norm_exact` | `f32` | The present C binding has no entry point for this Rust function. |
+| `exact_scalar::associator_exact` | `f32` | The C structure `RmAlgebrasRatio` needs its own typed adapter. |
+| `interval::mul_interval` | `f32` | The present C binding has no entry point for this Rust function. |
+| `interval::conj_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
+| `interval::norm_interval` | `f32` | The present C binding has no entry point for this Rust function. |
+| `interval::inverse_interval` | `f32` | The present C binding has no entry point for this Rust function. |
+| `interval::associator_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
+| `interval::evaluate_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
+| `interval::product_all_orders_interval` | `f32` | The C structure `RmAlgebrasInterval` needs its own typed adapter. |
+| `interval::is_zero` | `f32` | The present C binding has no entry point for this Rust function. |
+| `large::mul_large` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
+| `large::mul_large_fast` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
+| `matrix::is_zero_divisor_float` | `f32` | The present C binding has no entry point for this Rust function. |
+| `matrix::is_zero_divisor_float` | `ratio` | The present C binding has no entry point for this Rust function. |
+| `matrix::is_zero_divisor_float` | `i64` | The present C binding has no entry point for this Rust function. |
+| `matrix::annihilator_float` | `f32` | The present C binding has no entry point for this Rust function. |
+| `matrix::annihilator_float` | `ratio` | The present C binding has no entry point for this Rust function. |
+| `matrix::annihilator_float` | `i64` | The present C binding has no entry point for this Rust function. |
+| `octonion_symmetry::exp_derivation` | `f32` | The C fixed-array input has no declared length or registered buffer layout. |
+| `rotation::to_axis_angle` | `f32` | The C fixed-array input has no declared length or registered buffer layout. |
+| `rotation::mean_rotation` | `f32` | The C fixed-array input has no declared length or registered buffer layout. |
+| `rotation::mean_rotation` | `ratio` | The C fixed-array input has no declared length or registered buffer layout. |
+| `rotation::mean_rotation` | `i64` | The C fixed-array input has no declared length or registered buffer layout. |
+| `uncertainty::std_devs` | `f32` | The present C binding has no entry point for this Rust function. |
+| `zero_divisors::is_zero_divisor_float_in` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
+| `zero_divisors::annihilator_float_in` | `f32` | The caller workspace or variable result needs a separate workspace adapter. |
+<!-- number types: end -->
+
 ## Accuracy
 
 The C library calls the same Rust core as the Rust crate and has no other numeric formula. It returns the binary64 bits of the Rust result.
