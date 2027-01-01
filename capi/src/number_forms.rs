@@ -6206,7 +6206,9 @@ mod examples {
             )
         };
         assert_eq!(got, expected);
-        if got == 0 {}
+        if got == 0 {
+            assert_eq!(out_result, out_plain);
+        }
     }
     #[test]
     fn rm_algebras_is_zero_divisor_pair_ratio_example() {
@@ -6244,7 +6246,9 @@ mod examples {
             )
         };
         assert_eq!(got, expected);
-        if got == 0 {}
+        if got == 0 {
+            assert_eq!(out_result, out_plain);
+        }
     }
     #[test]
     fn rm_algebras_is_zero_divisor_pair_i64_example() {
@@ -6282,7 +6286,9 @@ mod examples {
             )
         };
         assert_eq!(got, expected);
-        if got == 0 {}
+        if got == 0 {
+            assert_eq!(out_result, out_plain);
+        }
     }
     const RM_ALGEBRAS_DERIVATION_MATRIX_F32_A: [f64; 8] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     const RM_ALGEBRAS_DERIVATION_MATRIX_F32_B: [f64; 8] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
@@ -6348,7 +6354,9 @@ mod examples {
             )
         };
         assert_eq!(got, expected);
-        if got == 0 {}
+        if got == 0 {
+            assert_eq!(out_result, out_plain);
+        }
     }
     const RM_ALGEBRAS_DERIVATION_DEFECT_F32_M: [f64; 64] = [
         1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
@@ -6414,7 +6422,9 @@ mod examples {
             )
         };
         assert_eq!(got, expected);
-        if got == 0 {}
+        if got == 0 {
+            assert_eq!(out_result, out_plain);
+        }
     }
     const RM_ALGEBRAS_AUTOMORPHISM_DEFECT_F32_M: [f64; 64] = [
         1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
@@ -6704,7 +6714,9 @@ mod examples {
             )
         };
         assert_eq!(got, expected);
-        if got == 0 {}
+        if got == 0 {
+            assert_eq!(out_result, out_plain);
+        }
     }
     const RM_ALGEBRAS_ROTATE_F32_Q: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
     const RM_ALGEBRAS_ROTATE_F32_V: [f64; 3] = [1.0, 0.0, 0.0];
@@ -7028,6 +7040,7 @@ mod examples {
             for (a, b) in angles_result.iter().zip(angles_plain) {
                 assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
             }
+            assert_eq!(gimbal_result, gimbal_plain);
         }
     }
     const RM_ALGEBRAS_ANGLE_BETWEEN_F32_A: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
@@ -7628,7 +7641,9 @@ mod examples {
             )
         };
         assert_eq!(got, expected);
-        if got == 0 {}
+        if got == 0 {
+            assert_eq!(out_result, out_plain);
+        }
     }
     const RM_ALGEBRAS_ANNIHILATOR_ANGLES_F32_V: [f64; 2] = [0.0, 1.0];
     const RM_ALGEBRAS_ANNIHILATOR_ANGLES_F32_U: [f64; 2] = [0.0, 1.0];

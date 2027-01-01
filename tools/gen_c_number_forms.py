@@ -423,6 +423,12 @@ def examples(name: str, params: list[Param], form: str, example: str) -> str:
             f"                assert_eq!(a.to_bits(), {value}.to_bits());",
             "            }",
         ]
+    flags = [
+        v
+        for v, typ, ptr, const in params
+        if ptr and not const and typ != "double" and v != "detail"
+    ]
+    lines += [f"            assert_eq!({var}_result, {var}_plain);" for var in flags]
     lines += ["        }", "    }"]
     text = "\n".join(lines) + "\n"
     return text.replace("ca_", "left_covariance_").replace("cb_", "right_covariance_")
