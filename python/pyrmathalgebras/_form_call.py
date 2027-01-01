@@ -103,26 +103,25 @@ def _real(item: object, form: str, field: str) -> object:
     return number
 
 
-def _native_call(cname: str, form: str, params: list, values: dict) -> tuple[list, object]:
+def _native_call(
+    cname: str, form: str, params: list, values: dict, probe: Callable[[], int]
+) -> tuple[list, object]:
     """Call the C function of one form; return the output values and the outputs' kind."""
     scalar = {"f32": ct.c_float, "ratio": _Ratio}[form]
     function = getattr(LIB, f"rm_algebras_{cname}_{form}")
-    arrays = [
-        _flat(values[name]) for name, kind in params if kind[0] in "AF" and name in values
-    ]
     cargs: list = []
     outputs: list = []
     for name, kind in params:
         if kind == "S":
             data = list(values[name])
-            cargs += [(ct.c_int8 * len(data))(*data), len(data)]
+            cargs += [(ct.c_int8 * len(data))(*data), ct.c_size_t(len(data))]
         elif kind == "A" or kind[0] == "F":
             data = [_real(item, form, name) for item in _flat(values[name])]
             if kind[0] == "F" and len(data) != int(kind[1:]):
                 raise ValueError(f"{name} must hold exactly {kind[1:]} numbers")
             cargs.append((scalar * len(data))(*data))
             if kind == "A":
-                cargs.append(len(data))
+                cargs.append(ct.c_size_t(len(data)))
         elif kind == "R":
             one = _flat(values[name])[0]
             cargs.append(_ratio(one, name) if form == "ratio" else scalar(_real(one, form, name)))
@@ -133,13 +132,13 @@ def _native_call(cname: str, form: str, params: list, values: dict) -> tuple[lis
         else:
             given = values.get(name)
             size = len(given) if given is not None else (
-                len(arrays[0]) if kind == "OL" else int(kind[1:])
+                probe() if kind == "OL" else int(kind[1:])
             )
             buffer = ((ct.c_float if form == "f32" else ct.c_double) * size)()
             outputs.append((name, kind, buffer))
             cargs.append(buffer)
             if kind == "OL":
-                cargs.append(size)
+                cargs.append(ct.c_size_t(size))
     detail = ErrorDetail()
     check(function(*cargs, ct.byref(detail)), detail)
     return outputs, form
@@ -163,6 +162,7 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
         sig = None
     names = [n for n, k in params if k[0] != "O" and k != "B"]
 
+
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         bound = dict(sig.bind(*args, **kwargs).arguments) if sig else dict(zip(names, args))
@@ -181,7 +181,19 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
                 if n in bound:
                     bound[n] = _convert(bound[n], limit, n)
             return plain(**bound) if sig else plain(*bound.values())
-        outputs, _ = _native_call(cname, form, params, bound)
+        def probe() -> int:
+            """The length of the output: the length that the plain function gives."""
+            spare = {n: _convert(bound[n], EXACT_F64, n) for n in bound if n in real}
+            spare |= {n: v for n, v in bound.items() if n not in real}
+            try:
+                got = plain(**spare)
+            except Exception:  # noqa: BLE001 - the form reports its own error
+                got = None
+            size = len(_flat(got)) if got is not None else 0
+            first = next((n for n in real if n in bound), None)
+            return size or (len(_flat(bound[first])) if first else 1)
+
+        outputs, _ = _native_call(cname, form, params, bound, probe)
         numpy = sys.modules.get("numpy")
         cast = numpy.float32 if form == "f32" and numpy else float
         results = []

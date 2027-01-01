@@ -76,11 +76,19 @@ def run(function: object, args: list, out: list | None) -> object:
         return type(error).__mro__[0] if isinstance(error, ra.AlgebrasError) else ValueError
 
 
+def flat(value: object) -> list:
+    """The numbers of a nested result in order."""
+    if isinstance(value, list | tuple):
+        return [item for part in value for item in flat(part)]
+    return [value]
+
+
 def close(a: object, b: object) -> bool:
     """Compare results: numbers within the f32 rounding, errors by kind."""
     if isinstance(a, type) or isinstance(b, type):
         return isinstance(a, type) and isinstance(b, type)
     if isinstance(a, list | tuple):
+        a, b = flat(a), flat(b)
         return len(a) == len(b) and all(close(x, y) for x, y in zip(a, b, strict=True))
     return float(a) == pytest.approx(float(b), rel=1e-3, abs=1e-3) or (a != a and b != b)
 

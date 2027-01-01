@@ -87,7 +87,7 @@ def build() -> str:
             None,
         )
         key = f"{row['module']}.{function}"
-        pyname = function[:-2] if function.endswith("_u") and function[:-2] in public else function
+        pyname = function
         if cname is None or pyname not in public:
             skipped[key] = REASON_NAME
             continue
