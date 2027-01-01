@@ -234,3 +234,593 @@ pub fn slerp_u(
     let names = ["a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "t"];
     join(f, plain, &names, &x, &u)
 }
+
+/// Dual number `dual_sin` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_sin_u`
+///
+/// # See also
+///
+/// [`dual::dual_sin`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_sin_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_sin_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_sin_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_sin(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_sin(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_cos` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_cos_u`
+///
+/// # See also
+///
+/// [`dual::dual_cos`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_cos_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_cos_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_cos_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_cos(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_cos(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_sinh` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_sinh_u`
+///
+/// # See also
+///
+/// [`dual::dual_sinh`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_sinh_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_sinh_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_sinh_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_sinh(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_sinh(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_cosh` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_cosh_u`
+///
+/// # See also
+///
+/// [`dual::dual_cosh`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_cosh_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_cosh_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_cosh_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_cosh(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_cosh(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_atan` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_atan_u`
+///
+/// # See also
+///
+/// [`dual::dual_atan`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_atan_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_atan_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_atan_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_atan(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_atan(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_sqrt` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_sqrt_u`
+///
+/// # See also
+///
+/// [`dual::dual_sqrt`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_sqrt_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(2.0, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_sqrt_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_sqrt_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_sqrt(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_sqrt(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_asin` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_asin_u`
+///
+/// # See also
+///
+/// [`dual::dual_asin`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_asin_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_asin_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_asin_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_asin(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_asin(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_acos` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_acos_u`
+///
+/// # See also
+///
+/// [`dual::dual_acos`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_acos_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_acos_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_acos_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_acos(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_acos(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_asinh` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_asinh_u`
+///
+/// # See also
+///
+/// [`dual::dual_asinh`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_asinh_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_asinh_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_asinh_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_asinh(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_asinh(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_acosh` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_acosh_u`
+///
+/// # See also
+///
+/// [`dual::dual_acosh`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_acosh_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(2.0, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_acosh_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_acosh_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_acosh(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_acosh(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_atanh` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_atanh_u`
+///
+/// # See also
+///
+/// [`dual::dual_atanh`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_atanh_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_atanh_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_atanh_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_atanh(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_atanh(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_exp_m1` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_exp_m1_u`
+///
+/// # See also
+///
+/// [`dual::dual_exp_m1`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_exp_m1_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_exp_m1_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_exp_m1_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_exp_m1(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_exp_m1(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Dual number `dual_ln_1p` with standard deviations for both components of `x`.
+///
+/// # Usage
+///
+/// Pass each real input as a `Measured<f64>`; use `Measured::exact` for an input without error.
+///
+/// # Precision
+///
+/// Precision: values match the plain function bit for bit; standard deviations use
+/// first-order propagation with checked central differences for independent inputs.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_ln_1p_u`
+///
+/// # See also
+///
+/// [`dual::dual_ln_1p`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function; `Uncertain` when a slope is not defined.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_ln_1p_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::exact(1.0)];
+/// let r = dual_ln_1p_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_ln_1p_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let plain = dual::dual_ln_1p(&[x[0].value(), x[1].value()])?;
+    let (v, u) = parts(&[x[0], x[1]]);
+    let f = |v: &[f64; 2]| dual::dual_ln_1p(v).ok();
+    join(f, plain, &["x0", "x1"], &v, &u)
+}
+
+/// Conjugate of a Cayley-Dickson element with standard deviations.
+///
+/// The map is linear: the value is the result of [`crate::cd::conj`] and each standard deviation is the
+/// input standard deviation of the same coefficient.
+///
+/// Precision: the linear map preserves the plain result bit for bit and copies
+/// standard deviations exactly.
+///
+/// # Usage
+///
+/// Pass each coefficient as a `Measured<f64>`; `out` has `sig.dim()` places.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#conj_u`
+///
+/// # See also
+///
+/// [`crate::cd::conj`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function for the sizes of `a` and `out`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::conj_u;
+/// use ricemath_algebras::Signature;
+/// use num_core::measured::{Measured, Uncertain};
+/// let a = [Measured::new(2.0, 0.1)?, Measured::new(0.5, 0.2)?];
+/// let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }; 2];
+/// conj_u(&Signature::COMPLEX, &a, &mut out)?;
+/// assert_eq!(out[1].value, -0.5);
+/// assert_eq!(out[1].std_dev, 0.2);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn conj_u(
+    sig: &crate::Signature,
+    a: &[Measured<f64>],
+    out: &mut [Uncertain<f64>],
+) -> Result<(), UError> {
+    // Same checks as `cd::conj`, made here so that no buffer is needed.
+    if a.len() != sig.dim() {
+        return Err(crate::error::invalid(
+            "a",
+            "the length must be the dimension of the signature",
+        )
+        .into());
+    }
+    if a.iter().any(|m| !m.value().is_finite()) {
+        return Err(crate::error::invalid("a", "a coefficient is NaN or infinite").into());
+    }
+    if out.len() < a.len() {
+        return Err(crate::error::invalid(
+            "out",
+            "must hold at least the dimension of the signature",
+        )
+        .into());
+    }
+    for (i, (o, m)) in out.iter_mut().zip(a).enumerate() {
+        *o = Uncertain {
+            value: if i == 0 { m.value() } else { -m.value() },
+            std_dev: m.std_dev(),
+            warning: None,
+        };
+    }
+    Ok(())
+}

@@ -1,0 +1,1 @@
+- Added forms with a standard deviation: `conj_u` and 13 `dual_*_u` functions in `uncertain`; the remaining conjugation, division and dual functions have uncertainty reasons in their number-form lists.
