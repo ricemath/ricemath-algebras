@@ -7,3 +7,4 @@ C library release build passed. Ruff and lint baseline checks passed. mw-test se
 Python/WASM generators and shell syntax passed. Preparing fixture replay and building a fresh wheel to validate the revised native-backend assertions; focused Python tests are still building their native module.
 Focused regression and number-form tests passed: 95 passed in 42.69s, including the retained buffer-protocol failure. Workspace rustfmt/clippy, language coverage, and Rust/C/Python/WASM generator checks passed.
 The complete pyo3 surface/error selection passed (13 tests); fixture output generation completed. Source-package replay, wheel build, and focused gate integration tests are running.
+Fresh installed-wheel checks passed: 11 tests, including native backend unwrapping and fixture replay. Source buffer/number-form tests (95), pyo3 surface/error tests (13), and Rust integration checks (8) passed. Full gate remains for the factory as required.
