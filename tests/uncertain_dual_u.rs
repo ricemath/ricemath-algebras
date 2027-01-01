@@ -202,3 +202,17 @@ fn dual_ln_1p_u_matches_the_analytic_slope() {
     let r = uncertain::dual_ln_1p_u(&[Measured::exact(a), Measured::new(b, sb).unwrap()]).unwrap();
     assert!(rel(r[1].std_dev, d.abs() * sb), "{} {}", r[1].std_dev, d.abs() * sb);
 }
+
+#[test]
+fn conj_u_keeps_the_standard_deviations_and_flips_the_sign() {
+    use num_core::measured::Uncertain;
+    let a = [Measured::new(2.0, 0.1).unwrap(), Measured::new(0.5, 0.2).unwrap()];
+    let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }; 2];
+    uncertain::conj_u(&ricemath_algebras::Signature::COMPLEX, &a, &mut out).unwrap();
+    assert_eq!(out[0].value.to_bits(), 2.0_f64.to_bits());
+    assert_eq!(out[1].value.to_bits(), (-0.5_f64).to_bits());
+    assert_eq!(out[0].std_dev, 0.1);
+    assert_eq!(out[1].std_dev, 0.2);
+    let mut short = [out[0]; 1];
+    assert!(uncertain::conj_u(&ricemath_algebras::Signature::COMPLEX, &a, &mut short).is_err());
+}

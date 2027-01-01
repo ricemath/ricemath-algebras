@@ -290,3 +290,55 @@ dual_unary_u! {
     dual_exp_m1_u => dual_exp_m1, 0.5;
     dual_ln_1p_u => dual_ln_1p, 0.5;
 }
+
+/// Conjugate of a Cayley-Dickson element with standard deviations.
+///
+/// The map is linear: the value is the result of [`cd::conj`] and each standard deviation is the
+/// input standard deviation of the same coefficient.
+///
+/// # Usage
+///
+/// Pass each coefficient as a `Measured<f64>`; `out` has `sig.dim()` places.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#conj_u`
+///
+/// # See also
+///
+/// [`cd::conj`], the plain function.
+///
+/// # Errors
+///
+/// The errors of the plain function for the sizes of `a` and `out`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::conj_u;
+/// use ricemath_algebras::Signature;
+/// use num_core::measured::{Measured, Uncertain};
+/// let a = [Measured::new(2.0, 0.1)?, Measured::new(0.5, 0.2)?];
+/// let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }; 2];
+/// conj_u(&Signature::COMPLEX, &a, &mut out)?;
+/// assert_eq!(out[1].value, -0.5);
+/// assert_eq!(out[1].std_dev, 0.2);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn conj_u(
+    sig: &crate::Signature,
+    a: &[Measured<f64>],
+    out: &mut [Uncertain<f64>],
+) -> Result<(), UError> {
+    let values: Vec<f64> = a.iter().map(|m| m.value()).collect();
+    let mut plain = vec![0.0_f64; out.len()];
+    crate::cd::conj(sig, &values, &mut plain)?;
+    for ((o, p), m) in out.iter_mut().zip(&plain).zip(a) {
+        *o = Uncertain {
+            value: *p,
+            std_dev: m.std_dev(),
+            warning: None,
+        };
+    }
+    Ok(())
+}

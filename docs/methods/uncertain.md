@@ -205,3 +205,15 @@ The value of each form is the result of the plain function, bit for bit.
 **Range and errors:** the errors of the plain function; no single finite slope gives an Unavailable error.
 
 **Derivation:** First-order propagation: for y=f(x) with x of mean x0 and independent inputs of standard deviation s_i, the Taylor form y(x0+d)=f(x0)+J d+O(|d|^2) gives var(y)=sum (df/dx_i s_i)^2. The slopes df/dx_i come from checked central differences (`numeric_slope`); a corner, a step or an infinite slope gives an error.
+
+## conj_u
+
+**What it calculates:** the conjugate of an element and the standard deviation of each coefficient.
+
+**Equation:** conj(a)_0 = a_0 and conj(a)_i = -a_i; the map is linear with slopes +1 and -1.
+
+**Steps the code does:** calls the plain function `conj` for the value; copies the standard deviation of each input coefficient.
+
+**Range and errors:** the errors of the plain function for the sizes.
+
+**Derivation:** First-order propagation: the slopes are exactly +1 or -1, so var(y_i)=s_i^2.

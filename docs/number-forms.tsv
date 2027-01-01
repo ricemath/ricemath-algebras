@@ -2,35 +2,35 @@ module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 cd	basis_product	-	-	-	-	-			no real number
 cd	basis_sign	-	-	-	-	-			no real number
 cd	mul	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
-cd	conj	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+cd	conj	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
 cd	norm	yes	native	yes	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5]	
 division	inverse	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
 division	div_right	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
 division	div_left	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
-division	commutator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-division	associator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-division	moufang_left	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-division	moufang_right	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-division	moufang_middle	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-division	inverse_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+division	commutator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+division	associator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+division	moufang_left	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+division	moufang_right	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+division	moufang_middle	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+division	inverse_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on Fraction or integer coefficients, no measured real value
 division	div_right_exact	-	-	-	-	-			no real number
 division	div_left_exact	-	-	-	-	-			no real number
-dual	dual_sin	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_cos	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_sin	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_cos	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_tan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_sinh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_cosh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_sinh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_cosh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_tanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_atan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_sqrt	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_atan	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_sqrt	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_powf	yes	native	yes	rounded	yes		&[4.0_f64, 1.0], 2.0	ratio: only the exponent is converted; the fixed array keeps f64
-dual	dual_asin	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_acos	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_asinh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_acosh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_atanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_exp_m1	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
-dual	dual_ln_1p	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_asin	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_acos	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_asinh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_acosh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_atanh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_exp_m1	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
+dual	dual_ln_1p	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 exact	fraction	-	-	-	-	-			no real number
 exact	fraction_inverse	-	-	-	-	-			no real number
 exact_scalar	mul_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
