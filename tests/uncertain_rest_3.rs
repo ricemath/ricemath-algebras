@@ -20,15 +20,29 @@ fn dual_tangents_match_analytic_derivatives_and_plain_bits() {
                 for hyperbolic in [false, true] {
                     let (r, plain, d, dd) = if hyperbolic {
                         let d = 1.0 / a.cosh().powi(2);
-                        (uncertain::dual_tanh_u(&x).unwrap(), dual::dual_tanh(&[a, b]).unwrap(), d, -2.0 * a.tanh() * d)
+                        (
+                            uncertain::dual_tanh_u(&x).unwrap(),
+                            dual::dual_tanh(&[a, b]).unwrap(),
+                            d,
+                            -2.0 * a.tanh() * d,
+                        )
                     } else {
                         let d = 1.0 + a.tan().powi(2);
-                        (uncertain::dual_tan_u(&x).unwrap(), dual::dual_tan(&[a, b]).unwrap(), d, 2.0 * a.tan() * d)
+                        (
+                            uncertain::dual_tan_u(&x).unwrap(),
+                            dual::dual_tan(&[a, b]).unwrap(),
+                            d,
+                            2.0 * a.tan() * d,
+                        )
                     };
                     let expected = [(d * sa).abs(), (b * dd * sa).hypot(d * sb)];
                     for ((got, value), std_dev) in r.iter().zip(plain).zip(expected) {
                         assert_eq!(got.value.to_bits(), value.to_bits());
-                        assert!((got.std_dev - std_dev).abs() <= 1e-6 * std_dev.abs().max(f64::MIN_POSITIVE), "{got:?} {std_dev}");
+                        assert!(
+                            (got.std_dev - std_dev).abs()
+                                <= 1e-6 * std_dev.abs().max(f64::MIN_POSITIVE),
+                            "{got:?} {std_dev}"
+                        );
                     }
                 }
             }
@@ -52,15 +66,28 @@ fn dual_tangents_preserve_plain_errors_and_large_tanh_slope() {
 fn large_forms_match_plain_bits_and_analytic_derivatives() {
     for gammas in [vec![-1_i8; 1], vec![1; 3], vec![-1; 7], vec![1; 12]] {
         let n = 1_usize << gammas.len();
-        let a: Vec<_> = (0..n).map(|i| measured(if i % 2 == 0 { 0.5 } else { -1.0 }, 0.01)).collect();
+        let a: Vec<_> = (0..n)
+            .map(|i| measured(if i % 2 == 0 { 0.5 } else { -1.0 }, 0.01))
+            .collect();
         let values: Vec<_> = a.iter().map(|v| v.value()).collect();
         let mut work = vec![42.0; n + 1];
         let r = uncertain::norm_large_u(&gammas, &a, &mut work).unwrap();
-        assert_eq!(r.value.to_bits(), large::norm_large(&gammas, &values).unwrap().to_bits());
-        let expected = a.iter().map(|m| (2.0 * m.value() * m.std_dev()).powi(2)).sum::<f64>().sqrt();
+        assert_eq!(
+            r.value.to_bits(),
+            large::norm_large(&gammas, &values).unwrap().to_bits()
+        );
+        let expected = a
+            .iter()
+            .map(|m| (2.0 * m.value() * m.std_dev()).powi(2))
+            .sum::<f64>()
+            .sqrt();
         assert!((r.std_dev / expected - 1.0).abs() <= 1e-6);
         assert_eq!(work[n].to_bits(), 42.0_f64.to_bits());
-        let sentinel = Uncertain { value: 42.0, std_dev: 42.0, warning: None };
+        let sentinel = Uncertain {
+            value: 42.0,
+            std_dev: 42.0,
+            warning: None,
+        };
         let mut out = vec![sentinel; n + 1];
         uncertain::conj_large_u(&gammas, &a, &mut out, &mut work).unwrap();
         let mut plain = vec![0.0; n];
@@ -77,7 +104,11 @@ fn large_forms_match_plain_bits_and_analytic_derivatives() {
 fn large_forms_reject_short_buffers_bad_signatures_and_nonfinite_inputs() {
     let a = [measured(1.0, 0.01); 2];
     let mut work = [0.0; 2];
-    let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }; 2];
+    let mut out = [Uncertain {
+        value: 0.0,
+        std_dev: 0.0,
+        warning: None,
+    }; 2];
     assert!(uncertain::norm_large_u(&[0], &a, &mut work).is_err());
     assert!(uncertain::norm_large_u(&[-1], &a[..1], &mut work).is_err());
     assert!(uncertain::norm_large_u(&[-1], &a, &mut work[..1]).is_err());

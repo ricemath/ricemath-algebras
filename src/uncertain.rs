@@ -19,7 +19,7 @@
 //! Citation: first-order propagation of uncertainty; read: none; locator: missing.
 
 use crate::numeric_slope::std_devs;
-use crate::{Error, dual, rotation, split_complex};
+use crate::{Error, Scalar, dual, large, rotation, split_complex};
 use num_core::measured::{Measured, Uncertain, UncertainError};
 
 /// The error of a `_u` form: the plain function failed, or the propagation failed.
@@ -823,4 +823,253 @@ pub fn conj_u(
         };
     }
     Ok(())
+}
+
+/// Combines the analytic first and second derivatives of a dual function.
+fn dual_analytic(
+    x: &[Measured<f64>; 2],
+    plain: [f64; 2],
+    d: f64,
+    second_sign: f64,
+) -> Result<[Uncertain<f64>; 2], UError> {
+    let [a, b] = *x;
+    let mul = |a: f64, b: f64| crate::error::fit(a.checked_mul(b));
+    let first = mul(d, a.std_dev())?;
+    // f'' = +/-2 f f'. Multiply by the input uncertainty before the other factors.
+    let second = if a.std_dev() > 0.0 && b.value().abs() > 0.0 {
+        mul(mul(mul(first, plain[0])?, b.value())?, second_sign)?
+    } else {
+        0.0
+    };
+    let other = mul(d, b.std_dev())?;
+    let sigma = libm::hypot(second, other);
+    if !sigma.is_finite() {
+        return Err(
+            crate::error::no_value("the propagated standard deviation is not finite").into(),
+        );
+    }
+    Ok([
+        Uncertain {
+            value: plain[0],
+            std_dev: first.abs(),
+            warning: None,
+        },
+        Uncertain {
+            value: plain[1],
+            std_dev: sigma,
+            warning: None,
+        },
+    ])
+}
+
+/// Dual `dual_tan` with the standard deviation of each coefficient.
+///
+/// # Usage
+///
+/// Pass independent measured coefficients, or `Measured::exact` for an exact coefficient.
+///
+/// # Precision
+///
+/// Precision: the values match [`dual::dual_tan`] bit for bit. The standard deviations
+/// use the analytic first-order rule, including the second derivative for the dual coefficient.
+/// Result coefficients can be correlated; this form reports their marginal standard deviations.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_tan_u`
+///
+/// # See also
+///
+/// [`dual::dual_tan`], the plain function.
+///
+/// # Errors
+///
+/// The plain function's errors, or `NoValue` when propagation overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_tan_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::new(1.0, 0.02)?];
+/// let r = dual_tan_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_tan_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let [a, b] = *x;
+    let plain = dual::dual_tan(&[a.value(), b.value()])?;
+    let [_, d] = dual::dual_tan(&[a.value(), 1.0])?;
+    dual_analytic(x, plain, d, 2.0)
+}
+
+/// Dual `dual_tanh` with the standard deviation of each coefficient.
+///
+/// # Usage
+///
+/// Pass independent measured coefficients, or `Measured::exact` for an exact coefficient.
+///
+/// # Precision
+///
+/// Precision: the values match [`dual::dual_tanh`] bit for bit. The standard deviations
+/// use the analytic first-order rule, including the second derivative for the dual coefficient.
+/// Result coefficients can be correlated; this form reports their marginal standard deviations.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#dual_tanh_u`
+///
+/// # See also
+///
+/// [`dual::dual_tanh`], the plain function.
+///
+/// # Errors
+///
+/// The plain function's errors, or `NoValue` when propagation overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::dual_tanh_u;
+/// use num_core::measured::Measured;
+/// let x = [Measured::new(0.5, 0.01)?, Measured::new(1.0, 0.02)?];
+/// let r = dual_tanh_u(&x)?;
+/// assert!(r[0].std_dev > 0.0);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn dual_tanh_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError> {
+    let [a, b] = *x;
+    let plain = dual::dual_tanh(&[a.value(), b.value()])?;
+    let [_, d] = dual::dual_tanh(&[a.value(), 1.0])?;
+    dual_analytic(x, plain, d, -2.0)
+}
+
+/// Copies measured coefficient values into the caller's workspace.
+fn large_values<'a>(a: &[Measured<f64>], work: &'a mut [f64]) -> Result<&'a mut [f64], UError> {
+    let values = work.get_mut(..a.len()).ok_or_else(|| {
+        crate::error::invalid("work", "must hold at least the input coefficients")
+    })?;
+    for (v, m) in values.iter_mut().zip(a) {
+        *v = m.value();
+    }
+    Ok(values)
+}
+
+/// Conjugates a measured large element, preserving each coefficient's standard deviation.
+///
+/// # Usage
+///
+/// Pass independent measured coefficients, an output slice, and `work` holding at least
+/// `a.len()` real values. Extra output and workspace entries are left unchanged.
+///
+/// # Precision
+///
+/// Precision: values match [`large::conj_large`] bit for bit. The derivative is +1 for
+/// the real coefficient and -1 for the others, so standard deviations are unchanged.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#conj_large_u`
+///
+/// # See also
+///
+/// [`large::conj_large`], [`conj_u`].
+///
+/// # Errors
+///
+/// The plain function's errors, or `InvalidInput` for a short workspace or output.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::conj_large_u;
+/// use num_core::measured::{Measured, Uncertain};
+/// let a = [Measured::new(2.0, 0.1)?, Measured::new(0.5, 0.2)?];
+/// let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }; 2];
+/// conj_large_u(&[-1], &a, &mut out, &mut [0.0; 2])?;
+/// assert_eq!(out[1].std_dev.to_bits(), 0.2_f64.to_bits());
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn conj_large_u(
+    gammas: &[i8],
+    a: &[Measured<f64>],
+    out: &mut [Uncertain<f64>],
+    work: &mut [f64],
+) -> Result<(), UError> {
+    let values = large_values(a, work)?;
+    let mut plain = [0.0; 4096];
+    large::conj_large(gammas, values, &mut plain)?;
+    if out.len() < a.len() {
+        return Err(
+            crate::error::invalid("out", "must hold at least the input coefficients").into(),
+        );
+    }
+    for ((o, m), v) in out.iter_mut().zip(a).zip(plain) {
+        *o = Uncertain {
+            value: v,
+            std_dev: m.std_dev(),
+            warning: None,
+        };
+    }
+    Ok(())
+}
+
+/// Norm of a large measured element, with its first-order standard deviation.
+///
+/// # Usage
+///
+/// Pass independent measured coefficients and `work` holding at least `a.len()` real values.
+/// Workspace entries after the input coefficients are left unchanged.
+///
+/// # Precision
+///
+/// Precision: the value matches [`large::norm_large`] bit for bit. The derivative is
+/// `2 w_i a_i`, where each norm weight is +1 or -1; `hypot` combines the contributions.
+///
+/// # References
+///
+/// - method: `docs/methods/uncertain.md#norm_large_u`
+///
+/// # See also
+///
+/// [`large::norm_large`], [`crate::uncertainty::norm_u`].
+///
+/// # Errors
+///
+/// The plain function's errors, `InvalidInput` for a short workspace, or `NoValue` when
+/// the propagated standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_algebras::uncertain::norm_large_u;
+/// use num_core::measured::Measured;
+/// let a = [Measured::new(3.0, 0.1)?, Measured::new(4.0, 0.1)?];
+/// let r = norm_large_u(&[-1], &a, &mut [0.0; 2])?;
+/// assert!((r.std_dev - 1.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_algebras::uncertain::UError>(())
+/// ```
+pub fn norm_large_u(
+    gammas: &[i8],
+    a: &[Measured<f64>],
+    work: &mut [f64],
+) -> Result<Uncertain<f64>, UError> {
+    let values = large_values(a, work)?;
+    let value = large::norm_large(gammas, values)?;
+    let mut std_dev = 0.0;
+    for m in a {
+        let part = crate::error::fit(m.value().checked_mul(m.std_dev()))?;
+        let part = crate::error::fit(part.checked_mul(2.0))?;
+        std_dev = libm::hypot(std_dev, part);
+    }
+    if !std_dev.is_finite() {
+        return Err(
+            crate::error::no_value("the propagated standard deviation is not finite").into(),
+        );
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
 }
