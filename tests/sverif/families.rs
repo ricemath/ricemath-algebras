@@ -276,3 +276,63 @@ fn family_errors_and_edges() {
         ));
     }
 }
+
+// Given advertised scratch lengths, when called with one fewer entry or the
+// full length, then the boundary returns InvalidInput or succeeds (D3.24).
+#[test]
+fn scratch_lengths_are_sufficient_and_necessary() {
+    use ricemath_algebras::{expression::Step, large, zero_divisors};
+    let mut out = [0_i64; 8];
+    let mut work = vec![0_i64; large::large_work_len(8)];
+    let short = work.len() - 1;
+    assert!(matches!(
+        large::mul_large_fast(&[-1; 3], &[1; 8], &[2; 8], &mut out, &mut work[..short]),
+        Err(Error::InvalidInput { .. })
+    ));
+    large::mul_large_fast(&[-1; 3], &[1; 8], &[2; 8], &mut out, &mut work).unwrap();
+    let sig = Signature::COMPLEX;
+    let mut work = vec![Fraction::default(); zero_divisors::zero_divisor_work_len(sig.levels())];
+    let a = [Fraction::new(1, 1).unwrap(), Fraction::default()];
+    assert!(matches!(
+        zero_divisors::is_zero_divisor_in(&sig, zero_divisors::Side::Left, &a, &mut work[..3]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(
+        !zero_divisors::is_zero_divisor_in(&sig, zero_divisors::Side::Left, &a, &mut work).unwrap()
+    );
+    let steps = [Step::Input(0), Step::Input(0), Step::Mul];
+    let n = uncertainty::evaluate_u_work_len(&sig, &steps, 1).unwrap();
+    let mut work = vec![0.0; n];
+    let u = [uncertainty::Uncertainty::StdDev(&[0.0; 2])];
+    let (mut out, mut cov, mut stack) = ([0.0; 2], [0.0; 4], [0.0; 4]);
+    assert!(matches!(
+        uncertainty::evaluate_u(
+            &sig,
+            &steps,
+            &[&[1.0, 0.0]],
+            &u,
+            &mut stack,
+            &mut work[..n - 1],
+            &mut out,
+            &mut cov
+        ),
+        Err(Error::InvalidInput { .. })
+    ));
+    uncertainty::evaluate_u(
+        &sig,
+        &steps,
+        &[&[1.0, 0.0]],
+        &u,
+        &mut stack,
+        &mut work,
+        &mut out,
+        &mut cov,
+    )
+    .unwrap();
+    assert!(cov.iter().all(|v| v.to_bits() == 0));
+    let q = rotation::from_euler(&[0.2, 0.4, -0.6], EulerOrder::Zyx).unwrap();
+    let (inv, _) = rotation::inverse_rotation_u(&q, &[0.0; 9]).unwrap();
+    let (id, cov) = rotation::compose_u(&q, &[0.0; 9], &inv, &[0.0; 9]).unwrap();
+    check(&id, &[1.0, 0.0, 0.0, 0.0]);
+    assert!(cov.iter().all(|v| v.to_bits() == 0));
+}

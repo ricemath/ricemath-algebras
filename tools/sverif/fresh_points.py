@@ -630,6 +630,37 @@ def added_points() -> list[str]:
     return rows + family_points()
 
 
+def covariance_budget(
+    rows: list[str], name: str, x: float, value: Any, cov: Any
+) -> None:
+    """Record central-difference error for the two numerically differentiated APIs."""
+    if name not in {"exp_u", "ln_u"}:
+        return
+    variance = mp.mpf("0.015625")
+    f = mp.exp if name == "exp_u" else mp.log
+    # Taylor's central-difference remainder is h^2 max|f'''|/6.
+    # The roundoff reserve includes libm and rounded x +/- h,
+    # followed by division by 2h. Squaring J amplifies its error.
+    eps = mp.mpf(2) ** -52
+    h = mp.mpf(float(6e-6 * max(1, x)))
+    if name == "exp_u":
+        third = mp.exp(x + h)
+        rounding = 32 * eps * third * max(1, x) / h
+    else:
+        third = 2 / (mp.mpf(x) - h) ** 3
+        rounding = (
+            32 * eps * max(1, abs(mp.log(x - h)), abs(mp.log(x + h)))
+            + 4 * eps * max(1, x) / (x - h)
+        ) / h
+    delta = h * h * third / 6 + rounding
+    derivative = abs(mp.diff(f, mp.mpf(x)))
+    bound = variance * (2 * derivative * delta + delta * delta)
+    bound += 16 * eps * max(1, abs(cov))
+    fields = rows[-1].split("\t")
+    fields[-3] = _fmt([max(1, abs(value)), bound / (256 * eps)])
+    rows[-1] = "\t".join(fields)
+
+
 def family_points() -> list[str]:
     """Independent fresh probes: exact Hamilton products and 50-digit derivatives.
 
@@ -688,28 +719,7 @@ def family_points() -> list[str]:
                 value = f(mp.mpf(x))
                 cov = mp.diff(f, mp.mpf(x)) ** 2 * variance
                 _emit(rows, name, str(i), {"a": repr(x), "b": repr(y)}, [value, cov])
-                if name in {"exp_u", "ln_u"}:
-                    # Taylor's central-difference remainder is h^2 max|f'''|/6.
-                    # The roundoff reserve includes libm and rounded x +/- h,
-                    # followed by division by 2h. Squaring J amplifies its error.
-                    eps = mp.mpf(2) ** -52
-                    h = mp.mpf(float(6e-6 * max(1, x)))
-                    if name == "exp_u":
-                        third = mp.exp(x + h)
-                        rounding = 32 * eps * third * max(1, x) / h
-                    else:
-                        third = 2 / (mp.mpf(x) - h) ** 3
-                        rounding = (
-                            32 * eps * max(1, abs(mp.log(x - h)), abs(mp.log(x + h)))
-                            + 4 * eps * max(1, x) / (x - h)
-                        ) / h
-                    delta = h * h * third / 6 + rounding
-                    derivative = abs(mp.diff(f, mp.mpf(x)))
-                    bound = variance * (2 * derivative * delta + delta * delta)
-                    bound += 16 * eps * max(1, abs(cov))
-                    fields = rows[-1].split("\t")
-                    fields[-3] = _fmt([max(1, abs(value)), bound / (256 * eps)])
-                    rows[-1] = "\t".join(fields)
+                covariance_budget(rows, name, x, value, cov)
             q1 = [float(t) for t in _unit([mp.mpf(v) for v in a])]
             q2 = [float(t) for t in _unit([mp.mpf(v) for v in b])]
             mat = mp.matrix(4)
